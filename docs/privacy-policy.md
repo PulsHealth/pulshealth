@@ -140,6 +140,11 @@ workout GPS routes among them. None of these is read unless you turn it on and
 iOS grants permission for it. The full catalogue is visible in the app's Data
 Types screen and in [`docs/protocol/catalog.json`](protocol/catalog.json).
 
+With Workouts and Enhanced Data enabled, PulsHealth requests read access to the
+supported workout metrics, including heart rate, speed and power, to read samples
+attached to workouts. You can choose which metrics to allow. Syncing or exporting
+those metrics as standalone samples requires selecting them separately.
+
 If you fill them in, the app also sends the identity fields you typed into it —
 name, email address, date of birth, biological sex — to the database you choose, including PulsHealth hosting, so
 your data is stored under a person rather than an anonymous row and so

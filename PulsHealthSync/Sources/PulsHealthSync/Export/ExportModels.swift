@@ -95,6 +95,18 @@ public struct ExportSelection: Sendable, Equatable {
             includeWorkoutEnhancedData: configuration.includeWorkoutEnhancedData)
     }
 
+    /// Types the permission sheet needs for this selection. Workout stream
+    /// metrics are read in the context of a workout, independently of raw sync.
+    public var readAuthorizationIdentifiers: Set<String> {
+        var identifiers = types.union(aggregates.map(\.typeIdentifier))
+        if includeWorkoutEnhancedData, types.contains(HealthTypeCatalog.workoutIdentifier) {
+            identifiers.formUnion(SeriesEnricher.streamableTypes.filter {
+                HealthTypeCatalog.descriptor(for: $0)?.unitString != nil
+            })
+        }
+        return identifiers
+    }
+
     /// True when there is nothing to read: what makes `HealthExporter.run`
     /// throw `.nothingSelected`.
     public var isEmpty: Bool { types.isEmpty && aggregates.isEmpty }

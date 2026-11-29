@@ -733,12 +733,43 @@ final class AppModelTests: XCTestCase {
 
         let requests = await h.access.requests
         XCTAssertEqual(requests.count, 1)
-        XCTAssertEqual(Set(requests.first ?? []), TypePresets.common)
+        XCTAssertEqual(Set(requests.first ?? []), ExportSelection(configuration: h.model.config).readAuthorizationIdentifiers)
         let after = await h.model.onboardingHealthAccessPending()
         XCTAssertFalse(after)
         XCTAssertTrue(h.model.showsOnboarding)
         let applied = await h.engine.store.configuration
         XCTAssertTrue(applied.enabledTypes.isEmpty, "the Health page applies nothing")
+    }
+
+    func testEnhancedWorkoutPermissionsFollowEachSelection() async throws {
+        let workout = HealthTypeCatalog.workoutIdentifier
+        let h = try await makeModel()
+        await h.model.start()
+        h.model.config.enabledTypes = [workout]
+        h.model.config.aggregates = []
+        h.model.config.includeWorkoutEnhancedData = false
+        await h.model.requestAccessForEnabledTypesIfNeeded()
+        let basic = await h.access.determined
+        XCTAssertEqual(basic, [workout])
+
+        let export = ExportSelection(types: [workout], includeWorkoutEnhancedData: true)
+        await h.model.requestHealthAccessForExport(selection: export)
+        let exportReads = await h.access.determined
+        XCTAssertTrue(exportReads.contains(heartRate))
+        XCTAssertTrue(exportReads.contains("HKQuantityTypeIdentifierRunningPower"))
+        XCTAssertEqual(h.model.config.observedTypeIdentifiers, [workout])
+
+        let sync = try await makeModel()
+        await sync.model.start()
+        sync.model.config.enabledTypes = [workout]
+        sync.model.config.aggregates = []
+        sync.model.config.includeWorkoutEnhancedData = true
+        await sync.model.requestAccessForEnabledTypesIfNeeded()
+        let syncReads = await sync.access.determined
+        XCTAssertEqual(syncReads, exportReads)
+        XCTAssertEqual(sync.model.config.observedTypeIdentifiers, [workout])
+        XCTAssertTrue(ExportSelection(types: [], includeWorkoutEnhancedData: true)
+            .readAuthorizationIdentifiers.isEmpty)
     }
 
     /// Any answer moves on: iOS 27's Don't Allow on the history page leaves
