@@ -132,8 +132,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   completion callback). The tab exports its own `ExportDraft` (types and
   aggregates start empty each launch, independent of `appliedConfig`) and
   requests Health access itself
-  (`requestHealthAccessForExport`: skips undeterminable types, never the
-  medication picker). Change any of that and `docs/privacy-policy.md`
+  (`requestHealthAccessForExport`: skips undeterminable types). Change any of that and `docs/privacy-policy.md`
   § Exports, `SECURITY.md`, the site's `/privacy` card and `docs/appstore/`
   change with it.
 - **Every row belongs to a user.** `users` (`db/migrations/000_users.sql`,
@@ -348,7 +347,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   under Swift 6 strict concurrency (`BackgroundSyncScheduler` is a `Sendable` final
   class). Views call them via `@MainActor` `AppModel`.
 - **iOS version gates.** State of Mind / effort scores / sleep apnea are
-  `#available(iOS 18, *)`; medication doses and `BGContinuedProcessingTask` are
+  `#available(iOS 18, *)`; `BGContinuedProcessingTask` is
   `#available(iOS 26, *)`. Gate new type support the same way. An API that
   exists only in an SDK newer than CI's oldest Xcode also needs a compile guard
   — `#if compiler(>=6.4)` for the iOS 27 SDK; `#available` alone does not
@@ -368,8 +367,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   the sheet when `onboardingHealthAccessPending()` reports undetermined data.
   Any answer, Don't Allow included, precedes `finishOnboarding()` and Apply.
   There is no page past Health, and first run cannot close before its answer.
-  The medication picker is scheduled after the cover is down,
-  never awaited (see Gotchas); a pairing link accepted during the flow waits
+  A pairing link accepted during the flow waits
   in `confirmedPairing` until then (`pairingAwaitsSyncTab`), when RootView
   opens Connections → Database with it.
 - **`site/` reads its content by relative path:** `knowledge-base/`
@@ -586,13 +584,6 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   sheet (FB15315876), leaving the request stuck at `.shouldRequest` and making
   the sheet flash-dismiss, which blocks grants for every other pending type.
   Effort scores ship attached to workout payloads via `SeriesEnricher` instead.
-- The iOS 26 medication picker (`requestPerObjectReadAuthorization`) presents
-  over whatever HealthKit view controller is on screen; asked while the bulk
-  sheet is still tearing down, it never appears and the call **never
-  returns**. So `AppModel.scheduleMedicationAccessRequest()` starts it without
-  awaiting, after the onboarding cover is down and the bulk sheet has settled,
-  with a watchdog that logs when it never appears. Keep per-object requests off
-  Apply's awaited path.
 - iOS silently throttles "immediate" background delivery to ~hourly for
   steps/energy/distance, and Watch→iPhone sync can't be forced. Latency complaints
   are usually iOS behavior, not bugs — see the latency table in the root README.

@@ -229,10 +229,6 @@ struct FulfillDataRequestView: View {
                         Text("Daily aggregates include completed days only. Today's aggregate is not included until tomorrow.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
-                    if request.metrics.contains(where: { $0.type == HealthTypeCatalog.medicationDoseIdentifier }) {
-                        Text("Medication Doses needs its own permission, which iOS asks for after Apply under Connections → Database → Raw Samples. Until that has been answered this export contains no doses.")
-                            .font(.footnote).foregroundStyle(.orange)
-                    }
                 }
                 Section("Delivery") {
                     if let destination = request.destination {
