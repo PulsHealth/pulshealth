@@ -174,8 +174,8 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
         Set(aggregates.lazy.filter(\.enabled).map(\.typeIdentifier))
     }
 
-    /// Union of raw-sync and aggregate types — what authorization requests and
-    /// observer/background-delivery registration must cover.
+    /// Union of raw-sync and aggregate types — what observer and background-delivery
+    /// registration must cover.
     public var observedTypeIdentifiers: Set<String> {
         enabledTypes.union(aggregateTypeIdentifiers)
     }

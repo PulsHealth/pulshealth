@@ -532,7 +532,7 @@ final class AppModel {
     /// nothing to ask.
     func onboardingHealthAccessPending() async -> Bool {
         await start()
-        let enabled = config.observedTypeIdentifiers.subtracting(declinedTypes).sorted()
+        let enabled = syncReadIdentifiers.subtracting(declinedTypes).sorted()
         guard !enabled.isEmpty, await healthAccess.authorizationNeeded(for: enabled) else { return false }
         let pending = await pendingTypes(among: enabled)
         return !Set(pending).isSubset(of: undeterminableTypes)
@@ -644,7 +644,7 @@ final class AppModel {
 
     /// The export's permission step. `HealthExporter` never prompts, and a type
     /// whose access was never requested comes back as a failure, so anything in
-    /// the export draft (its types and its series' types) that iOS still
+    /// the export draft (raw types, aggregates, and workout stream metrics) that iOS still
     /// reports as undetermined is asked for first — one sheet, the same request
     /// Apply makes.
     ///
@@ -659,9 +659,7 @@ final class AppModel {
     /// registration and background scheduling, which are the sync's business.
     func requestHealthAccessForExport(selection requested: ExportSelection? = nil) async {
         let selection = requested ?? export.draft.selection()
-        let selected = selection.types
-            .union(selection.aggregates.map(\.typeIdentifier))
-            .sorted()
+        let selected = selection.readAuthorizationIdentifiers.sorted()
         guard !selected.isEmpty, await healthAccess.authorizationNeeded(for: selected) else { return }
         let pending = await pendingTypes(among: selected)
         guard !Set(pending).isSubset(of: undeterminableTypes.union(declinedTypes)) else { return }
@@ -687,14 +685,18 @@ final class AppModel {
 
     // MARK: - Actions
 
+    private var syncReadIdentifiers: Set<String> {
+        ExportSelection(configuration: config).readAuthorizationIdentifiers
+    }
+
     /// Recomputes the Explore tab's "access incomplete" warning. Scoped to the
-    /// types the user actually enabled (raw-sync ∪ aggregates): unselected
+    /// types needed for raw sync, aggregates, and enhanced workouts: unrelated
     /// catalog types staying undetermined is normal and must never raise a
     /// warning — only enabled types whose syncs would fail matter.
     private func refreshNeedsAuthorization() async {
         // A type declined on iOS 27's history page is as answered as one
         // declined on the first page, which iOS reports as determined.
-        let enabled = config.observedTypeIdentifiers.subtracting(declinedTypes).sorted()
+        let enabled = syncReadIdentifiers.subtracting(declinedTypes).sorted()
         needsAuthorization = enabled.isEmpty
             ? false
             : await healthAccess.authorizationNeeded(for: enabled)
@@ -712,10 +714,10 @@ final class AppModel {
             .filter { observed.contains($0.key) }
     }
 
-    /// Observed types (raw-sync ∪ enabled aggregates) that iOS still reports as
+    /// Types needed by the current sync selection that iOS still reports as
     /// never-determined, one by one.
     private func pendingEnabledTypes() async -> [String] {
-        await pendingTypes(among: config.observedTypeIdentifiers.subtracting(declinedTypes).sorted())
+        await pendingTypes(among: syncReadIdentifiers.subtracting(declinedTypes).sorted())
     }
 
     private func pendingTypes(among identifiers: [String]) async -> [String] {
@@ -755,13 +757,13 @@ final class AppModel {
     }
 
     /// The app's single HealthKit permission prompt. Called from Apply/Save when
-    /// a configuration is pushed to the engine: any enabled type (raw-sync or
-    /// aggregate-only) whose read access iOS still reports as undetermined is
+    /// a configuration is pushed to the engine: any required type whose
+    /// read access iOS still reports as undetermined is
     /// requested now, in one sheet, before we start reading. The Explore tab only
     /// *warns* about missing access — it never prompts. Idempotent: once a type
     /// is determined it isn't asked again, so re-applying never re-prompts.
     func requestAccessForEnabledTypesIfNeeded() async {
-        let enabled = config.observedTypeIdentifiers.sorted()
+        let enabled = syncReadIdentifiers.sorted()
         if !enabled.isEmpty, await healthAccess.authorizationNeeded(for: enabled) {
             // If everything still pending is known-unpromptable (the iOS 26.5
             // blood-pressure regression), asking again just flashes the sheet —
