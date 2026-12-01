@@ -215,7 +215,6 @@ public enum ExportDataset: String, Sendable, Codable, CaseIterable, Hashable {
     case workoutRoutes = "workout_routes"
     /// Intra-workout stream datapoints, one row per point.
     case workoutSeries = "workout_series"
-    case medicationDoses = "medication_doses"
     /// Electrocardiograms. JSON and JSONL only: the row is a voltage trace.
     case ecg
     /// Beat-to-beat series. JSON and JSONL only: the row is a list of beat offsets.
@@ -254,9 +253,6 @@ public enum ExportDataset: String, Sendable, Codable, CaseIterable, Hashable {
             return ["workoutUUID", "t", "lat", "lon", "alt", "hAcc", "vAcc", "speed", "course"]
         case .workoutSeries:
             return ["workoutUUID", "type", "unit", "t", "value"]
-        case .medicationDoses:
-            return ["uuid", "start", "end", "medication", "medicationID", "status", "scheduledAt",
-                    "doseQuantity", "doseUnit", "source"]
         case .ecg, .heartbeatSeries, .deletions:
             return nil
         }

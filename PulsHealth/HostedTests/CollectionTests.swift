@@ -121,7 +121,10 @@ final class CollectionTests: XCTestCase {
         first.creationDraft.file = FileConnectionDraft()
         first.creationDraft.file?.format = .jsonl
         first.creationDraft.file?.endpoint = "https://example.org/receive"
-        first.creationDraft.file?.metrics = [.init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)]
+        first.creationDraft.file?.metrics = [
+            .init(type: "HKQuantityTypeIdentifierStepCount", function: .sum),
+            .init(type: "HKMedicationDoseEventTypeIdentifierMedicationDoseEvent"),
+        ]
         try first.saveDraft()
         let restored = SharingModel(directory: folder)
         XCTAssertTrue(restored.hasSavedDraft)
@@ -129,7 +132,7 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(restored.creationDraft.mode, "once")
         XCTAssertEqual(restored.creationDraft.file?.format, .jsonl)
         XCTAssertEqual(restored.creationDraft.file?.endpoint, "https://example.org/receive")
-        XCTAssertEqual(restored.creationDraft.file?.metrics.count, 1)
+        XCTAssertEqual(restored.creationDraft.file?.metrics, [.init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)])
         XCTAssertTrue(restored.requests.isEmpty)
         try restored.clearDraft()
         XCTAssertFalse(SharingModel(directory: folder).hasSavedDraft)

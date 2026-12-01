@@ -39,7 +39,8 @@ final class SharingModel {
     init(directory: URL? = nil) {
         self.directory = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "CollectionSharing", directoryHint: .isDirectory)
         if let data = try? Data(contentsOf: self.directory.appending(path: "creation-draft.json")),
-           let draft = try? JSONDecoder().decode(ConnectionDraft.self, from: data) {
+           var draft = try? JSONDecoder().decode(ConnectionDraft.self, from: data) {
+            draft.file?.metrics.removeAll { $0.type == HealthTypeCatalog.retiredMedicationDoseIdentifier }
             creationDraft = draft; hasSavedDraft = draft.hasContent
         }
         if let data = try? Data(contentsOf: self.directory.appending(path: "hidden-connections.json")),

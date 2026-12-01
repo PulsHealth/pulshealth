@@ -135,7 +135,7 @@ range you set. Depending on your selection this can include quantities (steps,
 heart rate, energy, weight, blood oxygen, …), categories (sleep, mindfulness,
 symptoms, …), workouts together with their GPS routes and per-second sensor
 series, and daily activity-ring summaries. Some of the types you may enable are
-particularly sensitive — ECG, State of Mind, medication dose events, and
+particularly sensitive — ECG, State of Mind, and
 workout GPS routes among them. None of these is read unless you turn it on and
 iOS grants permission for it. The full catalogue is visible in the app's Data
 Types screen and in [`docs/protocol/catalog.json`](protocol/catalog.json).
@@ -234,16 +234,8 @@ uploaded server data or revoke credentials on the server.
   the app. The one time health samples rest in the app's storage is an export you
   asked for, briefly, as described under [Exports](#exports); the analysis
   summaries below are derived numbers, not samples.
-- **Medication aliases** — `medication-identities.json` in the app's private
-  container stores Apple's securely archived, opaque medication concept identifiers
-  and randomly generated UUID aliases. This contains concept identity, not dose
-  events, medication names, quantities or timestamps. It uses iOS file protection
-  and is excluded from backups. Sync and requested exports share these aliases
-  across launches and saved databases, separately from sync progress. Only the
-  alias, never the Apple archive, accompanies a dose sent to your chosen destination.
-  Unpairing or resetting sync does not clear this mapping. Deleting the app or
-  losing this file creates new aliases; they do not identify a medication across
-  devices or reinstalls.
+- **Earlier versions** may have left a protected, backup-excluded file of medication
+  identifiers and local aliases in the app container. The current app does not read it.
 - **Analysis summaries** — when you analyze a data type on the Explore tab,
   the app reads the past year of that type from Apple Health and keeps a
   *summary* of it, one
