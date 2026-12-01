@@ -225,6 +225,7 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         enabledTypes = try c.decode(Set<String>.self, forKey: .enabledTypes)
+        enabledTypes.remove("HKMedicationDoseEventTypeIdentifierMedicationDoseEvent")
         startDate = try c.decode(Date.self, forKey: .startDate)
         serverURL = try c.decodeIfPresent(URL.self, forKey: .serverURL)
         authToken = try c.decodeIfPresent(String.self, forKey: .authToken)

@@ -79,7 +79,6 @@ public extension ExportDataset {
         case .aggregates: "Aggregate buckets"
         case .workoutRoutes: "Workout route points"
         case .workoutSeries: "Workout stream points"
-        case .medicationDoses: "Medication doses"
         case .ecg: "ECG recordings"
         case .heartbeatSeries: "Heartbeat series"
         case .deletions: "Deletion records"

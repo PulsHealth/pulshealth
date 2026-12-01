@@ -26,7 +26,6 @@ final class AppModelTests: XCTestCase {
     actor FakeHealthAccess: HealthAccessRequesting {
         private(set) var determined: Set<String> = []
         private(set) var requests: [[String]] = []
-        private(set) var medicationRequests = 0
         private(set) var syncedTypes: [String] = []
         var answer: HealthAccessRequestOutcome = .answered
         var unlisted: Set<String> = []
@@ -57,7 +56,6 @@ final class AppModelTests: XCTestCase {
             return answer
         }
 
-        func requestMedicationAuthorization() { medicationRequests += 1 }
         func startObserving() {}
         func refreshReadableHistory(force: Bool) -> [String: Date] { [:] }
         func syncTypes(_ identifiers: [String], reason: SyncReason) { syncedTypes += identifiers }

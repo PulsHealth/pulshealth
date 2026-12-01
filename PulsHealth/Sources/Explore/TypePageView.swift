@@ -361,7 +361,6 @@ func kindLabel(_ kind: SampleKind) -> String {
     case .heartbeatSeries: "Heartbeat series"
     case .ecg: "ECG"
     case .stateOfMind: "State of Mind"
-    case .medicationDose: "Medication doses"
     case .activitySummary: "Activity rings"
     }
 }

@@ -882,7 +882,7 @@ automatically:
 - **PulsHealth** (`puls-health`, 15 min refresh) — heart rate with workout
   annotations, daily steps, on-device aggregate series, a metric explorer
   over `quantity_rollups`, sleep, resting HR and HRV trends, workouts, a GPS
-  route map, state of mind and medication doses. Daily panels bucket by the
+  route map and state of mind. Daily panels bucket by the
   hidden `tz` variable, read from `puls_time_zone()`, so they agree with
   `metric_daily` and the API. Everything is filtered by the *User* variable
   (default: the seeded user).
