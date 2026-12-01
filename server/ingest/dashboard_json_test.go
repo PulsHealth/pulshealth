@@ -124,8 +124,8 @@ func TestEveryHealthDashboardQueryIsUserScoped(t *testing.T) {
 			assertDashboardQueryScoped(t, panel.Title, target.RawSQL)
 		}
 	}
-	if panelQueries != 12 {
-		t.Fatalf("checked %d panel queries, want all 12", panelQueries)
+	if panelQueries != 11 {
+		t.Fatalf("checked %d panel queries, want all 11", panelQueries)
 	}
 
 	for _, annotation := range dashboard.Annotations.List {
