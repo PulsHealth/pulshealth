@@ -163,6 +163,8 @@ public enum HealthTypeCatalog {
     /// the server hardcodes the same strings in its stats query).
     public static let heartbeatSeriesIdentifier = "HKDataTypeIdentifierHeartbeatSeries"
     public static let electrocardiogramIdentifier = "HKDataTypeIdentifierElectrocardiogram"
+    /// Used only to migrate selections saved by older clients.
+    public static let retiredMedicationDoseIdentifier = "HKMedicationDoseEventTypeIdentifierMedicationDoseEvent"
     public static let stateOfMindIdentifier = "HKDataTypeIdentifierStateOfMind"
     /// iOS 18 category type, spelled out because `HKCategoryTypeIdentifier.sleepApneaEvent`
     /// is `@available(iOS 18, *)` and `definitions` must build on every runtime.
