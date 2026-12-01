@@ -1167,6 +1167,7 @@ public actor HealthSyncEngine {
                 hkSamples.compactMap { ($0 as? HKWorkout).map { ($0.uuid, $0) } },
                 uniquingKeysWith: { a, _ in a }
             )
+            var streamAccess = WorkoutStreamAccess()
             var enrichment = WorkoutEnrichment()
             for i in samples.indices {
                 guard let workout = byUUID[samples[i].uuid] else { continue }
@@ -1181,7 +1182,7 @@ public actor HealthSyncEngine {
                     // Deferred in the raw sweep (the stream phase owns the fetch); the
                     // enhanced fields baked into the row by the mapper still ship now.
                     if !deferEnrichment {
-                        enrichment.series += try await enricher.seriesPayloads(for: workout)
+                        enrichment.series += try await enricher.seriesPayloads(for: workout, access: &streamAccess)
                     }
                 } else if var detail = samples[i].workout {
                     // Enhanced capture off: drop the enhanced fields the mapper
@@ -1209,6 +1210,7 @@ public actor HealthSyncEngine {
                     }
                 }
             }
+            await logSkippedWorkoutMetrics(streamAccess)
             // The user's identity/characteristics come from settings (the User
             // page), not HealthKit, so the profile line matches what the user
             // configured. Sent only with enhanced workout data.
