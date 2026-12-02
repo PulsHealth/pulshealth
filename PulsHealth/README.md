@@ -178,7 +178,7 @@ Sources/
 ├── AppModel.swift        @MainActor @Observable coordinator. Owns HealthSyncEngine +
 │                         BackgroundSyncScheduler; exposes statuses, events, server
 │                         stats, config; stages type toggles until Apply; handles
-│                         authorization (incl. iOS 26 per-object medication auth).
+│                         HealthKit authorization.
 │                         Turns an incoming puls:// link into a prompt and, once
 │                         accepted, a one-shot hand-off (confirmedPairing) to the
 │                         Database screen. Decides whether the first run's
@@ -509,9 +509,7 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   throwaway engine and never touches the app's sync state (root `CLAUDE.md`,
   "Export never shares sync state"). Before a run the app requests Health
   access for any type in the draft iOS still reports as undetermined — the
-  draft can hold types no Apply has asked about — skipping types iOS refuses
-  to list, and never presenting the medication picker (the screen says when
-  Medication Doses is in the draft but that picker has not been answered) —
+  draft can hold types no Apply has asked about — skipping types iOS refuses to list,
   then holds the screen awake and a background-task assertion until it ends.
   A partial export (`isComplete == false`) is shown as
   **Export incomplete** with the types that failed, and says so when the app

@@ -21,9 +21,8 @@ metrics, no destination, no workout routes or extra streams. Dates resolve in th
 participant's time zone, including daylight saving changes. Today is necessarily
 partial. Daily aggregates include completed days only: a request through today
 omits today’s aggregate, records that limitation in the ZIP summary, and requires
-**Send Available Data** before uploading. Medication Doses needs its separate
-permission picker, currently available after Apply under Connections → Database → Raw Samples;
-the request review screen explains this setup requirement. HealthKit may return no records for denied access; completeness describes
+**Send Available Data** before uploading.
+HealthKit may return no records for denied access; completeness describes
 extraction, not proof of available permissions or expected records.
 
 ## Link format

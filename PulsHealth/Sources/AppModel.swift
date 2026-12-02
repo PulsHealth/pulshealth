@@ -8,8 +8,6 @@ import PulsHealthSync
 protocol HealthAccessRequesting: Sendable {
     func authorizationNeeded(for identifiers: [String]) async -> Bool
     func requestAuthorization(for identifiers: [String]) async throws -> HealthAccessRequestOutcome
-    @available(iOS 26.0, *)
-    func requestMedicationAuthorization() async throws
     func startObserving() async
     func refreshReadableHistory(force: Bool) async -> [String: Date]
     func syncTypes(_ identifiers: [String], reason: SyncReason) async
@@ -200,10 +198,6 @@ final class AppModel {
     /// Apply may ask again; Settings → Privacy & Security → Health is the
     /// other way back.
     @ObservationIgnored private var declinedTypes: Set<String> = []
-
-    /// True while a medication access request is scheduled or in flight, so a
-    /// second Apply doesn't stack another one on top of it.
-    @ObservationIgnored private var requestingMedicationAccess = false
 
     private var started = false
 
@@ -556,17 +550,6 @@ final class AppModel {
     /// not waited for.
     var exportBlockedByBackfill: Bool { backfillActive }
 
-    /// Medication Doses is in the export draft but this install has never got
-    /// the per-object picker on screen, so the export will find no doses.
-    /// Apply schedules that picker for any synced selection that includes the
-    /// type. Export only *says* so — it must not present the picker itself,
-    /// least of all on a path it awaits (see `scheduleMedicationAccessRequest`).
-    var exportLacksMedicationAccess: Bool {
-        guard #available(iOS 26.0, *) else { return false }
-        return export.draft.types.contains(HealthTypeCatalog.medicationDoseIdentifier)
-            && !defaults.bool(forKey: Self.medicationAuthRequestedKey)
-    }
-
     func showPro(_ context: ProContext = .plan) {
         proContext = context
         reviews.cancelPending()
@@ -650,10 +633,7 @@ final class AppModel {
     ///
     /// The draft is built on the tab, so unlike the applied selection it can
     /// hold types no Apply has asked about; this is where they are asked for.
-    /// Two rules carry over from Apply: types iOS refuses to put in the sheet
-    /// are not asked for again (it would only flash — they show up in the
-    /// export's failures, with the hint already on the Explore tab), and the
-    /// medication picker is not requested here at all.
+    /// As in Apply, skip types iOS refuses to list in the sheet.
     ///
     /// It does not touch `authorizationRequested`: that flag gates observer
     /// registration and background scheduling, which are the sync's business.
@@ -799,12 +779,6 @@ final class AppModel {
             // reinstall until the user tapped Apply again in each session.
             if !enabled.isEmpty { markAuthorizationRequested() }
         }
-        // Medications use a separate per-object sheet (the user picks which
-        // medications the app may read). It follows the bulk one so the main
-        // grant always comes first — but it is started, never awaited, because
-        // iOS can swallow its presentation and never call back
-        // (`scheduleMedicationAccessRequest()`).
-        scheduleMedicationAccessRequest()
         await refreshNeedsAuthorization()
     }
 
@@ -1478,76 +1452,6 @@ final class AppModel {
         } catch {
             lastErrorMessage = error.localizedDescription
         }
-    }
-
-    private static let medicationAuthRequestedKey = "medicationAuthRequested"
-
-    /// True while the per-object medication sheet still has to be shown: the type
-    /// is enabled and this install has never asked. One-shot per install, like
-    /// the main grant.
-    private var medicationAccessNeeded: Bool {
-        guard #available(iOS 26.0, *) else { return false }
-        return config.enabledTypes.contains(HealthTypeCatalog.medicationDoseIdentifier)
-            && !defaults.bool(forKey: Self.medicationAuthRequestedKey)
-    }
-
-    /// Medications need HealthKit's per-object authorization sheet (the user picks
-    /// which medications the app may read). Apply *starts* it and moves on; it is
-    /// deliberately never awaited.
-    ///
-    /// iOS presents this picker on top of whatever HealthKit view controller is on
-    /// screen, and presenting it into one that is still tearing down — the bulk
-    /// permission sheet Apply just showed — fails ("whose view is not in the window
-    /// hierarchy") *without ever calling back*. Awaited inline, that deadlocked the
-    /// first run: `finishOnboarding` never returned, so its spinner never stopped
-    /// and the cover never came down, for any selection that merely included
-    /// Medication Doses. So the request waits for the flow's cover to go and the
-    /// bulk sheet to settle, and it does that off the critical path.
-    func scheduleMedicationAccessRequest() {
-        guard medicationAccessNeeded, !requestingMedicationAccess else { return }
-        requestingMedicationAccess = true
-        Task { [weak self] in await self?.requestMedicationAccess() }
-    }
-
-    private func requestMedicationAccess() async {
-        defer { requestingMedicationAccess = false }
-        // Never present over the first-run cover: this can be scheduled from the
-        // flow's own Health-access step, minutes before the user reaches the end.
-        // Giving up is safe — the final Apply schedules it again.
-        var waited = 0
-        while showsOnboarding {
-            guard waited < 480 else { return }  // 2 minutes
-            try? await Task.sleep(for: .milliseconds(250))
-            waited += 1
-        }
-        // Let the bulk sheet's remote view controller finish dismissing.
-        try? await Task.sleep(for: .milliseconds(600))
-        guard #available(iOS 26.0, *), medicationAccessNeeded else { return }
-        // If iOS swallows the presentation anyway the call below never returns, so
-        // the user hears it from here rather than waiting on a picker that never
-        // appears. (The stuck request costs nothing: it blocks no UI, and the
-        // one-shot flag stays clear so the next Apply retries.)
-        let watchdog = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(20))
-            guard let self, !Task.isCancelled, self.requestingMedicationAccess else { return }
-            await self.engine.eventLog.log(
-                .warn,
-                "iOS did not show the medication picker; medication doses stay unauthorized")
-            if self.authorizationHint == nil {
-                self.authorizationHint = """
-                iOS didn't show the medication picker, so medication doses stay \
-                unauthorized. Try Save & Apply again, or turn Medication Doses off \
-                under Connections → Database → Raw Samples.
-                """
-            }
-        }
-        do {
-            try await healthAccess.requestMedicationAuthorization()
-            defaults.set(true, forKey: Self.medicationAuthRequestedKey)
-        } catch {
-            lastErrorMessage = error.localizedDescription
-        }
-        watchdog.cancel()
     }
 
     /// Clears both the engine's persisted ring buffer and the on-screen list —
