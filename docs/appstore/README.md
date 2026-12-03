@@ -240,6 +240,17 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
+### 2.5 (38) internal TestFlight (2026-12-02)
+
+Apple confirmed tester availability for the signed archive from
+`d737d54781053de0ffd12744722e7877057ef209`. It includes partial workout
+stream reads (#481) and retirement of iPhone medication collection (#482).
+The [candidate iOS checks](https://github.com/PulsHealth/pulshealth/actions/runs/47003495093)
+passed on Xcode 26.5 and 27.0. The verified IPA hash, matching dSYM and upload
+receipt are retained privately. A physical-device sync delivered 71 heart-rate
+points linked to the test workout. On 2026-12-03, App Store Connect confirmed
+submission of 2.5 (38) and showed Waiting for Review. Manual release is selected.
+
 ### 2.5 (35) internal TestFlight (2026-11-16)
 
 Built from clean committed source `341c88064f2ea76bd0ca6f966d3a6312936a7805`
