@@ -10,9 +10,7 @@ Email [support@pulshealth.com](mailto:support@pulshealth.com?subject=Watch%20Wor
 
 ## Is Watch Workout Pro free?
 
-Yes. Version 1.3 is 100% free, including AI workout creation and weekly repeats.
-
-Former monthly subscribers keep access through their current billing cycle and will not be charged for another renewal. [View Apple subscriptions](https://apps.apple.com/account/subscriptions).
+Yes. Watch Workout Pro is 100% free, including AI workout creation and weekly repeats.
 
 ## Watch scheduling
 
