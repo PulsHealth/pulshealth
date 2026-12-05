@@ -8,15 +8,9 @@ Create, save, import, and schedule structured workouts on your iPhone for Apple 
 
 Email [support@pulshealth.com](mailto:support@pulshealth.com?subject=Watch%20Workout%20Pro%20support) with “Watch Workout Pro” in the subject. Include your iOS version and the action that failed. Do not send connection keys, payment details, or private health information.
 
-## Free access in version 1.3
+## Is Watch Workout Pro free?
 
-Version 1.3 includes unlimited workout creation, AI-assisted saves, and weekly repeats for everyone. Your library and schedule carry over when you update. Earlier versions may still show an upgrade screen. Check the App Store for the latest available version.
-
-Monthly and Lifetime purchases have been removed from sale. Monthly subscriptions will not renew. Existing subscribers keep their purchased access through the end of the current billing cycle. You can [check your subscription with Apple](https://apps.apple.com/account/subscriptions).
-
-Manual creation works on iOS 18 or later. Apple Intelligence requires iOS 26 or later, a supported device, and available on-device models. Apple's scheduling capacity still applies. The optional assistant connector requires private enrollment.
-
-[Watch Workout Pro source code](https://github.com/smwade/watch-workout-pro)
+Yes. Watch Workout Pro is 100% free, including AI workout creation and weekly repeats.
 
 ## Watch scheduling
 

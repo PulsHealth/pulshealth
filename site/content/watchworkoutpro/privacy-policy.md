@@ -32,11 +32,9 @@ When you create a workout link, the workout's name, activity, steps, goals, and 
 
 Shared snapshots are separate from connector accounts and are not deleted by disconnecting an assistant or deleting the local workout. Contact support to request removal of a shared link. Avoid including personal information in notes you share. Workouts exported through the iPhone share sheet go to the people or services you choose; those recipients may keep their own copies.
 
-## Past purchases
-
-Version 1.3 provides access to all features without checking purchase information. Earlier versions used StoreKit to check purchase status and subscription expiration. Apple processed payments. We do not receive your card or bank account details. Apple may still send our server signed transaction updates for past purchases, including refunds and subscription expirations.
-
 ## App and website infrastructure
+
+Apple may send signed App Store notifications containing event identifiers and transaction status. Our server uses these for operational alerts.
 
 The app includes no advertising or third-party analytics SDK. We do not sell workout data or use it for advertising.
 
