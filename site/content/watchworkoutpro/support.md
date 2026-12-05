@@ -8,23 +8,15 @@ Create, save, import, and schedule structured workouts on your iPhone for Apple 
 
 Email [support@pulshealth.com](mailto:support@pulshealth.com?subject=Watch%20Workout%20Pro%20support) with “Watch Workout Pro” in the subject. Include your iOS version and the action that failed. Do not send connection keys, payment details, or private health information.
 
-## Free and Pro
+## Free access in version 1.3
 
-Free includes:
+Version 1.3 includes unlimited workout creation, AI-assisted saves, and weekly repeats for everyone. Your library and schedule carry over when you update. Earlier versions may still show an upgrade screen. Check the App Store for the latest available version.
 
-- 3 workout creations in total, with continued editing and sharing of saved workouts.
-- 2 AI workout creations in total. You can still generate and review drafts after this allowance is used; adding another AI workout requires Pro.
-- 1 scheduled session in total.
+Monthly and Lifetime purchases have been removed from sale. Monthly subscriptions will not renew. Existing subscribers keep their purchased access through the end of the current billing cycle. You can [check your subscription with Apple](https://apps.apple.com/account/subscriptions).
 
-These are lifetime allowances. Deleting workouts, completing sessions, or starting a new month does not restore them.
+Manual creation works on iOS 18 or later. Apple Intelligence requires iOS 26 or later, a supported device, and available on-device models. Apple's scheduling capacity still applies. The optional assistant connector requires private enrollment.
 
-Pro removes these app limits and adds weekly repeat scheduling. Choose a monthly subscription or a one-time Lifetime purchase. The app shows Apple's current localized price and purchase terms before payment. You can continue viewing, editing, exporting, and deleting existing workouts after a monthly subscription expires.
-
-Apple Intelligence requires iOS 26 or later, a supported device, and available on-device models. Manual creation works on iOS 18 or later. Pro does not change device compatibility or Apple's Watch scheduling capacity. The optional assistant connector currently requires private enrollment and is not a promised subscription benefit.
-
-## Restore or cancel
-
-Open Settings in the app and find the **Pro** section. Open the Pro screen to restore purchases, or use **Manage Pro subscription** to manage an active subscription. You can also [manage subscriptions with Apple](https://apps.apple.com/account/subscriptions). Lifetime Pro is a one-time purchase with no subscription to cancel. For monthly Pro, canceling stops the next renewal; Pro remains available through the paid subscription period. Deleting the app does not cancel a subscription.
+[Watch Workout Pro source code](https://github.com/smwade/watch-workout-pro)
 
 ## Watch scheduling
 
