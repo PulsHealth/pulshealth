@@ -34,7 +34,7 @@ Shared snapshots are separate from connector accounts and are not deleted by dis
 
 ## Past purchases
 
-Version 1.3 provides access to all features without checking purchase information. Earlier versions used StoreKit to check purchase status and subscription expiration. Apple processed payments. We do not receive your card or bank account details. Apple may still send our server signed transaction updates for past purchases, including refunds and subscription expirations.
+Apple may send our server transaction updates for past purchases, including refunds and subscription expirations. We do not receive your card or bank account details.
 
 ## App and website infrastructure
 

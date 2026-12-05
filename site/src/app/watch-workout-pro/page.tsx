@@ -65,7 +65,7 @@ export default function WatchWorkoutProPage() {
         <h2 className={styles.sectionTitle}>Your next workout starts here.</h2>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">Create, save, and schedule workouts for your paired Apple Watch.</p>
         <AppStoreBadge href={appStoreURL} appName="Watch Workout Pro" placement="closing_cta" className="mt-8 [&_img]:h-12" />
-        <p className="mt-4 text-sm text-muted-foreground">Requires iOS 18 or later and a compatible paired Apple Watch for scheduling. Version 1.3 makes all features free, including weekly repeats. <a className="underline" href="https://github.com/smwade/watch-workout-pro">View the source on GitHub</a>.</p>
+        <p className="mt-4 text-sm text-muted-foreground">Requires iOS 18 or later and a compatible paired Apple Watch for scheduling. 100% free with version 1.3. <a className="underline" href="https://github.com/smwade/watch-workout-pro">View the source on GitHub</a>.</p>
       </div>
 
       <div className="flex flex-wrap gap-x-8 gap-y-4 font-medium text-brand">
