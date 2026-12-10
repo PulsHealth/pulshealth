@@ -22,7 +22,7 @@ function Phone({ name, alt, priority = false }: { name: string; alt: string; pri
 const features = [
   { icon: Activity, title: "Build the session you have in mind.", text: "Run repeats. Ride intervals. A strength circuit or a pool session. Choose your activity, add warmup and cooldown, and build work and recovery steps with time, distance, or open goals where supported. Start with an example or make your own.", name: "builder", alt: "Example workout structures for running, cycling, and strength", color: "blue" },
   { icon: Sparkles, title: "Start with an idea. Or a photo.", text: "Describe the session you have in mind, photograph a printed workout, or import a file. Apple Intelligence turns it into editable steps. Review it, adjust it, and make it yours. Source processing stays on your iPhone.", name: "apple-intelligence", alt: "Apple Intelligence workout creation on iPhone", color: "lilac" },
-  { icon: CalendarDays, title: "Make time for your next one.", text: "Use a workout today or choose a date. See upcoming sessions in your calendar, and add weekly repeats with Pro. Apple’s Workout app runs and records the workout on your paired Apple Watch.", name: "schedule-calendar", alt: "A calendar of scheduled workouts in Watch Workout Pro", color: "mint" },
+  { icon: CalendarDays, title: "Make time for your next one.", text: "Use a workout today or choose a date. See upcoming sessions in your calendar, and plan weekly repeats. Apple’s Workout app runs and records the workout on your paired Apple Watch.", name: "schedule-calendar", alt: "A calendar of scheduled workouts in Watch Workout Pro", color: "mint" },
   { icon: Share2, title: "Good workouts are worth sharing.", text: "Send a workout link with a readable browser preview. Friends can open it in the app and save their own copy. Keep sessions together in collections, with optional collaboration through iCloud.", name: "workout-sharing", alt: "A workout ready to share or add to a collection", color: "blue" },
 ];
 
@@ -63,9 +63,9 @@ export default function WatchWorkoutProPage() {
 
       <div>
         <h2 className={styles.sectionTitle}>Your next workout starts here.</h2>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">Start free on iPhone. Create, save, and schedule workouts for your paired Apple Watch.</p>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">Create, save, and schedule workouts for your paired Apple Watch.</p>
         <AppStoreBadge href={appStoreURL} appName="Watch Workout Pro" placement="closing_cta" className="mt-8 [&_img]:h-12" />
-        <p className="mt-4 text-sm text-muted-foreground">Requires iOS 18 or later and a compatible paired Apple Watch for scheduling. Optional Pro monthly or Lifetime purchase.</p>
+        <p className="mt-4 text-sm text-muted-foreground">Requires iOS 18 or later and a compatible paired Apple Watch for scheduling. 100% free. <a className="underline" href="https://github.com/smwade/watch-workout-pro">View the source on GitHub</a>.</p>
       </div>
 
       <div className="flex flex-wrap gap-x-8 gap-y-4 font-medium text-brand">
