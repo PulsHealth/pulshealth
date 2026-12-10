@@ -58,6 +58,9 @@ Explore activity, sleep, heart rate, and workouts in your browser.
 
 | Use case | Guide |
 |---|---|
+| Add Apple Health to an existing Grafana dashboard | [Import steps, sleep and workout panels](https://pulshealth.com/blog/apple-health-grafana-dashboard/) |
+| Add Apple Watch data to an existing Next.js app | [Copy the steps and sleep page](examples/nextjs-health/README.md) |
+| Replace export.xml in a Python chart | [Use a synced API export](https://pulshealth.com/blog/analyze-apple-health-with-python/#replace-exportxml-and-keep-your-python-chart) |
 | Query your database | [Schema and query patterns](docs/database-guide.md) |
 | Build an app or integration | [Product API](docs/api.md) |
 | Connect an AI assistant | [Read-only MCP tools](docs/ai.md) |
