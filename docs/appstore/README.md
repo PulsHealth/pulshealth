@@ -240,6 +240,44 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
+### 2.5 (38) internal TestFlight (2026-12-02)
+
+Apple confirmed tester availability for the signed archive from
+`d737d54781053de0ffd12744722e7877057ef209`. It includes partial workout
+stream reads (#481) and retirement of iPhone medication collection (#482).
+The [candidate iOS checks](https://github.com/PulsHealth/pulshealth/actions/runs/47003495093)
+passed on Xcode 26.5 and 27.0. The verified IPA hash, matching dSYM and upload
+receipt are retained privately. A physical-device sync delivered 71 heart-rate
+points linked to the test workout. On 2026-12-03, App Store Connect confirmed
+submission of 2.5 (38) and showed Waiting for Review. Manual release is selected.
+
+### 2.5 (37) internal TestFlight (2026-12-01)
+
+Build number bump for the internal TestFlight candidate containing the enhanced
+workout permission fix (#473). Automatic device signing was verified in Debug
+and Release, along with the archive signature, exported version and bundle
+identity, and the matching dSYM. The App Store Connect upload succeeded. Never
+merged on its own; recorded here from #476, which this record supersedes.
+
+### 2.5 (36) internal TestFlight (2026-11-16)
+
+Built from clean committed source `14507f1` atop merged `main` revision
+`3489915`. The only code difference from the tested merge candidate is build
+number 36. Xcode 26.5 and 27.0 validation passed in run 44019167045; full CI
+passed in run 44019167001. The Release archive and App Store export succeeded,
+with preferred signing verified for Debug and Release. Matching archive,
+dSYMs, IPA hash, upload log and candidate evidence are retained privately.
+Recorded here from #468, which this record supersedes.
+
+Includes all post-build-35 refinements: smaller sign-in layout, spaced camera
+actions, reduced helper copy, scoped connection errors, empty selections for
+new databases while edits preserve selections, and explicit Analyze access
+requests without red Explore row badges.
+
+Apple accepted the upload and completed processing; the PulsHealth internal
+group shows **2.5 (36): Testing**. No external beta or App Store review
+submission was made. No backend or website deployment was performed.
+
 ### 2.5 (35) internal TestFlight (2026-11-16)
 
 Built from clean committed source `341c88064f2ea76bd0ca6f966d3a6312936a7805`
