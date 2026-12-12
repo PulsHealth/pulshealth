@@ -10,7 +10,7 @@ availability must be checked separately; see the [release record](README.md#rele
 | Product ID | `com.pulsHealth.PulsHealth.pro.monthly` | `com.pulsHealth.PulsHealth.pro.annual` |
 | Reference/display name | PulsHealth Pro Monthly | PulsHealth Pro Annual |
 | Duration | 1 month | 1 year |
-| US base price | $1.99 | $9.99 |
+| US base price | $2.00 | $12.00 |
 
 Create both auto-renewable subscriptions in one **PulsHealth Pro** group, at the
 same service level. Add the lifetime product below as a **non-consumable**,
@@ -19,15 +19,35 @@ and future PulsHealth app features. PulsHealth server, hosting and other service
 are excluded. There is no introductory trial or consumable export credit. Use Apple's standard EULA.
 The app displays Apple's localized price, not a hard-coded USD amount.
 
+## US prices
+
+| Product | US base price | Before |
+|---|---|---|
+| Monthly | $2.00 | $1.99 |
+| Annual | $12.00 | $9.99 |
+| Lifetime | $24.00 | $20.00 |
+
+Other territories use Apple-calculated prices from the US base price. App Store
+Connect, checked 2026-12-11, shows Monthly and Annual moved to the new prices
+on **2026-11-11**: Monthly in 138 countries or regions and Annual in 171. The
+rest kept prices that already matched, such as Japan's ¥300 Monthly. Both
+subscriptions still list their **Starting Price** (US $1.99 and $9.99) as
+preserved pricing, so existing subscribers keep their earlier price. Public
+storefronts showed, for Monthly, Annual and Lifetime: UK £2/£12/£25, Germany
+€2/€14/€29, Japan ¥300/¥2,000/¥4,000, Canada $3/$17/$35, Australia
+$3/$19/$39 and India ₹199/₹1,199/₹2,499. The paywall and local `Pro.storekit`
+use the same prices; the app always shows Apple's localized price.
+
 ## Lifetime option (issue #299)
 
 - Product ID: `com.pulsHealth.PulsHealth.pro.lifetime`
 - Reference/display name: PulsHealth Pro Lifetime
-- Type: non-consumable; US base price: **$20.00**, charged once
+- Type: non-consumable; US base price: **$24.00**, charged once
 - Description: All app features for life. Server/services excluded.
 - Use Apple-calculated localized prices and the parent app tax category.
 - [x] Created the non-consumable in App Store Connect on 2026-10-19, Apple ID
-      `6824617733`, with a $20.00 US base price, Apple-calculated localized prices,
+      `6824617733`, with a $20.00 US base price at creation (now $24.00; see
+      [US prices](#us-prices)), Apple-calculated localized prices,
       all 175 current territories, English metadata, review notes and the parent
       app tax category. This creation status predates the combined submission recorded below.
 - [x] Added an actual plan-page screenshot showing all three options for App

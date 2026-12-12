@@ -69,7 +69,7 @@ Free includes full Explore, unlimited manual CSV/JSON/JSONL exports of all types
 from the most recent 30 days, and automatic sync of up to five distinct types
 from the most recent 30 days. Enabled aggregates and raw readings of the same
 type count once. Pro includes unlimited types and all available history, at
-US base prices of $1.99/month or $9.99/year. No lifetime product or hosting is
+US base prices of $2/month, $12/year or $24 once for Lifetime. Hosting is not
 included. Apple Health permissions always apply.
 
 `SubscriptionStore` uses verified StoreKit current entitlements, observes
@@ -655,7 +655,7 @@ acknowledgement live in a separate device-only Keychain item, and the gift
 expires through the same access checks as a subscription. Paid subscriptions
 take priority. See [subscription setup](../docs/appstore/subscriptions.md).
 
-Pro is available monthly, yearly or as a $20 US lifetime non-consumable purchase.
+Pro is available monthly, yearly or as a $24 US lifetime non-consumable purchase.
 Every option unlocks all current and future app features. PulsHealth server,
 hosting and other services are separate. Lifetime has no renewal, restores through
 the Apple Account and takes priority over subscription status. An existing
