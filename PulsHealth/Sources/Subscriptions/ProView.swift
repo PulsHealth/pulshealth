@@ -20,66 +20,265 @@ struct ProView: View {
     private var choices: [Product] {
         let ids = store.hasPro && store.complimentaryExpiresAt == nil
             ? [SubscriptionStore.lifetimeID]
-            : [SubscriptionStore.annualID, SubscriptionStore.monthlyID, SubscriptionStore.lifetimeID]
+            : [SubscriptionStore.annualID, SubscriptionStore.lifetimeID, SubscriptionStore.monthlyID]
         return ids.compactMap { id in store.products.first { $0.id == id } }
     }
+    private static let privacyURL = URL(string: "https://pulshealth.com/privacy/")!
+    private static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
     var body: some View {
-        List {
-            if !store.isLoaded {
-                Section { ProgressView("Checking your plan") }
-            } else if store.hasPro {
-                activePlan
-                if store.plan?.isLifetime != true { purchaseOptions }
-            } else {
-                upgrade
+        content
+            .navigationTitle(store.hasPro ? "Your plan" : "PulsHealth Pro")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .offerCodeRedemption(isPresented: $redeemingCode) { _ in
+                // Completion is not proof of access: only verified StoreKit data
+                // and the transaction listener can grant Pro.
+                Task { await store.refreshEntitlements() }
             }
-            if let message = store.message {
-                Section { Text(message).accessibilityIdentifier("pro.purchaseMessage") }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await store.refreshEntitlements() } }
             }
-            accountActions
-            Section {
-                Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy/")!)
-                Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-            } footer: {
-                Text("Pro includes all current and future PulsHealth app features. PulsHealth server, hosting and other services are separate. Apple Health permissions determine what data you can read.")
+            .task(id: store.isLoaded && store.plan?.isLifetime != true) {
+                if store.isLoaded && store.plan?.isLifetime != true {
+                    await store.loadProducts()
+                }
             }
-        }
-        .navigationTitle(store.hasPro ? "Your plan" : "PulsHealth Pro")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-        .offerCodeRedemption(isPresented: $redeemingCode) { _ in
-            // Completion is not proof of access: only verified StoreKit data
-            // and the transaction listener can grant Pro.
-            Task { await store.refreshEntitlements() }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refreshEntitlements() } }
-        }
-        .task(id: store.isLoaded && store.plan?.isLifetime != true) {
-            if store.isLoaded && store.plan?.isLifetime != true {
-                await store.loadProducts()
+            .task {
+                await store.refreshEntitlements()
             }
-        }
-        .task {
-            await store.refreshEntitlements()
+    }
+
+    @ViewBuilder private var content: some View {
+        if store.isLoaded && !store.hasPro {
+            paywall
+        } else {
+            List {
+                if !store.isLoaded {
+                    Section { ProgressView("Checking your plan") }
+                } else {
+                    activePlan
+                    if store.plan?.isLifetime != true { purchaseOptions }
+                }
+                if let message = store.message {
+                    Section { Text(message).accessibilityIdentifier("pro.purchaseMessage") }
+                }
+                accountActions
+                Section {
+                    Link("Privacy Policy", destination: Self.privacyURL)
+                    Link("Terms of Use", destination: Self.termsURL)
+                } footer: {
+                    Text("Pro includes all current and future PulsHealth app features. PulsHealth server, hosting and other services are separate. Apple Health permissions determine what data you can read.")
+                }
+            }
         }
     }
 
-    @ViewBuilder private var upgrade: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(context.title).font(.largeTitle.bold())
-                Text(context.explanation).foregroundStyle(.secondary)
+    // MARK: - Paywall (not yet Pro)
+
+    private var paywall: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                hero
+                benefits
+                planPicker
+                if let message = store.message {
+                    Text(message)
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("pro.purchaseMessage")
+                }
+                // At accessibility sizes a pinned bar would cover the plans.
+                if dynamicTypeSize.isAccessibilitySize { purchaseBar }
             }
-            .padding(.vertical, 6)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
         }
-        .listRowBackground(Color.clear)
-
-        planComparison
-
-        purchaseOptions
+        .background(Color(.systemGroupedBackground))
+        .safeAreaInset(edge: .bottom) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                purchaseBar
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.systemGroupedBackground))
+            }
+        }
     }
+
+    private var hero: some View {
+        VStack(spacing: 10) {
+            // The app's own mark, as on the first-run Welcome page.
+            Image("Logo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 64, height: 64)
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+            Text(context.title)
+                .font(.title.weight(.heavy))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            Text(context.explanation)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var benefits: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            paywallBenefit("Every year, not just 30 days", detail: "Export and sync your full history", symbol: "clock.arrow.circlepath")
+            paywallBenefit("Sync every data type", detail: "Free syncs 5. Pro syncs them all.", symbol: "arrow.triangle.2.circlepath")
+            paywallBenefit("Every future feature", detail: "New app features, included", symbol: "sparkles")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func paywallBenefit(_ title: String, detail: String, symbol: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 40, height: 40)
+                .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var planPicker: some View {
+        VStack(spacing: 8) {
+            ForEach(choices) { product in planCard(product) }
+            if choices.isEmpty {
+                if store.isBusy {
+                    ProgressView("Contacting the App Store")
+                } else {
+                    Text("Pro purchases are currently unavailable. You can keep using Free.")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    Button("Try again") { Task { await store.loadProducts() } }
+                }
+            }
+        }
+    }
+
+    private func planCard(_ product: Product) -> some View {
+        let selected = selectedProduct?.id == product.id
+        let savings = isAnnual(product) ? annualSavingsPercent(product) : nil
+        let nameLayout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+        let name = nameLayout {
+            Text(planName(product)).font(.headline)
+            if let savings {
+                Text("Save \(savings)%")
+                    .font(.caption.weight(.bold))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Color.accentColor, in: Capsule())
+            }
+        }
+        let price = Text(product.displayPrice).font(.headline)
+        return Button { selectedID = product.id } label: {
+            HStack(spacing: 12) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(selected ? Color.accentColor : Color(.tertiaryLabel))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    name
+                    Text(planDetail(product)).font(.subheadline).foregroundStyle(.secondary)
+                    if dynamicTypeSize.isAccessibilitySize { price }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if !dynamicTypeSize.isAccessibilitySize { price }
+            }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(store.isBusy)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+        .accessibilityIdentifier(isLifetime(product) ? "pro.lifetime" : (isAnnual(product) ? "pro.annual" : "pro.monthly"))
+    }
+
+    private var purchaseBar: some View {
+        VStack(spacing: 10) {
+            if let selected = selectedProduct {
+                Button {
+                    Task { await store.purchase(selected) }
+                } label: {
+                    Group {
+                        if store.isBusy { ProgressView().tint(.white) } else { Text("Continue") }
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.roundedRectangle(radius: 14))
+                .controlSize(.large)
+                .disabled(store.isBusy)
+                .accessibilityIdentifier(isLifetime(selected) ? "pro.buyLifetime" : "pro.subscribe")
+                Text(isLifetime(selected)
+                     ? "\(selected.displayPrice) once. No subscription."
+                     : "\(selected.displayPrice)/\(isAnnual(selected) ? "year" : "month"), renews automatically. Cancel anytime in the App Store.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { legalLinks }
+                VStack(spacing: 8) { legalLinks }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .tint(.secondary)
+            .padding(.bottom, 4)
+        }
+    }
+
+    @ViewBuilder private var legalLinks: some View {
+        Button("Restore") { Task { await store.restore() } }.disabled(store.isBusy)
+        Button("Redeem code") { redeemingCode = true }.disabled(store.isBusy)
+        Link("Terms", destination: Self.termsURL)
+        Link("Privacy", destination: Self.privacyURL)
+    }
+
+    private func planDetail(_ product: Product) -> String {
+        if isLifetime(product) { return "Pay once, yours forever" }
+        if isAnnual(product) { return "\((product.price / 12).formatted(product.priceFormatStyle))/month, billed yearly" }
+        return "Cancel anytime"
+    }
+
+    /// Yearly against twelve months of Monthly, from live StoreKit prices.
+    private func annualSavingsPercent(_ annual: Product) -> Int? {
+        guard let monthly = store.products.first(where: { $0.id == SubscriptionStore.monthlyID }),
+              monthly.price > 0 else { return nil }
+        let full = monthly.price * 12
+        let percent = NSDecimalNumber(decimal: (full - annual.price) / full * 100).doubleValue
+        return percent >= 5 ? Int(percent.rounded(.down)) : nil
+    }
+
+    // MARK: - Your plan (Pro)
 
     @ViewBuilder private var purchaseOptions: some View {
         Section {
@@ -205,58 +404,7 @@ struct ProView: View {
             }
             Button("Redeem Code") { redeemingCode = true }.disabled(store.isBusy)
             Button("Restore Purchases") { Task { await store.restore() } }.disabled(store.isBusy)
-            if !store.hasPro { Button("Continue with Free") { dismiss() } }
         }
-    }
-
-    private var planComparison: some View {
-        Section {
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(spacing: 12) { comparisonCards }
-                } else {
-                    HStack(alignment: .top, spacing: 12) { comparisonCards }
-                }
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-        } footer: {
-            Text("Unlimited means all history Apple Health permits. Both plans include all formats and unlimited file exports.")
-        }
-    }
-
-    @ViewBuilder private var comparisonCards: some View {
-        comparisonCard("Free", history: "30 days", types: "Up to 5", highlighted: false)
-        comparisonCard("Pro", history: "Unlimited", types: "Unlimited", highlighted: true)
-    }
-
-    private func comparisonCard(_ title: String, history: String, types: String, highlighted: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(highlighted ? Color.accentColor : .secondary)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(history).font(.title2.bold())
-                Text("Export & sync history")
-                    .font(.subheadline).foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            Divider()
-            VStack(alignment: .leading, spacing: 4) {
-                Text(types).font(.headline)
-                Text("Sync data types")
-                    .font(.subheadline).foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            highlighted ? Color.accentColor.opacity(0.08) : Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 16))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
     }
 
     private func isLifetime(_ product: Product) -> Bool { product.id == SubscriptionStore.lifetimeID }
