@@ -241,6 +241,27 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
+### 2.6 (39) uploaded to App Store Connect (2026-12-11)
+
+Archived with Xcode 27.2 from clean committed source `346db0a` on
+`app/release-2.6-39` (#493). That is `main` at `ca54397`, with the
+redesigned Pro paywall (#491), plus the version bump and release copy. The
+[candidate iOS checks](https://github.com/PulsHealth/pulshealth/actions/runs/48911374189)
+passed on Xcode 26.5 and 27.0, and `main`'s CI passed at `ca54397`. The
+exported IPA keeps the fixed bundle identifier, HealthKit and
+background-delivery entitlements, no debugging entitlement and no bundled
+StoreKit configuration. Its hash, the archive, matching dSYMs and the
+candidate record are kept privately. The upload was a second distribution
+export of the same archive, signed automatically, so its bytes may differ from
+the hashed IPA.
+
+Xcode reported **Upload succeeded** and the package processing. Not yet
+verified in App Store Connect: processing or TestFlight availability, a 2.6
+version record, What's New, review notes or build selection. Not submitted for
+review. No sandbox purchase has been tested on a physical device. US Pro prices
+were already $2/$12/$24 on the public store (see
+[subscriptions.md](subscriptions.md#us-prices)).
+
 ### 2.5 (38) internal TestFlight (2026-12-02)
 
 Apple confirmed tester availability for the signed archive from
