@@ -68,9 +68,8 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 3. Open Connections > + > PulsHealth database > Sign in & continue.
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
 5. Choose types and history, then tap Apply to start syncing. The connection shows its database address and status.
-6. Connection settings offers a local name, sync settings and Health Access.
 
-ACCOUNT DELETION: Settings > User > "Delete PulsHealth Account" > "Delete my account and data". Access stops immediately; records are erased automatically, with retry if interrupted. A private status link confirms completion. No support request is needed.
+ACCOUNT DELETION: Settings > User > "Delete PulsHealth Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion. No support request is needed.
 
 WHAT YOU SHOULD SEE
 
@@ -84,6 +83,10 @@ WITHOUT A DATABASE
 
 After completing onboarding, open Export to create CSV, JSON or JSONL files. Share or Save to Files opens the share sheet. No network request is made; temporary files are deleted after sharing and at launch.
 
+PRO (optional in-app purchase)
+
+Plans: Yearly (preselected), Lifetime, Monthly at US $12/year, $24 once, $2/month. Without Pro, Settings > PulsHealth Free opens the paywall: Continue buys the selected plan; renewal terms, Restore, Redeem code, Terms (standard EULA) and Privacy are below it. Sandbox installs may get a 30-day early-user gift (Settings > Complimentary Pro); Your plan then lists the same plans under Choose billing. Free needs no purchase; hosting is separate.
+
 WHY WE DECLARE NSAllowsLocalNetworking
 
 HTTP is allowed only for local-network databases (localhost, *.local, unqualified names, private IPs), enforced in app validation. No NSAllowsArbitraryLoads. Public databases and the PulsHealth database require HTTPS.
@@ -93,7 +96,6 @@ HEALTHKIT (Guideline 5.1.3)
 - Read-only. The app never calls a HealthKit write API.
 - Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the configured database, exports the user shares, or one-time request delivery explicitly approved by the user.
 - Health samples are staged only for requested exports, in temporary storage excluded from backup. Analysis summaries stay on-device and are also backup-excluded.
-- Medication sync/exports use installation-local random UUID aliases. A protected, backup-excluded registry keeps opaque Apple concept identifiers and aliases without dose events or names. Only aliases leave the device; deleting the app creates new aliases.
 
 CAMERA
 
@@ -101,11 +103,11 @@ Used to read database pairing and Data Request QR codes. No frame is stored or s
 
 URL SCHEME (puls://)
 
-puls://pair links ask for host confirmation and fill database fields; a new connection is reviewed before Apply starts syncing. The sign-in sheet returns a pairing link. Request links show data, dates, purpose and recipient before sharing.
+puls://pair links ask for host confirmation and fill database fields; a new connection is reviewed before Apply starts syncing. Request links show data, dates, purpose and recipient before sharing.
 
 DATA REQUESTS
 
-Settings > Create Request: choose types and dates, leave direct delivery off, create a link, then open it via Settings > Open or Scan Request. Review and tap Generate & Share for a ZIP. HTTPS delivery uses Generate & Send to the displayed receiver; partial exports require Send Available Data. There is no ongoing sync, study enrollment or research consent process.
+Settings > Create Request: choose types and dates, leave direct delivery off, create a link, then open it via Settings > Open or Scan Request. Review and tap Generate & Share for a ZIP. There is no ongoing sync, study enrollment or research consent process.
 
 BACKGROUND MODES
 
@@ -254,7 +256,33 @@ manual retry with the same submission ID. No ongoing collection, participant
 account, institutional verification, or study enrollment is implemented.
 See docs/requests.md for the receiver contract. Use synthetic data for review.
 
-## Pro purchases (2.2)
+## Pro purchases
+
+### 2.6: redesigned paywall and new prices
+
+Build 2.6 (39) replaces the Free/Pro comparison with a short paywall (#491):
+the app icon, the headline "All your health history. Every data type.", three
+benefits and plan cards in the order Yearly, Lifetime, Monthly. Yearly is
+preselected and shows its saving and per-month price, computed from StoreKit
+prices. A pinned Continue button buys the selected plan. One line under it
+states the price and whether it renews, followed by Restore, Redeem code,
+Terms and Privacy. Pro, Lifetime and gift users still see Your plan.
+
+A reviewer will probably not see the new paywall first. App Review installs use
+the sandbox, where `AppTransaction` reports original version 1.0. That is below
+build 23, so the install qualifies for the 30-day early-user gift (issue #290).
+Settings then reads Complimentary Pro, and Your plan offers the same three
+products under Choose billing. The PRO block in the notes describes both paths.
+
+US base prices are $2.00/month, $12.00/year and $24.00 Lifetime (previously
+$1.99, $9.99 and $20.00); see [subscriptions.md](subscriptions.md#us-prices).
+If review asks about prices: they are set in App Store Connect, and the app
+shows StoreKit's localized prices without hard-coding any.
+
+The notes no longer mention medications: 2.5 retired medication collection
+from the app (#482).
+
+### 2.2: first Pro release
 
 Build 2.2 (28) and its Monthly, Yearly and Lifetime products were submitted on
 2026-10-19. See [2.2-copy.md](2.2-copy.md) for the submitted review notes and

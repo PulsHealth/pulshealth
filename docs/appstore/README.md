@@ -11,6 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
+| [`2.6-copy.md`](2.6-copy.md) | What's New, review and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Preparation only. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
 | [`2.4-copy.md`](2.4-copy.md) | Release notes and reviewer walkthrough for the replacement 2.4 (33) submission. |
 | [`2.3-copy.md`](2.3-copy.md) | Prepared 2.3 release notes and updated first-sync review instructions; no upload or submission implied. |
@@ -239,6 +240,27 @@ changes, revisit them in the same pull request:
 | What ships to the store | [Release record](#release-record) — these documents describe the shipped binary, not whatever `main` happens to be |
 
 ## Release record
+
+### 2.6 (39) uploaded to App Store Connect (2026-12-11)
+
+Archived with Xcode 27.2 from clean committed source `346db0a` on
+`app/release-2.6-39` (#493). That is `main` at `ca54397`, with the
+redesigned Pro paywall (#491), plus the version bump and release copy. The
+[candidate iOS checks](https://github.com/PulsHealth/pulshealth/actions/runs/48911374189)
+passed on Xcode 26.5 and 27.0, and `main`'s CI passed at `ca54397`. The
+exported IPA keeps the fixed bundle identifier, HealthKit and
+background-delivery entitlements, no debugging entitlement and no bundled
+StoreKit configuration. Its hash, the archive, matching dSYMs and the
+candidate record are kept privately. The upload was a second distribution
+export of the same archive, signed automatically, so its bytes may differ from
+the hashed IPA.
+
+Xcode reported **Upload succeeded** and the package processing. Not yet
+verified in App Store Connect: processing or TestFlight availability, a 2.6
+version record, What's New, review notes or build selection. Not submitted for
+review. No sandbox purchase has been tested on a physical device. US Pro prices
+were already $2/$12/$24 on the public store (see
+[subscriptions.md](subscriptions.md#us-prices)).
 
 ### 2.5 (38) internal TestFlight (2026-12-02)
 
