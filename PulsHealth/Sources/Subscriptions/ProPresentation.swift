@@ -6,7 +6,7 @@ enum ProContext: Equatable {
 
     var title: String {
         switch self {
-        case .plan: "More history. More sync."
+        case .plan: "All your health history. Every data type."
         case .exportHistory: "Export your full history."
         case .syncTypes(let count): "Sync all \(count) selected types."
         case .syncHistory: "Keep your history in sync."
@@ -16,7 +16,7 @@ enum ProContext: Equatable {
 
     var explanation: String {
         switch self {
-        case .plan: "Export your history. Keep every health data type in sync."
+        case .plan: "Go beyond the last 30 days."
         case .exportHistory: "Your export selection is saved. Pro lets you include older Apple Health data."
         case .syncTypes: "Keep your full selection with unlimited automatic sync types."
         case .syncHistory: "Pro removes the app’s 30-day history limit for automatic sync."

@@ -3,7 +3,7 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "displayPrice": "20.00",
+      "displayPrice": "24.00",
       "familyShareable": false,
       "internalID": "10000004",
       "localizations": [
@@ -41,7 +41,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "1.99",
+          "displayPrice": "2.00",
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "10000002",
@@ -63,7 +63,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "9.99",
+          "displayPrice": "12.00",
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "10000003",

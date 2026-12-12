@@ -2,6 +2,7 @@ import Foundation
 import XCTest
 import SwiftUI
 import Security
+import StoreKitTest
 import PulsHealthSync
 @testable import PulsHealth
 
@@ -445,6 +446,53 @@ final class AppModelTests: XCTestCase {
             attachment.name = "Connected type flow \(tab)"
             attachment.lifetime = .keepAlways
             add(attachment)
+            window.isHidden = true
+        }
+    }
+
+    /// The paywall with the StoreKit fixture's products, at the default size
+    /// and an accessibility size. Set TEST_RUNNER_PULS_RENDER_DIR to also
+    /// write the PNGs to a host folder for design review.
+    func testPaywallRendersWithProductsOnPhoneAndAtLargeText() async throws {
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        if os.majorVersion == 26 && os.minorVersion == 5 {
+            throw XCTSkip("iOS 26.5 StoreKitTest regression FB22237318; see SubscriptionStoreTests")
+        }
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Pro", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: url)
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+        let subscriptions = SubscriptionStore(entitlementReader: { false })
+        defer { subscriptions.stop() }
+        await subscriptions.refreshEntitlements()
+        await subscriptions.loadProducts()
+        XCTAssertEqual(subscriptions.products.count, 3)
+        XCTAssertFalse(subscriptions.hasPro)
+        let h = try await makeModel(subscriptions: subscriptions)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let renderDir = ProcessInfo.processInfo.environment["PULS_RENDER_DIR"].map { URL(fileURLWithPath: $0) }
+        for (textSize, height) in [(DynamicTypeSize.large, 852.0), (.accessibility3, 2400.0)] {
+            let window = UIWindow(windowScene: scene)
+            window.frame = CGRect(x: 0, y: 0, width: 393, height: height)
+            let controller = UIHostingController(rootView:
+                NavigationStack { ProView() }.environment(h.model).dynamicTypeSize(textSize))
+            window.rootViewController = controller
+            window.makeKeyAndVisible()
+            controller.view.frame = window.bounds
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(500))
+            let image = UIGraphicsImageRenderer(size: window.bounds.size).image { _ in
+                controller.view.drawHierarchy(in: controller.view.bounds, afterScreenUpdates: true)
+            }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "Paywall \(textSize)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            if let renderDir, let png = image.pngData() {
+                try FileManager.default.createDirectory(at: renderDir, withIntermediateDirectories: true)
+                try png.write(to: renderDir.appendingPathComponent("paywall-\(textSize).png"))
+            }
             window.isHidden = true
         }
     }
