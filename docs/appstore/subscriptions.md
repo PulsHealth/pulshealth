@@ -27,15 +27,16 @@ The app displays Apple's localized price, not a hard-coded USD amount.
 | Annual | $12.00 | $9.99 |
 | Lifetime | $24.00 | $20.00 |
 
-Other territories use Apple-calculated prices from the US base price. On
-2026-12-11 the US App Store listed all three products at the new prices. Other
-public storefronts already showed recalculated prices for Monthly, Annual and
-Lifetime: UK £2/£12/£25, Germany €2/€14/€29, Japan ¥300/¥2,000/¥4,000,
-Canada $3/$17/$35, Australia $3/$19/$39 and India ₹199/₹1,199/₹2,499. Not
-yet verified in App Store Connect: that every territory follows the US base
-price, and that existing subscribers keep their earlier price. The paywall and
-local `Pro.storekit` use the same prices; the app always shows Apple's
-localized price.
+Other territories use Apple-calculated prices from the US base price. App Store
+Connect, checked 2026-12-11, shows Monthly and Annual moved to the new prices
+on **2026-11-11**: Monthly in 138 countries or regions and Annual in 171. The
+rest kept prices that already matched, such as Japan's ¥300 Monthly. Both
+subscriptions still list their **Starting Price** (US $1.99 and $9.99) as
+preserved pricing, so existing subscribers keep their earlier price. Public
+storefronts showed, for Monthly, Annual and Lifetime: UK £2/£12/£25, Germany
+€2/€14/€29, Japan ¥300/¥2,000/¥4,000, Canada $3/$17/$35, Australia
+$3/$19/$39 and India ₹199/₹1,199/₹2,499. The paywall and local `Pro.storekit`
+use the same prices; the app always shows Apple's localized price.
 
 ## Lifetime option (issue #299)
 

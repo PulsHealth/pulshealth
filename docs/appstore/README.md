@@ -11,7 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
-| [`2.6-copy.md`](2.6-copy.md) | What's New, review and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Preparation only. |
+| [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Submitted 2026-12-11. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
 | [`2.4-copy.md`](2.4-copy.md) | Release notes and reviewer walkthrough for the replacement 2.4 (33) submission. |
 | [`2.3-copy.md`](2.3-copy.md) | Prepared 2.3 release notes and updated first-sync review instructions; no upload or submission implied. |
@@ -241,7 +241,7 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
-### 2.6 (39) uploaded to App Store Connect (2026-12-11)
+### 2.6 (39) submitted for App Review (2026-12-11)
 
 Archived with Xcode 27.2 from clean committed source `346db0a` on
 `app/release-2.6-39` (#493). That is `main` at `ca54397`, with the
@@ -255,12 +255,15 @@ candidate record are kept privately. The upload was a second distribution
 export of the same archive, signed automatically, so its bytes may differ from
 the hashed IPA.
 
-Xcode reported **Upload succeeded** and the package processing. Not yet
-verified in App Store Connect: processing or TestFlight availability, a 2.6
-version record, What's New, review notes or build selection. Not submitted for
-review. No sandbox purchase has been tested on a physical device. US Pro prices
-were already $2/$12/$24 on the public store (see
-[subscriptions.md](subscriptions.md#us-prices)).
+Xcode reported **Upload succeeded**. App Store Connect then showed build 39 as
+**Ready to Submit** in the internal PulsHealth group. On 2026-12-11 version 2.6
+was created with the What's New from [2.6-copy.md](2.6-copy.md), build 39 and
+updated review notes, and was submitted at 6:30 PM Pacific. It shows **Waiting
+for Review**, with manual release selected. The demo account stays in the
+sign-in fields. No in-app purchase was part of the submission. US Pro prices
+were already $2/$12/$24 (see [subscriptions.md](subscriptions.md#us-prices)).
+No sandbox purchase was tested on a physical device before submission. Apple
+approval and public release are not yet verified.
 
 ### 2.5 (38) internal TestFlight (2026-12-02)
 
