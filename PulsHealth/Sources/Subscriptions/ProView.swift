@@ -134,7 +134,7 @@ struct ProView: View {
         VStack(alignment: .leading, spacing: 14) {
             paywallBenefit("Every year, not just 30 days", detail: "Export and sync your full history", symbol: "clock.arrow.circlepath")
             paywallBenefit("Sync every data type", detail: "Free syncs 5. Pro syncs them all.", symbol: "arrow.triangle.2.circlepath")
-            paywallBenefit("Every future feature", detail: "New app features, included", symbol: "sparkles")
+            paywallBenefit("Every future app feature", detail: "Hosting is sold separately", symbol: "sparkles")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

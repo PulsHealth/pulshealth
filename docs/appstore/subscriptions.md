@@ -148,11 +148,16 @@ sandbox device; archives never use this local configuration.
 
 The Quiet Native plan page opens from the PulsHealth Free/Pro row in Settings
 and from contextual upgrade prompts. Older exports, older sync history, an over-five sync selection and Data
-Requests explain the relevant limit. Billing choices select a product; a separate
-button states its localized price and billing period before starting purchase.
-The yearly option is selected initially; all three purchase options offer the same app access. Lifetime shows a one-time
-Buy button and no subscription renewal terms.
-Formats, raw readings and aggregates are explicitly included with Free.
+Requests explain the relevant limit. Before purchase the page is a short paywall:
+the app logo, one headline, three benefits (full history, every sync type, future
+app features with hosting stated as separate) and plan cards for Yearly, Lifetime
+and Monthly, each showing its localized price. Yearly is selected initially and
+shows its saving against twelve months of Monthly and its per-month price, both
+computed from live StoreKit prices. A pinned Continue button starts purchase of
+the selected product; directly under it one line states the selected price and
+period and that it renews automatically until canceled in the App Store (Lifetime:
+a one-time price, no subscription). Restore, Redeem code, Terms and Privacy links
+follow. All three purchase options offer the same app access.
 
 Active subscribers see their verified plan and renewal or end date rather than
 another sales pitch. A free offer-code transaction is described as complimentary
