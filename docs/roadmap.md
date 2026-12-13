@@ -11,26 +11,29 @@ IDs (OSS-4, APP-11, …) refer to [the open-source plan](open-source-plan.md).
 
 ## 1. The next app release
 
-The release record documents **2.3 (30)** replacing build 29 in App Review on
-2026-10-22. Read [that entry](appstore/README.md#23-30-replacement-submitted-for-app-review-2026-10-22)
-for source, test and submission evidence. Verify App Store Connect before
-claiming approval, public availability or choosing another build number.
+**2.6 (39)** is on the store, released on 2026-12-12; read
+[its entry](appstore/README.md#26-39-released-2026-12-12) for source, review
+and release evidence. `PulsHealth/project.yml` still says 2.6 (39): the
+version and build are bumped in the pull request that prepares the next
+candidate, as in #483 and #493. Verify App Store Connect before claiming
+approval, public availability or choosing another build number.
 
-- The maintainer confirmed that the Explore/Export tap bug is working and the
-  purchase lifecycle has been tested on 2026-10-20. Keep these confirmations
-  distinct from automated test evidence.
-- Unsupported HealthKit type construction found in cached 2.1 (22) crash reports
-  was fixed in [#256](https://github.com/PulsHealth/pulshealth/pull/256), already
-  included in the candidate. The unspecific sync crash report
+- **The next upload must use build 40 or higher.** Builds through 39 have all
+  been uploaded.
+- The sandbox purchase on a physical device listed in
+  [2.6-copy.md](appstore/2.6-copy.md#acceptance-before-submitting) (buy
+  Monthly, Yearly and Lifetime at $2/$12/$24, relaunch, Restore, Redeem code)
+  was not recorded before release. Do it on the released build, or before the
+  next one.
+- The early-user Pro gift's retirement review (#290) falls due within 90 days
+  of the first public 2.2 release, which was showing Ready for Distribution on
+  2026-10-22: by about 2027-01-20. See § 2.
+- The unspecific sync crash report
   [#210](https://github.com/PulsHealth/pulshealth/issues/210) still needs the
   reporter's build and stack before it can be attributed or closed.
-- The aggregate-options crash found in refreshed 2.1 (22) reports on
-  2026-10-22 is fixed in build 29 and retained in replacement build 30. Monitor the affected
-  Same as Sync toggle and released-build reports for recurrence.
-  See [crash diagnostics](appstore/crash-diagnostics.md#aggregate-options-crash-found-on-2026-10-22).
-- After Apple approval, verify public availability and update the shipped-version
-  record. Keep the review account available while a submission still needs it.
-  Source, archive, test and device evidence are in
+- After Apple approves the next version, verify public availability and add it
+  to the release record and its "Version | Released" table. Source, archive,
+  test and device evidence are in
   [`appstore/README.md`](appstore/README.md#release-record); the older
   [`release-readiness-2026-10-08.md`](release-readiness-2026-10-08.md) is historical.
 

@@ -11,7 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
-| [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Submitted 2026-12-11. |
+| [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Released 2026-12-12. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
 | [`2.4-copy.md`](2.4-copy.md) | Release notes and reviewer walkthrough for the replacement 2.4 (33) submission. |
 | [`2.3-copy.md`](2.3-copy.md) | Prepared 2.3 release notes and updated first-sync review instructions; no upload or submission implied. |
@@ -241,7 +241,19 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
-### 2.6 (39) submitted for App Review (2026-12-11)
+### 2.6 (39) released (2026-12-12)
+
+Apple's review-complete email arrived on 2026-12-12 at 11:02 AM Pacific, which
+left 2.6 at Pending Developer Release (manual release). The maintainer released
+it the same day at about 7:00 PM Pacific to all 175 countries and regions;
+App Store Connect then showed **2.6 Ready for Distribution** and no longer
+listed 2.5. `main` at `b3058d5` matches the archived source `346db0a` in all
+app and package code (only `PulsHealth/README.md`'s prices differ); there is no
+app tag, since `v*` tags publish the server images. Still open: the sandbox
+purchase on a physical device from [2.6-copy.md](2.6-copy.md) § Acceptance
+was never recorded. **The next upload must use build 40 or higher.**
+
+#### Submission (2026-12-11)
 
 Archived with Xcode 27.2 from clean committed source `346db0a` on
 `app/release-2.6-39` (#493). That is `main` at `ca54397`, with the
@@ -262,8 +274,7 @@ updated review notes, and was submitted at 6:30 PM Pacific. It shows **Waiting
 for Review**, with manual release selected. The demo account stays in the
 sign-in fields. No in-app purchase was part of the submission. US Pro prices
 were already $2/$12/$24 (see [subscriptions.md](subscriptions.md#us-prices)).
-No sandbox purchase was tested on a physical device before submission. Apple
-approval and public release are not yet verified.
+No sandbox purchase was tested on a physical device before submission.
 
 ### 2.5 (38) internal TestFlight (2026-12-02)
 
@@ -275,6 +286,8 @@ passed on Xcode 26.5 and 27.0. The verified IPA hash, matching dSYM and upload
 receipt are retained privately. A physical-device sync delivered 71 heart-rate
 points linked to the test workout. On 2026-12-03, App Store Connect confirmed
 submission of 2.5 (38) and showed Waiting for Review. Manual release is selected.
+Apple approved it, and the maintainer released it to all countries on
+2026-12-10 at about 10:21 AM Pacific.
 
 ### 2.5 (37) internal TestFlight (2026-12-01)
 
@@ -679,7 +692,10 @@ only are noted under the release that superseded them.
 
 | Version | Released | Notes |
 |---|---|---|
-| 1.6 (19) | 2026-10-01 | Current version on the store. Explore, Export, Sync and Settings tabs; Explore analyses of a type's past year, with summaries kept on the device; an Export builder that needs no database (CSV or JSONL, optionally zipped); iOS 27 limited Health history handled without overwriting what the app cannot read; a four-page first run whose Health page cannot be skipped, calling the sync destination "your database". Also carries 1.5's pairing from a link, the Camera app or the clipboard, and recent-data-first background sync. Built with Xcode 27.0 (iOS 27.0 SDK). Submitted 2026-09-30, approved and released automatically 2026-10-01. Screenshots from the simulator with the demo fixtures (`listing.md` § Screenshots). The review instance received no uploads. 1.5 (16) and 1.6 (17, 18) went to TestFlight only. |
+| 2.6 (39) | 2026-12-12 | Current version on the store. The redesigned Pro paywall (#491): Yearly, Lifetime and Monthly plan cards with the yearly saving; US prices $2/$12/$24, set in App Store Connect on 2026-11-11. Manual release. See the dated entry above. |
+| 2.5 (38) | 2026-12-10 | Connections and Data Requests, partial workout stream reads (#481), medication collection retired (#482). Manual release. 2.5 (34–37) went to TestFlight only. |
+| 2.0–2.4 | 2026-10 | Release dates are not recorded in this table; see the dated entries above (2.2 (28) showed Ready for Distribution on 2026-10-22). |
+| 1.6 (19) | 2026-10-01 | Explore, Export, Sync and Settings tabs; Explore analyses of a type's past year, with summaries kept on the device; an Export builder that needs no database (CSV or JSONL, optionally zipped); iOS 27 limited Health history handled without overwriting what the app cannot read; a four-page first run whose Health page cannot be skipped, calling the sync destination "your database". Also carries 1.5's pairing from a link, the Camera app or the clipboard, and recent-data-first background sync. Built with Xcode 27.0 (iOS 27.0 SDK). Submitted 2026-09-30, approved and released automatically 2026-10-01. Screenshots from the simulator with the demo fixtures (`listing.md` § Screenshots). The review instance received no uploads. 1.5 (16) and 1.6 (17, 18) went to TestFlight only. |
 | 1.4 (15) | 2026-09-19 | Self-hosted sync: first-run onboarding with QR pairing, Keychain token, per-server sync state, capabilities-gated UI, published type vocabulary. Build 14 was rejected under 5.2.5 ("Apple" in the subtitle) and 5.1.1(iv) (a skippable pre-permission screen); build 15 fixed both. Reviewed on an iPad Air 11-inch (M3). |
 | 1.3 | 2026-01-24 | CSV/JSON export app with QR data requests. |
 
