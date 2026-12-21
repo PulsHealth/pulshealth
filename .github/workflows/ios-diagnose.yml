@@ -1,0 +1,82 @@
+# Temporary: finds which suite makes the Xcode 27.0 machine stop answering.
+# Removed before this branch is merged.
+name: Diagnose iOS 27
+
+on:
+  pull_request:
+    paths: [".github/workflows/ios-diagnose.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulshealth-ios-diagnose-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: Diagnose ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: package
+            args: --suite package
+          - name: hosted
+            args: --suite app --only-testing PulsHealthHostedTests
+          - name: ui
+            args: --suite app --only-testing PulsHealthUITests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+      - name: Describe the machine
+        run: |
+          sw_vers; sysctl hw.memsize hw.ncpu; df -h /
+          xcrun simctl list runtimes; ls -d /Applications/Xcode*.app
+      - run: brew install xcodegen
+      - name: Test under a watchdog
+        timeout-minutes: 28
+        env:
+          ARTIFACTS: ${{ runner.temp }}/ios-results
+          WATCH: ${{ runner.temp }}/watch
+        run: |
+          mkdir -p "$WATCH"
+          (
+            while sleep 10; do
+              {
+                date -u
+                memory_pressure -Q || true
+                df -h / | tail -1
+                ps -axo pid,rss,%cpu,etime,comm -m | head -8
+                tail -n 2 "$ARTIFACTS"/*-tests.log 2>/dev/null | cut -c1-300
+              } >> "$WATCH/watch.log" 2>&1
+              # A runaway app takes the whole machine down with it, evidence
+              # included. Record where it is, then stop it.
+              ps -axo pid=,rss=,comm= | awk '$2 > 2500000 && /PulsHealth|xctest/ {print $1}' | while read -r pid; do
+                sample "$pid" 3 -file "$WATCH/sample-$pid.txt" || true
+                kill -9 "$pid" || true
+              done
+            done
+          ) &
+          watchdog=$!
+          trap 'kill "$watchdog" || true' EXIT
+          python3 scripts/test-ios.py --ios 27.0 --signed --download-runtime --artifacts "$ARTIFACTS" ${{ matrix.args }}
+      - name: Show what the watchdog saw
+        if: always()
+        run: |
+          tail -n 60 "$RUNNER_TEMP/watch/watch.log" || true
+          head -n 120 "$RUNNER_TEMP"/watch/sample-*.txt || true
+          tail -n 40 "$RUNNER_TEMP"/ios-results/*-tests.log || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-diagnose-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/watch
+            ${{ runner.temp }}/ios-results/*.log
+            ${{ runner.temp }}/ios-results/*.json
+            ${{ runner.temp }}/ios-results/*.xcresult
+          retention-days: 3
+          if-no-files-found: warn
