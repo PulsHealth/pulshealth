@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { sanitizeSitePayload, trackSiteEvent, type SiteEvent } from "@/lib/site-analytics";
+import { isUnmeasuredPage, sanitizeSitePayload, trackSiteEvent, type SiteEvent } from "@/lib/site-analytics";
 
 import {analyticsPreferenceEvent, excludedInThisBrowser, appStorePlacement} from "@/lib/analytics-preferences";
 
@@ -19,7 +19,7 @@ export function SiteAnalytics() {
       return sanitizeSitePayload(type, payload, location.pathname);
     };
     function install() {
-      if (excludedInThisBrowser()) return;
+      if (excludedInThisBrowser() || isUnmeasuredPage(location.pathname)) return;
       if (!document.getElementById("site-analytics")) {
         const script = document.createElement("script");
         script.id = "site-analytics";
