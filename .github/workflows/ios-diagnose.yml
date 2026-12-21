@@ -1,5 +1,5 @@
-# Temporary: finds which suite makes the Xcode 27.0 machine stop answering.
-# Removed before this branch is merged.
+# Temporary: finds why xcodebuild never starts building the app on the
+# Xcode 27.0 machines. Removed before this branch is merged.
 name: Diagnose iOS 27
 
 on:
@@ -22,61 +22,59 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: package
-            args: --suite package
-          - name: hosted
-            args: --suite app --only-testing PulsHealthHostedTests
-          - name: ui
-            args: --suite app --only-testing PulsHealthUITests
+          - { name: this branch, ref: "", xcode: "27.0", os: "27.0", xcodegen: "" }
+          - { name: main, ref: main, xcode: "27.0", os: "27.0", xcodegen: "" }
+          - { name: older XcodeGen, ref: "", xcode: "27.0", os: "27.0", xcodegen: "2.48.0" }
+          - { name: Xcode 27.2, ref: "", xcode: "27.2", os: "27.2", xcodegen: "" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
-      - name: Describe the machine
+        with:
+          ref: ${{ matrix.ref }}
+      - run: sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer"
+      - name: Install XcodeGen
+        env:
+          VERSION: ${{ matrix.xcodegen }}
         run: |
-          sw_vers; sysctl hw.memsize hw.ncpu; df -h /
-          xcrun simctl list runtimes; ls -d /Applications/Xcode*.app
-      - run: brew install xcodegen
-      - name: Test under a watchdog
-        timeout-minutes: 28
+          if [ -z "$VERSION" ]; then
+            brew install xcodegen
+          else
+            curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+              "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+            unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+            echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Test the app, and look inside a build that stands still
+        timeout-minutes: 32
         env:
           ARTIFACTS: ${{ runner.temp }}/ios-results
           WATCH: ${{ runner.temp }}/watch
         run: |
           mkdir -p "$WATCH"
+          xcodebuild -version; xcodegen --version
           (
+            log="$ARTIFACTS/app-tests.log" size=0 still=0
             while sleep 10; do
-              {
-                date -u
-                memory_pressure -Q || true
-                df -h / | tail -1
-                ps -axo pid,rss,%cpu,etime,comm -m | head -8
-                tail -n 2 "$ARTIFACTS"/*-tests.log 2>/dev/null | cut -c1-300
-              } >> "$WATCH/watch.log" 2>&1
-              # A runaway app takes the whole machine down with it, evidence
-              # included. Record where it is, then stop it.
-              ps -axo pid=,rss=,comm= | awk '$2 > 2500000 && /PulsHealth|xctest/ {print $1}' | while read -r pid; do
-                sample "$pid" 3 -file "$WATCH/sample-$pid.txt" || true
-                kill -9 "$pid" || true
-              done
+              now=$(stat -f %z "$log" 2>/dev/null || echo 0)
+              if [ "$now" = 0 ] || [ "$now" != "$size" ]; then size=$now still=0; continue; fi
+              still=$((still + 10))
+              if [ "$still" = 240 ]; then
+                ps -axo pid,ppid,%cpu,etime,command | grep -v CoreSimulator/Volumes | grep -i "xcode\|swb\|ibtool\|actool" | cut -c1-260 > "$WATCH/processes.txt"
+                for name in xcodebuild SWBBuildService; do
+                  for pid in $(pgrep -x "$name"); do sample "$pid" 3 -file "$WATCH/$name-$pid.txt" > /dev/null 2>&1 || true; done
+                done
+                pkill -9 -x xcodebuild || true
+              fi
             done
           ) &
           watchdog=$!
           trap 'kill "$watchdog" || true' EXIT
-          python3 scripts/test-ios.py --ios 27.0 --signed --download-runtime --artifacts "$ARTIFACTS" ${{ matrix.args }}
-      - name: Show what the watchdog saw
+          python3 scripts/test-ios.py --ios "${{ matrix.os }}" --signed --download-runtime --artifacts "$ARTIFACTS" --suite app
+      - name: Show what stood still
         if: always()
         run: |
-          tail -n 60 "$RUNNER_TEMP/watch/watch.log" || true
-          head -n 120 "$RUNNER_TEMP"/watch/sample-*.txt || true
-          tail -n 40 "$RUNNER_TEMP"/ios-results/*-tests.log || true
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: ios-diagnose-${{ matrix.name }}
-          path: |
-            ${{ runner.temp }}/watch
-            ${{ runner.temp }}/ios-results/*.log
-            ${{ runner.temp }}/ios-results/*.json
-            ${{ runner.temp }}/ios-results/*.xcresult
-          retention-days: 3
-          if-no-files-found: warn
+          cd "$RUNNER_TEMP"
+          cat watch/processes.txt || true
+          for f in watch/xcodebuild-*.txt watch/SWBBuildService-*.txt; do echo "== $f"; head -n 260 "$f" || true; done
+          grep "Test Case .*\(passed\|failed\)" ios-results/app-tests.log | tail -n 200 || true
+          tail -n 30 ios-results/app-tests.log || true
+          cat ios-results/receipt.json || true
