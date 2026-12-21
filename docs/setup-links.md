@@ -1,0 +1,119 @@
+# Setup links
+
+A setup link connects the PulsHealth app to your server and asks for the data
+you need, so the person who opens it does not look for each type in a list of
+eighty. They see one screen with your server's address and everything the link
+asks for, switch off what they do not want to send, and tap **Continue**. iOS
+then asks for Health access and the sync starts.
+
+It is for anyone who receives Health data on a server of their own: a coach or
+clinic with an app, a study, or a household setting up a second phone. For data
+collected through PulsHealth's own server, see
+[data requests](collection-requests.md).
+
+> Setup links need an app version that supports them. An older version ignores
+> the part that names the data: it pairs as usual, and the person chooses the
+> types by hand.
+
+## The link
+
+Send people this address. It opens a page that helps them install the app first
+if they need to, then opens the link in it:
+
+```
+https://pulshealth.com/setup/#url=…&token=…&user=…&types=…&daily=…&workouts=…
+```
+
+The same items also work as a link that opens the app directly, for a page or
+QR code shown to people who already have it. It is the
+[pairing link](setup.md#4-pair-the-app-and-choose-what-to-sync) with the data added:
+
+```
+puls://pair?url=…&token=…&user=…&types=…&daily=…&workouts=…
+```
+
+| Item | Required | Value |
+|---|---|---|
+| `url` | yes | Your server's address, the one the app adds `/v1/batches` to. `https://`; plain `http://` only for a host on the local network. |
+| `token` | yes | The bearer token the app sends with every request. |
+| `user` | yes | A UUID you choose for this person. The app sends it as `X-User-ID`. |
+| `types` | no | Type identifiers, separated by commas. Each reading is sent as it was recorded. |
+| `daily` | no | Type identifiers, separated by commas. Each is sent as one value a day: a total for types that add up, such as steps, and an average for the rest, such as weight. |
+| `workouts` | no | `enhanced` for heart rate, pace, splits and the rest of a workout's detail, `routes` for GPS routes, or both separated by a comma. Only with `HKWorkoutTypeIdentifier` in `types`. |
+
+Percent-encode every value. A link with neither `types` nor `daily` is an
+ordinary pairing link.
+
+Type identifiers are the ones in [`catalog.json`](protocol/catalog.json), such
+as `HKQuantityTypeIdentifierBodyMass`. An identifier the phone cannot send is
+left out, and the screen says how many were. That happens when one is
+misspelled, needs a newer iOS, or is in `daily` but has no daily value, such as
+sleep.
+
+### Example
+
+Body weight, body fat and workouts with their detail and routes, plus daily
+steps:
+
+```
+https://pulshealth.com/setup/#url=https%3A%2F%2Fsync.example.com&token=REPLACE_WITH_TOKEN&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass,HKQuantityTypeIdentifierBodyFatPercentage,HKWorkoutTypeIdentifier&daily=HKQuantityTypeIdentifierStepCount&workouts=enhanced,routes
+```
+
+## One link for each person
+
+Give every person their own `user` and their own `token`, and make the link for
+them. Two people with the same `user` become one person's data. With a token of
+their own, you can stop one phone without touching the others.
+
+- **Your own receiver.** Any server that speaks the
+  [sync protocol](protocol/README.md) works. Create the UUID and the token when
+  you invite someone, and answer 403 when a token arrives with another
+  `X-User-ID`.
+- **The PulsHealth server stack.** Issue a
+  [device token](../server/README.md#tokens) for a new UUID and add the data to
+  the link it prints:
+
+  ```bash
+  make devices ARGS='issue --user <uuid> --name "Client 1042" --no-qr'
+  ```
+
+Treat the link like a password. Send it to that person only, and make a new one
+if it goes astray. On the page's address everything after the `#` stays in the
+browser: it is not sent to pulshealth.com, and that page loads no analytics.
+
+## What the person sees
+
+- Your server's address, marked as not checked by PulsHealth. The app never
+  shows a name or a message from the link, because anyone can write one. Tell
+  people the address to expect.
+- Each type, with how much of it is sent, and a switch to leave it out. GPS
+  routes have a switch of their own.
+- The start date: 30 days back for a new server.
+- What changes if the app already sends data somewhere else. The other server
+  stays saved, so they can switch back.
+
+Nothing is applied, and your server is not contacted, until they tap Continue.
+
+## What your server receives
+
+1. The connection test: `GET /v1/capabilities`, or an empty batch if your server
+   does not have that endpoint
+   ([protocol, section 8.3](protocol/README.md#83-connection-probe)). If it fails,
+   nothing is applied and the person is told to ask for a new link or try again.
+2. The last 30 days, then new data as iOS lets the app run in the background.
+
+Readings carry the name of the app or device that recorded them. The person's
+PulsHealth profile (name, email, date of birth, sex) is not sent to a new
+server.
+
+Allow for three things:
+
+- **They may send less than you asked for.** They can switch types off, now or
+  later, and choose in iOS what the app may read. iOS does not tell an app that
+  access was refused, so the data is simply missing.
+- **The Free plan sends up to five types**, counting a type once however it is
+  sent, and the last 30 days. A link that asks for more shows them how many to
+  switch off, or they can upgrade.
+- **Sending a link again changes the selection.** For the server and user
+  already in use, Continue replaces the token and the chosen data, and keeps the
+  progress so far.
