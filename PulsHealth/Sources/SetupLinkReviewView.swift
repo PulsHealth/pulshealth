@@ -29,6 +29,7 @@ struct SetupLinkReviewView: View {
                 }
                 .disabled(model.isAcceptingSetup)
             }
+            .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle("Setup link")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -55,7 +56,8 @@ struct SetupLinkReviewView: View {
                         Text(verbatim: review.serverLabel)
                             .font(.headline)
                             .textSelection(.enabled)
-                        Label(SetupLinkReview.unverified, systemImage: "exclamationmark.triangle.fill")
+                        // Not a Label: a list spaces its icon like a row's.
+                        Text("\(Image(systemName: "exclamationmark.triangle.fill")) \(SetupLinkReview.unverified)")
                             .font(.footnote)
                             .foregroundStyle(.orange)
                     }
@@ -69,7 +71,9 @@ struct SetupLinkReviewView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
+            // The row is clipped to the section's rounded corners even with no
+            // background, so the icon needs the space above it.
+            .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
         }
     }
 
