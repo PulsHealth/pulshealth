@@ -394,6 +394,10 @@ Sources/
 │                         link has to get through (attached to RootView and to
 │                         OnboardingView, which covers it), and the "Paste
 │                         Pairing Code" row built on the system PasteButton.
+├── SetupLinkReviewView.swift  The review of a setup link, a pairing link that
+│                         also names the data to send: the server, a switch per
+│                         type, what continuing replaces, Continue. Attached to
+│                         the same two views, as a sheet.
 ├── TypeStyle.swift       Category colours and per-type SF Symbols.
 └── BenchmarkView.swift   Throughput test: reads real HealthKit data through a
                           discarding transport with temporary state — touches no
@@ -454,6 +458,15 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   page says a link is waiting; when the flow ends, and at any other time, the
   app switches to the Connections tab and pushes Connections → Database, popping anything
   pushed there.
+- **Setup links.** A pairing code that also names the data to send
+  ([`docs/setup-links.md`](../docs/setup-links.md)) is a whole setup, so it
+  skips the prompt and the Database screen. Tapped, scanned or pasted, it goes
+  to `AppModel.offerSetup`, which shows `SetupLinkReviewView`. Until Continue
+  nothing is applied and the server is not contacted. `acceptSetup` then tests
+  the connection, applies the link (`SetupLinkReview.commit`), asks for Health
+  access and starts the backfill; a failure leaves the configuration and any
+  edits as they were, with the reason on the screen. During first run it also
+  ends the flow. A link and a pairing prompt share one "first link wins" rule.
 - **The PulsHealth database.** The developer's own instance, which anyone may
   ask to join (`web/README.md`, "Access requests"), offered on Connections →
   Database next to your own. The app holds one address for it,

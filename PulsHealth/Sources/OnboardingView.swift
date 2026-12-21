@@ -11,6 +11,10 @@ import PulsHealthSync
 /// accepted payload then waits in `AppModel.confirmedPairing` until the flow
 /// ends: `pairingAwaitsSyncTab` turns true, RootView opens Connections → Database,
 /// and that screen fills its fields from it.
+///
+/// A setup link (`SetupLinkReview`) is a setup in itself. Its review comes up
+/// over the flow, and Continue there applies it, asks iOS about the types the
+/// link named and ends the flow: the last page's question, already answered.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -62,6 +66,7 @@ struct OnboardingView: View {
         // link has to come from here. Not over the iOS Health sheet, and not
         // during the final Apply.
         .pairingLinkPrompt(canPresent: !requestingHealthAccess && !finishing)
+        .setupLinkReview(canPresent: !requestingHealthAccess && !finishing)
         .task {
             // Waits for the stored configuration and the preselected starter
             // set, so "nothing to ask" is never the answer for an empty draft.

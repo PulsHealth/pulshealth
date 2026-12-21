@@ -95,7 +95,14 @@ final class AppModel {
     /// Snapshot of what's actually been pushed to the engine. The Connections tab's
     /// pickers edit `config` freely; changes only reach the engine (and start
     /// backfilling) when `applyChanges()` advances this to match.
-    private(set) var appliedConfig = SyncConfiguration()
+    private(set) var appliedConfig = SyncConfiguration() {
+        didSet {
+            // A setup link can arrive while another change is being applied.
+            // Its review compares the link with what is in use, so it follows.
+            guard !isAcceptingSetup, let review = setupReview else { return }
+            setupReview = review.updated(applied: appliedConfig)
+        }
+    }
     private(set) var savedDestinations: [SavedSyncDestination] = []
     private(set) var activeDestinationID: UUID?
     /// Serializes connection edits across actor suspension points and repeated taps.
@@ -183,6 +190,15 @@ final class AppModel {
     /// Apply, and a link gets no shortcut past that.
     private(set) var confirmedPairing: PairingPayload?
 
+    /// A setup link — a pairing link that also says which data to send — on
+    /// its review screen (`SetupLinkReviewView`), and nowhere else: until
+    /// Continue, nothing is applied and the server it names is not contacted.
+    private(set) var setupReview: SetupLinkReview?
+    /// Continue was tapped, and the server or Apply has not answered yet.
+    private(set) var isAcceptingSetup = false
+    /// Why the last Continue changed nothing, for the review screen.
+    private(set) var setupProblem: String?
+
     /// Types a permission request failed to determine this session. Re-requesting
     /// them just makes the sheet flash and auto-dismiss, so the proactive tab-exit
     /// prompt skips them until something else becomes pending. Session-only on
@@ -249,7 +265,7 @@ final class AppModel {
     }
 
     var reviewRequestsBlocked: Bool {
-        subscriptions.showsGiftWelcome || showsPro || isSettingUpInitialSync || showsOnboarding || dataRequests.pending != nil || dataRequests.isBusy || sharing.invitation != nil || sharing.busy || !sharing.running.isEmpty || pendingServerChange != nil || pairingLinkPrompt != nil
+        subscriptions.showsGiftWelcome || showsPro || isSettingUpInitialSync || showsOnboarding || dataRequests.pending != nil || dataRequests.isBusy || sharing.invitation != nil || sharing.busy || !sharing.running.isEmpty || pendingServerChange != nil || pairingLinkPrompt != nil || setupReview != nil
             || pairingAwaitsSyncTab || lastErrorMessage != nil || stateFileUnreadable
             || needsAuthorization || isSyncingAll || backfillActive || export.isRunning
             || statuses.contains(where: { $0.activity == .syncing })
@@ -1162,7 +1178,8 @@ final class AppModel {
     }
 
     /// Entry point for `onOpenURL`: a tapped `puls://pair?…` link, or the same
-    /// string read from the server's QR code by the iOS Camera app.
+    /// string read from the server's QR code by the iOS Camera app. A link that
+    /// also says which data to send opens its own review (`offerSetup`).
     ///
     /// **A link is untrusted input.** Any web page or app can fire one, so this
     /// never touches the configuration, the draft or the fields. It parses the
@@ -1189,12 +1206,14 @@ final class AppModel {
             // that accepting it delivers; a second link swapping the payload
             // underneath an alert that still names the first host would defeat
             // the whole confirmation.
-            guard pairingLinkPrompt == nil else {
+            guard pairingLinkPrompt == nil, setupReview == nil else {
                 await engine.eventLog.log(.warn, "Pairing link ignored — another one is awaiting an answer")
                 return
             }
             // Never log the link itself: it carries the token. Host only.
             switch PairingPayload.parse(url.absoluteString) {
+            case .success(let payload) where payload.selection != nil:
+                offerSetup(payload)
             case .success(let payload):
                 pairingLinkPrompt = .confirm(payload)
                 await engine.eventLog.log(
@@ -1249,6 +1268,88 @@ final class AppModel {
             let label = pairingConfirmation(for: payload).serverLabel
             Task { await engine.eventLog.log(.info, "Pairing link for \(label) declined") }
         }
+    }
+
+    // MARK: - Setup links
+
+    /// Opens the review of a setup link, whichever way it arrived: opened,
+    /// scanned or pasted. First one wins, as with a pairing link. The review on
+    /// screen must be of the link that Continue accepts.
+    func offerSetup(_ payload: PairingPayload) {
+        guard setupReview == nil, pairingLinkPrompt == nil,
+              let review = SetupLinkReview(payload: payload, applied: appliedConfig) else { return }
+        setupProblem = nil
+        setupReview = review
+        // Never the link: it carries the token. Host only.
+        Task {
+            await engine.eventLog.log(
+                .info, "Setup link for \(review.serverLabel) opened — waiting for review")
+        }
+    }
+
+    /// A switch on the review screen. Ignored once Continue is running, so what
+    /// is applied is what was on screen when it was tapped.
+    func editSetup(_ change: (inout SetupLinkReview) -> Void) {
+        guard !isAcceptingSetup, var review = setupReview else { return }
+        change(&review)
+        setupReview = review
+    }
+
+    /// Cancel. Nothing was applied, so there is nothing to undo.
+    func dismissSetup() {
+        guard !isAcceptingSetup, let review = setupReview else { return }
+        setupReview = nil
+        setupProblem = nil
+        Task { await engine.eventLog.log(.info, "Setup link for \(review.serverLabel) declined") }
+    }
+
+    /// The review's Continue: checks that the server takes the link, applies
+    /// it, asks iOS for Health access and starts the first sync.
+    ///
+    /// The connection test comes first because it can fail without a trace,
+    /// and only now because it hands the server a token and this iPhone's
+    /// identifier, which the person had not agreed to before. A failure of
+    /// any kind leaves the configuration, and any edit in progress, as it was.
+    func acceptSetup(session: URLSession? = nil) async {
+        guard !isAcceptingSetup, let review = setupReview else { return }
+        guard !stateFileUnreadable else {
+            setupProblem = StateUnreadableNotice.message
+            return
+        }
+        isAcceptingSetup = true
+        defer { isAcceptingSetup = false }
+        setupProblem = nil
+        guard review.canContinue(await subscriptions.currentPolicy()) else { return }
+
+        let server = review.payload
+        let result = await testConnection(
+            url: server.serverURL, token: server.token, userID: server.userID, session: session)
+        if let problem = SetupLinkReview.problem(for: result) {
+            setupProblem = problem
+            await engine.eventLog.log(.warn, "Setup link for \(review.serverLabel) not applied: \(result.message)")
+            return
+        }
+
+        let draft = (config, isSettingUpInitialSync, lastErrorMessage)
+        var next = appliedConfig
+        review.commit(to: &next)
+        config = next
+        isSettingUpInitialSync = false
+        lastErrorMessage = nil
+        // Continue was the answer to what a new server means, so the
+        // server-change prompt does not ask again.
+        let applied = await applyConfiguration(
+            syncNewTypes: true, serverChangeConfirmed: true, wholeHistory: !review.keepsConnection)
+        guard applied else {
+            setupProblem = lastErrorMessage ?? "Nothing was changed. Try again."
+            (config, isSettingUpInitialSync, lastErrorMessage) = draft
+            return
+        }
+        setupReview = nil
+        // During first run the link is the setup: iOS has just asked about
+        // exactly the types it named, which is what the flow's last page is for.
+        if showsOnboarding { completeOnboarding() }
+        initialSyncReviewRequested = UUID()
     }
 
     // MARK: - The PulsHealth database

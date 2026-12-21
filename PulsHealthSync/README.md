@@ -172,6 +172,17 @@ the package does with it.
   would replace a different configured server (same normalization as
   `ServerIdentity`), whether the connection is unencrypted — and accepting it
   goes no further than a scan: fields filled and tested, nothing applied.
+- **Setup links.** A pairing link may also name the data to send: `types=`,
+  `daily=` and `workouts=` ([`docs/setup-links.md`](../docs/setup-links.md)).
+  `PairingPayload.selection` (`SetupSelection`) is what this iPhone can send of
+  it; entries it cannot are counted, never shown. A payload with a selection
+  goes to `SetupLinkReview` instead of `PairingConfirmation`: it says which
+  server asks, for what and what continuing replaces, lets each type and the
+  GPS routes be switched off, and `commit(to:)` writes the rest into a copy of
+  the applied configuration, without the previous database's profile.
+  `apply(to:)` never writes the selection. `parse` also takes the address of
+  the page that carries a setup link, `https://pulshealth.com/setup/#url=…`,
+  because that is what people are sent.
 - **Pairing by signing in.** The app's PulsHealth database option gets the
   same code from an account page, through a web sign-in sheet, rather than
   from a QR code. Its database URL is the operator's to choose, so the app

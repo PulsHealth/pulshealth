@@ -1,0 +1,218 @@
+import Foundation
+import Testing
+@testable import PulsHealthSync
+
+/// The review a setup link has to get through. Continue applies the link and
+/// starts sending, so what the screen says about it, and what it writes, is
+/// the security boundary, and it is decided here rather than in a view.
+@Suite struct SetupLinkReviewTests {
+    private let user = "5ea4d000-0000-4000-8000-000000000001"
+    private let otherUser = "5ea4d000-0000-4000-8000-000000000002"
+    private let steps = "HKQuantityTypeIdentifierStepCount"
+    private let weight = "HKQuantityTypeIdentifierBodyMass"
+    private let bodyFat = "HKQuantityTypeIdentifierBodyFatPercentage"
+    private let workouts = HealthTypeCatalog.workoutIdentifier
+
+    /// Weight, body fat, workouts with everything, and daily steps.
+    private var everything: SetupSelection {
+        SetupSelection(
+            rawTypes: [weight, bodyFat, workouts], dailyTypes: [steps],
+            includesEnhancedWorkouts: true, includesRoutes: true)
+    }
+
+    private func review(
+        _ selection: SetupSelection? = nil, url: String = "https://sync.example.test",
+        applied: SyncConfiguration = SyncConfiguration()
+    ) throws -> SetupLinkReview {
+        let payload = PairingPayload(
+            serverURL: URL(string: url)!, token: "s3cr3t-t0ken", userID: user,
+            selection: selection ?? everything)
+        return try #require(SetupLinkReview(payload: payload, applied: applied))
+    }
+
+    /// Everything the screen puts into words.
+    private func words(_ review: SetupLinkReview) -> String {
+        ([review.serverLabel, review.sharingNote] + review.notices
+            + review.items.flatMap { [$0.name, $0.detail] }).joined(separator: "\n")
+    }
+
+    @Test func aPairingCodeHasNothingToReview() {
+        let payload = PairingPayload(
+            serverURL: URL(string: "https://sync.example.test")!, token: "t", userID: user)
+        #expect(SetupLinkReview(payload: payload, applied: SyncConfiguration()) == nil)
+    }
+
+    // MARK: - What it says
+
+    @Test func listsEachTypeWithHowMuchOfItIsSent() throws {
+        let review = try review()
+        #expect(review.items.map(\.id) == [workouts, bodyFat, weight, steps])
+        #expect(review.items.map(\.detail) == [
+            "Each workout, with heart rate, pace and splits", "Every reading", "Every reading",
+            "One total a day",
+        ])
+        #expect(review.serverLabel == "sync.example.test")
+        #expect(review.notices.isEmpty, "a first, encrypted database is the ordinary case")
+    }
+
+    @Test func aTypeSentBothWaysIsOneRow() throws {
+        let review = try review(SetupSelection(rawTypes: [weight], dailyTypes: [weight]))
+        #expect(review.items.map(\.detail) == ["Every reading, and one average a day"])
+    }
+
+    /// The link's words are not the app's: its token and its made-up types
+    /// never appear, only how many of them there were.
+    @Test func neverRepeatsTheLinksOwnText() throws {
+        let link = "puls://pair?url=https://sync.example.test&token=s3cr3t-t0ken&user=\(user)"
+            + "&types=\(weight),Verified%20by%20Apple&daily=AlsoNotAType"
+        let payload = try PairingPayload.parse(link).get()
+        let review = try #require(SetupLinkReview(payload: payload, applied: SyncConfiguration()))
+        #expect(!words(review).contains("Verified"))
+        #expect(!words(review).contains("s3cr3t"))
+        #expect(review.notices == ["2 items in this link can’t be sent from this iPhone and are left out."])
+    }
+
+    @Test func namesTheServerItWouldReplace() throws {
+        let current = SyncConfiguration(
+            serverURL: URL(string: "https://mine.example.test"), authToken: "mine", userID: otherUser)
+        let review = try review(applied: current)
+        #expect(review.effect == .replacesServer(current: "mine.example.test"))
+        #expect(!review.keepsConnection)
+        #expect(review.notices.count == 1)
+        #expect(review.notices.first?.contains("PulsHealth sends to mine.example.test now.") == true)
+        #expect(review.notices.first?.contains("mine.example.test stays saved") == true)
+    }
+
+    @Test func tellsTheSameServerFromAnotherUserOnIt() throws {
+        let url = URL(string: "https://sync.example.test")
+        let same = try review(applied: SyncConfiguration(serverURL: url, userID: user))
+        #expect(same.keepsConnection)
+        #expect(same.notices.first?.contains("replaces its saved token") == true)
+
+        let other = try review(applied: SyncConfiguration(serverURL: url, userID: otherUser))
+        #expect(!other.keepsConnection)
+        #expect(other.notices.first?.contains("as a different user") == true)
+    }
+
+    @Test func saysWhenTheConnectionIsNotEncrypted() throws {
+        let review = try review(url: "http://192.168.1.20:8080")
+        #expect(review.isUnencrypted)
+        #expect(review.notices.contains { $0.contains("not encrypted") })
+    }
+
+    // MARK: - What can be switched off
+
+    @Test func aTypeSwitchedOffIsNotSent() throws {
+        var review = try review()
+        review.set(bodyFat, included: false)
+        review.set("HKQuantityTypeIdentifierHeartRate", included: true)
+        #expect(!review.includes(bodyFat))
+        #expect(review.selection.typeIdentifiers == [weight, workouts, steps], "and nothing can be added")
+        review.set(bodyFat, included: true)
+        #expect(review.selection == everything)
+    }
+
+    @Test func routesGoWithoutTheWorkoutsButNotTheOtherWayRound() throws {
+        var review = try review()
+        #expect(review.offersRoutes)
+        review.includesRoutes = false
+        #expect(review.selection.rawTypes.contains(workouts))
+        #expect(review.selection.includesEnhancedWorkouts)
+        #expect(!review.selection.includesRoutes)
+
+        review.includesRoutes = true
+        review.set(workouts, included: false)
+        #expect(!review.offersRoutes)
+        #expect(!review.selection.includesRoutes)
+    }
+
+    @Test func routesTheLinkDidNotAskForCannotBeSwitchedOn() throws {
+        var review = try review(SetupSelection(rawTypes: [workouts]))
+        #expect(!review.offersRoutes)
+        review.includesRoutes = true
+        #expect(!review.selection.includesRoutes)
+    }
+
+    @Test func theFreePlanLimitsHowManyTypesContinue() throws {
+        let types = Set(HealthTypeCatalog.all.prefix(7).map(\.identifier))
+        var review = try review(SetupSelection(rawTypes: types))
+        #expect(review.typesOverLimit(.free) == 2)
+        #expect(!review.canContinue(.free))
+        #expect(review.canContinue(.unrestricted))
+        for type in types.sorted().prefix(2) { review.set(type, included: false) }
+        #expect(review.canContinue(.free))
+    }
+
+    @Test func nothingLeftToSendCannotContinue() throws {
+        var review = try review(SetupSelection(rawTypes: [weight]))
+        review.set(weight, included: false)
+        #expect(!review.canContinue(.unrestricted))
+        #expect(!(try self.review(SetupSelection(unavailableCount: 3)).canContinue(.unrestricted)))
+    }
+
+    /// The configuration can change under a review that is waiting its turn.
+    @Test func followsTheConfigurationAndKeepsTheChoices() throws {
+        var waiting = try review()
+        waiting.set(weight, included: false)
+        waiting.includesRoutes = false
+        let updated = waiting.updated(applied: SyncConfiguration(
+            serverURL: URL(string: "https://mine.example.test"), userID: otherUser))
+        #expect(updated.id == waiting.id)
+        #expect(updated.effect == .replacesServer(current: "mine.example.test"))
+        #expect(updated.selection == waiting.selection)
+    }
+
+    // MARK: - Continue
+
+    /// The profile was entered for another database. A link must not carry
+    /// someone's name, e-mail or date of birth to a server that never asked.
+    @Test func aNewServerGetsTheRequestAndNotTheProfile() throws {
+        var configuration = SyncConfiguration(
+            enabledTypes: ["HKQuantityTypeIdentifierHeartRate"],
+            startDate: Date(timeIntervalSince1970: 1_500_000_000),
+            serverURL: URL(string: "https://mine.example.test"), authToken: "mine", userID: otherUser)
+        configuration.userName = "Test Person"
+        configuration.userEmail = "person@example.test"
+        configuration.batchSize = 321
+        let review = try review(applied: configuration)
+        review.commit(to: &configuration)
+
+        #expect(configuration.serverURL == URL(string: "https://sync.example.test"))
+        #expect(configuration.authToken == "s3cr3t-t0ken")
+        #expect(configuration.userID == user)
+        #expect(configuration.enabledTypes == [weight, bodyFat, workouts])
+        #expect(configuration.aggregates.map(\.typeIdentifier) == [steps])
+        #expect(configuration.includeWorkoutEnhancedData)
+        #expect(configuration.includeWorkoutRoutes)
+        #expect(configuration.startDate == review.startDate, "the date on screen, not the old database's")
+        #expect(configuration.userProfilePayload.isEmpty)
+        #expect(configuration.batchSize == 321, "settings that are not the link's stay")
+    }
+
+    @Test func theDatabaseInUseKeepsItsProfileAndStartDate() throws {
+        let start = Date(timeIntervalSince1970: 1_500_000_000)
+        var configuration = SyncConfiguration(
+            startDate: start, serverURL: URL(string: "https://sync.example.test"),
+            authToken: "old", userID: user)
+        configuration.userName = "Test Person"
+        let review = try review(applied: configuration)
+        review.commit(to: &configuration)
+        #expect(configuration.authToken == "s3cr3t-t0ken")
+        #expect(configuration.startDate == start)
+        #expect(configuration.userName == "Test Person")
+        #expect(!review.sharingNote.contains("not sent"), "it may have been sent before")
+    }
+
+    @Test func onlyAFailedTestIsAProblem() {
+        #expect(SetupLinkReview.problem(for: .okNoCapabilities) == nil)
+        let failures: [ConnectionTestResult] = [
+            .tokenRejected, .userMismatch(userID: user), .unsupportedProtocol(supportedVersions: [9]),
+            .unreachable("offline"), .serverError(status: 500),
+        ]
+        for failure in failures {
+            let problem = SetupLinkReview.problem(for: failure)
+            #expect(problem != nil)
+            #expect(problem?.contains(user) != true)
+        }
+    }
+}

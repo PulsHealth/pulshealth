@@ -69,6 +69,36 @@ final class ConnectionsNavigationTests: XCTestCase {
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = "Database review"; capture.lifetime = .keepAlways; add(capture)
     }
+    /// Opens a setup link in the running app and reads its review. Whether the
+    /// sheet comes up over what is on screen is something only the app can show.
+    private func openSetupLink(in app: XCUIApplication, capturedAs name: String) {
+        app.open(URL(string: "puls://pair?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001"
+            + "&types=HKQuantityTypeIdentifierBodyMass,HKQuantityTypeIdentifierBodyFatPercentage,HKWorkoutTypeIdentifier"
+            + "&daily=HKQuantityTypeIdentifierStepCount&workouts=enhanced,routes")!)
+        XCTAssertTrue(app.staticTexts["sync.example.invalid"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Send your data to this server?"].exists)
+        XCTAssertTrue(app.switches.matching(NSPredicate(format: "label CONTAINS 'GPS routes'")).firstMatch.exists)
+        XCTAssertTrue(app.buttons["setupLink.continue"].isHittable)
+        Thread.sleep(forTimeInterval: 1) // Let the presentation finish before capturing it.
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = name; capture.lifetime = .keepAlways; add(capture)
+        app.navigationBars["Setup link"].buttons["Cancel"].tap()
+    }
+    func testASetupLinkIsReviewedOverTheConnectionsTab() {
+        let app = launchConnections()
+        openSetupLink(in: app, capturedAs: "Setup link over Connections")
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
+    }
+    func testASetupLinkIsReviewedOverTheFirstRun() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingCompleted", "NO", "-authorizationRequested", "NO"]
+        app.launch()
+        let welcome = app.staticTexts["Unlock your Health Data"]
+        XCTAssertTrue(welcome.waitForExistence(timeout: 15))
+        openSetupLink(in: app, capturedAs: "Setup link over the first run")
+        XCTAssertTrue(welcome.waitForExistence(timeout: 5), "Cancel goes back to the flow, not past it")
+    }
     func testManualSetupAndDataRequestChoicesUseTheRootRouteRegistration() {
         let app = launchConnections()
         app.navigationBars.buttons["Add a connection"].tap()

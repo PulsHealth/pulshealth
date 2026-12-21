@@ -102,6 +102,10 @@ struct ServerSettingsView: View {
         .onChange(of: model.pairingLinkPrompt) { _, prompt in
             if prompt != nil { showScanner = false }
         }
+        // Nor can a setup link's review, which RootView presents too.
+        .onChange(of: model.setupReview?.id) { _, id in
+            if id != nil { showScanner = false }
+        }
         .alert("Currently Full", isPresented: $showSignupNotice) {
             Button("Create Account & Join Waitlist") { openSheet(on: PulsHealthDatabase.signUpURL) }
             Button("Cancel", role: .cancel) {}
@@ -349,7 +353,19 @@ struct ServerSettingsView: View {
     /// It fills the three values and tests them. It never applies anything —
     /// Save & Apply does, and that still runs the server/user-change prompt if
     /// the target moved.
+    ///
+    /// A setup link is the exception: these fields have no place for the data
+    /// it asks for, so it goes to its own review and leaves them alone.
     private func applyPairing(_ payload: PairingPayload) {
+        guard payload.selection == nil else {
+            // The link itself may be what was put in the URL field. Put back
+            // what is applied: an emptied field would disconnect on save.
+            if setup.own.pairingCodeInURLField != nil {
+                setup.own = DatabaseSetup(applied: model.appliedConfig).own
+            }
+            model.offerSetup(payload)
+            return
+        }
         choose(.own)
         signInElsewhere = nil
         setup.receivePairing(payload)
@@ -407,6 +423,8 @@ struct ServerSettingsView: View {
                 // your own database (`DatabaseSetup.receiveSignIn`), filled in
                 // and tested, with a warning naming where it leads.
                 applyPairing(payload)
+                // A setup link's review names the server itself.
+                guard payload.selection == nil else { return }
                 signInElsewhere = DatabaseSetup.databaseLabel(payload.serverURL)
                     ?? payload.serverURL.absoluteString
             case .cancelled:
