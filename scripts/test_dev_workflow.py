@@ -238,14 +238,38 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(runner.owned_devices, {'own-1', 'own-2'})
         self.assertIsNone(runner.device)
 
-    def test_test_failure_is_not_retried_and_project_is_regenerated(self):
+    def test_project_is_regenerated_and_built_without_a_simulator(self):
+        runner = ios.Runner(Path('.'), Path('.'))
+        with patch.object(runner, 'command') as command:
+            runner.build('app')
+        generate, build = [call.args[0] for call in command.call_args_list]
+        self.assertEqual(generate, ['xcodegen', 'generate'])
+        self.assertEqual(build[:2], ['xcodebuild', 'build-for-testing'])
+        self.assertIn('generic/platform=iOS Simulator', build)
+
+    def test_test_failure_is_not_retried(self):
         runner = ios.Runner(Path('.'), Path('.'))
         runner.device = 'owned'
-        with patch.object(runner, 'command', side_effect=[None, RuntimeError('assertion failed')]) as command:
+        with patch.object(runner, 'command', side_effect=RuntimeError('assertion failed')) as command:
             with self.assertRaisesRegex(RuntimeError, 'assertion failed'):
                 runner.test('app')
-        self.assertEqual(command.call_count, 2)
-        self.assertEqual(command.call_args_list[0].args[0], ['xcodegen', 'generate'])
+        self.assertEqual(command.call_count, 1)
+        self.assertEqual(command.call_args.args[0][1], 'test-without-building')
+
+    def test_every_suite_is_built_before_the_simulator_boots(self):
+        steps = []
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        artifacts = Path(temp.name) / 'artifacts'
+        with patch.object(ios.sys, 'argv', ['test-ios.py', '--artifacts', str(artifacts)]), \
+                patch.object(ios.subprocess, 'check_output', return_value='{"runtimes": [{"version": "27.0", "isAvailable": true, "identifier": "r"}]}'), \
+                patch.object(ios, 'fingerprint', return_value='same'), patch.object(ios, 'git', return_value='sha'), \
+                patch.object(ios.Runner, 'command'), \
+                patch.object(ios.Runner, 'build', side_effect=lambda suite, signed: steps.append('build ' + suite)), \
+                patch.object(ios.Runner, 'prepare', side_effect=lambda runtime: steps.append('boot')), \
+                patch.object(ios.Runner, 'test', side_effect=lambda suite, signed, only: steps.append('test ' + suite)):
+            self.assertEqual(ios.main(), 0)
+        self.assertEqual(steps, ['build package', 'build app', 'boot', 'test package', 'test app'])
 
 
 if __name__ == '__main__':

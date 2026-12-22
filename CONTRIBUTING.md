@@ -220,9 +220,9 @@ python3 scripts/test-ios.py --ios 27.0 --signed --suite app
 ```
 
 Set `DEVELOPER_DIR` to the intended Xcode installation; the wrapper never
-changes global Xcode selection. It always regenerates the app project, creates
-an isolated simulator, waits for boot, and saves logs/xcresult/receipt under
-Git's private state directory. CI explicitly permits a missing pinned runtime
+changes global Xcode selection. It always regenerates the app project, builds
+it, then creates an isolated simulator, waits for boot, tests, and saves
+logs/xcresult/receipt under Git's private state directory. CI explicitly permits a missing pinned runtime
 to be downloaded. Only simulator setup gets one fresh-device retry; test
 failures remain failures. Inspect the retained evidence before retrying a job.
 For scoped Keychain acceptance, use `--signed --suite app --only-testing
