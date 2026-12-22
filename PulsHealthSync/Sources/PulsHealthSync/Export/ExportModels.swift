@@ -56,6 +56,22 @@ public enum ExportCSVDateFormat: String, Codable, Sendable, CaseIterable, Identi
         case .iso8601: "ISO 8601"
         }
     }
+
+    /// One instant as this format writes it: the cells of the file, and the
+    /// example the app shows beside each choice.
+    public func text(for date: Date, timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return text(for: date, calendar: calendar)
+    }
+
+    func text(for date: Date, calendar: Calendar) -> String {
+        switch self {
+        case .unixMilliseconds: CSVField.epochMilliseconds(date)
+        case .dateTime: CSVField.dateTime(date, calendar: calendar)
+        case .iso8601: CSVField.iso8601(date, calendar: calendar)
+        }
+    }
 }
 
 /// Optional CSV details. Defaults preserve the existing dataset columns.
@@ -65,6 +81,9 @@ public struct ExportCSVOptions: Codable, Sendable, Equatable {
     /// "Heart Rate" instead of `HKQuantityTypeIdentifierHeartRate`, in the
     /// cells and in the daily summary's column names. File names keep the identifier.
     public var readableTypeNames = false
+    /// The `uuid` column of samples and mood entries. Workouts always keep
+    /// theirs, which their route and stream rows refer to.
+    public var includeRecordIDs = true
     public var includeSourceDetails = false
     public var includeMetadata = false
     /// Data rows per part (headers do not count). Nil disables splitting.

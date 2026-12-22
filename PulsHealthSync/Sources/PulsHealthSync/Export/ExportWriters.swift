@@ -370,9 +370,20 @@ final class CSVExportWriter: ExportWriter {
     private lazy var columnLists: [ExportDataset: [String]] = {
         let hasDetails: Set<ExportDataset> = [.samples, .workouts, .stateOfMind]
         return Dictionary(uniqueKeysWithValues: ExportDataset.allCases.map {
-            ($0, ($0.csvColumns ?? []) + (hasDetails.contains($0) ? detailColumns : []))
+            (dataset: ExportDataset) -> (ExportDataset, [String]) in
+            let base = (dataset.csvColumns ?? []).filter { $0 != "uuid" || keepsID(dataset) }
+            return (dataset, base + (hasDetails.contains(dataset) ? detailColumns : []))
         })
     }()
+
+    /// Whether a dataset's `uuid` column is written (`includeRecordIDs`).
+    private func keepsID(_ dataset: ExportDataset) -> Bool {
+        options.includeRecordIDs || dataset == .workouts
+    }
+
+    private func recordID(_ sample: SyncSample) -> [String] {
+        options.includeRecordIDs ? [sample.uuid.uuidString.lowercased()] : []
+    }
 
     private func columns(for dataset: ExportDataset) -> [String] { columnLists[dataset] ?? [] }
 
@@ -475,11 +486,7 @@ final class CSVExportWriter: ExportWriter {
 
     /// Every instant goes through here, so one option covers every column.
     private func instant(_ date: Date) -> String {
-        switch options.dateFormat {
-        case .unixMilliseconds: CSVField.epochMilliseconds(date)
-        case .dateTime: CSVField.dateTime(date, calendar: dayCalendar)
-        case .iso8601: CSVField.iso8601(date, calendar: dayCalendar)
-        }
+        options.dateFormat.text(for: date, calendar: dayCalendar)
     }
 
     /// The daily summary groups and sorts buckets by their epoch milliseconds
@@ -519,8 +526,7 @@ final class CSVExportWriter: ExportWriter {
     /// PostgreSQL's `uuid::text`, which is lowercase, while Swift (and so the
     /// wire, and the JSONL export) spells a UUID in capitals.
     private func sampleRow(_ sample: SyncSample) -> [String] {
-        [
-            sample.type, sample.unit ?? "", sample.uuid.uuidString.lowercased(),
+        let values: [String] = [
             instant(sample.start), instant(sample.end),
             // A category sample's value is its raw HealthKit integer, as on the
             // server (`category_samples.value`).
@@ -528,16 +534,17 @@ final class CSVExportWriter: ExportWriter {
             sample.category.flatMap { categoryLabels[sample.type]?[$0] } ?? "",
             sample.sourceName ?? "",
         ]
+        return [sample.type, sample.unit ?? ""] + recordID(sample) + values
     }
 
     private func stateOfMindRow(_ sample: SyncSample, _ detail: StateOfMindDetail) -> [String] {
-        [
-            sample.uuid.uuidString.lowercased(),
+        let values: [String] = [
             Self.isoDay(sample.start, calendar: dayCalendar),
             instant(sample.start),
             detail.kind, CSVField.number(detail.valence), detail.valenceClassification,
             detail.labels.joined(separator: ","), detail.associations.joined(separator: ","),
         ]
+        return recordID(sample) + values
     }
 
     private static func isoDay(_ date: Date, calendar: Calendar) -> String {

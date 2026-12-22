@@ -184,37 +184,28 @@ struct ExportView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            DisclosureGroup("More options") {
-                if export.draft.format == .csv {
-                    Picker("Layout", selection: $export.draft.csvOptions.layout) {
-                        ForEach(ExportCSVLayout.allCases) { layout in
-                            Text(layout.title).tag(layout)
-                        }
-                    }
-                    Text(export.draft.csvOptions.layout.explanation)
-                        .font(.caption).foregroundStyle(.secondary)
-                    Picker("Dates", selection: $export.draft.csvOptions.dateFormat) {
-                        ForEach(ExportCSVDateFormat.allCases) { format in
-                            Text(format.title).tag(format)
-                        }
-                    }
-                    Toggle("Readable type names", isOn: $export.draft.csvOptions.readableTypeNames)
-                    Toggle("Source and device details", isOn: $export.draft.csvOptions.includeSourceDetails)
-                    Toggle("Sample metadata", isOn: $export.draft.csvOptions.includeMetadata)
-                    Picker("Split large tables", selection: $export.draft.csvOptions.rowsPerFile) {
-                        Text("Off").tag(Int?.none)
-                        Text("100,000 rows per file").tag(Int?.some(100_000))
-                        Text("1,000,000 rows per file").tag(Int?.some(1_000_000))
-                    }
-                    Text("Details add columns to sample tables. Splitting repeats the header in each numbered file and keeps every record intact.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+            // Same height for every format: JSON has nothing else to choose.
+            if export.draft.format == .csv {
+                NavigationLink { ExportOptionsView() } label: { optionsRow }
+            } else {
                 Toggle("Zip into one file", isOn: $export.draft.zipped)
             }
         } header: {
             Text("Format")
         } footer: {
             if let formatExplanation { Text(formatExplanation) }
+        }
+    }
+
+    /// More options, and what is set there when it is not the usual file.
+    private var optionsRow: some View {
+        let changes = model.export.draft.optionChanges
+        return VStack(alignment: .leading, spacing: 2) {
+            Text("More options")
+            if !changes.isEmpty {
+                Text(changes.joined(separator: ", "))
+                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+            }
         }
     }
 

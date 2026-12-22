@@ -49,9 +49,36 @@ final class ExportOptionsTests: XCTestCase {
         XCTAssertEqual(draft.csvOptions.layout, .datasets)
         XCTAssertEqual(draft.csvOptions.dateFormat, .unixMilliseconds)
         XCTAssertFalse(draft.csvOptions.readableTypeNames)
+        XCTAssertTrue(draft.csvOptions.includeRecordIDs)
+        XCTAssertTrue(draft.optionChanges.isEmpty)
         XCTAssertFalse(draft.csvOptions.includeSourceDetails)
         XCTAssertFalse(draft.csvOptions.includeMetadata)
         XCTAssertNil(draft.csvOptions.rowsPerFile)
+    }
+
+    func testFileOptionsAreRememberedAndTheSelectionIsNot() throws {
+        let suite = "ExportOptionsTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let first = ExportModel(defaults: defaults)
+        first.draft.types = ["HKQuantityTypeIdentifierHeartRate"]
+        first.draft.csvOptions.dateFormat = .dateTime
+        first.draft.csvOptions.includeRecordIDs = false
+        first.draft.zipped = true
+        XCTAssertEqual(first.draft.optionChanges, ["Date and time", "No record IDs", "ZIP"])
+
+        let next = ExportModel(defaults: defaults)
+        XCTAssertEqual(next.draft.csvOptions, first.draft.csvOptions)
+        XCTAssertTrue(next.draft.zipped)
+        XCTAssertTrue(next.draft.types.isEmpty)
+
+        next.draft.csvOptions.layout = .dailySummary
+        let third = ExportModel(defaults: defaults)
+        XCTAssertEqual(third.draft.csvOptions.layout, .datasets, "No aggregates are selected at launch")
+        XCTAssertEqual(third.draft.csvOptions.dateFormat, .dateTime)
+
+        defaults.set(Data("{}".utf8), forKey: "export.fileOptions")
+        XCTAssertEqual(ExportModel(defaults: defaults).draft.csvOptions, ExportCSVOptions())
     }
 
     func testCategoryLabelsUseBundledVocabularyAndKeepUnknownValuesUnknown() {

@@ -321,7 +321,8 @@ compute new totals from raw samples. It pivots the same HealthKit aggregates.
 A summary is bounded to one million series/bucket entries; a larger
 selection is rejected with a suggestion to shorten the range or use dataset files.
 
-**More options** is collapsed by default. **Dates** chooses how every instant
+**More options** opens a page of CSV settings, which the app remembers between
+launches; the selected data is not remembered. **Dates** chooses how every instant
 (`start`, `end`, `timestamp`, `t`, `bucketStart`, `bucketEnd`) is written:
 
 | Dates | Example | Use it for |
@@ -339,6 +340,10 @@ if that matters. Columns that hold a calendar day stay `YYYY-MM-DD`.
 HealthKit identifiers in `type` and `availableMetrics`, and names daily summary
 columns like `Heart Rate average, watch (count/min)`. The device is left out
 when it is all of them. File names and the manifest keep the identifiers.
+
+**Record IDs** is on by default. Turning it off leaves the `uuid` column out of
+samples and mood entries; workouts keep theirs, because their route and stream
+rows refer to it.
 
 To convert a Unix timestamp already in a spreadsheet, divide it by 86,400,000
 and add it to 1 January 1970; the result is in UTC.

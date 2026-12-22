@@ -61,12 +61,52 @@ final class ExportModel {
 
     /// What the next export covers. Lives for the session: leaving the tab
     /// keeps it, a launch starts over.
-    var draft = ExportDraft()
+    var draft: ExportDraft {
+        didSet {
+            if draft.csvOptions != oldValue.csvOptions || draft.zipped != oldValue.zipped { saveOptions() }
+        }
+    }
     private(set) var state: State = .idle
     var showsDraft = true
     private(set) var notice: Notice?
 
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        var draft = ExportDraft()
+        if let saved = Self.savedOptions(in: defaults) {
+            draft.csvOptions = saved.csv
+            draft.zipped = saved.zipped
+        }
+        self.draft = draft
+    }
+
+    // MARK: - More options
+
+    /// How files are written, kept between launches so that readable dates are
+    /// chosen once. Never the selection: types and aggregates start empty.
+    private struct SavedOptions: Codable {
+        var csv: ExportCSVOptions
+        var zipped: Bool
+    }
+
+    private static let optionsKey = "export.fileOptions"
+
+    /// Nil when nothing was saved, or by a version with other options.
+    private static func savedOptions(in defaults: UserDefaults) -> SavedOptions? {
+        guard let data = defaults.data(forKey: optionsKey),
+              var saved = try? JSONDecoder().decode(SavedOptions.self, from: data) else { return nil }
+        // Needs daily aggregates, and a launch starts without any selected.
+        if saved.csv.layout == .dailySummary { saved.csv.layout = .datasets }
+        return saved
+    }
+
+    private func saveOptions() {
+        let options = SavedOptions(csv: draft.csvOptions, zipped: draft.zipped)
+        defaults.set(try? JSONEncoder().encode(options), forKey: Self.optionsKey)
+    }
 
     // MARK: - The draft
 
@@ -328,6 +368,21 @@ struct ExportDraft: Equatable {
         let today = calendar.startOfDay(for: now)
         customStart = calendar.date(byAdding: .day, value: -30, to: today) ?? today
         customEnd = now
+    }
+
+    /// The CSV options that differ from the usual file, in a few words each.
+    var optionChanges: [String] {
+        let usual = ExportCSVOptions()
+        return [
+            csvOptions.dateFormat != usual.dateFormat ? csvOptions.dateFormat.title : nil,
+            csvOptions.readableTypeNames ? "Readable type names" : nil,
+            csvOptions.includeRecordIDs ? nil : "No record IDs",
+            csvOptions.includeSourceDetails ? "Source and device details" : nil,
+            csvOptions.includeMetadata ? "Sample metadata" : nil,
+            csvOptions.layout != usual.layout ? csvOptions.layout.title : nil,
+            csvOptions.rowsPerFile != nil ? "Split tables" : nil,
+            zipped ? "ZIP" : nil,
+        ].compactMap { $0 }
     }
 
     var selectedTypeCount: Int { types.union(aggregates.map(\.typeIdentifier)).count }

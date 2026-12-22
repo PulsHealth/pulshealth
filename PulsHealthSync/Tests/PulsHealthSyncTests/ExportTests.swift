@@ -1129,6 +1129,31 @@ private enum ZipReader {
         }
     }
 
+    @Test func recordIDsCanBeLeftOutExceptWhereRowsReferToThem() throws {
+        for layout in ExportCSVLayout.allCases where layout != .dailySummary {
+            let dir = try Fixture.tempDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
+            var options = ExportCSVOptions(); options.layout = layout; options.includeRecordIDs = false
+            let writer = CSVExportWriter(directory: dir, baseName: "t", options: options)
+            _ = try writer.write(Fixture.batch(samples: [Fixture.quantity(1), Fixture.workout(Fixture.workoutA)]))
+            for file in try writer.finish() {
+                let records = try csv(file.url), header = records[0]
+                #expect(records.allSatisfy { $0.count == header.count })
+                for record in records.dropFirst() {
+                    if let index = header.firstIndex(of: "activityType"), !record[index].isEmpty {
+                        let id = try #require(header.firstIndex(of: "uuid"))
+                        #expect(record[id] == Fixture.workoutA.uuidString.lowercased())
+                    } else {
+                        #expect(record[try #require(header.firstIndex(of: "value"))] == "72", "\(layout)")
+                        if let id = header.firstIndex(of: "uuid") { #expect(record[id].isEmpty) }
+                    }
+                }
+                if layout == .datasets, file.dataset == .samples {
+                    #expect(header == ["type", "unit", "start", "end", "value", "label", "source"])
+                }
+            }
+        }
+    }
+
     @Test func summaryKeepsBothBucketsWhenLocalTimesRepeat() throws {
         // Clocks go back in Los Angeles on 2026-11-01: 01:30 happens twice.
         let dir = try Fixture.tempDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
