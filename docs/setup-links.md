@@ -97,9 +97,14 @@ browser: it is not sent to pulshealth.com, and that page loads no analytics.
 - The start date: 30 days back for a new server.
 - What changes if the app already sends data somewhere else. The other server
   stays saved, so they can switch back.
-- **Privacy details**, a small link at the end. It says that readings carry the
-  name of the app or device that recorded them, and that their name, email and
-  other profile details are not sent.
+- **Privacy details**, a small link at the end. It says that the data goes
+  straight to your server, that readings carry the name of the app or device
+  that recorded them, that their name, email and other profile details are not
+  sent, and how to stop.
+- Above Continue: "By tapping Continue, you agree to send this data to whoever
+  runs this server. They are responsible for it, and PulsHealth can’t get it
+  back. Continue only if you know who sent you the link. You can stop at any
+  time."
 
 Nothing is applied, and your server is not contacted, until they tap Continue.
 

@@ -123,31 +123,31 @@ private func link(_ rest: String) throws -> OneTimeLink {
         try #require(OneTimeReview(link: try link(rest), lastSent: lastSent, now: now, calendar: zone))
     }
 
-    @Test func theFreePlanSendsTheLastThirtyDaysAndSaysSo() throws {
+    @Test func theFreePlanSendsTheLastThirtyDays() throws {
         let review = try review("types=\(weight)&from=2025-01-01")
         #expect(review.dates(.unrestricted)?.lowerBound == midnight(2025, 1, 1, in: zone))
-        #expect(review.datesNote(.unrestricted) == nil)
+        #expect(review.datesProblem(.unrestricted) == nil)
         #expect(!review.isShortened(.unrestricted))
 
         let free = try #require(review.dates(.free))
         #expect(free.lowerBound == midnight(2026, 11, 22, in: zone))
         #expect(review.lastDay(of: free) == midnight(2026, 12, 21, in: zone))
         #expect(review.isShortened(.free))
-        #expect(review.datesNote(.free)?.contains("30 days") == true)
+        #expect(review.datesProblem(.free) == nil, "the dates and the plan say it")
         #expect(review.canContinue(.free))
     }
 
     @Test func aLinkWithoutDatesFitsTheFreePlanExactly() throws {
         let review = try review("types=\(weight)")
         #expect(!review.isShortened(.free))
-        #expect(review.datesNote(.free) == nil)
+        #expect(review.datesProblem(.free) == nil)
     }
 
     @Test func whollyOlderDatesNeedPro() throws {
         let review = try review("types=\(weight)&from=2025-01-01&to=2025-02-01")
         #expect(!review.canContinue(.free))
         #expect(review.isShortened(.free))
-        #expect(review.datesNote(.free) != nil)
+        #expect(review.datesProblem(.free) != nil)
         #expect(review.canContinue(.unrestricted))
     }
 
@@ -155,7 +155,7 @@ private func link(_ rest: String) throws -> OneTimeLink {
         let review = try review("types=\(weight)&from=2027-01-01&to=2027-01-31")
         #expect(!review.canContinue(.unrestricted))
         #expect(!review.isShortened(.free))
-        #expect(review.datesNote(.unrestricted) != nil)
+        #expect(review.datesProblem(.unrestricted) != nil)
     }
 
     /// Export's rule, not sync's: five types is a limit on what stays connected.
@@ -177,6 +177,8 @@ private func link(_ rest: String) throws -> OneTimeLink {
         let again = try review("types=\(weight)", lastSent: now)
         #expect(again.notices.count == 1)
         #expect(again.privacyNotes.contains { $0.hasPrefix("Your name, email") })
+        #expect(!again.privacyNotes.contains { $0.contains("To stop") }, "one copy ends by itself")
+        #expect(!OneTimeReview.agreement.contains("stop"))
     }
 }
 
