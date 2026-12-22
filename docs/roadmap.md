@@ -13,12 +13,12 @@ IDs (OSS-4, APP-11, …) refer to [the open-source plan](open-source-plan.md).
 
 **2.6 (39)** is on the store, released on 2026-12-12; read
 [its entry](appstore/README.md#26-39-released-2026-12-12) for source, review
-and release evidence. `PulsHealth/project.yml` says 2.7 (42), the next
+and release evidence. `PulsHealth/project.yml` says 2.7 (41), the next
 candidate, prepared in [2.7-copy.md](appstore/2.7-copy.md). Verify App Store Connect before claiming
 approval, public availability or choosing another build number.
 
-- **The next upload must use build 42 or higher.** Builds through 40 have all
-  been uploaded, and 41 is reserved for a second internal test of setup links.
+- **The next upload must use build 41 or higher.** Builds through 40 have all
+  been uploaded; 2.7 (40) was for internal TestFlight only.
 - The sandbox purchase on a physical device listed in
   [2.6-copy.md](appstore/2.6-copy.md#acceptance-before-submitting) (buy
   Monthly, Yearly and Lifetime at $2/$12/$24, relaunch, Restore, Redeem code)

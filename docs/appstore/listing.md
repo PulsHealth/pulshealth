@@ -270,7 +270,7 @@ on 2026-10-08; the page confirmed all eleven types with no unfinished setup.
 |---|---|
 | App Store | [id6757657354](https://apps.apple.com/us/app/pulshealth/id6757657354) |
 | Bundle ID | `com.pulsHealth.PulsHealth` — the identifier on the store record, and what `PulsHealth/project.yml`'s `bundleIdPrefix` (`com.pulsHealth`) produces |
-| Version / build | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `PulsHealth/project.yml`. Current release: 2.6 (39), released 2026-12-12 with manual release; 2.7 (40) went to internal TestFlight only and 41 is reserved for a second internal test, so the store upload needs build 42 or higher. Recheck build uniqueness before another upload — see the [Release record](README.md#release-record) |
+| Version / build | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `PulsHealth/project.yml`. Current release: 2.6 (39), released 2026-12-12 with manual release; 2.7 (40) went to internal TestFlight only, so the next upload needs build 41 or higher. Recheck build uniqueness before another upload — see the [Release record](README.md#release-record) |
 | Minimum iOS | 17.0 in `project.yml` |
 | Devices | iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). The store record has been universal since 1.3, and App Store Connect refuses an update that drops a device family the previous version supported ([QA1623](https://developer.apple.com/library/ios/#qa/qa1623/_index.html)); the listing carries an iPad screenshot for the same reason |
 
