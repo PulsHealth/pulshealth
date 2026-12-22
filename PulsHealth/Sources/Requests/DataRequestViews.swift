@@ -138,24 +138,21 @@ struct RequestCodeView: View {
     }
 }
 
-struct OpenDataRequestView: View {
+struct PasteLinkView: View {
     @Environment(AppModel.self) private var model
     @State private var text = ""
-    @State private var scanning = false
     @State private var problem: String?
     var body: some View {
         Form {
             Section {
-                TextField("Paste a PulsHealth request link", text: $text, axis: .vertical)
+                TextField("Link", text: $text, axis: .vertical)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .accessibilityIdentifier("openRequest.link")
-                Button("Open Request") { open() }.disabled(text.isEmpty)
-                Button("Scan Request QR Code", systemImage: "qrcode.viewfinder") { scanning = true }
+                    .accessibilityIdentifier("pasteLink.link")
+                Button("Open") { open() }.disabled(text.isEmpty)
             }
             if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
-        .navigationTitle("Open Request")
-        .codeScanner(isPresented: $scanning) { open($0) }
+        .navigationTitle("Paste a link")
     }
     private func open() {
         do { open(try IncomingCode(text)) }

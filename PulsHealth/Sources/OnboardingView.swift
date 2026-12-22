@@ -145,7 +145,7 @@ struct OnboardingView: View {
                         "Save any of it to CSV, JSON or JSONL files.")
                     feature(
                         "server.rack", "Connections",
-                        "Connect a database or share selected data with others.")
+                        "Connect a server or share selected data with others.")
                 }
             }
         }
@@ -206,10 +206,10 @@ struct OnboardingView: View {
                 bodyText("Keep your own copy or share selected Health data with others.")
                 VStack(alignment: .leading, spacing: 18) {
                     feature(
-                        "externaldrive", "Your database",
-                        "Sync automatically to your own server or PulsHealth.")
+                        "server.rack", "Your server",
+                        "Sync automatically to your own server or PulsHealth’s.")
                     feature(
-                        "person.2", "Data requests",
+                        "person.2", "Share with someone",
                         "Review who’s asking and what they need, then share once or on an ongoing basis.")
                 }
                 // Opens in Safari, outside the app.
