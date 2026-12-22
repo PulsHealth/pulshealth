@@ -191,7 +191,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
       </section>
 
       {session.canDelete && !session.isAdmin ? (
-        // The anchor is the app's Delete PulsHealth Account link
+        // The anchor is the app's Delete Account link
         // (PulsHealthDatabase.deleteAccountURL): App Review wants a link
         // straight to account deletion. Keep the id.
         <section id="delete-account" className="rise" style={{ marginTop: 28, scrollMarginTop: 24 }}>

@@ -79,10 +79,6 @@ struct RawSamplesPickerView: View {
                     }
                 }
             }
-        } header: {
-            Text("Health Categories")
-        } footer: {
-            Text("\(model.config.enabledTypes.count) of \(HealthTypeCatalog.all.count) types send their raw samples: every reading, as recorded.")
         }
     }
 
@@ -127,10 +123,6 @@ private struct TypeCategoryView: View {
             } header: {
                 let enabled = types.count { model.config.enabledTypes.contains($0.identifier) }
                 Text("\(enabled) of \(types.count) on")
-            } footer: {
-                if group == .workouts {
-                    Text("Workout Routes attaches the GPS path to each exported workout. Enhanced Data adds the intra-workout heart-rate / power / cadence / speed curves, per-metric min/avg/max, lap & segment markers, multi-sport splits, and your age (for heart-rate zones). Both apply only to workouts synced from then on; effort scores are always included.")
-                }
             }
         }
         .navigationTitle(group.rawValue)
@@ -253,6 +245,7 @@ private struct WorkoutEnhancedDataToggleRow: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                EnhancedWorkoutInfoButton(note: "Applies to workouts synced from now on.", includesAge: true)
             }
         }
         .padding(.vertical, 2)

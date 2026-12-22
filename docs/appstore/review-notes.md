@@ -69,7 +69,7 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
 5. Choose types and history, then tap Apply to start syncing. The connection shows its database address and status.
 
-ACCOUNT DELETION: Settings > User > "Delete PulsHealth Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion. No support request is needed.
+ACCOUNT DELETION: Settings > Profile > "Delete Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion. No support request is needed.
 
 WHAT YOU SHOULD SEE
 
@@ -159,7 +159,7 @@ approves it, and an email invites them to choose a password. Signing in happens 
 receives is the pairing code the connection page makes for this iPhone. There
 is no third-party or social login, so Sign in with Apple is not required
 (4.8). Creating an account happens in the same sheet (Create Account), not in
-Safari. Deletion (5.1.1(v)): Delete PulsHealth Account under Settings → User, whether or not the iPhone is connected, opens the account page's deletion
+Safari. Deletion (5.1.1(v)): Delete Account under Settings → Profile, whether or not the iPhone is connected, opens the account page's deletion
 section directly (`/account#delete-account`). Delete my account and data signs
 the person out and disconnects their iPhones, then automatically erases the
 account and records, with retry if interrupted. A private receipt page distinguishes
@@ -188,7 +188,7 @@ sheet. The app deletes its copy when the share sheet reports completion, on
 Delete Export, when another export starts, and at every launch. The files hold
 the selected health data plus a manifest with the user ID, the app's random
 device ID, the time zone and row counts — no token, no database URL, and none of
-the name/e-mail/date-of-birth fields from Settings → User. The share sheet's
+the name/e-mail/date-of-birth fields from Settings → Profile. The share sheet's
 Copy action is excluded. CSV offers dataset, per-type, combined and daily-summary
 layouts, category labels, and collapsed optional source/device, metadata and
 row-splitting controls. These do not change JSONL or where data is sent.
@@ -229,7 +229,7 @@ The app does not interpret any of them; it copies them.
 
 Record the six steps above on a device with a little Health data in it, using
 the demo account. Show the sign-in sheet, the Test Connection success row and
-the connection's counter moving, then Delete PulsHealth Account opening the
+the connection's counter moving, then Delete Account opening the
 account page (without deleting), and the Export tab through to the share
 sheet. Do not use a real person's health history.
 

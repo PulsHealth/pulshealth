@@ -169,7 +169,7 @@ struct RootView: View {
             syncPath = [.server(scan: false)]
             selection = .sync
         }
-        // Save & Apply on Settings, the User page, the Database screen or the
+        // Save & Apply on Settings, the Profile page, the Database screen or the
         // Connections tab's Apply bar can all raise the server/user-change prompt; show it
         // above every tab.
         .serverChangePrompt()

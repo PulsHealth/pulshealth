@@ -160,6 +160,9 @@ struct AggregatePreviewPane: View {
     let days: Int
     let color: Color
     @Binding var readout: String?
+    /// The unit as the host says it; the aggregate's own when nil.
+    var unit: String?
+    /// False when the host already shows the unit beside the title.
     var showsUnit = true
     @State private var buckets: [HealthExplorer.AggregateBucket] = []
     @State private var isComputing = true
@@ -178,7 +181,8 @@ struct AggregatePreviewPane: View {
                 // corner is where its unit label is.
                 AggregatePreviewChart(
                     buckets: buckets, function: config.function,
-                    unit: showsUnit ? config.unitString : nil, color: color, readout: $readout)
+                    unit: unit ?? config.unitString,
+                    showsUnit: showsUnit, color: color, readout: $readout)
                 .opacity(isComputing ? 0.6 : 1)
                 .overlay(alignment: .topLeading) {
                     if isComputing { ProgressView().controlSize(.small).padding(6) }

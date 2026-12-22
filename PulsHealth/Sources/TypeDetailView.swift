@@ -2,8 +2,7 @@ import SwiftUI
 import PulsHealthSync
 
 /// Connections → type: everything we know about one type's sync state. A header
-/// (icon, name, what it is doing now) over `TypeSyncDetailsSections`, which
-/// the Type page can embed on its own under "Sync details".
+/// (icon, name, what it is doing now) over `TypeSyncDetailsSections`.
 struct TypeDetailView: View {
     let status: TypeSyncStatus
 
@@ -75,14 +74,13 @@ extension TypeSyncStatus {
     }
 }
 
-/// The per-type sync sections, as `Section`s for a `List` or `Form`: Status,
-/// Volume, Timeline, Server (when the server reports stats or a reconciliation
-/// ran), the last error, and the actions. No header and no title, so a host
-/// can put them under its own (`TypeDetailView`) or inside a `DisclosureGroup`.
-/// Self-contained: the server stats refresh and the reset confirmation are
+/// How one type's sync is going, as `Section`s for a `List`: four numbers, the
+/// last error if there is one, the two actions, and everything else under
+/// Technical details. The server stats refresh and the reset confirmation are
 /// attached here, not to the host.
 struct TypeSyncDetailsSections: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let status: TypeSyncStatus
     @State private var confirmReset = false
 
@@ -97,70 +95,18 @@ struct TypeSyncDetailsSections: View {
     }
 
     @ViewBuilder var body: some View {
-        if DesignTrial.typeSync.on { trialSections } else { currentSections }
-    }
-
-    /// Trial 11: how it is going in four numbers, two actions, and the rest
-    /// under one line for whoever needs it.
-    @ViewBuilder private var trialSections: some View {
         Section {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .top), count: 2), spacing: 16) {
+            LazyVGrid(columns: gridColumns, spacing: 16) {
                 StatTile(label: "Last sync", value: state.lastSyncAt?.relativeString ?? "Never")
-                StatTile(label: isActivitySummary ? "Days sent" : "Readings sent", value: state.totalSamplesExported.compactString)
-                StatTile(label: "Oldest", value: state.earliestExported?.formatted(date: .abbreviated, time: .omitted) ?? "None")
-                StatTile(label: "Newest", value: state.latestExported?.formatted(date: .abbreviated, time: .omitted) ?? "None")
+                StatTile(
+                    label: isActivitySummary ? "Days sent" : "Readings sent",
+                    value: state.totalSamplesExported.compactString)
+                StatTile(label: "Oldest", value: day(state.earliestExported))
+                StatTile(label: "Newest", value: day(state.latestExported))
             }
             .padding(.vertical, 6)
-        }
-        if let error = state.lastError {
-            Section("Last error") {
-                Text(error).font(.subheadline).foregroundStyle(.red)
-                if status.isPaused, let paused = status.pausedUntilText { Text(paused).foregroundStyle(.orange) }
-            }
-        }
-        Section {
-            Button("Sync Now") { Task { await model.syncOne(status.id) } }
-            Button("Send Everything Again", role: .destructive) { confirmReset = true }
-                .disabled(status.activity != .idle)
-                .confirmationDialog(
-                    "Send all \(status.descriptor.displayName) data again? Your database skips what it already has.",
-                    isPresented: $confirmReset, titleVisibility: .visible
-                ) {
-                    Button("Send Again", role: .destructive) { Task { await model.resetType(status.id) } }
-                }
-        }
-        Section {
-            DisclosureGroup("Technical details") {
-                LabeledContent("First sync complete", value: state.backfillComplete ? "Yes" : "No")
-                LabeledContent("Uploaded", value: state.totalBytesUploaded.byteString)
-                LabeledContent("Uploads", value: state.totalBatchesUploaded.formatted())
-                LabeledContent("Deletions sent", value: state.totalDeletionsExported.formatted())
-                if let latency = state.lastObservedLatency {
-                    LabeledContent("Delay to upload", value: latency.shortDuration)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private var currentSections: some View {
-        Section("Status") {
-            LabeledContent("Backfill complete", value: state.backfillComplete ? "Yes" : "No")
-            LabeledContent(isActivitySummary ? "Day watermark" : "Anchor") {
-                if isActivitySummary {
-                    Text(state.latestExported?.formatted(date: .abbreviated, time: .omitted) ?? "none")
-                        .foregroundStyle(state.latestExported == nil ? .secondary : .primary)
-                } else if let anchorData = state.anchorData {
-                    Text("\(anchorData.count) bytes").monospacedDigit()
-                } else {
-                    Text("none (will export from start date)")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if let rate = status.currentRate {
-                LabeledContent("Current rate", value: "\(Int(rate)) samples/s")
-            }
             if let eta = status.estimatedSecondsRemaining {
-                LabeledContent("Backfill ETA", value: eta.shortDuration)
+                LabeledContent("Time left", value: "About \(eta.shortDuration)")
             }
         }
         .task { if model.serverSupportsStats { await model.refreshServerStats() } }
@@ -168,150 +114,147 @@ struct TypeSyncDetailsSections: View {
             if supported { Task { await model.refreshServerStats() } }
         }
 
-        Section("Volume") {
-            LabeledContent(
-                isActivitySummary ? "Days exported" : "Samples exported",
-                value: state.totalSamplesExported.formatted())
-            if !isActivitySummary {
-                LabeledContent("Deletions exported", value: state.totalDeletionsExported.formatted())
-            }
-            LabeledContent("Batches uploaded", value: state.totalBatchesUploaded.formatted())
-            LabeledContent("Bytes uploaded (gzip)", value: state.totalBytesUploaded.byteString)
-            if state.totalBatchesUploaded > 0 {
-                LabeledContent(
-                    "Avg batch size",
-                    value: (state.totalSamplesExported / max(1, state.totalBatchesUploaded)).formatted()
-                )
-            }
-        }
+        if let error = state.lastError { errorSection(error) }
 
-        Section("Timeline") {
-            LabeledContent("Earliest sample", value: state.earliestExported?.formatted() ?? "None")
-            LabeledContent("Latest sample", value: state.latestExported?.formatted() ?? "None")
-            LabeledContent("Last sync", value: state.lastSyncAt.map { "\($0.formatted()) (\($0.relativeString))" } ?? "Never")
-            if let duration = state.lastSyncDuration {
-                LabeledContent("Last batch duration", value: duration.shortDuration)
+        Section {
+            Button("Sync Now") {
+                Task { await model.syncOne(status.id) }
             }
-            // Only a server that reports its counts fills these in, and
-            // only for a batch that carried this type alone.
-            if let accepted = state.lastBatchAccepted {
-                LabeledContent("Last batch new in database", value: accepted.formatted())
-            }
-            if let duplicates = state.lastBatchDuplicates {
-                LabeledContent("Last batch already in database", value: duplicates.formatted())
-            }
-            if let latency = state.lastObservedLatency {
-                LabeledContent("Sample to upload latency", value: latency.shortDuration)
-            }
-        }
-
-        // Server-side rows come from GET /v1/stats, which only a server
-        // advertising `stats` offers; a past reconciliation stays visible.
-        if model.serverSupportsStats || state.lastReconcileAt != nil {
-            Section("Database") {
-                if model.serverSupportsStats {
-                    if let stats = model.serverStats[status.id] {
-                        LabeledContent("Rows in database") {
-                            Text(Int(stats.rows).formatted()).monospacedDigit()
-                        }
-                        LabeledContent("Batches received", value: Int(stats.batches).formatted())
-                        LabeledContent("Earliest row", value: stats.earliest?.formatted() ?? "None")
-                        LabeledContent("Latest row", value: stats.latest?.formatted() ?? "None")
-                        if let at = stats.lastBatchAt {
-                            LabeledContent("Last batch", value: "\(at.formatted()) (\(at.relativeString))")
-                        }
-                    } else if let error = model.serverStatsError {
-                        Text("Stats unavailable: \(error)").font(.caption).foregroundStyle(.secondary)
-                    } else {
-                        Text("No rows for this type yet").foregroundStyle(.secondary)
+            Button("Send Everything Again", role: .destructive) { confirmReset = true }
+                // A reset under a running sync is undone by that run's next
+                // state write; the engine refuses it, and the button says so.
+                .disabled(status.activity != .idle)
+                // On the button, not the sections: a modifier on the whole
+                // builder would attach one dialog per section.
+                .confirmationDialog(
+                    isActivitySummary
+                        ? "Send all \(status.descriptor.displayName) data again from the start date? Days already in your database are updated."
+                        : "Send all \(status.descriptor.displayName) data again from the start date? Your database skips what it already has.",
+                    isPresented: $confirmReset, titleVisibility: .visible
+                ) {
+                    Button("Send Again", role: .destructive) {
+                        Task { await model.resetType(status.id) }
                     }
                 }
-                if let at = state.lastReconcileAt {
-                    LabeledContent("Last reconciliation") {
-                        VStack(alignment: .trailing) {
-                            Text(at.relativeString)
-                            if let summary = state.lastReconcileSummary {
-                                Text(summary).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if let error = state.lastError {
-            Section {
-                Text(error).font(.caption).foregroundStyle(.red)
-                if let at = state.lastErrorAt {
-                    LabeledContent("At", value: at.formatted())
-                }
-                if status.isPaused, let paused = status.pausedUntilText {
-                    LabeledContent("Automatic sync", value: paused)
-                }
-            } header: {
-                Text("Last error")
-            } footer: {
-                if status.isPaused {
-                    Text("This upload failed in a way that retrying alone won’t fix, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours. Sync This Type Now tries again right away, and changing the database settings lifts the pause.")
-                }
-            }
         }
 
         Section {
-            Button("Sync This Type Now") {
-                Task { await model.syncOne(status.id) }
+            DisclosureGroup("Technical details") {
+                progressRows
+                databaseRows
+                if supportsReconciliation { reconcileRow }
             }
-            if supportsReconciliation {
-                Button {
-                    Task { await model.reconcile(status.id) }
-                } label: {
-                    if model.reconciling.contains(status.id) {
-                        HStack {
-                            Text("Reconciling…")
-                            Spacer()
-                            ProgressView()
+        }
+    }
+
+    private var gridColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), alignment: .top), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+    }
+
+    private func day(_ date: Date?) -> String {
+        date?.formatted(date: .abbreviated, time: .omitted) ?? "None"
+    }
+
+    private func errorSection(_ error: String) -> some View {
+        Section("Last error") {
+            Text(error).font(.subheadline).foregroundStyle(.red)
+            if let at = state.lastErrorAt {
+                LabeledContent("At", value: at.formatted(date: .abbreviated, time: .shortened))
+            }
+            if status.isPaused, let paused = status.pausedUntilText {
+                LabeledContent("Automatic sync") {
+                    HStack(spacing: 8) {
+                        Text(paused)
+                        DetailsButton(label: "About paused syncs") {
+                            Text("Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours.")
+                            Text("Sync Now tries again right away. Changing the database settings also lifts the pause.")
                         }
-                    } else {
-                        Text("Reconcile with Database")
                     }
                 }
-                .disabled(model.reconciling.contains(status.id))
             }
-            Button(
-                isActivitySummary
-                    ? "Reset Progress (recompute everything)"
-                    : "Reset Anchor (re-export everything)",
-                role: .destructive
-            ) {
-                confirmReset = true
+        }
+    }
+
+    // MARK: - Technical details
+
+    @ViewBuilder private var progressRows: some View {
+        LabeledContent("First sync complete", value: state.backfillComplete ? "Yes" : "No")
+        if !isActivitySummary {
+            LabeledContent("Anchor", value: state.anchorData.map { "\($0.count) bytes" } ?? "None")
+            LabeledContent("Deletions sent", value: state.totalDeletionsExported.formatted())
+        }
+        LabeledContent("Uploads", value: state.totalBatchesUploaded.formatted())
+        LabeledContent("Uploaded (gzip)", value: state.totalBytesUploaded.byteString)
+        if let rate = status.currentRate {
+            LabeledContent("Current rate", value: "\(Int(rate)) readings/s")
+        }
+        if let duration = state.lastSyncDuration {
+            LabeledContent("Last upload took", value: duration.shortDuration)
+        }
+        // Only a server that reports its counts fills these in, and only for
+        // a batch that carried this type alone.
+        if let accepted = state.lastBatchAccepted {
+            LabeledContent("New in last upload", value: accepted.formatted())
+        }
+        if let duplicates = state.lastBatchDuplicates {
+            LabeledContent("Already in database", value: duplicates.formatted())
+        }
+        if let latency = state.lastObservedLatency {
+            LabeledContent("Delay to upload", value: latency.shortDuration)
+        }
+    }
+
+    /// From GET /v1/stats, which only a server advertising `stats` offers; a
+    /// past reconciliation stays visible.
+    @ViewBuilder private var databaseRows: some View {
+        if model.serverSupportsStats {
+            if let stats = model.serverStats[status.id] {
+                LabeledContent("Rows in database", value: Int(stats.rows).formatted())
+                LabeledContent("Uploads received", value: Int(stats.batches).formatted())
+                LabeledContent("Oldest in database", value: day(stats.earliest))
+                LabeledContent("Newest in database", value: day(stats.latest))
+                if let at = stats.lastBatchAt {
+                    LabeledContent("Last received", value: at.relativeString)
+                }
+            } else if let error = model.serverStatsError {
+                Text("Database numbers unavailable: \(error)").font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                LabeledContent("Rows in database", value: "None")
             }
-            // A reset under a running sync is undone by that run's next
-            // state write; the engine refuses it, and the button says so.
-            .disabled(status.activity != .idle)
-            // On the button, not the sections: a modifier on the whole
-            // builder would attach one dialog per section.
-            .confirmationDialog(
-                isActivitySummary
-                    ? "Recompute all \(status.descriptor.displayName) data from the start date? Existing days are safely updated in your database."
-                    : "Re-export all \(status.descriptor.displayName) data from the start date? Your database skips samples it already has, so this is safe but slow.",
-                isPresented: $confirmReset, titleVisibility: .visible
-            ) {
-                Button(isActivitySummary ? "Reset Progress" : "Reset Anchor", role: .destructive) {
-                    Task { await model.resetType(status.id) }
+        }
+        if let at = state.lastReconcileAt {
+            LabeledContent("Last reconciliation") {
+                VStack(alignment: .trailing) {
+                    Text(at.relativeString)
+                    if let summary = state.lastReconcileSummary {
+                        Text(summary).font(.caption)
+                    }
                 }
             }
-        } header: {
-            Text("Actions")
-        } footer: {
-            if supportsReconciliation {
-                Text("Reconciliation compares per-month sample digests with your database, re-uploads anything missing, and removes orphans left by purged deletion tombstones. A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data.")
+        }
+    }
+
+    private var reconcileRow: some View {
+        let running = model.reconciling.contains(status.id)
+        return HStack {
+            Button(running ? "Reconciling…" : "Reconcile with Database") {
+                Task { await model.reconcile(status.id) }
+            }
+            .buttonStyle(.borderless)
+            .disabled(running)
+            Spacer()
+            if running { ProgressView() }
+            DetailsButton(label: "About reconciling") {
+                Text("Compares each month on this iPhone with your database, sends anything missing, and removes what Health no longer has.")
+                Text("A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data.")
             }
         }
     }
 }
 
 #if DEBUG
-/// Trial 11's picture: invented progress for one type, on no engine.
+/// `-PulsPreviewTypeSync YES`: a type's sync page from invented progress, for
+/// screenshots without a server.
 struct TypeSyncPreview: View {
     var body: some View {
         var state = TypeSyncState(identifier: "HKQuantityTypeIdentifierHeartRate")

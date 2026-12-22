@@ -1,7 +1,7 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Export → Data types: which types the export draft covers. The same shape as
+/// Export → Every reading: which types the export draft covers. The same shape as
 /// the Raw Samples picker (categories that drill into per-category lists,
 /// search across every type), but with checkmarks rather than toggles and a
 /// draft of its own: nothing chosen here touches the sync selection.
@@ -53,31 +53,13 @@ struct ExportTypePickerView: View {
                     NavigationLink {
                         ExportTypeCategoryView(group: group, types: types)
                     } label: {
-                        categoryRow(group, types: types)
+                        PickerCategoryRow(
+                            group: group, total: types.count,
+                            selected: types.count { model.export.draft.types.contains($0.identifier) })
                     }
                 }
             }
-        } header: {
-            if !DesignTrial.pickers.on { Text("Health Categories") }
-        } footer: {
-            if !DesignTrial.pickers.on { Text("\(model.export.draft.types.count) of \(HealthTypeCatalog.all.count) types in this export. The sync selection is not changed.") }
         }
-    }
-
-    private func categoryRow(_ group: HealthTypeDescriptor.Group, types: [HealthTypeDescriptor]) -> some View {
-        let selected = types.count { model.export.draft.types.contains($0.identifier) }
-        return HStack(spacing: 12) {
-            TypeIcon(group)
-            Text(group.rawValue)
-                .fontWeight(.semibold)
-            Spacer()
-            if selected > 0 {
-                Text("\(selected) of \(types.count)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
     }
 
     private var searchResultsSection: some View {
@@ -109,10 +91,6 @@ struct ExportTypeCategoryView: View {
             } header: {
                 let selected = types.count { model.export.draft.types.contains($0.identifier) }
                 Text("\(selected) of \(types.count) selected")
-            } footer: {
-                if group == .workouts {
-                    Text("Workout routes and enhanced workout data are switched on from the Export tab once Workouts is selected.")
-                }
             }
         }
         .navigationTitle(group.rawValue)

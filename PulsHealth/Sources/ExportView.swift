@@ -40,11 +40,8 @@ struct ExportView: View {
             }
             if !model.export.isRunning {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if DesignTrial.export.on {
-                        if !model.exportSelection.isEmpty { Button("Clear") { confirmClearSelection = true } }
-                    } else {
-                        Button("Clear Selection", systemImage: "xmark.circle") { confirmClearSelection = true }
-                            .disabled(model.exportSelection.isEmpty)
+                    if !model.exportSelection.isEmpty {
+                        Button("Clear") { confirmClearSelection = true }
                     }
                 }
             }
@@ -66,31 +63,28 @@ struct ExportView: View {
         if let notice = model.export.notice {
             noticeSection(notice)
         }
-        if DesignTrial.export.on {
-            trialDataSection
-        } else {
-            dataSection
-            aggregatesSection
-        }
+        dataSection
         rangeSection
         formatSection
         exportButtonSection
     }
 
-    /// Trial 9: one card for what goes in the file. Names, not a second list.
-    private var trialDataSection: some View {
-        let export = model.export
+    /// What goes in the file: readings, totals and averages, workouts. Each row
+    /// names what is chosen, so there is no second list under it.
+    private var dataSection: some View {
+        let draft = model.export.draft
         let types = HealthTypeCatalog.all
-            .filter { export.draft.types.contains($0.identifier) && $0.identifier != HealthTypeCatalog.workoutIdentifier }
+            .filter { draft.types.contains($0.identifier) && $0.identifier != HealthTypeCatalog.workoutIdentifier }
             .map(\.displayName)
-        let aggregates = Set(export.draft.aggregates.map(\.typeIdentifier))
-            .compactMap { HealthTypeCatalog.descriptor(for: $0)?.displayName }.sorted()
+        let aggregates = AggregateList(draft.aggregates).typeIdentifiers
+            .compactMap { HealthTypeCatalog.descriptor(for: $0)?.displayName }
+            .sorted()
         return Section("Data") {
             NavigationLink { ExportTypePickerView() } label: {
-                trialRow("Every reading", names: types, symbol: "waveform.path.ecg", color: .red)
+                dataRow("Every reading", names: types, symbol: "waveform.path.ecg", color: .red)
             }
             NavigationLink { AggregatesPickerView(scope: .export) } label: {
-                trialRow("Totals and averages", names: aggregates, symbol: "chart.bar.fill", color: .orange)
+                dataRow("Totals and averages", names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
             NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
         }
@@ -119,7 +113,7 @@ struct ExportView: View {
         .padding(.vertical, 2)
     }
 
-    private func trialRow(_ title: String, names: [String], symbol: String, color: Color) -> some View {
+    private func dataRow(_ title: String, names: [String], symbol: String, color: Color) -> some View {
         HStack(spacing: 14) {
             TypeIcon(symbol: symbol, color: color, size: .small)
             VStack(alignment: .leading, spacing: 2) {
@@ -134,77 +128,6 @@ struct ExportView: View {
             if names.isEmpty { Text("Choose").foregroundStyle(.secondary) }
         }
         .padding(.vertical, 2)
-    }
-
-    private var dataSection: some View {
-        @Bindable var export = model.export
-        let count = export.draft.types.count
-        let workouts = export.draft.types.contains(HealthTypeCatalog.workoutIdentifier)
-        return Section("Raw Samples") {
-            NavigationLink {
-                ExportTypePickerView()
-            } label: {
-                HStack(spacing: 12) {
-                    TypeIcon(symbol: "square.grid.2x2", color: .accentColor, size: .small)
-                    Text("Data types")
-                    Spacer()
-                    Text(count == 0 ? "None" : "\(count) type\(count == 1 ? "" : "s")")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            ForEach(HealthTypeCatalog.all.filter { export.draft.types.contains($0.identifier) }.prefix(5)) { type in
-                HStack {
-                    Text(type.displayName).font(.subheadline)
-                    Spacer()
-                    Button("Remove \(type.displayName)", systemImage: "xmark.circle") {
-                        export.draft.types.remove(type.identifier)
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
-                }
-            }
-            if count > 5 {
-                Text("+\(count - 5) more · edit Data types to see all")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            if workouts {
-                Toggle(isOn: $export.draft.includeWorkoutRoutes) {
-                    HStack(spacing: 12) {
-                        TypeIcon(symbol: "map.fill", color: .green, size: .small)
-                        Text("Workout routes")
-                    }
-                }
-                Toggle(isOn: $export.draft.includeWorkoutEnhancedData) {
-                    HStack(spacing: 12) {
-                        TypeIcon(symbol: "waveform.path.ecg", color: .pink, size: .small)
-                        Text("Enhanced workout data")
-                        EnhancedWorkoutInfoButton()
-                    }
-                }
-            }
-        }
-    }
-
-    /// The same Aggregates picker and type pages as Sync, over this
-    /// export's draft.
-    private var aggregatesSection: some View {
-        let count = AggregateList(model.export.draft.aggregates).typeIdentifiers.count
-        return Section {
-            NavigationLink {
-                AggregatesPickerView(scope: .export)
-            } label: {
-                HStack(spacing: 12) {
-                    TypeIcon(symbol: "chart.bar.xaxis", color: .accentColor, size: .small)
-                    Text("Aggregated types")
-                    Spacer()
-                    Text(count == 0 ? "None" : "\(count) type\(count == 1 ? "" : "s")")
-                        .foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text("Aggregates")
-        }
     }
 
     private var rangeSection: some View {
@@ -234,16 +157,8 @@ struct ExportView: View {
         } header: {
             Text("Range")
         } footer: {
-            if !export.draft.customRange, !DesignTrial.export.on || export.draft.range.sizeNote != nil {
-                Text(rangeFootnote(export.draft.range))
-            }
+            if !export.draft.customRange, let note = export.draft.range.sizeNote { Text(note) }
         }
-    }
-
-    private func rangeFootnote(_ range: ExportRange) -> String {
-        if let note = range.sizeNote { return note }
-        guard let start = range.startDate() else { return range.title }
-        return "\(start.formatted(date: .abbreviated, time: .omitted)) to today."
     }
 
     private var formatSection: some View {
@@ -278,27 +193,17 @@ struct ExportView: View {
                 Toggle("Zip into one file", isOn: $export.draft.zipped)
             }
         } header: {
-            Text(DesignTrial.export.on ? "Format" : "Files")
+            Text("Format")
         } footer: {
             if let formatExplanation { Text(formatExplanation) }
         }
     }
 
     private var formatExplanation: String? {
-        if DesignTrial.export.on {
-            return switch model.export.draft.format {
-            case .csv: nil
-            case .json: "One file with every detail."
-            case .jsonl: "One record per line, for large exports."
-            }
-        }
-        return switch model.export.draft.format {
-        case .csv:
-            nil
-        case .json:
-            "JSON is one complete document. It preserves detailed health records, including source, device and metadata when available. One data file plus a manifest; ZIP packages both into one attachment."
-        case .jsonl:
-            "JSONL has one JSON object per line, useful for processing large exports. It preserves the same detailed data as JSON. One data file plus a manifest; ZIP packages both into one attachment."
+        switch model.export.draft.format {
+        case .csv: nil
+        case .json: "One file with every detail."
+        case .jsonl: "One record per line, for large exports."
         }
     }
 
@@ -673,22 +578,25 @@ extension View {
     }
 }
 
-/// Trial 9: Export → Workouts, everything about workouts in one place. The
-/// same draft the Data Types picker edits, so the two always agree.
+/// Export → Workouts: everything about workouts in one place. The same draft
+/// the data types picker edits, so the two always agree.
 private struct ExportWorkoutsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         @Bindable var export = model.export
-        let included = export.draft.types.contains(HealthTypeCatalog.workoutIdentifier)
+        let included = Binding(
+            get: { export.draft.types.contains(HealthTypeCatalog.workoutIdentifier) },
+            set: { on in
+                if on {
+                    export.draft.types.insert(HealthTypeCatalog.workoutIdentifier)
+                } else {
+                    export.draft.types.remove(HealthTypeCatalog.workoutIdentifier)
+                }
+            })
         Form {
             Section {
-                Toggle("Include workouts", isOn: Binding(
-                    get: { export.draft.types.contains(HealthTypeCatalog.workoutIdentifier) },
-                    set: { on in
-                        if on { export.draft.types.insert(HealthTypeCatalog.workoutIdentifier) }
-                        else { export.draft.types.remove(HealthTypeCatalog.workoutIdentifier) }
-                    }))
+                Toggle("Include workouts", isOn: included)
             }
             Section("Add to each workout") {
                 Toggle(isOn: $export.draft.includeWorkoutRoutes) {
@@ -701,61 +609,13 @@ private struct ExportWorkoutsView: View {
                     HStack(spacing: 14) {
                         TypeIcon(symbol: "waveform.path.ecg", color: .pink, size: .small)
                         Text("Heart rate, speed and laps")
-                        EnhancedWorkoutInfoButton()
+                        EnhancedWorkoutInfoButton(note: "Makes the export larger.")
                     }
                 }
             }
-            .disabled(!included)
+            .disabled(!included.wrappedValue)
         }
         .navigationTitle("Workouts")
-    }
-}
-
-/// The ⓘ beside the Enhanced workout data toggle: what the switch adds, in a
-/// popover, so the row itself stays one line.
-private struct EnhancedWorkoutInfoButton: View {
-    @State private var showing = false
-
-    var body: some View {
-        Button {
-            showing = true
-        } label: {
-            Image(systemName: "info.circle")
-                .foregroundStyle(Color.accentColor)
-        }
-        // Borderless, or the list row takes the tap and the popover never opens.
-        .buttonStyle(.borderless)
-        .accessibilityLabel("About enhanced workout data")
-        .popover(isPresented: $showing) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Enhanced workout data").font(.headline)
-                Text("Adds what was recorded during each workout, not just its totals:")
-                VStack(alignment: .leading, spacing: 8) {
-                    item("waveform.path.ecg", "Heart rate, power, cadence and speed over time")
-                    item("flag.checkered", "Laps and segments")
-                    item("chart.bar", "Minimum, average and maximum of each")
-                    item("figure.run", "Each leg of a multisport workout")
-                }
-                Text("Makes the export larger.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(20)
-            .frame(width: 320)
-            .presentationCompactAdaptation(.popover)
-        }
-    }
-
-    /// One bullet: the symbols differ in width, so each gets the same column.
-    private func item(_ symbol: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: symbol)
-                .foregroundStyle(.secondary)
-                .frame(width: 22)
-            Text(text)
-        }
-        .font(.subheadline)
     }
 }
 

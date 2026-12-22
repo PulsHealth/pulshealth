@@ -40,7 +40,7 @@ public enum ConnectionTestResult: Sendable, Equatable {
             return "The database rejected the token."
         case .userMismatch(let userID):
             return "The token is bound to a different user ID than this app's (\(userID)). "
-                + "Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → User."
+                + "Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile."
         case .unsupportedProtocol(let versions):
             let list = versions.isEmpty ? "none" : versions.map(String.init).joined(separator: ", ")
             return "This database does not support this app version (it speaks protocol \(list); this app speaks \(PulsProtocol.version))."

@@ -20,7 +20,7 @@ public struct TypeSyncStatus: Identifiable, Sendable {
         state.isCoolingDown() ? state.cooldownUntil : nil
     }
 
-    /// Trial branch only: lets the app draw a type's sync page without an engine.
+    /// For a host drawing a type's status without an engine, as previews do.
     public init(
         descriptor: HealthTypeDescriptor, state: TypeSyncState, activity: Activity,
         currentRate: Double? = nil, estimatedSecondsRemaining: Double? = nil
