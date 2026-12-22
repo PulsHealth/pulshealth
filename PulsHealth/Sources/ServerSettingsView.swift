@@ -8,20 +8,17 @@ import PulsHealthSync
 /// link) or typed in by hand.
 ///
 /// Either way the values are held in a `ServerFieldsDraft` — including the
-/// user ID a pairing code brings with it — and tested, and nothing reaches the
-/// configuration until Add Database stages a new destination on the main Sync
-/// screen, or Save & Apply updates an existing one. The main screen's Apply
-/// starts the first sync and still confirms a server/user change when needed.
-/// `DatabaseSetup` decides which fields to stage and whether review is needed.
+/// user ID a pairing code brings with it — and tested, and nothing reaches a
+/// configuration until Continue or Save changes. `AppModel.connect` then updates
+/// the server they name, or opens it as one more connection, whose own page
+/// starts the first sync.
 struct ServerSettingsView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     /// A caller that wants the scanner already up on arrival (a pairing
     /// route can); the Connections tab's Set Up opens the form itself.
     let scanOnArrival: Bool
-    /// The choice made on the Connections tab's first-time screen, if that is what
-    /// opened this one (`DatabaseSetup.init(applied:scanOnArrival:preferred:)`).
+    /// The kind of server to add. Nil edits the one on screen.
     var preferred: DatabaseDestination? = nil
 
     @State private var setup = DatabaseSetup(applied: SyncConfiguration())
@@ -42,14 +39,16 @@ struct ServerSettingsView: View {
     /// errors from elsewhere must not appear while adding a database.
     @State private var saveProblem: String?
 
-    private var needsInitialSyncReview: Bool {
-        setup.needsInitialSyncReview(applied: model.appliedConfig, draft: model.config, saved: model.savedDestinations)
+    private var isAdding: Bool { preferred != nil || scanOnArrival || !model.server.isConnected }
+    /// Whether the fields lead to a server the app does not sync to yet.
+    private var isNew: Bool {
+        guard let identity = setup.identity(in: startingConfiguration) else { return isAdding }
+        return model.server(matching: identity) == nil
     }
 
-    private var applyTitle: String { needsInitialSyncReview ? "Continue" : "Save changes" }
+    private var applyTitle: String { isNew ? "Continue" : "Save changes" }
 
     var body: some View {
-        @Bindable var model = model
         Form {
             if let message = saveProblem {
                 Section {
@@ -66,17 +65,17 @@ struct ServerSettingsView: View {
         }
         .task(id: setup.destination) {
             guard setup.destination == .pulsHealth, setup.signedIn == nil,
-                  !model.usesPulsHealthDatabase else { return }
+                  isAdding || !model.usesPulsHealthDatabase else { return }
             guard sheetOpenOn == nil else { return }
             openSheet(on: PulsHealthDatabase.connectURL)
         }
         .disabled(model.isUpdatingConnection)
-        .navigationTitle(preferred != nil || needsInitialSyncReview ? "Connect server" : "Connection details")
+        .navigationTitle(isAdding ? "Connect server" : "Connection details")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if !loaded {
                 loaded = true
-                setup = DatabaseSetup(applied: startingConfiguration, scanOnArrival: scanOnArrival, preferred: preferred, isStaged: model.isSettingUpInitialSync)
+                setup = DatabaseSetup(applied: startingConfiguration, scanOnArrival: scanOnArrival, preferred: preferred)
                 showScanner = scanOnArrival
             }
             // This screen is built lazily: an accepted pairing link can be
@@ -84,9 +83,6 @@ struct ServerSettingsView: View {
             collectConfirmedPairing()
         }
         .onChange(of: model.pairingAwaitsSyncTab) { collectConfirmedPairing() }
-        // A sign-in's code stops asking for Save & Apply once it is applied,
-        // here or through the server-change prompt this screen raised.
-        .onChange(of: model.appliedConfig) { _, applied in setup.settle(applied: applied) }
         .onChange(of: setup.own.urlText) {
             // A whole `puls://pair?…` string pasted into the URL field is a
             // pairing code, not a malformed URL.
@@ -206,7 +202,7 @@ struct ServerSettingsView: View {
             applySection(disabled: signedIn.validatedURL == nil) {
                 Text("No Health data is uploaded until you apply your selection. Testing the connection only asks the server what it supports.")
             }
-        } else if model.usesPulsHealthDatabase {
+        } else if !isAdding, model.usesPulsHealthDatabase {
             Section {
                 Label {
                     Text("Connected to the PulsHealth server")
@@ -252,7 +248,7 @@ struct ServerSettingsView: View {
         if let signInElsewhere {
             Section {
                 Label {
-                    Text("The page you signed in to sent a pairing code for \(signInElsewhere), which is not the PulsHealth server. It is filled in below as your own server. Tap Save & Apply only if you trust that server.")
+                    Text("The page you signed in to sent a pairing code for \(signInElsewhere), which is not the PulsHealth server. It is filled in below as your own server. Tap Continue only if you trust that server.")
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
@@ -306,7 +302,7 @@ struct ServerSettingsView: View {
         }
     }
 
-    // MARK: - Save & Apply
+    // MARK: - Saving
 
     /// The outcome of the last test, right above the button that commits the
     /// values it was run against.
@@ -318,20 +314,14 @@ struct ServerSettingsView: View {
                 ConnectionTestResultRow(result: result)
             }
             Button {
-                if needsInitialSyncReview {
-                    guard setup.commitNewConnection(to: &model.config) else { return }
-                    model.isSettingUpInitialSync = true
-                    model.initialSyncReviewRequested = UUID()
-                } else {
-                    Task { await apply() }
-                }
+                Task { saveProblem = await model.connect(setup, editing: isAdding ? nil : model.server) }
             } label: {
                 Text(applyTitle)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(disabled || (needsInitialSyncReview && setup.fieldsForChoice?.isTestable != true))
+            .disabled(disabled || (isNew && setup.fieldsForChoice?.isTestable != true))
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .listRowSeparator(.hidden)
@@ -359,10 +349,8 @@ struct ServerSettingsView: View {
         }
     }
 
-    /// What the fields start from: nothing for a new connection.
-    private var startingConfiguration: SyncConfiguration {
-        preferred != nil ? SyncConfiguration() : model.isSettingUpInitialSync ? model.config : model.appliedConfig
-    }
+    /// What the fields start from: no server for a new connection.
+    private var startingConfiguration: SyncConfiguration { isAdding ? model.newConnection : model.appliedConfig }
 
     /// Takes a link that is not for these fields out of them. They go back to
     /// what they started from: an emptied URL would disconnect on save.
@@ -373,9 +361,8 @@ struct ServerSettingsView: View {
     /// The one place a pairing code lands for your own database, whatever
     /// brought it: the scanner, the Paste button, a `puls://pair?…` string put
     /// in the URL field, or a link the user accepted (`collectConfirmedPairing`).
-    /// It fills the three values and tests them. It never applies anything —
-    /// Save & Apply does, and that still runs the server/user-change prompt if
-    /// the target moved.
+    /// It fills the three values and tests them. It never applies anything:
+    /// the button does.
     ///
     /// A setup link is the exception: these fields have no place for the data
     /// it asks for, so it goes to its own review and leaves them alone.
@@ -390,7 +377,7 @@ struct ServerSettingsView: View {
         signInElsewhere = nil
         setup.receivePairing(payload)
         // The code was printed by the server it describes; find out now
-        // whether the phone can reach it rather than after Save & Apply.
+        // whether the phone can reach it rather than after Continue.
         runConnectionTest()
     }
 
@@ -412,7 +399,7 @@ struct ServerSettingsView: View {
     /// Safari — where the invite to choose a password opens — carries over,
     /// and iOS says which site the app wants to use before the sheet opens.
     /// What comes back is treated like an accepted link: it fills a draft and
-    /// is tested, and only Save & Apply applies it. No confirmation alert
+    /// is tested, and only the button applies it. No confirmation alert
     /// first — the person started this from here — but the screen names the
     /// database the code points at.
     private func openSheet(on page: URL) {
@@ -466,7 +453,7 @@ struct ServerSettingsView: View {
         guard let draft = setup.fieldsForChoice, let url = draft.validatedURL else { return }
         let token = draft.token
         guard !token.isEmpty else { return }
-        let userID = draft.connectionTestUserID(fallback: model.config.userID)
+        let userID = draft.connectionTestUserID(fallback: startingConfiguration.userID)
         // A pairing code can arrive while an earlier test is still out; only
         // the latest run may report, or the row could describe old values.
         let run = connectionTest.begin(for: draft)
@@ -476,23 +463,4 @@ struct ServerSettingsView: View {
             connectionTest.finish(result, run: run)
         }
     }
-
-    private func apply() async {
-        // Save & Apply is disabled while the URL is invalid; an empty field
-        // clears the server.
-        guard setup.commit(to: &model.config) else { return }
-        // Applied: back to the Connections tab, which now shows the server's status.
-        // Deferred to the server-change prompt instead: stay, so the fields
-        // are still here to adjust if the user cancels it (and if they
-        // confirm it, `settle(applied:)` notices).
-        saveProblem = nil
-        model.lastErrorMessage = nil
-        if await model.applyDatabaseConfiguration() {
-            setup.settle(applied: model.appliedConfig)
-            dismiss()
-        } else if model.pendingServerChange == nil {
-            saveProblem = model.lastErrorMessage
-        }
-    }
-
 }

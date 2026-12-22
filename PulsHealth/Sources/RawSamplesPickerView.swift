@@ -270,36 +270,50 @@ private struct WorkoutEnhancedDataToggleRow: View {
 
 /// Floating Apply/Discard bar shown on the Connections tab while the staged
 /// configuration draft differs from what's applied to the engine, or while a
-/// newly added database awaits its first Apply. Nothing
+/// newly added server awaits its first Apply. It is the server's on screen; on
+/// the list, that of any server that has something to apply. Nothing
 /// chosen in the Raw Samples or Aggregates pickers, or on a type's aggregate
 /// page — raw types, aggregates, workout routes — reaches the sync engine or
 /// starts backfilling until they tap Apply.
 struct PendingChangesBar: View {
     @Environment(AppModel.self) private var model
+    let isAtList: Bool
     @State private var applying = false
     @State private var confirmsFirstSync = false
     @State private var showsReview = false
     @State private var appliesAfterReview = false
 
+    private var server: ServerModel? {
+        (isAtList ? [model.server] + model.servers : [model.server]).first(where: \.needsApply)
+    }
+
+    private func summary(_ server: ServerModel) -> String {
+        let changes = server.isSettingUpInitialSync
+            ? "\(server.config.observedTypeIdentifiers.count) types selected" : server.pendingChangesSummary
+        return model.connections.isEmpty || model.connections.first === server && model.connections.count == 1
+            ? changes : "\(server.name) · \(changes)"
+    }
+
     var body: some View {
         Group {
-            if model.hasPendingChanges || model.isSettingUpInitialSync {
+            if let server {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(model.isSettingUpInitialSync ? "First sync" : "Unapplied changes")
+                        Text(server.isSettingUpInitialSync ? "First sync" : "Unapplied changes")
                             .font(.subheadline.weight(.semibold))
-                        Text(model.isSettingUpInitialSync ? "\(model.config.observedTypeIdentifiers.count) types selected" : model.pendingChangesSummary)
+                        Text(summary(server))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 8)
                     Button("Discard", role: .destructive) {
-                        model.discardChanges()
+                        model.discardChanges(of: server)
                     }
                     .buttonStyle(.bordered)
                     .disabled(applying)
                     Button {
+                        model.select(server)
                         showsReview = true
                     } label: {
                         if applying {
@@ -309,7 +323,7 @@ struct PendingChangesBar: View {
                         }
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(applying || (model.isSettingUpInitialSync && model.config.observedTypeIdentifiers.isEmpty))
+                    .disabled(applying || (server.isSettingUpInitialSync && server.config.observedTypeIdentifiers.isEmpty))
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 10)
@@ -318,7 +332,7 @@ struct PendingChangesBar: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.snappy, value: model.hasPendingChanges || model.isSettingUpInitialSync)
+        .animation(.snappy, value: server?.id)
         .sheet(isPresented: $showsReview, onDismiss: {
             guard appliesAfterReview else { return }
             appliesAfterReview = false

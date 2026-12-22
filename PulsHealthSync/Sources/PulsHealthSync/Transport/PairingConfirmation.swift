@@ -8,21 +8,21 @@ import Foundation
 /// one, and its whole purpose is to say where this phone's health data should
 /// go. So a link never fills anything on its own — the app shows this
 /// confirmation first, naming the host the link points at, and it says so when
-/// accepting would move the sync off a server that is already configured or
-/// onto a connection that is not encrypted.
+/// accepting would replace the key of a server already in use or lead to a
+/// connection that is not encrypted.
 ///
 /// Pure on purpose: the decision and its wording are here, away from SwiftUI,
 /// so they can be tested.
 public struct PairingConfirmation: Sendable, Equatable {
-    /// How the link's server relates to the one the app syncs to now.
+    /// How the link's server relates to the ones the app syncs to now.
     public enum Effect: Sendable, Equatable {
         /// No server is configured; this would be the first.
         case firstServer
-        /// The link names the server already in use — accepting replaces the
-        /// saved token (and, with `userChanges`, the user ID).
+        /// The link names a server already in use, for the same user:
+        /// accepting replaces its saved token.
         case sameServer
-        /// A different server is in use; `current` is its `host[:port][/path]`.
-        case replacesServer(current: String)
+        /// It becomes one more connection. The others stay as they are.
+        case anotherServer
     }
 
     /// Which screen will receive the values, because what "accept" leads to
@@ -30,7 +30,8 @@ public struct PairingConfirmation: Sendable, Equatable {
     public enum Destination: Sendable, Equatable {
         /// The first-run flow's server step. Nothing is applied until its last step.
         case onboarding
-        /// Connections → Database. Nothing is applied until Save & Apply.
+        /// Connections → Database. Nothing is applied until the person says so
+        /// there.
         case settings
     }
 
@@ -38,37 +39,21 @@ public struct PairingConfirmation: Sendable, Equatable {
     /// the server-change prompt and the log use.
     public let serverLabel: String
     public let effect: Effect
-    /// The link carries a different user ID than the one in use. Only reported
-    /// alongside a configured server: on a first pairing the ID in use is a
-    /// default nobody chose, and replacing it is the point.
-    public let userChanges: Bool
     /// Plain `http://`. `PairingPayload.parse` only lets that through for a
     /// local-network host, but "local" is not "trusted" on someone else's Wi-Fi.
     public let isUnencrypted: Bool
     public let destination: Destination
 
-    /// - Parameters:
-    ///   - currentServerURL: the *applied* server — where data goes today — not
-    ///     a half-typed draft.
-    ///   - currentUserID: the applied user ID.
-    public init(
-        payload: PairingPayload, currentServerURL: URL?, currentUserID: String,
-        destination: Destination
-    ) {
+    /// - Parameter connected: the *applied* servers, where data goes today, not
+    ///   a half-typed draft.
+    public init(payload: PairingPayload, connected: [ServerIdentity], destination: Destination) {
         let target = ServerIdentity(url: payload.serverURL, userID: payload.userID)
         serverLabel = target?.serverLabel ?? payload.serverURL.absoluteString
         isUnencrypted = payload.serverURL.scheme?.lowercased() == "http"
         self.destination = destination
 
-        let current = currentServerURL.flatMap { ServerIdentity(url: $0, userID: currentUserID) }
-        if let current, let target {
-            let change = ServerIdentityChange(from: current, to: target)
-            effect = change.serverChanged ? .replacesServer(current: current.serverLabel) : .sameServer
-            userChanges = change.userChanged
-        } else {
-            effect = .firstServer
-            userChanges = false
-        }
+        effect = connected.isEmpty ? .firstServer
+            : target.map(connected.contains) == true ? .sameServer : .anotherServer
     }
 
     /// Names the host: the one fact the user has to check.
@@ -87,11 +72,9 @@ public struct PairingConfirmation: Sendable, Equatable {
         case .firstServer:
             break
         case .sameServer:
-            paragraphs.append(
-                "This is the database you already sync to. Pairing again replaces the saved token"
-                    + (userChanges ? " and changes your user ID." : "."))
-        case .replacesServer(let current):
-            paragraphs.append("It would replace the database you sync to now, \(current).")
+            paragraphs.append("You already sync to this database. Pairing again replaces its saved token.")
+        case .anotherServer:
+            paragraphs.append("It is added to your connections. The others stay as they are.")
         }
         if isUnencrypted {
             paragraphs.append(
@@ -105,8 +88,10 @@ public struct PairingConfirmation: Sendable, Equatable {
                     + "Nothing is sent until you finish setup.")
         case .settings:
             paragraphs.append(
-                "The details are filled in under Connections → Database and the connection is tested. "
-                    + "Nothing changes until you tap Save & Apply.")
+                "The details are filled in and the connection is tested. "
+                    + (effect == .sameServer
+                        ? "Nothing changes until you tap Save changes."
+                        : "Nothing is sent until you choose the data and tap Apply."))
         }
         return paragraphs.joined(separator: "\n\n")
     }

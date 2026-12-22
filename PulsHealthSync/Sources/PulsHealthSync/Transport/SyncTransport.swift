@@ -204,6 +204,9 @@ public struct HTTPSyncTransport: SyncTransport {
     /// The jitter factor applied to each backoff step; injectable for the
     /// same reason.
     var jitter: @Sendable () -> Double = { .random(in: 0.7...1.3) }
+    /// Asked before every attempt to upload. False ends the run that asked the way running
+    /// out of background time does: nothing failed, and nothing is sent.
+    var maySend: @Sendable () async -> Bool = { true }
 
     /// The longest `Retry-After` a retry will wait out within one run. Longer
     /// than this the run gives up at once — anchors stay put and a later wake
@@ -256,6 +259,7 @@ public struct HTTPSyncTransport: SyncTransport {
 
         var attempt = 0
         while true {
+            guard await maySend() else { throw CancellationError() }
             let start = ContinuousClock.now
             // What a 429 or 503 asked for, when it asked.
             var retryAfter: TimeInterval?

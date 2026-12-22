@@ -78,7 +78,7 @@ struct FulfillDataRequestView: View {
     }
 
     private var waiting: String? {
-        model.export.isRunning || model.backfillActive ? "Wait for the export or sync that is running to finish." : nil
+        model.export.isRunning || model.exportBlockedByBackfill ? "Wait for the export or sync that is running to finish." : nil
     }
 
     @ViewBuilder private func details(_ request: DataRequest) -> some View {

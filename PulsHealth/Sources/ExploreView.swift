@@ -341,8 +341,8 @@ struct ExploreView: View {
                 facts: explore.quickFacts[descriptor.identifier],
                 factsLoaded: explore.quickFactsLoaded,
                 isRunning: explore.isRunning(descriptor.identifier),
-                status: model.statuses.first { $0.id == descriptor.identifier },
-                hasServer: model.appliedConfig.serverURL != nil,
+                status: model.syncStatus(for: descriptor.identifier),
+                hasServer: !model.connections.isEmpty,
                 showsCategory: showsCategory)
         }
     }

@@ -121,6 +121,23 @@ extension ConfigurationIsolationTests {
         #expect(transport.userID == b.userID)
     }
 
+    @Test func aPausedServerIsSentNothingUntilItIsResumed() async throws {
+        let engine = makeEngine()
+        #expect(await engine.configure(SyncConfiguration(
+            serverURL: URL(string: "https://paused.test"), authToken: "token")))
+        // The transport a running sync holds, from before the pause.
+        let transport = try #require(await engine.transport as? HTTPSyncTransport)
+        await engine.setPaused(true)
+        #expect(await !engine.allowsSync())
+        await #expect(throws: CancellationError.self) {
+            try await transport.upload(SyncBatch(
+                deviceID: "test", type: "test", reason: .manual, samples: [], deletions: []))
+        }
+        await engine.setPaused(false)
+        #expect(await engine.allowsSync())
+        #expect(await transport.maySend())
+    }
+
     @Test func outerConfigurationScopeBlocksSwitchEvenBetweenUploadPhases() async throws {
         let engine = makeEngine()
         #expect(await engine.configure(SyncConfiguration(serverURL: URL(string: "https://alpha.test"), authToken: "alpha")))

@@ -519,7 +519,7 @@ private final class ProgressBox: @unchecked Sendable {
             userID: "11111111-2222-4333-8444-555555555555",
             userName: "A Person", userEmail: "person@example.invalid",
             userDateOfBirth: Fixture.date(0), userBiologicalSex: "female",
-            signedInDatabaseURL: URL(string: "https://example.invalid"))
+            signedInDatabaseURL: URL(string: "https://example.invalid"), isPaused: true, isSetUpByLink: true)
         config.batchSize = 500
         let floor = Fixture.date(978_307_200_000)
 
@@ -527,6 +527,8 @@ private final class ProgressBox: @unchecked Sendable {
         #expect(allTime.serverURL == nil)
         #expect(allTime.authToken == nil)
         #expect(allTime.signedInDatabaseURL == nil)
+        #expect(!allTime.isPaused, "a paused server's choices can be exported")
+        #expect(!allTime.isSetUpByLink)
         #expect(allTime.userProfilePayload.isEmpty)
         #expect(allTime.userID == config.userID)
         #expect(allTime.startDate == floor)

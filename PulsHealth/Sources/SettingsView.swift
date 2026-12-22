@@ -154,6 +154,7 @@ private struct PerformanceSettingsView: View {
     var body: some View {
         @Bindable var model = model
         Form {
+            ServerPicker()
             // Not sync-only: the on-device export and the benchmark run the
             // same sweep with these values.
             Section("Performance") {
@@ -229,77 +230,82 @@ private struct AboutSettingsSection: View {
     }
 }
 
-/// Opened from a specific active database, never from app-wide Settings.
+/// Which server a screen's settings are for. Only there once there is a choice.
+struct ServerPicker: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let servers = model.servers.filter { $0.isConnected || $0.isSettingUpInitialSync }
+        if servers.count > 1 {
+            Section {
+                Picker("Server", selection: Binding(
+                    get: { model.server.id },
+                    set: { id in servers.first { $0.id == id }.map(model.select) }
+                )) {
+                    ForEach(servers) { Text($0.name).tag($0.id) }
+                }
+            }
+        }
+    }
+}
+
+/// Opened from a server's own page, never from app-wide Settings.
 struct ConnectionSyncSettingsView: View {
     @Environment(AppModel.self) private var model
-    let destinationID: UUID
     @State private var confirmResetAll = false
     @State private var confirmBackfill = false
     private var syncStartDate: Binding<Date> {
         Binding {
             model.subscriptions.hasPro ? model.config.startDate
                 : max(model.config.startDate, SyncAccessPolicy.free.earliestDate() ?? model.config.startDate)
-        } set: { date in
-            guard model.canEditConnectionSyncSettings(destinationID) else { return }
-            model.setSyncStartDate(date)
-        }
+        } set: { model.setSyncStartDate($0) }
     }
 
     var body: some View {
         Form {
-            if model.canEditConnectionSyncSettings(destinationID) {
-                // Keyed on the *applied* server, like the Connections tab's first-time screen:
-                // without one there is nothing for a start date, a backfill or
-                // an anchor to act on.
-                if model.appliedConfig.serverURL != nil {
-                    Section("Sync") {
-                        DatePicker(
-                            // "Sync", not "Export": the Export tab has its own time
-                            // range, and this date is not it.
-                            "Sync data from",
-                            selection: syncStartDate,
-                            in: ...Date(),
-                            displayedComponents: .date
-                        )
-                        Button {
-                            confirmBackfill = true
-                        } label: {
-                            HStack {
-                                Text("Start Initial Backfill")
-                                // Progress and ETA are the Connections tab's status card;
-                                // this only says why the button is disabled.
-                                if model.backfillActive {
-                                    Spacer()
-                                    ProgressView()
-                                }
-                            }
+            Section("Sync") {
+                DatePicker(
+                    // "Sync", not "Export": the Export tab has its own time
+                    // range, and this date is not it.
+                    "Sync data from",
+                    selection: syncStartDate,
+                    in: ...Date(),
+                    displayedComponents: .date
+                )
+                Button {
+                    confirmBackfill = true
+                } label: {
+                    HStack {
+                        Text("Start Initial Backfill")
+                        // Progress and ETA are the server page's status card;
+                        // this only says why the button is disabled.
+                        if model.backfillActive {
+                            Spacer()
+                            ProgressView()
                         }
-                        // Not under a running export: the two are the same sweep
-                        // over the same HealthKit store (AppModel.exportBlockedByBackfill
-                        // is this rule from the other side).
-                        .disabled(!model.configured || model.backfillActive || model.export.isRunning)
-                        Button("Reset All Anchors", role: .destructive) { confirmResetAll = true }
-                            .disabled(model.anySyncActive)
                     }
                 }
-
-                if model.hasPendingSettingsChanges {
-                    Section {
-                        Button("Save & Apply") { Task { await model.applyConfiguration(expectedDestinationID: destinationID) } }
-                            .disabled(model.isSettingUpInitialSync || model.anySyncActive)
-                    }
-                }
+                // Not under a running export: the two are the same sweep
+                // over the same HealthKit store (AppModel.exportBlockedByBackfill
+                // is this rule from the other side).
+                .disabled(!model.configured || model.backfillActive || model.export.isRunning)
+                Button("Reset All Anchors", role: .destructive) { confirmResetAll = true }
+                    .disabled(model.anySyncActive)
+            }
+            if model.hasPendingSettingsChanges {
                 Section {
-                    Link("Health Access", destination: URL(string: UIApplication.openSettingsURLString)!)
+                    Button("Save & Apply") { Task { await model.applyConfiguration() } }
+                        .disabled(model.isSettingUpInitialSync || model.anySyncActive)
                 }
-            } else {
-                Text("Select this connection and finish or discard changes for any other connection before editing its sync settings.")
+            }
+            Section {
+                Link("Health Access", destination: URL(string: UIApplication.openSettingsURLString)!)
             }
         }
         .navigationTitle("Sync settings")
         .alert("Reset all anchors?", isPresented: $confirmResetAll) {
             Button("Reset All", role: .destructive) {
-                Task { guard model.canEditConnectionSyncSettings(destinationID) else { return }; await model.resetAll() }
+                Task { await model.resetAll() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -308,11 +314,10 @@ struct ConnectionSyncSettingsView: View {
         .alert("Start initial backfill?", isPresented: $confirmBackfill) {
             Button("Start Backfill") {
                 Task {
-                    // A server/user change defers the apply to the fresh-vs-
-                    // keep prompt; the backfill is then part of "start fresh".
-                    if await model.applyConfiguration(expectedDestinationID: destinationID), model.canEditConnectionSyncSettings(destinationID) {
-                        await model.startBackfill()
-                    }
+                    // A changed user ID is asked about first, and is then a
+                    // connection of its own with its own first sync.
+                    let server = model.server
+                    if await server.applyConfiguration() { await server.startBackfill() }
                 }
             }
             Button("Cancel", role: .cancel) {}
@@ -410,9 +415,9 @@ struct ConnectionTestResultRow: View {
     }
 }
 
-/// The fresh-vs-keep prompt raised when Save & Apply (from the Database screen,
-/// Settings, the User page or the Connections tab's Apply bar) would point the sync at a different server or
-/// user ID than the stored anchors and watermarks were earned against.
+/// Raised when Save & Apply, from Settings, the User page or the Connections
+/// tab's Apply bar, would send as a different user than the connection does. That
+/// is one more connection, never a change to the one there is.
 /// Attached at the root so it appears whichever tab the apply came from.
 struct ServerChangePrompt: ViewModifier {
     @Environment(AppModel.self) private var model
@@ -420,7 +425,7 @@ struct ServerChangePrompt: ViewModifier {
     func body(content: Content) -> some View {
         content.alert(
             model.pendingServerChange?.serverChanged == false
-                ? "Sync as a different user?" : "Sync to a different database?",
+                ? "Add a connection for this user?" : "Add this server?",
             isPresented: Binding(
                 get: { model.pendingServerChange != nil },
                 // An alert only closes through its buttons, and each of them
@@ -429,7 +434,7 @@ struct ServerChangePrompt: ViewModifier {
                 set: { _ in }
             )
         ) {
-            Button("Add and Switch") { model.confirmServerChange() }
+            Button("Add") { model.confirmServerChange() }
             Button("Cancel", role: .cancel) { model.cancelServerChange() }
         } message: {
             Text(Self.message(for: model.pendingServerChange))
@@ -441,16 +446,7 @@ struct ServerChangePrompt: ViewModifier {
         let what = change.serverChanged && change.userChanged
             ? "The database and user ID changed"
             : change.serverChanged ? "The database changed" : "The user ID changed"
-        let target = change.userChanged && !change.serverChanged
-            ? "your database treats a new user ID as a different person, so nothing synced so far counts for it"
-            : "your sync progress belongs to the previous database"
-        return """
-        \(what) (\(change.summary)) — \(target).
-
-        This destination starts its own sync history from your start date. \
-        Your previous database stays saved with its own progress, and receives \
-        no further uploads after the switch succeeds.
-        """
+        return "\(what) (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is."
     }
 }
 
@@ -463,8 +459,8 @@ extension View {
 /// The user ID lives under Advanced: it is stable across reinstalls and only
 /// needs changing when several people share one server. Saving pushes the
 /// configuration to the engine so the next batch syncs as this user and
-/// updates the server's `users` row; a changed ID goes through the same
-/// fresh-vs-keep prompt as a server change.
+/// updates the server's `users` row; a changed ID becomes one more connection
+/// (`ServerChangePrompt`).
 struct UserView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -508,6 +504,8 @@ struct UserView: View {
 
     var body: some View {
         Form {
+            // A PulsHealth account has one profile; every other server its own.
+            if !signedIn { ServerPicker() }
             Section {
                 if signedIn {
                     Label("Signed in to PulsHealth", systemImage: "person.crop.circle.badge.checkmark")
@@ -597,10 +595,9 @@ struct UserView: View {
                         if signedIn {
                             guard await account.save(currentPassword: currentPassword) else { return }
                             currentPassword = ""
-                            // Keep this account's active sync profile consistent with the edit.
-                            // A different database or user retains its separate local identity.
-                            if let profile = account.savedProfile, model.appliedConfig.userID == profile.userID,
-                               model.usesPulsHealthDatabase {
+                            // Keep the profile sent with this account's data consistent with the edit.
+                            // A different server or user retains its separate local identity.
+                            if let profile = account.savedProfile {
                                 guard await model.updateAppliedAccountProfile(profile) else {
                                     account.problem = "Your account was saved. Wait for the current sync to finish, then save again to update this iPhone’s sync profile."
                                     return
@@ -618,6 +615,7 @@ struct UserView: View {
             }
         }
         .navigationTitle("User").navigationBarTitleDisplayMode(.inline)
+        .onChange(of: model.server.id) { userIDText = model.config.userID }
         .task {
             guard !userIDLoaded else { return }
             userIDLoaded = true

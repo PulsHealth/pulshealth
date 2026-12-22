@@ -12,12 +12,13 @@ Selecting managed hosting immediately shows its checkmark and opens the browser
 connection page. Sign in there and tap Connect this iPhone to return a pairing
 code directly to the app. An existing browser session is reused. This flow does
 not depend on the newer native account/profile endpoints being deployed.
-The app tests the connection. Add Database returns to the main Sync screen for a
-new database/user, with the staged types, existing edit pickers and a backfill
+The app tests the connection. Continue adds the server and opens its page, with
+the staged types, existing edit pickers and a backfill
 start date. Nothing is uploaded until Apply. Discard cancels the setup. Apply
 shows brief guidance about longer backfills, keeping the app open and the phone
 unlocked and plugged in; Apply & Start Sync then saves and starts syncing.
-Existing saved destinations retain Save & Apply and their saved progress.
+A server already connected keeps its progress and offers Save changes. Any number
+of servers sync at the same time, each with its own types and progress.
 Closing the browser without pairing explains that this iPhone is not yet connected. Create Account explains that hosting is currently full and opens the
 signup waitlist; users are notified by email after approval.
 
@@ -175,10 +176,16 @@ Sources/
 ├── PulsHealthApp.swift   @main. Registers BG tasks before launch finishes; scenePhase
 │                         hooks: foreground → syncNow, background → schedule + persist.
 │                         onOpenURL → AppModel.handleIncomingURL (puls:// links).
-├── AppModel.swift        @MainActor @Observable coordinator. Owns HealthSyncEngine +
-│                         BackgroundSyncScheduler; exposes statuses, events, server
-│                         stats, config; stages type toggles until Apply; handles
-│                         HealthKit authorization.
+├── ServerModel.swift     One server the person syncs to: its HealthSyncEngine,
+│                         statuses, events, server stats and the edits waiting for
+│                         Apply; sync, pause, resume, reset. Every server runs
+│                         beside the others and knows nothing of them.
+├── AppModel.swift        @MainActor @Observable coordinator. Keeps the servers
+│                         (`servers`, and `server`, the one on screen, whose
+│                         members it forwards), the BackgroundSyncScheduler, the
+│                         plan limit across all of them, and
+│                         HealthKit authorization. `connect` adds or changes a
+│                         server; `removeConnection` forgets one.
 │                         Turns an incoming puls:// link into a prompt and, once
 │                         accepted, a one-shot hand-off (confirmedPairing) to the
 │                         Database screen. Decides whether the first run's
@@ -188,8 +195,9 @@ Sources/
 │                         Health-access step (applied selection, never the draft).
 ├── RootView.swift        TabView (Explore / Export / Sync / Settings). Owns the
 │                         Connections tab's path so an accepted pairing link lands on
-│                         Connections → Database; hosts the pairing and server-change
-│                         prompts and presents OnboardingView on a first run.
+│                         Connections → Database; hosts the pairing and
+│                         new-server prompts and presents OnboardingView on a
+│                         first run.
 ├── Design/               The design system: TypeIcon (Health-style tile),
 │                         CardSection, ChartCard (a chart with its controls
 │                         and readout line), StatTile + StatusPill,
@@ -251,8 +259,10 @@ Sources/
 │                         in flight (progress, cancel, idle-timer and background-task assertion),
 │                         the finished export, and the lifetime of its staged
 │                         files. A run outlives the screen that started it.
-├── SyncView.swift        The Connections tab. No database applied: the first-time
-│                         screen (SyncIntro). Otherwise the status
+├── ConnectionsView.swift The Connections tab: a card per server, request and
+│                         business, + to add one, and Connection history. A
+│                         server's card selects it and opens SyncView.
+├── SyncView.swift        One server's page: a paused card with Resume, or the status
 │                         card (host, or "PulsHealth server · host"; last sync,
 │                         backfill progress + ETA, failing count, which types
 │                         are paused), the iOS 27 "Limited Health history"
@@ -264,7 +274,8 @@ Sources/
 │                         has and how far it got → AggregateTypeView; when
 │                         empty, Match Raw Samples), each showing five rows
 │                         until Show All; pull-to-refresh and the error alert;
-│                         then rows to Database and Activity. The
+│                         then rows to Connection settings and Activity, and
+│                         Pause and Remove connection at the end. The
 │                         PendingChangesBar sits on this tab.
 ├── ServerSettingsView.swift  Connections → Database: Your Own Server first, then
 │                         PulsHealth Managed Server (none checked until
@@ -272,12 +283,13 @@ Sources/
 │                         opens sign-in; Use PulsHealth Server pairs with its native credential.
 │                         Create Account explains full capacity and the waitlist.
 │                         Pairing returns a code — its database named
-│                         — tested above Save & Apply; once applied, Manage
-│                         Account (in Safari). Saved Databases offers Switch and Unpair. Account deletion stays
+│                         — tested above Continue (Save changes for a server
+│                         already connected); once applied, Manage
+│                         Account (in Safari). Account deletion stays
 │                         under Settings → User. Your own: the Database
 │                         URL and Token fields (validated: https, or http for
 │                         local-network hosts only; held in a
-│                         ServerFieldsDraft until Save & Apply, with Scan /
+│                         ServerFieldsDraft until then, with Scan /
 │                         Paste Pairing Code filling all three values) with
 │                         Test Connection — runs against the entered, unsaved
 │                         values and reports ok / no capabilities / token
@@ -285,10 +297,10 @@ Sources/
 │                         server error. Collects an accepted puls:// link's
 │                         payload (which selects Your Own Database).
 ├── DatabaseSetup.swift   The Database screen's decisions, out of the view:
-│                         it starts from the *applied* configuration (not a
-│                         draft a cancelled server-change prompt left
-│                         behind), which fields Save & Apply commits, and
-│                         when a sign-in's code is applied (`settle`).
+│                         it starts from the *applied* configuration (not the
+│                         staged draft), which fields it commits, and which
+│                         server they lead to (`identity(in:)`): one of the
+│                         connections there are, or a new one.
 ├── PulsHealthDatabase.swift  The PulsHealth database's one fixed address
 │                         (https://app.pulshealth.com) and the pages derived
 │                         from it (account, its #delete-account section,
@@ -438,16 +450,17 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
                           Also PulsHealthDatabaseTests (the hosted address and
                           its pages, the callback scheme against the shipped
                           Info.plist, the sign-in sheet's outcomes) and
-                          DatabaseSetupTests (the Database screen's start,
-                          Save & Apply and sign-in settling), and AppModelTests
+                          DatabaseSetupTests (the Database screen's start, what
+                          it commits and to which server), and AppModelTests
                           (whether the first-run flow shows, its Health page,
                           Start Exploring, Apply gating, pairing links) over
                           AppModel's init(engine:scheduler:defaults:healthAccess:)
                           seam — a temporary engine, a defaults suite and a
                           stand-in for permission sheets, observers, readable
-                          history and Apply's backfill work. Saved-destination
-                          tests exercise switching/unpairing, repeated actions,
-                          connection probes and real-screen layout with synthetic
+                          history and Apply's backfill work. Tests with several
+                          servers exercise adding, pausing and removing one beside
+                          another, the update from one active server, repeated
+                          actions, connection probes and real-screen layout with synthetic
                           state; scoped Keychain checks explicitly skip hosts
                           without the required access.
 ```
@@ -469,15 +482,14 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   reads the QR code. Each screen has one function that takes a `PairingPayload`
   (`applyPairing`), whatever the source: it fills the URL, token and user ID
   into the screen's `ServerFieldsDraft` and runs Test Connection. It applies
-  nothing — the Database screen still ends with Save & Apply (and the
-  server-change prompt, if the target moved).
+  nothing — the Database screen still ends with Continue, or Save changes.
   **A link is untrusted input**, because any web page or app can fire one, so
   `AppModel.handleIncomingURL` only ever raises a prompt: "Pair with
-  \<host\>?", which says when accepting would replace a different configured
-  server and when the URL is unencrypted `http://`; Cancel is the emphasized
+  \<host\>?", which says when the server is one more or one already connected
+  and when the URL is unencrypted `http://`; Cancel is the emphasized
   button. A link that does not parse gets "This Link Can’t Be Used" and
   changes nothing. The handler waits for `start()`, so on a cold launch the
-  "replaces" decision reads the stored configuration and the prompt comes from
+  answer comes from the stored connections and the prompt from
   the right host view (the first-run flow or the tabs). The first pending link
   wins, so the prompt on screen always describes the payload accepting it
   delivers. Only the host is logged, never the link or token. Accepting during
@@ -490,8 +502,9 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   skips the prompt and the Database screen. Tapped, scanned or pasted, it goes
   to `AppModel.offerSetup`, which shows `SetupLinkReviewView`. Until Continue
   nothing is applied and the server is not contacted. `acceptSetup` then tests
-  the connection, applies the link (`SetupLinkReview.commit`), asks for Health
-  access and starts the backfill; a failure leaves the configuration and any
+  the connection, adds the server, or changes the one the link already leads to
+  (`SetupLinkReview.commit`), asks for Health
+  access and starts the backfill; a failure leaves every connection and any
   edits as they were, with the reason on the screen. During first run it also
   ends the flow. A link and a pairing prompt share one "first link wins" rule.
 - **One-time links.** `puls://once?…` ([`docs/setup-links.md`](../docs/setup-links.md#one-time-links))
@@ -527,7 +540,7 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   (App Review expects registration in the app, not in Safari). The person signs in and taps Connect this iPhone; the sheet returns that `puls://pair?…` link to the app. It
   gets the same checks as a scanned code, fills a `ServerFieldsDraft`
   (`fill(fromSignIn:domain:)`) and is tested, and the screen names its database
-  and puts Save & Apply first, because nothing is applied until it is
+  and puts Continue first, because nothing is applied until it is
   tapped. The test asks the database for its capabilities with the token
   and uploads no health data. There is no "Pair
   with…?" alert, because the person started the flow and the sheet only
@@ -546,15 +559,25 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   and the Database screen show its host beside the name. A code opened from the account page in
   Safari (the invite email leads there) is an ordinary incoming link instead:
   confirmed, filled into Your Own Database and, to the app, any database —
-  the safety rule is that only the sheet can mark one. Saved Databases lists
-  each paired receiver/user, marks one active and offers Switch and Unpair.
-  Switching restores that receiver’s own progress; unpairing deletes only its
-  local connection, credential and progress. Already uploaded data remains on
-  the server. Emptying the URL disconnects without selecting another receiver. Delete PulsHealth Account (App Review 5.1.1(v)) opens the
+  the safety rule is that only the sheet can mark one. Delete PulsHealth Account (App Review 5.1.1(v)) opens the
   account page's `#delete-account` section from Settings → User, whose Delete my account does the
   rest. It remains under Settings → User whether or not this iPhone
   is connected, since an iPhone
   paired through Safari is not marked.
+- **Several servers at once.** `AppModel.servers` holds a `ServerModel` for each
+  server and user, and every one syncs: on foreground, with Health updates and in
+  the background task. Each has its own engine, folder, types, start date, profile,
+  Keychain item and progress. The first keeps the files the app always had, and
+  every other has a folder of its own beside them. Another server, or another user
+  on the same one, is always one more connection; nothing replaces one.
+  `appliedTypes` across all that are not paused is what Free's five types are
+  counted over, so a selection that goes past them pauses every server in full, and
+  pausing or removing one brings the others back.
+  Before several could sync, the app kept one active and the others inactive. The
+  update leaves the active one as it was and moves each inactive one to a folder of
+  its own, **paused**: nothing goes to a server that was not being sent to until
+  the person taps Resume. Removing one deletes its local connection, credential and
+  progress. Already uploaded data remains on the server.
 - **Without a database.** The first-run flow never asks for one: it asks for
   Health access for the starter set, and Start Exploring applies it. Nothing
   syncs (`AppModel.configured` needs a database URL in the applied
@@ -608,7 +631,7 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   recent buckets are recomputed each run, so late Watch data self-corrects.
 - Backfill on iOS 26 runs as a `BGContinuedProcessingTask` (system progress UI,
   survives backgrounding): Start Initial Backfill, and a whole-history Apply
-  (the first Save & Apply after pairing, and adding a new destination).
+  (the first one for a server).
   Adding a type in either picker backfills inline; earlier iOS keeps backfill
   foreground-resumable. From submission until the task shows up (a type
   backfilling, or its wake ending) `AppModel.continuedBackfillPending` counts

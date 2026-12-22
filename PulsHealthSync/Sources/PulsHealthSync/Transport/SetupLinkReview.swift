@@ -1,7 +1,8 @@
 import Foundation
 
 /// What a person sees, and may change, before a setup link does anything:
-/// which server asks, what it asks for, and what continuing would replace.
+/// which server asks and what it asks for. Continuing adds one more server; the
+/// ones the app syncs to already are left alone.
 ///
 /// A setup link is an ordinary pairing link that also says which data to send
 /// (`SetupSelection`). Any web page or message can carry one, so like
@@ -30,11 +31,11 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     public let serverLabel: String
     /// Plain `http://`, which parsing allows only for a local-network host.
     public let isUnencrypted: Bool
-    /// How the link's server relates to the one the app syncs to now.
-    public let effect: PairingConfirmation.Effect
-    /// The link names the database already in use, for the same user: its
-    /// progress and start date stay.
+    /// The link names a server already in use, for the same user: Continue
+    /// updates that connection, whose progress and start date stay.
     public let keepsConnection: Bool
+    /// The server is already in use, as another user. That is two connections.
+    public let isSecondUser: Bool
     /// Where the sync would start from.
     public let startDate: Date
 
@@ -46,28 +47,29 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     /// Nil for a payload with no selection, which is an ordinary pairing code.
     ///
-    /// - Parameter applied: the *applied* configuration, where data goes
-    ///   today, not a half-edited draft.
-    public init?(payload: PairingPayload, applied: SyncConfiguration, id: UUID = UUID()) {
+    /// - Parameter connections: the *applied* configurations, where data goes
+    ///   today, not half-edited drafts.
+    public init?(payload: PairingPayload, connections: [SyncConfiguration], id: UUID = UUID()) {
         guard let requested = payload.selection else { return nil }
         self.id = id
         self.payload = payload
         self.requested = requested
-        let confirmation = PairingConfirmation(
-            payload: payload, currentServerURL: applied.serverURL,
-            currentUserID: applied.userID, destination: .settings)
+        let target = ServerIdentity(url: payload.serverURL, userID: payload.userID)
+        let confirmation = PairingConfirmation(payload: payload, connected: [], destination: .settings)
         serverLabel = confirmation.serverLabel
         isUnencrypted = confirmation.isUnencrypted
-        effect = confirmation.effect
-        keepsConnection = confirmation.effect == .sameServer && !confirmation.userChanges
-        startDate = keepsConnection ? applied.startDate : SyncConfiguration().startDate
+        let existing = connections.first { target != nil && ServerIdentity(configuration: $0) == target }
+        keepsConnection = existing != nil
+        isSecondUser = existing == nil
+            && connections.contains { ServerIdentity(configuration: $0)?.serverLabel == target?.serverLabel }
+        startDate = (existing ?? SyncConfiguration()).startDate
         includesRoutes = requested.includesRoutes
     }
 
-    /// The same review with the same choices, compared with a configuration
-    /// that was applied while it was waiting.
-    public func updated(applied: SyncConfiguration) -> SetupLinkReview {
-        guard var review = SetupLinkReview(payload: payload, applied: applied, id: id) else { return self }
+    /// The same review with the same choices, compared with what was applied
+    /// while it was waiting.
+    public func updated(connections: [SyncConfiguration]) -> SetupLinkReview {
+        guard var review = SetupLinkReview(payload: payload, connections: connections, id: id) else { return self }
         review.declined = declined
         review.includesRoutes = includesRoutes
         return review
@@ -130,9 +132,10 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     // MARK: - Whether it can continue
 
-    /// How many types have to go before the plan allows the rest.
+    /// How many types are too many for the plan, with what the person's other
+    /// servers send counted in.
     public func typesOverLimit(_ policy: SyncAccessPolicy) -> Int {
-        policy.maximumTypes.map { max(0, selection.typeIdentifiers.count - $0) } ?? 0
+        policy.typesOverLimit(selection.typeIdentifiers)
     }
 
     public func canContinue(_ policy: SyncAccessPolicy) -> Bool {
@@ -160,24 +163,16 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         "This server uses plain http://, so the connection is not encrypted. Use it only on a network you trust."
 
     /// What continuing would change, or what is unusual about the link. Empty
-    /// for a first, encrypted database, the ordinary case.
+    /// for a new, encrypted server, the ordinary case.
     public var notices: [String] {
         var notices: [String] = []
-        switch effect {
-        case .firstServer:
-            break
-        case .sameServer where keepsConnection:
+        if keepsConnection {
             notices.append(
                 "You already send to this server. Continuing replaces its saved token, "
                     + "and the data you send becomes what is chosen below.")
-        case .sameServer:
+        } else if isSecondUser {
             notices.append(
-                "You already send to this server as a different user. Continuing adds this user and "
-                    + "switches to it. The other one stays saved under Connections.")
-        case .replacesServer(let current):
-            notices.append(
-                "PulsHealth sends to \(current) now. Continuing switches to this server instead. "
-                    + "\(current) stays saved under Connections, so you can switch back.")
+                "You already send to this server as a different user. Continuing adds a second connection to it.")
         }
         if isUnencrypted { notices.append(Self.unencrypted) }
         if requested.unavailableCount > 0 {
@@ -228,18 +223,20 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     // MARK: - Continue
 
-    /// Writes the server and what is left of the link's request into a copy of
-    /// the *applied* configuration.
+    /// Writes the server and what is left of the link's request into
+    /// `configuration`: the connection's applied one when the link names a
+    /// server already in use, and otherwise an empty one.
     ///
     /// The profile on Settings → User (name, email, date of birth, sex) belongs
     /// to the database it was entered for. A link to another one must not carry
-    /// it there: nothing on the review asked, and the server on the other end
-    /// may be someone else's. The previous database keeps its own copy.
+    /// it there, whatever `configuration` held: nothing on the review asked, and
+    /// the server on the other end may be someone else's.
     public func commit(to configuration: inout SyncConfiguration) {
         payload.apply(to: &configuration)
         selection.apply(to: &configuration, keepingSeries: keepsConnection)
         configuration.startDate = startDate
         guard !keepsConnection else { return }
+        configuration.isSetUpByLink = true
         configuration.userName = nil
         configuration.userEmail = nil
         configuration.userDateOfBirth = nil
