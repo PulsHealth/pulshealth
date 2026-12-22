@@ -1381,9 +1381,12 @@ final class AppModelTests: XCTestCase {
         let h = try await makeModel(
             flags: ["onboardingCompleted": true, "authorizationRequested": true],
             stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own", userID: user),
-            inactive: SyncConfiguration(enabledTypes: [steps, heartRate], serverURL: second, authToken: "old", userID: user))
+            inactive: SyncConfiguration(
+                enabledTypes: [steps, heartRate], serverURL: second, authToken: "old", userID: user,
+                signedInDatabaseURL: second))
         await h.model.start()
         XCTAssertEqual(h.model.connections.map(\.name), ["mine.example.test", "second.example.test"])
+        XCTAssertEqual(h.model.connections.map(\.appliedConfig.isSignedInDatabase), [false, true])
         let own = h.model.connections[0], saved = h.model.connections[1]
         XCTAssertTrue(h.model.server === own)
         XCTAssertFalse(own.isPaused)
