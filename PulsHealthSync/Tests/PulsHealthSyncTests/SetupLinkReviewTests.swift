@@ -95,6 +95,7 @@ import Testing
         #expect(!other.keepsConnection)
         #expect(other.isSecondUser)
         #expect(other.notices.first?.contains("as a different user") == true)
+        #expect(other.notices.first?.contains(PairingConfirmation.storedOnce) == true)
     }
 
     @Test func saysWhenTheConnectionIsNotEncrypted() throws {

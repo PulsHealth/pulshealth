@@ -172,7 +172,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
                     + "and the data you send becomes what is chosen below.")
         } else if isSecondUser {
             notices.append(
-                "You already send to this server as a different user. Continuing adds a second connection to it.")
+                "You already send to this server as a different user. \(PairingConfirmation.storedOnce)")
         }
         if isUnencrypted { notices.append(Self.unencrypted) }
         if requested.unavailableCount > 0 {

@@ -442,6 +442,7 @@ struct ServerChangePrompt: ViewModifier {
             ? "The database and user ID changed"
             : change.serverChanged ? "The database changed" : "The user ID changed"
         return "\(what) (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is."
+            + (change.serverChanged ? "" : " " + PairingConfirmation.storedOnce)
     }
 }
 

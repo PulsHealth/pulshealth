@@ -181,21 +181,24 @@ struct SyncView: View {
                 StatusPill(text: "\(model.typesFailed) failing", color: .red)
             }
         } content: {
-            VStack(alignment: .leading, spacing: 3) {
-                StatusDot(
-                    text: connection.label,
-                    color: connection.color)
-                if let detail = connection.detail {
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(connection.color == .red ? Color.red : .secondary)
-                        .lineLimit(3)
-                }
-                if !model.syncPausedByPlan, let paused = pausedSummary {
-                    Text(paused)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
+            // The card above has said that nothing is sent.
+            if !model.server.isPaused {
+                VStack(alignment: .leading, spacing: 3) {
+                    StatusDot(
+                        text: connection.label,
+                        color: connection.color)
+                    if let detail = connection.detail {
+                        Text(detail)
+                            .font(.caption)
+                            .foregroundStyle(connection.color == .red ? Color.red : .secondary)
+                            .lineLimit(3)
+                    }
+                    if !model.syncPausedByPlan, let paused = pausedSummary {
+                        Text(paused)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             // Top-aligned, so a tile with a footnote does not push its
