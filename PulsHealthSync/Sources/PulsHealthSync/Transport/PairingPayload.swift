@@ -11,6 +11,10 @@ import Foundation
 /// opened as a `puls://` link (which is also what the iOS Camera app does with
 /// the QR code) — and all three land in `parse(_:)`.
 ///
+/// A **setup link** is the same string with the data to send added to it
+/// (`SetupSelection`, `docs/setup-links.md`). A version of the app from before
+/// setup links ignores those items and pairs as usual.
+///
 /// Nothing else is trusted from a code, however it arrived: the URL goes
 /// through the same `ServerURLValidation` rules as a typed one (https
 /// everywhere, plain http only for local-network hosts, matching the app's ATS
@@ -24,11 +28,16 @@ public struct PairingPayload: Sendable, Equatable {
     public let token: String
     /// Lowercased UUID string, matching how `SyncConfiguration.userID` is stored.
     public let userID: String
+    /// The data the link asks for, when it is a setup link; nil for an
+    /// ordinary pairing code. A code that has one is reviewed on a screen of
+    /// its own (`SetupLinkReview`), whichever way it reached the app.
+    public let selection: SetupSelection?
 
-    public init(serverURL: URL, token: String, userID: String) {
+    public init(serverURL: URL, token: String, userID: String, selection: SetupSelection? = nil) {
         self.serverURL = serverURL
         self.token = token
         self.userID = userID
+        self.selection = selection
     }
 
     /// The URL scheme of a pairing code.
@@ -68,7 +77,7 @@ public struct PairingPayload: Sendable, Equatable {
     /// `URLComponents`, so `url=https%3A%2F%2Fhost%3A8080` arrives as
     /// `https://host:8080`.
     public static func parse(_ text: String) -> Result<PairingPayload, Failure> {
-        guard let candidate = payloadText(in: text),
+        guard let candidate = payloadText(in: text) ?? linkOnSetupPage(text),
               let components = URLComponents(string: candidate),
               components.scheme?.lowercased() == scheme,
               (components.host ?? "").lowercased() == host
@@ -111,7 +120,24 @@ public struct PairingPayload: Sendable, Equatable {
         guard let uuid = UUID(uuidString: rawUser) else { return .failure(.invalidUserID) }
 
         return .success(
-            PairingPayload(serverURL: url, token: rawToken, userID: uuid.uuidString.lowercased()))
+            PairingPayload(
+                serverURL: url, token: rawToken, userID: uuid.uuidString.lowercased(),
+                selection: SetupSelection(
+                    types: values["types"], daily: values["daily"], workouts: values["workouts"])))
+    }
+
+    /// The pairing link inside `https://pulshealth.com/setup/#url=…`, the page
+    /// that opens a setup link for someone who may not have the app yet. That
+    /// is the address people are sent, so it is also what they scan or paste
+    /// here. The values follow the `#`, the part of an address a browser never
+    /// sends to the site.
+    private static func linkOnSetupPage(_ text: String) -> String? {
+        guard let page = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              page.scheme?.lowercased() == "https", page.host?.lowercased() == "pulshealth.com",
+              ["/setup", "/setup/"].contains(page.path),
+              let items = page.percentEncodedFragment, !items.isEmpty
+        else { return nil }
+        return "\(scheme)://\(host)?\(items)"
     }
 
     /// Characters a payload may be wrapped in: `<puls://…>` out of a mail
@@ -149,8 +175,9 @@ public struct PairingPayload: Sendable, Equatable {
 
     /// Writes the three values into a configuration draft, as a code that did
     /// not come from an account sign-in (`ServerFieldsDraft.fill(fromSignIn:)`
-    /// records that case). Nothing else in the configuration is touched — a
-    /// pairing code cannot change which types sync.
+    /// records that case). Nothing else in the configuration is touched: the
+    /// data a setup link asks for is written only by `SetupLinkReview.commit`,
+    /// after the person has seen it.
     public func apply(to configuration: inout SyncConfiguration) {
         configuration.serverURL = serverURL
         configuration.authToken = token

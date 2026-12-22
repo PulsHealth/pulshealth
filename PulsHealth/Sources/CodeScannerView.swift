@@ -2,17 +2,17 @@ import AVFoundation
 import SwiftUI
 import PulsHealthSync
 
-/// Camera sheet that scans the QR code `scripts/bootstrap.sh` prints and hands
-/// back a parsed `PairingPayload`.
+/// The app's one scanner, whichever screen opens it. It reads every kind of
+/// PulsHealth code (`IncomingCode`) and leaves what to do with it to the caller.
 ///
 /// The camera is used for nothing else: no frame is stored, written, or sent
 /// anywhere — the capture session exists only long enough to read one code, and
-/// the sheet stops it as soon as a valid payload is found. Every failure mode
-/// (permission refused, no camera, a QR code that is not a pairing code) leaves
-/// a way out to typing the details by hand.
-struct PairingScannerView: View {
-    /// Called on the main actor with a validated payload, right before dismissal.
-    let onPayload: (PairingPayload) -> Void
+/// the sheet stops it as soon as a usable one is found. Every failure mode
+/// (permission refused, no camera, a QR code that is not ours) leaves a way
+/// back to pasting or typing. Present it with `codeScanner(isPresented:onCode:)`.
+private struct CodeScannerView: View {
+    /// Called on the main actor with a valid code, right before dismissal.
+    let onCode: (IncomingCode) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -21,14 +21,14 @@ struct PairingScannerView: View {
     /// A hardware/configuration problem reported by the capture session, or the
     /// reason the last scanned code was rejected. Shown over the preview.
     @State private var problem: String?
-    /// True once a payload has been accepted, so a second code in the same
+    /// True once a code has been accepted, so a second code in the same
     /// frame burst cannot fire the callback twice.
     @State private var done = false
 
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Scan Pairing Code")
+                .navigationTitle("Scan Code")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -66,7 +66,7 @@ struct PairingScannerView: View {
                         .padding()
                         .background(.red.opacity(0.85), in: .rect(cornerRadius: 12))
                 } else {
-                    Text("Point the camera at the pairing code your database’s setup prints.")
+                    Text("Point the camera at a PulsHealth QR code.")
                         .font(.footnote)
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
@@ -82,7 +82,7 @@ struct PairingScannerView: View {
         ContentUnavailableView {
             Label("Camera Access", systemImage: "qrcode.viewfinder")
         } description: {
-            Text("PulsHealth needs the camera to read the pairing code. The camera is used for nothing else and no images are saved.")
+            Text("PulsHealth needs the camera to read the code. The camera is used for nothing else and no images are saved.")
         } actions: {
             VStack(spacing: 16) {
                 Button {
@@ -98,7 +98,7 @@ struct PairingScannerView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(requesting)
-                Button("Type It Instead") { dismiss() }
+                Button("Paste It Instead") { dismiss() }
                     .frame(minHeight: 44)
             }
             .padding(.top, 16)
@@ -109,7 +109,7 @@ struct PairingScannerView: View {
         ContentUnavailableView {
             Label("Camera Access Is Off", systemImage: "video.slash")
         } description: {
-            Text("Turn the camera on for PulsHealth in Settings → Privacy & Security → Camera, or enter the database URL, token and user ID by hand.")
+            Text("Turn the camera on for PulsHealth in Settings → Privacy & Security → Camera, or go back and paste the link instead.")
         } actions: {
             VStack(spacing: 16) {
                 Button {
@@ -119,7 +119,7 @@ struct PairingScannerView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                Button("Type It Instead") { dismiss() }
+                Button("Paste It Instead") { dismiss() }
                     .frame(minHeight: 44)
             }
             .padding(.top, 16)
@@ -128,13 +128,36 @@ struct PairingScannerView: View {
 
     private func handle(_ code: String) {
         guard !done else { return }
-        switch PairingPayload.parse(code) {
-        case .success(let payload):
+        do {
+            onCode(try IncomingCode(code))
             done = true
-            onPayload(payload)
             dismiss()
-        case .failure(let failure):
-            problem = failure.errorDescription ?? "That code could not be read."
+        } catch {
+            problem = error.localizedDescription
+        }
+    }
+}
+
+extension View {
+    /// Presents the scanner. `onCode` runs once its sheet is gone: most codes
+    /// open a sheet or an alert on RootView, which cannot come up over it.
+    func codeScanner(isPresented: Binding<Bool>, onCode: @escaping (IncomingCode) -> Void) -> some View {
+        modifier(CodeScannerModifier(isPresented: isPresented, onCode: onCode))
+    }
+}
+
+private struct CodeScannerModifier: ViewModifier {
+    @Binding var isPresented: Bool
+    let onCode: (IncomingCode) -> Void
+    @State private var scanned: IncomingCode?
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $isPresented, onDismiss: {
+            guard let code = scanned else { return }
+            scanned = nil
+            onCode(code)
+        }) {
+            CodeScannerView { scanned = $0 }
         }
     }
 }
@@ -148,7 +171,7 @@ private struct SessionBox: @unchecked Sendable {
     let session: AVCaptureSession
 }
 
-struct CameraPreview: UIViewControllerRepresentable {
+private struct CameraPreview: UIViewControllerRepresentable {
     let onCode: (String) -> Void
     let onFailure: (String) -> Void
 
@@ -165,12 +188,12 @@ struct CameraPreview: UIViewControllerRepresentable {
     }
 }
 
-final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
+private final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     var onCode: ((String) -> Void)?
     var onFailure: ((String) -> Void)?
 
     private let box = SessionBox(session: AVCaptureSession())
-    private let queue = DispatchQueue(label: "PulsHealth.pairing-scanner")
+    private let queue = DispatchQueue(label: "PulsHealth.code-scanner")
     private var previewLayer: AVCaptureVideoPreviewLayer?
     private var configured = false
 
@@ -188,7 +211,7 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input)
         else {
-            onFailure?("No camera is available on this device. Enter the pairing details by hand instead.")
+            onFailure?("No camera is available on this device. Go back and paste the link instead.")
             return
         }
         session.beginConfiguration()
@@ -196,7 +219,7 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         let output = AVCaptureMetadataOutput()
         guard session.canAddOutput(output) else {
             session.commitConfiguration()
-            onFailure?("This device cannot scan QR codes. Enter the pairing details by hand instead.")
+            onFailure?("This device cannot scan QR codes. Go back and paste the link instead.")
             return
         }
         session.addOutput(output)

@@ -3,6 +3,8 @@
 
 import argparse
 import json
+import os
+import platform
 import subprocess
 import sys
 import uuid
@@ -11,6 +13,11 @@ from pathlib import Path
 from dev_evidence import IOS_INPUTS, fingerprint, git, state_dir, timestamp, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
+DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
+
+
+def directory(component):
+    return "PulsHealthSync" if component == "package" else "PulsHealth"
 
 
 def runtime_id(version):
@@ -20,11 +27,17 @@ def runtime_id(version):
 def available_runtime(runtimes, version):
     # Match the version value as well: Apple sometimes omits trailing .0 in IDs.
     wanted = tuple(map(int, version.split(".")))
+    found = []
     for runtime in runtimes:
         actual = tuple(map(int, runtime.get("version", "0").split(".")))
-        if runtime.get("isAvailable") and actual[:len(wanted)] == wanted:
-            return runtime["identifier"]
-    return None
+        # A version can have a second runtime, for one newer iPhone alone:
+        # GitHub's xcode-27 image has two of iOS 27.2, in no fixed order.
+        devices = runtime.get("supportedDeviceTypes")
+        fits = not devices or any(device.get("identifier") == DEVICE_TYPE for device in devices)
+        if runtime.get("isAvailable") and actual[:len(wanted)] == wanted and fits:
+            found.append(runtime["identifier"])
+    ordinary = runtime_id(version)
+    return ordinary if ordinary in found else next(iter(found), None)
 
 
 class Runner:
@@ -37,10 +50,22 @@ class Runner:
 
     def command(self, args, name, cwd=None, timeout=180):
         print(name, flush=True)
-        with (self.artifacts / (name + ".log")).open("w") as log:
-            result = subprocess.run(args, cwd=cwd or self.root, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
-        if result.returncode:
-            raise RuntimeError(f"{name} failed (exit {result.returncode}); inspect {name}.log")
+        path = self.artifacts / (name + ".log")
+        try:
+            with path.open("w") as log:
+                result = subprocess.run(args, cwd=cwd or self.root, stdout=log, stderr=subprocess.STDOUT,
+                                        timeout=timeout)
+            if result.returncode:
+                raise RuntimeError(f"{name} failed (exit {result.returncode}); inspect {name}.log")
+        except (RuntimeError, subprocess.TimeoutExpired):
+            # An exit code alone does not tell a failing test from a simulator
+            # that stopped answering, and a hosted run's log is a download away.
+            # A test's own failure can be thousands of lines above the end.
+            lines = path.read_text(errors="replace").splitlines()
+            errors = [line for line in lines[:-60] if " error: " in line][:40]
+            print(f"--- errors in {name}.log", *errors,
+                  f"--- end of {name}.log, load {os.getloadavg()[0]:.0f}", *lines[-60:], "---", sep="\n", flush=True)
+            raise
 
     def remove_device(self):
         # Cleanup must not replace a boot/test error or prevent the setup retry.
@@ -51,7 +76,9 @@ class Runner:
         for operation in ("shutdown", "delete"):
             command = ["xcrun", "simctl", operation, device]
             try:
-                result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+                # A simulator that outlives this keeps the machine busy, and the
+                # upload of the results then stalls.
+                result = subprocess.run(command, capture_output=True, text=True, timeout=120)
                 if result.returncode:
                     self.cleanup_errors.append(f"{operation} {device}: exit {result.returncode}")
                 elif operation == "delete":
@@ -72,7 +99,7 @@ class Runner:
             try:
                 self.device = subprocess.check_output([
                     "xcrun", "simctl", "create", "PulsHealth-" + uuid.uuid4().hex[:10],
-                    "com.apple.CoreSimulator.SimDeviceType.iPhone-17", runtime,
+                    DEVICE_TYPE, runtime,
                 ], text=True, timeout=180).strip()
                 self.owned_devices.add(self.device)
                 self.command(["xcrun", "simctl", "boot", self.device], f"boot-{attempt}")
@@ -86,26 +113,41 @@ class Runner:
                     raise
                 print("Simulator setup failed; trying one fresh owned device", flush=True)
 
-    def test(self, component, signed=False, only=None):
-        directory = "PulsHealthSync" if component == "package" else "PulsHealth"
-        if component == "app":
-            self.command(["xcodegen", "generate"], "xcodegen", self.root / directory)
-        command = ["xcodebuild", "test", "-scheme", directory,
-                   "-destination", f"platform=iOS Simulator,id={self.device}",
-                   "-destination-timeout", "60", "-parallel-testing-enabled", "NO",
+    def xcodebuild(self, action, component, destination, signed):
+        command = ["xcodebuild", action, "-scheme", directory(component), "-destination", destination,
                    "-derivedDataPath", str(self.artifacts / (component + "-derived")),
-                   "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
+                   # A generic destination would otherwise build every architecture.
+                   "ARCHS=" + platform.machine()]
         if signed:
-            command += ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "CODE_SIGN_STYLE=Manual", "DEVELOPMENT_TEAM="]
-        else:
-            command += ["CODE_SIGNING_ALLOWED=NO"]
+            return command + ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "CODE_SIGN_STYLE=Manual",
+                              "DEVELOPMENT_TEAM="]
+        return command + ["CODE_SIGNING_ALLOWED=NO"]
+
+    def build(self, component, signed=False):
+        # Call this before prepare(). A simulator that has just booted keeps a
+        # small CI machine busy, and on GitHub's xcode-27 image 20261216 it never
+        # settles: xcodebuild then stood still before it compiled anything
+        # (actions/runner-images#15553).
+        if component == "app":
+            self.command(["xcodegen", "generate"], "xcodegen", self.root / directory(component))
+        self.command(self.xcodebuild("build-for-testing", component, "generic/platform=iOS Simulator", signed),
+                     component + "-build", self.root / directory(component), timeout=1200)
+
+    def test(self, component, signed=False, only=None):
+        command = self.xcodebuild("test-without-building", component,
+                                  f"platform=iOS Simulator,id={self.device}", signed)
+        # On a busy machine (see `build`) it can take minutes until the simulator
+        # answers, and xcodebuild gives up with exit 70 before it has run a test.
+        # The app's tests take up to 13 minutes on GitHub's machines.
+        command += ["-destination-timeout", "600", "-parallel-testing-enabled", "NO",
+                    "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
         if only:
             command += ["-only-testing:" + only]
-        self.command(command, component + "-tests", self.root / directory, timeout=1200)
+        self.command(command, component + "-tests", self.root / directory(component), timeout=1800)
         summary = json.loads(subprocess.check_output([
             "xcrun", "xcresulttool", "get", "test-results", "summary", "--path",
             str(self.artifacts / (component + ".xcresult")),
-        ], timeout=180))
+        ], timeout=600))
         write_json(self.artifacts / (component + "-summary.json"), summary)
         require_executed_tests(summary, focused=bool(only))
         return {key: summary.get(key, 0) for key in ("passedTests", "failedTests", "skippedTests", "totalTestCount")}
@@ -149,8 +191,12 @@ def main():
             runtime = available_runtime(runtimes, args.ios)
         if not runtime:
             raise RuntimeError(f"iOS {args.ios} runtime unavailable; install it or use --download-runtime")
+        print(f"Simulator: {runtime}", flush=True)
+        suites = ["package", "app"] if args.suite == "all" else [args.suite]
+        for suite in suites:
+            runner.build(suite, args.signed)
         runner.prepare(runtime)
-        for suite in (["package", "app"] if args.suite == "all" else [args.suite]):
+        for suite in suites:
             receipt["results"][suite] = runner.test(suite, args.signed, args.only_testing)
         if fingerprint(ROOT, IOS_INPUTS) != inputs:
             raise RuntimeError("Source inputs changed during tests; results are not candidate evidence")

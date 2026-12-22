@@ -17,8 +17,17 @@ export function trackSiteEvent(name: SiteEvent, data?: {placement: string}) {
   try { if (!browserExcluded(localStorage)) window.umami?.track(name, name === "app_store_click" && data ? {placement: appStorePlacement(data.placement)} : undefined); } catch { /* Analytics must not interrupt the action. */ }
 }
 
+/**
+ * `/setup/` carries a setup link after the `#`, token included. The tracker is
+ * told to leave that part of an address out; this page does not rely on it, and
+ * neither loads the tracker nor sends an event.
+ */
+export function isUnmeasuredPage(pathname: string): boolean {
+  return pathname.replace(/\/$/, "") === "/setup";
+}
+
 export function sanitizeSitePayload(type: string, payload: Record<string, unknown>, pathname: string): Record<string, unknown> | false {
-  if (!["event", "performance"].includes(type)) return false;
+  if (isUnmeasuredPage(pathname) || !["event", "performance"].includes(type)) return false;
   let referrer = "";
   try { referrer = new URL(String(payload.referrer || "")).origin; } catch { /* direct */ }
   const data = payload.data as {placement?: unknown} | undefined;

@@ -67,6 +67,22 @@ import Testing
         #expect(result.errorDescription?.contains("local-network") == true)
     }
 
+    /// The address people are sent for a setup link is a page, for those who
+    /// do not have the app yet. Scanned or pasted in the app, it is the link.
+    @Test func readsTheLinkFromTheSetupPagesAddress() throws {
+        let items = "url=https%3A%2F%2Fpuls.example.test&token=tok%2Ben&user=\(user)&daily=HKQuantityTypeIdentifierStepCount"
+        let payload = try success("https://pulshealth.com/setup/#\(items)")
+        #expect(payload == (try success("puls://pair?\(items)")))
+        #expect(payload.token == "tok+en")
+        #expect(payload.selection != nil)
+        #expect(try success("  https://pulshealth.com/setup#\(items)\n") == payload)
+
+        #expect(try failure("https://pulshealth.com/setup/") == .notAPairingCode)
+        #expect(try failure("https://pulshealth.com/setup/?\(items)") == .notAPairingCode, "only after the #")
+        #expect(try failure("https://pulshealth.com.example.test/setup/#\(items)") == .notAPairingCode)
+        #expect(try failure("https://pulshealth.com/blog/#\(items)") == .notAPairingCode)
+    }
+
     @Test func rejectsMissingFields() throws {
         #expect(try failure("puls://pair?token=t&user=\(user)") == .missingField("url"))
         #expect(try failure("puls://pair?url=https://puls.example.test&user=\(user)") == .missingField("token"))

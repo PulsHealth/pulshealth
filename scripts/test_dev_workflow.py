@@ -207,6 +207,21 @@ class SimulatorTests(unittest.TestCase):
         self.assertIsNone(ios.available_runtime(runtimes, '26.5'))
         self.assertEqual(ios.available_runtime(runtimes, '27.0'), 'new')
 
+    def test_skips_a_runtime_that_cannot_run_the_test_device(self):
+        # GitHub's xcode-27 image lists these two in either order.
+        def runtime(identifier, device):
+            return {'identifier': identifier, 'version': '27.2', 'isAvailable': True,
+                    'supportedDeviceTypes': [{'identifier': device}]}
+        usable = runtime(ios.runtime_id('27.2'), ios.DEVICE_TYPE)
+        special = runtime(ios.runtime_id('27.2') + '-iPhone19-4', 'com.apple.CoreSimulator.SimDeviceType.other')
+        self.assertEqual(ios.available_runtime([special, usable], '27.2'), usable['identifier'])
+        self.assertEqual(ios.available_runtime([usable, special], '27.2'), usable['identifier'])
+        self.assertIsNone(ios.available_runtime([special], '27.2'))
+        # The ordinary one wins even where the list does not say what each supports.
+        for item in (usable, special):
+            del item['supportedDeviceTypes']
+        self.assertEqual(ios.available_runtime([special, usable], '27.2'), usable['identifier'])
+
     def test_boot_retry_only_removes_owned_devices(self):
         runner = ios.Runner(Path('.'), Path('.'))
         with patch.object(ios.subprocess, 'check_output', side_effect=['own-1', 'own-2']), patch.object(ios.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as cleanup, patch.object(runner, 'command', side_effect=[RuntimeError('boot unavailable'), None, None]):
@@ -227,7 +242,7 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(len(runner.cleanup_errors), 2)
         self.assertEqual(runner.owned_devices, {'own-1'})
         self.assertEqual([c.args[0][-1] for c in cleanup.call_args_list], ['own-1', 'own-1', 'own-2', 'own-2'])
-        self.assertTrue(all(c.kwargs['timeout'] == 30 for c in cleanup.call_args_list))
+        self.assertTrue(all(c.kwargs['timeout'] == 120 for c in cleanup.call_args_list))
 
     def test_final_boot_error_is_not_masked_by_cleanup_failure(self):
         runner = ios.Runner(Path('.'), Path('.'))
@@ -238,14 +253,53 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(runner.owned_devices, {'own-1', 'own-2'})
         self.assertIsNone(runner.device)
 
-    def test_test_failure_is_not_retried_and_project_is_regenerated(self):
+    def test_project_is_regenerated_and_built_without_a_simulator(self):
+        runner = ios.Runner(Path('.'), Path('.'))
+        with patch.object(runner, 'command') as command:
+            runner.build('app')
+        generate, build = [call.args[0] for call in command.call_args_list]
+        self.assertEqual(generate, ['xcodegen', 'generate'])
+        self.assertEqual(build[:2], ['xcodebuild', 'build-for-testing'])
+        self.assertIn('generic/platform=iOS Simulator', build)
+
+    def test_test_failure_is_not_retried(self):
         runner = ios.Runner(Path('.'), Path('.'))
         runner.device = 'owned'
-        with patch.object(runner, 'command', side_effect=[None, RuntimeError('assertion failed')]) as command:
+        with patch.object(runner, 'command', side_effect=RuntimeError('assertion failed')) as command:
             with self.assertRaisesRegex(RuntimeError, 'assertion failed'):
                 runner.test('app')
-        self.assertEqual(command.call_count, 2)
-        self.assertEqual(command.call_args_list[0].args[0], ['xcodegen', 'generate'])
+        self.assertEqual(command.call_count, 1)
+        self.assertEqual(command.call_args.args[0][1], 'test-without-building')
+
+    def test_a_failed_step_prints_the_end_of_its_log(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        runner = ios.Runner(Path(temp.name), Path(temp.name))
+        start = 'echo first; echo "T.swift:7: error: -[T testIt] : failed"; seq 100; echo lost the simulator; '
+        for script, timeout, error in [(start + 'exit 70', 30, RuntimeError),
+                                       (start + 'exec sleep 30', 1, subprocess.TimeoutExpired)]:
+            with patch('builtins.print') as printed, self.assertRaises(error):
+                runner.command(['sh', '-c', script], 'app-tests', timeout=timeout)
+            shown = printed.call_args.args
+            self.assertIn('app-tests.log', shown[0])
+            self.assertIn('T.swift:7: error: -[T testIt] : failed', shown)
+            self.assertIn('lost the simulator', shown)
+            self.assertNotIn('first', shown)
+
+    def test_every_suite_is_built_before_the_simulator_boots(self):
+        steps = []
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        artifacts = Path(temp.name) / 'artifacts'
+        with patch.object(ios.sys, 'argv', ['test-ios.py', '--artifacts', str(artifacts)]), \
+                patch.object(ios.subprocess, 'check_output', return_value='{"runtimes": [{"version": "27.0", "isAvailable": true, "identifier": "r"}]}'), \
+                patch.object(ios, 'fingerprint', return_value='same'), patch.object(ios, 'git', return_value='sha'), \
+                patch.object(ios.Runner, 'command'), \
+                patch.object(ios.Runner, 'build', side_effect=lambda suite, signed: steps.append('build ' + suite)), \
+                patch.object(ios.Runner, 'prepare', side_effect=lambda runtime: steps.append('boot')), \
+                patch.object(ios.Runner, 'test', side_effect=lambda suite, signed, only: steps.append('test ' + suite)):
+            self.assertEqual(ios.main(), 0)
+        self.assertEqual(steps, ['build package', 'build app', 'boot', 'test package', 'test app'])
 
 
 if __name__ == '__main__':
