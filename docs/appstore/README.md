@@ -11,7 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
-| [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (41): setup links and the new store listing. Not submitted. |
+| [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (42): setup links and the new store listing. Not submitted. |
 | [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Released 2026-12-12. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
 | [`2.4-copy.md`](2.4-copy.md) | Release notes and reviewer walkthrough for the replacement 2.4 (33) submission. |
@@ -247,8 +247,8 @@ changes, revisit them in the same pull request:
 Built from `52de217` on the unmerged setup-link branch (#507), with the version
 and build passed on the command line, and uploaded for internal TestFlight
 testing only. It cannot be submitted to the App Store. The candidate for the
-store is 2.7 (41); see [2.7-copy.md](2.7-copy.md). **The next upload must use
-build 41 or higher.**
+store is 2.7 (42); see [2.7-copy.md](2.7-copy.md). Build 41 is reserved for a second internal test,
+so **the store upload must use build 42 or higher.**
 
 ### 2.6 (39) released (2026-12-12)
 
