@@ -126,15 +126,14 @@ class Runner:
     def test(self, component, signed=False, only=None):
         command = self.xcodebuild("test-without-building", component,
                                   f"platform=iOS Simulator,id={self.device}", signed)
-        # On the machine that never settles (see `build`) everything takes many
-        # times longer: minutes until the simulator answers, after which
-        # xcodebuild gives up with exit 70 before it has run a test, and more
-        # than 20 minutes for the app's tests, which take 9 elsewhere.
+        # On a busy machine (see `build`) it can take minutes until the simulator
+        # answers, and xcodebuild gives up with exit 70 before it has run a test.
+        # The app's tests take up to 13 minutes on GitHub's machines.
         command += ["-destination-timeout", "600", "-parallel-testing-enabled", "NO",
                     "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
         if only:
             command += ["-only-testing:" + only]
-        self.command(command, component + "-tests", self.root / directory(component), timeout=3000)
+        self.command(command, component + "-tests", self.root / directory(component), timeout=1800)
         summary = json.loads(subprocess.check_output([
             "xcrun", "xcresulttool", "get", "test-results", "summary", "--path",
             str(self.artifacts / (component + ".xcresult")),
