@@ -35,9 +35,9 @@ export function LinkBuilder() {
           {link.ok ? (
             <>
               <p className="biz-code wrap">{link.url}</p>
-              <p className="biz-soft biz-small">You are responsible for the data this link brings you, and for telling people what you do with it.</p>
+              <p className="biz-soft biz-small">You are responsible for the data you receive. Tell people what you do with it.</p>
               <div><CopyButton text={link.url} label="Copy link" className="biz-btn primary" /></div>
-              <p className="biz-muted biz-small">It carries their token, so send it only to them.</p>
+              <p className="biz-muted biz-small">Send it only to them. It contains their token.</p>
             </>
           ) : (
             <p className="biz-muted">{link.missing}</p>

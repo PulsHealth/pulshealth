@@ -18,6 +18,8 @@ export interface Org {
   plan: "team" | "organization";
   contactEmail: string;
   privacyUrl: string | null;
+  /** Set when the notice is text we show (privacyUrl is then null): changes when the text does. */
+  noticeHash: string | null;
   consentText: string;
   hasLogo: boolean;
   createdAt: number;
@@ -26,11 +28,14 @@ export interface Org {
   signed: { version: string; at: number; name: string } | null;
 }
 export const hasEnded = (o: Pick<Org, "endsAt">, now = Date.now()): boolean => o.endsAt !== null && o.endsAt <= now;
-/** Signed the current terms and said where the privacy notice is: may invite people. */
-export const isReady = (o: Org): boolean => o.signed?.version === TERMS_VERSION && o.privacyUrl !== null;
+/** Signed the current terms and gave a privacy notice: may invite people. */
+export const isReady = (o: Org): boolean => o.signed?.version === TERMS_VERSION && hasNotice(o);
+export const hasNotice = (o: Pick<Org, "privacyUrl" | "noticeHash">): boolean => o.privacyUrl !== null || o.noticeHash !== null;
+export const readNotice = async (q: QueryFn): Promise<string | null> =>
+  (await q<{ privacy_text: string | null }>("SELECT privacy_text FROM organizations"))[0]?.privacy_text ?? null;
 
 export async function readOrg(q: QueryFn): Promise<Org | null> {
-  const [r] = await q<Record<string, unknown>>("SELECT id, name, plan, contact_email, privacy_url, consent_text, logo IS NOT NULL AS has_logo, created_at, ends_at FROM organizations");
+  const [r] = await q<Record<string, unknown>>("SELECT id, name, plan, contact_email, privacy_url, md5(privacy_text) AS notice_hash, consent_text, logo IS NOT NULL AS has_logo, created_at, ends_at FROM organizations");
   if (!r) return null;
   const [a] = await q<{ version: string; accepted_at: Date; name: string }>("SELECT version, accepted_at, name FROM agreements ORDER BY id DESC LIMIT 1");
   return {
@@ -39,6 +44,7 @@ export async function readOrg(q: QueryFn): Promise<Org | null> {
     plan: r.plan as Org["plan"],
     contactEmail: r.contact_email as string,
     privacyUrl: r.privacy_url as string | null,
+    noticeHash: r.notice_hash as string | null,
     consentText: r.consent_text as string,
     hasLogo: r.has_logo as boolean,
     createdAt: (r.created_at as Date).getTime(),
@@ -180,7 +186,7 @@ export async function testServer(config: BusinessConfig, c: Collection): Promise
 /** What a person agrees to, as one short value: it changes when any of what they read does. */
 export function consentVersion(org: Org, c: Collection): string {
   return createHash("sha256")
-    .update(JSON.stringify([TERMS_VERSION, org.name, org.privacyUrl, org.consentText, c.title, parseDefinition(c.definition), c.ethicsRef, c.endsAt]))
+    .update(JSON.stringify([TERMS_VERSION, org.name, org.privacyUrl, org.noticeHash, org.consentText, c.title, parseDefinition(c.definition), c.ethicsRef, c.endsAt]))
     .digest("hex")
     .slice(0, 16);
 }

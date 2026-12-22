@@ -56,10 +56,11 @@ pauses (nothing is lost) until the server is updated.
   for each approved business its collections, invitations, people and their
   connection status, an API under `/v1/` and signed webhooks. Readings go from
   each iPhone to the business's own server, never to this one. Migration
-  `036_business.sql` and the optional `business_app` role
+  `036_business.sql`, `037_business_notice.sql` and the optional `business_app` role
   (`BUSINESS_DB_PASSWORD`). No released app joins a collection yet. See
   [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it
-  with made-up people.
+  with made-up people. A business gives its privacy notice as a link or as
+  text, and is emailed a copy of what it signed.
 - **Ingest accepts a business's collection keys** (`PULS_COLLECTION_KEYS`): each
   person who joined sends a token that works for their own `X-User-ID` only.
 

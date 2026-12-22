@@ -40,27 +40,27 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
     <Console org={org} collections={collections} current={c} tab="invite">
       <div>
         <h1>Invite people</h1>
-        <p className="biz-lead">They tap a link, review what they share, and allow Apple Health. They need no account.</p>
+        <p className="biz-lead">People tap a link and choose what to share. They need no account.</p>
       </div>
-      {c.serverResult !== "ok" && <p className="biz-msg">Your server has not accepted this collection’s key yet, so phones could not send. <Link className="biz-link" href={`/business/c/${c.publicId}/collected#server`}>Set up your server</Link></p>}
+      {c.serverResult !== "ok" && <p className="biz-msg">Your server does not accept this collection’s key yet. Phones cannot send until it does. <Link className="biz-link" href={`/business/c/${c.publicId}/collected#server`}>Set up your server</Link></p>}
       <div className="biz-cols" style={{ alignItems: "flex-start" }}>
         <section className="biz-panel flush" style={{ flex: "3 1 520px" }}>
           <div className="biz-stack" style={{ padding: "18px 20px" }}>
             <div>
               <h2>Personal links</h2>
-              <p className="biz-muted">{codes ? "One link for each participant code. Each works once." : "Each link works once and carries your ID for that person."}</p>
+              <p className="biz-muted">{codes ? "One link for each participant code. Each works once." : "Each link works once."}</p>
             </div>
             <ActionForm action={invitePerson} hidden={hidden} submit="Create link" copyValue="Copy link">
               <div className="biz-row">
                 {!codes && <label className="biz-field"><span>Name</span><input className="biz-input" name="label" maxLength={120} /></label>}
-                <label className="biz-field"><span>{codes ? "Participant code" : "Your ID, optional"}</span><input className="biz-input" name="ref" maxLength={80} required={codes} /></label>
+                <label className="biz-field"><span>{codes ? "Participant code" : "Your ID (optional)"}</span><input className="biz-input" name="ref" maxLength={80} required={codes} /></label>
               </div>
             </ActionForm>
             <details>
               <summary className="biz-link" style={{ cursor: "pointer" }}>{codes ? "Paste a list of codes" : "Paste a list of names"}</summary>
               <div style={{ paddingTop: 12 }}>
                 <ActionForm action={inviteList} hidden={hidden} submit="Create links" tone="">
-                  <label className="biz-field"><span className="biz-muted" style={{ fontWeight: 400 }}>{codes ? "One code on each line" : "One person on each line, with your ID after a comma if you like"}</span><textarea className="biz-input biz-mono" name="list" rows={6} required placeholder={codes ? "HS-4471\nHS-4472" : "Rosa Klein, c-1072\nTheo Baptiste, c-1073"} /></label>
+                  <label className="biz-field"><span className="biz-muted" style={{ fontWeight: 400 }}>{codes ? "One code on each line" : "One person on each line. You can add your ID after a comma."}</span><textarea className="biz-input biz-mono" name="list" rows={6} required placeholder={codes ? "HS-4471\nHS-4472" : "Rosa Klein, c-1072\nTheo Baptiste, c-1073"} /></label>
                 </ActionForm>
               </div>
             </details>
@@ -101,7 +101,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
           <section className="biz-panel biz-stack">
             <div>
               <h2>One link for everyone</h2>
-              <p className="biz-muted">For a poster, a group chat or your website. The app asks each person for their {codes ? "participant code" : "name or email"}.</p>
+              <p className="biz-muted">Good for a poster or a group chat. The app asks each person for their {codes ? "participant code" : "name or email"}.</p>
             </div>
             {everyone ? (
               <>
@@ -121,11 +121,11 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
             <section className="biz-panel biz-stack">
               <h2>{cover.covered} of {cover.limit} people covered</h2>
               <div className="biz-meter"><i style={{ width: `${Math.min(100, (cover.covered / cover.limit) * 100)}%` }} /></div>
-              <p className="biz-small biz-muted">Covered people share everything you ask for. After that, people join within their own plan’s limits.</p>
+              <p className="biz-small biz-muted">Anyone after that shares what their own plan allows.</p>
             </section>
           )}
           <section className="biz-panel biz-stack">
-            <div><h2>From your own app</h2><p className="biz-muted">Create a link when someone signs up, and show it in your app.</p></div>
+            <div><h2>From your own app</h2><p className="biz-muted">Create a link when someone signs up.</p></div>
             <pre className="biz-code">{`POST /v1/collections/${c.publicId}/invites
 { "ref": "c-1074", "label": "Elio G." }`}</pre>
             <Link className="biz-link" href={`/business/c/${c.publicId}/developers`}>Get an API key</Link>

@@ -17,7 +17,7 @@ export default async function NewCollectionPage() {
     <Console org={staff.org} collections={collections} tab="new">
       <div>
         <h1>New collection</h1>
-        <p className="biz-lead">People see the invitation beside this. It changes as you choose.</p>
+        <p className="biz-lead">The preview shows what people will see.</p>
       </div>
       <CollectionForm publicId={null} business={staff.org.name} tile={<OrgTile org={staff.org} size={56} />} organization={staff.org.plan === "organization"} />
     </Console>

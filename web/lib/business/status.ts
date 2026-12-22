@@ -21,7 +21,7 @@ export const STATUS_LABELS: Record<Status, string> = {
 
 export const STATUS_MEANINGS: Record<Status, string> = {
   active: "Connected and sending",
-  waiting: "Joined, and nothing has arrived yet",
+  waiting: "Joined but nothing has arrived yet",
   quiet: `No contact for ${QUIET_DAYS} days`,
   check_access: "A data type that used to arrive now comes back empty",
   limited: "iPhone shares less history than you asked for",

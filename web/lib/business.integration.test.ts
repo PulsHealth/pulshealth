@@ -124,6 +124,20 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
       return { org, c, key, userId };
     });
   }
+  it("shows a privacy notice given as text, and asks people to read a changed one", async () => {
+    const b = await business("Textual", "team");
+    const before = collections.consentVersion(b.org, b.c);
+    await db.inOrg(b.org.id, (q) => q("UPDATE organizations SET privacy_url = NULL, privacy_text = 'We keep it a year.'"));
+    const org = (await db.inOrg(b.org.id, collections.readOrg))!;
+    expect(collections.isReady(org)).toBe(true);
+    expect(collections.consentVersion(org, b.c)).not.toBe(before);
+    expect(await db.lookup("SELECT * FROM find_notice($1)", [org.id])).toEqual([{ name: "Textual", privacy_text: "We keep it a year." }]);
+    const invitation = await phone(await groupLink(b)).invitation();
+    expect(invitation.business.privacyUrl).toMatch(new RegExp(`/business/notice/${org.id}$`));
+    await db.inOrg(org.id, (q) => q("UPDATE organizations SET privacy_text = NULL"));
+    expect(await db.lookup("SELECT * FROM find_notice($1)", [org.id])).toEqual([]);
+  });
+
   const groupLink = ({ org, c }: { org: Org; c: Collection }) =>
     db.inOrg(org.id, async (q) => {
       await collections.createGroupLink(q, org, c);

@@ -184,8 +184,8 @@ export function CollectionForm({ publicId, initial, business, tile, organization
         {locked ? (
           <div className="biz-panel biz-stack">
             <h2>What is collected</h2>
-            <div>{items(d).map((i) => <div className="biz-item" key={i.key}><h3 className="grow">{i.name}</h3><span className="biz-muted">{i.detail}{i.optional ? ", optional" : ""}</span></div>)}</div>
-            <p className="biz-muted biz-small">People have agreed to this list, so it stays as it is. To ask for something else, create a new collection.</p>
+            <div>{items(d).map((i) => <div className="biz-item" key={i.key}><h3 className="grow">{i.name}</h3><span className="biz-muted">{i.detail}{i.optional ? " (optional)" : ""}</span></div>)}</div>
+            <p className="biz-muted biz-small">People agreed to this list, so it cannot change. Create a new collection to ask for more.</p>
           </div>
         ) : (
           <>
@@ -196,7 +196,7 @@ export function CollectionForm({ publicId, initial, business, tile, organization
             <div className="biz-panel biz-stack">
               <h2>How often</h2>
               <Segments label="How often" value={d.cadence} options={[["ongoing", "Ongoing"], ["once", "Once"]]} onPick={(cadence) => define({ cadence })} />
-              <p className="biz-muted biz-small">{d.cadence === "once" ? "Each person sends one copy, and it ends there." : "New data keeps coming until they leave or you close the collection."}</p>
+              <p className="biz-muted biz-small">{d.cadence === "once" ? "Each person sends one copy." : "Data keeps coming until they leave or you close the collection."}</p>
               <h2>How far back</h2>
               <Segments label="How far back" value={d.history} options={Object.entries(HISTORY_LABELS) as [Definition["history"], string][]} onPick={(history) => define({ history })} />
               {organization && (
@@ -213,8 +213,8 @@ export function CollectionForm({ publicId, initial, business, tile, organization
           <div className="biz-panel biz-stack">
             <h2>For a study</h2>
             <div className="biz-row" style={{ alignItems: "flex-end" }}>
-              <label className="biz-field"><span>Ethics approval number, optional</span><input className="biz-input" value={v.ethicsRef} maxLength={200} onChange={(e) => setV({ ...v, ethicsRef: e.target.value })} /></label>
-              <label className="biz-field"><span>Last day, optional</span><input className="biz-input" type="date" value={dateInput(v.endsAt)} onChange={(e) => setV({ ...v, endsAt: e.target.value ? new Date(`${e.target.value}T23:59:59`).getTime() : null })} /></label>
+              <label className="biz-field"><span>Ethics approval number (optional)</span><input className="biz-input" value={v.ethicsRef} maxLength={200} onChange={(e) => setV({ ...v, ethicsRef: e.target.value })} /></label>
+              <label className="biz-field"><span>Last day (optional)</span><input className="biz-input" type="date" value={dateInput(v.endsAt)} onChange={(e) => setV({ ...v, endsAt: e.target.value ? new Date(`${e.target.value}T23:59:59`).getTime() : null })} /></label>
             </div>
           </div>
         )}
@@ -223,7 +223,7 @@ export function CollectionForm({ publicId, initial, business, tile, organization
             <span>Your server’s address</span>
             <input className="biz-input" type="url" inputMode="url" value={v.serverUrl} placeholder="https://sync.example.com" onChange={(e) => setV({ ...v, serverUrl: e.target.value })} />
           </label>
-          <p className="biz-muted biz-small">Readings go straight there. PulsHealth never receives one. <a className="biz-link" href="/business/docs#server" target="_blank">What the server needs</a></p>
+          <p className="biz-muted biz-small">Readings go straight there. PulsHealth never gets them. <a className="biz-link" href="/business/docs#server" target="_blank">What the server needs</a></p>
         </div>
         <div className="biz-row">
           <button className="biz-btn primary" type="button" disabled={pending || count === 0} onClick={save}>{pending ? "Saving…" : publicId ? "Save" : "Create collection"}</button>

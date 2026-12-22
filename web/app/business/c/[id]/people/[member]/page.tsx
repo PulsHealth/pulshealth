@@ -35,7 +35,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
     ["Background refresh", m.backgroundRefresh === null ? "Not known" : m.backgroundRefresh ? "On" : "Off"],
     ["iOS", m.iosVersion ?? "Not known"],
     ["PulsHealth", m.appVersion ?? "Not known"],
-    ["Covered by your plan", m.covered ? "Yes" : "No, own plan’s limits"],
+    ["Covered by your plan", m.covered ? "Yes" : "No"],
     ["X-User-ID on your server", <span key="u" className="biz-mono biz-small">{m.personId}</span>],
   ];
 
@@ -67,12 +67,12 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           {message && (
             <>
               <p className="biz-code wrap" style={{ fontFamily: "inherit", fontSize: 14 }}>{message}</p>
-              <div className="biz-row"><CopyButton text={message} label="Copy message" className="biz-btn primary" /><span className="biz-small biz-muted">This page updates by itself when data is back.</span></div>
+              <div className="biz-row"><CopyButton text={message} label="Copy message" className="biz-btn primary" /><span className="biz-small biz-muted">This page updates by itself.</span></div>
             </>
           )}
         </section>
       )}
-      {m.status === "paused" && <p className="biz-msg">{m.pausedBy === "business" ? "You paused this. Nothing is sent until you resume." : "They paused this in the app, and only they can resume it."}</p>}
+      {m.status === "paused" && <p className="biz-msg">{m.pausedBy === "business" ? "You paused this. Nothing is sent until you resume." : "They paused this in the app. Only they can resume it."}</p>}
 
       <section className="biz-panel flush">
         <div className="biz-tablehead"><h2 style={{ flex: 1 }}>What is arriving</h2><span className="biz-small biz-muted">Last 30 days</span></div>

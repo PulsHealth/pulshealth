@@ -50,14 +50,14 @@ export default async function DevelopersPage({ params }: { params: Promise<{ id:
       <Refresh />
       <div>
         <h1>Developers</h1>
-        <p className="biz-lead">Show connection status inside your own app. Nothing here ever contains a health value. <Link className="biz-link" href="/business/docs">Read the documentation</Link></p>
+        <p className="biz-lead">Show connection status in your own app. Health values are never included. <Link className="biz-link" href="/business/docs">Read the documentation</Link></p>
       </div>
       <div className="biz-cols" style={{ alignItems: "flex-start" }}>
         <div className="biz-stack" style={{ flex: "1 1 460px" }}>
           <section className="biz-panel biz-stack">
             <h2>API key</h2>
             {key ? <p><span className="biz-mono">puls_live_••••••••{key.last4}</span><span className="biz-muted"> · {key.last_used_at ? <>last used <When at={key.last_used_at.getTime()} /></> : "not used yet"}</span></p> : <p className="biz-muted">You have no key yet.</p>}
-            <p className="biz-small biz-muted">Reads status, creates invitations, and pauses or removes people. It cannot read health data. Copy it when it appears; it is shown once.</p>
+            <p className="biz-small biz-muted">It can manage people and invitations. It cannot read health data. It is shown once.</p>
             <KeepOutcome copyValue="Copy key">
               <div>{key ? <ActionButton key="replace" action={replaceApiKey} label="Replace" confirm="The old key stops working at once. Replace it?" className="biz-btn" /> : <ActionButton key="create" action={replaceApiKey} label="Create a key" className="biz-btn primary" />}</div>
             </KeepOutcome>

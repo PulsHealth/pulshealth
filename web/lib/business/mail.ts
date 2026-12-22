@@ -5,6 +5,7 @@
 import { DailyCap, NOTICES_PER_DAY, publicBase } from "../accounts/mail";
 import { mailConfig, sendMail } from "../email";
 import { PEOPLE_LABELS, type People } from "./admin";
+import { BOXES, DATA_AGREEMENT, TERMS, TERMS_INTRO, TERMS_VERSION } from "./terms";
 
 const waitlistNotices = new DailyCap(NOTICES_PER_DAY);
 
@@ -45,4 +46,37 @@ export async function sendSignCode(to: string, code: string): Promise<boolean> {
     return true;
   }
   return sendMail({ to, subject: `${code} is your PulsHealth code`, text: `Enter ${code} to sign the PulsHealth terms for businesses. It works for 15 minutes.\n\nIf you did not ask for this, ignore this email.` });
+}
+
+export interface Signed {
+  to: string;
+  business: string;
+  name: string;
+  at: Date;
+}
+/** Everything the business just signed, for it to keep. */
+export function signedCopyText({ to, business, name, at }: Signed, base = publicBase()): string {
+  return [
+    `${name} (${to}) signed for ${business} on ${at.toISOString().slice(0, 16).replace("T", " ")} UTC. Keep this email as your copy.`,
+    "",
+    ...BOXES.map((b) => `- ${b.label}`),
+    "",
+    `PULSHEALTH TERMS FOR BUSINESSES, version ${TERMS_VERSION}`,
+    `${base}/business/terms`,
+    "",
+    TERMS_INTRO,
+    ...TERMS.flatMap((c, i) => ["", `${i + 1}. ${c.title}`, c.text, ...(c.points ?? []).map((p) => `- ${p}`)]),
+    "",
+    `DATA PROCESSING AGREEMENT, version ${TERMS_VERSION}`,
+    "Common Paper Data Processing Agreement, version 1.1, unedited, with this cover page.",
+    "https://commonpaper.com/standards/data-processing-agreement/",
+    `${base}/business/data-agreement`,
+    "",
+    ...DATA_AGREEMENT.map(([k, v]) => `${k}: ${v}`),
+  ].join("\n");
+}
+export async function sendSignedCopy(signed: Signed): Promise<boolean> {
+  const config = mailConfig();
+  if (!config) return false;
+  return sendMail({ to: signed.to, subject: "Your signed PulsHealth agreement", text: signedCopyText(signed), replyTo: config.admin ?? undefined }, config);
 }

@@ -11,6 +11,10 @@ It is part of the web viewer, off unless the operator turns it on
 joins a collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
 one has to do.
 
+A business without a page for its privacy notice can give the text instead.
+The viewer then shows it at `/business/notice/<id>` and `privacyUrl` is that
+address, so the app needs nothing new.
+
 ## Try it
 
 ```bash

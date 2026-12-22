@@ -12,7 +12,7 @@ export default function LinkPage() {
       <div className="biz-page">
         <div>
           <h1>Build a free link</h1>
-          <p className="biz-lead">Someone opens it, sees what you ask for, and their iPhone sends it to your server. Make one link for each person.</p>
+          <p className="biz-lead">Make one link for each person. Their iPhone then sends to your server.</p>
         </div>
         <LinkBuilder />
       </div>

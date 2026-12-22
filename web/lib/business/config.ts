@@ -52,7 +52,8 @@ export function requireBusiness(): BusinessConfig {
 export function isPublicBusinessPath(pathname: string): boolean {
   return (
     ["/business", "/business/waitlist", "/business/terms", "/business/data-agreement", "/business/docs", "/business/link", "/api/business/waitlist"].includes(pathname) ||
-    /^\/(join|fix)\/[A-Za-z0-9-]{4,40}$/.test(pathname)
+    /^\/(join|fix)\/[A-Za-z0-9-]{4,40}$/.test(pathname) ||
+    /^\/business\/notice\/[0-9a-f-]{36}$/.test(pathname)
   );
 }
 
