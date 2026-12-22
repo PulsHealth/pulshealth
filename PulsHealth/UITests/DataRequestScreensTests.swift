@@ -44,18 +44,17 @@ final class DataRequestScreensTests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap(); search.typeText("Steps")
         // A tap while the list is still being filtered is lost.
-        XCTAssertTrue(app.switches["Walking + Running Distance"].waitForNonExistence(timeout: 5))
-        let steps = app.switches["Steps"].firstMatch
+        XCTAssertTrue(app.buttons["Heart"].waitForNonExistence(timeout: 5))
+        let steps = app.buttons["Steps"].firstMatch
         XCTAssertTrue(steps.waitForExistence(timeout: 5))
-        steps.switches.firstMatch.tap()
-        let isOn = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: steps)
-        XCTAssertEqual(XCTWaiter.wait(for: [isOn], timeout: 5), .completed)
+        steps.tap()
+        XCTAssertTrue(steps.wait(for: \.isSelected, toEqual: true, timeout: 5))
         // Search has a button of its own where the way back was.
         app.buttons["Close"].firstMatch.tap()
-        let back = app.navigationBars["Data"].buttons["BackButton"]
+        let back = app.navigationBars["Choose data"].buttons["BackButton"]
         XCTAssertTrue(back.waitForExistence(timeout: 5))
         back.tap()
-        XCTAssertTrue(says("One total a day", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(says("Daily total", in: app).waitForExistence(timeout: 5))
     }
 
     func testAskingOnceMakesALink() {
