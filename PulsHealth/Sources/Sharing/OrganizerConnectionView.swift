@@ -1,4 +1,5 @@
 import SwiftUI
+import PulsHealthSync
 import UniformTypeIdentifiers
 
 struct ContributionDocument: FileDocument {
