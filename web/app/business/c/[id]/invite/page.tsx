@@ -37,10 +37,29 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
   }
   return (
     <Console org={org} collections={collections} current={c} tab="invite">
-      <p className="biz-muted">People tap a link and choose what to share. They need no account.</p>
+      <p className="biz-muted">People tap a link and choose what to share. They need no account.{cover.limit !== null && ` ${cover.covered} of ${cover.limit} people are covered by your plan.`}</p>
       {c.serverResult !== "ok" && <p className="biz-msg">Your server does not accept this collection’s key yet. Phones cannot send until it does. <Link className="biz-link" href={`/business/c/${c.publicId}/collected#server`}>Set up your server</Link></p>}
-      <div className="biz-cols" style={{ alignItems: "flex-start" }}>
-        <section className="biz-panel flush" style={{ flex: "3 1 520px" }}>
+      <div className="biz-column">
+        <section className="biz-panel biz-stack">
+          <div>
+            <h2>One link for everyone</h2>
+            <p className="biz-muted">Good for a poster or a group chat. The app asks each person for their {codes ? "participant code" : "name or email"}.</p>
+          </div>
+          {everyone ? (
+            <div className="biz-everyone">
+              {/* Our own SVG of our own URL (lib/qr.ts): no input of anyone's reaches it. */}
+              <div className="biz-qr" dangerouslySetInnerHTML={{ __html: qrSvg(everyone.url) }} />
+              <div className="biz-stack">
+                <p className="biz-code wrap">{everyone.url}</p>
+                <div className="biz-row"><CopyButton text={everyone.url} label="Copy link" className="biz-btn primary" /><ActionButton action={turnOffLink} hidden={{ ...hidden, invite: everyone.id }} label="Turn off" confirm="Nobody else can join with it. Turn it off?" className="biz-btn quiet" /></div>
+                <p className="biz-small biz-muted">Or they type this code in the app: <strong className="biz-mono">{displayCode(everyone.code)}</strong></p>
+              </div>
+            </div>
+          ) : (
+            <div><ActionButton action={makeGroupLink} hidden={hidden} label="Create the link" className="biz-btn primary" /></div>
+          )}
+        </section>
+        <section className="biz-panel flush">
           <div className="biz-stack" style={{ padding: "18px 20px" }}>
             <div>
               <h2>Personal links</h2>
@@ -93,40 +112,12 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
             </>
           )}
         </section>
-        <div className="biz-stack" style={{ flex: "2 1 320px" }}>
-          <section className="biz-panel biz-stack">
-            <div>
-              <h2>One link for everyone</h2>
-              <p className="biz-muted">Good for a poster or a group chat. The app asks each person for their {codes ? "participant code" : "name or email"}.</p>
-            </div>
-            {everyone ? (
-              <>
-                <div className="biz-row">
-                  {/* Our own SVG of our own URL (lib/qr.ts): no input of anyone's reaches it. */}
-                  <div style={{ width: 128, background: "#fff", borderRadius: 10, padding: 8 }} dangerouslySetInnerHTML={{ __html: qrSvg(everyone.url) }} />
-                  <div><div className="biz-small biz-muted">Code</div><strong className="biz-mono" style={{ fontSize: 22 }}>{displayCode(everyone.code)}</strong></div>
-                </div>
-                <p className="biz-code wrap">{everyone.url}</p>
-                <div className="biz-row"><CopyButton text={everyone.url} label="Copy link" className="biz-btn primary" /><ActionButton action={turnOffLink} hidden={{ ...hidden, invite: everyone.id }} label="Turn off" confirm="Nobody else can join with it. Turn it off?" className="biz-btn quiet" /></div>
-              </>
-            ) : (
-              <div><ActionButton action={makeGroupLink} hidden={hidden} label="Create the link" className="biz-btn" /></div>
-            )}
-          </section>
-          {cover.limit !== null && (
-            <section className="biz-panel biz-stack">
-              <h2>{cover.covered} of {cover.limit} people covered</h2>
-              <div className="biz-meter"><i style={{ width: `${Math.min(100, (cover.covered / cover.limit) * 100)}%` }} /></div>
-              <p className="biz-small biz-muted">Anyone after that shares what their own plan allows.</p>
-            </section>
-          )}
-          <section className="biz-panel biz-stack">
-            <div><h2>From your own app</h2><p className="biz-muted">Create a link when someone signs up.</p></div>
-            <pre className="biz-code">{`POST /v1/collections/${c.publicId}/invites
+        <section className="biz-panel biz-stack">
+          <div><h2>From your own app</h2><p className="biz-muted">Create a link when someone signs up.</p></div>
+          <pre className="biz-code">{`POST /v1/collections/${c.publicId}/invites
 { "ref": "c-1074", "label": "Elio G." }`}</pre>
-            <Link className="biz-link" href="/business/developers">Get an API key</Link>
-          </section>
-        </div>
+          <Link className="biz-link" href="/business/developers">Get an API key</Link>
+        </section>
       </div>
     </Console>
   );
