@@ -53,7 +53,7 @@ final class SharingModel {
     /// Account/group errors do not describe the health of a personal database.
     var connectionListProblem: String? {
         guard hasRememberedConnections || !writable else { return nil }
-        return problem ?? (serviceUnavailable ? "Data requests aren’t available on this server yet." : nil)
+        return problem ?? (serviceUnavailable ? "Sharing isn’t available on this server yet." : nil)
     }
     var accountRevision: Int { sessionGeneration }
     func command<Value: Decodable, Body: Encodable>(_ body: Body) async throws -> CollectionResponse<Value> {
