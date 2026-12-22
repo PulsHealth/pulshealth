@@ -112,7 +112,8 @@ final class AppModelTests: XCTestCase {
         access: FakeHealthAccess = FakeHealthAccess(),
         pro: Bool = true,
         subscriptions: SubscriptionStore? = nil,
-        sender: FakeCopySender? = nil
+        sender: FakeCopySender? = nil,
+        reminders: RecordingReminderCenter = RecordingReminderCenter()
     ) async throws -> Harness {
         let dir = previousLaunch?.directory ?? FileManager.default.temporaryDirectory
             .appendingPathComponent("puls-appmodel-\(UUID())", isDirectory: true)
@@ -165,7 +166,8 @@ final class AppModelTests: XCTestCase {
                     let sender = sender ?? FakeCopySender()
                     sender.dates.withLock { $0.append(dates) }
                     return sender
-                }))
+                }),
+            reminders: ReminderModel(center: reminders, defaults: defaults))
         cleanups.append {
             await engine.stopObserving()
             defaults.removePersistentDomain(forName: suite)
@@ -1509,6 +1511,35 @@ final class AppModelTests: XCTestCase {
         let folder = try XCTUnwrap(other.folder)
         let gone = await eventually { !FileManager.default.fileExists(atPath: folder.path) }
         XCTAssertTrue(gone, "nothing of it stays on the iPhone")
+    }
+
+    /// Each server has its own reminder, and one that is paused or gone has none.
+    func testEveryServerThatSendsHasItsReminder() async throws {
+        let center = RecordingReminderCenter()
+        let h = try await makeModel(flags: ["onboardingCompleted": true], reminders: center)
+        await h.model.start()
+        h.model.reminders.update(memberships: [])
+        let first = await add(mine, token: "first-token", types: [steps], to: h.model)
+        let other = await add(second, token: "second-token", types: [heartRate], to: h.model)
+        func titles() -> [String]? { center.sets.last?.map(\.title) }
+
+        await first.engine.store.update(steps) { $0.lastSyncAt = Date() }
+        await first.refresh()
+        var isSet = await eventually { titles() == ["\(first.name) stopped getting data"] }
+        XCTAssertTrue(isSet, "Nothing was ever sent to the other")
+
+        await other.engine.store.update(heartRate) { $0.lastSyncAt = Date() }
+        await other.refresh()
+        isSet = await eventually { titles() == ["2 connections stopped getting data"] }
+        XCTAssertTrue(isSet)
+
+        await first.pause()
+        isSet = await eventually { titles() == ["\(other.name) stopped getting data"] }
+        XCTAssertTrue(isSet)
+        let removed = await h.model.removeConnection(other)
+        XCTAssertTrue(removed)
+        isSet = await eventually { titles() == [] }
+        XCTAssertTrue(isSet)
     }
 
     func testRepeatedConnectionActionsAreBlockedWhileApplyAwaitsHealthAccess() async throws {

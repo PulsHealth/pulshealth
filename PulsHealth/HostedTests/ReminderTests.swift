@@ -4,23 +4,24 @@ import XCTest
 @testable import PulsHealth
 
 @MainActor
-final class ReminderTests: XCTestCase {
-    private final class Center: ReminderCenter {
-        var current = UNAuthorizationStatus.notDetermined
-        var asked: [Bool] = []
-        var sets: [[ReminderNotice]] = []
-        var kept: [Bool] = []
-        func status() async -> UNAuthorizationStatus { current }
-        func authorize(quietly: Bool) async {
-            asked.append(quietly)
-            current = quietly ? .provisional : .authorized
-        }
-        func replace(with notices: [ReminderNotice], keepingShown: Bool) async {
-            sets.append(notices)
-            kept.append(keepingShown)
-        }
+final class RecordingReminderCenter: ReminderCenter {
+    var current = UNAuthorizationStatus.notDetermined
+    var asked: [Bool] = []
+    var sets: [[ReminderNotice]] = []
+    var kept: [Bool] = []
+    func status() async -> UNAuthorizationStatus { current }
+    func authorize(quietly: Bool) async {
+        asked.append(quietly)
+        current = quietly ? .provisional : .authorized
     }
+    func replace(with notices: [ReminderNotice], keepingShown: Bool) async {
+        sets.append(notices)
+        kept.append(keepingShown)
+    }
+}
 
+@MainActor
+final class ReminderTests: XCTestCase {
     private var calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "America/Los_Angeles")!
@@ -29,7 +30,7 @@ final class ReminderTests: XCTestCase {
     private var suite = ""
     private var defaults: UserDefaults!
     private var clock = Date()
-    private let center = Center()
+    private let center = RecordingReminderCenter()
 
     override func setUp() async throws {
         suite = "reminders-\(UUID().uuidString)"
