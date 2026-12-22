@@ -157,7 +157,7 @@ there was nothing to send. The answer is the connection, which may have changed.
 - An unknown field is refused, so a reading can never be stored here by mistake.
 
 `POST /v1/connection/pause`, `/resume` and `/leave` do what the person taps.
-Whoever paused resumes: neither the business nor the person can undo the other's
+Leaving works even after the plan ended. Whoever paused resumes: neither the business nor the person can undo the other's
 pause.
 
 | Answer | What the app does |
