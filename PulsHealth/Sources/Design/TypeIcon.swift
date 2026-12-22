@@ -53,6 +53,8 @@ struct TypeIcon: View {
                 .foregroundStyle(color)
         }
         .frame(width: size.side, height: size.side)
+        // The tile keeps its size, so a larger symbol would spill over the text.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityHidden(true)
     }
 }

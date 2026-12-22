@@ -5,7 +5,7 @@ import Foundation
 /// valid foreign-key target, and the ingest server falls back to it when a
 /// batch carries no `X-User-ID` header. It is a constant rather than a
 /// per-device value, so it survives reinstalls; it is shown read-only on the
-/// Settings → User page. No name, email, date of birth or sex is assumed —
+/// Settings → Profile page. No name, email, date of birth or sex is assumed —
 /// those are nil until the user enters them.
 public enum PulsDefaultUser {
     public static let id = "5ea4d000-0000-4000-8000-000000000001"
@@ -83,7 +83,7 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
     /// The user this device syncs as. `userID` is sent in the `X-User-ID` header
     /// on every batch and tags every stored row; the name/email/dob/sex ride the
     /// profile line and populate the server's `users` row. Editable on the
-    /// Settings → User page (the id is stable). `userID` defaults to
+    /// Settings → Profile page (the id is stable). `userID` defaults to
     /// `PulsDefaultUser.id`; the identity fields default to nil and stay nil
     /// until the user fills them in.
     public var userID: String

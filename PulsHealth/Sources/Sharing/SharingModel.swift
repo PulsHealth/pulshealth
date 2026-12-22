@@ -212,7 +212,7 @@ final class SharingModel {
         do {
             await start(); guard writable else { throw CollectionError("Sharing state is unavailable.") }
             await account.restore()
-            guard let owner = account.savedProfile?.userID else { throw CollectionError("Sign in from Settings → User, then review this invitation again.") }
+            guard let owner = account.savedProfile?.userID else { throw CollectionError("Sign in from Settings → Profile, then review this invitation again.") }
             try checkSession(generation)
             if enrollments.contains(where: { $0.request.id == request.id }) {
                 throw CollectionError("You’re already connected. Open this connection from Connections.")

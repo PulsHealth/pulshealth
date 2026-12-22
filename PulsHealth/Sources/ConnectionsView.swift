@@ -85,7 +85,7 @@ struct ConnectionsView: View {
                         .frame(width: 76, height: 76).background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
                     Text("Where should your data go?").font(.title2.bold()).multilineTextAlignment(.center)
                     Text("Connect a server, or share with someone.").foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    NavigationLink("Add a connection", value: SyncRoute.addConnection).buttonStyle(.borderedProminent).controlSize(.large)
+                    NavigationLink("Add a connection", value: SyncRoute.addConnection).filledButtonStyle().controlSize(.large)
                 }.frame(maxWidth: .infinity).padding(.vertical, 48)
             }
             // Quiet, and only once there is something behind it.

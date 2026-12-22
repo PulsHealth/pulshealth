@@ -390,7 +390,7 @@ struct RequestLinkView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 ShareLink(item: link, message: message) { Text("Share Link").frame(maxWidth: .infinity) }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .accessibilityIdentifier("requestLink.share")
                 if let qr {
                     ShareLink(

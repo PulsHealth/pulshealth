@@ -477,7 +477,7 @@ final class RequestRecorder: @unchecked Sendable {
         #expect(recorder.all.count == 1)
         #expect(result.message.contains("different user ID"))
         #expect(result.message.contains("user-1"))
-        #expect(result.message.contains("Settings → User"))
+        #expect(result.message.contains("Settings → Profile"))
 
         // The same on the probe, for a receiver without capabilities.
         let (onProbe, _) = makeTester { recorded in

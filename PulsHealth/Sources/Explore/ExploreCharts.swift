@@ -2,9 +2,9 @@ import Charts
 import PulsHealthSync
 import SwiftUI
 
-// The Explore tab's charts. One series each, in the type's category colour;
-// grey for reference bands; readouts through `ChartCard`, never on the plot.
-// Bounded plots cap axis text at xxxLarge. Card titles and textual readouts
+// The Explore tab's charts. One series each, in the type's category colour.
+// A touched value is read out in the card's title, never on the plot.
+// Bounded plots cap axis text at xxxLarge. Card titles
 // keep the requested Dynamic Type size, and Charts retains its data semantics.
 
 /// A number in a type's unit, with as many decimals as its size warrants.
@@ -15,22 +15,18 @@ func formatValue(_ value: Double) -> String {
     return value.formatted(.number.precision(.fractionLength(0...2)))
 }
 
-// MARK: - Value distribution
+// MARK: - Value range
 
-/// Fixed-width bins as columns; the knowledge base's typical range as a
-/// grey band behind them, when the article has one that overlaps. The bins
-/// cover the middle of the data (`TypeProfile.Histogram.belowCount` and
-/// `aboveCount` are what they leave out), so the axis is the histogram's
+/// Fixed-width bins as columns: the shape of the data, without a count axis.
+/// The bins cover the middle of the data (`TypeProfile.Histogram.belowCount`
+/// and `aboveCount` are what they leave out), so the axis is the histogram's
 /// bounds, never min…max.
 struct HistogramChart: View {
     let histogram: TypeProfile.Histogram
     let unit: String?
     let color: Color
-    var typicalRange: ClosedRange<Double>?
-    /// Drawn as a dashed rule so the eye has a reference on the value axis.
-    var median: Double?
     @State private var selection: Double?
-    /// Spelled-out selection for the card's readout line.
+    /// The touched bin in words, for the card's title.
     @Binding var readout: String?
 
     private struct Bin: Identifiable {
@@ -60,78 +56,46 @@ struct HistogramChart: View {
     private var computedReadout: String? {
         guard let bin = selectedBin else { return nil }
         let unitText = unit.map { " \($0)" } ?? ""
-        return "\(formatValue(bin.lower)) to \(formatValue(bin.upper))\(unitText) · \(bin.count.formatted()) samples"
+        return "\(formatValue(bin.lower)) to \(formatValue(bin.upper))\(unitText) · \(bin.count.formatted()) readings"
     }
 
-    /// A disjoint reference range has no band. Check the endpoints before
-    /// constructing a ClosedRange: Swift traps on reversed bounds.
-    nonisolated static func referenceBand(
-        typicalRange: ClosedRange<Double>?, lowerBound: Double, upperBound: Double
-    ) -> ClosedRange<Double>? {
-        guard let typicalRange else { return nil }
-        let lower = max(typicalRange.lowerBound, lowerBound)
-        let upper = min(typicalRange.upperBound, upperBound)
-        guard lower < upper else { return nil }
-        return lower...upper
+    private static let labelWidth: CGFloat = 64
+
+    /// A label is centred under its mark, so one at the very edge of the plot
+    /// would hang off the card.
+    private func hasRoom(_ value: Double) -> Bool {
+        let margin = (histogram.upperBound - histogram.lowerBound) * 0.05
+        return value >= histogram.lowerBound + margin && value <= histogram.upperBound - margin
     }
 
     var body: some View {
-        let band = Self.referenceBand(
-            typicalRange: typicalRange,
-            lowerBound: histogram.lowerBound, upperBound: histogram.upperBound)
-        Chart {
-            if let band {
-                RectangleMark(xStart: .value("From", band.lowerBound), xEnd: .value("To", band.upperBound))
-                    .foregroundStyle(.gray.opacity(0.15))
-            }
-            ForEach(bins) { bin in
-                // A rectangle from zero, not a BarMark with xStart/xEnd —
-                // that one is an interval bar floating at y.
-                RectangleMark(
-                    xStart: .value("From", bin.lower), xEnd: .value("To", bin.upper),
-                    yStart: .value("Samples", 0), yEnd: .value("Samples", bin.count))
-                .foregroundStyle(selectedBin == nil || selectedBin?.id == bin.id ? color : color.opacity(0.4))
-            }
-            if let median {
-                RuleMark(x: .value("Median", median))
-                    .foregroundStyle(.secondary)
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    // Kept inside the plot: a median in the first bin would
-                    // otherwise hang its label off the chart's leading edge.
-                    .annotation(
-                        position: .top, alignment: .center, spacing: 2,
-                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
-                    ) {
-                        Text("median")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-            }
+        Chart(bins) { bin in
+            // A rectangle from zero, not a BarMark with xStart/xEnd —
+            // that one is an interval bar floating at y.
+            RectangleMark(
+                xStart: .value("From", bin.lower), xEnd: .value("To", bin.upper),
+                yStart: .value("Readings", 0), yEnd: .value("Readings", bin.count))
+            .foregroundStyle(selectedBin == nil || selectedBin?.id == bin.id ? color : color.opacity(0.4))
         }
         .chartXSelection(value: $selection)
         .onChange(of: selection) { readout = computedReadout }
         .chartXScale(domain: histogram.lowerBound...max(histogram.upperBound, histogram.lowerBound.nextUp))
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 5)) { value in
-                AxisGridLine()
-                AxisTick()
-                AxisValueLabel {
-                    if let number = value.as(Double.self) {
-                        Text(formatValue(number))
+                if let number = value.as(Double.self), hasRoom(number) {
+                    AxisGridLine()
+                    // The axis starts a label at its mark whatever the anchor,
+                    // so centre the text in a box that starts half its width
+                    // before. The boxes may overlap; the numbers do not.
+                    AxisValueLabel(collisionResolution: .disabled, horizontalSpacing: -Self.labelWidth / 2) {
+                        Text(formatValue(number)).frame(width: Self.labelWidth)
                     }
                 }
             }
         }
-        .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine()
-                AxisValueLabel(format: IntegerFormatStyle<Int>.number.notation(.compactName))
-            }
-        }
-        .chartXAxisLabel(unit ?? "", alignment: .trailing)
-        .chartYAxisLabel("Samples")
+        .chartYAxis(.hidden)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(height: 200)
+        .frame(height: 140)
         .accessibilityLabel(accessibilityText)
     }
 
@@ -139,17 +103,16 @@ struct HistogramChart: View {
         guard let peak = bins.max(by: { $0.count < $1.count }) else { return "Empty histogram" }
         let outside = histogram.belowCount + histogram.aboveCount
         return "Value histogram, \(bins.count) bins from \(formatValue(histogram.lowerBound)) to "
-            + "\(formatValue(histogram.upperBound)) \(unit ?? ""); most samples between "
+            + "\(formatValue(histogram.upperBound)) \(unit ?? ""); most readings between "
             + "\(formatValue(peak.lower)) and \(formatValue(peak.upper))"
-            + (outside > 0 ? "; \(outside.formatted()) samples outside the axis" : "")
+            + (outside > 0 ? "; \(outside.formatted()) readings outside the axis" : "")
     }
 }
 
 // MARK: - Label shares
 
 /// One bar per label, drawn as list rows rather than a plotted axis: the
-/// label and its number on one line, a proportional bar under them, and any
-/// detail (a description, a date range) under that. Every row gets the
+/// label and its number on one line, a proportional bar under them. Every row gets the
 /// full width for its text, so nothing truncates at any Dynamic Type size,
 /// and a row with nothing in it is drawn as an empty track rather than
 /// dropped — a category type shows every value HealthKit defines.
@@ -161,30 +124,23 @@ struct ShareBars: View {
         let measure: Double
         /// The number beside the label: a count, a duration, both.
         let measureText: String
-        /// Small print under the bar: a description, a date range.
-        var detail: String?
-        /// A short tag after the label: the raw value, a "deprecated" note.
-        var tag: String?
 
-        init(
-            id: String? = nil, label: String, measure: Double, measureText: String,
-            detail: String? = nil, tag: String? = nil
-        ) {
+        init(id: String? = nil, label: String, measure: Double, measureText: String) {
             self.id = id ?? label
             self.label = label
             self.measure = measure
             self.measureText = measureText
-            self.detail = detail
-            self.tag = tag
         }
     }
 
     let rows: [Row]
     let color: Color
+    /// What a full bar stands for: the whole, for rows labelled in percent.
+    /// Nil makes the largest row span the card.
+    var whole: Double?
 
-    /// Bars are shares of the largest row, so the widest spans the card.
     private var denominator: Double {
-        max(rows.map(\.measure).max() ?? 1, .leastNonzeroMagnitude)
+        max(whole ?? rows.map(\.measure).max() ?? 1, .leastNonzeroMagnitude)
     }
 
     var body: some View {
@@ -194,12 +150,8 @@ struct ShareBars: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(row.label)
                             .font(.subheadline.weight(.medium))
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(row.measure > 0 ? .primary : .secondary)
-                        if let tag = row.tag {
-                            Text(tag)
-                                .font(.caption2)
-                                .foregroundStyle(.tertiary)
-                        }
                         Spacer(minLength: 8)
                         Text(row.measureText)
                             .font(.subheadline.monospacedDigit())
@@ -207,15 +159,9 @@ struct ShareBars: View {
                             .multilineTextAlignment(.trailing)
                     }
                     Bar(fraction: row.measure / denominator, color: color)
-                    if let detail = row.detail {
-                        Text(detail)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(row.label): \(row.measureText)")
+                .accessibilityLabel(row.measureText.isEmpty ? row.label : "\(row.label): \(row.measureText)")
             }
         }
         .padding(.vertical, 2)
@@ -265,9 +211,9 @@ private let durationFormatterDays: DateComponentsFormatter = {
     return formatter
 }()
 
-// MARK: - Samples over time
+// MARK: - Readings over time
 
-/// The spans the Samples over time card offers. A profile covers the past
+/// The spans the readings card offers. A profile covers the past
 /// year (`ExploreModel.profileOptions`), so a year is the most it can show.
 enum TimeWindow: String, CaseIterable, Identifiable {
     case month = "30 d"
@@ -283,7 +229,7 @@ enum TimeWindow: String, CaseIterable, Identifiable {
     }
 }
 
-/// Samples over time as columns: a bar a day for 30 days, scrolling back
+/// Readings over time as columns: a bar a day for 30 days, scrolling back
 /// through the year, or a bar a week for the whole year (a bar a day over
 /// a year is a row of hairlines). The axis is marked for the window with no more labels than
 /// fit side by side: every seven days back from the newest, "Sep 23" beside
@@ -365,7 +311,7 @@ struct DailyCountsChart: View {
     private var computedReadout: String? {
         guard let selected else { return nil }
         let date = selected.day.formatted(date: .abbreviated, time: .omitted)
-        return "\(window == .year ? "Week of " + date : date) · \(selected.count.formatted()) samples"
+        return "\(window == .year ? "Week of " + date : date) · \(selected.count.formatted()) readings"
     }
 
     var body: some View {
@@ -405,8 +351,6 @@ struct DailyCountsChart: View {
                 }
             }
         }
-        // No "Samples" axis title: a scrolling chart does not keep it in
-        // view, and the card's title says it.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)
         .modifier(WindowScroll(window: window, domain: domain, position: $scrollPosition))
@@ -424,7 +368,7 @@ struct DailyCountsChart: View {
 
     private var accessibilityText: String {
         let total = dailyCounts.reduce(0) { $0 + $1.count }
-        return "Samples over time: \(total.formatted()) samples across \(dailyCounts.count.formatted()) days"
+        return "Readings over time: \(total.formatted()) readings across \(dailyCounts.count.formatted()) days"
     }
 
     /// The 30 d window scrolls back through the year; the year is the whole
@@ -460,6 +404,8 @@ struct AggregatePreviewChart: View {
     let buckets: [HealthExplorer.AggregateBucket]
     let function: AggregateFunction
     let unit: String?
+    /// False when the card already says the unit beside its title.
+    var showsUnit = true
     let color: Color
     @State private var selection: Date?
     @Binding var readout: String?
@@ -473,9 +419,11 @@ struct AggregatePreviewChart: View {
 
     private var computedReadout: String? {
         guard let selected else { return nil }
-        let when = selected.start.formatted(date: .abbreviated, time: .shortened)
+        // A bucket of a day or more starts at midnight, which says nothing.
+        let hasTime = selected.end.timeIntervalSince(selected.start) < 82_800
+        let when = selected.start.formatted(date: .abbreviated, time: hasTime ? .shortened : .omitted)
         guard let value = selected.value else { return "\(when) · no data" }
-        return "\(when) · \(formatValue(value)) \(unit ?? "")"
+        return "\(when) · \(formatValue(value))" + (unit.map { " \($0)" } ?? "")
     }
 
     var body: some View {
@@ -504,9 +452,7 @@ struct AggregatePreviewChart: View {
         }
         .chartXSelection(value: $selection)
         .onChange(of: selection) { readout = computedReadout }
-        // A level (average, min, max) reads better on a scale that fits it;
-        // an amount per bucket (sum, duration) must start at zero.
-        .chartYScale(domain: .automatic(includesZero: isColumn))
+        .chartYScale(domain: valueDomain)
         .chartYAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine()
@@ -517,10 +463,36 @@ struct AggregatePreviewChart: View {
                 }
             }
         }
-        .chartYAxisLabel(unit ?? "")
+        // Dates without grid lines: the last one has no room for its label,
+        // and a line with no date under it reads as a mistake.
+        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .modifier(UnitLabel(unit: showsUnit ? unit : nil))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// An empty axis label still takes a line's height above the plot.
+    private struct UnitLabel: ViewModifier {
+        let unit: String?
+
+        func body(content: Content) -> some View {
+            if let unit { content.chartYAxisLabel(unit) } else { content }
+        }
+    }
+
+    /// A level (average, min, max) reads better on a scale that fits it; an
+    /// amount per bucket (sum, duration) must start at zero.
+    private var valueDomain: ClosedRange<Double> {
+        let values = buckets.compactMap(\.value)
+        let low = values.min() ?? 0
+        let high = values.max() ?? 1
+        let padding = high > low ? (high - low) * 0.15 : max(abs(high) * 0.1, 1)
+        guard isColumn else {
+            // Never below zero for data that is not.
+            return (low >= 0 ? max(low - padding, 0) : low - padding)...(high + padding)
+        }
+        return min(low, 0)...(high > 0 ? high * 1.05 : 1)
     }
 
     /// An amount per bucket, from zero up, as wide as its bucket. (A
@@ -542,7 +514,9 @@ struct AggregatePreviewChart: View {
     @ChartContentBuilder
     private func line(_ bucket: HealthExplorer.AggregateBucket, value: Double) -> some ChartContent {
         let name = function.displayName
-        AreaMark(x: .value("Time", bucket.start), y: .value(name, value))
+        AreaMark(
+            x: .value("Time", bucket.start),
+            yStart: .value(name, valueDomain.lowerBound), yEnd: .value(name, value))
             .foregroundStyle(
                 LinearGradient(
                     colors: [color.opacity(0.25), color.opacity(0.02)],
