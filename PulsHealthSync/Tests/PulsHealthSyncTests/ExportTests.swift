@@ -133,7 +133,7 @@ private enum Fixture {
         calendar.timeZone = try #require(TimeZone(identifier: "Asia/Kolkata"))
         #expect(CSVField.iso8601(winter, calendar: calendar) == "2026-01-01T13:35:09.007+05:30")
         calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
-        #expect(CSVField.iso8601(Fixture.date(-1), calendar: calendar) == "1969-12-31T23:59:59.999+00:00")
+        #expect(CSVField.iso8601(Fixture.date(-0.5), calendar: calendar) == "1969-12-31T23:59:59.999+00:00")
         #expect(!CSVField.needsQuotes(CSVField.dateTime(winter, calendar: calendar)))
     }
 
