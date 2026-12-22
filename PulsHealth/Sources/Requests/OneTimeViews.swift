@@ -82,11 +82,10 @@ struct OneTimeLinkView: View {
                 LabeledContent("From") { day(dates.lowerBound) }
                 LabeledContent("Through") { day(review.lastDay(of: dates)) }
             }
-            if let days = policy.historyDays {
+            // The plan matters only when it cuts the dates short.
+            if let days = policy.historyDays, review.isShortened(policy) {
                 LabeledContent("Your plan", value: "Free, last \(days) days")
-                if review.isShortened(policy) {
-                    NavigationLink("See PulsHealth Pro") { ProView(context: .oneTimeLinkHistory) }
-                }
+                NavigationLink("See PulsHealth Pro") { ProView(context: .oneTimeLinkHistory) }
             }
         } footer: {
             if let problem = review.datesProblem(policy) { Text(problem) }
