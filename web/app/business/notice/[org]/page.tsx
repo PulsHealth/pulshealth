@@ -20,12 +20,9 @@ export default async function NoticePage({ params }: { params: Promise<{ org: st
   return (
     <div className="biz"><main style={{ flex: 1 }}>
       <article className="biz-page text">
-        <div>
-          <h1 style={{ overflowWrap: "anywhere" }}>{found.name} privacy notice</h1>
-          <p className="biz-muted">Written by {found.name}. PulsHealth shows it for them.</p>
-        </div>
+        <h1 style={{ overflowWrap: "anywhere" }}>{found.name} privacy notice</h1>
         <div className="biz-soft" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{found.privacy_text}</div>
       </article>
-    </main></div>
+    </main><footer className="biz-footer">Hosted by PulsHealth for {found.name}</footer></div>
   );
 }
