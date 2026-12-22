@@ -13,7 +13,7 @@ import (
 
 // Authentication (SRV-7 rate limiting, SRV-8 per-device tokens).
 //
-// Every /v1 route accepts two kinds of bearer value, checked in this order:
+// Every /v1 route accepts three kinds of bearer value, checked in this order:
 //
 //  1. The shared PULS_TOKEN, compared in constant time and in memory. Nothing
 //     is looked up, so a phone on the shared token never touches the database
@@ -22,6 +22,9 @@ import (
 //  2. A per-device token: the presented value is SHA-256'd and looked up in
 //     device_tokens (one indexed probe, which also stamps last_seen_at). An
 //     active row yields a principal bound to that row's user.
+//  3. A collection token (collection_keys.go), told apart by its pcm_ prefix
+//     and checked in memory against X-User-ID and PULS_COLLECTION_KEYS. It is
+//     bound to that user; for any other it is simply the wrong credential.
 //
 // The failure limiter (ratelimit.go) is consulted before either comparison,
 // and only things that mean "wrong credential" charge it: a missing bearer,
@@ -110,7 +113,7 @@ func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		p, rej := s.authenticate(r.Context(), r.Header.Get("Authorization"))
+		p, rej := s.authenticate(r.Context(), r.Header.Get("Authorization"), r.Header.Get("X-User-ID"))
 		if rej == nil {
 			p.userID, rej = s.resolveUser(p, r)
 		}
@@ -132,8 +135,9 @@ func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 }
 
 // authenticate turns the Authorization header into a principal: the shared
-// token first (in memory), then a device-token lookup.
-func (s *Server) authenticate(ctx context.Context, header string) (principal, *authRejection) {
+// token first (in memory), then a collection token (in memory, against the
+// user it claims), then a device-token lookup.
+func (s *Server) authenticate(ctx context.Context, header, claimedUser string) (principal, *authRejection) {
 	got, ok := strings.CutPrefix(header, "Bearer ")
 	if !ok || got == "" {
 		return principal{}, rejectUnauthorized
@@ -141,6 +145,12 @@ func (s *Server) authenticate(ctx context.Context, header string) (principal, *a
 	if s.allowShared && s.sharedToken != "" &&
 		subtle.ConstantTimeCompare([]byte(got), []byte(s.sharedToken)) == 1 {
 		return principal{shared: true}, nil
+	}
+	if strings.HasPrefix(got, personTokenPrefix) {
+		if !collectionTokenValid(s.collectionKeys, got, claimedUser) {
+			return principal{}, rejectUnauthorized
+		}
+		return principal{userID: strings.ToLower(claimedUser)}, nil
 	}
 	if s.tokens == nil {
 		return principal{}, rejectUnauthorized

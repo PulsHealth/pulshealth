@@ -567,6 +567,22 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   administrator approved — keep the public form unable to mail anyone else,
   and never log an address.
 
+- **PulsHealth for businesses never holds a reading** (`docs/business.md`,
+  `web/lib/business/`, `036_business.sql`; off unless `WEB_BUSINESS`). Phones
+  send to the business's own server; here they only check in, and `phone.ts`
+  refuses any field it does not name. Every business read or write goes through
+  `inOrg(orgId, q => …)` as `business_app`, whose row-level security depends on
+  that setting; `lookup` is only for the `find_*`/`due_*` functions. A new table
+  there needs `org_id`, a policy, and its grant in `103_business_roles.sh`.
+  Links, member tokens, collection keys and webhook secrets are derived from
+  `WEB_BUSINESS_SECRET` and a row id (`tokens.ts`), so changing a derivation
+  cuts off everyone who joined; `personToken` is pinned to the same vector in
+  `server/ingest/collection_keys_test.go`. A definition cannot change once
+  someone joined. Requests to an address a business typed go through
+  `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
+  before it, and an account made for a business can pair no iPhone. The privacy
+  policy lists what is stored: change them together.
+
 - **AI assistants connect over OAuth, and the token decides whose data.**
   In accounts mode, with `PULS_MCP_OAUTH_SECRET` and `PULS_MCP_URL` set,
   the viewer is the OAuth authorization server (`web/lib/oauth/`,

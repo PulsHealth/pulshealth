@@ -4,6 +4,8 @@ import { decideAccounts, unauthenticatedAnswer } from "@/lib/accounts/policy";
 import { isSameOriginRequest, isSecureRequest, publicOrigin } from "@/lib/accounts/request";
 import { findSession, SESSION_COOKIE, sessionCookieAttributes } from "@/lib/accounts/session";
 import { AUTH_REALM, authorize } from "@/lib/auth";
+import { businessConfig, isBusinessPath } from "@/lib/business/config";
+import { orgForSession } from "@/lib/business/staff";
 import { isUuid } from "@/lib/uuid";
 import { demoUserId, trustProxyHeaders, viewerMode } from "@/lib/mode";
 import { isOAuthPath, OAUTH_AUTHORIZE_PATH, OAUTH_DECISION_PATH, oauthConfig } from "@/lib/oauth/config";
@@ -45,6 +47,10 @@ import { safeReturnPath, USER_COOKIE, userCookieOptions } from "@/lib/viewer";
 // handler cannot share a path). While OAuth is off, in any mode, every one
 // of those paths is a 404.
 //
+// PulsHealth for businesses (lib/business/config.ts) works the same way: while
+// it is off, every path it owns is a 404; on, /v1/ is a machine API with its
+// own bearer tokens, and the rest are ordinary public or protected pages.
+//
 // In basic and open mode `?user=<uuid>` on any page (SRV-11) puts the id in
 // the `puls-user` cookie and sends the browser to the same URL without the
 // parameter, so a bookmark or a Grafana link can pick a person. That happens
@@ -67,7 +73,7 @@ export default async function proxy(request: NextRequest) {
   }
   const csp = contentSecurityPolicy(nonce, development, formActions);
 
-  if (oauthPath && !oauthConfig()) {
+  if ((oauthPath && !oauthConfig()) || (isBusinessPath(pathname) && !businessConfig())) {
     const off = text(404, "Not found");
     off.headers.set("Content-Security-Policy", csp);
     return off;
@@ -155,6 +161,11 @@ async function accountsGate(request: NextRequest, nonce: string, csp: string, de
     // A cookie that names no live session is dead weight; drop it.
     if (token !== undefined) response.cookies.set(SESSION_COOKIE, "", sessionCookieAttributes(0));
     return response;
+  }
+
+  // An account made for a business has no health data here to look at.
+  if (url.pathname === "/" && businessConfig() && (await orgForSession(session).catch(() => null))?.businessOnly) {
+    return new NextResponse(null, { status: 303, headers: { Location: new URL("/business/home", publicOrigin(url, request.headers, trust, process.env.WEB_PUBLIC_URL)).toString(), "Cache-Control": "no-store" } });
   }
 
   const response = serve(request, nonce, csp);
