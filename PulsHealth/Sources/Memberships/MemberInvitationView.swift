@@ -351,6 +351,8 @@ private struct MemberInvitationModifier: ViewModifier {
             set: { if $0 == nil { model.memberships.close() } }
         )) { offer in
             MemberInvitationView(opened: offer).environment(model)
+                .onAppear { model.memberships.isInvitationOnScreen = true }
+                .onDisappear { model.memberships.isInvitationOnScreen = false }
         }
     }
 }

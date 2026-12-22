@@ -33,6 +33,11 @@ final class MembershipModel {
     var problem: String?
     /// The connection the Connections tab should open.
     var connectionToOpen: UUID?
+    /// While the invitation is on screen, its closing animation included.
+    var isInvitationOnScreen = false
+    /// The same, once nothing covers the tab: a page pushed under a sheet that
+    /// is still closing can come up without its title.
+    var pageToOpen: UUID? { isInvitationOnScreen ? nil : connectionToOpen }
 
     typealias Authorize = @MainActor (ExportSelection) async -> Void
     @ObservationIgnored var accessPolicy: @MainActor @Sendable () async -> SyncAccessPolicy = { .free }

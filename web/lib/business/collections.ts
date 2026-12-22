@@ -190,7 +190,7 @@ export async function testServer(config: BusinessConfig, c: Collection): Promise
       allowPrivate: config.allowPrivate,
     });
     if (status >= 200 && status < 300) return { ok: true, message: "Connected" };
-    if (status === 401 || status === 403) return { ok: false, message: "It answered, but refused the key. Put this collection’s key on your server first." };
+    if (status === 401 || status === 403) return { ok: false, message: "Your server answered, but it does not have this key yet. Add the line above, restart the server, then test again." };
     if (status === 404) return { ok: false, message: "It answered, but not at /v1/capabilities. Check the address." };
     return { ok: false, message: `It answered with an error (${status}).` };
   } catch (e) {
