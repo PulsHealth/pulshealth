@@ -2,7 +2,8 @@ import PulsHealthSync
 import SwiftUI
 
 /// The per-type screen the Explore tab opens: what HealthKit holds for one
-/// catalog type. Its values over time come first, then the scan's facts
+/// catalog type. One sentence says what it is (`TypeDescriptions`), its
+/// values over time follow, then the scan's facts
 /// (`TypeProfile`), its range, and how it is recorded, with one-time export
 /// selection in the toolbar and in the chart's own menu.
 ///
@@ -34,10 +35,10 @@ struct TypePageView: View {
         let facts = explore.quickFacts[identifier]
         let color = descriptor.group.color
         return List {
-            // Only after an analysis: that is what requests Health access for
-            // the type, and a chart of a type with no data has nothing to
-            // draw but an error.
-            if profile != nil, descriptor.kind == .quantity,
+            if let description = TypeDescriptions.text(for: identifier) {
+                descriptionSection(description)
+            }
+            if showsValues(profile: profile, facts: facts), descriptor.kind == .quantity,
                !HealthTypeCatalog.allowedAggregateFunctions(for: identifier).isEmpty {
                 ValuesOverTimeSection(descriptor: descriptor)
             }
@@ -77,6 +78,27 @@ struct TypePageView: View {
             // until the user chooses Refresh or Rescan.
             await explore.refreshQuickFacts(for: [identifier])
         }
+    }
+
+    /// The chart needs data it may read: a finished analysis, or a reading
+    /// from the past year, which only a type with Health access reports.
+    /// Before that it could draw nothing but an error.
+    private func showsValues(profile: TypeProfile?, facts: TypeQuickFacts?) -> Bool {
+        if profile != nil { return true }
+        guard let latest = facts?.latestStart else { return false }
+        return latest > Date().addingTimeInterval(-365 * 86_400)
+    }
+
+    /// Plain text under the title, in line with it, rather than a card.
+    private func descriptionSection(_ text: String) -> some View {
+        Section {
+            Text(text)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+        }
+        .listSectionSpacing(.compact)
     }
 
     // MARK: - Summary
@@ -173,23 +195,49 @@ struct TypePageView: View {
         }
     }
 
-    /// Before the first analysis, or after one that found nothing.
+    /// Before the first analysis, or after one that found nothing: what is
+    /// already known about the type, and the button that finds out the rest.
+    @ViewBuilder
     private func analyzeCard(_ descriptor: HealthTypeDescriptor, facts: TypeQuickFacts?) -> some View {
-        let explore = model.explore
-        // Missing quick facts can mean permission has not been requested.
-        // Wait for an explicit analysis before reporting an empty result.
-        let noData = explore.errors[identifier] != nil && facts != nil && facts?.latestStart == nil
-        return CardSection(
-            noData ? "No data" : "Not analyzed",
-            subtitle: noData
-                ? "Apple Health holds no \(descriptor.displayName) data, or read access was declined. iOS does not tell apps which."
-                : nil
-        ) {
-            if let error = explore.errors[identifier] { note(error, color: .orange) }
-            Button("Analyze") { explore.analyze(identifier, force: true) }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+        let error = model.explore.errors[identifier]
+        if let first = facts?.earliestStart, let last = facts?.latestStart {
+            Section {
+                VStack(alignment: .leading, spacing: 16) {
+                    LazyVGrid(columns: gridColumns, spacing: 16) {
+                        StatTile(label: "Latest", value: last.relativeString)
+                        StatTile(label: "Since", value: first.formatted(.dateTime.month(.abbreviated).year()))
+                    }
+                    if let error { note(error, color: .orange) }
+                    analyzeButton
+                }
+                .padding(.vertical, 6)
+            }
+        } else if let error {
+            // Missing quick facts can mean permission has not been requested,
+            // so only an analysis that failed reports an empty result.
+            CardSection(
+                facts == nil ? "Not analyzed" : "No data",
+                subtitle: facts == nil ? nil
+                    : "Apple Health holds no \(descriptor.displayName) data, or read access was declined. iOS does not tell apps which."
+            ) {
+                note(error, color: .orange)
+                analyzeButton
+            }
+        } else {
+            Section {
+                analyzeButton
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
         }
+    }
+
+    private var analyzeButton: some View {
+        Button { model.explore.analyze(identifier, force: true) } label: {
+            Text("Analyze").fontWeight(.semibold).frame(maxWidth: .infinity)
+        }
+        .filledButtonStyle()
+        .controlSize(.large)
     }
 
     private func progressText(_ progress: ProfileProgress) -> String {
@@ -630,7 +678,13 @@ private struct ValuesOverTimeSection: View {
             }
         }
         .onAppear {
-            if function == nil { function = functions.first }
+            guard function == nil else { return }
+            function = functions.first
+            // Open on a window that has something in it: a type last recorded
+            // months ago would otherwise start as an empty chart.
+            if let latest = model.explore.quickFacts[descriptor.identifier]?.latestStart, latest < windowStart {
+                window = .year
+            }
         }
     }
 

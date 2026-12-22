@@ -63,7 +63,7 @@ final class ExploreModel {
         loaded = true
         #if DEBUG
         if ExploreFixtures.isEnabled {
-            for profile in ExploreFixtures.profiles { profiles[profile.typeIdentifier] = profile }
+            for profile in ExploreFixtures.profiles where !ExploreFixtures.isUnanalyzed { profiles[profile.typeIdentifier] = profile }
             TypeKnowledge.preload()
             return
         }

@@ -34,6 +34,24 @@ final class ScreenTests: XCTestCase {
         capture("sleep, values explained")
     }
 
+    func testTypePagesBeforeTheirFirstAnalysis() {
+        let unanalyzed = ["-PulsFixtureUnanalyzed", "YES"]
+        for type in ["Heart Rate", "Sleep Stages", "Workouts"] {
+            launch("explore", extra: unanalyzed)
+            open(type)
+            XCTAssertTrue(app.buttons["Analyze"].waitForExistence(timeout: 5), type)
+            XCTAssertTrue(app.staticTexts["Since"].exists, "What is known already shows")
+            capture("\(type), not analyzed")
+        }
+        XCTAssertFalse(app.buttons["Chart options"].exists, "Workouts have no values chart")
+
+        // A type with no known data: its description and the button, no chart.
+        launch("explore", extra: unanalyzed + ["-PulsInitialType", "HKQuantityTypeIdentifierRestingHeartRate"])
+        XCTAssertTrue(app.buttons["Analyze"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Chart options"].exists)
+        capture("Resting Heart Rate, no known data")
+    }
+
     func testExportWorkoutsHaveTheirOwnPage() {
         launch("export")
         XCTAssertFalse(app.buttons["Clear"].exists, "Nothing is selected yet")

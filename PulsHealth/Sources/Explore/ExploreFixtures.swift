@@ -11,6 +11,10 @@ import PulsHealthSync
 enum ExploreFixtures {
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureProfiles") }
 
+    /// `-PulsFixtureUnanalyzed 1` leaves the profiles out and keeps the facts,
+    /// so a page shows as it does before its first analysis.
+    static var isUnanalyzed: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureUnanalyzed") }
+
     static var profiles: [TypeProfile] {
         [sleep, heartRate, steps, cyclingDistance, workouts]
     }
