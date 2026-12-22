@@ -117,16 +117,21 @@ public final class BackgroundSyncScheduler: Sendable {
     }
 
     private let engine: HealthSyncEngine
+    private let alsoCatchUp: @Sendable () async -> Void
     private let logger = Logger(subsystem: PulsLog.subsystem, category: "background")
     private let statusLock = NSLock()
     private static let statusDefaultsKey = "PulsHealthSync.backgroundTaskScheduleStatus"
 
+    /// - Parameter alsoCatchUp: what else a catch-up wake does, after `engine`'s
+    ///   own sync and even while the iPhone is locked. Cancelled with the wake.
     public init(
         engine: HealthSyncEngine,
         catchupTaskIdentifier: String = BackgroundSyncScheduler.defaultCatchupTaskIdentifier,
-        backfillTaskIdentifier: String = BackgroundSyncScheduler.defaultBackfillTaskIdentifier
+        backfillTaskIdentifier: String = BackgroundSyncScheduler.defaultBackfillTaskIdentifier,
+        alsoCatchUp: @escaping @Sendable () async -> Void = {}
     ) {
         self.engine = engine
+        self.alsoCatchUp = alsoCatchUp
         self.catchupTaskIdentifier = catchupTaskIdentifier
         self.backfillTaskIdentifier = backfillTaskIdentifier
     }
@@ -207,7 +212,7 @@ public final class BackgroundSyncScheduler: Sendable {
         let completionGate = BackgroundTaskCompletionGate()
         // Built synchronously so the expiration handler can finish the same wake.
         let wake = WakeContext(trigger: .backgroundProcessing)
-        let syncWork = Task { [engine] in
+        let syncWork = Task { [engine, alsoCatchUp] in
             // iOS schedules processing tasks when the device is idle, which in
             // practice means overnight while it is locked — and HealthKit is
             // unreadable then. Measured over two months on the production
@@ -224,6 +229,7 @@ public final class BackgroundSyncScheduler: Sendable {
                 await engine.registerWake(wake, detail: "catch-up sync — device locked, skipped")
             }
             await engine.store.persistNow()
+            if !Task.isCancelled { await alsoCatchUp() }
             let outcome: WakeRecord.Outcome = accessible ? .completed : .skippedLocked
             // Final arbitration happens after required persistence. Claim and
             // system completion share one locked, non-suspending operation.

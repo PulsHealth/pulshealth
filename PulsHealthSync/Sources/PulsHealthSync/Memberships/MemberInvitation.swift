@@ -1,0 +1,144 @@
+import Foundation
+
+/// What an invitation says, as the PulsHealth server gives it.
+public struct MemberInvitation: Codable, Sendable, Equatable {
+    public struct Business: Codable, Sendable, Equatable {
+        public var name: String
+        public var verified: Bool
+        public var logoUrl: String?
+        public var privacyUrl: String?
+        /// On the PulsHealth server itself.
+        public var logo: URL? { logoUrl.flatMap(URL.init(string:)) }
+        public var privacyNotice: URL? {
+            privacyUrl.flatMap(URL.init(string:)).flatMap { $0.scheme?.lowercased() == "https" ? $0 : nil }
+        }
+    }
+
+    public struct Item: Codable, Sendable, Equatable, Identifiable {
+        /// A type identifier, `daily:` and one, or `routes`.
+        public var key: String
+        public var name: String
+        public var detail: String
+        public var optional: Bool
+        public var id: String { key }
+        public var isRoutes: Bool { key == MemberInvitation.routes }
+
+        /// The type whose icon and Health access this item stands for.
+        public var type: String {
+            key == MemberInvitation.routes ? HealthTypeCatalog.workoutIdentifier
+                : key.hasPrefix(MemberInvitation.daily) ? String(key.dropFirst(MemberInvitation.daily.count)) : key
+        }
+        /// False for a type that this iOS version, or this app, does not have.
+        public var isAvailable: Bool {
+            key.hasPrefix(MemberInvitation.daily)
+                ? AggregateConfig.dailyDefault(for: type) != nil : HealthTypeCatalog.descriptor(for: type) != nil
+        }
+    }
+
+    public struct Collection: Codable, Sendable, Equatable {
+        public var id: String
+        public var title: String
+        public var items: [Item]
+        public var workouts: [String]
+        /// `ongoing` or `once`.
+        public var cadence: String
+        /// Nil asks for everything there is.
+        public var historyStart: Date?
+        public var endsAt: Date?
+        public var ethicsRef: String?
+        /// The host their readings go to.
+        public var server: String
+    }
+
+    public var business: Business
+    public var collection: Collection
+    /// `name`, or `code` when the business knows people by a code it gave them.
+    public var known: String
+    /// The code, when the link already holds it.
+    public var code: String?
+    /// Whether the business's plan has a place for this person.
+    public var covered: Bool
+    public var consentText: String?
+    public var consentVersion: String
+
+    static let daily = "daily:"
+    static let routes = "routes"
+
+    public var isOnce: Bool { collection.cadence == "once" }
+    public var asksForCode: Bool { known == "code" }
+
+    /// The consent form, line by line and word for word. A study sends plain
+    /// text, so a heading is what looks like one: a short line that starts a
+    /// block, ends in no full stop and has its text right below it.
+    public var consentLines: [(text: String, isHeading: Bool)] {
+        let lines = (consentText ?? "").split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+        func isBlank(_ index: Int) -> Bool {
+            !lines.indices.contains(index) || lines[index].allSatisfy(\.isWhitespace)
+        }
+        return lines.indices.map { index in
+            let line = lines[index]
+            return (line, !isBlank(index) && isBlank(index - 1) && !isBlank(index + 1)
+                && line.count <= 40 && !line.hasSuffix(".") && !line.hasSuffix(","))
+        }
+    }
+
+    /// These items in the sync engine's terms. A type this iPhone does not have
+    /// is left out, and so is the day it is asked for.
+    func setup(for keys: [String]) -> SetupSelection {
+        let types = keys.filter { $0 != Self.routes }
+        let raw = types.filter { !$0.hasPrefix(Self.daily) && HealthTypeCatalog.descriptor(for: $0) != nil }
+        let daily = types.filter { $0.hasPrefix(Self.daily) }
+            .map { String($0.dropFirst(Self.daily.count)) }
+            .filter { AggregateConfig.dailyDefault(for: $0) != nil }
+        let hasWorkouts = raw.contains(HealthTypeCatalog.workoutIdentifier)
+        return SetupSelection(
+            rawTypes: Set(raw), dailyTypes: Set(daily),
+            includesEnhancedWorkouts: hasWorkouts && collection.workouts.contains("enhanced"),
+            includesRoutes: hasWorkouts && keys.contains(Self.routes))
+    }
+}
+
+/// Where the readings go and whether they should, as the PulsHealth server
+/// gives it at every check-in.
+public struct MemberConnection: Codable, Sendable, Equatable {
+    public struct Server: Codable, Sendable, Equatable {
+        public var url: URL
+        public var user: String
+        /// Empty in anything written to disk; the Keychain has it.
+        public var token: String
+    }
+
+    public var status: String
+    public var sending: Bool
+    /// `person` or `business`.
+    public var pausedBy: String?
+    public var covered: Bool
+    public var selection: [String]
+    /// The most that may be switched on: what was chosen when joining.
+    public var agreed: [String]
+    public var historyStart: Date?
+    public var endsAt: Date?
+    public var server: Server
+}
+
+/// What the phone tells PulsHealth after it sent something: how much and when,
+/// and never a reading. The server refuses a field it does not know.
+struct MemberCheckIn: Codable, Sendable, Equatable {
+    struct Entry: Codable, Sendable, Equatable {
+        var type: String
+        var records: Int?
+        var bytes: Int?
+        var lastSent: Date?
+        var empty: Bool?
+    }
+
+    /// The same when it is sent again, so nothing counts twice.
+    var id = UUID()
+    var types: [Entry] = []
+    var appVersion: String?
+    var iosVersion: String?
+    var backgroundRefresh: Bool?
+    var readableSince: Date?
+    var serverError: String?
+    var finished = false
+}

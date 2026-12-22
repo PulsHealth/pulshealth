@@ -14,6 +14,8 @@ enum IncomingCode: Equatable {
     case pairing(PairingPayload)
     /// A link that asks for one copy of some data.
     case once(OneTimeLink)
+    /// An invitation from a business, a study or a team.
+    case member(MemberLink)
 
     enum Failure: LocalizedError, Equatable {
         /// Some other code or text altogether.
@@ -24,7 +26,7 @@ enum IncomingCode: Equatable {
         var errorDescription: String? {
             switch self {
             case .notAPulsHealthCode:
-                "This isn’t a PulsHealth code. PulsHealth can open setup links, one-time links, pairing codes and data requests."
+                "This isn’t a PulsHealth code. PulsHealth can open invitations, setup links, one-time links, pairing codes and data requests."
             case .unusable(let reason): reason
             }
         }
@@ -36,6 +38,13 @@ enum IncomingCode: Equatable {
             self = .request(link: link)
             return
         }
+        do {
+            for link in Self.links(in: text) {
+                guard let member = try MemberLink.parse(link, trusts: MembershipModel.trusts) else { continue }
+                self = .member(member)
+                return
+            }
+        } catch { throw .unusable(error.localizedDescription) }
         if OneTimeLink.recognizes(text) {
             switch OneTimeLink.parse(text) {
             case .success(let link): self = .once(link)
@@ -50,10 +59,13 @@ enum IncomingCode: Equatable {
         }
     }
 
-    /// The request link in `text`. A paste often brings the message around it.
     private static func requestLink(in text: String) -> String? {
+        links(in: text).first { URL(string: $0).map(RequestInvitation.isRequest) ?? false }
+    }
+
+    /// Every word of `text`. A paste often brings the message around a link.
+    private static func links(in text: String) -> [String] {
         text.split(whereSeparator: \.isWhitespace)
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "<>()[]\"'`“”‘’«»")) }
-            .first { URL(string: $0).map(RequestInvitation.isRequest) ?? false }
     }
 }

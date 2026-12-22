@@ -201,6 +201,9 @@ final class AppModel {
     /// A one-time link, from its review to the end of the copy it sends. It
     /// never touches the configuration, the engine or their sync state.
     let oneTime: OneTimeModel
+    /// The businesses, studies and teams this iPhone shares with. Like a
+    /// one-time link, apart from everything the person syncs for themselves.
+    let memberships: MembershipModel
 
     /// Types a permission request failed to determine this session. Re-requesting
     /// them just makes the sheet flash and auto-dismiss, so the proactive tab-exit
@@ -231,12 +234,15 @@ final class AppModel {
         healthAccess: (any HealthAccessRequesting)? = nil,
         capabilitiesReader: (any ServerCapabilitiesReading)? = nil,
         subscriptions: SubscriptionStore = SubscriptionStore(),
-        oneTime: OneTimeModel = OneTimeModel()
+        oneTime: OneTimeModel = OneTimeModel(),
+        memberships: MembershipModel = MembershipModel()
     ) {
         self.oneTime = oneTime
+        self.memberships = memberships
         self.subscriptions = subscriptions
         self.engine = engine
-        self.scheduler = scheduler ?? BackgroundSyncScheduler(engine: engine)
+        self.scheduler = scheduler ?? BackgroundSyncScheduler(
+            engine: engine, alsoCatchUp: { await memberships.catchUpInBackground() })
         self.defaults = defaults
         self.reviews = ReviewRequests(defaults: defaults)
         self.healthAccess = healthAccess ?? engine
@@ -245,6 +251,7 @@ final class AppModel {
         sharing.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         dataRequests.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         oneTime.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
+        memberships.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         // An analysis can show the permission sheet too; what it answered
         // for history (iOS 27) is recorded the same way as after Apply's.
         explore.onHealthAccessRequested = { [weak self] in await self?.refreshReadableHistory() }
@@ -271,7 +278,7 @@ final class AppModel {
     }
 
     var reviewRequestsBlocked: Bool {
-        subscriptions.showsGiftWelcome || showsPro || isSettingUpInitialSync || showsOnboarding || dataRequests.pending != nil || dataRequests.isBusy || sharing.invitation != nil || sharing.busy || !sharing.running.isEmpty || pendingServerChange != nil || pairingLinkPrompt != nil || setupReview != nil || oneTime.review != nil
+        subscriptions.showsGiftWelcome || showsPro || isSettingUpInitialSync || showsOnboarding || dataRequests.pending != nil || dataRequests.isBusy || sharing.invitation != nil || sharing.busy || !sharing.running.isEmpty || pendingServerChange != nil || isReviewingLink
             || pairingAwaitsSyncTab || lastErrorMessage != nil || stateFileUnreadable
             || needsAuthorization || isSyncingAll || backfillActive || export.isRunning
             || statuses.contains(where: { $0.activity == .syncing })
@@ -407,7 +414,7 @@ final class AppModel {
     }
 
     func ensureBackgroundCatchupScheduled() async {
-        guard authorizationRequested else { return }
+        guard authorizationRequested || memberships.isSharing else { return }
         await scheduler.ensureScheduled()
         backgroundScheduleStatus = scheduler.scheduleStatus()
     }
@@ -1183,11 +1190,16 @@ final class AppModel {
         }
     }
 
-    /// Opens the review of a one-time link. First one wins, across every kind
-    /// of link. False when another is on screen.
+    /// A link, of any kind but a request, waits for an answer. First one wins:
+    /// what is on screen must be what Continue accepts.
+    private var isReviewingLink: Bool {
+        pairingLinkPrompt != nil || setupReview != nil || oneTime.review != nil || memberships.offer != nil
+    }
+
+    /// Opens the review of a one-time link. False when another link is on screen.
     @discardableResult
     private func offerOneTime(_ link: OneTimeLink) -> Bool {
-        guard setupReview == nil, pairingLinkPrompt == nil, oneTime.open(link) else { return false }
+        guard !isReviewingLink, oneTime.open(link) else { return false }
         let label = oneTime.review?.request.serverLabel ?? ""
         // Never the link: it carries the token. Host only.
         Task { await engine.eventLog.log(.info, "One-time link for \(label) opened — waiting for review") }
@@ -1204,14 +1216,42 @@ final class AppModel {
             guard offerOneTime(link) else {
                 throw CollectionError("Finish or close the link that is open before opening another.")
             }
+        case .member(let link):
+            guard !isReviewingLink else {
+                throw CollectionError("Finish or close the link that is open before opening another.")
+            }
+            openMember(link)
         }
+    }
+
+    private func openMember(_ link: MemberLink) {
+        memberships.open(link)
+        // The link from a business that misses something, on an iPhone that no
+        // longer shares with it.
+        if link == .fix, memberships.connectionToOpen == nil { sharing.returnToConnections = UUID() }
+    }
+
+    /// The last Continue of an invitation (`MembershipModel.join`).
+    func joinBusiness(as knownAs: String) async {
+        let joined = await memberships.join(as: knownAs) { [weak self] selection in
+            #if DEBUG && targetEnvironment(simulator)
+            // iOS's own sheet would end a UI test's way through the screens.
+            if PreviewBusiness.isInUse { return }
+            #endif
+            await self?.requestHealthAccessForExport(selection: selection)
+        }
+        guard joined else { return }
+        // As with a setup link: iOS has just asked about what it names, which
+        // is what the first run's last page is for.
+        if showsOnboarding { completeOnboarding() }
+        await ensureBackgroundCatchupScheduled()
     }
 
     /// Raises what a pairing code has to get through: the review of a setup
     /// link, or the "Pair with …?" prompt. First one wins (`handleIncomingURL`).
     private func offerPairing(_ payload: PairingPayload) {
         guard payload.selection == nil else { return offerSetup(payload) }
-        guard pairingLinkPrompt == nil, setupReview == nil, oneTime.review == nil else { return }
+        guard !isReviewingLink else { return }
         pairingLinkPrompt = .confirm(payload)
         let label = pairingConfirmation(for: payload).serverLabel
         Task {
@@ -1222,7 +1262,8 @@ final class AppModel {
     /// Entry point for `onOpenURL`: a tapped `puls://pair?…` link, or the same
     /// string read from the server's QR code by the iOS Camera app. A link that
     /// also says which data to send opens its own review (`offerSetup`), and so
-    /// does a one-time link, `puls://once?…` (`OneTimeModel`).
+    /// do a one-time link, `puls://once?…` (`OneTimeModel`), and a business's
+    /// invitation, `puls://join?…` (`MembershipModel`).
     ///
     /// **A link is untrusted input.** Any web page or app can fire one, so this
     /// never touches the configuration, the draft or the fields. It parses the
@@ -1248,8 +1289,18 @@ final class AppModel {
             // that accepting it delivers; a second link swapping the payload
             // underneath an alert that still names the first host would defeat
             // the whole confirmation.
-            guard pairingLinkPrompt == nil, setupReview == nil, oneTime.review == nil else {
+            guard !isReviewingLink else {
                 await engine.eventLog.log(.warn, "Pairing link ignored — another one is awaiting an answer")
+                return
+            }
+            do {
+                if let link = try MemberLink.parse(url.absoluteString, trusts: MembershipModel.trusts) {
+                    await memberships.start()
+                    if !isReviewingLink { openMember(link) }
+                    return
+                }
+            } catch {
+                pairingLinkPrompt = .rejected(error.localizedDescription)
                 return
             }
             if OneTimeLink.recognizes(url.absoluteString) {
@@ -1322,7 +1373,7 @@ final class AppModel {
     /// scanned or pasted. First one wins, as with a pairing link. The review on
     /// screen must be of the link that Continue accepts.
     func offerSetup(_ payload: PairingPayload) {
-        guard setupReview == nil, pairingLinkPrompt == nil, oneTime.review == nil,
+        guard !isReviewingLink,
               let review = SetupLinkReview(payload: payload, applied: appliedConfig) else { return }
         setupProblem = nil
         setupReview = review
