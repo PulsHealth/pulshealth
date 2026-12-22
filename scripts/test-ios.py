@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -42,10 +43,19 @@ class Runner:
 
     def command(self, args, name, cwd=None, timeout=180):
         print(name, flush=True)
-        with (self.artifacts / (name + ".log")).open("w") as log:
-            result = subprocess.run(args, cwd=cwd or self.root, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
-        if result.returncode:
-            raise RuntimeError(f"{name} failed (exit {result.returncode}); inspect {name}.log")
+        path = self.artifacts / (name + ".log")
+        try:
+            with path.open("w") as log:
+                result = subprocess.run(args, cwd=cwd or self.root, stdout=log, stderr=subprocess.STDOUT,
+                                        timeout=timeout)
+            if result.returncode:
+                raise RuntimeError(f"{name} failed (exit {result.returncode}); inspect {name}.log")
+        except (RuntimeError, subprocess.TimeoutExpired):
+            # An exit code alone does not tell a failing test from a simulator
+            # that stopped answering, and a hosted run's log is a download away.
+            lines = path.read_text(errors="replace").splitlines()[-60:]
+            print(f"--- end of {name}.log, load {os.getloadavg()[0]:.0f}", *lines, "---", sep="\n", flush=True)
+            raise
 
     def remove_device(self):
         # Cleanup must not replace a boot/test error or prevent the setup retry.
@@ -56,7 +66,9 @@ class Runner:
         for operation in ("shutdown", "delete"):
             command = ["xcrun", "simctl", operation, device]
             try:
-                result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+                # A simulator that outlives this keeps the machine busy, and the
+                # upload of the results then stalls.
+                result = subprocess.run(command, capture_output=True, text=True, timeout=120)
                 if result.returncode:
                     self.cleanup_errors.append(f"{operation} {device}: exit {result.returncode}")
                 elif operation == "delete":
@@ -114,15 +126,19 @@ class Runner:
     def test(self, component, signed=False, only=None):
         command = self.xcodebuild("test-without-building", component,
                                   f"platform=iOS Simulator,id={self.device}", signed)
-        command += ["-destination-timeout", "60", "-parallel-testing-enabled", "NO",
+        # On the machine that never settles (see `build`) everything takes many
+        # times longer: minutes until the simulator answers, after which
+        # xcodebuild gives up with exit 70 before it has run a test, and more
+        # than 20 minutes for the app's tests, which take 9 elsewhere.
+        command += ["-destination-timeout", "600", "-parallel-testing-enabled", "NO",
                     "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
         if only:
             command += ["-only-testing:" + only]
-        self.command(command, component + "-tests", self.root / directory(component), timeout=1200)
+        self.command(command, component + "-tests", self.root / directory(component), timeout=3000)
         summary = json.loads(subprocess.check_output([
             "xcrun", "xcresulttool", "get", "test-results", "summary", "--path",
             str(self.artifacts / (component + ".xcresult")),
-        ], timeout=180))
+        ], timeout=600))
         write_json(self.artifacts / (component + "-summary.json"), summary)
         require_executed_tests(summary, focused=bool(only))
         return {key: summary.get(key, 0) for key in ("passedTests", "failedTests", "skippedTests", "totalTestCount")}
@@ -166,6 +182,7 @@ def main():
             runtime = available_runtime(runtimes, args.ios)
         if not runtime:
             raise RuntimeError(f"iOS {args.ios} runtime unavailable; install it or use --download-runtime")
+        print(f"Simulator: {runtime}", flush=True)
         suites = ["package", "app"] if args.suite == "all" else [args.suite]
         for suite in suites:
             runner.build(suite, args.signed)

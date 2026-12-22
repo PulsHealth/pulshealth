@@ -62,9 +62,9 @@ struct SetupLinkReviewView: View {
                             .font(.headline)
                             .textSelection(.enabled)
                         // Not a Label: a list spaces its icon like a row's.
-                        Text("\(Image(systemName: "exclamationmark.triangle.fill")) \(SetupLinkReview.unverified)")
+                        // Only the icon is orange, which is hard to read as text.
+                        Text("\(Text(Image(systemName: "exclamationmark.triangle.fill")).foregroundStyle(.orange)) \(SetupLinkReview.unverified)")
                             .font(.footnote)
-                            .foregroundStyle(.orange)
                     }
                 }
                 Text(SetupLinkReview.title)
@@ -86,7 +86,11 @@ struct SetupLinkReviewView: View {
                     Label {
                         Text(notice).font(.subheadline)
                     } icon: {
-                        Image(systemName: "info.circle").foregroundStyle(.secondary)
+                        if notice == SetupLinkReview.unencrypted {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        } else {
+                            Image(systemName: "info.circle").foregroundStyle(.secondary)
+                        }
                     }
                 }
             }
@@ -142,14 +146,9 @@ struct SetupLinkReviewView: View {
             LabeledContent("Starts from") {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
-            if let limit = policy.maximumTypes {
-                LabeledContent("Your plan") {
-                    Text("Free, \(review.selection.typeIdentifiers.count) of \(limit) types")
-                }
-                if review.typesOverLimit(policy) > 0 {
-                    NavigationLink("See PulsHealth Pro") {
-                        ProView(context: .syncTypes(review.selection.typeIdentifiers.count))
-                    }
+            if review.typesOverLimit(policy) > 0 {
+                NavigationLink("See PulsHealth Pro") {
+                    ProView(context: .syncTypes(review.selection.typeIdentifiers.count))
                 }
             }
         } footer: {
