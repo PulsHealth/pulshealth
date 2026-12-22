@@ -397,6 +397,20 @@ access controls, storage protection, retention and any study consent themselves.
 The reference sync ingest endpoint is not a request ZIP receiver. See
 [the request contract](docs/requests.md).
 
+## PulsHealth for businesses
+
+Off by default (`WEB_BUSINESS`, [`docs/business.md`](docs/business.md)). Readings
+go from a phone to the business's own server and never through the viewer: a
+check-in with any field it does not know is refused. The pages connect as
+`business_app`, which reaches schema `business` only, one business at a time
+through row-level security. Links, member tokens, collection keys and webhook
+secrets are derived from `WEB_BUSINESS_SECRET`; the database stores hashes, so
+that secret, not a database copy, is what opens them. An API key reads status and
+manages people, and no key reads a health value. A collection key on the
+business's server accepts a token only for the user it was made for. A business
+is trusted with what its own people send it. Its verified name is set by an
+administrator, not by the business.
+
 ## Hosted operating procedures
 
 The [hosted operations runbook](docs/hosted-operations.md) defines operator access, deletion escalation, backup expiry, restore-ledger checks and incident handling. The hosted service is not end-to-end encrypted; database administrators remain trusted. Per-account views protect viewer access, not against a compromised application or operator. Late diagnostic writes hold the user lock and require an existing owner, so they cannot recreate account diagnostics after erasure.

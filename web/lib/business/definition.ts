@@ -1,0 +1,135 @@
+// What a collection asks for. Shared by the form, the invitation, the API and
+// the phone; no secrets and no database here, so the browser may import it.
+//
+// `types` and `daily` mean what they do in a setup link (docs/setup-links.md):
+// identifiers sent as recorded, and identifiers sent as one value a day.
+
+import { CATALOG, typeByIdentifier, type HealthType } from "../catalog";
+
+export const WORKOUT = "HKWorkoutTypeIdentifier";
+export const ROUTES = "routes";
+const DAILY = "daily:";
+
+export interface Definition {
+  types: string[];
+  daily: string[];
+  /** `enhanced`: heart rate, pace and splits during each workout. */
+  workouts: "enhanced"[];
+  routes: "off" | "optional" | "required";
+  cadence: "ongoing" | "once";
+  history: "today" | "30d" | "12m" | "all";
+  /** How the business knows people: what they type, or a code it gave them. */
+  known: "name" | "code";
+}
+
+export const HISTORY_LABELS: Record<Definition["history"], string> = { today: "From today", "30d": "30 days", "12m": "12 months", all: "Everything" };
+
+/** What the form offers. Rings are left out: they are not a sample type a link can ask for. */
+export const REQUESTABLE: HealthType[] = CATALOG.filter((t) => t.kind !== "activitySummary").sort((a, b) => a.name.localeCompare(b.name));
+
+export const hasDaily = (t: HealthType): boolean => t.kind === "quantity" && t.allowedAggregateFunctions.length > 0;
+
+export class InvalidInput extends Error {}
+
+const oneOf = <T extends string>(value: unknown, allowed: readonly T[], name: string): T => {
+  if (typeof value !== "string" || !allowed.includes(value as T)) throw new InvalidInput(`${name} must be one of ${allowed.join(", ")}.`);
+  return value as T;
+};
+
+function identifiers(value: unknown, name: string, ok: (t: HealthType) => boolean): string[] {
+  if (!Array.isArray(value)) throw new InvalidInput(`${name} must be a list.`);
+  const ids = [...new Set(value)];
+  for (const id of ids) {
+    const type = typeof id === "string" ? REQUESTABLE.find((t) => t.identifier === id) : undefined;
+    if (!type || !ok(type)) throw new InvalidInput(`${name} has a data type PulsHealth cannot send that way.`);
+  }
+  return ids as string[];
+}
+
+/** Checks a definition from the form or a stored row; throws InvalidInput with a sentence to show. */
+export function parseDefinition(value: unknown): Definition {
+  if (!value || typeof value !== "object") throw new InvalidInput("Choose what to collect.");
+  const v = value as Record<string, unknown>;
+  const types = identifiers(v.types, "types", () => true);
+  const daily = identifiers(v.daily, "daily", hasDaily);
+  if (types.length + daily.length === 0) throw new InvalidInput("Choose at least one data type.");
+  if (types.some((t) => daily.includes(t))) throw new InvalidInput("Choose each reading or one value a day, not both.");
+  const workouts = types.includes(WORKOUT);
+  return {
+    types,
+    daily,
+    workouts: workouts && Array.isArray(v.workouts) && v.workouts.includes("enhanced") ? ["enhanced"] : [],
+    routes: workouts ? oneOf(v.routes, ["off", "optional", "required"], "routes") : "off",
+    cadence: oneOf(v.cadence, ["ongoing", "once"], "cadence"),
+    history: oneOf(v.history, ["today", "30d", "12m", "all"], "history"),
+    known: oneOf(v.known, ["name", "code"], "known"),
+  };
+}
+
+export interface Item {
+  /** An identifier, `daily:` and an identifier, or `routes`: what the phone and the API call it. */
+  key: string;
+  name: string;
+  detail: string;
+  /** The person may switch it off and still join. */
+  optional: boolean;
+}
+
+/** The data types a person sees, in order; routes right after workouts. */
+export function items(d: Definition): Item[] {
+  const list: Item[] = [];
+  for (const id of d.types) {
+    const type = typeByIdentifier(id);
+    if (!type) continue;
+    const workout = id === WORKOUT;
+    list.push({
+      key: id,
+      name: type.name,
+      detail: workout ? (d.workouts.length ? "With heart rate and splits" : "Time, distance and energy") : "Each reading",
+      optional: false,
+    });
+    if (workout && d.routes !== "off") {
+      list.push({ key: ROUTES, name: "Workout routes", detail: "GPS maps, including near home", optional: d.routes === "optional" });
+    }
+  }
+  for (const id of d.daily) {
+    const type = typeByIdentifier(id);
+    if (type) list.push({ key: DAILY + id, name: type.name, detail: type.aggregationStyle === "cumulative" ? "One total a day" : "One average a day", optional: false });
+  }
+  return list;
+}
+
+/** Some of a collection's items, in its order. */
+export function parseKeys(d: Definition, value: unknown, name: string): string[] {
+  const all = items(d);
+  if (!Array.isArray(value)) throw new InvalidInput(`${name} must be a list.`);
+  if (value.some((key) => !all.some((i) => i.key === key))) throw new InvalidInput(`${name} names something this collection does not ask for.`);
+  return all.filter((i) => value.includes(i.key)).map((i) => i.key);
+}
+
+/** The items a person shares: at least everything required that their iPhone has. */
+export function parseSelection(d: Definition, value: unknown, unavailable: readonly string[] = []): string[] {
+  const selection = parseKeys(d, value, "selection");
+  const both = selection.find((key) => unavailable.includes(key));
+  if (both) throw new InvalidInput(`${both} is both in selection and unavailable.`);
+  const missing = items(d).find((i) => !i.optional && !selection.includes(i.key) && !unavailable.includes(i.key));
+  if (missing) throw new InvalidInput(`selection leaves out ${missing.key}, which this collection needs.`);
+  if (selection.length === 0) throw new InvalidInput("selection is empty, so there is nothing to share.");
+  return selection;
+}
+
+/** First moment the collection asks for, in ms; null for everything. */
+export function historyStart(history: Definition["history"], joined: number): number | null {
+  if (history === "all") return null;
+  if (history === "12m") {
+    const d = new Date(joined);
+    d.setUTCFullYear(d.getUTCFullYear() - 1);
+    return d.getTime();
+  }
+  return history === "30d" ? joined - 30 * 86_400_000 : joined;
+}
+
+export function itemName(key: string): string {
+  if (key === ROUTES) return "Workout routes";
+  return typeByIdentifier(key.replace(DAILY, ""))?.name ?? key;
+}
