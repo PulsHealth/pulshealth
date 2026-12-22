@@ -1,5 +1,6 @@
 import SwiftUI
 import AuthenticationServices
+import PulsHealthSync
 
 struct PulsHealthConnectionSetupView: View {
     @Environment(AppModel.self) private var model
