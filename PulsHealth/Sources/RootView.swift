@@ -90,6 +90,12 @@ struct RootView: View {
         .sheet(isPresented: $model.showsPro) {
             NavigationStack { ProView(context: model.proContext) }.environment(model)
         }
+        .sheet(isPresented: Binding(
+            get: { model.reminders.offersMore && !model.showsOnboarding && !model.showsPro },
+            set: { if !$0 { model.reminders.offersMore = false } }
+        )) {
+            MoreRemindersView().environment(model)
+        }
         .sheet(isPresented: $requests.presented, onDismiss: { model.dataRequests.close() }) {
             NavigationStack { FulfillDataRequestView() }.environment(model)
         }

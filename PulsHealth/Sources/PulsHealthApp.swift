@@ -1,9 +1,12 @@
 import SwiftUI
 import PulsHealthSync
+import UserNotifications
 
 @main
 struct PulsHealthApp: App {
     @State private var model: AppModel
+    /// iOS holds its delegate weakly.
+    private let reminderTaps: ReminderTaps
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -23,6 +26,11 @@ struct PulsHealthApp: App {
         let engine = HealthSyncEngine(accessPolicy: { await subscriptions.currentPolicy() })
         let model = AppModel(engine: engine, subscriptions: subscriptions)
         _model = State(initialValue: model)
+        reminderTaps = ReminderTaps { membership in
+            if let membership { model.memberships.connectionToOpen = membership }
+            else { model.sharing.returnToConnections = UUID() }
+        }
+        UNUserNotificationCenter.current().delegate = reminderTaps
         // Must happen before app launch finishes so iOS can deliver
         // background task launches.
         model.scheduler.register()
@@ -56,10 +64,13 @@ struct PulsHealthApp: App {
             case .active:
                 model.reviews.beginSession()
                 let catchup = model.reviews.beginForegroundSync()
+                let reminderCameDue = model.reminders.cameDue
                 // Catch up whenever the user opens the app — the most reliable
                 // sync trigger on iOS. Review requests wait for it to settle.
                 Task {
+                    await model.reminders.refreshStatus()
                     await model.syncNow(trigger: "foreground")
+                    if reminderCameDue { model.reminders.offerMore() }
                     await model.sharing.catchUp()
                     await model.memberships.catchUp()
                     model.reviews.finishForegroundSync(catchup)

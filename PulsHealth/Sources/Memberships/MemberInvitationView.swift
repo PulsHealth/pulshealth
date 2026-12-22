@@ -1,12 +1,13 @@
 import SwiftUI
 import PulsHealthSync
+import UIKit
 
 /// An invitation from a business, a study or a team: what they get, who they
 /// know the person as, and Continue. A study's own consent form comes in
 /// between. The facts and the wording are `MemberReview`'s; what the last
 /// Continue does is `MembershipModel.join`.
 struct MemberInvitationView: View {
-    private enum Step: Hashable { case consent, share, identity, privacy }
+    private enum Step: Hashable { case consent, share, identity, privacy, reminders }
 
     @Environment(AppModel.self) private var model
     /// What the sheet was opened with.
@@ -15,6 +16,9 @@ struct MemberInvitationView: View {
     @State private var latest: MembershipModel.Offer?
     @State private var path: [Step] = []
     @State private var knownAs = ""
+    @State private var joiningAs = ""
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var isTyping: Bool
 
     private var memberships: MembershipModel { model.memberships }
@@ -44,6 +48,7 @@ struct MemberInvitationView: View {
                     case .consent: consentForm(review)
                     case .share: share(review)
                     case .identity: identity(review)
+                    case .reminders: reminders(review)
                     case .privacy:
                         LinkPrivacyDetails(notes: review.privacyNotes, notice: review.invitation.business.noticeLink)
                     }
@@ -51,6 +56,9 @@ struct MemberInvitationView: View {
             }
         }
         .interactiveDismissDisabled(memberships.isJoining)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { Task { await model.reminders.refreshStatus() } }
+        }
         .onChange(of: memberships.offer, initial: true) { _, offer in
             guard let offer else { return }
             latest = offer
@@ -153,6 +161,9 @@ struct MemberInvitationView: View {
                 LabeledContent("Your plan", value: "Free, last \(days) days")
                 NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
             }
+            if !review.invitation.isOnce, let days = review.invitation.collection.reminders.afterDays {
+                LabeledContent("Reminder", value: "After \(days) \(days == 1 ? "day" : "days") without data")
+            }
             // The study's own words: nobody at PulsHealth looks the number up.
             if let approval = review.invitation.collection.ethicsRef { LabeledContent("Ethics approval", value: approval) }
             if let code = review.invitation.code { LabeledContent("Known to them as", value: code) }
@@ -172,7 +183,7 @@ struct MemberInvitationView: View {
             canContinue: review.canContinue(policy), identifier: "invitation"
         ) {
             if let code = review.invitation.code, review.invitation.asksForCode {
-                join(as: code)
+                proceed(review, as: code)
             } else {
                 path.append(.identity)
             }
@@ -250,8 +261,42 @@ struct MemberInvitationView: View {
             LinkContinueBar(
                 problem: memberships.joiningProblem, agreement: nil, isBusy: memberships.isJoining,
                 canContinue: !typed.isEmpty, identifier: "invitation.identity"
-            ) { join(as: String(typed.prefix(120))) }
+            ) { proceed(review, as: String(typed.prefix(120))) }
         }
+    }
+
+    // MARK: - Reminders
+
+    /// The last step, for an iPhone that would not show this business's
+    /// reminders. Either answer joins.
+    private func proceed(_ review: MemberReview, as name: String) {
+        guard !review.invitation.isOnce, model.reminders.shouldAsk(for: review.invitation.collection.reminders) else {
+            return join(as: name)
+        }
+        isTyping = false
+        joiningAs = name
+        path.append(.reminders)
+    }
+
+    private func reminders(_ review: MemberReview) -> some View {
+        let isDenied = model.reminders.status == .denied
+        return ReminderQuestion(
+            title: "Keep your data flowing",
+            detail: "Get a reminder if \(review.business) stops getting your data.",
+            accept: isDenied ? "Open iPhone Settings" : "Turn on reminders", decline: isDenied ? "Continue" : "Not now",
+            problem: memberships.joiningProblem, isBusy: memberships.isJoining
+        ) { accepted in
+            if accepted, isDenied {
+                openURL(URL(string: UIApplication.openNotificationSettingsURLString)!)
+            } else {
+                Task {
+                    if accepted { await model.reminders.allowAlerts() }
+                    join(as: joiningAs)
+                }
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(memberships.isJoining)
     }
 
     private func join(as knownAs: String) {

@@ -113,6 +113,7 @@ public actor MemberSync {
     private func update(_ change: (inout MemberRecord) -> Void) {
         var next = record
         change(&next)
+        next.silentSince = next.silent.isEmpty ? nil : next.silentSince ?? Date()
         guard next != record else { return }
         record = next
         // A write that fails leaves the older file: more is then counted or

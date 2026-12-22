@@ -51,6 +51,7 @@ struct SettingsView: View {
             }
 
             Section("Preferences") {
+                NavigationLink { ReminderSettingsView() } label: { Label("Reminders", systemImage: "bell") }
                 NavigationLink { PerformanceSettingsView() } label: {
                     Label("Performance", systemImage: "speedometer")
                 }

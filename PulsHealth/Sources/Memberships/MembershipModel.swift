@@ -42,6 +42,9 @@ final class MembershipModel {
     @ObservationIgnored private var syncs: [UUID: MemberSync] = [:]
     @ObservationIgnored private var startup: Task<Void, Never>?
     @ObservationIgnored private var isKeepingAwake = false
+    /// Runs after any change to a connection, once all of them have been read.
+    @ObservationIgnored var onChange: @MainActor () -> Void = {}
+    @ObservationIgnored private var hasReadAll = false
 
     init(
         directory: URL = .applicationSupportDirectory.appending(path: "Memberships", directoryHint: .isDirectory),
@@ -93,11 +96,15 @@ final class MembershipModel {
 
     private func load() async {
         let folders = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        var isComplete = true
         for folder in folders {
-            guard let id = UUID(uuidString: folder.lastPathComponent), syncs[id] == nil,
-                  let record = try? MemberSync.load(from: folder) else { continue }
-            add(record)
+            guard let id = UUID(uuidString: folder.lastPathComponent), syncs[id] == nil else { continue }
+            do {
+                if let record = try MemberSync.load(from: folder) { add(record) }
+            } catch { isComplete = false }
         }
+        hasReadAll = isComplete
+        changed()
         for sync in syncs.values { await sync.start() }
     }
 
@@ -169,11 +176,15 @@ final class MembershipModel {
         var next = connections.filter { $0.id != record.id }
         if record.phase != .left { next.append(record) }
         connections = next.sorted { $0.joinedAt < $1.joinedAt }
+        changed()
     }
+
+    private func changed() { if hasReadAll { onChange() } }
 
     private func forget(_ id: UUID) {
         syncs[id] = nil
         connections.removeAll { $0.id == id }
+        changed()
         try? memberToken(id).setToken(nil)
         try? serverToken(id).setToken(nil)
         try? FileManager.default.removeItem(at: folder(id))

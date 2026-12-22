@@ -411,6 +411,14 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   plan's limits for that connection only, never the app's. Check-ins carry
   counts and dates, never values, and iOS hides read denial, so a silent type is
   a hint. The app never shows a business's plan or price.
+- **Reminders are local notifications set ahead of time, never push.** Every
+  sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
+  syncing stopped, even in an app iOS no longer starts. Nothing may be set before
+  both the servers and the memberships were read, or a launch takes back the
+  rest. They tell the person only what the person can fix, name no data type and
+  no study, and a business's policy and the personal settings never touch each
+  other. Joining never depends on allowing notifications (App Review 5.1.2(i)).
+  The privacy policy's "Reminders" describes them.
 - **`site/` reads its content by relative path:** `knowledge-base/`
   (`site/src/lib/api.ts`), `blog/` (`site/src/lib/blog.ts`, `copy-blog-images`
   in `site/package.json`) and the repository files in the

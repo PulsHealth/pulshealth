@@ -204,6 +204,7 @@ final class AppModel {
     /// The businesses, studies and teams this iPhone shares with. Like a
     /// one-time link, apart from everything the person syncs for themselves.
     let memberships: MembershipModel
+    let reminders: ReminderModel
 
     /// Types a permission request failed to determine this session. Re-requesting
     /// them just makes the sheet flash and auto-dismiss, so the proactive tab-exit
@@ -235,8 +236,10 @@ final class AppModel {
         capabilitiesReader: (any ServerCapabilitiesReading)? = nil,
         subscriptions: SubscriptionStore = SubscriptionStore(),
         oneTime: OneTimeModel = OneTimeModel(),
-        memberships: MembershipModel = MembershipModel()
+        memberships: MembershipModel = MembershipModel(),
+        reminders: ReminderModel? = nil
     ) {
+        self.reminders = reminders ?? ReminderModel(center: SystemReminderCenter(), defaults: defaults)
         self.oneTime = oneTime
         self.memberships = memberships
         self.subscriptions = subscriptions
@@ -252,6 +255,7 @@ final class AppModel {
         dataRequests.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         oneTime.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         memberships.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
+        memberships.onChange = { [weak self] in Task { await self?.remindAboutMemberships() } }
         // An analysis can show the permission sheet too; what it answered
         // for history (iOS 27) is recorded the same way as after Apply's.
         explore.onHealthAccessRequested = { [weak self] in await self?.refreshReadableHistory() }
@@ -409,8 +413,39 @@ final class AppModel {
             $0.outcome == .completed && $0.batches > 0 && $0.bytes > 0
         }.compactMap(\.endedAt))
         wakeRecords = wakes
+        await remindAboutServers()
         backgroundScheduleStatus = scheduler.scheduleStatus()
         settleContinuedBackfillPending(launchTimedOut: false)
+    }
+
+    // MARK: - Reminders
+
+    /// Every sync that worked puts the reminder about its server off.
+    private func remindAboutServers() async {
+        guard !stateFileUnreadable else { return }
+        // Entitlements may not have been read yet; a plan that pauses the sync
+        // must be certain before it takes a reminder back.
+        let isPaused = syncPausedByPlan ? !(await subscriptions.currentPolicy()).allows(appliedConfig) : false
+        guard !isPaused, let destination = savedDestinations.first(where: { $0.id == activeDestinationID }) else {
+            return reminders.update(servers: [])
+        }
+        let source = ReminderSource.server(
+            id: destination.id, name: connectionName(destination), isPulsHealth: usesPulsHealthDatabase,
+            policy: reminders.settings.policy,
+            types: statuses.map { status in
+                ReminderSource.TypeRecord(
+                    lastSync: status.state.lastSyncAt,
+                    failedAt: status.state.lastError == nil ? nil : status.state.lastErrorAt,
+                    isRefused: status.state.terminalFailures != nil)
+            })
+        reminders.update(servers: source.map { [$0] } ?? [])
+    }
+
+    private func remindAboutMemberships() async {
+        let policy = await subscriptions.currentPolicy()
+        reminders.update(memberships: memberships.connections.compactMap {
+            ReminderSource.membership($0, isOverPlan: $0.isOverPlan(policy))
+        })
     }
 
     func ensureBackgroundCatchupScheduled() async {
