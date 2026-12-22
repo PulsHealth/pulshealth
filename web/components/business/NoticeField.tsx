@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { NOTICE_MAX } from "@/lib/business/definition";
-import { Segments } from "./CollectionForm";
+import { Segments } from "./TypePicker";
 
 /** The privacy notice: a link, or the text itself for a business without a page for it. */
 export function NoticeField({ url, text }: { url: string | null; text: string | null }) {

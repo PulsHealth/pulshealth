@@ -3,104 +3,10 @@
 import { useMemo, useState, useTransition } from "react";
 
 import { saveCollection } from "@/app/business/actions";
-import { GROUP_LABELS, GROUPS } from "@/lib/catalog";
-import { type Definition, hasDaily, HISTORY_LABELS, items, REQUESTABLE, ROUTES, WORKOUT } from "@/lib/business/definition";
-
-export type Asked = Pick<Definition, "types" | "daily" | "workouts" | "routes">;
-
-const WEIGHT = "HKQuantityTypeIdentifierBodyMass";
-const FAT = "HKQuantityTypeIdentifierBodyFatPercentage";
-const STEPS = "HKQuantityTypeIdentifierStepCount";
-export const USUAL: Asked = { types: [WORKOUT, WEIGHT, FAT], daily: [STEPS], workouts: ["enhanced"], routes: "optional" };
-
-export function Segments<T extends string>({ label, value, options, onPick, small }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void; small?: boolean }) {
-  return (
-    <div className={`biz-seg${small ? " small" : ""}`} role="group" aria-label={label}>
-      {options.map(([key, text]) => (
-        <button key={key} type="button" aria-pressed={value === key} onClick={() => onPick(key)}>{text}</button>
-      ))}
-    </div>
-  );
-}
-function Toggle({ on, label, flip }: { on: boolean; label: string; flip: () => void }) {
-  return <button type="button" className="biz-toggle" role="switch" aria-checked={on} aria-label={label} onClick={flip} />;
-}
-
-/** The data types: the usual four with a switch each, and any other from the list. */
-export function TypePicker({ value, onChange, routesRequired = true }: { value: Asked; onChange: (v: Asked) => void; routesRequired?: boolean }) {
-  const [shown, setShown] = useState(() => [...new Set([WORKOUT, WEIGHT, FAT, STEPS, ...value.types, ...value.daily])]);
-  const on = (id: string) => value.types.includes(id) || value.daily.includes(id);
-  const set = (id: string, how: "each" | "daily" | "off") =>
-    onChange({
-      ...value,
-      types: [...value.types.filter((t) => t !== id), ...(how === "each" ? [id] : [])],
-      daily: [...value.daily.filter((t) => t !== id), ...(how === "daily" ? [id] : [])],
-      ...(id === WORKOUT ? { workouts: how === "off" ? [] : ["enhanced" as const], routes: how === "off" ? ("off" as const) : ("optional" as const) } : {}),
-    });
-  const usual = (id: string): "each" | "daily" => {
-    const type = REQUESTABLE.find((t) => t.identifier === id)!;
-    // What adds up, or arrives by the hundred, is one value a day unless asked otherwise.
-    return hasDaily(type) && (type.aggregationStyle === "cumulative" || type.perDay > 100) ? "daily" : "each";
-  };
-  return (
-    <div>
-      {shown.map((id) => {
-        const type = REQUESTABLE.find((t) => t.identifier === id);
-        if (!type) return null;
-        return (
-          <div key={id}>
-            <div className="biz-item">
-              <div className="grow">
-                <h3>{type.name}</h3>
-                {id === WORKOUT && <div className="biz-small biz-muted">Type, time, distance, energy</div>}
-              </div>
-              {on(id) && hasDaily(type) && (
-                <Segments small label={`How ${type.name} is sent`} value={value.daily.includes(id) ? "daily" : "each"} options={[["each", "Each reading"], ["daily", type.aggregationStyle === "cumulative" ? "Daily total" : "Daily average"]]} onPick={(how) => set(id, how)} />
-              )}
-              <Toggle on={on(id)} label={type.name} flip={() => set(id, on(id) ? "off" : usual(id))} />
-            </div>
-            {id === WORKOUT && on(id) && (
-              <>
-                <div className="biz-item sub">
-                  <div className="grow">
-                    <h3>Heart rate and splits</h3>
-                    <div className="biz-small biz-muted">Second by second during each workout</div>
-                  </div>
-                  <Toggle on={value.workouts.length > 0} label="Heart rate and splits" flip={() => onChange({ ...value, workouts: value.workouts.length ? [] : ["enhanced"] })} />
-                </div>
-                <div className="biz-item sub">
-                  <div className="grow">
-                    <h3>Workout routes</h3>
-                    <div className="biz-small biz-muted">GPS maps. These can show where someone lives</div>
-                  </div>
-                  <Segments small label="Workout routes" value={value.routes} options={routesRequired ? [["off", "Off"], ["optional", "Optional"], ["required", "Required"]] : [["off", "Off"], ["optional", "On"]]} onPick={(routes) => onChange({ ...value, routes })} />
-                </div>
-              </>
-            )}
-          </div>
-        );
-      })}
-      <div className="biz-item">
-        <select
-          className="biz-input"
-          aria-label="Add another data type"
-          value=""
-          onChange={(e) => {
-            const id = e.target.value;
-            setShown([...shown, id]);
-            set(id, usual(id));
-          }}
-        >
-          <option value="" disabled>＋ Add another data type</option>
-          {GROUPS.map((g) => {
-            const rest = REQUESTABLE.filter((t) => t.group === g && !shown.includes(t.identifier));
-            return rest.length > 0 && <optgroup key={g} label={GROUP_LABELS[g]}>{rest.map((t) => <option key={t.identifier} value={t.identifier}>{t.name}</option>)}</optgroup>;
-          })}
-        </select>
-      </div>
-    </div>
-  );
-}
+import { USUAL } from "@/lib/business/choose";
+import { type Definition, HISTORY_LABELS, items, ROUTES } from "@/lib/business/definition";
+import { AskAi } from "./AskAi";
+import { Segments, TypePicker } from "./TypePicker";
 
 export interface FormValue {
   title: string;
@@ -110,6 +16,7 @@ export interface FormValue {
   endsAt: number | null;
 }
 
+const PREVIEW_ITEMS = 9;
 /** The invitation as a phone shows it. */
 export function Preview({ business, tile, value }: { business: string; tile: React.ReactNode; value: FormValue }) {
   const d = value.definition;
@@ -131,12 +38,13 @@ export function Preview({ business, tile, value }: { business: string; tile: Rea
         <h2 style={{ fontSize: 22, lineHeight: "28px", overflowWrap: "anywhere" }}>{value.title || "Your title"}</h2>
       </div>
       <div className="card">
-        {items(d).map((i) => (
+        {items(d).slice(0, items(d).length > PREVIEW_ITEMS + 1 ? PREVIEW_ITEMS : undefined).map((i) => (
           <div className="line" key={i.key}>
             <span>{i.name}{i.key === ROUTES && i.optional ? <span style={{ color: "#98989f" }}> · optional</span> : null}</span>
             <span>{i.detail}</span>
           </div>
         ))}
+        {items(d).length > PREVIEW_ITEMS + 1 && <div className="line"><span>{items(d).length - PREVIEW_ITEMS} more</span><span /></div>}
         {items(d).length === 0 && <div className="line"><span>Nothing chosen yet</span><span /></div>}
       </div>
       <div className="card">
@@ -191,6 +99,7 @@ export function CollectionForm({ publicId, initial, business, tile, organization
           <>
             <div className="biz-panel">
               <h2>What to collect</h2>
+              <AskAi collection studies={organization} onLoad={({ title, ...part }) => setV({ ...v, title: title ?? v.title, definition: { ...d, ...part } })} />
               <TypePicker value={d} onChange={define} />
             </div>
             <div className="biz-panel biz-stack">
