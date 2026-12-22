@@ -42,10 +42,19 @@ class Runner:
 
     def command(self, args, name, cwd=None, timeout=180):
         print(name, flush=True)
-        with (self.artifacts / (name + ".log")).open("w") as log:
-            result = subprocess.run(args, cwd=cwd or self.root, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
-        if result.returncode:
-            raise RuntimeError(f"{name} failed (exit {result.returncode}); inspect {name}.log")
+        path = self.artifacts / (name + ".log")
+        try:
+            with path.open("w") as log:
+                result = subprocess.run(args, cwd=cwd or self.root, stdout=log, stderr=subprocess.STDOUT,
+                                        timeout=timeout)
+            if result.returncode:
+                raise RuntimeError(f"{name} failed (exit {result.returncode}); inspect {name}.log")
+        except (RuntimeError, subprocess.TimeoutExpired):
+            # An exit code alone does not tell a failing test from a simulator
+            # that stopped answering, and a hosted run's log is a download away.
+            lines = path.read_text(errors="replace").splitlines()[-60:]
+            print(f"--- end of {name}.log", *lines, "---", sep="\n", flush=True)
+            raise
 
     def remove_device(self):
         # Cleanup must not replace a boot/test error or prevent the setup retry.

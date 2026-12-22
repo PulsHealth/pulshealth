@@ -256,6 +256,19 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(command.call_count, 1)
         self.assertEqual(command.call_args.args[0][1], 'test-without-building')
 
+    def test_a_failed_step_prints_the_end_of_its_log(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        runner = ios.Runner(Path(temp.name), Path(temp.name))
+        for script, timeout, error in [('echo first; seq 100; echo lost the simulator; exit 70', 30, RuntimeError),
+                                       ('echo first; seq 100; echo lost the simulator; exec sleep 30', 1, subprocess.TimeoutExpired)]:
+            with patch('builtins.print') as printed, self.assertRaises(error):
+                runner.command(['sh', '-c', script], 'app-tests', timeout=timeout)
+            shown = printed.call_args.args
+            self.assertIn('app-tests.log', shown[0])
+            self.assertIn('lost the simulator', shown)
+            self.assertNotIn('first', shown)
+
     def test_every_suite_is_built_before_the_simulator_boots(self):
         steps = []
         temp = tempfile.TemporaryDirectory()
