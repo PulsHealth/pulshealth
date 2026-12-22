@@ -321,7 +321,7 @@ browser needs:
 6. **Background Activity** — the wake log after a few days of real background
    delivery. Device only, and it needs the days.
 
-For 2.7, the five cards and their order are in
+For 2.7, the six cards and their order are in
 [`2.7-copy.md`](2.7-copy.md#screenshots).
 
 For 2.1, use the approved Style A advertising compositions in
