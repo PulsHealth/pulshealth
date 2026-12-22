@@ -85,9 +85,9 @@ struct AggregatesPickerView: View {
                 }
             }
         } header: {
-            Text("Health Categories")
+            if !DesignTrial.pickers.on { Text("Health Categories") }
         } footer: {
-            Text("Only measurements can be aggregated. Each one you add starts with a daily total or average.")
+            if !DesignTrial.pickers.on { Text("Only measurements can be aggregated. Each one you add starts with a daily total or average.") }
         }
     }
 
@@ -122,7 +122,9 @@ private struct AggregateCategoryView: View {
             } header: {
                 Text("\(types.count { list.contains(type: $0.identifier) }) of \(types.count) aggregated")
             } footer: {
-                Text("Tap a type to add it with its daily total or average. Tap ⓘ to add more.")
+                if !DesignTrial.pickers.on {
+                    Text("Tap a type to add it with its daily total or average. Tap ⓘ to add more.")
+                }
             }
         }
         .navigationTitle(group.rawValue)
@@ -140,13 +142,18 @@ struct PickerCategoryRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: group.symbol)
-                .font(.body)
-                .foregroundStyle(group.color)
-                .frame(width: 28)
-            Text(group.rawValue)
-                .fontWeight(.semibold)
-                .foregroundStyle(group.color)
+            if DesignTrial.pickers.on {
+                TypeIcon(group)
+                Text(group.rawValue).fontWeight(.semibold)
+            } else {
+                Image(systemName: group.symbol)
+                    .font(.body)
+                    .foregroundStyle(group.color)
+                    .frame(width: 28)
+                Text(group.rawValue)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(group.color)
+            }
             Spacer()
             if selected > 0 {
                 Text("\(selected) of \(total)")

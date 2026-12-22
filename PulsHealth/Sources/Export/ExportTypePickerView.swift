@@ -58,9 +58,9 @@ struct ExportTypePickerView: View {
                 }
             }
         } header: {
-            Text("Health Categories")
+            if !DesignTrial.pickers.on { Text("Health Categories") }
         } footer: {
-            Text("\(model.export.draft.types.count) of \(HealthTypeCatalog.all.count) types in this export. The sync selection is not changed.")
+            if !DesignTrial.pickers.on { Text("\(model.export.draft.types.count) of \(HealthTypeCatalog.all.count) types in this export. The sync selection is not changed.") }
         }
     }
 

@@ -109,6 +109,8 @@ struct RootView: View {
             #if DEBUG && targetEnvironment(simulator)
             if UserDefaults.standard.bool(forKey: "PulsPreviewSyncReview") {
                 SyncReviewFixtureView()
+            } else if UserDefaults.standard.bool(forKey: "PulsPreviewTypeSync") {
+                TypeSyncPreview()
             } else {
                 presentedContent
             }

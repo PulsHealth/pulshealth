@@ -40,8 +40,12 @@ struct ExportView: View {
             }
             if !model.export.isRunning {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear Selection", systemImage: "xmark.circle") { confirmClearSelection = true }
-                        .disabled(model.exportSelection.isEmpty)
+                    if DesignTrial.export.on {
+                        if !model.exportSelection.isEmpty { Button("Clear") { confirmClearSelection = true } }
+                    } else {
+                        Button("Clear Selection", systemImage: "xmark.circle") { confirmClearSelection = true }
+                            .disabled(model.exportSelection.isEmpty)
+                    }
                 }
             }
         }
@@ -62,11 +66,63 @@ struct ExportView: View {
         if let notice = model.export.notice {
             noticeSection(notice)
         }
-        dataSection
-        aggregatesSection
+        if DesignTrial.export.on {
+            trialDataSection
+        } else {
+            dataSection
+            aggregatesSection
+        }
         rangeSection
         formatSection
         exportButtonSection
+    }
+
+    /// Trial 9: one card for what goes in the file. Names, not a second list.
+    private var trialDataSection: some View {
+        @Bindable var export = model.export
+        let types = HealthTypeCatalog.all.filter { export.draft.types.contains($0.identifier) }.map(\.displayName)
+        let aggregates = Set(export.draft.aggregates.map(\.typeIdentifier))
+            .compactMap { HealthTypeCatalog.descriptor(for: $0)?.displayName }.sorted()
+        return Section("Data") {
+            NavigationLink { ExportTypePickerView() } label: {
+                trialRow("Every reading", names: types, symbol: "waveform.path.ecg", color: .red)
+            }
+            NavigationLink { AggregatesPickerView(scope: .export) } label: {
+                trialRow("Totals and averages", names: aggregates, symbol: "chart.bar.fill", color: .orange)
+            }
+            if export.draft.types.contains(HealthTypeCatalog.workoutIdentifier) {
+                Toggle(isOn: $export.draft.includeWorkoutRoutes) {
+                    HStack(spacing: 14) {
+                        TypeIcon(symbol: "map.fill", color: .green, size: .small)
+                        Text("Workout routes")
+                    }
+                }
+                Toggle(isOn: $export.draft.includeWorkoutEnhancedData) {
+                    HStack(spacing: 14) {
+                        TypeIcon(symbol: "figure.run", color: .teal, size: .small)
+                        Text("Workout details")
+                        EnhancedWorkoutInfoButton()
+                    }
+                }
+            }
+        }
+    }
+
+    private func trialRow(_ title: String, names: [String], symbol: String, color: Color) -> some View {
+        HStack(spacing: 14) {
+            TypeIcon(symbol: symbol, color: color, size: .small)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if !names.isEmpty {
+                    Text(names.prefix(3).joined(separator: ", ")
+                        + (names.count > 3 ? " and \(names.count - 3) more" : ""))
+                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                }
+            }
+            Spacer(minLength: 8)
+            if names.isEmpty { Text("Choose").foregroundStyle(.secondary) }
+        }
+        .padding(.vertical, 2)
     }
 
     private var dataSection: some View {
@@ -167,7 +223,7 @@ struct ExportView: View {
         } header: {
             Text("Range")
         } footer: {
-            if !export.draft.customRange {
+            if !export.draft.customRange, !DesignTrial.export.on || export.draft.range.sizeNote != nil {
                 Text(rangeFootnote(export.draft.range))
             }
         }
@@ -211,14 +267,21 @@ struct ExportView: View {
                 Toggle("Zip into one file", isOn: $export.draft.zipped)
             }
         } header: {
-            Text("Files")
+            Text(DesignTrial.export.on ? "Format" : "Files")
         } footer: {
             if let formatExplanation { Text(formatExplanation) }
         }
     }
 
     private var formatExplanation: String? {
-        switch model.export.draft.format {
+        if DesignTrial.export.on {
+            return switch model.export.draft.format {
+            case .csv: nil
+            case .json: "One file with every detail."
+            case .jsonl: "One record per line, for large exports."
+            }
+        }
+        return switch model.export.draft.format {
         case .csv:
             nil
         case .json:

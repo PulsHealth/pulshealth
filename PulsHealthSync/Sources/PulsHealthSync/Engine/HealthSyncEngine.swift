@@ -20,6 +20,18 @@ public struct TypeSyncStatus: Identifiable, Sendable {
         state.isCoolingDown() ? state.cooldownUntil : nil
     }
 
+    /// Trial branch only: lets the app draw a type's sync page without an engine.
+    public init(
+        descriptor: HealthTypeDescriptor, state: TypeSyncState, activity: Activity,
+        currentRate: Double? = nil, estimatedSecondsRemaining: Double? = nil
+    ) {
+        self.descriptor = descriptor
+        self.state = state
+        self.activity = activity
+        self.currentRate = currentRate
+        self.estimatedSecondsRemaining = estimatedSecondsRemaining
+    }
+
     public enum Activity: String, Sendable {
         case idle
         case backfilling

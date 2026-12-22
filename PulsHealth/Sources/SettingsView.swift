@@ -17,6 +17,79 @@ struct SettingsView: View {
     var body: some View {
         Form {
             if model.stateFileUnreadable { StateUnreadableNotice() }
+            if DesignTrial.settings.on { trialSections } else { currentSections }
+        }
+        .navigationTitle("Settings")
+        .task { await account.restore() }
+        .navigationDestination(for: SyncRoute.self) { route in
+            ConnectionRouteView(route: route, path: $historyPath)
+        }
+        .navigationDestination(for: SettingsRoute.self) { route in
+            switch route {
+            case .user: UserView(account: account)
+            case .benchmark: if developerMode { BenchmarkView() }
+            }
+        }
+    }
+
+    /// Trial 7: every row looks the same, grouped by what it is for.
+    @ViewBuilder private var trialSections: some View {
+        Section {
+            NavigationLink(value: SettingsRoute.user) {
+                UserRow(
+                    name: (account.hasSession ? account.savedProfile?.name : model.config.userName) ?? "Your profile",
+                    email: account.hasSession ? account.savedProfile?.email : model.config.userEmail)
+            }
+            Button { model.showPro() } label: {
+                TileRow(
+                    title: model.subscriptions.complimentaryExpiresAt != nil ? "Complimentary Pro"
+                        : (model.subscriptions.hasPro ? "PulsHealth Pro" : "Get PulsHealth Pro"),
+                    symbol: "sparkles", color: .accentColor, trailing: "chevron.right")
+            }
+            .buttonStyle(.plain)
+        }
+        Section {
+            NavigationLink { ConnectionsView(path: $historyPath, history: true) } label: {
+                TileRow(title: "Connection history", symbol: "clock.arrow.circlepath", color: .purple)
+            }
+            NavigationLink { PerformanceSettingsView() } label: {
+                TileRow(title: "Performance", symbol: "speedometer", color: .orange)
+            }
+            if developerMode {
+                NavigationLink { DeveloperSettingsView() } label: {
+                    TileRow(title: "Developer tools", symbol: "hammer.fill", color: .gray)
+                }
+            }
+        }
+        Section {
+            Link(destination: URL(string: "https://pulshealth.com/docs/")!) {
+                TileRow(title: "Help", symbol: "questionmark", color: .blue, trailing: "arrow.up.right")
+            }
+            Link(destination: URL(string: "https://github.com/PulsHealth/pulshealth/issues/new/choose")!) {
+                TileRow(title: "Report a problem", symbol: "exclamationmark.bubble.fill", color: .red, trailing: "arrow.up.right")
+            }
+            Link(destination: ReviewRequests.writeReviewURL) {
+                TileRow(title: "Write a review", symbol: "star.fill", color: .yellow, trailing: "arrow.up.right")
+            }
+            Button { model.restartOnboarding() } label: {
+                TileRow(title: "Show the introduction", symbol: "hand.wave.fill", color: .teal)
+            }
+            .buttonStyle(.plain)
+            .disabled(model.isSettingUpInitialSync)
+        }
+        Section {
+            Link(destination: URL(string: "https://pulshealth.com/privacy")!) {
+                TileRow(title: "Privacy", symbol: "hand.raised.fill", color: .green, trailing: "arrow.up.right")
+            }
+            Link(destination: URL(string: "https://github.com/PulsHealth/pulshealth")!) {
+                TileRow(title: "Source code", symbol: "chevron.left.forwardslash.chevron.right", color: .indigo, trailing: "arrow.up.right")
+            }
+        } footer: {
+            VersionFooter()
+        }
+    }
+
+    @ViewBuilder private var currentSections: some View {
             Section("Account") {
                 NavigationLink(value: SettingsRoute.user) {
                     UserRow(
@@ -73,18 +146,25 @@ struct SettingsView: View {
             }
 
             AboutSettingsSection()
-        }
-        .navigationTitle("Settings")
-        .task { await account.restore() }
-        .navigationDestination(for: SyncRoute.self) { route in
-            ConnectionRouteView(route: route, path: $historyPath)
-        }
-        .navigationDestination(for: SettingsRoute.self) { route in
-            switch route {
-            case .user: UserView(account: account)
-            case .benchmark: if developerMode { BenchmarkView() }
+    }
+}
+
+/// Trial 7: the version under the last group, still the seven-tap switch.
+private struct VersionFooter: View {
+    @AppStorage("settings.developerMode") private var developerMode = false
+    @State private var confirmDeveloperMode = false
+
+    var body: some View {
+        Text("PulsHealth \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+            .font(.footnote)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 12)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 7) { if !developerMode { confirmDeveloperMode = true } }
+            .alert("Enable Developer Mode?", isPresented: $confirmDeveloperMode) {
+                Button("Enable") { developerMode = true }
+                Button("Cancel", role: .cancel) {}
             }
-        }
     }
 }
 
@@ -507,6 +587,75 @@ struct UserView: View {
     }
 
     var body: some View {
+        if DesignTrial.profile.on { trialBody } else { currentBody }
+    }
+
+    /// Trial 8: who you are first, the account second, the ID out of the way.
+    private var trialBody: some View {
+        Form {
+            Section {
+                LabeledContent("Name") {
+                    TextField("Optional", text: name).textContentType(.name).multilineTextAlignment(.trailing)
+                }
+                LabeledContent("Email") {
+                    TextField("Optional", text: email)
+                        .textContentType(.emailAddress).keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .multilineTextAlignment(.trailing)
+                }
+                if let dob = dateOfBirth.wrappedValue {
+                    DatePicker("Date of birth", selection: Binding(
+                        get: { dateOfBirth.wrappedValue ?? dob },
+                        set: { dateOfBirth.wrappedValue = $0 }
+                    ), in: ...Date(), displayedComponents: .date)
+                } else {
+                    LabeledContent("Date of birth") {
+                        Button("Add") {
+                            dateOfBirth.wrappedValue = Calendar.current.date(byAdding: .year, value: -30, to: Date())
+                        }
+                    }
+                }
+                Picker("Biological sex", selection: biologicalSex) {
+                    Text("Not set").tag(String?.none)
+                    Text("Female").tag(String?.some("female"))
+                    Text("Male").tag(String?.some("male"))
+                    Text("Other").tag(String?.some("other"))
+                }
+            }
+            Section("PulsHealth account") {
+                if signedIn {
+                    LabeledContent("Signed in", value: account.savedProfile?.email ?? "")
+                    Button("Sign Out", role: .destructive) { Task { await account.signOut() } }
+                } else {
+                    Button("Sign In") { signIn() }
+                }
+                Link("Delete Account", destination: PulsHealthDatabase.deleteAccountURL).tint(.red)
+            }
+            Section {
+                DisclosureGroup("Advanced") {
+                    LabeledContent("User ID") {
+                        Text(userIDText).font(.footnote.monospaced()).lineLimit(1).truncationMode(.middle)
+                    }
+                    if !signedIn { Button("Generate New ID") { userIDText = UUID().uuidString.lowercased() } }
+                }
+            }
+        }
+        .navigationTitle("Profile").navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { Task { if await model.applyConfiguration() { dismiss() } } }
+                    .disabled(!model.hasPendingSettingsChanges)
+            }
+        }
+        .task {
+            guard !userIDLoaded else { return }
+            userIDLoaded = true
+            userIDText = model.config.userID
+            await account.restore()
+        }
+    }
+
+    private var currentBody: some View {
         Form {
             Section {
                 if signedIn {

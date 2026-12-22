@@ -97,6 +97,52 @@ struct TypeSyncDetailsSections: View {
     }
 
     @ViewBuilder var body: some View {
+        if DesignTrial.typeSync.on { trialSections } else { currentSections }
+    }
+
+    /// Trial 11: how it is going in four numbers, two actions, and the rest
+    /// under one line for whoever needs it.
+    @ViewBuilder private var trialSections: some View {
+        Section {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .top), count: 2), spacing: 16) {
+                StatTile(label: "Last sync", value: state.lastSyncAt?.relativeString ?? "Never")
+                StatTile(label: isActivitySummary ? "Days sent" : "Readings sent", value: state.totalSamplesExported.compactString)
+                StatTile(label: "Oldest", value: state.earliestExported?.formatted(date: .abbreviated, time: .omitted) ?? "None")
+                StatTile(label: "Newest", value: state.latestExported?.formatted(date: .abbreviated, time: .omitted) ?? "None")
+            }
+            .padding(.vertical, 6)
+        }
+        if let error = state.lastError {
+            Section("Last error") {
+                Text(error).font(.subheadline).foregroundStyle(.red)
+                if status.isPaused, let paused = status.pausedUntilText { Text(paused).foregroundStyle(.orange) }
+            }
+        }
+        Section {
+            Button("Sync Now") { Task { await model.syncOne(status.id) } }
+            Button("Send Everything Again", role: .destructive) { confirmReset = true }
+                .disabled(status.activity != .idle)
+                .confirmationDialog(
+                    "Send all \(status.descriptor.displayName) data again? Your database skips what it already has.",
+                    isPresented: $confirmReset, titleVisibility: .visible
+                ) {
+                    Button("Send Again", role: .destructive) { Task { await model.resetType(status.id) } }
+                }
+        }
+        Section {
+            DisclosureGroup("Technical details") {
+                LabeledContent("First sync complete", value: state.backfillComplete ? "Yes" : "No")
+                LabeledContent("Uploaded", value: state.totalBytesUploaded.byteString)
+                LabeledContent("Uploads", value: state.totalBatchesUploaded.formatted())
+                LabeledContent("Deletions sent", value: state.totalDeletionsExported.formatted())
+                if let latency = state.lastObservedLatency {
+                    LabeledContent("Delay to upload", value: latency.shortDuration)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var currentSections: some View {
         Section("Status") {
             LabeledContent("Backfill complete", value: state.backfillComplete ? "Yes" : "No")
             LabeledContent(isActivitySummary ? "Day watermark" : "Anchor") {
@@ -263,3 +309,30 @@ struct TypeSyncDetailsSections: View {
         }
     }
 }
+
+#if DEBUG
+/// Trial 11's picture: invented progress for one type, on no engine.
+struct TypeSyncPreview: View {
+    var body: some View {
+        var state = TypeSyncState(identifier: "HKQuantityTypeIdentifierHeartRate")
+        state.anchorData = Data(count: 512)
+        state.backfillComplete = true
+        state.earliestExported = Date().addingTimeInterval(-3 * 365 * 86_400)
+        state.latestExported = Date().addingTimeInterval(-1_800)
+        state.totalSamplesExported = 412_608
+        state.totalDeletionsExported = 214
+        state.totalBytesUploaded = 18_400_000
+        state.totalBatchesUploaded = 431
+        state.lastSyncAt = Date().addingTimeInterval(-1_500)
+        state.lastSyncDuration = 0.8
+        state.lastObservedLatency = 340
+        state.lastBatchAccepted = 12
+        state.lastBatchDuplicates = 0
+        return NavigationStack {
+            if let descriptor = HealthTypeCatalog.descriptor(for: state.identifier) {
+                TypeDetailView(status: TypeSyncStatus(descriptor: descriptor, state: state, activity: .idle))
+            }
+        }
+    }
+}
+#endif

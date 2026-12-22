@@ -33,8 +33,16 @@ struct TypePageView: View {
         let facts = explore.quickFacts[identifier]
         let color = descriptor.group.color
         return List {
-            header(descriptor, profile: profile, facts: facts)
-            analysisCard(descriptor, profile: profile, facts: facts)
+            if DesignTrial.chartFirst.on, profile != nil, descriptor.kind == .quantity,
+               !HealthTypeCatalog.allowedAggregateFunctions(for: identifier).isEmpty {
+                AggregatePreviewSection(descriptor: descriptor)
+            }
+            if DesignTrial.typeTop.on, let profile, isOrdinary(profile) {
+                summaryCard(descriptor, profile: profile, facts: facts)
+            } else {
+                if !DesignTrial.typeTop.on { header(descriptor, profile: profile, facts: facts) }
+                analysisCard(descriptor, profile: profile, facts: facts)
+            }
             if descriptor.kind == .category {
                 // Static reference from the knowledge base, so it is worth
                 // showing before (or without) an analysis; the counts join
@@ -42,7 +50,7 @@ struct TypePageView: View {
                 CategoryValuesSection(profile: profile, knowledge: knowledge, color: color)
             }
             if let profile {
-                statTiles(profile)
+                if !(DesignTrial.typeTop.on && isOrdinary(profile)) { statTiles(profile) }
                 distributionSection(descriptor, profile: profile, color: color)
                 if !profile.dailyCounts.isEmpty {
                     SamplesOverTimeSection(profile: profile, color: color)
@@ -57,13 +65,13 @@ struct TypePageView: View {
             // Only after an analysis: that is what requests Health access for
             // the type, and a preview of a type with no data has nothing to
             // draw but an error.
-            if profile != nil, descriptor.kind == .quantity,
+            if !DesignTrial.chartFirst.on, profile != nil, descriptor.kind == .quantity,
                !HealthTypeCatalog.allowedAggregateFunctions(for: identifier).isEmpty {
                 AggregatePreviewSection(descriptor: descriptor)
             }
         }
         .navigationTitle(descriptor.displayName)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(DesignTrial.typeTop.on ? .large : .inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { actions(descriptor) } }
         .sheet(isPresented: $showsExportChoices) {
             TypeDataSelectionSheet(descriptor: descriptor,
@@ -75,6 +83,46 @@ struct TypePageView: View {
             // Analyze requests access when needed; existing profiles stay put
             // until the user chooses Refresh or Rescan.
             await explore.refreshQuickFacts(for: [identifier])
+        }
+    }
+
+    // MARK: - Trial 2
+
+    /// Nothing to explain: a full scan, with nothing limited and no error.
+    private func isOrdinary(_ profile: TypeProfile) -> Bool {
+        profile.isComplete && profile.readableSince == nil && profile.failureReason == nil
+            && model.explore.errors[identifier] == nil && model.explore.running[identifier] == nil
+    }
+
+    /// Header, Analysis and the tiles as one card under the page's own title.
+    private func summaryCard(
+        _ descriptor: HealthTypeDescriptor, profile: TypeProfile, facts: TypeQuickFacts?
+    ) -> some View {
+        let first = facts?.earliestStart ?? profile.earliestStart
+        let last = facts?.latestStart ?? profile.latestStart
+        return Section {
+            VStack(alignment: .leading, spacing: 16) {
+                LazyVGrid(columns: gridColumns, spacing: 16) {
+                    StatTile(label: "Latest", value: last?.relativeString ?? "—")
+                    StatTile(label: "Since", value: first?.formatted(.dateTime.month(.abbreviated).year()) ?? "—")
+                    StatTile(label: "Readings", value: profile.sampleCount.compactString)
+                    StatTile(
+                        label: "Days with data",
+                        value: (profile.coverage?.daysWithSamples ?? profile.dailyCounts.count).compactString)
+                }
+                Divider()
+                HStack {
+                    Text(profileScope(profile)?.capitalizedFirst ?? "All history")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button { model.explore.analyze(identifier, force: true) } label: {
+                        Label("Update", systemImage: "arrow.clockwise").font(.subheadline.weight(.medium))
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+            .padding(.vertical, 6)
         }
     }
 
@@ -268,7 +316,8 @@ struct TypePageView: View {
                 let cumulative = HealthTypeCatalog.allowedAggregateFunctions(for: identifier).contains(.sum)
                 ValueDistributionSection(
                     values: values, unit: profile.unitString, color: color,
-                    typicalRange: cumulative ? nil : knowledge?.typicalRange)
+                    typicalRange: cumulative ? nil : knowledge?.typicalRange,
+                    plainUnit: descriptor.plainUnit)
             }
         case .category:
             EmptyView()  // the values card sits above the stat tiles
@@ -305,7 +354,24 @@ struct TypePageView: View {
 
     // MARK: - Cadence
 
+    @ViewBuilder
     private func cadenceSection(_ cadence: TypeProfile.Cadence, profile: TypeProfile) -> some View {
+        if DesignTrial.recording.on {
+            Section {
+                DisclosureGroup("Recording details") {
+                    LabeledContent("Usual gap", value: gapString(cadence.medianGapSeconds))
+                    LabeledContent("Longest gap", value: gapString(cadence.maxGapSeconds))
+                    LabeledContent(
+                        "Readings per day",
+                        value: formatValue(Double(profile.sampleCount) / Double(max(profile.dailyCounts.count, 1))))
+                }
+            }
+        } else {
+            currentCadenceSection(cadence, profile: profile)
+        }
+    }
+
+    private func currentCadenceSection(_ cadence: TypeProfile.Cadence, profile: TypeProfile) -> some View {
         let days = max(profile.coverage?.daysWithSamples ?? profile.dailyCounts.count, 1)
         let perDay = Double(profile.sampleCount) / Double(days)
         return CardSection("Cadence", subtitle: cadence.isEstimated ? "Gap percentiles are estimates" : nil) {
@@ -390,6 +456,7 @@ private struct ValueDistributionSection: View {
     let unit: String?
     let color: Color
     var typicalRange: TypeKnowledge.TypicalRange?
+    var plainUnit: String?
     @State private var readout: String?
 
     private var band: ClosedRange<Double>? {
@@ -398,6 +465,33 @@ private struct ValueDistributionSection: View {
     }
 
     var body: some View {
+        if DesignTrial.distribution.on { trialBody } else { currentBody }
+    }
+
+    /// Trial 4: three numbers a person can read, and the shape under them.
+    private var trialBody: some View {
+        let outside = Double(values.histogram.belowCount + values.histogram.aboveCount)
+            / Double(max(values.count, 1))
+        return CardSection("Range") {
+            HStack(alignment: .top) {
+                StatTile(label: "Lowest", value: formatValue(values.min), unit: plainUnit)
+                StatTile(label: "Median", value: formatValue(values.median), unit: plainUnit)
+                StatTile(label: "Highest", value: formatValue(values.max), unit: plainUnit)
+            }
+            .padding(.vertical, 4)
+            HistogramChart(
+                histogram: values.histogram, unit: nil, color: color, typicalRange: nil,
+                median: nil, readout: $readout, quiet: true)
+            if let readout {
+                Text(readout).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+            } else if outside >= 0.05 {
+                Text("\(outside.formatted(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var currentBody: some View {
         ChartCard(
             "Value distribution",
             subtitle: values.isEstimated ? "Histogram and percentiles are estimates from a sample" : nil,
@@ -479,7 +573,10 @@ private struct SamplesOverTimeSection: View {
     @State private var readout: String?
 
     var body: some View {
-        ChartCard("Samples over time", readout: readout) {
+        ChartCard(
+            DesignTrial.recording.on ? "Readings per day" : "Samples over time", readout: readout,
+            placeholder: DesignTrial.recording.on ? "" : "Touch the chart for values"
+        ) {
             Picker("Window", selection: $window) {
                 ForEach(TimeWindow.allCases) { Text($0.rawValue).tag($0) }
             }
@@ -575,10 +672,42 @@ private struct CategoryValuesSection: View {
         return "\(present) of \(entries.count) values in your data"
     }
 
+    /// Trial 6: names and bars. What each value means is one tap away.
+    private var trialBody: some View {
+        CardSection("Values") {
+            DetailsButton(label: "About these values") {
+                ForEach(entries) { entry in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.name).fontWeight(.semibold)
+                        if let text = entry.description { Text(text).foregroundStyle(.secondary) }
+                    }
+                }
+                if hasDuration {
+                    Text("Time recorded by two devices at once is counted twice.").foregroundStyle(.secondary)
+                }
+            }
+        } content: {
+            if hasDuration {
+                Picker("Measure", selection: $measure) {
+                    ForEach(Measure.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
+            ShareBars(
+                rows: rows.map {
+                    ShareBars.Row(id: $0.id, label: $0.label, measure: $0.measure, measureText: $0.measureText)
+                }, color: color)
+                .padding(.top, 4)
+        }
+        .onAppear { if hasDuration { measure = .time } }
+    }
+
     var body: some View {
         let hasDuration = hasDuration
         if entries.isEmpty {
             EmptyView()
+        } else if DesignTrial.values.on {
+            trialBody
         } else {
         ChartCard(
             "Values",
@@ -638,7 +767,8 @@ private struct SourcesSection: View {
     var body: some View {
         ChartCard(
             "Sources and devices",
-            readout: "\(rows.count) \(showsDevices ? "devices" : "sources")", placeholder: ""
+            readout: DesignTrial.recording.on ? nil : "\(rows.count) \(showsDevices ? "devices" : "sources")",
+            placeholder: ""
         ) {
             if !profile.devices.isEmpty, !profile.sources.isEmpty {
                 Picker("Breakdown", selection: $showsDevices) {
@@ -648,7 +778,12 @@ private struct SourcesSection: View {
                 .pickerStyle(.segmented)
             }
         } chart: {
-            ShareBars(rows: rows, color: color)
+            ShareBars(
+                rows: DesignTrial.recording.on
+                    ? rows.map {
+                        ShareBars.Row(id: $0.id, label: $0.label, measure: $0.measure, measureText: $0.measureText)
+                    } : rows,
+                color: color)
         }
         .onAppear { showsDevices = profile.sources.isEmpty }
     }
@@ -699,6 +834,73 @@ private struct AggregatePreviewSection: View {
     }
 
     var body: some View {
+        if DesignTrial.chartFirst.on { trialBody } else { currentBody }
+    }
+
+    private var trialTitle: String {
+        guard let function else { return "" }
+        return "\(intervalLabel(interval)) \(function.plainName.lowercased())"
+    }
+
+    /// Trial 3: the values themselves, first on the page; the choices that
+    /// change what is computed sit in one menu.
+    private var trialBody: some View {
+        CardSection(trialTitle, subtitle: descriptor.plainUnit) {
+            Menu {
+                Picker("Value", selection: $function) {
+                    ForEach(functions) { Text($0.plainName).tag(Optional($0)) }
+                }
+                .pickerStyle(.menu)
+                Picker("Interval", selection: $interval) {
+                    ForEach(AggregateIntervalUnit.choices) { Text(intervalLabel($0)).tag($0) }
+                }
+                .pickerStyle(.menu)
+                Picker("Device", selection: $deviceFilter) {
+                    Text("All devices").tag(AggregateDeviceFilter.all)
+                    Text("Apple Watch").tag(AggregateDeviceFilter.watch)
+                    Text("iPhone").tag(AggregateDeviceFilter.iphone)
+                }
+                .pickerStyle(.menu)
+                if let config {
+                    Section {
+                        Button("Add to Export", systemImage: "square.and.arrow.up") {
+                            model.export.prepareDraft()
+                            model.editAggregates(.export) { $0.add(config) }
+                            typeActions.addedToExport(
+                                descriptor.displayName, count: model.export.draft.selectedTypeCount)
+                        }
+                        .disabled(model.aggregateList(.export).duplicates(config) || model.export.isRunning)
+                    }
+                }
+            } label: {
+                Image(systemName: "slider.horizontal.3").font(.body.weight(.medium))
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Chart options")
+        } content: {
+            Picker("Window", selection: $window) {
+                ForEach(PreviewWindow.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            if let config {
+                AggregatePreviewPane(
+                    config: config, days: window.days, color: descriptor.group.color, readout: $readout,
+                    showsUnit: false)
+            }
+            if let readout {
+                Text(readout).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+            } else if let since = model.explore.quickFacts[descriptor.identifier]?.readableSince,
+                      since > windowStart {
+                Text("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .onAppear {
+            if function == nil { function = functions.first }
+        }
+    }
+
+    private var currentBody: some View {
         ChartCard(
             "Aggregate preview",
             subtitle: "What an aggregate would hold, computed the way the sync computes it",

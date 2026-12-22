@@ -32,6 +32,8 @@ struct HistogramChart: View {
     @State private var selection: Double?
     /// Spelled-out selection for the card's readout line.
     @Binding var readout: String?
+    /// Trial 4: the shape alone, without a count axis.
+    var quiet = false
 
     private struct Bin: Identifiable {
         let id: Int
@@ -123,15 +125,17 @@ struct HistogramChart: View {
             }
         }
         .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine()
-                AxisValueLabel(format: IntegerFormatStyle<Int>.number.notation(.compactName))
+            if !quiet {
+                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine()
+                    AxisValueLabel(format: IntegerFormatStyle<Int>.number.notation(.compactName))
+                }
             }
         }
         .chartXAxisLabel(unit ?? "", alignment: .trailing)
-        .chartYAxisLabel("Samples")
+        .chartYAxisLabel(quiet ? "" : "Samples")
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(height: 200)
+        .frame(height: quiet ? 140 : 200)
         .accessibilityLabel(accessibilityText)
     }
 

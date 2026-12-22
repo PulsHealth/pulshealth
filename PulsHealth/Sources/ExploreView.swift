@@ -168,7 +168,7 @@ struct ExploreView: View {
                 Section {
                     categoryRows(group, types: visibleTypes(in: group))
                 } header: {
-                    if group == visibleGroups.first { Text("Health Categories") }
+                    if group == visibleGroups.first, !DesignTrial.explore.on { Text("Health Categories") }
                 }
                 .listSectionSpacing(12)
             }
@@ -382,6 +382,43 @@ private struct ExploreTypeRow: View {
     private var muted: Bool { factsLoaded && facts != nil && !hasData }
 
     var body: some View {
+        if DesignTrial.explore.on { trialBody } else { currentBody }
+    }
+
+    /// Trial 1: a name and how fresh it is.
+    private var trialBody: some View {
+        HStack(spacing: 12) {
+            Image(systemName: descriptor.symbol)
+                .font(.body.weight(.medium))
+                .foregroundStyle(descriptor.group.color)
+                .frame(width: 36)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(descriptor.displayName)
+                if showsCategory {
+                    Text(descriptor.group.rawValue).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
+            if isRunning {
+                ProgressView().controlSize(.small)
+            } else if let status, status.isPaused {
+                Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
+                    .accessibilityLabel(status.pausedUntilText ?? "Paused")
+            } else if let last = facts?.latestStart ?? profile?.latestStart {
+                Text(last.relativeString)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else if muted {
+                Text("No data").font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 5)
+        .contentShape(Rectangle())
+        .opacity(muted ? 0.55 : 1)
+    }
+
+    private var currentBody: some View {
         HStack(spacing: 12) {
             TypeIcon(descriptor)
             VStack(alignment: .leading, spacing: 1) {

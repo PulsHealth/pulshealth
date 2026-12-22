@@ -160,6 +160,7 @@ struct AggregatePreviewPane: View {
     let days: Int
     let color: Color
     @Binding var readout: String?
+    var showsUnit = true
     @State private var buckets: [HealthExplorer.AggregateBucket] = []
     @State private var isComputing = true
     @State private var error: String?
@@ -177,7 +178,7 @@ struct AggregatePreviewPane: View {
                 // corner is where its unit label is.
                 AggregatePreviewChart(
                     buckets: buckets, function: config.function,
-                    unit: config.unitString, color: color, readout: $readout)
+                    unit: showsUnit ? config.unitString : nil, color: color, readout: $readout)
                 .opacity(isComputing ? 0.6 : 1)
                 .overlay(alignment: .topLeading) {
                     if isComputing { ProgressView().controlSize(.small).padding(6) }
@@ -197,6 +198,13 @@ struct AggregatePreviewPane: View {
         guard !Task.isCancelled else { return }
         let to = Date()
         let from = Calendar.current.date(byAdding: .day, value: -days, to: to) ?? to
+        #if DEBUG
+        if ExploreFixtures.isEnabled {
+            buckets = ExploreFixtures.buckets(for: config, days: days)
+            isComputing = false
+            return
+        }
+        #endif
         let anchor = Calendar.current.startOfDay(for: model.appliedConfig.startDate)
         do {
             let result = try await model.explore.explorer.aggregatePreview(
