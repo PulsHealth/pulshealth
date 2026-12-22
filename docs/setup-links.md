@@ -83,6 +83,9 @@ their own, you can stop one phone without touching the others.
   make devices ARGS='issue --user <uuid> --name "Client 1042" --no-qr'
   ```
 
+  Or paste what it prints into the [link builder](https://pulshealth.com/link-builder/)
+  and choose the data there.
+
 Treat the link like a password. Send it to that person only, and make a new one
 if it goes astray. On the page's address everything after the `#` stays in the
 browser: it is not sent to pulshealth.com, and that page loads no analytics.

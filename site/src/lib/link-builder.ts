@@ -1,3 +1,5 @@
+import { encode } from "uqr";
+
 import type { CatalogType } from "@/lib/catalog";
 import { readSetupLink, type LinkKind } from "@/lib/setup-link";
 
@@ -66,6 +68,31 @@ export function buildLink(draft: LinkDraft): string | null {
     .join("&");
   if (readSetupLink(hash, draft.kind).state !== "ready") return null;
   return `https://pulshealth.com/${draft.kind}/#${hash}`;
+}
+
+/**
+ * The server, token and person in a pairing link, as `make devices` and
+ * `bootstrap.sh` print it, or null if the text holds none. The three belong
+ * together: a server refuses a token that arrives with another person's ID.
+ */
+export function readPairing(text: string): Pick<LinkDraft, "server" | "token" | "user"> | null {
+  const hash = /puls:\/\/pair\?([^\s<>"'`]+)/i.exec(text)?.[1];
+  const link = hash ? readSetupLink(hash) : undefined;
+  if (link?.state !== "ready") return null;
+  // Rebuilt by readSetupLink from the first three items, percent-encoded.
+  const values = new Map(link.appLink.split("?")[1].split("&").map((item) => {
+    const at = item.indexOf("=");
+    return [item.slice(0, at), decodeURIComponent(item.slice(at + 1))];
+  }));
+  return { server: values.get("url") ?? "", token: values.get("token") ?? "", user: values.get("user") ?? "" };
+}
+
+/** Longer than this, a QR code is too fine for a phone to read off a screen. */
+const QR_LIMIT = 1000;
+
+/** The rows of a QR code, true for a dark square, or null for a link too long for one. */
+export function qrRows(link: string): boolean[][] | null {
+  return link.length > QR_LIMIT ? null : encode(link, { border: 4 }).data;
 }
 
 /** Whether the app would take this address, whatever else is still missing. */
