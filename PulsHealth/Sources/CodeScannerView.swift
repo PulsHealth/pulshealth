@@ -95,7 +95,7 @@ private struct CodeScannerView: View {
                 } label: {
                     Text("Allow Camera Access").frame(minWidth: 180)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .controlSize(.large)
                 .disabled(requesting)
                 Button("Paste It Instead") { dismiss() }
@@ -117,7 +117,7 @@ private struct CodeScannerView: View {
                 } label: {
                     Text("Open Settings").frame(minWidth: 180)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .controlSize(.large)
                 Button("Paste It Instead") { dismiss() }
                     .frame(minHeight: 44)

@@ -9,7 +9,7 @@ no database, writes it to files you then save or send yourself. This policy
 describes how the app and hosted service handle your data: it reads Apple Health, it uploads to the one database you set
 up, it exports a file when you ask for one, and it can send a one-time export or collect data over time for a request you explicitly approve.
 
-Settings → User also offers optional account sign-in independently of database
+Settings → Profile also offers optional account sign-in independently of database
 sync. It reads your account identity, name, date of birth and biological sex
 from app.pulshealth.com, and sends changes there only when you save them.
 Name, date of birth and biological sex remain optional. Changing your sign-in
@@ -150,7 +150,7 @@ If you fill them in, the app also sends the identity fields you typed into it �
 name, email address, date of birth, biological sex — to the database you choose, including PulsHealth hosting, so
 your data is stored under a person rather than an anonymous row and so
 heart-rate zones can be computed. Every one of those fields starts unset. You
-type them into Settings → User; the app never reads them from Apple Health or
+type them into Settings → Profile; the app never reads them from Apple Health or
 anywhere else, and leaving them blank is fully supported.
 
 Each upload also carries a `deviceID` so your database can tell one phone from
@@ -336,7 +336,7 @@ background.
   from; a JSONL export repeats the
   `deviceID` and app version at the head of each batch, as an upload does. The files do **not** contain the bearer token,
   the database URL, or the name, email address, date of birth or sex from
-  Settings → User.
+  Settings → Profile.
 - **Where they go.** Wherever you send them from the share sheet — Files,
   AirDrop, another app. The app's Copy action is turned off for exports, so the
   files are not placed on the clipboard. Once a file has left the app it is an
@@ -629,7 +629,7 @@ opens the form), or the developer invites you. What happens to your data:
   OpenTopoMap). Those requests carry no health data, but they do reveal to
   that provider which area the map shows, and the viewer's address.
 - **Leaving.** **Delete my account and data** on the account page (the app's
-  Delete PulsHealth Account, under Settings → User, opens it)
+  Delete Account, under Settings → Profile, opens it)
   disables your account, signs out browsers, disconnects iPhone uploads and
   revokes connected assistants. The service immediately attempts to remove
   your account, profile and stored health records, including derived database

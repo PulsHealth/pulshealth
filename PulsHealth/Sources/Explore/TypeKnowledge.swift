@@ -4,18 +4,11 @@ import Foundation
 /// (rendered by `scripts/gen-knowledge-json.py` from `knowledge-base/`).
 ///
 /// Only the fields the type page shows are modelled (the generator also
-/// writes a name and a default unit, which the catalog already has, and
+/// writes a name, a description, a typical range and a default unit, and
 /// decoding ignores them), and every one is optional because it writes
 /// `null` for anything a YAML file leaves out; a missing article must never
 /// take the page down with it.
 struct TypeKnowledge: Decodable, Sendable {
-    struct TypicalRange: Decodable, Sendable {
-        var min: Double?
-        var max: Double?
-        var unit: String?
-        var notes: String?
-    }
-
     struct CategoryValue: Decodable, Sendable {
         var value: Int?
         var name: String?
@@ -23,14 +16,10 @@ struct TypeKnowledge: Decodable, Sendable {
     }
 
     var identifier: String?
-    var shortDescription: String?
-    var typicalRange: TypicalRange?
     var categoryValues: [CategoryValue]?
 
     enum CodingKeys: String, CodingKey {
         case identifier
-        case shortDescription = "short_description"
-        case typicalRange = "typical_range"
         case categoryValues = "category_values"
     }
 

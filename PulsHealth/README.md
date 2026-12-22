@@ -50,7 +50,7 @@ selects the type in the current multi-type draft without creating files.
 Export starts with no types or aggregates selected each launch; Sync never
 preselects its export data. Its
 confirmation can be dismissed or used to open Export; the tab badge counts
-selected types. Export’s Clear Selection removes draft choices, Cancel Export
+selected types. Export’s Clear removes draft choices, Cancel Export
 stops a running export, and an earlier completed file remains available until
 it is shared, deleted or replaced by a new export.
 
@@ -93,7 +93,7 @@ third-party SDK is added.
 
 ## User settings and account identity
 
-Settings shows the signed-in account’s saved name and email; its User page offers optional PulsHealth account sign-in without enabling
+Settings shows the signed-in account’s saved name and email; its Profile page offers optional PulsHealth account sign-in without enabling
 Health sync or changing the chosen database. Signed out, identity and
 characteristics stay optional local settings and Advanced permits editing the
 UUID. Signed in, the page loads the account's identity and optional profile,
@@ -191,16 +191,17 @@ Sources/
 │                         Connections → Database; hosts the pairing and server-change
 │                         prompts and presents OnboardingView on a first run.
 ├── Design/               The design system: TypeIcon (Health-style tile),
-│                         CardSection, ChartCard (a chart with its controls
-│                         and readout line), StatTile + StatusPill,
-│                         ProgressBanner, EmptyState, and the
-│                         Formatting helpers (byteString, compactString,
-│                         shortDuration, relativeString).
+│                         CardSection, StatTile + StatusPill, TileRow (a
+│                         Settings row), DetailsButton (the ⓘ that holds what
+│                         would be small print), ProgressBanner, EmptyState,
+│                         and the Formatting helpers (byteString,
+│                         compactString, shortDuration, relativeString, a
+│                         type's plainUnit: "bpm", not "count/min").
 ├── ExploreView.swift     Home: the Health-access / reads-look-blocked cards
 │                         (the latter with "Open Health Settings"), then
 │                         every catalog type by category with search —
-│                         types with data first, the sample count once
-│                         analyzed. Categories collapse from their header;
+│                         types with data first, each row a name and how
+│                         recent its latest reading is. Categories collapse from their header;
 │                         the toolbar menu expands/collapses all, hides
 │                         types without data and sorts (Data First / Name /
 │                         Most Recent), kept in UserDefaults; pull to
@@ -216,23 +217,26 @@ Sources/
 │   │                       opened; kept until Refresh), and
 │   │                       deleteAll — what Settings → Advanced → Delete
 │   │                       Analysis calls. Profiles persist in TypeProfileStore.
-│   ├── TypePageView.swift  The Type page: the analysis (started on open),
-│   │                       stat tiles, the value distribution, samples over
-│   │                       time, sources and devices, cadence; an aggregate
-│   │                       preview (quantity types, after an analysis) with
-│   │                       Add to Export. Connection settings stay in Connections.
-│   ├── ExploreCharts.swift The page's Swift Charts: the histogram (over the
-│   │                       middle of the data, with the article's typical
-│   │                       range behind it for discrete types), daily
-│   │                       counts, sources.
+│   ├── TypePageView.swift  The Type page, once analyzed: the values over
+│   │                       time (quantity types; its menu picks value,
+│   │                       interval and device, and has Add to Export), four
+│   │                       facts with Update, the range, readings per day,
+│   │                       and How it's recorded (cadence, sources, devices).
+│   │                       Limits and errors show only when there are any.
+│   │                       Connection settings stay in Connections.
+│   ├── ExploreCharts.swift The page's Swift Charts: the values, the
+│   │                       histogram (over the middle of the data), daily
+│   │                       counts, share bars. A touched value is read out
+│   │                       in the card's title.
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page
-│                           uses (one-line description, unit, typical range,
-│                           category value names), decoded from the
+│                           uses (category value names and descriptions),
+│                           decoded from the
 │                           bundled knowledge.json (rendered from
 │                           knowledge-base/ by scripts/gen-knowledge-json.py).
-├── ExportView.swift      The Export tab as a builder: Raw Samples (data types,
-│                         a picker of its own), Aggregates (Aggregated types:
-│                         Sync's Aggregates picker over the draft), a range (30
+├── ExportView.swift      The Export tab as a builder: Every reading (data types,
+│                         a picker of its own), Totals and averages (Sync's
+│                         Aggregates picker over the draft), Workouts (one page:
+│                         include them, routes, heart rate and laps), a range (30
 │                         days / 90 days / a year / all time, or a start and
 │                         end date), CSV, JSON or JSONL, zipped or not, then
 │                         running → result (totals, per-dataset rows, an
@@ -240,7 +244,7 @@ Sources/
 │                         UIActivityViewController share sheet, whose
 │                         completion is what deletes the staged copy.
 ├── Export/
-│   └── ExportTypePickerView.swift  Export → Data types: the Raw Samples
+│   └── ExportTypePickerView.swift  Export → Every reading: the Raw Samples
 │                           picker's shape (categories, per-category lists,
 │                           search) with checkmarks rather than toggles, over
 │                           the export's own draft — nothing chosen here
@@ -274,7 +278,7 @@ Sources/
 │                         Pairing returns a code — its database named
 │                         — tested above Save & Apply; once applied, Manage
 │                         Account (in Safari). Saved Databases offers Switch and Unpair. Account deletion stays
-│                         under Settings → User. Your own: the Database
+│                         under Settings → Profile. Your own: the Database
 │                         URL and Token fields (validated: https, or http for
 │                         local-network hosts only; held in a
 │                         ServerFieldsDraft until Save & Apply, with Scan /
@@ -340,25 +344,25 @@ Sources/
 │                           HealthExplorer.aggregatePreview, shared with the
 │                           Type page) and how many values it makes. Nothing
 │                           is added until Add.
-├── TypeDetailView.swift  Connections → type: a header (icon, name, activity) over
-│                         TypeSyncDetailsSections — anchor/activity/rate/ETA,
-│                         volume counters, timeline, server-side counts
-│                         (GET /v1/stats) and the reconcile action, both shown
-│                         only when the server's capabilities advertise
-│                         `stats` / `digest` + `uuids`, plus reset. The Type
-│                         page embeds the same sections under "Sync details".
+├── TypeDetailView.swift  Connections → type: under the type's name,
+│                         TypeSyncDetailsSections — four numbers, the last
+│                         error, Sync Now and Send Everything Again (the anchor
+│                         reset), then Technical details: counters, server-side
+│                         counts (GET /v1/stats) and the reconcile action, both
+│                         shown only when the server's capabilities advertise
+│                         `stats` / `digest` + `uuids`.
 │                         A type cooling down after a refused upload
 │                         (`TypeSyncStatus.cooldownUntil`) reads "Paused until
 │                         <time>" here, in its TypeRow and on the status card,
 │                         next to its error, and Sync Now is the way out.
-├── SettingsView.swift    Account and plan; Support PulsHealth (review and issue
-│                         links); Preferences (Performance and optional Developer
-│                         tools); Help & About (version without build number,
-│                         onboarding, documentation, privacy and source links).
+├── SettingsView.swift    Profile and plan; Connection history, Performance and
+│                         optional Developer tools; help, problem reports,
+│                         review and the introduction; privacy and source
+│                         links, with the version (no build number) under them.
 │                         Performance is one tap away; technical controls stay
 │                         on that page. Data requests live in Connections and
 │                         staged export deletion stays on Export. Account deletion
-│                         is under User, including when not signed in.
+│                         is under Profile, including when not signed in.
 │                         Connection settings owns Sync settings for the active
 │                         destination (history, backfill, reset and Health access).
 │                         Tap Version seven times to enable developer tools.
@@ -375,7 +379,7 @@ Sources/
 │                         an answer (root CLAUDE.md). A puls:// link during the
 │                         flow waits until it ends, then Connections → Database
 │                         opens with the fields filled. Settings →
-│                         About → "Show Onboarding Again" replays it
+│                         "Show the introduction" replays it
 │                         (with a Close button) for testing.
 ├── SyncIntro.swift       The Connections tab with no database applied: "Always in
 │                         Sync" (automatic, whole history, use it your way,
@@ -532,9 +536,9 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   each paired receiver/user, marks one active and offers Switch and Unpair.
   Switching restores that receiver’s own progress; unpairing deletes only its
   local connection, credential and progress. Already uploaded data remains on
-  the server. Emptying the URL disconnects without selecting another receiver. Delete PulsHealth Account (App Review 5.1.1(v)) opens the
-  account page's `#delete-account` section from Settings → User, whose Delete my account does the
-  rest. It remains under Settings → User whether or not this iPhone
+  the server. Emptying the URL disconnects without selecting another receiver. Delete Account (App Review 5.1.1(v)) opens the
+  account page's `#delete-account` section from Settings → Profile, whose Delete my account does the
+  rest. It remains under Settings → Profile whether or not this iPhone
   is connected, since an iPhone
   paired through Safari is not marked.
 - **Without a database.** The first-run flow never asks for one: it asks for
@@ -601,7 +605,7 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   background-task assertion, so leaving the app mid-sync gives it iOS's grace
   period and then stops it cleanly (`BackgroundExecution`) instead of freezing
   it.
-- Save & Apply sends the profile (Settings → User) only when there is one, or
+- Save & Apply sends the profile (Settings → Profile) only when there is one, or
   when the user has just emptied a filled one: the line replaces the server's
   copy, so an empty one sent by, say, a reinstall pairing with its old server
   would erase it.

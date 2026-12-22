@@ -110,7 +110,7 @@ struct SyncChangesReviewView: View {
                         }
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                     }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .filledButtonStyle().controlSize(.large)
                     .disabled(!canApply)
                     .opacity(canApply ? 1 : 0.5)
                     .accessibilityIdentifier("syncReview.apply")

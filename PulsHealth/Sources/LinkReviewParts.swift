@@ -206,7 +206,7 @@ struct LinkContinueBar: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .filledButtonStyle()
             .controlSize(.large)
             .disabled(isBusy || !canContinue)
             .accessibilityLabel(title)

@@ -312,7 +312,7 @@ struct OnboardingView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .filledButtonStyle()
         .controlSize(.large)
         .disabled(requestingHealthAccess || finishing)
         .accessibilityLabel(title)

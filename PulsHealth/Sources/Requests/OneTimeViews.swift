@@ -188,7 +188,7 @@ private struct SentCopyResult: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 Button(action: done) { Text("Done").frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent)
+                    .filledButtonStyle()
                     .accessibilityIdentifier("oneTimeLink.done")
                 if !isWhole {
                     Button(action: retry) { Text("Try the rest again").frame(maxWidth: .infinity) }
