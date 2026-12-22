@@ -588,3 +588,27 @@ private struct Phone {
         #expect(await phone.sync.record.connection.selection == [weight, dailySteps])
     }
 }
+
+// MARK: - Reminders
+
+@Suite struct ReminderPolicyTests {
+    private struct Holder: Codable, Equatable { var reminders = ReminderPolicy.standard }
+
+    private func read(_ json: String) throws -> ReminderPolicy {
+        try JSONDecoder().decode(Holder.self, from: Data(json.utf8)).reminders
+    }
+
+    @Test func nothingSaidIsNotTheSameAsOff() throws {
+        #expect(try read("{}") == .standard)
+        #expect(try read(#"{"reminders":null}"#) == .off)
+        #expect(try read(#"{"reminders":{"afterDays":3,"repeatDays":null}}"#) == ReminderPolicy(afterDays: 3))
+        #expect(try read(#"{"reminders":{"afterDays":3,"repeatDays":7}}"#) == ReminderPolicy(afterDays: 3, repeatDays: 7))
+        #expect(try read(#"{"reminders":{"afterDays":0,"repeatDays":0}}"#) == ReminderPolicy(afterDays: 1, repeatDays: 1))
+    }
+
+    @Test(arguments: [ReminderPolicy.off, .standard, ReminderPolicy(afterDays: 5, repeatDays: 3)])
+    func aSavedChoiceReadsBack(_ policy: ReminderPolicy) throws {
+        let saved = try JSONEncoder().encode(Holder(reminders: policy))
+        #expect(try JSONDecoder().decode(Holder.self, from: saved).reminders == policy)
+    }
+}

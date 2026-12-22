@@ -52,6 +52,9 @@ struct SettingsView: View {
             NavigationLink { ConnectionsView(path: $historyPath, history: true) } label: {
                 TileRow(title: "Connection history", symbol: "clock.arrow.circlepath", color: .purple)
             }
+            NavigationLink { ReminderSettingsView() } label: {
+                TileRow(title: "Reminders", symbol: "bell.fill", color: .red)
+            }
             NavigationLink { PerformanceSettingsView() } label: {
                 TileRow(title: "Performance", symbol: "speedometer", color: .orange)
             }

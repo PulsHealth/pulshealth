@@ -339,6 +339,10 @@ paused: the app sends them nothing until you resume them.
   and are not sent to the developer or an analytics service. A request attempt
   does not indicate whether you rated or reviewed the app.
 
+- **Reminders** — your choices in Settings → Reminders, which business
+  connections you want none for, the date the next one is due, and whether the
+  app has asked you about more. See [Reminders](#reminders).
+
 Deleting the app deletes all of this from the phone, a staged export included.
 It does not delete anything already uploaded to your database, or any exported
 file you saved or sent somewhere else — those are yours to manage.
@@ -475,6 +479,21 @@ the server and the data it asks for before it applies anything; a one-time link
 shows the server, the data and the dates before it sends anything; an invitation
 shows the business, its server and the data before you join; a request link shows
 its data, dates and destination before you choose to generate or send anything.
+
+## Reminders
+
+If a connection has had no data for a while, the app can show a notification.
+By default that is one, after 7 days, delivered quietly to Notification Center;
+iOS shows it with sound and banners only if you allow that. Settings → Reminders
+changes it or turns it off. A business or study you joined sets its own; the
+invitation says after how many days, and you can turn it off on the connection's
+page.
+
+The iPhone sets these notifications itself, ahead of time. They are not push
+notifications: nothing is sent to us, to Apple or to a business, and nobody is
+told whether you allow them. A reminder can name your server or the business and
+the date data last arrived. It never names a health data type or a reading, and
+it does not name a study.
 
 ## Health data and Apple's rules
 
