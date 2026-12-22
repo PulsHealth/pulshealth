@@ -126,7 +126,7 @@ export function Preview({ business, tile, value }: { business: string; tile: Rea
         <div className="biz-small" style={{ color: "#98989f" }}>
           {business}
           <br />
-          {value.ethicsRef ? "Verified, ethics approval on file" : "Verified business"}
+          Verified
         </div>
         <h2 style={{ fontSize: 22, lineHeight: "28px", overflowWrap: "anywhere" }}>{value.title || "Your title"}</h2>
       </div>
@@ -147,6 +147,7 @@ export function Preview({ business, tile, value }: { business: string; tile: Rea
           <span>Ends</span>
           <span>{d.cadence === "once" ? "After one copy" : value.endsAt ? new Date(value.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "When you leave"}</span>
         </div>
+        {value.ethicsRef ? <div className="line"><span>Ethics approval</span><span style={{ overflowWrap: "anywhere" }}>{value.ethicsRef}</span></div> : null}
       </div>
       <div className="go">Continue</div>
     </div>
