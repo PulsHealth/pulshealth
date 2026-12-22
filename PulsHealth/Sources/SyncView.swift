@@ -272,7 +272,8 @@ struct SyncView: View {
             return SyncStatus(
                 symbol: "exclamationmark", color: problem.color, title: problem.title,
                 // A type with nothing new counts as synced without asking the server.
-                detail: problem.isOutOfReach ? nil : lastSync, message: problem.message)
+                detail: problem.isOutOfReach ? nil : lastSync,
+                message: problem.isOutOfReach ? nil : problem.message)
         }
         if let last { return SyncStatus(symbol: "checkmark", color: .green, title: "Synced \(last.ago)") }
         return SyncStatus(symbol: "clock", color: .gray, title: "Not synced yet")
@@ -311,6 +312,12 @@ struct SyncView: View {
             return ("Connection test failed", test.result.message, .orange, false)
         }
         return nil
+    }
+
+    /// Whether `error` is only what the status card already says about the
+    /// whole server, so the type it stopped is waiting rather than failing.
+    private func isWaiting(_ error: String?) -> Bool {
+        error?.hasPrefix(TransportError.networkPrefix) == true && problem?.isOutOfReach == true
     }
 
     /// Types automatic syncs are skipping after a refused upload
@@ -411,7 +418,7 @@ struct SyncView: View {
                 }
                 ForEach(shown) { status in
                     NavigationLink(value: SyncRoute.type(status.id)) {
-                        TypeRow(status: status)
+                        TypeRow(status: status, isWaiting: isWaiting(status.state.lastError))
                     }
                 }
                 showAllButton(count: sorted.count, expanded: $showsAllRaw)
@@ -444,7 +451,7 @@ struct SyncView: View {
                             }
                         }
                     } else {
-                        AggregatedTypeRow(descriptor: descriptor)
+                        AggregatedTypeRow(descriptor: descriptor, isWaiting: { isWaiting($0) })
                     }
                 }
             }
@@ -537,21 +544,24 @@ struct SyncView: View {
 private struct AggregatedTypeRow: View {
     @Environment(AppModel.self) private var model
     let descriptor: HealthTypeDescriptor
+    /// Whether the page already says this error about the whole server.
+    let isWaiting: @MainActor (String) -> Bool
 
     var body: some View {
         let list = AggregateList(model.appliedConfig.aggregates)
         let status = AggregateStatus.combined(
             list.configs(for: descriptor.identifier).map(model.aggregateStatus))
+        let waits = status.map { $0.isFailure && isWaiting($0.text) } ?? false
         HStack(spacing: 12) {
             TypeIcon(descriptor)
             VStack(alignment: .leading, spacing: 3) {
                 Text(descriptor.displayName)
-                Text([list.summary(for: descriptor.identifier), status.map { $0.isFailure ? "not synced" : $0.text.lowercasedFirst }]
+                Text([list.summary(for: descriptor.identifier), status.map { waits ? "waiting" : $0.isFailure ? "not synced" : $0.text.lowercasedFirst }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                if let status, status.isFailure {
+                if let status, status.isFailure, !waits {
                     Text(status.text).font(.caption2).foregroundStyle(.red).lineLimit(1)
                 }
             }
@@ -561,6 +571,9 @@ private struct AggregatedTypeRow: View {
 
 struct TypeRow: View {
     let status: TypeSyncStatus
+    /// Stopped only because the whole server is out of reach, which the page
+    /// says once, at the top.
+    var isWaiting = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -568,7 +581,7 @@ struct TypeRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(status.descriptor.displayName)
                 Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                if let error = status.state.lastError {
+                if let error = status.state.lastError, !isWaiting {
                     Text(error).font(.caption2).foregroundStyle(.red).lineLimit(2)
                 }
                 if status.isPaused, let paused = status.pausedUntilText {
@@ -601,6 +614,8 @@ struct TypeRow: View {
             }
         case .syncing:
             ProgressView().controlSize(.mini)
+        case .failed where isWaiting:
+            Text("waiting").font(.caption2).foregroundStyle(.secondary)
         case .failed where status.isPaused:
             Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
         case .failed:
