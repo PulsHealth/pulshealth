@@ -200,8 +200,8 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     const all: string[] = joined.selection;
     const without = all.filter((k) => k !== "routes");
     const person = async (name: string) => (await api(b.key, `/collections/${b.c.publicId}/members?limit=10`)).body.members.find((m: { name: string }) => m.name === name);
-    await rosa.sync({ days: 5 });
-    await rosa.sync({ silent: ["routes"] });
+    // Said outright: the pretend phone's made-up days may hold no run, so no route.
+    await rosa.call("POST", "/connection", { id: randomUUID(), types: [{ type: "routes", records: 1, bytes: 10 }] });
     await rosa.call("POST", "/connection", { id: randomUUID(), types: [{ type: "routes", empty: true }] });
     expect((await person("Rosa")).status).toBe("check_access");
     // Turned off is not missing, even if the phone still calls it empty.
