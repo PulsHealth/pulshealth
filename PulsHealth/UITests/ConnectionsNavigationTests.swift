@@ -85,8 +85,14 @@ final class ConnectionsNavigationTests: XCTestCase {
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = name; capture.lifetime = .keepAlways; add(capture)
 
+        // A row under the bar can call itself hittable, so go by where it is.
+        let agreement = app.staticTexts["setupLink.agreement"]
         let privacy = app.buttons["setupLink.privacy"]
-        for _ in 0..<5 where !privacy.isHittable { app.swipeUp() }
+        // The sentence covers the list. A tap on it stays there.
+        agreement.tap()
+        XCTAssertFalse(app.navigationBars["Privacy details"].waitForExistence(timeout: 1))
+        for _ in 0..<5 where !privacy.exists || privacy.frame.maxY > agreement.frame.minY { app.swipeUp() }
+        XCTAssertLessThanOrEqual(privacy.frame.maxY, agreement.frame.minY)
         let end = XCTAttachment(screenshot: app.screenshot())
         end.name = name + ", end"; end.lifetime = .keepAlways; add(end)
         privacy.tap()

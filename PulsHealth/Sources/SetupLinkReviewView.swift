@@ -32,6 +32,8 @@ struct SetupLinkReviewView: View {
                 .disabled(model.isAcceptingSetup)
             }
             .contentMargins(.top, 0, for: .scrollContent)
+            // The bar can end exactly where a row does, hiding that there is more.
+            .scrollIndicatorsFlash(onAppear: true)
             .navigationTitle("Setup link")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $showsPrivacyDetails) { privacyDetails }
@@ -228,6 +230,11 @@ struct SetupLinkReviewView: View {
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
         .background(.bar)
+        .overlay(alignment: .top) { Divider() }
+        // The list runs on underneath. Without this, a tap on the sentence
+        // reaches whatever has scrolled there: a switch, or a link.
+        .contentShape(Rectangle())
+        .onTapGesture {}
     }
 }
 
