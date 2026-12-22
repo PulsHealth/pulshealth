@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getCatalog } from "../src/lib/catalog";
-import { buildLink, defaultDetail, isUsableServer, isUserID, linkType, WORKOUTS, type LinkDraft } from "../src/lib/link-builder";
+import { buildLink, defaultDetail, isUsableServer, isUserID, linkType, qrRows, readPairing, WORKOUTS, type LinkDraft } from "../src/lib/link-builder";
 import { readSetupLink } from "../src/lib/setup-link";
 
 const steps = "HKQuantityTypeIdentifierStepCount";
@@ -41,6 +41,26 @@ test("workout options go only with workouts", () => {
 test("fields are judged one by one", () => {
   assert.ok(isUsableServer(" http://192.168.1.20:8080 ") && !isUsableServer("ftp://x"));
   assert.ok(isUserID(draft.user) && !isUserID("1042"));
+});
+
+test("a pasted pairing link fills in the server, the token and its person", () => {
+  const link = `puls://pair?url=https%3A%2F%2Fsync.example.test&token=a%2Bb%2F%3D%3D&user=${draft.user}`;
+  const fields = { server: draft.server, token: draft.token, user: draft.user };
+  assert.deepEqual(readPairing(link), fields);
+  assert.deepEqual(readPairing(`Pairing payload:\n  <${link}>\n`), fields);
+  for (const text of ["", "https://sync.example.test", link.replace("pair", "once"), "puls://pair?url=https%3A%2F%2Fa.test"]) {
+    assert.equal(readPairing(text), null, text);
+  }
+});
+
+test("asking for everything makes a whole link, too long for a QR code", () => {
+  const types = getCatalog().types.map(linkType);
+  const link = buildLink({ ...draft, data: Object.fromEntries(types.map((type) => [type.id, defaultDetail(type)])) });
+  assert.ok(link);
+  for (const { id } of types) assert.ok(link.includes(id), id);
+  assert.equal(qrRows(link), null);
+  const code = qrRows(buildLink(draft)!);
+  assert.ok(code && code.length === code[0].length);
 });
 
 test("daily values follow the app's rule", () => {
