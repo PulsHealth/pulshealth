@@ -125,6 +125,13 @@ private struct SentCopyResult: View {
 
     private var isWhole: Bool { result.issues.isEmpty }
 
+    /// Without the types of which nothing went and "Not sent" says why.
+    private var sent: [SetupLinkReview.Item] {
+        items.filter { item in
+            result.counts[item.id] != nil || !result.issues.contains { $0.type == item.id }
+        }
+    }
+
     var body: some View {
         List {
             Section {
@@ -146,7 +153,7 @@ private struct SentCopyResult: View {
                 .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
             }
             Section {
-                ForEach(items) { item in
+                ForEach(sent) { item in
                     LabeledContent {
                         Text(amount(item))
                     } label: {
