@@ -15,6 +15,10 @@ struct ExportView: View {
     @State private var sharing = false
     @State private var confirmDelete = false
     @State private var confirmClearSelection = false
+    #if DEBUG
+    @AppStorage(ExportTrial.key) private var trial = ExportTrial.oneList
+    @State private var pickerStart: DataPart?
+    #endif
 
     var body: some View {
         List {
@@ -31,6 +35,14 @@ struct ExportView: View {
         // Close enough together that Create Export clears the tab bar.
         .listSectionSpacing(.compact)
         .navigationTitle("Export")
+        #if DEBUG
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if trial.hasBar, model.export.showsDraft, !model.export.isRunning { ExportTrialBar(trial: trial) }
+        }
+        .toolbar { ToolbarItem(placement: .topBarLeading) { ExportTrialMenu() } }
+        .environment(\.openExportPicker) { pickerStart = $0 }
+        .navigationDestination(item: $pickerStart) { HealthDataPicker(scope: .export, adds: $0) }
+        #endif
         .toolbar {
             if case .finished = model.export.state {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -66,6 +78,14 @@ struct ExportView: View {
         if let notice = model.export.notice {
             noticeSection(notice)
         }
+        #if DEBUG
+        if trial == .current { builderSections } else { ExportTrialSections(trial: trial) }
+        #else
+        builderSections
+        #endif
+    }
+
+    @ViewBuilder private var builderSections: some View {
         dataSection
         rangeSection
         formatSection

@@ -52,8 +52,39 @@ final class ScreenTests: XCTestCase {
         capture("Resting Heart Rate, no known data")
     }
 
+    /// The same picker opens from every version of Export that is on trial.
+    func testExportTrials() {
+        for trial in ["oneList", "readyMade", "preview"] {
+            launch("export", extra: ["-export.trial", trial])
+            capture("export \(trial), empty")
+            switch trial {
+            case "readyMade":
+                app.staticTexts["Heart"].tap()
+                XCTAssertTrue(app.navigationBars["Heart"].waitForExistence(timeout: 5))
+                capture("export \(trial), heart")
+                back()
+                app.staticTexts["Your own"].tap()
+                app.staticTexts["Choose data"].tap()
+            case "preview": app.buttons["choose data"].tap()
+            default: app.staticTexts["Choose data"].tap()
+            }
+            XCTAssertTrue(app.navigationBars["Choose data"].waitForExistence(timeout: 5), trial)
+            capture("export \(trial), picker")
+            app.navigationBars.buttons["Quick choices"].tap()
+            app.buttons["Common Set"].tap()
+            app.buttons["Heart"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["Heart Rate"].firstMatch.isSelected, trial)
+            capture("export \(trial), picker, heart open")
+            app.buttons["How much of Heart Rate"].tap()
+            capture("export \(trial), picker, how much")
+            app.buttons["Daily average"].firstMatch.tap()
+            back()
+            capture("export \(trial), filled")
+        }
+    }
+
     func testExportWorkoutsHaveTheirOwnPage() {
-        launch("export")
+        launch("export", extra: ["-export.trial", "current"])
         XCTAssertFalse(app.buttons["Clear"].exists, "Nothing is selected yet")
         app.staticTexts["Raw Samples"].tap()
         XCTAssertTrue(app.navigationBars["Raw Samples"].waitForExistence(timeout: 5))
