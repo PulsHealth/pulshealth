@@ -55,11 +55,15 @@ struct TypePageView: View {
                 if !profile.dailyCounts.isEmpty {
                     SamplesOverTimeSection(profile: profile, color: color)
                 }
-                if !profile.sources.isEmpty || !profile.devices.isEmpty {
-                    SourcesSection(profile: profile, color: color)
-                }
-                if let cadence = profile.cadence {
-                    cadenceSection(cadence, profile: profile)
+                if DesignTrial.recording.on {
+                    RecordingSection(profile: profile, color: color)
+                } else {
+                    if !profile.sources.isEmpty || !profile.devices.isEmpty {
+                        SourcesSection(profile: profile, color: color)
+                    }
+                    if let cadence = profile.cadence {
+                        currentCadenceSection(cadence, profile: profile)
+                    }
                 }
             }
             // Only after an analysis: that is what requests Health access for
@@ -353,23 +357,6 @@ struct TypePageView: View {
     }
 
     // MARK: - Cadence
-
-    @ViewBuilder
-    private func cadenceSection(_ cadence: TypeProfile.Cadence, profile: TypeProfile) -> some View {
-        if DesignTrial.recording.on {
-            Section {
-                DisclosureGroup("Recording details") {
-                    LabeledContent("Usual gap", value: gapString(cadence.medianGapSeconds))
-                    LabeledContent("Longest gap", value: gapString(cadence.maxGapSeconds))
-                    LabeledContent(
-                        "Readings per day",
-                        value: formatValue(Double(profile.sampleCount) / Double(max(profile.dailyCounts.count, 1))))
-                }
-            }
-        } else {
-            currentCadenceSection(cadence, profile: profile)
-        }
-    }
 
     private func currentCadenceSection(_ cadence: TypeProfile.Cadence, profile: TypeProfile) -> some View {
         let days = max(profile.coverage?.daysWithSamples ?? profile.dailyCounts.count, 1)
@@ -737,6 +724,72 @@ private struct CategoryValuesSection: View {
     }
 }
 
+/// Trial 5: how often, how many, and from what, in one card without notes.
+private struct RecordingSection: View {
+    let profile: TypeProfile
+    let color: Color
+    @State private var showsDevices = false
+
+    private var sources: [(name: String, count: Int)] {
+        profile.sources.sorted { $0.count > $1.count }.map { ($0.name, $0.count) }
+    }
+    private var devices: [(name: String, count: Int)] {
+        profile.devices.sorted { $0.count > $1.count }.map { ($0.name ?? $0.model ?? "No device", $0.count) }
+    }
+    /// The switch is only worth showing when the two lists say different things.
+    private var offersDevices: Bool {
+        !sources.isEmpty && !devices.isEmpty && sources.map(\.name) != devices.map(\.name)
+    }
+
+    var body: some View {
+        let rows = showsDevices || sources.isEmpty ? devices : sources
+        if profile.cadence != nil || !rows.isEmpty {
+            CardSection("How it’s recorded") {
+                if let cadence = profile.cadence {
+                    let days = max(profile.coverage?.daysWithSamples ?? profile.dailyCounts.count, 1)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .top, spacing: 8) { tiles(cadence, days: days) }
+                        VStack(alignment: .leading, spacing: 12) { tiles(cadence, days: days) }
+                    }
+                    .padding(.vertical, 4)
+                }
+                if profile.cadence != nil, !rows.isEmpty { Divider() }
+                if offersDevices {
+                    Picker("Breakdown", selection: $showsDevices) {
+                        Text("Source").tag(false)
+                        Text("Device").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                }
+                ShareBars(
+                    rows: rows.enumerated().map { index, row in
+                        ShareBars.Row(
+                            id: "\(index)", label: row.name, measure: Double(row.count),
+                            measureText: share(row.count, of: rows.reduce(0) { $0 + $1.count }))
+                    }, color: color)
+            }
+        }
+    }
+
+    @ViewBuilder private func tiles(_ cadence: TypeProfile.Cadence, days: Int) -> some View {
+        StatTile(label: "Usually every", value: plainGap(cadence.medianGapSeconds))
+        StatTile(
+            label: "Readings a day",
+            value: (Double(profile.sampleCount) / Double(days))
+                .formatted(.number.precision(.significantDigits(1...3))))
+        StatTile(label: "Longest gap", value: plainGap(cadence.maxGapSeconds))
+    }
+
+    private func share(_ count: Int, of total: Int) -> String {
+        let share = Double(count) / Double(max(total, 1))
+        return share > 0 && share < 0.01 ? "<1%" : share.formatted(.percent.precision(.fractionLength(0)))
+    }
+
+    private func plainGap(_ seconds: TimeInterval) -> String {
+        seconds >= 2 * 86_400 ? "\(Int((seconds / 86_400).rounded())) days" : gapString(seconds)
+    }
+}
+
 private struct SourcesSection: View {
     let profile: TypeProfile
     let color: Color
@@ -767,7 +820,7 @@ private struct SourcesSection: View {
     var body: some View {
         ChartCard(
             "Sources and devices",
-            readout: DesignTrial.recording.on ? nil : "\(rows.count) \(showsDevices ? "devices" : "sources")",
+            readout: "\(rows.count) \(showsDevices ? "devices" : "sources")",
             placeholder: ""
         ) {
             if !profile.devices.isEmpty, !profile.sources.isEmpty {
@@ -779,10 +832,7 @@ private struct SourcesSection: View {
             }
         } chart: {
             ShareBars(
-                rows: DesignTrial.recording.on
-                    ? rows.map {
-                        ShareBars.Row(id: $0.id, label: $0.label, measure: $0.measure, measureText: $0.measureText)
-                    } : rows,
+                rows: rows,
                 color: color)
         }
         .onAppear { showsDevices = profile.sources.isEmpty }

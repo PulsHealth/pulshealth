@@ -15,6 +15,19 @@ final class DesignTourTests: XCTestCase {
     func testDark() { tour("dark") }
     func testProfileLight() { for after in [false, true] { profile(after: after) } }
 
+    /// Round two of proposal 5: set the simulator's look, run, repeat for dark.
+    func testRecordingLight() { recording("light") }
+    func testRecordingDark() { recording("dark") }
+
+    private func recording(_ name: String) {
+        look = name
+        for type in ["Heart Rate", "Sleep Stages"] {
+            launch("explore", trial: "5"); open(type)
+            scroll(to: "How it’s recorded")
+            shot("05b-recording-\(type == "Heart Rate" ? "heart" : "sleep")")
+        }
+    }
+
     private func profile(after: Bool) {
         launch("settings", trial: after ? "8" : "none")
         app.staticTexts["User"].firstMatch.tap(); settle(); shot("08-profile-\(after ? "after" : "before")")
@@ -38,7 +51,7 @@ final class DesignTourTests: XCTestCase {
             scroll(to: after ? "Range" : "Value distribution"); shot("04-distribution-\(when)")
 
             launch("explore", trial: on(5)); open("Heart Rate")
-            scroll(to: "Sources and devices"); shot("05-recording-\(when)")
+            scroll(to: after ? "How it’s recorded" : "Sources and devices"); shot("05-recording-\(when)")
 
             launch("explore", trial: on(6)); open("Sleep Stages")
             scroll(to: "Values"); shot("06-sleep-values-\(when)")
