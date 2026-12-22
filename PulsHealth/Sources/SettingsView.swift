@@ -17,63 +17,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             if model.stateFileUnreadable { StateUnreadableNotice() }
-            Section("Account") {
-                NavigationLink(value: SettingsRoute.user) {
-                    UserRow(
-                        name: account.hasSession ? account.savedProfile?.name : model.config.userName,
-                        email: account.hasSession ? account.savedProfile?.email : model.config.userEmail)
-                }
-                Button { model.showPro() } label: {
-                    HStack {
-                        Label {
-                            Text(model.subscriptions.complimentaryExpiresAt != nil ? "Complimentary Pro" : (model.subscriptions.hasPro ? "PulsHealth Pro" : "PulsHealth Free"))
-                                .foregroundStyle(.primary)
-                        } icon: {
-                            Image(systemName: model.subscriptions.hasPro ? "checkmark.seal" : "sparkles")
-                                .foregroundStyle(.tint)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .buttonStyle(.plain)
-            }
-
-            Section("Connections") {
-                NavigationLink {
-                    ConnectionsView(path: $historyPath, history: true)
-                } label: {
-                    Label("Connection history", systemImage: "clock.arrow.circlepath")
-                }
-            }
-
-            Section("Preferences") {
-                NavigationLink { ReminderSettingsView() } label: { Label("Reminders", systemImage: "bell") }
-                NavigationLink { PerformanceSettingsView() } label: {
-                    Label("Performance", systemImage: "speedometer")
-                }
-                if developerMode {
-                    NavigationLink { DeveloperSettingsView() } label: {
-                        Label("Developer tools", systemImage: "hammer")
-                    }
-                }
-            }
-
-            Section {
-                Link(destination: ReviewRequests.writeReviewURL) {
-                    Label("Write a Review", systemImage: "star")
-                }
-                Link(destination: URL(string: "https://github.com/PulsHealth/pulshealth/issues/new/choose")!) {
-                    Label("Report an Issue", systemImage: "bubble.left.and.bubble.right")
-                }
-            } header: {
-                Text("Support PulsHealth")
-            }
-
-            AboutSettingsSection()
+            sections
         }
         .navigationTitle("Settings")
         .task { await account.restore() }
@@ -86,6 +30,87 @@ struct SettingsView: View {
             case .benchmark: if developerMode { BenchmarkView() }
             }
         }
+    }
+
+    /// Every row looks the same, grouped by what it is for.
+    @ViewBuilder private var sections: some View {
+        Section {
+            NavigationLink(value: SettingsRoute.user) {
+                UserRow(
+                    name: account.hasSession ? account.savedProfile?.name : model.config.userName,
+                    email: account.hasSession ? account.savedProfile?.email : model.config.userEmail)
+            }
+            Button { model.showPro() } label: {
+                TileRow(
+                    title: model.subscriptions.complimentaryExpiresAt != nil ? "Complimentary Pro"
+                        : (model.subscriptions.hasPro ? "PulsHealth Pro" : "Get PulsHealth Pro"),
+                    symbol: "sparkles", color: .accentColor, trailing: "chevron.right")
+            }
+            .buttonStyle(.plain)
+        }
+        Section {
+            NavigationLink { ConnectionsView(path: $historyPath, history: true) } label: {
+                TileRow(title: "Connection history", symbol: "clock.arrow.circlepath", color: .purple)
+            }
+            NavigationLink { ReminderSettingsView() } label: {
+                TileRow(title: "Reminders", symbol: "bell.fill", color: .red)
+            }
+            NavigationLink { PerformanceSettingsView() } label: {
+                TileRow(title: "Performance", symbol: "speedometer", color: .orange)
+            }
+            if developerMode {
+                NavigationLink { DeveloperSettingsView() } label: {
+                    TileRow(title: "Developer tools", symbol: "hammer.fill", color: .gray)
+                }
+            }
+        }
+        Section {
+            Link(destination: URL(string: "https://pulshealth.com/docs/")!) {
+                TileRow(title: "Help", symbol: "questionmark", color: .blue, trailing: "arrow.up.right")
+            }
+            Link(destination: URL(string: "https://github.com/PulsHealth/pulshealth/issues/new/choose")!) {
+                TileRow(title: "Report a problem", symbol: "exclamationmark.bubble.fill", color: .red, trailing: "arrow.up.right")
+            }
+            Link(destination: ReviewRequests.writeReviewURL) {
+                TileRow(title: "Write a review", symbol: "star.fill", color: .yellow, trailing: "arrow.up.right")
+            }
+            Button { model.restartOnboarding() } label: {
+                TileRow(title: "Show the introduction", symbol: "hand.wave.fill", color: .teal)
+            }
+            .buttonStyle(.plain)
+            .disabled(model.isSettingUpInitialSync)
+        }
+        Section {
+            Link(destination: URL(string: "https://pulshealth.com/privacy")!) {
+                TileRow(title: "Privacy", symbol: "hand.raised.fill", color: .green, trailing: "arrow.up.right")
+            }
+            Link(destination: URL(string: "https://github.com/PulsHealth/pulshealth")!) {
+                TileRow(title: "Source code", symbol: "chevron.left.forwardslash.chevron.right", color: .indigo, trailing: "arrow.up.right")
+            }
+        } footer: {
+            VersionFooter()
+        }
+    }
+}
+
+/// The version, under the last group. Seven taps turn on developer mode.
+private struct VersionFooter: View {
+    @AppStorage("settings.developerMode") private var developerMode = false
+    @State private var confirmDeveloperMode = false
+
+    var body: some View {
+        Text("PulsHealth \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+            .font(.footnote)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 12)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 7) { if !developerMode { confirmDeveloperMode = true } }
+            .alert("Enable Developer Mode?", isPresented: $confirmDeveloperMode) {
+                Button("Enable") { developerMode = true }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Show Developer tools in Settings.")
+            }
     }
 }
 
@@ -155,6 +180,7 @@ private struct PerformanceSettingsView: View {
     var body: some View {
         @Bindable var model = model
         Form {
+            ServerPicker()
             // Not sync-only: the on-device export and the benchmark run the
             // same sweep with these values.
             Section("Performance") {
@@ -169,7 +195,7 @@ private struct PerformanceSettingsView: View {
             }
 
             // Only while there is something to apply: the draft holds edits
-            // from this screen and the User page until this or another
+            // from this screen and the Profile page until this or another
             // Save & Apply commits them.
             if model.isSettingUpInitialSync {
                 Section {
@@ -185,7 +211,7 @@ private struct PerformanceSettingsView: View {
                         Text("Save & Apply")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .filledButtonStyle()
                     .controlSize(.large)
                     .disabled(model.isSettingUpInitialSync)
                     .listRowBackground(Color.clear)
@@ -199,108 +225,82 @@ private struct PerformanceSettingsView: View {
     }
 }
 
-private struct AboutSettingsSection: View {
+/// Which server a screen's settings are for. Only there once there is a choice.
+struct ServerPicker: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("settings.developerMode") private var developerMode = false
-    @State private var confirmDeveloperMode = false
-    private static var versionString: String {
-        let info = Bundle.main.infoDictionary
-        return info?["CFBundleShortVersionString"] as? String ?? "?"
-    }
+
     var body: some View {
-        Section("Help & About") {
-            LabeledContent("Version", value: Self.versionString)
-                .contentShape(Rectangle())
-                .onTapGesture(count: 7) {
-                    guard !developerMode else { return }
-                    confirmDeveloperMode = true
+        let servers = model.servers.filter { $0.isConnected || $0.isSettingUpInitialSync }
+        if servers.count > 1 {
+            Section {
+                Picker("Server", selection: Binding(
+                    get: { model.server.id },
+                    set: { id in servers.first { $0.id == id }.map(model.select) }
+                )) {
+                    ForEach(servers) { Text($0.name).tag($0.id) }
                 }
-            Button("Show Onboarding Again") { model.restartOnboarding() }
-                .disabled(model.isSettingUpInitialSync)
-            Link("Documentation", destination: URL(string: "https://pulshealth.com/docs/")!)
-            Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
-            Link("Open Source on GitHub", destination: URL(string: "https://github.com/PulsHealth/pulshealth")!)
-        }
-        .alert("Enable Developer Mode?", isPresented: $confirmDeveloperMode) {
-            Button("Enable") { developerMode = true }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Show Developer tools in Settings.")
+            }
         }
     }
 }
 
-/// Opened from a specific active database, never from app-wide Settings.
+/// Opened from a server's own page, never from app-wide Settings.
 struct ConnectionSyncSettingsView: View {
     @Environment(AppModel.self) private var model
-    let destinationID: UUID
     @State private var confirmResetAll = false
     @State private var confirmBackfill = false
     private var syncStartDate: Binding<Date> {
         Binding {
             model.subscriptions.hasPro ? model.config.startDate
                 : max(model.config.startDate, SyncAccessPolicy.free.earliestDate() ?? model.config.startDate)
-        } set: { date in
-            guard model.canEditConnectionSyncSettings(destinationID) else { return }
-            model.setSyncStartDate(date)
-        }
+        } set: { model.setSyncStartDate($0) }
     }
 
     var body: some View {
         Form {
-            if model.canEditConnectionSyncSettings(destinationID) {
-                // Keyed on the *applied* server, like the Connections tab's first-time screen:
-                // without one there is nothing for a start date, a backfill or
-                // an anchor to act on.
-                if model.appliedConfig.serverURL != nil {
-                    Section("Sync") {
-                        DatePicker(
-                            // "Sync", not "Export": the Export tab has its own time
-                            // range, and this date is not it.
-                            "Sync data from",
-                            selection: syncStartDate,
-                            in: ...Date(),
-                            displayedComponents: .date
-                        )
-                        Button {
-                            confirmBackfill = true
-                        } label: {
-                            HStack {
-                                Text("Start Initial Backfill")
-                                // Progress and ETA are the Connections tab's status card;
-                                // this only says why the button is disabled.
-                                if model.backfillActive {
-                                    Spacer()
-                                    ProgressView()
-                                }
-                            }
+            Section("Sync") {
+                DatePicker(
+                    // "Sync", not "Export": the Export tab has its own time
+                    // range, and this date is not it.
+                    "Sync data from",
+                    selection: syncStartDate,
+                    in: ...Date(),
+                    displayedComponents: .date
+                )
+                Button {
+                    confirmBackfill = true
+                } label: {
+                    HStack {
+                        Text("Start Initial Backfill")
+                        // Progress and ETA are the server page's status card;
+                        // this only says why the button is disabled.
+                        if model.backfillActive {
+                            Spacer()
+                            ProgressView()
                         }
-                        // Not under a running export: the two are the same sweep
-                        // over the same HealthKit store (AppModel.exportBlockedByBackfill
-                        // is this rule from the other side).
-                        .disabled(!model.configured || model.backfillActive || model.export.isRunning)
-                        Button("Reset All Anchors", role: .destructive) { confirmResetAll = true }
-                            .disabled(model.anySyncActive)
                     }
                 }
-
-                if model.hasPendingSettingsChanges {
-                    Section {
-                        Button("Save & Apply") { Task { await model.applyConfiguration(expectedDestinationID: destinationID) } }
-                            .disabled(model.isSettingUpInitialSync || model.anySyncActive)
-                    }
-                }
+                // Not under a running export: the two are the same sweep
+                // over the same HealthKit store (AppModel.exportBlockedByBackfill
+                // is this rule from the other side).
+                .disabled(!model.configured || model.backfillActive || model.export.isRunning)
+                Button("Reset All Anchors", role: .destructive) { confirmResetAll = true }
+                    .disabled(model.anySyncActive)
+            }
+            if model.hasPendingSettingsChanges {
                 Section {
-                    Link("Health Access", destination: URL(string: UIApplication.openSettingsURLString)!)
+                    Button("Save & Apply") { Task { await model.applyConfiguration() } }
+                        .disabled(model.isSettingUpInitialSync || model.anySyncActive)
                 }
-            } else {
-                Text("Select this connection and finish or discard changes for any other connection before editing its sync settings.")
+            }
+            Section {
+                Link("Health Access", destination: URL(string: UIApplication.openSettingsURLString)!)
             }
         }
         .navigationTitle("Sync settings")
         .alert("Reset all anchors?", isPresented: $confirmResetAll) {
             Button("Reset All", role: .destructive) {
-                Task { guard model.canEditConnectionSyncSettings(destinationID) else { return }; await model.resetAll() }
+                Task { await model.resetAll() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -309,11 +309,10 @@ struct ConnectionSyncSettingsView: View {
         .alert("Start initial backfill?", isPresented: $confirmBackfill) {
             Button("Start Backfill") {
                 Task {
-                    // A server/user change defers the apply to the fresh-vs-
-                    // keep prompt; the backfill is then part of "start fresh".
-                    if await model.applyConfiguration(expectedDestinationID: destinationID), model.canEditConnectionSyncSettings(destinationID) {
-                        await model.startBackfill()
-                    }
+                    // A changed user ID is asked about first, and is then a
+                    // connection of its own with its own first sync.
+                    let server = model.server
+                    if await server.applyConfiguration() { await server.startBackfill() }
                 }
             }
             Button("Cancel", role: .cancel) {}
@@ -323,7 +322,7 @@ struct ConnectionSyncSettingsView: View {
     }
 }
 
-/// The row that opens the User page, in the style of iOS Settings' own
+/// The row that opens the Profile page, in the style of iOS Settings' own
 /// account row: initials on an accent circle (a person glyph until there is a
 /// name), the name, and the e-mail under it when there is one.
 private struct UserRow: View {
@@ -344,9 +343,10 @@ private struct UserRow: View {
             }
             .foregroundStyle(.white)
             .frame(width: 44, height: 44)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? "User")
+                Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? "Your profile")
                     .font(.headline)
                 if let email, !email.isEmpty {
                     Text(email)
@@ -356,6 +356,8 @@ private struct UserRow: View {
             }
         }
         .padding(.vertical, 2)
+        // In line with the separators under the smaller tiles below.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 28 + 14 }
     }
 
     private var initials: String? {
@@ -411,9 +413,9 @@ struct ConnectionTestResultRow: View {
     }
 }
 
-/// The fresh-vs-keep prompt raised when Save & Apply (from the Database screen,
-/// Settings, the User page or the Connections tab's Apply bar) would point the sync at a different server or
-/// user ID than the stored anchors and watermarks were earned against.
+/// Raised when Save & Apply, from Settings, the Profile page or the Connections
+/// tab's Apply bar, would send as a different user than the connection does. That
+/// is one more connection, never a change to the one there is.
 /// Attached at the root so it appears whichever tab the apply came from.
 struct ServerChangePrompt: ViewModifier {
     @Environment(AppModel.self) private var model
@@ -421,7 +423,7 @@ struct ServerChangePrompt: ViewModifier {
     func body(content: Content) -> some View {
         content.alert(
             model.pendingServerChange?.serverChanged == false
-                ? "Sync as a different user?" : "Sync to a different database?",
+                ? "Add a connection for this user?" : "Add this server?",
             isPresented: Binding(
                 get: { model.pendingServerChange != nil },
                 // An alert only closes through its buttons, and each of them
@@ -430,7 +432,7 @@ struct ServerChangePrompt: ViewModifier {
                 set: { _ in }
             )
         ) {
-            Button("Add and Switch") { model.confirmServerChange() }
+            Button("Add") { model.confirmServerChange() }
             Button("Cancel", role: .cancel) { model.cancelServerChange() }
         } message: {
             Text(Self.message(for: model.pendingServerChange))
@@ -442,16 +444,7 @@ struct ServerChangePrompt: ViewModifier {
         let what = change.serverChanged && change.userChanged
             ? "The database and user ID changed"
             : change.serverChanged ? "The database changed" : "The user ID changed"
-        let target = change.userChanged && !change.serverChanged
-            ? "your database treats a new user ID as a different person, so nothing synced so far counts for it"
-            : "your sync progress belongs to the previous database"
-        return """
-        \(what) (\(change.summary)) — \(target).
-
-        This destination starts its own sync history from your start date. \
-        Your previous database stays saved with its own progress, and receives \
-        no further uploads after the switch succeeds.
-        """
+        return "\(what) (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is."
     }
 }
 
@@ -461,11 +454,12 @@ extension View {
 
 /// Edits the active user's identity (name/email/dob/sex). Every field starts
 /// unset — nothing about the person is assumed — and each may be left that way.
+/// Who the person is comes first, the optional PulsHealth account second.
 /// The user ID lives under Advanced: it is stable across reinstalls and only
 /// needs changing when several people share one server. Saving pushes the
 /// configuration to the engine so the next batch syncs as this user and
-/// updates the server's `users` row; a changed ID goes through the same
-/// fresh-vs-keep prompt as a server change.
+/// updates the server's `users` row; a changed ID becomes one more connection
+/// (`ServerChangePrompt`).
 struct UserView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -475,6 +469,9 @@ struct UserView: View {
     @State private var currentPassword = ""
     @State private var userIDText = ""
     @State private var userIDLoaded = false
+    /// The account took an edit that a running sync kept from this iPhone's
+    /// applied profile; Save stays on so it can be sent again.
+    @State private var syncProfileIsBehind = false
 
     init(account: UserAccount = UserAccount()) {
         _account = State(initialValue: account)
@@ -507,124 +504,158 @@ struct UserView: View {
         })
     }
 
+    private var emailChanged: Bool {
+        account.profile?.email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() != account.savedProfile?.email
+    }
+    /// Whether there is an edit to save, in the account or on this iPhone.
+    private var canSave: Bool {
+        guard !model.isSettingUpInitialSync, !account.busy, !signingIn else { return false }
+        if signedIn {
+            return account.profile != nil && (account.profile != account.savedProfile || syncProfileIsBehind)
+        }
+        return userIDValid && model.hasPendingSettingsChanges
+    }
+
     var body: some View {
         Form {
+            // A PulsHealth account has one profile; every other server its own.
+            if !signedIn { ServerPicker() }
+            detailsSection
+            accountSection
             Section {
-                if signedIn {
-                    Label("Signed in to PulsHealth", systemImage: "person.crop.circle.badge.checkmark")
-                    if let email = account.savedProfile?.email { Text(email).foregroundStyle(.secondary) }
-                    Button("Sign Out", role: .destructive) {
-                        currentPassword = ""
-                        Task { await account.signOut() }
-                    }
-                    if account.profile == nil {
-                        Button("Reload Account") { Task { await account.restore() } }
-                    }
-                } else {
-                    Button("Sign In to PulsHealth") { signIn() }
-                }
-                if account.busy || signingIn { ProgressView() }
-                if let problem = account.problem {
-                    Text(problem).font(.caption).foregroundStyle(.red)
-                }
-            } header: { Text("PulsHealth Account") } footer: {
-                if signedIn {
-                    Text("Changes here are saved to your PulsHealth account. Signing in does not turn on Health data sync.")
-                } else {
-                    Text("Optional").font(.caption)
-                }
-            }
-            .disabled(account.busy || signingIn)
-
-            Section {
-                TextField("Name", text: name).textContentType(.name)
-                TextField("Email", text: email)
-                    .textContentType(.emailAddress).keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                if signedIn, account.profile?.email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() != account.savedProfile?.email {
-                    SecureField("Current password", text: $currentPassword).textContentType(.password)
-                    Text("Enter your current password to change your sign-in email.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            } header: { Text("Identity") }
-            .disabled(account.busy || (signedIn && account.profile == nil))
-
-            Section {
-                if let dob = dateOfBirth.wrappedValue {
-                    DatePicker("Date of birth", selection: Binding(
-                        get: { dateOfBirth.wrappedValue ?? dob },
-                        set: { dateOfBirth.wrappedValue = $0 }
-                    ), in: ...Date(), displayedComponents: .date)
-                    .environment(\.timeZone, signedIn ? TimeZone(secondsFromGMT: 0)! : .current)
-                    Button("Clear date of birth", role: .destructive) { dateOfBirth.wrappedValue = nil }
-                } else {
-                    LabeledContent("Date of birth") {
-                        Button("Set") {
-                            var calendar = Calendar(identifier: .gregorian)
-                            calendar.timeZone = signedIn ? TimeZone(secondsFromGMT: 0)! : .current
-                            dateOfBirth.wrappedValue = calendar.startOfDay(for: calendar.date(byAdding: .year, value: -30, to: Date()) ?? Date())
-                        }
-                    }
-                }
-                Picker("Biological sex", selection: biologicalSex) {
-                    Text("Not set").tag(String?.none)
-                    Text("Female").tag(String?.some("female"))
-                    Text("Male").tag(String?.some("male"))
-                    Text("Other").tag(String?.some("other"))
-                }
-            } header: { Text("Characteristics") }
-            .disabled(account.busy || (signedIn && account.profile == nil))
-
-            Section("Advanced") {
-                if signedIn {
-                    if let userID = account.profile?.userID {
-                        LabeledContent("User ID") { Text(userID).font(.footnote.monospaced()).textSelection(.enabled) }
-                    }
-                } else {
-                    TextField("User ID (UUID)", text: $userIDText)
-                        .font(.footnote.monospaced()).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .onChange(of: userIDText) { _, text in
-                            if let normalized = AppModel.normalizedUserID(text) { model.config.userID = normalized }
-                        }
-                    if !userIDValid { Text("Not a valid UUID.").font(.caption).foregroundStyle(.red) }
-                    Button("Generate New ID") { userIDText = UUID().uuidString.lowercased() }
-                }
+                DisclosureGroup("Advanced") { userIDRows }
             }
             .disabled(account.busy)
-
-            Section {
-                Button(signedIn ? "Save to Account" : "Save & Apply") {
-                    Task {
-                        if signedIn {
-                            guard await account.save(currentPassword: currentPassword) else { return }
-                            currentPassword = ""
-                            // Keep this account's active sync profile consistent with the edit.
-                            // A different database or user retains its separate local identity.
-                            if let profile = account.savedProfile, model.appliedConfig.userID == profile.userID,
-                               model.usesPulsHealthDatabase {
-                                guard await model.updateAppliedAccountProfile(profile) else {
-                                    account.problem = "Your account was saved. Wait for the current sync to finish, then save again to update this iPhone’s sync profile."
-                                    return
-                                }
-                            }
-                            dismiss()
-                        } else if await model.applyConfiguration() { dismiss() }
-                    }
-                }
-                .disabled(model.isSettingUpInitialSync || !userIDValid || account.busy || signingIn || (signedIn && account.profile == nil))
-            }
-            Section {
-                Link("Delete PulsHealth Account", destination: PulsHealthDatabase.deleteAccountURL)
-                    .tint(.red)
+        }
+        .navigationTitle("Profile").navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { Task { await save() } }
+                    .disabled(!canSave)
             }
         }
-        .navigationTitle("User").navigationBarTitleDisplayMode(.inline)
+        .onChange(of: model.server.id) { userIDText = model.config.userID }
         .task {
             guard !userIDLoaded else { return }
             userIDLoaded = true
             userIDText = model.config.userID
             await account.restore()
         }
+    }
+
+    private var detailsSection: some View {
+        Section {
+            LabeledContent("Name") {
+                TextField("Optional", text: name)
+                    .textContentType(.name)
+                    .multilineTextAlignment(.trailing)
+            }
+            LabeledContent("Email") {
+                TextField(signedIn ? "Required" : "Optional", text: email)
+                    .textContentType(.emailAddress).keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .multilineTextAlignment(.trailing)
+            }
+            if signedIn, account.profile != nil, emailChanged {
+                // The server asks for it before it changes a sign-in email.
+                SecureField("Current password", text: $currentPassword).textContentType(.password)
+            }
+            if let dob = dateOfBirth.wrappedValue {
+                DatePicker("Date of birth", selection: Binding(
+                    get: { dateOfBirth.wrappedValue ?? dob },
+                    set: { dateOfBirth.wrappedValue = $0 }
+                ), in: ...Date(), displayedComponents: .date)
+                .environment(\.timeZone, birthdayZone)
+                Button("Clear date of birth", role: .destructive) { dateOfBirth.wrappedValue = nil }
+            } else {
+                LabeledContent("Date of birth") {
+                    Button("Add") {
+                        var calendar = Calendar(identifier: .gregorian)
+                        calendar.timeZone = birthdayZone
+                        dateOfBirth.wrappedValue = calendar.startOfDay(
+                            for: calendar.date(byAdding: .year, value: -30, to: Date()) ?? Date())
+                    }
+                }
+            }
+            Picker("Biological sex", selection: biologicalSex) {
+                Text("Not set").tag(String?.none)
+                Text("Female").tag(String?.some("female"))
+                Text("Male").tag(String?.some("male"))
+                Text("Other").tag(String?.some("other"))
+            }
+        }
+        .disabled(account.busy || (signedIn && account.profile == nil))
+    }
+
+    /// The account keeps a birthday as a UTC day.
+    private var birthdayZone: TimeZone { signedIn ? TimeZone(secondsFromGMT: 0)! : .current }
+
+    private var accountSection: some View {
+        Section("PulsHealth account") {
+            if signedIn {
+                LabeledContent("Signed in", value: account.savedProfile?.email ?? "")
+                if account.profile == nil {
+                    Button("Reload Account") { Task { await account.restore() } }
+                }
+            }
+            if let problem = account.problem {
+                Text(problem).font(.subheadline).foregroundStyle(.red)
+            }
+            if signedIn {
+                Button("Sign Out", role: .destructive) {
+                    currentPassword = ""
+                    Task { await account.signOut() }
+                }
+            } else {
+                Button { signIn() } label: {
+                    HStack {
+                        Text("Sign In")
+                        Spacer()
+                        if account.busy || signingIn { ProgressView() }
+                    }
+                }
+            }
+            // In plain view, signed in or not (App Review 5.1.1(v)).
+            Link("Delete Account", destination: PulsHealthDatabase.deleteAccountURL)
+                .tint(.red)
+        }
+        .disabled(account.busy || signingIn)
+    }
+
+    @ViewBuilder private var userIDRows: some View {
+        if signedIn {
+            if let userID = account.profile?.userID {
+                LabeledContent("User ID") { Text(userID).font(.footnote.monospaced()).textSelection(.enabled) }
+            }
+        } else {
+            TextField("User ID (UUID)", text: $userIDText)
+                .font(.footnote.monospaced()).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .onChange(of: userIDText) { _, text in
+                    if let normalized = AppModel.normalizedUserID(text) { model.config.userID = normalized }
+                }
+            if !userIDValid { Text("Not a valid UUID.").font(.subheadline).foregroundStyle(.red) }
+            Button("Generate New ID") { userIDText = UUID().uuidString.lowercased() }
+        }
+    }
+
+    private func save() async {
+        guard signedIn else {
+            if await model.applyConfiguration() { dismiss() }
+            return
+        }
+        guard await account.save(currentPassword: currentPassword) else { return }
+        currentPassword = ""
+        // Keep the profile sent with this account's data consistent with the edit.
+        // A different server or user retains its separate local identity.
+        if let profile = account.savedProfile {
+            guard await model.updateAppliedAccountProfile(profile) else {
+                syncProfileIsBehind = true
+                account.problem = "Your account was saved. Wait for the current sync to finish, then save again to update this iPhone’s sync profile."
+                return
+            }
+        }
+        syncProfileIsBehind = false
+        dismiss()
     }
 
     private func signIn() {

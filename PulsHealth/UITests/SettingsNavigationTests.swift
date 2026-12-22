@@ -8,7 +8,7 @@ final class SettingsNavigationTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
         XCTAssertFalse(app.staticTexts["Concurrent types"].exists)
-        XCTAssertFalse(app.buttons["Delete PulsHealth Account"].exists)
+        XCTAssertFalse(app.buttons["Delete Account"].exists)
         XCTAssertFalse(app.buttons["Advanced"].exists)
         app.buttons["Connection history"].tap()
         XCTAssertTrue(app.navigationBars["Connection history"].waitForExistence(timeout: 5))
@@ -25,7 +25,8 @@ final class SettingsNavigationTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertFalse(app.buttons["Data requests"].exists)
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Version"].waitForExistence(timeout: 5))
+        let version = app.staticTexts.matching(NSPredicate(format: "label MATCHES 'PulsHealth [0-9.]+'")).firstMatch
+        XCTAssertTrue(version.waitForExistence(timeout: 5))
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Settings overview"
         screenshot.lifetime = .keepAlways

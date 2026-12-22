@@ -93,7 +93,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   device-only Keychain item, and is checked for expiry on every policy read; the
   standalone package remains unrestricted by default. Free sync supports five
   distinct types across raw readings and enabled aggregates, from the most
-  recent 30 days. An over-limit selection pauses in full. Raw queries clamp
+  recent 30 days, counted together over every server that is not paused
+  (`SyncAccessPolicy.typesElsewhere`, from `SubscriptionStore.currentPolicy(forServer:)`).
+  An over-limit selection pauses in full, on all of them. Raw queries clamp
   their predicate, and aggregates, rings, enrichment and reconciliation combine
   this date with HealthKit's readable-history limit. The existing recorded
   `readableSince` and widening checks reopen history after upgrading; never just
@@ -107,7 +109,20 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   confirms the upload (`HealthSyncEngine` → `recordUploadedBatch`). Persisting earlier
   loses data on crash. Re-sending the same page is safe: every insert is
   `ON CONFLICT DO NOTHING` on sample UUID, so the pipeline is idempotent end-to-end.
-- **Export never shares sync state.** Anchors and watermarks are keyed per type within the active saved destination
+- **Every server syncs, and none replaces another.** `AppModel.servers` holds a
+  `ServerModel` per server and user, each with its own `HealthSyncEngine`, state
+  directory, Keychain item, types and progress; `AppModel.server` is only the one
+  on screen. The first (`ServerModel.firstID`) stays in the files the app always
+  had, so an update moves nothing for someone with one server. A new address or
+  another user is one more connection, never a change of an existing one
+  (`AppModel.connect`, `ServerIdentity`). **What the person did not start sends
+  nothing:** servers an earlier version kept inactive are moved out paused
+  (`SyncStateStore.moveInactiveDestinations`), and a paused one is held back in
+  the engine and again in `HTTPSyncTransport.maySend` before each attempt. Only
+  Resume, or applying that server's own link or code again, ends a pause. Every
+  background path has to reach all of them: the observer at launch and
+  `catchUpInBackground` for those the scheduler does not run itself.
+- **Export never shares sync state.** Anchors and watermarks are keyed per type within a server's own state
   and advance whenever the transport returns
   normally, so an export through the app's engine (or `ExportFileTransport`
   given to it) would silently record every exported sample as delivered.
@@ -345,7 +360,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `make backup` first. See `server/README.md`, "Schema migrations".
 - **Actors.** `HealthSyncEngine`, `SyncStateStore`, and `SyncEventLog` are actors
   under Swift 6 strict concurrency (`BackgroundSyncScheduler` is a `Sendable` final
-  class). Views call them via `@MainActor` `AppModel`.
+  class). Views call them via `@MainActor` `AppModel` and `ServerModel`.
 - **iOS version gates.** State of Mind / effort scores / sleep apnea are
   `#available(iOS 18, *)`; `BGContinuedProcessingTask` is
   `#available(iOS 26, *)`. Gate new type support the same way. An API that
@@ -380,8 +395,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   connection test sends it the token and device ID), the screen always shows
   the host and "Not verified", and the link's own text is never
   shown (an unknown type is counted, not printed). Routes are sent only when
-  the link asks for them. `SetupLinkReview.commit` starts from the *applied*
-  configuration and drops the profile for a new destination, so nobody's name
+  the link asks for them. A link adds a server, or changes the one it already
+  leads to: `SetupLinkReview.commit` starts from that connection's applied
+  configuration or an empty one, so nobody's name
   or date of birth follows a link to someone else's server. A link never
   unlocks a plan. Older apps ignore the added items, so keep any change to them
   additive. `https://pulshealth.com/setup/` (`site/src/lib/setup-link.ts`, the
@@ -463,8 +479,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   page as an ordinary `puls://pair` code, through an
   `ASWebAuthenticationSession` (callback scheme `puls`, shared browser
   session) that the person starts on Connections → Database. That code fills a
-  `ServerFieldsDraft` (`fill(fromSignIn:domain:)`) and is tested, and Save &
-  Apply applies it, as with every pairing. Only a payload from that sheet or
+  `ServerFieldsDraft` (`fill(fromSignIn:domain:)`) and is tested, and nothing is
+  sent before Apply, as with every pairing. Only a payload from that sheet or
   from a confirmed link ever fills the fields. Whether the applied database
   is the PulsHealth one is derived, `PulsHealthDatabase.isSignedIn`:
   `SyncConfiguration.isSignedInDatabase` (the optional `signedInDatabaseURL`,
@@ -474,9 +490,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   fields as the person's own database, with a warning naming it, and the
   PulsHealth label always shows the host beside it.
   The screen's decisions live in `DatabaseSetup` (it starts from the
-  *applied* configuration). Delete PulsHealth Account (App Review 5.1.1(v),
+  *applied* configuration). Delete Account (App Review 5.1.1(v),
   `/account#delete-account`, whose `id` lives in `web/app/account/page.tsx`)
-  stays in Settings → User whether or not the iPhone is
+  stays in Settings → Profile whether or not the iPhone is
   connected: an iPhone paired through the account page's link in Safari is
   not marked. Changing any of this means changing
   `docs/privacy-policy.md` ("Where it goes", "If you use the developer's
@@ -589,7 +605,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   and never log an address.
 
 - **PulsHealth for businesses never holds a reading** (`docs/business.md`,
-  `web/lib/business/`, `036_business.sql`; off unless `WEB_BUSINESS`). Phones
+  `web/lib/business/`, `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`, `039_business_reminders.sql`; off unless `WEB_BUSINESS`). Phones
   send to the business's own server; here they only check in, and `phone.ts`
   refuses any field it does not name. Every business read or write goes through
   `inOrg(orgId, q => …)` as `business_app`, whose row-level security depends on
@@ -601,7 +617,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `server/ingest/collection_keys_test.go`. A definition cannot change once
   someone joined. Requests to an address a business typed go through
   `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
-  before it, and an account made for a business can pair no iPhone. The privacy
+  before it, and an account made for a business can pair no iPhone. Teammates are
+  accounts too, made and removed only through the owner-checked functions in `038`. The privacy
   policy lists what is stored: change them together.
 
 - **AI assistants connect over OAuth, and the token decides whose data.**

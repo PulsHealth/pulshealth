@@ -12,6 +12,7 @@ const columns: { heading: string; links: FooterLink[] }[] = [
       { title: "Get the app", href: APP_STORE_URL, external: true },
       { title: "App features", href: "/features/" },
       { title: "Pro & pricing", href: "/pricing/" },
+      { title: "For businesses", href: "/business/" },
       { title: "Dashboard", href: "https://app.pulshealth.com", external: true },
       { title: "Self-hosting", href: "/server/" },
     ],

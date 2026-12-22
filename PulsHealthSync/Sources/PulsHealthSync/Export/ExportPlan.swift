@@ -48,6 +48,9 @@ enum ExportPlan {
         config.serverURL = nil
         config.authToken = nil
         config.signedInDatabaseURL = nil
+        // A paused server's settings can be exported with; the files are not for it.
+        config.isPaused = false
+        config.isSetUpByLink = false
         config.userName = nil
         config.userEmail = nil
         config.userDateOfBirth = nil

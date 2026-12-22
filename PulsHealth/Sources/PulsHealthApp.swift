@@ -23,7 +23,7 @@ struct PulsHealthApp: App {
         #else
         subscriptions = SubscriptionStore()
         #endif
-        let engine = HealthSyncEngine(accessPolicy: { await subscriptions.currentPolicy() })
+        let engine = HealthSyncEngine(accessPolicy: { await subscriptions.currentPolicy(forServer: ServerModel.firstID) })
         let model = AppModel(engine: engine, subscriptions: subscriptions)
         _model = State(initialValue: model)
         reminderTaps = ReminderTaps { membership in
@@ -80,7 +80,7 @@ struct PulsHealthApp: App {
                 guard previous != phase else { return }
                 Task {
                     await model.ensureBackgroundCatchupScheduled()
-                    await model.engine.store.persistNow()
+                    await model.persistNow()
                 }
             default:
                 break

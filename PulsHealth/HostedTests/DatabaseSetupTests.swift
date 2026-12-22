@@ -4,7 +4,7 @@ import PulsHealthSync
 @testable import PulsHealth
 
 /// Connections → Database's decisions (`DatabaseSetup`): what the screen starts
-/// from, what Save & Apply commits, and when a sign-in's code is done.
+/// from, what it commits and which server its fields lead to.
 final class DatabaseSetupTests: XCTestCase {
     private let user = "5ea4d000-0000-4000-8000-0000000000aa"
     private let mine = URL(string: "https://mine.example.test")!
@@ -86,19 +86,17 @@ final class DatabaseSetupTests: XCTestCase {
             "a scan is always for your own database")
     }
 
-    /// Your own database is applied; Save & Apply on the PulsHealth path
-    /// raises the server-change prompt, which is cancelled, so the staged
-    /// draft now holds the PulsHealth values. Coming back must show the
-    /// database that is still syncing, and saving must keep it — not commit
+    /// The staged draft can name another server than the one that is syncing.
+    /// Coming back must show the latter, and saving must keep it — not commit
     /// empty fields and disconnect it.
-    func testACancelledServerChangeDoesNotHideTheAppliedDatabase() throws {
+    func testAStagedDraftDoesNotHideTheAppliedDatabase() throws {
         let applied = ownConfiguration()
         var draft = applied
         var first = DatabaseSetup(applied: applied)
         first.choose(.pulsHealth)
         first.receiveSignIn(signInPayload())
         XCTAssertTrue(first.commit(to: &draft))
-        XCTAssertEqual(draft.serverURL, hosted, "staged, then the prompt is cancelled")
+        XCTAssertEqual(draft.serverURL, hosted, "staged, not applied")
 
         var again = DatabaseSetup(applied: applied)
         XCTAssertEqual(again.destination, .own)
@@ -107,33 +105,6 @@ final class DatabaseSetupTests: XCTestCase {
         XCTAssertEqual(draft.serverURL, mine)
         XCTAssertEqual(draft.authToken, "own-token")
         XCTAssertFalse(draft.isSignedInDatabase)
-    }
-
-    /// Once the sign-in's code is applied — by this screen, or by the
-    /// server-change prompt it raised — the screen stops asking for Save &
-    /// Apply. Not before.
-    func testASignInIsDoneOnceItIsApplied() {
-        var setup = DatabaseSetup(applied: ownConfiguration())
-        setup.receiveSignIn(signInPayload())
-        var draft = ownConfiguration()
-        XCTAssertTrue(setup.commit(to: &draft))
-
-        // The prompt is still up, or was cancelled: what is applied is unchanged.
-        setup.settle(applied: ownConfiguration())
-        XCTAssertNotNil(setup.signedIn)
-
-        // Another code for the same database (a new token) is not this one.
-        var otherToken = SyncConfiguration()
-        var other = DatabaseSetup(applied: SyncConfiguration())
-        other.receiveSignIn(signInPayload(token: "another-token"))
-        XCTAssertTrue(other.commit(to: &otherToken))
-        setup.settle(applied: otherToken)
-        XCTAssertNotNil(setup.signedIn)
-
-        // Applied.
-        setup.settle(applied: draft)
-        XCTAssertNil(setup.signedIn)
-        XCTAssertEqual(setup.destination, .pulsHealth)
     }
 
     func testSaveAndApplyCommitsOnlyTheChosenFields() {
@@ -200,40 +171,31 @@ final class DatabaseSetupTests: XCTestCase {
         XCTAssertFalse(PulsHealthDatabase.isSignedIn(legacy))
         XCTAssertEqual(DatabaseSetup(applied: legacy).destination, .own)
     }
-    func testReopeningStagedManagedDestinationRestoresItsPairing() {
-        let config = hostedConfiguration()
-        let staged = DatabaseSetup(applied: config, isStaged: true)
-        XCTAssertEqual(staged.destination, .pulsHealth)
-        XCTAssertEqual(staged.signedIn?.validatedURL, config.serverURL)
-        XCTAssertEqual(staged.signedIn?.token, config.authToken)
-        XCTAssertNotNil(staged.fieldsForChoice, "reopening must not request another browser pairing")
-    }
 
-    func testNewConnectionsReviewBeforeCommittingPairingFields() {
-        let applied = SyncConfiguration()
-        var setup = DatabaseSetup(applied: applied)
-        setup.receivePairing(signInPayload())
-        XCTAssertTrue(setup.needsInitialSyncReview(applied: applied, saved: []))
-        XCTAssertNotNil(setup.own.pairedUserID, "preview must not consume the pairing")
-        XCTAssertNil(applied.serverURL)
+    /// Which server the fields lead to decides whether one is added or updated.
+    /// Asking must not use up the pairing's user ID.
+    func testTheFieldsNameTheServerTheyLeadTo() {
+        XCTAssertNil(DatabaseSetup(applied: SyncConfiguration(), preferred: .own).identity(in: SyncConfiguration()))
+        XCTAssertNil(DatabaseSetup(applied: SyncConfiguration(), preferred: .pulsHealth).identity(in: SyncConfiguration()))
 
-        var hosted = DatabaseSetup(applied: applied)
-        hosted.receiveSignIn(signInPayload())
-        XCTAssertTrue(hosted.needsInitialSyncReview(applied: applied, saved: []))
-        XCTAssertNotNil(hosted.signedIn?.pairedUserID)
+        let paired = ServerIdentity(url: hosted, userID: user)
+        var own = DatabaseSetup(applied: SyncConfiguration())
+        own.receivePairing(signInPayload())
+        XCTAssertEqual(own.identity(in: SyncConfiguration()), paired)
+        XCTAssertNotNil(own.own.pairedUserID)
+        var signedIn = DatabaseSetup(applied: SyncConfiguration())
+        signedIn.receiveSignIn(signInPayload())
+        XCTAssertEqual(signedIn.identity(in: SyncConfiguration()), paired)
+        XCTAssertNotNil(signedIn.signedIn?.pairedUserID)
 
+        let current = ServerIdentity(configuration: ownConfiguration())
         var edited = DatabaseSetup(applied: ownConfiguration())
-        XCTAssertFalse(edited.needsInitialSyncReview(applied: ownConfiguration(), saved: []))
         edited.own.tokenText = "replacement-token"
-        XCTAssertFalse(edited.needsInitialSyncReview(applied: ownConfiguration(), saved: []), "token rotation resumes the same destination")
-        var newUser = ownConfiguration()
-        newUser.userID = user
-        XCTAssertTrue(edited.needsInitialSyncReview(applied: ownConfiguration(), draft: newUser, saved: []),
-                      "a staged User ID is the identity Apply will actually use")
+        XCTAssertEqual(edited.identity(in: ownConfiguration()), current, "a new key is not a new server")
         edited.receivePairing(signInPayload())
-        XCTAssertTrue(edited.needsInitialSyncReview(applied: ownConfiguration(), saved: []), "a new destination also reviews")
+        XCTAssertEqual(edited.identity(in: ownConfiguration()), paired)
         edited.own.urlText = ""
-        XCTAssertFalse(edited.needsInitialSyncReview(applied: ownConfiguration(), saved: []), "disconnect never starts a first sync")
+        XCTAssertNil(edited.identity(in: ownConfiguration()))
     }
 
     func testEditingConnectionFieldsRejectsAnInflightResultEvenAfterReverting() {

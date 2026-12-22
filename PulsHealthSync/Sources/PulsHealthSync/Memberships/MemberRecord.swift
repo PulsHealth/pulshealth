@@ -50,6 +50,10 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     public internal(set) var hasCaughtUp = false
     /// Confirmed by the server since the last check-in that was answered.
     var counts: [String: Count] = [:]
+    /// Up to where days and routes have been counted, by item. Optional, like
+    /// `lastRoute`: a connection saved by an earlier build has neither.
+    var countedThrough: [String: Date]?
+    var lastRoute: UUID?
     /// A check-in whose answer never came. It goes again before the next one.
     var outbox: MemberCheckIn?
     var readableSince: Date?
@@ -125,15 +129,43 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     }
 
     /// Notes what the server confirmed. `bytes` is the whole upload's.
+    ///
+    /// Each day and each route counts once. The engine sends them oldest first,
+    /// and the last week's again every time, for what reached Health late.
     mutating func count(_ batch: SyncBatch, bytes: Int, at now: Date = Date()) {
-        var records: [String: Int] = [:]
-        for sample in batch.samples { records[sample.type, default: 0] += 1 }
-        for row in batch.aggregates where row.value != nil { records[MemberInvitation.daily + row.type, default: 0] += 1 }
-        if !batch.routes.isEmpty { records[MemberInvitation.routes] = batch.routes.count }
-        let total = records.values.reduce(0, +)
-        for (key, number) in records {
+        var confirmed: [String: Int] = [:]
+        var new: [String: Int] = [:]
+        var through = countedThrough ?? [:]
+        for sample in batch.samples {
+            confirmed[sample.type, default: 0] += 1
+            new[sample.type, default: 0] += 1
+        }
+        for row in batch.aggregates.sorted(by: { $0.bucketStart < $1.bucketStart }) where row.value != nil {
+            let key = MemberInvitation.daily + row.type
+            confirmed[key, default: 0] += 1
+            guard row.bucketStart > through[key] ?? .distantPast else { continue }
+            new[key, default: 0] += 1
+            through[key] = row.bucketStart
+        }
+        for route in batch.routes {
+            guard let start = route.points.first?.t, let end = route.points.last?.t else { continue }
+            let key = MemberInvitation.routes
+            confirmed[key, default: 0] += 1
+            let last = through[key] ?? .distantPast
+            // A long route goes in several uploads, one part after the other.
+            if start > last, route.workoutUUID != lastRoute {
+                new[key, default: 0] += 1
+                lastRoute = route.workoutUUID
+            }
+            through[key] = max(last, end)
+        }
+        countedThrough = through
+        let total = confirmed.values.reduce(0, +)
+        for (key, number) in new {
             counts[key, default: Count()].records += number
             counts[key, default: Count()].bytes += bytes * number / total
+        }
+        for key in confirmed.keys {
             sent[key] = now
             silent.removeAll { $0 == key }
         }

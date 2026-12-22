@@ -78,12 +78,14 @@ Everything in this repository is in scope, in particular:
   a reading to PulsHealth's server, or its member token anywhere but the
   PulsHealth server it came from; and the PulsHealth database's
   sign-in sheet: a payload it did not return filling the fields, or one it did
-  being applied without Save & Apply; health data written anywhere
+  being applied without the person choosing it; health data sent to a server that
+  is paused or was removed, one server receiving what was chosen for another, or
+  its token reaching another; health data written anywhere
   the user did not ask for — the one intended case is an on-device export,
   staged in the app's temporary directory and handed to the share sheet, so an
   export that lingers, lands somewhere else, or carries the token or profile
-  is in scope; data sent anywhere other than the configured server
-  or a destination the user approved for one export or copy.
+  is in scope; data sent anywhere other than the servers the
+  person set up or a destination the user approved for one export or copy.
 - **Compose stack and schema** (`server/docker-compose.yml`, `server/db/migrations`):
   defaults that expose a service or credential more widely than documented.
 - **Web viewer** (`web/`): as deployed the documented way — bound to loopback
@@ -421,7 +423,7 @@ The [hosted operations runbook](docs/hosted-operations.md) defines operator acce
 
 ## Optional iPhone account access
 
-Settings → User signs in independently of Health sync. A same-origin protected
+Settings → Profile signs in independently of Health sync. A same-origin protected
 browser POST issues a five-minute one-use code with a SHA-256 PKCE challenge;
 the handoff is bound to the live authorizing browser session and cascades away
 on its revocation or password reset. Exchange locks the account before a fresh

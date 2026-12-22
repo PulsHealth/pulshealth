@@ -25,7 +25,7 @@ struct PulsHealthConnectionSetupView: View {
                             Text(connecting ? "Signing in…" : "Sign in")
                         }.frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .filledButtonStyle()
                     .controlSize(.large)
                     .disabled(connecting)
                     if let problem { ConnectionNotice(title: "Couldn’t connect", message: problem) }
@@ -52,21 +52,12 @@ struct PulsHealthConnectionSetupView: View {
                 guard PulsHealthDatabase.isUnderDomain(payload.serverURL) else {
                     throw CollectionError("The returned connection is not a PulsHealth server.")
                 }
-                var setup = DatabaseSetup(applied: model.appliedConfig, preferred: .pulsHealth)
+                var setup = DatabaseSetup(applied: SyncConfiguration(), preferred: .pulsHealth)
                 guard setup.receiveSignIn(payload) else {
                     throw CollectionError("The database connection could not be prepared. Sign in again.")
                 }
-                let isNew = setup.needsInitialSyncReview(
-                    applied: model.appliedConfig, draft: model.config, saved: model.savedDestinations)
-                let committed = isNew
-                    ? setup.commitNewConnection(to: &model.config)
-                    : setup.commit(to: &model.config)
-                guard committed else {
-                    throw CollectionError("The database connection could not be prepared. Sign in again.")
-                }
                 model.noteSignInPairing(payload)
-                model.isSettingUpInitialSync = true
-                model.initialSyncReviewRequested = UUID()
+                problem = await model.connect(setup)
             case .cancelled: return
             case .failed(let message): problem = message
             }

@@ -115,6 +115,8 @@ struct RootView: View {
             #if DEBUG && targetEnvironment(simulator)
             if UserDefaults.standard.bool(forKey: "PulsPreviewSyncReview") {
                 SyncReviewFixtureView()
+            } else if UserDefaults.standard.bool(forKey: "PulsPreviewTypeSync") {
+                TypeSyncPreview()
             } else if let dates = UserDefaults.standard.string(forKey: "PulsPreviewGroupReview") {
                 CollectionReviewFixtureView(hasNoEnd: dates == "noEnd")
             } else {
@@ -143,12 +145,16 @@ struct RootView: View {
         }
         .onChange(of: model.memberships.connectionToOpen) { _, id in
             guard let id else { return }
-            syncPath = [.member(id)]; selection = .sync
+            selection = .sync
+            // After the tab is there: a page pushed with it has no title.
+            Task { syncPath = [.member(id)] }
             model.memberships.connectionToOpen = nil
         }
         .onChange(of: model.sharing.returnToConnections) {
             syncPath = []; connectionsNavigationID = UUID(); selection = .sync
         }
+        // Chosen in Settings or Explore: a page left open here was about another.
+        .onChange(of: model.server.id) { if selection != .sync { syncPath = [] } }
         .onChange(of: model.initialSyncReviewRequested) {
             syncPath = [.personal]; selection = .sync
         }
@@ -162,7 +168,7 @@ struct RootView: View {
             else { offerSyncReviewOnReturn() }
         }
         // Sync users can return to any tab after days of background uploads.
-        .reviewRequestOpportunity(.sync, blocked: model.appliedConfig.serverURL == nil || model.syncPausedByPlan)
+        .reviewRequestOpportunity(.sync, blocked: !model.syncsSomewhere)
         // An incoming `puls://` link asks before it fills anything. While the
         // first-run flow covers this view the prompt is OnboardingView's; and
         // it waits its turn behind the server-change prompt, which can be up
@@ -179,10 +185,10 @@ struct RootView: View {
         // from here.
         .onChange(of: model.pairingAwaitsSyncTab) { _, waiting in
             guard waiting else { return }
-            syncPath = [.server(scan: false)]
+            syncPath = [.server(scan: false, choice: .own)]
             selection = .sync
         }
-        // Save & Apply on Settings, the User page, the Database screen or the
+        // Save & Apply on Settings, the Profile page, the Database screen or the
         // Connections tab's Apply bar can all raise the server/user-change prompt; show it
         // above every tab.
         .serverChangePrompt()
@@ -231,9 +237,9 @@ struct RootView: View {
                     // The Raw Samples and Aggregates pickers are pushed on this
                     // stack, so their Apply/Discard bar belongs to the tab, not
                     // to a screen that could be popped with edits still staged.
-                    .safeAreaInset(edge: .bottom) { PendingChangesBar() }
+                    .safeAreaInset(edge: .bottom) { PendingChangesBar(isAtList: syncPath.isEmpty) }
                     .tabItem { Label("Connections", systemImage: "server.rack") }
-                    .badge(model.hasPendingChanges ? "•" : nil)
+                    .badge(model.servers.contains(where: \.hasPendingChanges) ? "•" : nil)
                     .tag(Tab.sync)
                 NavigationStack { SettingsView() }
                     .tabItem { Label("Settings", systemImage: "gearshape.fill") }
@@ -242,7 +248,7 @@ struct RootView: View {
     }
     private func offerSyncReviewOnReturn() {
         guard scenePhase == .active, !model.reviewRequestsBlocked,
-              model.appliedConfig.serverURL != nil, !model.syncPausedByPlan else { return }
+              model.syncsSomewhere else { return }
         model.reviews.offerSyncOnReturn()
     }
 

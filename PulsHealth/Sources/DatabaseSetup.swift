@@ -13,39 +13,30 @@ enum DatabaseDestination: Hashable {
 
 /// Connections → Database's state and decisions, kept out of the view so they can
 /// be tested (`DatabaseSetupTests`): what the screen starts from, which
-/// fields Save & Apply commits, and when a sign-in's pairing code has been
-/// applied and stops asking to be.
+/// fields it commits and which server they lead to.
 struct DatabaseSetup: Equatable {
     /// The choice at the top. Nil until one is made on an install with no
     /// database: the screen asks rather than picking for the person.
     var destination: DatabaseDestination?
     /// Your own database's fields.
     var own: ServerFieldsDraft
-    /// The pairing code the PulsHealth sign-in sheet handed back this visit,
-    /// until it is applied (`settle(applied:)`).
+    /// The pairing code the PulsHealth sign-in sheet handed back this visit.
     private(set) var signedIn: ServerFieldsDraft?
 
     /// Starts from the *applied* configuration, what is actually syncing, not
-    /// the staged draft. The two differ after a Save & Apply whose
-    /// server-change prompt was cancelled: the draft keeps the values that
-    /// were not applied. Starting from those would show one database while
-    /// another keeps syncing, and the next Save & Apply would commit them
-    /// unseen — emptied fields, say, disconnecting the database that works.
+    /// the staged draft, whose values may never have been applied. Starting
+    /// from those would show one server while another keeps syncing, and
+    /// saving would commit them unseen.
     ///
     /// Your own database's fields never start with the PulsHealth database's
     /// URL and token in them.
     ///
-    /// `preferred` is the choice the person already made before arriving (the
-    /// Connections tab's first-time screen); it applies only on an install with no
-    /// database, where the screen would otherwise ask.
-    init(
-        applied: SyncConfiguration, scanOnArrival: Bool = false,
-        preferred: DatabaseDestination? = nil, isStaged: Bool = false
-    ) {
+    /// `preferred` is the choice the person already made before arriving. It
+    /// applies to a new connection, where the screen would otherwise ask.
+    init(applied: SyncConfiguration, scanOnArrival: Bool = false, preferred: DatabaseDestination? = nil) {
         if PulsHealthDatabase.isSignedIn(applied) {
             destination = .pulsHealth
             own = ServerFieldsDraft()
-            signedIn = isStaged ? ServerFieldsDraft(configuration: applied) : nil
         } else {
             destination = applied.serverURL != nil || scanOnArrival ? .own : preferred
             own = ServerFieldsDraft(configuration: applied)
@@ -108,20 +99,16 @@ struct DatabaseSetup: Equatable {
         }
     }
 
-    /// A new server/user identity needs a review before its first upload.
-    /// Preview a copy so merely opening review never consumes a paired user ID
-    /// or writes connection fields into the shared configuration draft.
-    func needsInitialSyncReview(
-        applied: SyncConfiguration, draft: SyncConfiguration? = nil, saved: [SavedSyncDestination]
-    ) -> Bool {
-        var preview = draft ?? applied
-        var copy = self
-        guard copy.commit(to: &preview), let identity = ServerIdentity(configuration: preview) else { return false }
-        return identity != ServerIdentity(configuration: applied)
-            && !saved.contains { $0.identity == identity }
+    /// The server and user the current choice's fields lead to, once they are
+    /// written into `configuration`. Works on copies: asking must not use up a
+    /// paired user ID. Nil when there is nothing to connect to yet.
+    func identity(in configuration: SyncConfiguration) -> ServerIdentity? {
+        var (copy, configuration) = (self, configuration)
+        guard copy.commit(to: &configuration) else { return nil }
+        return ServerIdentity(configuration: configuration)
     }
 
-    /// Add Database / Save & Apply: writes the current choice's fields into
+    /// Continue / Save changes: writes the current choice's fields into
     /// the configuration draft. False, and nothing written, when the choice has
     /// nothing to commit (none made, or no sign-in yet).
     mutating func commit(to configuration: inout SyncConfiguration) -> Bool {
@@ -129,9 +116,8 @@ struct DatabaseSetup: Equatable {
         case .pulsHealth:
             guard var draft = signedIn else { return false }
             draft.commit(to: &configuration)
-            // The paired user ID is in the configuration draft now, whichever
-            // way a server-change prompt goes; holding on to it would
-            // overwrite a later edit on the User page.
+            // The paired user ID is in the configuration draft now; holding on
+            // to it would overwrite a later edit on the Profile page.
             draft.markCommitted()
             signedIn = draft
         case .own:
@@ -151,18 +137,6 @@ struct DatabaseSetup: Equatable {
         configuration.aggregates = []
         configuration.startDate = SyncConfiguration().startDate
         return true
-    }
-
-    /// Drops the sign-in's code once the applied configuration is that
-    /// database with that token: after this screen's Save & Apply, or after
-    /// the server-change prompt it raised was confirmed. Until then the
-    /// screen keeps asking for Save & Apply — and stops as soon as it is done.
-    mutating func settle(applied: SyncConfiguration) {
-        guard let signedIn, PulsHealthDatabase.isSignedIn(applied),
-              applied.serverURL == signedIn.validatedURL,
-              applied.authToken == signedIn.token
-        else { return }
-        self.signedIn = nil
     }
 }
 

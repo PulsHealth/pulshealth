@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PublicFrame } from "@/components/business/Frame";
+import { requireBusiness } from "@/lib/business/config";
+import { EVENTS } from "@/lib/business/events";
 import { STATUS_MEANINGS } from "@/lib/business/status";
 
 export const dynamic = "force-dynamic";
@@ -24,18 +26,73 @@ const ERRORS: [string, string][] = [
   ["429 too_many_requests", "Wait for Retry-After seconds. The limit is about 10 calls a second."],
 ];
 
+const invite = (base: string) => `curl ${base}/v1/collections/col_…/invites \\
+  -H "Authorization: Bearer puls_live_…" \\
+  -H "Content-Type: application/json" \\
+  -d '{"ref": "c-1074", "label": "Elio G."}'
+
+{
+  "id": "0b7f4c1e-…",
+  "ref": "c-1074",
+  "label": "Elio G.",
+  "url": "${base}/join/…",
+  "userId": "5ea4d000-0000-4000-8000-000000000001",
+  "createdAt": 1797857280000,
+  "openedAt": null,
+  "usedAt": null
+}`;
+const member = (base: string) => `curl ${base}/v1/collections/col_…/members/c-1074 \\
+  -H "Authorization: Bearer puls_live_…"
+
+{
+  "id": "mem_4F7K2M9QXW3T",
+  "ref": "c-1074",
+  "name": "Elio Garnier",
+  "status": "check_access",
+  "statusSince": 1797857280000,
+  "joinedAt": 1797080700000,
+  "lastCheckIn": 1797857280000,
+  "lastSent": 1797857280000,
+  "covered": true,
+  "types": [
+    { "type": "HKQuantityTypeIdentifierBodyMass", "access": "probably_off", "lastSent": 1797080700000 }
+  ],
+  "unavailable": [],
+  "turnedOff": [],
+  "userId": "5ea4d000-0000-4000-8000-000000000001",
+  "fixUrl": "${base}/fix/…"
+}`;
+const START: [string, string][] = [
+  ["Create a collection", "Choose the data types and enter your server’s address."],
+  ["Add its key to your server", "One line for the PulsHealth server, or the few lines of code below for your own. Then press “Test the connection”."],
+  ["Create an API key", "It is on the Developers page and works for all your collections."],
+  ["Make a link for each person", "Do it when they sign up in your app, and pass your own ID for them. The same ID finds them later."],
+  ["Listen for changes", "Add a webhook, or ask for one person’s status when you show their page."],
+];
+const CONTENTS: [string, string][] = [["start", "Start here"], ["server", "Your server"], ["api", "API"], ["status", "Status"], ["webhooks", "Webhooks"], ["errors", "Errors"]];
+
 function Rows({ rows }: { rows: [string, string][] }) {
   return <div className="biz-panel flush biz-scroll"><table className="biz-table"><tbody>{rows.map(([k, v]) => <tr key={k}><td className="biz-mono" style={{ color: "var(--fg)", minWidth: 240 }}>{k}</td><td>{v}</td></tr>)}</tbody></table></div>;
 }
 
 export default function DocsPage() {
+  const { base } = requireBusiness();
   return (
     <PublicFrame>
-      <article className="biz-page text">
+      <div className="biz-page biz-docs">
+      <nav aria-label="On this page">{CONTENTS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+      <article className="biz-stack" style={{ gap: 40, minWidth: 0 }}>
         <div>
           <h1>Developer documentation</h1>
           <p className="biz-lead">Readings go from each iPhone to your server. This API is about the connection: who joined, whether data arrives, and who needs help. It never returns a health value.</p>
         </div>
+
+        <section className="biz-stack" id="start">
+          <h2>Start here</h2>
+          <ol className="biz-steps">
+            {START.map(([title, words], i) => <li key={title} className="biz-item" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}><span className="mark" aria-hidden="true">{i + 1}</span><div className="grow"><h3>{title}</h3><p className="biz-soft">{words}</p></div></li>)}
+          </ol>
+        </section>
 
         <section className="biz-stack" id="server">
           <h2>What your server needs</h2>
@@ -57,9 +114,14 @@ const ok = sent.length === token.length && timingSafeEqual(sent, Buffer.from(tok
 
         <section className="biz-stack" id="api">
           <h2>API</h2>
-          <p className="biz-soft">Create a key on your collection’s Developers page and send it from your server, never from an app or a web page. Times are in milliseconds since 1970.</p>
+          <p className="biz-soft">Create a key on the Developers page and send it from your server, never from an app or a web page. Times are in milliseconds since 1970.</p>
           <pre className="biz-code">Authorization: Bearer puls_live_…</pre>
           <Rows rows={CALLS} />
+          <h3>Make a link</h3>
+          <pre className="biz-code">{invite(base)}</pre>
+          <p className="biz-soft">Show url to the person as a link or a QR code. It works once. userId is the X-User-ID their iPhone will send to your server.</p>
+          <h3>Look someone up</h3>
+          <pre className="biz-code">{member(base)}</pre>
         </section>
 
         <section className="biz-stack" id="status">
@@ -84,6 +146,8 @@ const want = createHmac("sha256", process.env.SIGNING_SECRET)
   .update(t + "." + rawBody).digest("hex");
 const ok = timingSafeEqual(Buffer.from(v1), Buffer.from(want))
   && Math.abs(Date.now() - Number(t)) < 300_000;`}</pre>
+          <h3>Every event</h3>
+          <Rows rows={EVENTS} />
         </section>
 
         <section className="biz-stack" id="errors">
@@ -91,8 +155,9 @@ const ok = timingSafeEqual(Buffer.from(v1), Buffer.from(want))
           <p className="biz-soft">Every error is {"{"}&quot;error&quot;: &quot;…&quot;, &quot;message&quot;: &quot;…&quot;{"}"}.</p>
           <Rows rows={ERRORS} />
         </section>
-        <p className="biz-muted">Questions? <a className="biz-link" href="mailto:support@pulshealth.com">support@pulshealth.com</a>. No plan yet? <Link className="biz-link" href="/business/waitlist">Join the waitlist</Link></p>
+        <p className="biz-muted"><Link className="biz-link" href="/business/contact">Ask a question</Link></p>
       </article>
+      </div>
     </PublicFrame>
   );
 }

@@ -24,18 +24,16 @@ struct ConnectionsView: View {
                         ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.name, status: "Not created", symbol: "square.and.pencil")
                     }
                 }
-                ForEach(model.savedDestinations) { destination in
-                    NavigationLink(value: ConnectionPresentation.route(destinationID: destination.id, activeID: model.activeDestinationID)) {
-                        let active = destination.id == model.activeDestinationID
-                        let name = model.connectionName(destination)
-                        let receipt = active ? lastPersonalReceipt : "Inactive server"
-                        ConnectionRow(title: name,
-                                      ownership: "Personal", detail: name == destination.identity.serverLabel ? receipt : "\(destination.identity.serverLabel) · \(receipt)",
-                                      status: personalStatus(active: active), symbol: "externaldrive")
+                // Its page shows the server on screen, so opening one selects it.
+                ForEach(model.servers.filter { $0.isConnected || $0.isSettingUpInitialSync }) { server in
+                    Button {
+                        model.select(server)
+                        path.append(.personal)
+                    } label: {
+                        ConnectionRow(
+                            title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal",
+                            detail: server.connectionDetail, status: server.connectionStatus, symbol: "externaldrive")
                     }
-                }
-                if model.isSettingUpInitialSync {
-                    NavigationLink(value: SyncRoute.personal) { Label("Finish server setup", systemImage: "checklist") }
                 }
                 ForEach(model.sharing.requests.filter { $0.status == "open" }) { request in
                     NavigationLink(value: SyncRoute.organizer(request.id)) { organizerRow(request) }
@@ -79,13 +77,13 @@ struct ConnectionsView: View {
                     }
                 }
             }
-            if !history && model.savedDestinations.isEmpty && model.sharing.requests.isEmpty && enrollments.isEmpty && memberships.isEmpty && !model.isSettingUpInitialSync {
+            if !history && !model.servers.contains(where: { $0.isConnected || $0.isSettingUpInitialSync }) && model.sharing.requests.isEmpty && enrollments.isEmpty && memberships.isEmpty {
                 VStack(spacing: 14) {
                     Image(systemName: "server.rack").font(.system(size: 38, weight: .light)).foregroundStyle(.tint)
                         .frame(width: 76, height: 76).background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
                     Text("Where should your data go?").font(.title2.bold()).multilineTextAlignment(.center)
                     Text("Connect a server, or share with someone.").foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    NavigationLink("Add a connection", value: SyncRoute.addConnection).buttonStyle(.borderedProminent).controlSize(.large)
+                    NavigationLink("Add a connection", value: SyncRoute.addConnection).filledButtonStyle().controlSize(.large)
                 }.frame(maxWidth: .infinity).padding(.vertical, 48)
             }
             // Quiet, and only once there is something behind it.
@@ -106,22 +104,32 @@ struct ConnectionsView: View {
         .task { await model.sharing.refresh() }
         .refreshable { await model.sharing.refresh() }
     }
-    private var lastPersonalReceipt: String {
-        model.statuses.compactMap(\.state.lastSyncAt).max().map { "Last sync \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "No sync recorded yet"
-    }
-    private func personalStatus(active: Bool) -> String {
-        if !active { return "Inactive" }
-        if model.syncPausedByPlan { return "Paused by plan" }
-        if model.backfillActive || model.isSyncingAll { return "Syncing" }
-        if model.typesFailed > 0 { return "Needs attention" }
-        return model.statuses.contains { $0.state.lastSyncAt != nil } ? "Synced" : "Active"
-    }
     private func organizerRow(_ r: CollectionRequest) -> some View {
         ConnectionRow(title: r.title, ownership: "You organize · \(r.participantCount ?? 0) participants",
                       detail: r.lastContribution.map { "Last contribution \(Date(timeIntervalSince1970: Double($0)/1000).formatted(date: .abbreviated, time: .shortened))" } ?? "No contributions yet",
                       status: r.status == "closed" ? "Closed" : (r.participantCount ?? 0) == 0 ? "Awaiting participants" : "Open", symbol: "person.2")
     }
 }
+private extension ServerModel {
+    /// Set up by someone else's link. On screen it is theirs, like a business.
+    var sharesWithSomeone: Bool { (isConnected ? appliedConfig : config).isSetUpByLink }
+
+    /// The address, unless the name is it already, and the last sync.
+    var connectionDetail: String {
+        let receipt = lastSync.map { "Last sync \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Nothing sent yet"
+        return [address == name ? nil : address, receipt].compactMap(\.self).joined(separator: " · ")
+    }
+
+    var connectionStatus: String {
+        if !isConnected { return "Finish setup" }
+        if isPaused { return "Paused" }
+        if syncPausedByPlan { return "Paused by plan" }
+        if backfillActive || isSyncingAll { return "Syncing" }
+        if typesFailed > 0 { return "Needs attention" }
+        return lastSync == nil ? "Active" : "Synced"
+    }
+}
+
 /// Quiet cards match the Connections mockups without List's row chrome.
 struct ConnectionPage<Content: View>: View {
     @ViewBuilder var content: () -> Content
@@ -153,7 +161,7 @@ struct ConnectionRow: View {
     var symbol: String
     private var statusColor: Color {
         if status == "Syncing" { return .blue }
-        if ["Paused", "Needs attention", "Paused by plan", "Check Health access"].contains(status) { return .orange }
+        if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup"].contains(status) { return .orange }
         if ["Open", "Awaiting participants"].contains(status) { return .purple }
         if ["Synced", "Active"].contains(status) { return .green }
         return .secondary
@@ -228,35 +236,6 @@ struct ShareWithSomeoneView: View {
         }
     }
 }
-struct PersonalConnectionView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let destination: SavedSyncDestination
-    @Binding var path: [SyncRoute]
-    @State private var remove = false
-    var body: some View {
-        List {
-            LabeledContent("Server", value: destination.identity.serverLabel)
-            LabeledContent("User ID", value: destination.userID).textSelection(.enabled)
-            LabeledContent("Status", value: destination.id == model.activeDestinationID ? "Selected server" : "Inactive")
-            if destination.id == model.activeDestinationID {
-                NavigationLink("Data, activity & sync controls", value: SyncRoute.personal)
-            } else {
-                Button("Use this server") { Task { if await model.switchDestination(id: destination.id) { path.append(.personal) } } }
-            }
-            Button("Remove connection", role: .destructive) { remove = true }
-            if let error = model.lastErrorMessage { Text(error).foregroundStyle(.red) }
-            NavigationLink("Connection settings", value: SyncRoute.connectionSettings(destination.id))
-        }.navigationTitle(model.connectionName(destination))
-        .fullScreenCover(isPresented: $remove) {
-            ConnectionRemovalView(destination: destination) {
-                let removed = await model.unpairDestination(id: destination.id)
-                if removed { model.sharing.returnToConnections = UUID() }
-                return removed
-            }
-        }
-    }
-}
 
 /// Register exactly once at the Connections stack root, never on a pushed page.
 struct ConnectionRouteView: View {
@@ -269,14 +248,12 @@ struct ConnectionRouteView: View {
         case .account: UserView(account: model.sharing.account)
         case .addConnection: AddConnectionView()
         case .ownDatabase: ServerSettingsView(scanOnArrival: false, preferred: .own)
-        case .connectionSettings(let id): ConnectionSettingsView(destinationID: id)
+        case .connectionSettings: ConnectionSettingsView()
         case .managedDatabase: PulsHealthConnectionSetupView()
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
         case .createRequest: AskForDataView()
         case .history: ConnectionsView(path: $path, history: true)
-        case .personalDestination(let id):
-            if let destination = model.savedDestinations.first(where: { $0.id == id }) { PersonalConnectionView(destination: destination, path: $path) }
         case .organizer(let id): OrganizerConnectionView(requestID: id)
         case .contribution(let id): SharingDetailView(enrollmentID: id)
         case .participants(let id): CollectionParticipantsView(requestID: id)
@@ -293,41 +270,28 @@ struct ConnectionRouteView: View {
     }
 }
 
-/// Settings belong to the selected connection; adding another starts at +.
+/// Settings belong to the server on screen; adding another starts at +.
 struct ConnectionSettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    let destinationID: UUID
     @State private var name = ""
     @State private var loaded = false
-    private var destination: SavedSyncDestination? { model.savedDestinations.first { $0.id == destinationID } }
-
-    private func defaultName(_ destination: SavedSyncDestination) -> String {
-        var automatic = destination
-        automatic.name = nil
-        return model.connectionName(automatic)
-    }
 
     var body: some View {
+        let server = model.server
         Form {
-            if let destination {
-                Section("Name (optional)") {
-                    TextField(defaultName(destination), text: $name)
-                        .accessibilityIdentifier("connection.name")
+            Section("Name (optional)") {
+                TextField(server.automaticName, text: $name)
+                    .accessibilityIdentifier("connection.name")
+            }
+            Section("Server") {
+                Text(server.address ?? "").textSelection(.enabled)
+                DisclosureGroup("Account details") {
+                    LabeledContent("User ID", value: server.appliedConfig.userID)
+                        .font(.caption).textSelection(.enabled)
                 }
-                Section("Server") {
-                    Text(destination.identity.serverLabel).textSelection(.enabled)
-                    DisclosureGroup("Account details") {
-                        LabeledContent("User ID", value: destination.userID)
-                            .font(.caption).textSelection(.enabled)
-                    }
-                    if destinationID == model.activeDestinationID {
-                        NavigationLink("Edit connection details", value: SyncRoute.server(scan: false))
-                        NavigationLink("Sync settings") {
-                            ConnectionSyncSettingsView(destinationID: destinationID)
-                        }
-                    }
-                }
+                NavigationLink("Edit connection details", value: SyncRoute.server(scan: false))
+                NavigationLink("Sync settings") { ConnectionSyncSettingsView() }
             }
             if let error = model.lastErrorMessage { Section { Text(error).foregroundStyle(.red) } }
         }
@@ -336,12 +300,12 @@ struct ConnectionSettingsView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done") {
-                    Task { if await model.renameDestination(id: destinationID, name: name) { dismiss() } }
-                }.disabled(model.isUpdatingConnection || destination == nil)
+                    Task { if await server.rename(name) { dismiss() } }
+                }.disabled(server.isUpdatingConnection || !server.isConnected)
             }
         }
         .onAppear {
-            if !loaded { name = destination?.name ?? ""; loaded = true }
+            if !loaded { name = server.destination?.name ?? ""; loaded = true }
         }
     }
 }

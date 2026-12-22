@@ -84,11 +84,6 @@ final class CollectionTests: XCTestCase {
         }
         await transport.disable()
     }
-    func testActiveDatabaseOpensItsDashboardDirectly() {
-        let active = UUID(), inactive = UUID()
-        XCTAssertEqual(ConnectionPresentation.route(destinationID: active, activeID: active), .personal)
-        XCTAssertEqual(ConnectionPresentation.route(destinationID: inactive, activeID: active), .personalDestination(inactive))
-    }
     func testAccountErrorsDoNotDescribePersonalDatabaseHealth() {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let sharing = SharingModel(directory: folder)

@@ -24,7 +24,7 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
         link: OneTimeLink, lastSent: Date? = nil,
         now: Date = Date(), calendar: Calendar = .gregorianCurrent
     ) {
-        guard let request = SetupLinkReview(payload: link.payload, applied: SyncConfiguration())
+        guard let request = SetupLinkReview(payload: link.payload, connections: [])
         else { return nil }
         self.link = link
         self.request = request

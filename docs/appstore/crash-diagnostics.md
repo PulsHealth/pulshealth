@@ -58,6 +58,9 @@ endpoints, a missing reference, a zero-width histogram and clipped/full
 intersection. Keep this protection rather than reintroducing the old range
 expression. An installed 1.6 (19) binary still contains its original code;
 source history does not establish App Store delivery of a fix.
+(December 2026: the reference band, its range expression and
+`HistogramChartTests` were removed together when the type page stopped
+showing a typical range. Restore the endpoint check if a band ever returns.)
 
 Organizer also retains a historical TestFlight 1.0 (4) crash in
 `HKQuantityType.supportsStatisticOptions` → `HKStatistics._validateOptions`
@@ -75,7 +78,7 @@ this audit.
 HealthKit behind the test-only Objective-C exception catcher. It also tests
 public sync and preview entry points with illegal average/min/max-of-steps
 and sum-of-heart-rate configurations, including unchanged sync progress.
-Run the hosted matrix and `HistogramChartTests` on the pinned iOS runtimes;
+Run the hosted matrix on the pinned iOS runtimes;
 a declaration or successful descriptor construction alone does not prove
 that HealthKit accepts a query when executed. Record actual run results in
 the associated issue/PR. Simulator checks remain separate from testing the

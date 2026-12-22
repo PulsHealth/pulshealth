@@ -129,6 +129,7 @@ const ROUTES: Record<string, { methods: Method[]; guard: Guard }> = {
   "/api/auth/logout": { methods: ["POST"], guard: { kind: "public", why: "acts only on the cookie it is sent" } },
   "/api/auth/signup": { methods: ["POST"], guard: { kind: "public", why: "records a request; creates nothing until approved" } },
   "/api/business/waitlist": { methods: ["POST"], guard: { kind: "public", why: "joins the business waitlist; creates nothing until approved" } },
+  "/api/business/contact": { methods: ["POST"], guard: { kind: "public", why: "emails the operator and stores nothing" } },
   "/api/business/export": { methods: ["GET"], guard: { kind: "session", noSession: "/login?next=%2Fbusiness" } },
   "/api/healthz": { methods: ["GET"], guard: { kind: "health" } },
   "/api/user": { methods: ["POST"], guard: { kind: "absent" } },

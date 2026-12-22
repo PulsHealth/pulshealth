@@ -165,7 +165,7 @@ public struct ServerFieldsDraft: Sendable, Equatable {
     }
 
     /// Call once the fields have been applied: the paired user ID has done its
-    /// job, and keeping it would overwrite a later edit on the User page the
+    /// job, and keeping it would overwrite a later edit on the Profile page the
     /// next time these fields are saved.
     public mutating func markCommitted() {
         pairedUserID = nil

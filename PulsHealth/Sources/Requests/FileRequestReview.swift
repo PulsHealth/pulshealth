@@ -78,7 +78,7 @@ struct FulfillDataRequestView: View {
     }
 
     private var waiting: String? {
-        model.export.isRunning || model.backfillActive ? "Wait for the export or sync that is running to finish." : nil
+        model.export.isRunning || model.exportBlockedByBackfill ? "Wait for the export or sync that is running to finish." : nil
     }
 
     @ViewBuilder private func details(_ request: DataRequest) -> some View {
@@ -195,7 +195,7 @@ private struct FileRequestOutcome: View {
     private var actions: some View {
         VStack(spacing: 10) {
             if requests.result == nil {
-                wide("Done") { requests.close() }.buttonStyle(.borderedProminent)
+                wide("Done") { requests.close() }.filledButtonStyle()
                     .accessibilityIdentifier("dataRequest.done")
             } else {
                 Group {
@@ -205,7 +205,7 @@ private struct FileRequestOutcome: View {
                         wide(requests.error != nil ? "Try Again" : "Send What’s There") { requests.retrySend() }
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 wide("Delete File") { requests.discard(); requests.error = nil }.buttonStyle(.bordered)
             }
         }

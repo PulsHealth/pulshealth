@@ -91,13 +91,28 @@ backfill reopened for the main anchor, the recent-window anchor alone for that
 stream — and the event log says so. The server ignores what it already has.
 
 Persisted progress is isolated per saved `ServerIdentity` (normalized host,
-port, path and user ID). Each destination retains its configuration, raw and
-recent anchors, aggregates, rings and workout-enrichment state. A new receiver
-starts without another receiver's progress; switching back restores its own.
+port, path and user ID). **One engine syncs to one destination.** To sync to
+several servers at once, make an engine for each over a `SyncStateStore`,
+`SyncEventLog` and `WakeLog` in a directory of its own, as the app does
+(`ServerModel`), with a `PerServerTokenStore` so that no two share a Keychain
+item. They then have nothing in common: types, anchors, watermarks, token and
+failures are each server's own, and two may read the same type at the same time.
+
+A state file from an app that kept several destinations and synced one is split
+once, by `SyncStateStore.moveInactiveDestinations(into:)`: each one not in use
+gets a store of its own, with its progress, and starts **paused**. The copy is
+written and read back before the original is removed, so an interrupted move is
+finished on the next launch.
+
+`SyncConfiguration.isPaused` holds everything back: every sweep returns at once,
+and `HTTPSyncTransport` checks again before each attempt, so nothing more goes
+out from a sweep that was under way. `setPaused(_:)` takes effect without
+waiting for that sweep, and is written down before it returns.
+
 `switchDestination(id:)` and `unpairDestination(id:)` run under the same
 configuration exclusion as uploads and throw when the transition cannot be
 applied. Unpairing is local only: it does not delete data or revoke tokens on
-the remote server. There is never more than one active destination.
+the remote server.
 
 Workout streams retain a SHA-256 content fingerprint per workout and metric in
 that destination's protected sync state, after every chunk of the workout is
@@ -170,7 +185,7 @@ the package does with it.
   link's token may reach whichever app iOS picks. Scanning inside the app
   never leaves the app; the link is a convenience. `PairingConfirmation` is the
   prompt the app shows before a link may fill anything — the host, whether it
-  would replace a different configured server (same normalization as
+  is the first server, one already connected or one more (same normalization as
   `ServerIdentity`), whether the connection is unencrypted — and accepting it
   goes no further than a scan: fields filled and tested, nothing applied.
 - **Setup links.** A pairing link may also name the data to send: `types=`,
@@ -178,9 +193,10 @@ the package does with it.
   `PairingPayload.selection` (`SetupSelection`) is what this iPhone can send of
   it; entries it cannot are counted, never shown. A payload with a selection
   goes to `SetupLinkReview` instead of `PairingConfirmation`: it says which
-  server asks, for what and what continuing replaces, lets each type and the
-  GPS routes be switched off, and `commit(to:)` writes the rest into a copy of
-  the applied configuration, without the previous database's profile.
+  server asks, for what, and whether that is one more connection or a change to
+  one there is, lets each type and the GPS routes be switched off, and
+  `commit(to:)` writes the rest into that connection's configuration, or into an
+  empty one. A new connection never takes the profile of another.
   `apply(to:)` never writes the selection. `parse` also takes the address of
   the page that carries a setup link, `https://pulshealth.com/setup/#url=…`,
   because that is what people are sent.
@@ -280,8 +296,9 @@ later runs only what is new in it. Its acks move that anchor alone — never
 `anchorData`, never `backfillComplete`, not the sample count — and the sweep
 sends those samples again when it gets there; the server ignores the repeats.
 The stream is dropped when the backfill completes and skipped for a sync range
-under 60 days. `HealthSyncEngine(recentWindowFirst: false)` turns it off where a
-repeated sample would be a duplicate row rather than a no-op.
+under 60 days. `HealthSyncEngine(recentWindowFirst: false)` turns it off, with
+the recent aggregate window below, where a repeated sample would be a duplicate
+row or a second count rather than a no-op.
 
 Incremental sync is the same loop, triggered by one multi-type `HKObserverQuery`
 with `.immediate` background delivery, plus a `BGProcessingTask` safety net and a

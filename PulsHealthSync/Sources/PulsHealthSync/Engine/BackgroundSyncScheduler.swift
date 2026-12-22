@@ -118,6 +118,8 @@ public final class BackgroundSyncScheduler: Sendable {
 
     private let engine: HealthSyncEngine
     private let alsoCatchUp: @Sendable () async -> Void
+    /// Whose history the continued backfill sends (`startContinuedBackfill`).
+    private let backfillEngine: OSAllocatedUnfairLock<HealthSyncEngine>
     private let logger = Logger(subsystem: PulsLog.subsystem, category: "background")
     private let statusLock = NSLock()
     private static let statusDefaultsKey = "PulsHealthSync.backgroundTaskScheduleStatus"
@@ -131,6 +133,7 @@ public final class BackgroundSyncScheduler: Sendable {
         alsoCatchUp: @escaping @Sendable () async -> Void = {}
     ) {
         self.engine = engine
+        self.backfillEngine = OSAllocatedUnfairLock(initialState: engine)
         self.alsoCatchUp = alsoCatchUp
         self.catchupTaskIdentifier = catchupTaskIdentifier
         self.backfillTaskIdentifier = backfillTaskIdentifier
@@ -300,8 +303,14 @@ public final class BackgroundSyncScheduler: Sendable {
     /// Submit the backfill as a continued-processing task. The registered handler
     /// performs the sync. Returns false when the system refuses (caller should run
     /// the backfill as a plain foreground task instead).
+    ///
+    /// - Parameter engine: the engine to run, the scheduler's own by default.
+    ///   There is one such task at a time, so the caller must not submit a
+    ///   second while one is pending or running.
     @available(iOS 26.0, *)
-    public func startContinuedBackfill() -> Bool {
+    public func startContinuedBackfill(engine: HealthSyncEngine? = nil) -> Bool {
+        let target = engine ?? self.engine
+        backfillEngine.withLock { $0 = target }
         let request = BGContinuedProcessingTaskRequest(
             identifier: backfillTaskIdentifier,
             title: "Syncing health history",
@@ -372,11 +381,12 @@ public final class BackgroundSyncScheduler: Sendable {
         task.progress.totalUnitCount = 1
         // Built synchronously so the expiration handler can finish the same wake.
         let wake = WakeContext(trigger: .backgroundContinued)
+        let engine = backfillEngine.withLock { $0 }
 
         // Keep the handle outside `syncWork`: expiration must be able to cancel
         // the ticker even when the sync is stuck in a cancellation-insensitive
         // HealthKit/network await.
-        let progressTicker = Task { [engine] in
+        let progressTicker = Task {
             while !Task.isCancelled {
                 let statuses = await engine.snapshot()
                 guard !Task.isCancelled else { break }
@@ -400,7 +410,7 @@ public final class BackgroundSyncScheduler: Sendable {
                 try? await Task.sleep(for: .seconds(2))
             }
         }
-        let syncWork = Task { [engine] in
+        let syncWork = Task {
             // As the catch-up task does: a locked device means HealthKit is
             // unreadable, so check once rather than fail every type. The
             // person started this and may have locked the phone straight
@@ -429,7 +439,7 @@ public final class BackgroundSyncScheduler: Sendable {
             }) else { return }
             Task { await engine.finishWake(wake, outcome: outcome) }
         }
-        task.expirationHandler = { [engine] in
+        task.expirationHandler = {
             guard completionGate.claim(performing: {
                 syncWork.cancel()
                 progressTicker.cancel()

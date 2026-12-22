@@ -23,7 +23,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
       <PublicFrame>
         <div className="biz-page narrow">
           <h1>You are on the list</h1>
-          <p className="biz-soft">We will write to you when you can start. You have not agreed to buy anything.</p>
+          <p className="biz-soft">We will email you when you can start.</p>
           <p className="biz-muted">Free links work with your own server today. <Link className="biz-link" href="/business/link">Build a link</Link></p>
         </div>
       </PublicFrame>
@@ -33,7 +33,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
     <PublicFrame>
       <div className="biz-page narrow">
         <h1>Join the waitlist</h1>
-        <p className="biz-soft">Team and Organization open in 2027. Leave your email and we will write to you when you can start. There is nothing to pay now.</p>
+        <p className="biz-soft">Team and Organization open in 2027. We will email you when you can start.</p>
         {error && <p className="biz-msg error" role="alert">{error}</p>}
         <form method="post" action="/api/business/waitlist" className="biz-panel biz-stack">
           <label className="biz-field"><span>Business or study name</span><input className="biz-input" name="name" required maxLength={80} autoComplete="organization" /></label>
@@ -47,14 +47,14 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
             </div>
           </fieldset>
           <label className="biz-field">
-            <span>What would you use it for? Optional</span>
-            <textarea className="biz-input" name="note" rows={3} maxLength={2000} placeholder="Coaching, a study, a sports team" />
+            <span>What would you use it for? (optional)</span>
+            <textarea className="biz-input" name="note" rows={3} maxLength={2000} placeholder="Coaching or a study" />
             <span className="biz-small biz-muted" style={{ fontWeight: 400 }}>Please do not include health information.</span>
           </label>
           {/* Left empty by people; filled by bots that fill every field. */}
           <div className="biz-trap" aria-hidden="true"><label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           <button className="biz-btn primary block" type="submit">Join the waitlist</button>
-          <p className="biz-small biz-muted">We use this only to tell you about PulsHealth for organizations. Write to support@pulshealth.com to be removed at any time. <a className="biz-link" href="https://pulshealth.com/privacy">Privacy policy</a></p>
+          <p className="biz-small biz-muted">We only use this to contact you about PulsHealth for businesses. Email support@pulshealth.com to be removed. <a className="biz-link" href="https://pulshealth.com/privacy">Privacy policy</a></p>
         </form>
       </div>
     </PublicFrame>

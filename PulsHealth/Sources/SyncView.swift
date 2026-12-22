@@ -1,14 +1,16 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Screens the Connections tab pushes. Value-based so `RootView`, which owns the
+/// Screens the Connections tab pushes. A server's own (`personal`, its settings,
+/// pickers, types and activity) show the one on screen, `AppModel.server`.
+/// Value-based so `RootView`, which owns the
 /// stack's path, can pop back to the Database screen when a pairing link is
 /// accepted while another of them is on top.
 enum SyncRoute: Hashable {
     case personal, account
     case addConnection, ownDatabase, share, pasteLink, createRequest, history, managedDatabase
-    case connectionSettings(UUID)
-    case personalDestination(UUID), organizer(UUID), contribution(UUID), participants(UUID), deletion(UUID)
+    case connectionSettings
+    case organizer(UUID), contribution(UUID), participants(UUID), deletion(UUID)
     case member(UUID)
     /// The Database screen; `scan` opens the pairing scanner on arrival, and
     /// `choice` is the option picked on the first-time screen (`SyncIntro`).
@@ -41,7 +43,7 @@ struct StateUnreadableNotice: View {
     }
 }
 
-/// The Connections tab: where the data goes and how that is going. With no server
+/// One server's page: where the data goes and how that is going. With no server
 /// applied it is the first-time screen (`SyncIntro`): what syncing does and
 /// the two places it can go — a supported way to use the app, not a fault;
 /// the first tap on Sync is where the database is asked for, never the
@@ -55,7 +57,8 @@ struct SyncView: View {
     /// the sections' Edit buttons push their pickers the same way.
     @Binding var path: [SyncRoute]
     @Environment(AppModel.self) private var model
-    @State private var destinationToRemove: SavedSyncDestination?
+    @State private var serverToRemove: ServerModel?
+    @State private var isChangingPause = false
     @State private var showsAllRaw = false
     @State private var showsAllAggregates = false
 
@@ -76,26 +79,33 @@ struct SyncView: View {
                 rawSamplesSection
                 aggregatesSection
             } else {
-                if model.syncPausedByPlan {
+                if model.server.isPaused {
+                    pausedCard
+                } else if model.syncPausedByPlan {
                     planLimitCard
                 }
                 statusCard
                 limitedHistoryNotice
-                if !model.syncPausedByPlan {
+                if !model.server.isPaused, !model.syncPausedByPlan {
                     syncNowSection
                 }
                 rawSamplesSection
                 aggregatesSection
             }
             linksSection
-            if let destination = model.savedDestinations.first(where: { $0.id == model.activeDestinationID }) {
-                Section { Button("Remove connection", role: .destructive) { destinationToRemove = destination } }
+            if model.server.isConnected {
+                Section {
+                    if !model.server.isPaused {
+                        Button("Pause") { changePause { await $0.pause() } }.disabled(isChangingPause)
+                    }
+                    Button("Remove connection", role: .destructive) { serverToRemove = model.server }
+                }
             }
         }
         .navigationTitle(connectionTitle)
-        .fullScreenCover(item: $destinationToRemove) { destination in
-            ConnectionRemovalView(destination: destination) {
-                let removed = await model.unpairDestination(id: destination.id)
+        .fullScreenCover(item: $serverToRemove) { server in
+            ConnectionRemovalView(server: server) {
+                let removed = await model.removeConnection(server)
                 if removed { model.sharing.returnToConnections = UUID() }
                 return removed
             }
@@ -104,7 +114,7 @@ struct SyncView: View {
         .alert(
             "Error",
             isPresented: Binding(
-                get: { model.lastErrorMessage != nil && destinationToRemove == nil },
+                get: { model.lastErrorMessage != nil && serverToRemove == nil },
                 set: { if !$0 { model.lastErrorMessage = nil } }
             )
         ) {
@@ -116,10 +126,29 @@ struct SyncView: View {
 
     private var connectionTitle: String {
         if model.isSettingUpInitialSync { return "Review connection" }
-        if let destination = model.savedDestinations.first(where: { $0.id == model.activeDestinationID }) {
-            return model.connectionName(destination)
+        return model.server.isConnected ? model.server.name : "Connect server"
+    }
+
+    private func changePause(_ change: @escaping (ServerModel) async -> Void) {
+        let server = model.server
+        isChangingPause = true
+        Task {
+            await change(server)
+            isChangingPause = false
         }
-        return "Connect server"
+    }
+
+    private var pausedCard: some View {
+        CardSection("Paused", subtitle: "Nothing is sent to this server.") {
+            Image(systemName: "pause.circle")
+                .font(.title3)
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+        } content: {
+            Button("Resume") { changePause { await $0.resume() } }
+                .filledButtonStyle()
+                .disabled(isChangingPause)
+        }
     }
 
     /// First connection is staged on the normal Sync screen. The existing
@@ -144,9 +173,8 @@ struct SyncView: View {
     // MARK: - Status
 
     private var statusCard: some View {
-        let lastSync = model.statuses.compactMap(\.state.lastSyncAt).max()
         let connection = connectionSummary
-        return CardSection(host, subtitle: lastSync.map { "Last sync \($0.relativeString)" } ?? "Not synced yet") {
+        return CardSection(host, subtitle: model.server.lastSync.map { "Last sync \($0.relativeString)" } ?? "Not synced yet") {
             if model.syncPausedByPlan {
                 StatusPill(text: "Sync paused", color: .orange)
             } else if model.typesFailed > 0 {
@@ -192,8 +220,7 @@ struct SyncView: View {
     /// Any database by its host; the PulsHealth database by name *and* host,
     /// so the label never hides where the data goes.
     private var host: String {
-        guard let url = model.appliedConfig.serverURL else { return "Server" }
-        let address = url.host().map { $0 + (url.port.map { ":\($0)" } ?? "") } ?? url.absoluteString
+        let address = model.server.address ?? "Server"
         return model.usesPulsHealthDatabase ? "PulsHealth server · \(address)" : address
     }
 
@@ -304,7 +331,7 @@ struct SyncView: View {
         .buttonStyle(.bordered)
 
         Button("View Pro") { model.showPro(model.syncProContext) }
-            .buttonStyle(.borderedProminent)
+            .filledButtonStyle()
     }
 
     private var syncNowSection: some View {
@@ -467,11 +494,9 @@ struct SyncView: View {
 
     private var linksSection: some View {
         Section {
-            if model.appliedConfig.serverURL != nil {
-                if let id = model.activeDestinationID {
-                    NavigationLink(value: SyncRoute.connectionSettings(id)) {
-                        Label("Connection settings", systemImage: "gearshape")
-                    }
+            if model.server.isConnected {
+                NavigationLink(value: SyncRoute.connectionSettings) {
+                    Label("Connection settings", systemImage: "gearshape")
                 }
             }
             NavigationLink(value: SyncRoute.activity) {

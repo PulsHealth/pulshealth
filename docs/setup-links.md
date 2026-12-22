@@ -83,6 +83,9 @@ their own, you can stop one phone without touching the others.
   make devices ARGS='issue --user <uuid> --name "Client 1042" --no-qr'
   ```
 
+  Or paste what it prints into the [link builder](https://pulshealth.com/link-builder/)
+  and choose the data there.
+
 Treat the link like a password. Send it to that person only, and make a new one
 if it goes astray. On the page's address everything after the `#` stays in the
 browser: it is not sent to pulshealth.com, and that page loads no analytics.
@@ -95,8 +98,8 @@ browser: it is not sent to pulshealth.com, and that page loads no analytics.
 - Each type, with how much of it is sent, and a switch to leave it out. GPS
   routes have a switch of their own.
 - The start date: 30 days back for a new server.
-- What changes if the app already sends data somewhere else. The other server
-  stays saved, so they can switch back.
+- Whether it is one more connection or changes one they already have. Your server
+  is always added next to the ones they sync to, which go on as before.
 - **Privacy details**, a small link at the end. It says that the data goes
   straight to your server, that readings carry the name of the app or device
   that recorded them, that their name, email and other profile details are not
@@ -125,12 +128,14 @@ Allow for three things:
 - **They may send less than you asked for.** They can switch types off, now or
   later, and choose in iOS what the app may read. iOS does not tell an app that
   access was refused, so the data is simply missing.
-- **The Free plan sends up to five types**, counting a type once however it is
-  sent, and the last 30 days. A link that asks for more shows them how many to
-  switch off, or they can upgrade.
-- **Sending a link again changes the selection.** For the server and user
-  already in use, Continue replaces the token and the chosen data, and keeps the
-  progress so far.
+- **The Free plan sends up to five types** to all of a person's servers together,
+  counting a type once however and wherever it is sent, and the last 30 days. A
+  link that goes past that shows them how many to switch off, or they can
+  upgrade.
+- **Sending a link again changes the selection.** For a server and user they
+  already have, Continue replaces the token and the chosen data, and keeps the
+  progress so far. A link with another user ID is a connection of its own, even
+  on the same server.
 
 ## One-time links
 

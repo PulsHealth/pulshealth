@@ -5,7 +5,7 @@ import Foundation
 /// valid foreign-key target, and the ingest server falls back to it when a
 /// batch carries no `X-User-ID` header. It is a constant rather than a
 /// per-device value, so it survives reinstalls; it is shown read-only on the
-/// Settings → User page. No name, email, date of birth or sex is assumed —
+/// Settings → Profile page. No name, email, date of birth or sex is assumed —
 /// those are nil until the user enters them.
 public enum PulsDefaultUser {
     public static let id = "5ea4d000-0000-4000-8000-000000000001"
@@ -20,7 +20,7 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
         case includeWorkoutRoutes, includeWorkoutEnhancedData
         case maxEnrichmentPointsPerBatch, aggregates
         case userID, userName, userEmail, userDateOfBirth, userBiologicalSex
-        case signedInDatabaseURL
+        case signedInDatabaseURL, isPaused, isSetUpByLink
     }
 
     /// Identifiers of the types to sync (keys into `HealthTypeCatalog`).
@@ -83,7 +83,7 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
     /// The user this device syncs as. `userID` is sent in the `X-User-ID` header
     /// on every batch and tags every stored row; the name/email/dob/sex ride the
     /// profile line and populate the server's `users` row. Editable on the
-    /// Settings → User page (the id is stable). `userID` defaults to
+    /// Settings → Profile page (the id is stable). `userID` defaults to
     /// `PulsDefaultUser.id`; the identity fields default to nil and stay nil
     /// until the user fills them in.
     public var userID: String
@@ -101,6 +101,14 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
     /// and remembers how it was paired instead. Stored with the rest of the
     /// configuration, never sent anywhere; nil for every other database.
     public var signedInDatabaseURL: URL?
+
+    /// The person switched this server off for now. The engine checks it before
+    /// every pass and every upload (`HealthSyncEngine.setPaused`); progress, key
+    /// and choices stay, so resuming goes on where it stopped.
+    public var isPaused: Bool
+    /// Set up by a setup link, so the server is most likely someone else's. The
+    /// app lists it as shared; nothing else depends on it.
+    public var isSetUpByLink: Bool
 
     /// Whether the configured database is the one a sign-in delivered. Only
     /// while `serverURL` still equals `signedInDatabaseURL`: pointing the app
@@ -128,7 +136,9 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
         userEmail: String? = nil,
         userDateOfBirth: Date? = nil,
         userBiologicalSex: String? = nil,
-        signedInDatabaseURL: URL? = nil
+        signedInDatabaseURL: URL? = nil,
+        isPaused: Bool = false,
+        isSetUpByLink: Bool = false
     ) {
         self.enabledTypes = enabledTypes
         self.startDate = startDate
@@ -148,6 +158,8 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
         self.userDateOfBirth = userDateOfBirth
         self.userBiologicalSex = userBiologicalSex
         self.signedInDatabaseURL = signedInDatabaseURL
+        self.isPaused = isPaused
+        self.isSetUpByLink = isSetUpByLink
     }
 
     /// The identity payload sent on the profile line.
@@ -206,6 +218,8 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
         try Self.encodeNullable(userDateOfBirth, forKey: .userDateOfBirth, into: &c)
         try Self.encodeNullable(userBiologicalSex, forKey: .userBiologicalSex, into: &c)
         try c.encodeIfPresent(signedInDatabaseURL, forKey: .signedInDatabaseURL)
+        try c.encode(isPaused, forKey: .isPaused)
+        try c.encode(isSetUpByLink, forKey: .isSetUpByLink)
     }
 
     private static func encodeNullable<T: Encodable>(
@@ -250,5 +264,9 @@ public struct SyncConfiguration: Codable, Sendable, Equatable {
         // Absent in every state file from before the PulsHealth database
         // option: a database configured then was paired with a code or typed.
         signedInDatabaseURL = try c.decodeIfPresent(URL.self, forKey: .signedInDatabaseURL)
+        // Absent in every state file from before several servers could sync at
+        // once: the server in use then was sending, and set up by hand.
+        isPaused = try c.decodeIfPresent(Bool.self, forKey: .isPaused) ?? false
+        isSetUpByLink = try c.decodeIfPresent(Bool.self, forKey: .isSetUpByLink) ?? false
     }
 }

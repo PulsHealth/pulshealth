@@ -21,8 +21,8 @@ struct BenchmarkView: View {
                     Button("Stop", role: .destructive) { benchmarkTask?.cancel() }
                 } else {
                     Button("Start Benchmark") { run() }
-                        .disabled(model.config.enabledTypes.isEmpty || model.backfillActive)
-                    if model.backfillActive {
+                        .disabled(model.config.enabledTypes.isEmpty || model.exportBlockedByBackfill)
+                    if model.exportBlockedByBackfill {
                         Text("A backfill is running. Wait for it to finish, then benchmark.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -96,6 +96,7 @@ struct BenchmarkView: View {
             )
             var benchConfig = config
             benchConfig.serverURL = nil
+            benchConfig.isPaused = false
             await engine.configure(benchConfig)
             await engine.setTransport(DryRunTransport())
 

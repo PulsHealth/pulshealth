@@ -28,6 +28,28 @@ enum ExploreFixtures {
         })
     }
 
+    /// Invented values for the aggregate preview: a wave with some noise, as
+    /// daily steps for a sum and as a heart rate for a level.
+    static func buckets(for config: AggregateConfig, days: Int) -> [HealthExplorer.AggregateBucket] {
+        let unit = config.intervalUnit
+        let step: Double = switch unit {
+        case .minute: 60
+        case .hour: 3_600
+        case .day: 86_400
+        case .week: 7 * 86_400
+        case .month: 30 * 86_400
+        }
+        let count = min(max(Int(Double(days) * 86_400 / step), 1), 400)
+        let end = calendar.startOfDay(for: now).addingTimeInterval(86_400)
+        return (0..<count).map { index in
+            let start = end.addingTimeInterval(-Double(count - index) * step)
+            let wave = sin(Double(index) * 0.9) + 0.6 * sin(Double(index) * 2.3)
+            let value = config.function == .sum ? 8_600 + 1_900 * wave : 74 + 4 * wave
+            return HealthExplorer.AggregateBucket(
+                start: start, end: start.addingTimeInterval(step), value: value, unit: config.unitString)
+        }
+    }
+
     private static let calendar = Calendar.current
     private static let now = Date()
     private static func daysAgo(_ days: Int) -> Date {

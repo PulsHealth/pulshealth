@@ -22,12 +22,12 @@ import Testing
 
     private func review(
         _ selection: SetupSelection? = nil, url: String = "https://sync.example.test",
-        applied: SyncConfiguration = SyncConfiguration()
+        connections: [SyncConfiguration] = []
     ) throws -> SetupLinkReview {
         let payload = PairingPayload(
             serverURL: URL(string: url)!, token: "s3cr3t-t0ken", userID: user,
             selection: selection ?? everything)
-        return try #require(SetupLinkReview(payload: payload, applied: applied))
+        return try #require(SetupLinkReview(payload: payload, connections: connections))
     }
 
     /// Everything the screen puts into words.
@@ -39,7 +39,7 @@ import Testing
     @Test func aPairingCodeHasNothingToReview() {
         let payload = PairingPayload(
             serverURL: URL(string: "https://sync.example.test")!, token: "t", userID: user)
-        #expect(SetupLinkReview(payload: payload, applied: SyncConfiguration()) == nil)
+        #expect(SetupLinkReview(payload: payload, connections: []) == nil)
     }
 
     // MARK: - What it says
@@ -66,31 +66,34 @@ import Testing
         let link = "puls://pair?url=https://sync.example.test&token=s3cr3t-t0ken&user=\(user)"
             + "&types=\(weight),Verified%20by%20Apple&daily=AlsoNotAType"
         let payload = try PairingPayload.parse(link).get()
-        let review = try #require(SetupLinkReview(payload: payload, applied: SyncConfiguration()))
+        let review = try #require(SetupLinkReview(payload: payload, connections: []))
         #expect(!words(review).contains("Verified"))
         #expect(!words(review).contains("s3cr3t"))
         #expect(review.notices == ["2 items in this link can’t be sent from this iPhone and are left out."])
     }
 
-    @Test func namesTheServerItWouldReplace() throws {
-        let current = SyncConfiguration(
-            serverURL: URL(string: "https://mine.example.test"), authToken: "mine", userID: otherUser)
-        let review = try review(applied: current)
-        #expect(review.effect == .replacesServer(current: "mine.example.test"))
+    @Test func oneMoreServerIsNothingToWarnAbout() throws {
+        let review = try review(connections: ["mine", "work"].map {
+            SyncConfiguration(serverURL: URL(string: "https://\($0).example.test"), userID: otherUser)
+        })
         #expect(!review.keepsConnection)
-        #expect(review.notices.count == 1)
-        #expect(review.notices.first?.contains("PulsHealth sends to mine.example.test now.") == true)
-        #expect(review.notices.first?.contains("mine.example.test stays saved") == true)
+        #expect(!review.isSecondUser)
+        #expect(review.notices.isEmpty)
     }
 
     @Test func tellsTheSameServerFromAnotherUserOnIt() throws {
         let url = URL(string: "https://sync.example.test")
-        let same = try review(applied: SyncConfiguration(serverURL: url, userID: user))
+        let mine = SyncConfiguration(serverURL: URL(string: "https://mine.example.test"), userID: user)
+        let same = try review(connections: [
+            mine, SyncConfiguration(serverURL: url, userID: otherUser), SyncConfiguration(serverURL: url, userID: user),
+        ])
         #expect(same.keepsConnection)
+        #expect(!same.isSecondUser)
         #expect(same.notices.first?.contains("replaces its saved token") == true)
 
-        let other = try review(applied: SyncConfiguration(serverURL: url, userID: otherUser))
+        let other = try review(connections: [mine, SyncConfiguration(serverURL: url, userID: otherUser)])
         #expect(!other.keepsConnection)
+        #expect(other.isSecondUser)
         #expect(other.notices.first?.contains("as a different user") == true)
     }
 
@@ -141,6 +144,12 @@ import Testing
         #expect(review.canContinue(.unrestricted))
         for type in types.sorted().prefix(2) { review.set(type, included: false) }
         #expect(review.canContinue(.free))
+
+        // Five in all, whichever server they go to.
+        var policy = SyncAccessPolicy.free
+        policy.typesElsewhere = [types.sorted()[2], "HKQuantityTypeIdentifierUVExposure"]
+        #expect(review.typesOverLimit(policy) == 1)
+        #expect(!review.canContinue(policy))
     }
 
     @Test func nothingLeftToSendCannotContinue() throws {
@@ -155,10 +164,10 @@ import Testing
         var waiting = try review()
         waiting.set(weight, included: false)
         waiting.includesRoutes = false
-        let updated = waiting.updated(applied: SyncConfiguration(
-            serverURL: URL(string: "https://mine.example.test"), userID: otherUser))
+        let updated = waiting.updated(connections: [SyncConfiguration(
+            serverURL: URL(string: "https://sync.example.test"), userID: user)])
         #expect(updated.id == waiting.id)
-        #expect(updated.effect == .replacesServer(current: "mine.example.test"))
+        #expect(updated.keepsConnection)
         #expect(updated.selection == waiting.selection)
     }
 
@@ -174,9 +183,10 @@ import Testing
         configuration.userName = "Test Person"
         configuration.userEmail = "person@example.test"
         configuration.batchSize = 321
-        let review = try review(applied: configuration)
+        let review = try review(connections: [configuration])
         review.commit(to: &configuration)
 
+        #expect(configuration.isSetUpByLink)
         #expect(configuration.serverURL == URL(string: "https://sync.example.test"))
         #expect(configuration.authToken == "s3cr3t-t0ken")
         #expect(configuration.userID == user)
@@ -195,8 +205,9 @@ import Testing
             startDate: start, serverURL: URL(string: "https://sync.example.test"),
             authToken: "old", userID: user)
         configuration.userName = "Test Person"
-        let review = try review(applied: configuration)
+        let review = try review(connections: [configuration])
         review.commit(to: &configuration)
+        #expect(!configuration.isSetUpByLink, "the person set this one up")
         #expect(configuration.authToken == "s3cr3t-t0ken")
         #expect(configuration.startDate == start)
         #expect(configuration.userName == "Test Person")

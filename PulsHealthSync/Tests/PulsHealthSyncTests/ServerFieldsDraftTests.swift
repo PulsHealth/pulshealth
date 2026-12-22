@@ -117,7 +117,7 @@ import Testing
     }
 
     /// Once applied, the paired ID must not come back to overwrite a later
-    /// edit made on the User page.
+    /// edit made on the Profile page.
     @Test func aCommittedPairingStopsCarryingItsUserID() {
         var config = SyncConfiguration()
         var draft = ServerFieldsDraft()
