@@ -13,6 +13,7 @@ from pathlib import Path
 from dev_evidence import IOS_INPUTS, fingerprint, git, state_dir, timestamp, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
+DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 
 
 def directory(component):
@@ -26,11 +27,17 @@ def runtime_id(version):
 def available_runtime(runtimes, version):
     # Match the version value as well: Apple sometimes omits trailing .0 in IDs.
     wanted = tuple(map(int, version.split(".")))
+    found = []
     for runtime in runtimes:
         actual = tuple(map(int, runtime.get("version", "0").split(".")))
-        if runtime.get("isAvailable") and actual[:len(wanted)] == wanted:
-            return runtime["identifier"]
-    return None
+        # A version can have a second runtime, for one newer iPhone alone:
+        # GitHub's xcode-27 image has two of iOS 27.2, in no fixed order.
+        devices = runtime.get("supportedDeviceTypes")
+        fits = not devices or any(device.get("identifier") == DEVICE_TYPE for device in devices)
+        if runtime.get("isAvailable") and actual[:len(wanted)] == wanted and fits:
+            found.append(runtime["identifier"])
+    ordinary = runtime_id(version)
+    return ordinary if ordinary in found else next(iter(found), None)
 
 
 class Runner:
@@ -89,7 +96,7 @@ class Runner:
             try:
                 self.device = subprocess.check_output([
                     "xcrun", "simctl", "create", "PulsHealth-" + uuid.uuid4().hex[:10],
-                    "com.apple.CoreSimulator.SimDeviceType.iPhone-17", runtime,
+                    DEVICE_TYPE, runtime,
                 ], text=True, timeout=180).strip()
                 self.owned_devices.add(self.device)
                 self.command(["xcrun", "simctl", "boot", self.device], f"boot-{attempt}")
