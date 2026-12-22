@@ -143,11 +143,9 @@ struct RootView: View {
             syncPath = [.organizer(id)]; selection = .sync
             model.sharing.organizerToOpen = nil
         }
-        .onChange(of: model.memberships.connectionToOpen) { _, id in
+        .onChange(of: model.memberships.pageToOpen) { _, id in
             guard let id else { return }
-            selection = .sync
-            // After the tab is there: a page pushed with it has no title.
-            Task { syncPath = [.member(id)] }
+            syncPath = [.member(id)]; selection = .sync
             model.memberships.connectionToOpen = nil
         }
         .onChange(of: model.sharing.returnToConnections) {

@@ -1304,7 +1304,7 @@ final class AppModel {
 /// the model exists, because the scheduler is made before it.
 @MainActor
 private final class BackgroundPass {
-    var run: () async -> Void = {}
+    var run: @MainActor () async -> Void = {}
 }
 
 // MARK: - The server on screen

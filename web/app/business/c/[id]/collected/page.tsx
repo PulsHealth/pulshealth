@@ -25,17 +25,20 @@ export default async function CollectedPage({ params }: { params: Promise<{ id: 
         <section className="biz-panel biz-stack" id="server">
           <div className="biz-between">
             <div>
-              <h2>Your server’s key</h2>
-              <p className="biz-muted">Add it to your server once. It lets the phones in this collection send.</p>
+              <h2>Connect your server</h2>
+              <p className="biz-muted">The key tells your server which iPhones to let in. You add it once.</p>
             </div>
             <span className={`biz-status ${c.serverResult === "ok" ? "good" : c.serverResult ? "help" : ""}`}><i aria-hidden="true" />{c.serverResult === "ok" ? <>Connected, checked <When at={c.serverCheckedAt} /></> : c.serverResult ? "Not connected" : "Not tested yet"}</span>
           </div>
+          <p className="biz-soft">1. Copy this line into the .env file on your server.</p>
           <div className="biz-row"><code className="biz-code wrap" style={{ flex: "1 1 320px" }}>{`PULS_COLLECTION_KEYS=${key}`}</code><CopyButton text={`PULS_COLLECTION_KEYS=${key}`} className="biz-btn" /></div>
-          <p className="biz-small biz-muted">Running the PulsHealth server? Add this line to its .env file and restart it. <a className="biz-link" href="/business/docs#server" target="_blank">Using your own server</a></p>
+          <p className="biz-soft">2. Restart your server.</p>
+          <p className="biz-soft">3. Test the connection.</p>
           <div className="biz-row" style={{ alignItems: "flex-start" }}>
             <ActionForm action={testConnection} hidden={hidden} submit="Test the connection" />
             <ActionButton action={replaceServerKey} hidden={hidden} label="Replace the key" confirm="Phones switch at their next check-in. Until then keep both keys on your server with a comma between them. Replace it?" className="biz-btn quiet" />
           </div>
+          <p className="biz-small biz-muted">Not using the PulsHealth server? <a className="biz-link" href="/business/docs#server" target="_blank">Add the key to your own code</a></p>
         </section>
       )}
       {!over && (
