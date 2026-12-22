@@ -60,7 +60,7 @@ WHAT SYNC MAKES POSSIBLE
 • Query years of history with SQL, or build your own apps and charts on top
 
 EXPLORE WHAT YOU HAVE
-Browse nearly 80 health types, including workouts, sleep, heart rate and HRV. See how far back each goes, and read what every measurement means.
+Browse 80 types of health data, from sleep, heart rate and HRV to workouts, nutrition and more. See how far back each goes, and read what every measurement means.
 
 PRIVATE AND OPEN SOURCE
 PulsHealth reads Apple Health and never changes it. No ads, no tracking. Your data goes only where you send it, and every line of code is on GitHub.
@@ -73,7 +73,11 @@ Privacy: https://pulshealth.com/privacy/
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-`[1713/4000]`
+`[1731/4000]`
+
+> 80 is the app's own count on iOS 27 (`docs/protocol/catalog.json`). Two types
+> need iOS 18 and one needs iOS 27, so iOS 17 offers 77. Recount after a catalog
+> change.
 
 ## Keywords
 
