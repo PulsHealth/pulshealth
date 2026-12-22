@@ -155,6 +155,10 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     /// words are enough, because `agreement` says what to do about it.
     public static let unverified = "Not verified"
 
+    /// The one notice that is a warning.
+    public static let unencrypted =
+        "This server uses plain http://, so the connection is not encrypted. Use it only on a network you trust."
+
     /// What continuing would change, or what is unusual about the link. Empty
     /// for a first, encrypted database, the ordinary case.
     public var notices: [String] {
@@ -175,11 +179,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
                 "PulsHealth sends to \(current) now. Continuing switches to this server instead. "
                     + "\(current) stays saved under Connections, so you can switch back.")
         }
-        if isUnencrypted {
-            notices.append(
-                "This server uses plain http://, so the connection is not encrypted. "
-                    + "Use it only on a network you trust.")
-        }
+        if isUnencrypted { notices.append(Self.unencrypted) }
         if requested.unavailableCount > 0 {
             notices.append(
                 requested.unavailableCount == 1

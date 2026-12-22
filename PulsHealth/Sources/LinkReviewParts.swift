@@ -29,9 +29,9 @@ struct LinkHeader: View {
                             .font(.headline)
                             .textSelection(.enabled)
                         // Not a Label: a list spaces its icon like a row's.
-                        Text("\(Image(systemName: "exclamationmark.triangle.fill")) \(SetupLinkReview.unverified)")
+                        // Only the icon is orange, which is hard to read as text.
+                        Text("\(Text(Image(systemName: "exclamationmark.triangle.fill")).foregroundStyle(.orange)) \(SetupLinkReview.unverified)")
                             .font(.footnote)
-                            .foregroundStyle(.orange)
                     }
                 }
                 Text(title)
@@ -66,7 +66,11 @@ struct LinkNotices: View {
                     Label {
                         Text(notice).font(.subheadline)
                     } icon: {
-                        Image(systemName: "info.circle").foregroundStyle(.secondary)
+                        if notice == SetupLinkReview.unencrypted {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        } else {
+                            Image(systemName: "info.circle").foregroundStyle(.secondary)
+                        }
                     }
                 }
             }
