@@ -49,7 +49,9 @@ jobs:
     if: needs.changes.outputs.selected == 'true'
     name: Build and test iOS (Xcode ${{ matrix.xcode }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    # 16 minutes on macos-26. The xcode-27 image 20261216 is many times slower
+    # once a simulator runs (actions/runner-images#15553).
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
@@ -82,8 +84,12 @@ jobs:
         # No developer certificate, team or provisioning profile is needed.
         run: python3 scripts/test-ios.py --ios "$IOS_VERSION" --signed --download-runtime --artifacts "$ARTIFACTS"
 
+      # Not a test: an upload that stalls on a busy machine must not fail a run
+      # whose tests passed, or keep the job going until its log is lost.
       - name: Preserve simulator diagnostics and test evidence
         if: always()
+        timeout-minutes: 10
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-evidence-${{ matrix.xcode }}
