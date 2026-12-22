@@ -3,6 +3,7 @@ import XCTest
 /// Walks Explore, a type's page, Export, Profile and a type's sync page over
 /// invented data, and keeps a screenshot of each. Set the simulator's look
 /// first (`xcrun simctl ui <udid> appearance dark`) for dark pictures.
+@MainActor
 final class ScreenTests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -64,7 +65,8 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(delete.isHittable)
         XCTAssertFalse(app.navigationBars["Profile"].buttons["Save"].isEnabled, "Nothing to save yet")
         capture("profile")
-        let name = app.textFields["Name"]
+        // The row's title and the field's own both reach the label: "Name, Name".
+        let name = app.textFields.matching(NSPredicate(format: "label BEGINSWITH 'Name'")).firstMatch
         name.tap(); name.typeText("Test")
         XCTAssertTrue(app.navigationBars["Profile"].buttons["Save"].isEnabled)
     }
