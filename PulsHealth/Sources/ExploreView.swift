@@ -110,7 +110,7 @@ struct ExploreView: View {
                 Button("Grant Health Access") {
                     Task { await model.requestAccessForEnabledTypesIfNeeded() }
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .controlSize(.small)
                 authorizationHint
             }

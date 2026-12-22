@@ -103,7 +103,7 @@ struct SyncIntro: View {
                     Text("Connect Your Server")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .controlSize(.large)
                 // Opens in Safari, like the app's other documentation links.
                 Link(destination: Self.selfHostURL) {

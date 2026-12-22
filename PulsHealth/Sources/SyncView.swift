@@ -303,7 +303,7 @@ struct SyncView: View {
         .buttonStyle(.bordered)
 
         Button("View Pro") { model.showPro(model.syncProContext) }
-            .buttonStyle(.borderedProminent)
+            .filledButtonStyle()
     }
 
     private var syncNowSection: some View {

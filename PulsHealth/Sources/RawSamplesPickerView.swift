@@ -301,7 +301,7 @@ struct PendingChangesBar: View {
                             Text("Review").frame(minWidth: 44)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .filledButtonStyle()
                     .disabled(applying || (model.isSettingUpInitialSync && model.config.observedTypeIdentifiers.isEmpty))
                 }
                 .padding(.horizontal)

@@ -207,7 +207,7 @@ private struct PerformanceSettingsView: View {
                         Text("Save & Apply")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .filledButtonStyle()
                     .controlSize(.large)
                     .disabled(model.isSettingUpInitialSync)
                     .listRowBackground(Color.clear)
