@@ -71,7 +71,7 @@ struct ServerSettingsView: View {
             openSheet(on: PulsHealthDatabase.connectURL)
         }
         .disabled(model.isUpdatingConnection)
-        .navigationTitle(preferred != nil || needsInitialSyncReview ? "Connect database" : "Connection details")
+        .navigationTitle(preferred != nil || needsInitialSyncReview ? "Connect server" : "Connection details")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if !loaded {
@@ -123,15 +123,15 @@ struct ServerSettingsView: View {
     private var destinationSection: some View {
         Section {
             destinationRow(
-                .own, title: "Your database",
+                .own, title: "Your server",
                 detail: "Connect a server you run and control.",
                 symbol: "externaldrive.connected.to.line.below")
             destinationRow(
-                .pulsHealth, title: "PulsHealth database",
-                detail: "Sign in and connect to your PulsHealth server.",
+                .pulsHealth, title: "PulsHealth server",
+                detail: "Sign in with your PulsHealth account.",
                 symbol: "cloud")
         } header: {
-            Text("Connect database")
+            Text("Connect server")
         } footer: {
             if setup.destination == nil {
                 Text("Choose where PulsHealth keeps a live copy of your Health data. You can change it later.")
@@ -190,7 +190,7 @@ struct ServerSettingsView: View {
                         .foregroundStyle(.green)
                 }
                 if let label = setup.signedInDatabaseLabel {
-                    LabeledContent("Database", value: label)
+                    LabeledContent("Server", value: label)
                 }
                 if connectionTest.running {
                     HStack {
@@ -204,12 +204,12 @@ struct ServerSettingsView: View {
                 Text("Signed In")
             }
             applySection(disabled: signedIn.validatedURL == nil) {
-                Text("No Health data is uploaded until you apply your selection. Testing the connection only asks the database what it supports.")
+                Text("No Health data is uploaded until you apply your selection. Testing the connection only asks the server what it supports.")
             }
         } else if model.usesPulsHealthDatabase {
             Section {
                 Label {
-                    Text("Connected to the PulsHealth database")
+                    Text("Connected to the PulsHealth server")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
@@ -217,7 +217,7 @@ struct ServerSettingsView: View {
                 // Always with its address: the label says whose database it
                 // is, and the host says where the data actually goes.
                 if let label = DatabaseSetup.databaseLabel(model.appliedConfig.serverURL) {
-                    LabeledContent("Database", value: label)
+                    LabeledContent("Server", value: label)
                 }
                 Link(destination: PulsHealthDatabase.accountURL) {
                     Label("Manage Account", systemImage: "person.crop.circle")
@@ -241,7 +241,7 @@ struct ServerSettingsView: View {
                     Text(signInProblem).font(.caption).foregroundStyle(.red)
                 }
             } footer: {
-                Text("Sign in and tap Connect this iPhone in the browser. Then add the database and review your selection on the Connections tab.")
+                Text("Sign in and tap Connect this iPhone in the browser. Then add the server and review your selection on the Connections tab.")
             }
         }
     }
@@ -252,7 +252,7 @@ struct ServerSettingsView: View {
         if let signInElsewhere {
             Section {
                 Label {
-                    Text("The page you signed in to sent a pairing code for \(signInElsewhere), which is not the PulsHealth database. It is filled in below as your own database. Tap Save & Apply only if you trust that database.")
+                    Text("The page you signed in to sent a pairing code for \(signInElsewhere), which is not the PulsHealth server. It is filled in below as your own server. Tap Save & Apply only if you trust that server.")
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
@@ -271,8 +271,8 @@ struct ServerSettingsView: View {
         Section {
             // Verbatim prompts: as a string literal the URL became a
             // localized key, and Text styled it as a tappable link.
-            LabeledContent("Database URL") {
-                TextField("Database URL", text: $setup.own.urlText, prompt: Text(verbatim: "https://your-host:8443"))
+            LabeledContent("Server URL") {
+                TextField("Server URL", text: $setup.own.urlText, prompt: Text(verbatim: "https://your-host:8443"))
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()

@@ -6,7 +6,7 @@ import PulsHealthSync
 /// accepted while another of them is on top.
 enum SyncRoute: Hashable {
     case personal, account
-    case addConnection, ownDatabase, groupChoice, openRequest, createRequest, history, managedDatabase
+    case addConnection, ownDatabase, share, pasteLink, createRequest, history, managedDatabase
     case connectionSettings(UUID)
     case personalDestination(UUID), organizer(UUID), contribution(UUID), participants(UUID), deletion(UUID)
     /// The Database screen; `scan` opens the pairing scanner on arrival, and
@@ -118,7 +118,7 @@ struct SyncView: View {
         if let destination = model.savedDestinations.first(where: { $0.id == model.activeDestinationID }) {
             return model.connectionName(destination)
         }
-        return "Connect database"
+        return "Connect server"
     }
 
     /// First connection is staged on the normal Sync screen. The existing
@@ -127,7 +127,7 @@ struct SyncView: View {
         CardSection("Ready for your first sync", subtitle: "Review your types and history, then tap Apply to start.") {
             Image(systemName: "checklist").foregroundStyle(.tint)
         } content: {
-            LabeledContent("Database", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Database")
+            LabeledContent("Server", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Server")
             DatePicker("Sync data from", selection: Binding {
                 model.subscriptions.hasPro ? model.config.startDate
                     : max(model.config.startDate, SyncAccessPolicy.free.earliestDate() ?? model.config.startDate)
@@ -191,9 +191,9 @@ struct SyncView: View {
     /// Any database by its host; the PulsHealth database by name *and* host,
     /// so the label never hides where the data goes.
     private var host: String {
-        guard let url = model.appliedConfig.serverURL else { return "Database" }
+        guard let url = model.appliedConfig.serverURL else { return "Server" }
         let address = url.host().map { $0 + (url.port.map { ":\($0)" } ?? "") } ?? url.absoluteString
-        return model.usesPulsHealthDatabase ? "PulsHealth Database · \(address)" : address
+        return model.usesPulsHealthDatabase ? "PulsHealth server · \(address)" : address
     }
 
     /// What is known about reaching the applied server, newest evidence first:
