@@ -372,13 +372,99 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect(await refusal(p.sync())).toBe("410 ended");
   });
 
+  /** Someone signed in to `userId`'s account, as the session the database sees. */
+  async function signIn(userId: string, email: string): Promise<Buffer> {
+    const { createSession, tokenHash } = await import("./accounts/session");
+    const account = (await sql.query("INSERT INTO auth.accounts (user_id, email, password_hash) VALUES ($1, $2, 'unused') RETURNING id::text", [userId, email])).rows[0].id;
+    return tokenHash(await createSession(account, { ip: null, userAgent: null } as never))!;
+  }
+
+  it("lets the owner, and only the owner, change the team", async () => {
+    const team = await import("./business/team");
+    const { acceptInvite, findInvite } = await import("./accounts/store");
+    const { orgForSession } = await import("./business/staff");
+    const { tokenHash } = await import("./accounts/session");
+    const b = await business("Crew", "team");
+    const other = await business("Rival", "team");
+    const owner = await signIn(b.userId, `crew-${tag}@example.com`);
+    const rival = await signIn(other.userId, `rival-${tag}@example.com`);
+    const email = `mate-${tag}@example.com`;
+
+    const first = await team.inviteTeammate(owner, email);
+    const token = await team.inviteTeammate(owner, email);
+    expect(await findInvite(first)).toBeNull();
+    expect(await team.listTeam(owner)).toMatchObject([{ owner: true, you: true, joined: true }, { email, owner: false, joined: false }]);
+    const accepted = await acceptInvite(token, "unused", { ip: null, userAgent: null } as never, null);
+    if (!accepted.ok) throw new Error(accepted.reason);
+    const mate = tokenHash(accepted.sessionToken)!;
+    expect(await orgForSession({ id: mate, demo: false })).toEqual({ orgId: b.org.id, businessOnly: true });
+    // One line for each business in the administrator's list, whoever is on it.
+    expect((await admin.organizations(adminSession)).filter((o) => o.id === b.org.id)).toHaveLength(1);
+
+    const [, them] = await team.listTeam(owner);
+    await expect(team.inviteTeammate(mate, `more-${tag}@example.com`)).rejects.toThrow("Only the owner");
+    await expect(team.removeTeammate(mate, b.userId)).rejects.toThrow("Only the owner");
+    await expect(team.inviteTeammate(rival, email)).rejects.toThrow("cannot be added");
+    await expect(team.removeTeammate(rival, them.userId)).rejects.toThrow("no longer on your team");
+    await expect(team.removeTeammate(owner, b.userId)).rejects.toThrow("no longer on your team");
+    const { query } = await import("./db");
+    for (const call of ["business.drop_teammate($1::uuid)", "business.require_owner(decode(replace($1, '-', ''), 'hex'))"]) {
+      await expect(query(`SELECT ${call}`, [them.userId])).rejects.toMatchObject({ code: "42501" });
+    }
+
+    await team.removeTeammate(owner, them.userId);
+    expect(await orgForSession({ id: mate, demo: false })).toBeNull();
+    expect((await sql.query("SELECT 1 FROM users WHERE id = $1", [them.userId])).rowCount).toBe(0);
+    // The owner's account going takes the business and its teammates with it.
+    await team.inviteTeammate(owner, email);
+    const again = (await team.listTeam(owner))[1].userId;
+    await sql.query("DELETE FROM business.staff WHERE user_id = $1", [b.userId]);
+    await sql.query("CALL business.prune(0, '{}')");
+    expect((await sql.query("SELECT 1 FROM business.organizations WHERE id = $1", [b.org.id])).rowCount).toBe(0);
+    expect((await sql.query("SELECT 1 FROM users WHERE id = $1", [again])).rowCount).toBe(0);
+  });
+
+  it("emails a business once a day at most, and only when somebody newly needs help", async () => {
+    const b = await business("Alarm", "team");
+    const p = phone(await groupLink(b));
+    await p.join({ name: "Ana" });
+    const mailed = async () => (await sql.query("SELECT alerted_at > now() - interval '1 minute' AS now FROM business.organizations WHERE id = $1", [b.org.id])).rows[0].now;
+    const needsHelp = (ago: string) => sql.query("UPDATE business.members SET status = 'check_access', status_since = now() - $2::interval WHERE org_id = $1", [b.org.id, ago]);
+    const last = (ago: string) => sql.query("UPDATE business.organizations SET alerted_at = now() - $2::interval WHERE id = $1", [b.org.id, ago]);
+    await needsHelp("1 hour");
+    await last("23 hours");
+    await worker.runOnce();
+    expect(await mailed()).toBe(false);
+    await last("25 hours");
+    await sql.query("UPDATE business.organizations SET alerts = false WHERE id = $1", [b.org.id]);
+    await worker.runOnce();
+    expect(await mailed()).toBe(false);
+    await sql.query("UPDATE business.organizations SET alerts = true WHERE id = $1", [b.org.id]);
+    await worker.runOnce();
+    expect(await mailed()).toBe(true);
+    // Still in need two days on, and already said.
+    await needsHelp("49 hours");
+    await last("48 hours");
+    await worker.runOnce();
+    expect(await mailed()).toBe(false);
+  });
+
+  it("counts everyone across the collections still open", async () => {
+    const b = await business("Whole", "team");
+    const second = await db.inOrg(b.org.id, (q) => collections.createCollection(q, b.org, { title: "Second", serverUrl: receiverUrl, definition, ethicsRef: "", endsAt: null } as never));
+    await phone(await groupLink(b)).join({ name: "Ana" });
+    await phone(await groupLink({ org: b.org, c: second })).join({ name: "Theo" });
+    const everyone = () => db.inOrg(b.org.id, async (q) => [(await members.overview(q, null)).counts.all, (await members.listMembers(q, null, { limit: 10, offset: 0 })).total, (await members.overview(q, second.id)).counts.all]);
+    expect(await everyone()).toEqual([2, 2, 1]);
+    expect(await db.inOrg(b.org.id, (q) => members.recentActivity(q, 5))).toMatchObject([{ member: "Theo", type: "member.joined" }, { member: "Ana" }]);
+    await db.inOrg(b.org.id, (q) => collections.closeCollection(q, second.publicId));
+    expect(await everyone()).toEqual([1, 1, 1]);
+  });
+
   it("never pairs an iPhone to an account made for a business", async () => {
     const b = await business("Office", "team");
     expect(members.FILTERS).toContain("help");
-    const account = (await sql.query("INSERT INTO auth.accounts (user_id, email, password_hash) VALUES ($1, $2, 'unused') RETURNING id::text", [b.userId, `office-${tag}@example.com`])).rows[0].id;
-    const { createSession, tokenHash } = await import("./accounts/session");
-    const session = await createSession(account, { ip: null, userAgent: null } as never);
-    const hash = tokenHash(typeof session === "string" ? session : (session as { token: string }).token)!;
+    const hash = await signIn(b.userId, `office-${tag}@example.com`);
     const { orgForSession } = await import("./business/staff");
     expect(await orgForSession({ id: hash, demo: false })).toEqual({ orgId: b.org.id, businessOnly: true });
     expect(await orgForSession({ id: hash, demo: true })).toBeNull();

@@ -1,5 +1,6 @@
 // The one background job: notices phones that went quiet, closes collections
-// whose end date passed, and delivers webhooks. Started once per server
+// whose end date passed, emails a business about people who need help, and
+// delivers webhooks. Started once per server
 // (instrumentation.ts). Two servers running it are harmless: each delivery is
 // claimed before it is sent. Server-only.
 
@@ -7,9 +8,10 @@ import { sendMail } from "../email";
 import { closeCollection, coverage, hasEnded, readOrg, TEAM_PEOPLE } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
+import { sendHelpAlert } from "./mail";
 import { refreshStatus } from "./members";
 import { failureReason, send } from "./outbound";
-import { QUIET_DAYS } from "./status";
+import { NEEDS_HELP, QUIET_DAYS } from "./status";
 import { signWebhook, webhookSecret } from "./tokens";
 
 const TICK_MS = 15_000;
@@ -22,6 +24,7 @@ export async function runOnce(): Promise<void> {
   for (const { due_organizations: orgId } of due) {
     // One business's trouble must not stop the next one's.
     await sweep(orgId).catch((e: unknown) => log("sweep", e));
+    await alert(orgId).catch((e: unknown) => log("alert", e));
     await deliver(orgId).catch((e: unknown) => log("deliveries", e));
   }
 }
@@ -39,6 +42,23 @@ async function sweep(orgId: string): Promise<void> {
     );
     for (const m of quiet) await refreshStatus(q, orgId, m.id);
   });
+}
+
+/** The business's email about people who need help: at most one a day, only when somebody newly does. */
+async function alert(orgId: string): Promise<void> {
+  const claimed = await inOrg(orgId, async (q) => {
+    const [org] = await q<{ contact_email: string }>(
+      `UPDATE organizations o SET alerted_at = now() FROM (SELECT id, alerted_at FROM organizations FOR UPDATE) b
+        WHERE o.id = b.id AND o.alerts AND b.alerted_at < now() - interval '1 day' AND (o.ends_at IS NULL OR o.ends_at > now())
+          AND EXISTS (SELECT 1 FROM members m JOIN collections c ON c.id = m.collection_id AND c.status = 'open' WHERE m.status = ANY($1) AND m.status_since > b.alerted_at)
+        RETURNING o.contact_email`,
+      [NEEDS_HELP],
+    );
+    if (!org) return null;
+    const [{ n }] = await q<{ n: string }>("SELECT count(*) AS n FROM members m JOIN collections c ON c.id = m.collection_id AND c.status = 'open' WHERE m.status = ANY($1)", [NEEDS_HELP]);
+    return { to: org.contact_email, people: Number(n) };
+  });
+  if (claimed) await sendHelpAlert(claimed.to, claimed.people);
 }
 
 async function deliver(orgId: string): Promise<void> {
@@ -102,7 +122,7 @@ export async function noticePeople(orgId: string): Promise<void> {
         ? `${notice.people} people have joined, and your plan covers ${TEAM_PEOPLE}. Anyone else can still join, within their own plan's limits.`
         : `${notice.people} people have joined. Your plan covers ${TEAM_PEOPLE}; after that people can still join, within their own plan's limits.`,
       "",
-      `${config.base}/business/plan`,
+      `${config.base}/business/settings/plan`,
     ].join("\n"),
   });
 }

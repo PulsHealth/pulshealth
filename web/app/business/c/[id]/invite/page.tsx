@@ -31,17 +31,13 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
   if (isOver(c)) {
     return (
       <Console org={org} collections={collections} current={c} tab="invite">
-        <h1>Invite people</h1>
-        <p className="biz-lead">This collection is closed. <Link className="biz-link" href="/business/new">Create a new one</Link></p>
+        <p className="biz-msg">This collection is closed. <Link className="biz-link" href="/business/new">Create a new one</Link></p>
       </Console>
     );
   }
   return (
     <Console org={org} collections={collections} current={c} tab="invite">
-      <div>
-        <h1>Invite people</h1>
-        <p className="biz-lead">People tap a link and choose what to share. They need no account.</p>
-      </div>
+      <p className="biz-muted">People tap a link and choose what to share. They need no account.</p>
       {c.serverResult !== "ok" && <p className="biz-msg">Your server does not accept this collection’s key yet. Phones cannot send until it does. <Link className="biz-link" href={`/business/c/${c.publicId}/collected#server`}>Set up your server</Link></p>}
       <div className="biz-cols" style={{ alignItems: "flex-start" }}>
         <section className="biz-panel flush" style={{ flex: "3 1 520px" }}>
@@ -128,7 +124,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
             <div><h2>From your own app</h2><p className="biz-muted">Create a link when someone signs up.</p></div>
             <pre className="biz-code">{`POST /v1/collections/${c.publicId}/invites
 { "ref": "c-1074", "label": "Elio G." }`}</pre>
-            <Link className="biz-link" href={`/business/c/${c.publicId}/developers`}>Get an API key</Link>
+            <Link className="biz-link" href="/business/developers">Get an API key</Link>
           </section>
         </div>
       </div>

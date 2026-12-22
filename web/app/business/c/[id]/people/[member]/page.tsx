@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { memberAction, newLinkForMember } from "@/app/business/actions";
@@ -44,10 +43,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
       <Refresh />
       <div className="biz-between">
         <div>
-          <p className="biz-muted"><Link className="biz-link" href={`/business/c/${c.publicId}/people`}>People</Link> / {m.label}</p>
-          <div className="biz-row" style={{ marginTop: 10 }}>
+                   <div className="biz-row" >
             <Avatar label={m.label} />
-            <h1 style={{ overflowWrap: "anywhere" }}>{m.label}</h1>
+            <h2 style={{ fontSize: 24, lineHeight: "32px", overflowWrap: "anywhere" }}>{m.label}</h2>
             <StatusMark status={m.status} />
           </div>
           <p className="biz-muted" style={{ marginTop: 6 }}>{m.ref && <>Your ID <span className="biz-mono">{m.ref}</span> · </>}Joined <When at={m.joinedAt} day /></p>
