@@ -179,3 +179,34 @@ struct AgreementTextView: View {
         .navigationTitle("What you agree to").navigationBarTitleDisplayMode(.inline)
     }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+/// A made-up invitation, for the UI tests: a real one needs the service.
+struct CollectionReviewFixtureView: View {
+    @State private var model: AppModel
+    private let invitation: CollectionInvitation
+
+    init(hasNoEnd: Bool) {
+        let calendar = Calendar.gregorianCurrent, today = calendar.startOfDay(for: Date())
+        let end = calendar.date(byAdding: .day, value: 90, to: today) ?? today
+        func milliseconds(_ date: Date) -> Int64 { Int64(date.timeIntervalSince1970 * 1000) }
+        let request = CollectionRequest(
+            id: UUID(), title: "Request from Riverside Sleep Group", organizer: "Riverside Sleep Group", kind: "group",
+            purpose: "To compare sleep before and after a change of shift.", contact: "sleep@riverside.example",
+            consentText: "Who can see your data: the two people who run the group.", mode: "ongoing", historyDays: 30,
+            durationDays: 90, retentionDays: 90,
+            metrics: [
+                CollectionMetric(type: "HKCategoryTypeIdentifierSleepAnalysis", function: "raw", required: true),
+                CollectionMetric(type: "HKQuantityTypeIdentifierRestingHeartRate", function: "average", required: false),
+            ],
+            version: 1, status: "open", listing: "private", startAt: milliseconds(today),
+            endAt: hasNoEnd ? CollectionRequest.noEnd : milliseconds(end))
+        let model = AppModel()
+        model.sharing.requests = [request]
+        _model = State(initialValue: model)
+        invitation = CollectionInvitation(id: request.id)
+    }
+
+    var body: some View { NavigationStack { CollectionReviewView(invitation: invitation) }.environment(model) }
+}
+#endif
