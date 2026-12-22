@@ -21,7 +21,7 @@ struct RootView: View {
     @State private var exploredType: ExploreRoute?
     @State private var typeActions = TypeActions()
     @State private var connectionsNavigationID = UUID()
-    /// The Apply/Discard bar's height, zero while there is none.
+    /// The height of the bar with unapplied changes, zero while there is none.
     @State private var pendingBarHeight: CGFloat = 0
     @State private var exportNavigationID = UUID()
     /// Owned here rather than by SyncView so an accepted pairing link can pop
@@ -229,7 +229,7 @@ struct RootView: View {
                 }
                     .id(connectionsNavigationID)
                     // The Raw Samples and Aggregates pickers are pushed on this
-                    // stack, so their Apply/Discard bar belongs to the tab, not
+                    // stack, so their bar with unapplied changes belongs to the tab, not
                     // to a screen that could be popped with edits still staged.
                     // An inset out here does not reach pushed screens, so every
                     // list gets the bar's height as a margin instead (nil keeps

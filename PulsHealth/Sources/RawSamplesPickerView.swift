@@ -282,7 +282,7 @@ private struct WorkoutEnhancedDataToggleRow: View {
     }
 }
 
-/// Floating Apply/Discard bar shown on the Connections tab while the staged
+/// The bar with unapplied changes, shown on the Connections tab while the staged
 /// configuration draft differs from what's applied to the engine, or while a
 /// newly added server awaits its first Apply. It is the server's on screen; on
 /// the list, that of any server that has something to apply. Nothing
@@ -311,21 +311,17 @@ struct PendingChangesBar: View {
     var body: some View {
         Group {
             if let server {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(server.isSettingUpInitialSync ? "First sync" : "Unapplied changes")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.headline)
                         Text(summary(server))
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .lineLimit(2)
                     }
-                    Spacer(minLength: 8)
-                    Button("Discard", role: .destructive) {
-                        model.discardChanges(of: server)
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(applying)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // One button: discarding is on the page it opens.
                     Button {
                         model.select(server)
                         showsReview = true
@@ -337,12 +333,12 @@ struct PendingChangesBar: View {
                         }
                     }
                     .filledButtonStyle()
-                    .disabled(applying || (server.isSettingUpInitialSync && server.config.observedTypeIdentifiers.isEmpty))
+                    .disabled(applying)
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-                // Larger, the two buttons leave no room for their own words.
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                // The bar must leave room for the list it covers.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .background(.bar)
                 .overlay(alignment: .top) { Divider() }
                 .transition(.move(edge: .bottom).combined(with: .opacity))

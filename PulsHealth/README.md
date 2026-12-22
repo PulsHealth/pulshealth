@@ -14,7 +14,7 @@ code directly to the app. An existing browser session is reused. This flow does
 not depend on the newer native account/profile endpoints being deployed.
 The app tests the connection. Continue adds the server and opens its page, with
 the staged types, existing edit pickers and a backfill
-start date. Nothing is uploaded until Apply. Discard cancels the setup. Apply
+start date. Nothing is uploaded until Apply on the review page, which can also discard the setup. Apply
 shows brief guidance about longer backfills, keeping the app open and the phone
 unlocked and plugged in; Apply & Start Sync then saves and starts syncing.
 A server already connected keeps its progress and offers Save changes. Any number

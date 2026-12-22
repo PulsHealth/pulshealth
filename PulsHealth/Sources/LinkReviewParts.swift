@@ -263,7 +263,7 @@ struct LinkContinueBar: View {
 
 /// A large button that cannot be used yet. iOS draws its own disabled styles
 /// all but invisibly on a bar.
-private struct UnavailableButtonStyle: ButtonStyle {
+struct UnavailableButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(.secondary)
@@ -278,7 +278,7 @@ private struct UnavailableButtonStyle: ButtonStyle {
 }
 
 extension View {
-    /// The bar under a link's screens, whatever it holds.
+    /// The bar under a review, whatever it holds.
     func linkBar() -> some View {
         padding(.horizontal, 20)
             .padding(.vertical, 12)
