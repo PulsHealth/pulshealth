@@ -332,7 +332,15 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect(ended.connection.server.token).not.toBe(before);
     expect((await api(b.key, "/collections")).body.error).toBe("ended");
     expect(await refusal(phone(link).join({ name: "Late" }))).toBe("410 closed");
+    // Leaving still works, and stays true when the plan comes back.
+    const gone = phone(link);
+    await sql.query("UPDATE business.organizations SET ends_at = NULL WHERE id = $1", [b.org.id]);
+    await gone.join({ name: "Theo" });
+    await sql.query("UPDATE business.organizations SET ends_at = now() - interval '1 second' WHERE id = $1", [b.org.id]);
+    expect(await refusal(gone.change("pause"))).toBe("410 ended");
+    expect((await gone.change("leave")).status).toBe("left");
     await admin.updateOrganization(adminSession, b.org.id, "Ending", "team", null);
+    expect((await sql.query("SELECT status FROM business.members WHERE org_id = $1 AND name = 'Theo'", [b.org.id])).rows).toEqual([{ status: "left" }]);
     expect(await refusal(p.sync())).toBe("none");
     // Closing the collection stops every phone.
     await db.inOrg(b.org.id, (q) => collections.closeCollection(q, b.c.publicId));
