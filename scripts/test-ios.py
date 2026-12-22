@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import platform
 import subprocess
 import sys
 import uuid
@@ -11,6 +12,10 @@ from pathlib import Path
 from dev_evidence import IOS_INPUTS, fingerprint, git, state_dir, timestamp, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def directory(component):
+    return "PulsHealthSync" if component == "package" else "PulsHealth"
 
 
 def runtime_id(version):
@@ -86,22 +91,34 @@ class Runner:
                     raise
                 print("Simulator setup failed; trying one fresh owned device", flush=True)
 
-    def test(self, component, signed=False, only=None):
-        directory = "PulsHealthSync" if component == "package" else "PulsHealth"
-        if component == "app":
-            self.command(["xcodegen", "generate"], "xcodegen", self.root / directory)
-        command = ["xcodebuild", "test", "-scheme", directory,
-                   "-destination", f"platform=iOS Simulator,id={self.device}",
-                   "-destination-timeout", "60", "-parallel-testing-enabled", "NO",
+    def xcodebuild(self, action, component, destination, signed):
+        command = ["xcodebuild", action, "-scheme", directory(component), "-destination", destination,
                    "-derivedDataPath", str(self.artifacts / (component + "-derived")),
-                   "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
+                   # A generic destination would otherwise build every architecture.
+                   "ARCHS=" + platform.machine()]
         if signed:
-            command += ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "CODE_SIGN_STYLE=Manual", "DEVELOPMENT_TEAM="]
-        else:
-            command += ["CODE_SIGNING_ALLOWED=NO"]
+            return command + ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "CODE_SIGN_STYLE=Manual",
+                              "DEVELOPMENT_TEAM="]
+        return command + ["CODE_SIGNING_ALLOWED=NO"]
+
+    def build(self, component, signed=False):
+        # Call this before prepare(). A simulator that has just booted keeps a
+        # small CI machine busy, and on GitHub's xcode-27 image 20261216 it never
+        # settles: xcodebuild then stood still before it compiled anything
+        # (actions/runner-images#15553).
+        if component == "app":
+            self.command(["xcodegen", "generate"], "xcodegen", self.root / directory(component))
+        self.command(self.xcodebuild("build-for-testing", component, "generic/platform=iOS Simulator", signed),
+                     component + "-build", self.root / directory(component), timeout=1200)
+
+    def test(self, component, signed=False, only=None):
+        command = self.xcodebuild("test-without-building", component,
+                                  f"platform=iOS Simulator,id={self.device}", signed)
+        command += ["-destination-timeout", "60", "-parallel-testing-enabled", "NO",
+                    "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
         if only:
             command += ["-only-testing:" + only]
-        self.command(command, component + "-tests", self.root / directory, timeout=1200)
+        self.command(command, component + "-tests", self.root / directory(component), timeout=1200)
         summary = json.loads(subprocess.check_output([
             "xcrun", "xcresulttool", "get", "test-results", "summary", "--path",
             str(self.artifacts / (component + ".xcresult")),
@@ -149,8 +166,11 @@ def main():
             runtime = available_runtime(runtimes, args.ios)
         if not runtime:
             raise RuntimeError(f"iOS {args.ios} runtime unavailable; install it or use --download-runtime")
+        suites = ["package", "app"] if args.suite == "all" else [args.suite]
+        for suite in suites:
+            runner.build(suite, args.signed)
         runner.prepare(runtime)
-        for suite in (["package", "app"] if args.suite == "all" else [args.suite]):
+        for suite in suites:
             receipt["results"][suite] = runner.test(suite, args.signed, args.only_testing)
         if fingerprint(ROOT, IOS_INPUTS) != inputs:
             raise RuntimeError("Source inputs changed during tests; results are not candidate evidence")
