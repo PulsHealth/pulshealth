@@ -191,3 +191,10 @@ button.biz-pill { background: none; cursor: pointer; font-family: inherit; }
 .biz-docs > nav a:hover { color: var(--fg); }
 .biz-docs section { scroll-margin-top: 24px; }
 @media (max-width: 860px) { .biz-docs { grid-template-columns: minmax(0, 1fr); } .biz-docs > nav { position: static; flex-direction: row; flex-wrap: wrap; } }
+
+/* One column that reads downwards, however wide the window is. */
+.biz-column { display: grid; gap: 20px; }
+.biz-column > * { min-width: 0; }
+.biz-everyone { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; align-items: start; }
+.biz-qr { background: #fff; border-radius: 10px; padding: 8px; }
+@media (max-width: 600px) { .biz-everyone { grid-template-columns: minmax(0, 1fr); } .biz-qr { width: 148px; } }
