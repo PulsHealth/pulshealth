@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
   },
   // No "X-Powered-By: Next.js".
   poweredByHeader: false,
+  // scripts/business-demo.mjs runs the viewer in development for people who
+  // only want to look, without Next's own badge in the corner.
+  ...(process.env.WEB_DEMO_QUIET === "true" && { devIndicators: false as const }),
 };
 
 export default nextConfig;

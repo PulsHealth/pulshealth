@@ -440,7 +440,7 @@ jobs:
             -v "$PWD/server/db/migrations:/puls/migrations:ro" \
             -e PGHOST=puls-integration-db -e PGPASSWORD=ci-secret -e MIGRATIONS_DIR=/puls/migrations \
             -e GRAFANA_DB_PASSWORD=ci-grafana -e API_DB_PASSWORD=ci-api \
-            -e INGEST_DB_PASSWORD=ci-ingest -e WEB_DB_PASSWORD=ci-web \
+            -e INGEST_DB_PASSWORD=ci-ingest -e WEB_DB_PASSWORD=ci-web -e BUSINESS_DB_PASSWORD=ci-business \
             -e PULS_TIME_ZONE="$PULS_TIME_ZONE" \
             --entrypoint bash "$DB_IMAGE" /puls/migrate.sh
 
@@ -495,6 +495,8 @@ jobs:
         working-directory: web
         env:
           WEB_APP_DATABASE_URL: postgres://web_app:ci-web@127.0.0.1:55432/postgres
+          # business.integration.test.ts: one business never sees another's people.
+          BUSINESS_APP_DATABASE_URL: postgres://business_app:ci-business@127.0.0.1:55432/postgres
           # The test throws instead of skipping when this is set without both URLs.
           PULS_WEB_INTEGRATION: "1"
         run: |
