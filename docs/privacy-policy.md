@@ -164,7 +164,7 @@ To the database you configure — the PulsHealth backend you run, a receiver
 you built from the protocol, or the PulsHealth database if you chose it and
 signed in — over HTTPS, authenticated with a bearer token. One-time requests can send a ZIP to a separate HTTPS destination you explicitly approve; ordinary exports go through the share sheet. See [Data Requests](#data-requests).
 
-**Signing in to the PulsHealth database.** Connections → + → PulsHealth database → Sign in & continue opens the phone connection page at
+**Signing in to the PulsHealth database.** Connections → + → PulsHealth server → Sign in & continue opens the phone connection page at
 `app.pulshealth.com` in iOS's sign-in sheet, after iOS asks whether the app
 may use that site to sign in. The sheet is a browser run by iOS: what you
 type into it goes to the developer's viewer, not through the app, and it
@@ -491,7 +491,7 @@ provider's responsibility are yours:
 Sean Wade operates the PulsHealth hosted service as an individual, with its
 primary database and managed backups in the United States and the web viewer
 at `app.pulshealth.com` — the **PulsHealth database** the app offers under
-Connections → + → PulsHealth database. You create an account there (the app's Create Account
+Connections → + → PulsHealth server. You create an account there (the app's Create Account
 opens the form), or the developer invites you. What happens to your data:
 
 - **Signing up.** The sign-up form stores your name, email address, an
@@ -502,7 +502,7 @@ opens the form), or the developer invites you. What happens to your data:
   password from the emailed link. You can ask for your sign-up to be
   removed at any time by writing to support@pulshealth.com.
 - **The app still works exactly as described above.** Once your account is
-  set up, you sign in from Connections → + → PulsHealth database (or open the account page's pairing code on
+  set up, you sign in from Connections → + → PulsHealth server (or open the account page's pairing code on
   the iPhone), and the app uploads only to the database address that code
   gives it — in this case the developer's. A one-time Data Request can separately
   send an export to a destination you review and approve.

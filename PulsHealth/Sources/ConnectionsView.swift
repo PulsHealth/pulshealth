@@ -27,14 +27,14 @@ struct ConnectionsView: View {
                     NavigationLink(value: ConnectionPresentation.route(destinationID: destination.id, activeID: model.activeDestinationID)) {
                         let active = destination.id == model.activeDestinationID
                         let name = model.connectionName(destination)
-                        let receipt = active ? lastPersonalReceipt : "Inactive database"
+                        let receipt = active ? lastPersonalReceipt : "Inactive server"
                         ConnectionRow(title: name,
                                       ownership: "Personal", detail: name == destination.identity.serverLabel ? receipt : "\(destination.identity.serverLabel) · \(receipt)",
                                       status: personalStatus(active: active), symbol: "externaldrive")
                     }
                 }
                 if model.isSettingUpInitialSync {
-                    NavigationLink(value: SyncRoute.personal) { Label("Finish database setup", systemImage: "checklist") }
+                    NavigationLink(value: SyncRoute.personal) { Label("Finish server setup", systemImage: "checklist") }
                 }
                 ForEach(model.sharing.requests.filter { $0.status == "open" }) { request in
                     NavigationLink(value: SyncRoute.organizer(request.id)) { organizerRow(request) }
@@ -58,7 +58,7 @@ struct ConnectionsView: View {
             if let problem = model.sharing.connectionListProblem {
                 ConnectionSurface {
                     VStack(alignment: .leading, spacing: 12) {
-                        Label("Data requests unavailable", systemImage: "exclamationmark.circle").font(.headline)
+                        Label("Sharing unavailable", systemImage: "exclamationmark.circle").font(.headline)
                         Text(problem).font(.subheadline).foregroundStyle(.secondary)
                         HStack {
                             Button("Try again") { Task { await model.sharing.refresh() } }
@@ -72,7 +72,7 @@ struct ConnectionsView: View {
                     Image(systemName: "server.rack").font(.system(size: 38, weight: .light)).foregroundStyle(.tint)
                         .frame(width: 76, height: 76).background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
                     Text("Where should your data go?").font(.title2.bold()).multilineTextAlignment(.center)
-                    Text("Connect a database or share data through a request.").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Text("Connect a server, or share with someone.").foregroundStyle(.secondary).multilineTextAlignment(.center)
                     NavigationLink("Add a connection", value: SyncRoute.addConnection).buttonStyle(.borderedProminent).controlSize(.large)
                 }.frame(maxWidth: .infinity).padding(.vertical, 48)
             }
@@ -188,18 +188,32 @@ struct ConnectionChoice: View {
 struct AddConnectionView: View {
     var body: some View {
         ConnectionPage {
-            NavigationLink(value: SyncRoute.server(scan: false, choice: .own)) { ConnectionChoice(title: "Your database", symbol: "externaldrive") }.accessibilityLabel("Your database")
-            NavigationLink(value: SyncRoute.managedDatabase) { ConnectionChoice(title: "PulsHealth database", symbol: "cloud") }.accessibilityLabel("PulsHealth database")
-            NavigationLink(value: SyncRoute.groupChoice) { ConnectionChoice(title: "Data requests", symbol: "person.2") }.accessibilityLabel("Data requests")
+            NavigationLink(value: SyncRoute.server(scan: false, choice: .own)) { ConnectionChoice(title: "Your server", symbol: "server.rack") }.accessibilityLabel("Your server")
+            NavigationLink(value: SyncRoute.managedDatabase) { ConnectionChoice(title: "PulsHealth server", symbol: "cloud") }.accessibilityLabel("PulsHealth server")
+            NavigationLink(value: SyncRoute.share) { ConnectionChoice(title: "Share with someone", symbol: "person.2") }.accessibilityLabel("Share with someone")
         }.buttonStyle(.plain).navigationTitle("Add a connection")
     }
 }
-struct GroupConnectionChoiceView: View {
+/// Sharing starts with a code or link from the other person. Either row takes
+/// every kind of PulsHealth code, because people cannot tell which they have.
+struct ShareWithSomeoneView: View {
+    @Environment(AppModel.self) private var model
+    @State private var scanning = false
+    @State private var problem: String?
     var body: some View {
         ConnectionPage {
-            NavigationLink(value: SyncRoute.openRequest) { ConnectionChoice(title: "Open request", symbol: "qrcode.viewfinder") }.accessibilityLabel("Open request")
-            NavigationLink(value: SyncRoute.createRequest) { ConnectionChoice(title: "Create request", symbol: "person.2.badge.plus") }.accessibilityLabel("Create request")
-        }.buttonStyle(.plain).navigationTitle("Data requests")
+            Button { scanning = true } label: { ConnectionChoice(title: "Scan a code", symbol: "qrcode.viewfinder") }.accessibilityLabel("Scan a code")
+            NavigationLink(value: SyncRoute.pasteLink) { ConnectionChoice(title: "Paste a link", symbol: "link") }.accessibilityLabel("Paste a link")
+            if let problem { Text(problem).font(.subheadline).foregroundStyle(.red) }
+            NavigationLink("Ask someone for their data", value: SyncRoute.createRequest)
+                .foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .navigationTitle("Share with someone")
+        .codeScanner(isPresented: $scanning) { code in
+            do { try model.open(code); problem = nil }
+            catch { problem = error.localizedDescription }
+        }
     }
 }
 struct PersonalConnectionView: View {
@@ -212,11 +226,11 @@ struct PersonalConnectionView: View {
         List {
             LabeledContent("Server", value: destination.identity.serverLabel)
             LabeledContent("User ID", value: destination.userID).textSelection(.enabled)
-            LabeledContent("Status", value: destination.id == model.activeDestinationID ? "Selected database" : "Inactive")
+            LabeledContent("Status", value: destination.id == model.activeDestinationID ? "Selected server" : "Inactive")
             if destination.id == model.activeDestinationID {
                 NavigationLink("Data, activity & sync controls", value: SyncRoute.personal)
             } else {
-                Button("Use this database") { Task { if await model.switchDestination(id: destination.id) { path.append(.personal) } } }
+                Button("Use this server") { Task { if await model.switchDestination(id: destination.id) { path.append(.personal) } } }
             }
             Button("Remove connection", role: .destructive) { remove = true }
             if let error = model.lastErrorMessage { Text(error).foregroundStyle(.red) }
@@ -245,8 +259,8 @@ struct ConnectionRouteView: View {
         case .ownDatabase: ServerSettingsView(scanOnArrival: false, preferred: .own)
         case .connectionSettings(let id): ConnectionSettingsView(destinationID: id)
         case .managedDatabase: PulsHealthConnectionSetupView()
-        case .groupChoice: GroupConnectionChoiceView()
-        case .openRequest: OpenDataRequestView()
+        case .share: ShareWithSomeoneView()
+        case .pasteLink: PasteLinkView()
         case .createRequest: CreateCollectionRequestView()
         case .history: ConnectionsView(path: $path, history: true)
         case .personalDestination(let id):
