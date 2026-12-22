@@ -23,72 +23,69 @@ PulsHealth
 
 ## Subtitle
 
-Limit 30. Approved for the 2.1 submission.
+Limit 30. Prepared for 2.7; awaiting the maintainer’s approval.
 
 ```
-Unlock your health data
+Sync & Export Your Health Data
 ```
 
-`[23/30]`
+`[30/30]`
 
 ## Promotional text
 
-Limit 170. Approved for the 2.1 submission.
+Limit 170. Prepared for 2.7; awaiting the maintainer’s approval.
 
 ```
-Sync, export, and control your health data. Automatic background sync, flexible exports, and connections to compatible AI tools. Your data. Your choice.
+Export Apple Health data to CSV or JSON in a few taps, or keep it synced to your own database. Then chart it, query it, or ask AI about it.
 ```
 
-`[152/170]`
+`[139/170]`
 
 ## Description
 
-Limit 4000. Approved for the 2.1 submission.
+Limit 4000. Prepared for 2.7; awaiting the maintainer’s approval.
 
 ```
-Sync, export, and control your health data.
+Export your Apple Health data in a few taps, and keep it synced to the database you choose.
 
-Unlock the possibilities in Apple Health. PulsHealth brings your health data into the files, databases, and AI tools you choose. Build a personal archive, create your own dashboards, or explore your habits in a whole new way.
+EASY EXPORT
+Choose measurements and dates, then export CSV, JSON or JSONL. Open the file in Excel, Numbers, Google Sheets or Python, or attach it to an AI chat. No account or database needed.
 
-Your database. Your AI tools. Your choice.
+AUTOMATIC DATABASE SYNC
+Connect a database and PulsHealth keeps your data flowing in the background as Apple Health records it. Raw readings, or hourly, daily, weekly and monthly summaries. Sync to your own server, a compatible receiver, or an approved PulsHealth account.
 
-KEEP YOUR DATABASE IN SYNC
+WHAT SYNC MAKES POSSIBLE
+• Ask ChatGPT, Claude and other AI assistants about your real data, through your database
+• Self-host the open-source PulsHealth server with Docker: PostgreSQL, a web viewer and Grafana dashboards
+• Query years of history with SQL, or build your own apps and charts on top
 
-Bring your history and keep new data flowing with automatic background sync. Connect your own PulsHealth server, use a compatible receiver, or sign in with an approved PulsHealth account.
+EXPLORE WHAT YOU HAVE
+Browse nearly 80 health types, including workouts, sleep, heart rate and HRV. See how far back each goes, and read what every measurement means.
 
-EXPORT WHAT MATTERS
+PRIVATE AND OPEN SOURCE
+PulsHealth reads Apple Health and never changes it. No ads, no tracking. Your data goes only where you send it, and every line of code is on GitHub.
 
-Choose your measurements, dates, and format. Export CSV for spreadsheets or JSON and JSONL for your own tools and projects. Save your files or share them wherever you choose. No account or database required.
+FREE AND PRO
+Free: full Explore, unlimited exports of the last 30 days, and automatic sync of up to five types from the last 30 days. Pro unlocks your full history and syncs any number of types. Subscribe monthly or yearly, or pay once for Lifetime. Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Hosting is separate.
 
-YOUR HEALTH, IN EVERY DETAIL
-
-Explore sleep, heart rate, activity, workouts, nutrition, and more. Choose individual readings or build custom aggregations—from hourly averages to daily totals. Keep the detail you need and create summaries that work for you.
-
-BRING YOUR HEALTH DATA TO AI
-
-Connect compatible AI assistants through your database and ask questions about your data. Explore how your sleep has changed, compare workouts, or look at activity trends over time.
-
-BUILT FOR CONTROL
-
-Choose what to export, what to sync, and where it goes. PulsHealth reads Apple Health without changing your records. No ads. No tracking. Open source.
-
-Exploring and exporting work without an account. Database sync requires a compatible server or an approved PulsHealth account. AI connections are configured through your database.
-
-Learn more: pulshealth.com
-Privacy: pulshealth.com/privacy
+Learn more: https://pulshealth.com
+Privacy: https://pulshealth.com/privacy/
+Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-`[1644/4000]`
+`[1713/4000]`
 
 ## Keywords
 
-Limit 100. Health and data are already in the subtitle.
+Limit 100. Prepared for 2.7; awaiting the maintainer’s approval. The subtitle already
+covers sync, export, health and data. Other apps’ names stay out of this field
+(guideline 2.3.7).
 
 ```
-apple,healthkit,export,csv,json,sync,database,ai,backup,sql,postgres,sleep,workout,self-hosted
+apple,healthkit,csv,json,database,backup,mcp,ai,workout,hrv,postgres,self-hosted,exporter,excel,api
 ```
 
-`[94/100]`
+`[99/100]`
 
 ## URLs
 
@@ -266,7 +263,7 @@ on 2026-10-08; the page confirmed all eleven types with no unfinished setup.
 |---|---|
 | App Store | [id6757657354](https://apps.apple.com/us/app/pulshealth/id6757657354) |
 | Bundle ID | `com.pulsHealth.PulsHealth` — the identifier on the store record, and what `PulsHealth/project.yml`'s `bundleIdPrefix` (`com.pulsHealth`) produces |
-| Version / build | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `PulsHealth/project.yml`. Current release: 2.6 (39), released 2026-12-12 with manual release; the next upload needs build 40 or higher. Recheck build uniqueness before another upload — see the [Release record](README.md#release-record) |
+| Version / build | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `PulsHealth/project.yml`. Current release: 2.6 (39), released 2026-12-12 with manual release; 2.7 (40) went to internal TestFlight only, so the next upload needs build 41 or higher. Recheck build uniqueness before another upload — see the [Release record](README.md#release-record) |
 | Minimum iOS | 17.0 in `project.yml` |
 | Devices | iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). The store record has been universal since 1.3, and App Store Connect refuses an update that drops a device family the previous version supported ([QA1623](https://developer.apple.com/library/ios/#qa/qa1623/_index.html)); the listing carries an iPad screenshot for the same reason |
 
@@ -316,6 +313,9 @@ browser needs:
    per-type rows. Device only.
 6. **Background Activity** — the wake log after a few days of real background
    delivery. Device only, and it needs the days.
+
+For 2.7, the five cards and their order are in
+[`2.7-copy.md`](2.7-copy.md#screenshots).
 
 For 2.1, use the approved Style A advertising compositions in
 [`concepts/README.md`](concepts/README.md), with synthetic app captures.
