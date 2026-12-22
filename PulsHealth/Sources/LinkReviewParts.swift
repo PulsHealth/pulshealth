@@ -118,14 +118,14 @@ struct LinkDataSection: View {
 struct LinkDataRow: View {
     let icon: TypeIcon
     let name: String
-    let detail: String
+    let detail: String?
 
     var body: some View {
         HStack(spacing: 12) {
             icon
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                Text(detail).font(.footnote).foregroundStyle(.secondary)
+                if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
             }
         }
     }

@@ -132,7 +132,7 @@ final class PreviewBusiness: URLProtocol {
                 The study team, under your code.
 
                 Leaving
-                Leave in the app at any time. You choose whether we keep what you already sent.
+                Leave in the app at any time. Ask us to delete what you already sent.
                 """,
             "consentVersion": "v1",
         ]

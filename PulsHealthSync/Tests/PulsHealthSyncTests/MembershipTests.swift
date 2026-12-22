@@ -225,6 +225,14 @@ private struct Phone {
         #expect(MemberReview(invitation([item(weight)], known: "code")).agreement.contains("sees your code"))
         #expect(!MemberReview(invitation([item(weight)], cadence: "once")).agreement.contains("leave"))
     }
+
+    @Test func aConsentFormKeepsItsWordsAndGetsItsHeadings() {
+        var study = invitation([item(weight)])
+        study.consentText = "Why\r\nTo learn how sleep changes.\n\nWho can see it?\nThe study team.\nNobody else\n\nThank you"
+        let lines = study.consentLines
+        #expect(lines.filter(\.isHeading).map(\.text) == ["Why", "Who can see it?"])
+        #expect(lines.map(\.text).joined(separator: "\n") == study.consentText?.replacingOccurrences(of: "\r\n", with: "\n"))
+    }
 }
 
 // MARK: - What leaves the phone

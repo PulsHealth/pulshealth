@@ -1,8 +1,8 @@
 import SwiftUI
 import PulsHealthSync
 
-/// What the person shares with one business: when each item was last sent, who
-/// sees what, and pausing or leaving.
+/// What the person shares with one business: when each item was last sent, and
+/// pausing or leaving.
 struct MemberConnectionView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -29,17 +29,16 @@ struct MemberConnectionView: View {
             header(record)
             attention(record)
             items(record)
-            whoSeesWhat(record)
             Section {
                 LabeledContent("Known to them as", value: record.knownAs)
                 if record.isCovered {
                     LabeledContent("Cost", value: "Covered by \(record.business)")
-                } else if !record.isOver, let limit = policy.maximumTypes {
-                    LabeledContent("Your plan", value: "Free, \(record.selection.typeIdentifiers.count) of \(limit) types")
                 }
                 if let end = record.connection.endsAt { LabeledContent("Ends", value: end.longDay) }
-                if let notice = record.invitation.business.privacyNotice {
-                    Link("\(record.business)’s privacy notice", destination: notice)
+                NavigationLink("Privacy details") {
+                    LinkPrivacyDetails(
+                        notes: MemberReview(record.invitation).privacyNotes,
+                        notice: record.invitation.business.noticeLink)
                 }
             }
             actions(record)
@@ -107,7 +106,9 @@ struct MemberConnectionView: View {
     private func items(_ record: MemberRecord) -> some View {
         Section("What they get") {
             ForEach(record.invitation.collection.items.filter { record.connection.agreed.contains($0.key) }) { item in
-                let detail = record.sent[item.key].map { "Last sent \($0.ago)" } ?? "Nothing sent yet"
+                // Until anything was sent, the header says so for all of them.
+                let detail = record.sent[item.key].map { "Last sent \($0.ago)" }
+                    ?? (record.lastSent == nil ? item.detail : "Nothing sent yet")
                 if let isOn = record.isOn(item) {
                     Toggle(isOn: Binding(
                         get: { isOn || turningOn.contains(item.key) }, set: { on in set(item, on: on) }
@@ -116,13 +117,6 @@ struct MemberConnectionView: View {
                     MemberItemRow(item: item, detail: detail)
                 }
             }
-        }
-    }
-
-    private func whoSeesWhat(_ record: MemberRecord) -> some View {
-        Section("Who can see what") {
-            Text("\(Text(verbatim: record.business).bold()) sees the items above.")
-            Text("\(Text("PulsHealth").bold()) sees what you are known as, which types you send, and when and how much. It never sees your readings.")
         }
     }
 
@@ -137,13 +131,16 @@ struct MemberConnectionView: View {
                 }
             } else {
                 if record.isPausedByPerson {
-                    Button("Resume") { asksHowToResume = true }
-                        .confirmationDialog(
-                            "Send what was recorded while paused?", isPresented: $asksHowToResume, titleVisibility: .visible
-                        ) {
-                            Button("Send it too") { resume(skipping: false) }
-                            Button("Leave it out") { resume(skipping: true) }
-                        }
+                    // Says so right here: the header may have scrolled away.
+                    LabeledContent("Paused") {
+                        Button("Resume") { asksHowToResume = true }
+                            .confirmationDialog(
+                                "Send what was recorded while paused?", isPresented: $asksHowToResume, titleVisibility: .visible
+                            ) {
+                                Button("Send it too") { resume(skipping: false) }
+                                Button("Leave it out") { resume(skipping: true) }
+                            }
+                    }
                 } else if !record.isPausedByBusiness {
                     Button("Pause") { perform { await memberships.pause(id) } }
                 }

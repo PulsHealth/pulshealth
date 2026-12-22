@@ -52,6 +52,7 @@ final class InvitationScreensTests: XCTestCase {
         for _ in 0..<5 where !app.buttons["Pause"].isHittable { app.swipeUp() }
         app.buttons["Pause"].tap()
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Paused"].isHittable, "It says so where Pause was tapped")
         capture(app, "Paused")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(card(in: app).waitForExistence(timeout: 5))

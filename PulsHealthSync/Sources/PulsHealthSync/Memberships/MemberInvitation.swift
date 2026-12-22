@@ -67,6 +67,21 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
     public var isOnce: Bool { collection.cadence == "once" }
     public var asksForCode: Bool { known == "code" }
 
+    /// The consent form, line by line and word for word. A study sends plain
+    /// text, so a heading is what looks like one: a short line that starts a
+    /// block, ends in no full stop and has its text right below it.
+    public var consentLines: [(text: String, isHeading: Bool)] {
+        let lines = (consentText ?? "").split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+        func isBlank(_ index: Int) -> Bool {
+            !lines.indices.contains(index) || lines[index].allSatisfy(\.isWhitespace)
+        }
+        return lines.indices.map { index in
+            let line = lines[index]
+            return (line, !isBlank(index) && isBlank(index - 1) && !isBlank(index + 1)
+                && line.count <= 40 && !line.hasSuffix(".") && !line.hasSuffix(","))
+        }
+    }
+
     /// These items in the sync engine's terms. A type this iPhone does not have
     /// is left out, and so is the day it is asked for.
     func setup(for keys: [String]) -> SetupSelection {

@@ -100,7 +100,7 @@ public struct MemberReview: Sendable, Equatable {
     /// Above Continue, always on screen with it.
     public var agreement: String {
         "By tapping Continue, you agree to share this with \(business), which is responsible for your data. "
-            + "PulsHealth sees \(knownBy) and when you send, never your readings. "
+            + "PulsHealth sees \(knownBy), never your readings. "
             + "\(invitation.isOnce ? "" : "You can leave at any time. ")You must be 18 or older."
     }
 
@@ -108,11 +108,11 @@ public struct MemberReview: Sendable, Equatable {
 
     public var privacyNotes: [String] {
         [
-            "PulsHealth sends the items you chose from this iPhone straight to \(business)’s server, "
+            "The items you chose go straight from this iPhone to \(business)’s server, "
                 + "\(invitation.collection.server). PulsHealth never receives your readings.",
             "\(business) is responsible for your data and decides how it is used.",
-            "So \(business) can see who is connected, PulsHealth keeps \(knownBy), \(business)’s ID for you, "
-                + "which types you send, when this iPhone last sent and how much, and its app and iOS version.",
+            "To show \(business) who is connected, PulsHealth keeps \(knownBy), an ID, which items you send, "
+                + "when and how much, and this iPhone’s app and iOS version.",
             "Readings carry the name of the app or device that recorded them, "
                 + "such as the name you gave your Apple Watch.",
             invitation.isOnce

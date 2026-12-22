@@ -45,9 +45,7 @@ struct MemberInvitationView: View {
                     case .share: share(review)
                     case .identity: identity(review)
                     case .privacy:
-                        LinkPrivacyDetails(notes: review.privacyNotes, notice: review.invitation.business.privacyNotice.map {
-                            ("\(review.business)’s privacy notice", $0)
-                        })
+                        LinkPrivacyDetails(notes: review.privacyNotes, notice: review.invitation.business.noticeLink)
                     }
                 }
             }
@@ -99,12 +97,15 @@ struct MemberInvitationView: View {
     }
 
     /// After a consent form: agreeing to take part and agreeing to share health
-    /// data are two answers.
+    /// data are two answers. The page before the form said what each item is.
     private func share(_ review: MemberReview) -> some View {
-        List {
+        let items = review.invitation.collection.items.filter { review.selection.contains($0.key) }
+        return List {
             Group {
                 MemberHeader(invitation: review.invitation, title: "Share your data with \(review.business)?")
-                items(review)
+                Section("What they get") {
+                    ForEach(items) { MemberItemRow(item: $0) }
+                }
                 privacyRow
             }
             .disabled(memberships.isJoining)
@@ -144,14 +145,13 @@ struct MemberInvitationView: View {
             }
             if review.invitation.covered {
                 LabeledContent("Cost", value: "Covered by \(review.business)")
-            } else if let limit = policy.maximumTypes {
-                let count = review.setup.typeIdentifiers.count
-                LabeledContent("Your plan", value: "Free, \(count) of \(limit) types")
-                if count > limit {
-                    NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes(count)) }
-                } else if review.isShortened(policy) {
-                    NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
+            } else if review.typesOverLimit(policy) > 0 {
+                NavigationLink("See PulsHealth Pro") {
+                    ProView(context: .syncTypes(review.setup.typeIdentifiers.count))
                 }
+            } else if let days = policy.historyDays, review.isShortened(policy) {
+                LabeledContent("Your plan", value: "Free, last \(days) days")
+                NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
             }
             if let code = review.invitation.code { LabeledContent("Known to them as", value: code) }
         } header: {
@@ -182,7 +182,11 @@ struct MemberInvitationView: View {
     private func consentForm(_ review: MemberReview) -> some View {
         let text = review.invitation.consentText ?? ""
         return ScrollView {
-            Text(verbatim: text)
+            Text(review.invitation.consentLines.reduce(into: AttributedString()) { form, line in
+                var piece = AttributedString(line.text + "\n")
+                if line.isHeading { piece.font = .headline }
+                form += piece
+            })
                 .textSelection(.enabled)
                 .frame(maxWidth: 560, alignment: .leading)
                 .frame(maxWidth: .infinity)
@@ -312,7 +316,7 @@ struct MemberLogo: View {
 /// One item of an invitation, and how much of it or when it was last sent.
 struct MemberItemRow: View {
     let item: MemberInvitation.Item
-    let detail: String
+    var detail: String? = nil
 
     var body: some View {
         LinkDataRow(icon: icon, name: item.name, detail: detail).accessibilityElement(children: .combine)
@@ -323,6 +327,10 @@ struct MemberItemRow: View {
         return HealthTypeCatalog.descriptor(for: item.type).map { TypeIcon($0) }
             ?? TypeIcon(symbol: "heart", color: .secondary)
     }
+}
+
+extension MemberInvitation.Business {
+    var noticeLink: (title: String, address: URL)? { privacyNotice.map { ("\(name)’s privacy notice", $0) } }
 }
 
 extension Date {
