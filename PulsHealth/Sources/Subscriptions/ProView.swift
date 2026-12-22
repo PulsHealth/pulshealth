@@ -85,7 +85,7 @@ struct ProView: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 pinnedPaywall { stackedPage(showsLogo: true) }
                 if horizontalSizeClass == .regular {
-                    pinnedPaywall { sideBySidePage }
+                    pinnedPaywall { sideBySidePage(showsLogo: true) }
                 } else {
                     pinnedPaywall { stackedPage(showsLogo: false) }
                 }
@@ -93,7 +93,7 @@ struct ProView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
-                        sideBySidePage
+                        sideBySidePage(showsLogo: false)
                     } else {
                         stackedPage(showsLogo: dynamicTypeSize.isAccessibilitySize)
                     }
@@ -128,9 +128,9 @@ struct ProView: View {
         .frame(maxWidth: 480)
     }
 
-    private var sideBySidePage: some View {
+    private func sideBySidePage(showsLogo: Bool) -> some View {
         VStack(spacing: 22) {
-            hero(showsLogo: true)
+            hero(showsLogo: showsLogo)
             HStack(alignment: .top, spacing: 28) {
                 benefits
                 planPicker
@@ -282,11 +282,17 @@ struct ProView: View {
                 .controlSize(.large)
                 .disabled(store.isBusy)
                 .accessibilityIdentifier(isLifetime(selected) ? "pro.buyLifetime" : "pro.subscribe")
-                Text(isLifetime(selected)
-                     ? "\(selected.displayPrice) once. No subscription."
-                     : "\(selected.displayPrice)/\(isAnnual(selected) ? "year" : "month"), renews automatically. Cancel anytime in the App Store.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                // Room for the longest terms, so choosing a plan never changes
+                // the bar's height and with it the layout under the finger.
+                ZStack(alignment: .top) {
+                    ForEach(choices) { product in
+                        Text(purchaseTerms(product)).hidden().accessibilityHidden(true)
+                    }
+                    Text(purchaseTerms(selected))
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { legalLinks }
@@ -297,6 +303,12 @@ struct ProView: View {
             .tint(.secondary)
             .padding(.bottom, 4)
         }
+    }
+
+    private func purchaseTerms(_ product: Product) -> String {
+        isLifetime(product)
+            ? "\(product.displayPrice) once. No subscription."
+            : "\(product.displayPrice)/\(isAnnual(product) ? "year" : "month"), renews automatically. Cancel anytime in the App Store."
     }
 
     @ViewBuilder private var legalLinks: some View {
