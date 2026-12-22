@@ -1,0 +1,352 @@
+import SwiftUI
+import PulsHealthSync
+
+/// An invitation from a business, a study or a team: what they get, who they
+/// know the person as, and Continue. A study's own consent form comes in
+/// between. The facts and the wording are `MemberReview`'s; what the last
+/// Continue does is `MembershipModel.join`.
+struct MemberInvitationView: View {
+    private enum Step: Hashable { case consent, share, identity, privacy }
+
+    @Environment(AppModel.self) private var model
+    /// What the sheet was opened with.
+    let opened: MembershipModel.Offer
+    /// What it keeps showing while it closes.
+    @State private var latest: MembershipModel.Offer?
+    @State private var path: [Step] = []
+    @State private var knownAs = ""
+    @FocusState private var isTyping: Bool
+
+    private var memberships: MembershipModel { model.memberships }
+    private var offer: MembershipModel.Offer { memberships.offer ?? latest ?? opened }
+    /// `join` asks for the current one again before it does anything.
+    private var policy: SyncAccessPolicy { model.subscriptions.hasPro ? .unrestricted : .free }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Group {
+                switch offer.state {
+                case .loading: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                case .failed(let reason): failure(reason)
+                case .open(let review): invitation(review)
+                }
+            }
+            .navigationTitle("Invitation")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Not now") { memberships.close() }.disabled(memberships.isJoining)
+                }
+            }
+            .navigationDestination(for: Step.self) { step in
+                if case .open(let review) = offer.state {
+                    switch step {
+                    case .consent: consentForm(review)
+                    case .share: share(review)
+                    case .identity: identity(review)
+                    case .privacy:
+                        LinkPrivacyDetails(notes: review.privacyNotes, notice: review.invitation.business.privacyNotice.map {
+                            ("\(review.business)’s privacy notice", $0)
+                        })
+                    }
+                }
+            }
+        }
+        .interactiveDismissDisabled(memberships.isJoining)
+        .onChange(of: memberships.offer, initial: true) { _, offer in
+            guard let offer else { return }
+            latest = offer
+            // It is being read again, so what was agreed to may have changed.
+            if offer.state == .loading { path = [] }
+        }
+    }
+
+    private func failure(_ reason: String) -> some View {
+        ContentUnavailableView {
+            Label("Can’t open this invitation", systemImage: "envelope.badge.shield.half.filled")
+        } description: {
+            Text(reason)
+        } actions: {
+            Button("Try again") { Task { await memberships.read() } }.buttonStyle(.bordered)
+        }
+    }
+
+    // MARK: - What they get
+
+    private func invitation(_ review: MemberReview) -> some View {
+        let hasForm = review.invitation.consentText != nil
+        return List {
+            Group {
+                MemberHeader(invitation: review.invitation, title: review.invitation.collection.title)
+                items(review)
+                howItWorks(review)
+                if !hasForm { privacyRow }
+            }
+            .disabled(memberships.isJoining)
+        }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .scrollIndicatorsFlash(onAppear: true)
+        .safeAreaInset(edge: .bottom) {
+            if hasForm {
+                LinkContinueBar(
+                    problem: memberships.joiningProblem, agreement: nil, isBusy: false,
+                    canContinue: review.canContinue(policy), identifier: "invitation", title: "Read the consent form"
+                ) { path.append(.consent) }
+            } else {
+                continueBar(review)
+            }
+        }
+    }
+
+    /// After a consent form: agreeing to take part and agreeing to share health
+    /// data are two answers.
+    private func share(_ review: MemberReview) -> some View {
+        List {
+            Group {
+                MemberHeader(invitation: review.invitation, title: "Share your data with \(review.business)?")
+                items(review)
+                privacyRow
+            }
+            .disabled(memberships.isJoining)
+        }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) { continueBar(review) }
+    }
+
+    /// On the stack's path like every other step: the page it is on differs.
+    private var privacyRow: some View {
+        LinkPrivacyRow(identifier: "invitation.privacy", isPresented: Binding(
+            get: { path.last == .privacy }, set: { if $0 { path.append(.privacy) } }))
+    }
+
+    private func items(_ review: MemberReview) -> some View {
+        Section("What they get") {
+            ForEach(review.invitation.collection.items) { item in
+                let detail = item.isAvailable ? item.detail : "Not available on this iPhone"
+                if let isOn = review.isOn(item) {
+                    Toggle(isOn: Binding(
+                        get: { isOn }, set: { on in memberships.edit { $0.set(item, on: on) } }
+                    )) { MemberItemRow(item: item, detail: detail) }
+                } else {
+                    MemberItemRow(item: item, detail: detail)
+                }
+            }
+        }
+    }
+
+    private func howItWorks(_ review: MemberReview) -> some View {
+        Section {
+            if review.invitation.isOnce { LabeledContent("How often", value: "Once, nothing after that") }
+            LabeledContent("Starts from", value: review.start(policy).map(\.longDay) ?? "Your first reading")
+            if !review.invitation.isOnce {
+                LabeledContent("Ends", value: review.invitation.collection.endsAt.map(\.longDay) ?? "When you leave")
+            }
+            if review.invitation.covered {
+                LabeledContent("Cost", value: "Covered by \(review.business)")
+            } else if let limit = policy.maximumTypes {
+                let count = review.setup.typeIdentifiers.count
+                LabeledContent("Your plan", value: "Free, \(count) of \(limit) types")
+                if count > limit {
+                    NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes(count)) }
+                } else if review.isShortened(policy) {
+                    NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
+                }
+            }
+            if let code = review.invitation.code { LabeledContent("Known to them as", value: code) }
+        } header: {
+            Text("How it works")
+        } footer: {
+            let excess = review.typesOverLimit(policy)
+            if excess > 0, let limit = policy.maximumTypes {
+                Text("The Free plan sends up to \(limit) types. This needs \(excess) more.")
+            }
+        }
+    }
+
+    private func continueBar(_ review: MemberReview) -> some View {
+        LinkContinueBar(
+            problem: memberships.joiningProblem, agreement: review.agreement, isBusy: memberships.isJoining,
+            canContinue: review.canContinue(policy), identifier: "invitation"
+        ) {
+            if let code = review.invitation.code, review.invitation.asksForCode {
+                join(as: code)
+            } else {
+                path.append(.identity)
+            }
+        }
+    }
+
+    // MARK: - A study's consent form
+
+    private func consentForm(_ review: MemberReview) -> some View {
+        let text = review.invitation.consentText ?? ""
+        return ScrollView {
+            Text(verbatim: text)
+                .textSelection(.enabled)
+                .frame(maxWidth: 560, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(20)
+        }
+        .scrollIndicatorsFlash(onAppear: true)
+        .navigationTitle("Consent form")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                ShareLink(item: text, subject: Text("Consent form, \(review.business)")).labelStyle(.iconOnly)
+                    .accessibilityLabel("Save a copy")
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            LinkContinueBar(
+                problem: nil, agreement: nil, isBusy: false, canContinue: true, identifier: "invitation.consent",
+                title: "I agree to take part"
+            ) { path.append(.share) }
+        }
+    }
+
+    // MARK: - Who is joining
+
+    private func identity(_ review: MemberReview) -> some View {
+        let asksForCode = review.invitation.asksForCode
+        let typed = knownAs.trimmingCharacters(in: .whitespacesAndNewlines)
+        return List {
+            Section {
+                VStack(spacing: 14) {
+                    MemberLogo(business: review.invitation.business, side: 56)
+                    Text(asksForCode ? "Enter your code" : "Tell \(review.business) who you are")
+                        .font(.title2.weight(.bold))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(asksForCode ? "\(review.business) gave it to you." : "They see this next to your data. You don’t need an account.")
+                        .foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            }
+            Section {
+                TextField(asksForCode ? "Your code" : "Name or email", text: $knownAs)
+                    .textContentType(asksForCode ? nil : .name)
+                    .textInputAutocapitalization(asksForCode ? .characters : .words)
+                    .autocorrectionDisabled()
+                    .focused($isTyping)
+                    .submitLabel(.done)
+                    .disabled(memberships.isJoining)
+                    .accessibilityIdentifier("invitation.knownAs")
+            }
+        }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(memberships.isJoining)
+        .onAppear { isTyping = true }
+        .safeAreaInset(edge: .bottom) {
+            LinkContinueBar(
+                problem: memberships.joiningProblem, agreement: nil, isBusy: memberships.isJoining,
+                canContinue: !typed.isEmpty, identifier: "invitation.identity"
+            ) { join(as: String(typed.prefix(120))) }
+        }
+    }
+
+    private func join(as knownAs: String) {
+        isTyping = false
+        Task { await model.joinBusiness(as: knownAs) }
+    }
+}
+
+// MARK: - Parts the invitation and the connection's page share
+
+/// Who asks, and that PulsHealth checked them.
+struct MemberHeader: View {
+    let invitation: MemberInvitation
+    let title: String
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    MemberLogo(business: invitation.business)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: invitation.business.name).font(.headline)
+                        if invitation.business.verified {
+                            // Not a Label: a list spaces its icon like a row's.
+                            Text("\(Image(systemName: "checkmark.seal.fill")) \(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified, ethics approval on file")")
+                                .font(.footnote)
+                                .foregroundStyle(.tint)
+                        }
+                    }
+                }
+                Text(verbatim: title)
+                    .font(.title2.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
+        }
+    }
+}
+
+/// The business's logo, or its first letter until there is one.
+struct MemberLogo: View {
+    let business: MemberInvitation.Business
+    var side: CGFloat = 52
+
+    var body: some View {
+        AsyncImage(url: business.logo) { image in
+            image.resizable().scaledToFit()
+        } placeholder: {
+            ZStack {
+                Color.accentColor
+                Text(business.name.prefix(1).uppercased())
+                    .font(.system(size: side * 0.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+            }
+        }
+        .frame(width: side, height: side)
+        .clipShape(RoundedRectangle(cornerRadius: side * 0.28, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+/// One item of an invitation, and how much of it or when it was last sent.
+struct MemberItemRow: View {
+    let item: MemberInvitation.Item
+    let detail: String
+
+    var body: some View {
+        LinkDataRow(icon: icon, name: item.name, detail: detail).accessibilityElement(children: .combine)
+    }
+
+    private var icon: TypeIcon {
+        if item.isRoutes { return TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color) }
+        return HealthTypeCatalog.descriptor(for: item.type).map { TypeIcon($0) }
+            ?? TypeIcon(symbol: "heart", color: .secondary)
+    }
+}
+
+extension Date {
+    var longDay: String { formatted(.dateTime.day().month(.wide).year()) }
+}
+
+/// Shows the invitation over whatever is on screen, attached in the same two
+/// places as `setupLinkReview` for the same reason.
+private struct MemberInvitationModifier: ViewModifier {
+    @Environment(AppModel.self) private var model
+    let canPresent: Bool
+
+    func body(content: Content) -> some View {
+        content.sheet(item: Binding(
+            get: { canPresent ? model.memberships.offer : nil },
+            set: { if $0 == nil { model.memberships.close() } }
+        )) { offer in
+            MemberInvitationView(opened: offer).environment(model)
+        }
+    }
+}
+
+extension View {
+    func memberInvitation(canPresent: Bool) -> some View {
+        modifier(MemberInvitationModifier(canPresent: canPresent))
+    }
+}

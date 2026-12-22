@@ -1,0 +1,355 @@
+import Foundation
+import Observation
+import PulsHealthSync
+import UIKit
+
+/// The businesses, studies and teams this iPhone shares with, and the
+/// invitation on screen. Each connection is a `MemberSync` with a folder and two
+/// Keychain items of its own; nothing here touches the app's own sync.
+@MainActor @Observable
+final class MembershipModel {
+    /// An invitation, from the link to joining.
+    struct Offer: Identifiable, Equatable {
+        enum State: Equatable {
+            case loading
+            case open(MemberReview)
+            case failed(String)
+        }
+        let id = UUID()
+        let host: String
+        let code: String
+        var state = State.loading
+    }
+
+    private(set) var offer: Offer?
+    private(set) var isJoining = false
+    /// Why the last Continue did not join.
+    private(set) var joiningProblem: String?
+    /// Oldest first, without those the person left.
+    private(set) var connections: [MemberRecord] = []
+    /// Those with a sync under way.
+    private(set) var syncing: Set<UUID> = []
+    /// Why the last tap on a connection's page changed nothing.
+    var problem: String?
+    /// The connection the Connections tab should open.
+    var connectionToOpen: UUID?
+
+    typealias Authorize = @MainActor (ExportSelection) async -> Void
+    @ObservationIgnored var accessPolicy: @MainActor @Sendable () async -> SyncAccessPolicy = { .free }
+    @ObservationIgnored private let directory: URL
+    @ObservationIgnored private let tokens: @Sendable (String) -> any TokenStore
+    @ObservationIgnored private let client: @Sendable (String) -> MemberClient
+    @ObservationIgnored private var syncs: [UUID: MemberSync] = [:]
+    @ObservationIgnored private var startup: Task<Void, Never>?
+
+    init(
+        directory: URL = .applicationSupportDirectory.appending(path: "Memberships", directoryHint: .isDirectory),
+        tokens: @escaping @Sendable (String) -> any TokenStore = MembershipModel.makeTokenStore,
+        client: @escaping @Sendable (String) -> MemberClient = MembershipModel.makeClient
+    ) {
+        self.directory = directory
+        self.tokens = tokens
+        self.client = client
+    }
+
+    /// `scripts/business-demo.sh`, on the Mac that runs the simulator.
+    #if DEBUG && targetEnvironment(simulator)
+    nonisolated static let demoHost: String? = "localhost:4000"
+    #else
+    nonisolated static let demoHost: String? = nil
+    #endif
+
+    nonisolated static func makeClient(_ host: String) -> MemberClient {
+        #if DEBUG && targetEnvironment(simulator)
+        if PreviewBusiness.isInUse { return PreviewBusiness.client(host) }
+        #endif
+        return MemberClient(host: host, scheme: host == demoHost ? "http" : "https")
+    }
+
+    nonisolated static func makeTokenStore(_ account: String) -> any TokenStore {
+        #if DEBUG && targetEnvironment(simulator)
+        if PreviewBusiness.isInUse { return PreviewBusiness.tokens(account) }
+        #endif
+        return KeychainTokenStore(account: account)
+    }
+
+    /// Whose invitations this app opens (`MemberLink`).
+    nonisolated static func trusts(_ host: String) -> Bool {
+        host == demoHost || PulsHealthDatabase.isUnderDomain(URL(string: "https://\(host)"))
+    }
+
+    // MARK: - Launch, and catching up
+
+    /// Finds what is saved and starts observing Health for it. Asked again on
+    /// each visit, because nothing can be read before the first unlock.
+    func start() async {
+        if let startup { return await startup.value }
+        let task = Task { await load() }
+        startup = task
+        await task.value
+        startup = nil
+    }
+
+    private func load() async {
+        let folders = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        for folder in folders {
+            guard let id = UUID(uuidString: folder.lastPathComponent), syncs[id] == nil,
+                  let record = try? MemberSync.load(from: folder) else { continue }
+            add(record)
+        }
+        for sync in syncs.values { await sync.start() }
+    }
+
+    /// Sends what is new for every connection.
+    func catchUp() async {
+        await start()
+        for id in syncs.keys { sync(id) }
+    }
+
+    func sync(_ id: UUID) {
+        guard let sync = syncs[id], !syncing.contains(id) else { return }
+        syncing.insert(id)
+        keepAwakeForFirstCopy()
+        Task {
+            if await sync.record.phase == .left {
+                if await sync.finishLeaving() { forget(id) }
+            } else {
+                await BackgroundExecution.run("PulsHealth sharing") { await sync.sync() }
+            }
+            syncing.remove(id)
+            keepAwakeForFirstCopy()
+        }
+    }
+
+    /// Health can't be read while the iPhone is locked, and a first copy can
+    /// take longer than it stays awake by itself.
+    private func keepAwakeForFirstCopy() {
+        UIApplication.shared.isIdleTimerDisabled = connections.contains { syncing.contains($0.id) && !$0.hasCaughtUp }
+    }
+
+    /// The same inside a wake that iOS gave its own time limit.
+    func catchUpInBackground() async {
+        await start()
+        for sync in syncs.values {
+            guard !Task.isCancelled else { return }
+            await sync.sync()
+        }
+    }
+
+    /// Whether anything needs the daily wake.
+    var isSharing: Bool { connections.contains { !$0.isOver } }
+
+    private func folder(_ id: UUID) -> URL { directory.appending(path: id.uuidString, directoryHint: .isDirectory) }
+    private func memberToken(_ id: UUID) -> any TokenStore { tokens("member-\(id.uuidString)") }
+    private func serverToken(_ id: UUID) -> any TokenStore { tokens("member-server-\(id.uuidString)") }
+
+    private func add(_ record: MemberRecord) {
+        let id = record.id
+        syncs[id] = MemberSync(
+            record: record, directory: folder(id), memberToken: memberToken(id), serverToken: serverToken(id),
+            client: client(record.host), facts: Self.facts,
+            accessPolicy: { [weak self] in await self?.accessPolicy() ?? .free },
+            onChange: { [weak self] _ in Task { @MainActor [weak self] in await self?.refresh(id) } })
+        show(record)
+    }
+
+    /// Reads the record again rather than take the one that was reported:
+    /// the reports arrive each in a task of its own, in any order.
+    private func refresh(_ id: UUID) async {
+        guard let record = await syncs[id]?.record, syncs[id] != nil else { return }
+        show(record)
+    }
+
+    private func show(_ record: MemberRecord) {
+        var next = connections.filter { $0.id != record.id }
+        if record.phase != .left { next.append(record) }
+        connections = next.sorted { $0.joinedAt < $1.joinedAt }
+    }
+
+    private func forget(_ id: UUID) {
+        syncs[id] = nil
+        connections.removeAll { $0.id == id }
+        try? memberToken(id).setToken(nil)
+        try? serverToken(id).setToken(nil)
+        try? FileManager.default.removeItem(at: folder(id))
+    }
+
+    private static let facts: @Sendable () async -> MemberSync.Facts = {
+        await MainActor.run {
+            let info = Bundle.main.infoDictionary
+            return MemberSync.Facts(
+                appVersion: info?["CFBundleShortVersionString"] as? String ?? "",
+                iosVersion: UIDevice.current.systemVersion,
+                backgroundRefresh: UIApplication.shared.backgroundRefreshStatus == .available)
+        }
+    }
+
+    // MARK: - Joining
+
+    /// False when an invitation is already on screen: Continue must accept the
+    /// one the person read.
+    @discardableResult
+    func open(_ link: MemberLink) -> Bool {
+        guard offer == nil else { return false }
+        switch link {
+        case .fix:
+            connectionToOpen = (connections.first { $0.needsAttention } ?? connections.first { !$0.isOver })?.id
+        case .join(let host, let code):
+            if let joined = connections.first(where: { $0.host == host && $0.code == code && !$0.isOver }) {
+                connectionToOpen = joined.id
+                return true
+            }
+            offer = Offer(host: host, code: code)
+            joiningProblem = nil
+            Task { await read() }
+        }
+        return true
+    }
+
+    func close() {
+        guard !isJoining else { return }
+        offer = nil
+    }
+
+    /// Reads the invitation, or reads it again.
+    func read() async {
+        guard let offer else { return }
+        set(.loading, for: offer)
+        if let unanswered = unanswered(offer) {
+            return set(.open(MemberReview(unanswered.invitation, selection: unanswered.selection)), for: offer)
+        }
+        do {
+            let invitation = try await client(offer.host).invitation(offer.code)
+            if let joined = connections.first(where: {
+                $0.host == offer.host && $0.invitation.collection.id == invitation.collection.id && !$0.isOver
+            }), self.offer?.id == offer.id {
+                self.offer = nil
+                connectionToOpen = joined.id
+                return
+            }
+            set(.open(MemberReview(invitation)), for: offer)
+        } catch { set(.failed(error.localizedDescription), for: offer) }
+    }
+
+    private func set(_ state: Offer.State, for offer: Offer) {
+        guard self.offer?.id == offer.id else { return }
+        self.offer?.state = state
+    }
+
+    func edit(_ change: (inout MemberReview) -> Void) {
+        guard !isJoining, case .open(var review)? = offer?.state else { return }
+        change(&review)
+        offer?.state = .open(review)
+    }
+
+    /// The last Continue: iOS asks about Health access, PulsHealth and the
+    /// business learn who joined, and the first copy is on its way.
+    func join(as knownAs: String, authorize: Authorize) async -> Bool {
+        guard !isJoining, let offer, case .open(let review) = offer.state else { return false }
+        isJoining = true
+        defer { isJoining = false }
+        joiningProblem = nil
+        guard review.canContinue(await accessPolicy()) else { return false }
+        await authorize(review.setup.exportSelection)
+        var application = MemberApplication(host: offer.host, code: offer.code, review: review, knownAs: knownAs)
+        if let id = unanswered(offer)?.id { application.id = id }
+        do {
+            try application.save(to: unansweredFile)
+            let record = try await MemberSync.join(
+                application, client: client(offer.host), memberToken: memberToken(application.id),
+                serverToken: serverToken(application.id), in: folder(application.id))
+            try? FileManager.default.removeItem(at: unansweredFile)
+            add(record)
+            self.offer = nil
+            connectionToOpen = record.id
+            await syncs[record.id]?.start()
+            sync(record.id)
+            return true
+        } catch MemberClient.Failure.refused(status: 400..., code: let code, message: let message) {
+            // An answer: nobody joined, and the next try is a new one.
+            try? FileManager.default.removeItem(at: unansweredFile)
+            joiningProblem = message
+            if code == "changed" { await read() }
+        } catch { joiningProblem = error.localizedDescription }
+        return false
+    }
+
+    private var unansweredFile: URL { directory.appending(path: "joining.json") }
+
+    /// The last request to join, when its answer never came.
+    private func unanswered(_ offer: Offer) -> MemberApplication? {
+        MemberApplication.load(from: unansweredFile).flatMap {
+            $0.host == offer.host && $0.code == offer.code ? $0 : nil
+        }
+    }
+
+    // MARK: - What the person does with a connection
+
+    func pause(_ id: UUID) async {
+        problem = nil
+        await syncs[id]?.pause()
+    }
+
+    /// - Parameter skipping: leave out what was recorded during the pause.
+    func resume(_ id: UUID, skipping: Bool) async {
+        await attempt { try await self.syncs[id]?.resume(skipping: skipping) }
+        sync(id)
+    }
+
+    func set(_ item: MemberInvitation.Item, on: Bool, in id: UUID) async {
+        await attempt { try await self.syncs[id]?.set(item.key, shared: on) }
+        if on { sync(id) }
+    }
+
+    /// Stops for good and takes it off this iPhone. What was sent stays there.
+    func leave(_ id: UUID) async {
+        problem = nil
+        // Not heard of when offline: it is told on the next visit, and shows
+        // here no more either way.
+        if await syncs[id]?.leave() ?? true { forget(id) }
+    }
+
+    /// Takes one that is over off the list.
+    func remove(_ id: UUID) {
+        guard connections.contains(where: { $0.id == id && $0.isOver }) else { return }
+        forget(id)
+    }
+
+    private func attempt(_ change: () async throws -> Void) async {
+        problem = nil
+        do { try await change() } catch { problem = error.localizedDescription }
+    }
+}
+
+extension MemberRecord {
+    var needsAttention: Bool { !isOver && (!silent.isEmpty || serverError != nil) }
+
+    /// When their server last confirmed anything.
+    var lastSent: Date? { sent.values.max() }
+
+    /// Without the business's plan the person's own limits apply, and a
+    /// selection over them pauses in full.
+    func isOverPlan(_ policy: SyncAccessPolicy) -> Bool {
+        !isCovered && (policy.maximumTypes.map { selection.typeIdentifiers.count > $0 } ?? false)
+    }
+
+    /// One of the words `ConnectionRow` has a color for, or one that needs none.
+    func status(isSyncing: Bool, policy: SyncAccessPolicy) -> String {
+        if isOver { return invitation.isOnce && hasCaughtUp ? "Sent" : "Ended" }
+        if isPausedByPerson || isPausedByBusiness { return "Paused" }
+        if isOverPlan(policy) { return "Paused by plan" }
+        if serverError != nil { return "Needs attention" }
+        if !silent.isEmpty { return "Check Health access" }
+        return isSyncing && !hasCaughtUp ? "Syncing" : "Active"
+    }
+
+    /// The items Health access is probably off for.
+    var silentItems: [MemberInvitation.Item] { invitation.collection.items.filter { silent.contains($0.key) } }
+}
+
+extension Date {
+    /// "4 min. ago", for the end of a sentence.
+    var ago: String {
+        timeIntervalSinceNow > -60 ? "just now" : relativeString
+    }
+}

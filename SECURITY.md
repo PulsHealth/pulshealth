@@ -72,7 +72,11 @@ Everything in this repository is in scope, in particular:
   before Continue on its review, or that review hiding or misstating the server
   or the data; a one-time link (`puls://once`) sending anything before Continue,
   anything other than the types and dates shown, or anything after its one copy,
-  or changing the person's own sync; and the PulsHealth database's
+  or changing the person's own sync; a business's invitation (`puls://join`)
+  joining or sending anything before the last Continue, sending a type that was
+  not agreed to or is switched off, anything after a pause, the end or leaving,
+  a reading to PulsHealth's server, or its member token anywhere but the
+  PulsHealth server it came from; and the PulsHealth database's
   sign-in sheet: a payload it did not return filling the fields, or one it did
   being applied without Save & Apply; health data written anywhere
   the user did not ask for — the one intended case is an on-device export,

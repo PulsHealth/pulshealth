@@ -14,6 +14,7 @@ struct ConnectionsView: View {
             (history == (["stopped", "complete"].contains(e.status) || e.end < Date() && e.request.mode == "ongoing"))
         }
     }
+    private var memberships: [MemberRecord] { model.memberships.connections.filter { $0.isOver == history } }
     var body: some View {
         ConnectionPage {
             if model.stateFileUnreadable { ConnectionNotice(title: "Settings unavailable", message: StateUnreadableNotice.message) }
@@ -47,6 +48,17 @@ struct ConnectionsView: View {
                     SentCopyRow(copy: copy) { model.oneTime.removeCopy(copy.id) }
                 }
             }
+            ForEach(memberships) { record in
+                NavigationLink(value: SyncRoute.member(record.id)) {
+                    ConnectionRow(
+                        title: record.business, ownership: "Shared with",
+                        detail: record.lastSent.map { "Last sent \($0.ago)" } ?? "Nothing sent yet",
+                        status: record.status(
+                            isSyncing: model.memberships.syncing.contains(record.id),
+                            policy: model.subscriptions.hasPro ? .unrestricted : .free),
+                        symbol: "person.2")
+                }
+            }
             ForEach(enrollments.filter { e in !model.sharing.requests.contains { $0.id == e.request.id } }) { enrollment in
                 NavigationLink(value: SyncRoute.contribution(enrollment.id)) {
                     let status = ConnectionPresentation.sharing(enrollment, running: model.sharing.running.contains(enrollment.id), enabled: model.sharing.isEnabled(enrollment.id))
@@ -67,7 +79,7 @@ struct ConnectionsView: View {
                     }
                 }
             }
-            if !history && model.savedDestinations.isEmpty && model.sharing.requests.isEmpty && enrollments.isEmpty && !model.isSettingUpInitialSync {
+            if !history && model.savedDestinations.isEmpty && model.sharing.requests.isEmpty && enrollments.isEmpty && memberships.isEmpty && !model.isSettingUpInitialSync {
                 VStack(spacing: 14) {
                     Image(systemName: "server.rack").font(.system(size: 38, weight: .light)).foregroundStyle(.tint)
                         .frame(width: 76, height: 76).background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
@@ -77,13 +89,13 @@ struct ConnectionsView: View {
                 }.frame(maxWidth: .infinity).padding(.vertical, 48)
             }
             // Quiet, and only once there is something behind it.
-            if !history && !model.oneTime.copies.isEmpty {
+            if !history && (!model.oneTime.copies.isEmpty || model.memberships.connections.contains(where: \.isOver)) {
                 NavigationLink(value: SyncRoute.history) {
                     Text("Connection history").font(.subheadline).foregroundStyle(Color.accentColor)
                         .frame(maxWidth: .infinity).padding(.vertical, 10).contentShape(Rectangle())
                 }
             }
-            if history && enrollments.isEmpty && model.oneTime.copies.isEmpty && !model.sharing.requests.contains(where: { $0.status != "open" }) {
+            if history && enrollments.isEmpty && memberships.isEmpty && model.oneTime.copies.isEmpty && !model.sharing.requests.contains(where: { $0.status != "open" }) {
                 ContentUnavailableView("No past connections", systemImage: "clock.arrow.circlepath",
                                        description: Text("Completed and expired connections, and copies you sent once, will appear here."))
             }
@@ -141,7 +153,7 @@ struct ConnectionRow: View {
     var symbol: String
     private var statusColor: Color {
         if status == "Syncing" { return .blue }
-        if ["Paused", "Needs attention", "Paused by plan"].contains(status) { return .orange }
+        if ["Paused", "Needs attention", "Paused by plan", "Check Health access"].contains(status) { return .orange }
         if ["Open", "Awaiting participants"].contains(status) { return .purple }
         if ["Synced", "Active"].contains(status) { return .green }
         return .secondary
@@ -268,6 +280,7 @@ struct ConnectionRouteView: View {
         case .organizer(let id): OrganizerConnectionView(requestID: id)
         case .contribution(let id): SharingDetailView(enrollmentID: id)
         case .participants(let id): CollectionParticipantsView(requestID: id)
+        case .member(let id): MemberConnectionView(id: id)
         case .deletion(let id):
             if let enrollment = model.sharing.enrollments.first(where: { $0.id == id }) { ConnectionDeletionView(enrollment: enrollment) }
         case .server(let scan, let choice): ServerSettingsView(scanOnArrival: scan, preferred: choice)

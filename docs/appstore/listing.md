@@ -174,7 +174,11 @@ now declares what the developer collects from the people who use the
 developer's own database:
 
 1. **The app sends data to no developer server unless the person chooses
-   the PulsHealth database.** The developer runs one database and viewer of
+   the PulsHealth database or accepts an invitation from a business or a
+   study.** An invitation sends the developer's server the name, email or code
+   the person types, the types they share, and when and how much was sent, never
+   a reading: those go to the business's own server. The types above cover it
+   (Name, Email Address, User ID, Other Diagnostic Data). The developer runs one database and viewer of
    their own (`app.pulshealth.com`) for people they invite and, since
    2026-10-02, for people whose access request they approve. The app offers
    it under Connections → + as the **PulsHealth server**, next to your own.

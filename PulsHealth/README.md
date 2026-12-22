@@ -386,7 +386,8 @@ Sources/
 │                         opens the Database screen with that option chosen;
 │                         nothing is applied from here.
 ├── IncomingCode.swift    What a scanned or pasted code is for: a data request, a
-│                         pairing code, a setup link or a one-time link. Every scanner and
+│                         pairing code, a setup link, a one-time link or a
+│                         business's invitation. Every scanner and
 │                         paste field reads through it, so any of them takes
 │                         any kind; AppModel.open sends a code that is not
 │                         for the current screen to its own.
@@ -413,6 +414,12 @@ Sources/
 ├── Requests/OneTimeModel.swift, OneTimeViews.swift
 │                         A one-time link: its review, the copy on its way, what
 │                         the server confirmed, and the list of copies sent.
+├── Memberships/          Sharing with a business or a study: MembershipModel
+│                         (the invitation being looked at and every connection),
+│                         MemberInvitationView (the sheet up to joining),
+│                         MemberConnectionView (what is shared, Pause, Leave,
+│                         Fix Health access), and PreviewBusiness, a made-up gym
+│                         and study for simulator tests, DEBUG only.
 ├── SetupLinkReviewView.swift  The review of a setup link, a pairing link that
 │                         also names the data to send: the server, a switch per
 │                         type, what continuing replaces, a small link to the
@@ -497,6 +504,17 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   Connection history (`SentCopies`: server, dates and types, no readings). It can
   be sent during first run and does not end it. The "first link wins" rule covers
   all kinds of link.
+- **Invitations from a business.** `puls://join?host=…&code=…` or its web page
+  (`docs/business.md`). `MembershipModel` reads the invitation from the
+  PulsHealth server in the link, which must be under `pulshealth.com`, and shows
+  it as a sheet; nothing about the person leaves the iPhone before the last
+  Continue. A study's own consent form comes before what it asks for, and a
+  study gets a code instead of a name. Each connection is a `MemberSync` of its
+  own beside the person's database: it starts at launch, catches up on
+  foreground, with Health updates and in the background task. Apart from Health
+  access, nothing here reads or writes the app's configuration. `-PulsPreviewBusiness YES` on a
+  simulator answers with `PreviewBusiness`; `localhost:4000`
+  (`scripts/business-demo.sh`) is accepted there too, and only there.
 - **The PulsHealth database.** The developer's own instance, which anyone may
   ask to join (`web/README.md`, "Access requests"), offered on Connections →
   Database next to your own. The app holds one address for it,

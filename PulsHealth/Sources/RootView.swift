@@ -135,6 +135,11 @@ struct RootView: View {
             syncPath = [.organizer(id)]; selection = .sync
             model.sharing.organizerToOpen = nil
         }
+        .onChange(of: model.memberships.connectionToOpen) { _, id in
+            guard let id else { return }
+            syncPath = [.member(id)]; selection = .sync
+            model.memberships.connectionToOpen = nil
+        }
         .onChange(of: model.sharing.returnToConnections) {
             syncPath = []; connectionsNavigationID = UUID(); selection = .sync
         }
@@ -161,6 +166,7 @@ struct RootView: View {
         // on a screen of its own, under the same two conditions.
         .setupLinkReview(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
         .oneTimeLink(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
+        .memberInvitation(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
         // Accepted: take the user to the fields the link filled in, the same
         // place a scan from the Database screen would have left them.
         // ServerSettingsView collects the payload itself; nothing is applied

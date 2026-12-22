@@ -398,6 +398,19 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   clipped on screen before Continue. `SentCopies` keeps server, dates and types,
   never a reading or token; the privacy policy says so. `/once/` and
   `/link-builder/` follow `/setup/`'s rules: unmeasured, noindex, client-side.
+- **A connection to a business is a sync of its own, and PulsHealth never sees a
+  reading.** `puls://join` (`PulsHealthSync/…/Memberships/`, contract in
+  `docs/business.md`) opens an invitation read from a `pulshealth.com` server;
+  until the last Continue nothing about the person is sent. Each connection has
+  its own `HealthSyncEngine`, state directory and two Keychain tokens: the
+  member token goes only to the PulsHealth server, the business's key only to
+  its server, and neither follows a redirect. Every upload goes through
+  `MemberRecord.trimmed`, so only agreed, switched-on types leave. Pause, an
+  item switched off and leaving count on the phone before the server knows, and
+  no answer from the server may undo them. Being covered by a business lifts the
+  plan's limits for that connection only, never the app's. Check-ins carry
+  counts and dates, never values, and iOS hides read denial, so a silent type is
+  a hint. The app never shows a business's plan or price.
 - **`site/` reads its content by relative path:** `knowledge-base/`
   (`site/src/lib/api.ts`), `blog/` (`site/src/lib/blog.ts`, `copy-blog-images`
   in `site/package.json`) and the repository files in the
