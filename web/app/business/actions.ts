@@ -9,7 +9,7 @@ import type { QueryFn } from "@/lib/db";
 import { isUuid } from "@/lib/uuid";
 import {
   cleanLabel, cleanRef, closeCollection, collectionById, createCollection, createGroupLink, createInvites, findCollection, hasEnded, hasNotice, linkFor,
-  replaceInvite, revokeInvite, testServer, updateCollection, type CollectionInput, type Collection,
+  replaceInvite, revokeInvite, setReminders, testServer, updateCollection, type CollectionInput, type Collection,
 } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { inOrg } from "@/lib/business/db";
@@ -17,6 +17,7 @@ import { InvalidInput, NOTICE_MAX } from "@/lib/business/definition";
 import { sendSignCode, sendSignedCopy } from "@/lib/business/mail";
 import { changeMember, memberById } from "@/lib/business/members";
 import { failureReason, parseServerUrl, send } from "@/lib/business/outbound";
+import { parseReminders, type Reminders } from "@/lib/business/reminders";
 import { currentStaff, type Staff } from "@/lib/business/staff";
 import { BOXES, TERMS_VERSION } from "@/lib/business/terms";
 import { inviteTeammate, removeTeammate, TEAMMATE_INVITE_DAYS } from "@/lib/business/team";
@@ -163,6 +164,15 @@ export async function saveCollection(publicId: string | null, input: CollectionI
   });
   if (result?.ok && created) redirect(`/business/c/${created}/collected`);
   return result;
+}
+
+export async function saveReminders(publicId: string, input: Reminders | null): Promise<Result> {
+  return act(async (q) => {
+    const c = await findCollection(q, publicId);
+    if (!c) throw new InvalidInput("That collection no longer exists.");
+    await setReminders(q, c, parseReminders(input));
+    return { message: "Saved" };
+  });
 }
 
 export async function endCollection(_: Result, form: FormData): Promise<Result> {
