@@ -707,7 +707,9 @@ nothing here assumes a particular machine.
   `db/migrations/` (which `migrate` mounts) come from it.
 - CI: `ci.yml` (Go vet/tests, lint, shellcheck, `check-public-tree.sh`,
   `docker compose config` over **both** compose variants, the `images` build
-  for `linux/amd64`) and `ios-ci.yml`. `release.yml` publishes multi-arch
+  for `linux/amd64`). The iPhone tests run on the maintainer's Mac before a
+  merge; `ios-ci.yml` runs them only for forks and when started by hand, so a
+  green `iOS result` does not mean they ran. `release.yml` publishes multi-arch
   images to `ghcr.io/pulshealth` on `v*` tags and `workflow_dispatch` (which
   never moves `latest`). There is no deploy workflow.
 - **Backups are opt-in** (the `backup` Compose profile; `make backup`,
