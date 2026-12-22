@@ -60,14 +60,9 @@ struct SetupLinkReviewView: View {
             LabeledContent("Starts from") {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
-            if let limit = policy.maximumTypes {
-                LabeledContent("Your plan") {
-                    Text("Free, \(review.selection.typeIdentifiers.count) of \(limit) types")
-                }
-                if review.typesOverLimit(policy) > 0 {
-                    NavigationLink("See PulsHealth Pro") {
-                        ProView(context: .syncTypes(review.selection.typeIdentifiers.count))
-                    }
+            if review.typesOverLimit(policy) > 0 {
+                NavigationLink("See PulsHealth Pro") {
+                    ProView(context: .syncTypes(review.selection.typeIdentifiers.count))
                 }
             }
         } footer: {
