@@ -1,0 +1,48 @@
+// What the business pages email, and to whom: the operator, someone an
+// administrator just approved, and an approved business's own address. The
+// public waitlist form can mail nobody else.
+
+import { DailyCap, NOTICES_PER_DAY, publicBase } from "../accounts/mail";
+import { mailConfig, sendMail } from "../email";
+import { PEOPLE_LABELS, type People } from "./admin";
+
+const waitlistNotices = new DailyCap(NOTICES_PER_DAY);
+
+export async function notifyWaitlist(e: { email: string; name: string; people: People; note: string }): Promise<boolean> {
+  const config = mailConfig();
+  if (!config?.admin || !waitlistNotices.allow()) return false;
+  return sendMail(
+    {
+      to: config.admin,
+      replyTo: e.email,
+      subject: `PulsHealth: ${e.name} joined the business waitlist`,
+      text: [`${e.name} (${e.email})`, `People: ${PEOPLE_LABELS[e.people]}`, ...(e.note ? ["", e.note] : []), "", `Approve or decline: ${publicBase()}/admin/businesses`].join("\n"),
+    },
+    config,
+  );
+}
+
+export function businessApprovalText(name: string, inviteToken: string | null, days: number, base = publicBase()): string {
+  return [
+    `${name} can now use PulsHealth for businesses. There is nothing to pay.`,
+    "",
+    ...(inviteToken ? [`Choose a password (this link works once, for ${days} days):`, `${base}/invite/${inviteToken}`, "", "After that, sign in at:"] : ["Sign in with your PulsHealth account at:"]),
+    `${base}/business/home`,
+    "",
+    "If you did not ask for this, ignore this email.",
+  ].join("\n");
+}
+export async function sendBusinessApproval(to: string, name: string, inviteToken: string | null, days: number): Promise<boolean> {
+  const config = mailConfig();
+  if (!config || !publicBase()) return false;
+  return sendMail({ to, subject: "Your PulsHealth business access is approved", text: businessApprovalText(name, inviteToken, days), replyTo: config.admin ?? undefined }, config);
+}
+
+/** The code that signs the agreement. Without email set up, development prints it; production says it cannot. */
+export async function sendSignCode(to: string, code: string): Promise<boolean> {
+  if (!mailConfig() && process.env.NODE_ENV !== "production") {
+    console.log(`[puls-web] development only: the agreement code is ${code}`);
+    return true;
+  }
+  return sendMail({ to, subject: `${code} is your PulsHealth code`, text: `Enter ${code} to sign the PulsHealth terms for businesses. It works for 15 minutes.\n\nIf you did not ask for this, ignore this email.` });
+}

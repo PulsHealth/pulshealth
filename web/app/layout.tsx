@@ -13,7 +13,7 @@ import { reportingTimeZone } from "@/lib/reportingTimeZone";
 import { configuredTimeZone } from "@/lib/config";
 import { signupsOpen, viewerMode } from "@/lib/mode";
 import { currentSession, viewerUser } from "@/lib/viewer";
-import { isBarePage, PATH_HEADER } from "@/lib/shell";
+import { isBarePage, isBusinessPage, PATH_HEADER } from "@/lib/shell";
 
 export const metadata: Metadata = {
   title: "PulsHealth",
@@ -57,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 // demo session. Signed-out accounts-mode visitors also get the focused frame;
 // dashboard links would only bounce them back to sign in.
 async function shell(children: React.ReactNode, pathname: string | null) {
+  if (isBusinessPage(pathname)) return children;
   if (isBarePage(pathname)) return <main className="auth-shell">{children}</main>;
   if (viewerMode() === "accounts") {
     // No switcher and no list of users: the session's user is the only one.
