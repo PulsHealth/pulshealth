@@ -401,8 +401,15 @@ Sources/
 │                         link has to get through (attached to RootView and to
 │                         OnboardingView, which covers it), and the "Paste
 │                         Pairing Code" row built on the system PasteButton.
-├── LinkReviewParts.swift  What the reviews of a setup link and of a one-time
-│                         link share: the server, the switches, Continue.
+├── LinkReviewParts.swift  What the reviews of a setup link, a one-time link and
+│                         a data request share: who asks, the rows, Continue.
+├── Requests/FileRequestReview.swift, RequestReviewParts.swift
+│                         A request for a file: its review, the file being made,
+│                         and what became of it.
+├── Requests/AskForDataView.swift  Asking someone for data, once or ongoing, and
+│                         the link to send them.
+├── Sharing/CollectionReviewView.swift  An invitation to share through
+│                         PulsHealth: its review and what it agrees to.
 ├── Requests/OneTimeModel.swift, OneTimeViews.swift
 │                         A one-time link: its review, the copy on its way, what
 │                         the server confirmed, and the list of copies sent.
@@ -667,11 +674,15 @@ values or type identifiers are stored there, and nothing is sent to analytics.
 
 ## Data Requests
 
-Settings → Create Request selects data, dates and delivery, then shares a link
-or QR code. Settings → Open or Scan Request and `puls://request` links open a
-review screen. Generate & Share opens the share sheet; Generate & Send creates
-and delivers the ZIP in one action. Partial extractions require an explicit
-Send Available Data choice. See [the request format](../docs/requests.md).
+Ask for data (`Requests/AskForDataView.swift`) starts with Once or Ongoing. Once
+makes a link and QR code that hold the whole request for a file; Ongoing makes a
+request that PulsHealth collects, with an end date or none, and needs an account.
+Both share one draft (`ConnectionDraft`). A `puls://request` link opens
+`FulfillDataRequestView`: a switch per type, the dates and where the file goes,
+then Create File (share sheet) or Continue (sends it to the server the request
+names). A file with something missing is sent only on Send What's There. See
+[the request format](../docs/requests.md) and
+[ongoing requests](../docs/collection-requests.md).
 
 Export range controls remain fully editable. Selecting history beyond Free's
 latest 30 days presents Pro immediately and preserves the draft. Sync pickers

@@ -109,6 +109,8 @@ struct RootView: View {
             #if DEBUG && targetEnvironment(simulator)
             if UserDefaults.standard.bool(forKey: "PulsPreviewSyncReview") {
                 SyncReviewFixtureView()
+            } else if let dates = UserDefaults.standard.string(forKey: "PulsPreviewGroupReview") {
+                CollectionReviewFixtureView(hasNoEnd: dates == "noEnd")
             } else {
                 presentedContent
             }
