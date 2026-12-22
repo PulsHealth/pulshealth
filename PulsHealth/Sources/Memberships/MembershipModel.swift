@@ -41,6 +41,7 @@ final class MembershipModel {
     @ObservationIgnored private let client: @Sendable (String) -> MemberClient
     @ObservationIgnored private var syncs: [UUID: MemberSync] = [:]
     @ObservationIgnored private var startup: Task<Void, Never>?
+    @ObservationIgnored private var isKeepingAwake = false
 
     init(
         directory: URL = .applicationSupportDirectory.appending(path: "Memberships", directoryHint: .isDirectory),
@@ -124,7 +125,11 @@ final class MembershipModel {
     /// Health can't be read while the iPhone is locked, and a first copy can
     /// take longer than it stays awake by itself.
     private func keepAwakeForFirstCopy() {
-        UIApplication.shared.isIdleTimerDisabled = connections.contains { syncing.contains($0.id) && !$0.hasCaughtUp }
+        let needed = connections.contains { syncing.contains($0.id) && !$0.hasCaughtUp }
+        // Only a change: an export or a one-time copy may be keeping it awake.
+        guard needed != isKeepingAwake else { return }
+        isKeepingAwake = needed
+        UIApplication.shared.isIdleTimerDisabled = needed
     }
 
     /// The same inside a wake that iOS gave its own time limit.
