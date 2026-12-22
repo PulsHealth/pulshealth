@@ -107,6 +107,12 @@ enum RequestInvitation {
     case file(DataRequest)
     case collection(CollectionInvitation)
 
+    /// Whether a link is meant as a request, valid or not.
+    static func isRequest(_ url: URL) -> Bool {
+        (url.scheme == "puls" && ["collection", "request"].contains(url.host ?? ""))
+            || (url.scheme == "https" && url.host == PulsHealthDatabase.viewerURL.host && url.path.hasPrefix("/collect/"))
+    }
+
     init(_ text: String) throws {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: text) else { throw CollectionError("Enter a valid request link.") }

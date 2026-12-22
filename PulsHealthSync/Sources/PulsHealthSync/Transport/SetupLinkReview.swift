@@ -158,7 +158,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         case .sameServer where keepsConnection:
             notices.append(
                 "You already send to this server. Continuing replaces its saved token, "
-                    + "and the data you send becomes what is chosen above.")
+                    + "and the data you send becomes what is chosen below.")
         case .sameServer:
             notices.append(
                 "You already send to this server as a different user. Continuing adds this user and "
@@ -183,19 +183,20 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     }
 
     /// What goes along with the data that the list of types does not show, and
-    /// what does not.
-    public var sharingNote: String {
-        var sentences: [String] = []
+    /// what does not. Read by whoever opens the review's privacy details, so
+    /// the review itself stays short.
+    public var privacyNotes: [String] {
+        var notes: [String] = []
         if !selection.rawTypes.isEmpty {
-            sentences.append(
+            notes.append(
                 "Each reading includes the name of the app or device that recorded it, "
                     + "such as the name you gave your Apple Watch.")
         }
         // A database already in use may have been given the profile before.
         if !keepsConnection {
-            sentences.append("Your name, email and other PulsHealth profile details are not sent.")
+            notes.append("Your name, email and other PulsHealth profile details are not sent.")
         }
-        return sentences.joined(separator: " ")
+        return notes
     }
 
     /// Why the server turned the link down, for the person holding the phone.

@@ -1177,6 +1177,27 @@ final class AppModel {
         }
     }
 
+    /// A code scanned or pasted on a screen that is not for that kind of code.
+    /// It leads where the same link leads when it is tapped.
+    func open(_ code: IncomingCode) throws {
+        switch code {
+        case .request(let link): try openRequestLink(link)
+        case .pairing(let payload): offerPairing(payload)
+        }
+    }
+
+    /// Raises what a pairing code has to get through: the review of a setup
+    /// link, or the "Pair with …?" prompt. First one wins (`handleIncomingURL`).
+    private func offerPairing(_ payload: PairingPayload) {
+        guard payload.selection == nil else { return offerSetup(payload) }
+        guard pairingLinkPrompt == nil, setupReview == nil else { return }
+        pairingLinkPrompt = .confirm(payload)
+        let label = pairingConfirmation(for: payload).serverLabel
+        Task {
+            await engine.eventLog.log(.info, "Pairing link for \(label) opened — waiting for confirmation")
+        }
+    }
+
     /// Entry point for `onOpenURL`: a tapped `puls://pair?…` link, or the same
     /// string read from the server's QR code by the iOS Camera app. A link that
     /// also says which data to send opens its own review (`offerSetup`).
@@ -1188,8 +1209,7 @@ final class AppModel {
     /// values go nowhere until the user accepts, and then only as far as a scan
     /// would take them: into the server fields, tested, not applied.
     func handleIncomingURL(_ url: URL) {
-        if (url.scheme == "puls" && ["collection", "request"].contains(url.host ?? "")) ||
-            (url.scheme == "https" && url.host == PulsHealthDatabase.viewerURL.host && url.path.hasPrefix("/collect/")) {
+        if RequestInvitation.isRequest(url) {
             do { try openRequestLink(url.absoluteString) }
             catch { dataRequests.error = error.localizedDescription }
             return
@@ -1212,13 +1232,8 @@ final class AppModel {
             }
             // Never log the link itself: it carries the token. Host only.
             switch PairingPayload.parse(url.absoluteString) {
-            case .success(let payload) where payload.selection != nil:
-                offerSetup(payload)
             case .success(let payload):
-                pairingLinkPrompt = .confirm(payload)
-                await engine.eventLog.log(
-                    .info,
-                    "Pairing link for \(pairingConfirmation(for: payload).serverLabel) opened — waiting for confirmation")
+                offerPairing(payload)
             case .failure(let failure):
                 pairingLinkPrompt = .rejected(PairingConfirmation.rejectionMessage(for: failure))
                 await engine.eventLog.log(

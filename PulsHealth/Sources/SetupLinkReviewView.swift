@@ -13,6 +13,7 @@ struct SetupLinkReviewView: View {
     @Environment(AppModel.self) private var model
     /// What the sheet was opened with; what it keeps showing while it closes.
     let opened: SetupLinkReview
+    @State private var showsPrivacyDetails = false
 
     private var review: SetupLinkReview { model.setupReview ?? opened }
     /// `acceptSetup` asks for the current one again before it does anything.
@@ -26,12 +27,14 @@ struct SetupLinkReviewView: View {
                     noticesSection
                     dataSection
                     detailsSection
+                    privacyLink
                 }
                 .disabled(model.isAcceptingSetup)
             }
             .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle("Setup link")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $showsPrivacyDetails) { privacyDetails }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { model.dismissSetup() }
@@ -120,8 +123,6 @@ struct SetupLinkReviewView: View {
             }
         } header: {
             Text("What it asks for")
-        } footer: {
-            Text(review.sharingNote)
         }
     }
 
@@ -163,6 +164,33 @@ struct SetupLinkReviewView: View {
     /// The sync never goes further back than the plan allows, whatever the
     /// configuration says, so neither does the date shown here.
     private var startDate: Date { max(review.startDate, policy.earliestDate() ?? review.startDate) }
+
+    // MARK: - Privacy details
+
+    private var privacyLink: some View {
+        Section {
+            Button { showsPrivacyDetails = true } label: {
+                Text("Privacy details").font(.footnote).frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .accessibilityIdentifier("setupLink.privacy")
+        }
+        .listSectionSpacing(.compact)
+    }
+
+    private var privacyDetails: some View {
+        List {
+            Section {
+                ForEach(review.privacyNotes, id: \.self) { Text($0) }
+            }
+            Section {
+                Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
+            }
+        }
+        .navigationTitle("Privacy details")
+        .navigationBarTitleDisplayMode(.inline)
+    }
 
     // MARK: - Continue
 

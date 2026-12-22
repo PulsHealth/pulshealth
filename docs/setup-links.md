@@ -25,7 +25,8 @@ https://pulshealth.com/setup/#url=…&token=…&user=…&types=…&daily=…&wor
 ```
 
 The same items also work as a link that opens the app directly, for a page or
-QR code shown to people who already have it. It is the
+QR code shown to people who already have it. The iPhone's camera reads the code,
+and so does any scanner in the app. This one is the
 [pairing link](setup.md#4-pair-the-app-and-choose-what-to-sync) with the data added:
 
 ```
@@ -91,6 +92,9 @@ browser: it is not sent to pulshealth.com, and that page loads no analytics.
 - The start date: 30 days back for a new server.
 - What changes if the app already sends data somewhere else. The other server
   stays saved, so they can switch back.
+- **Privacy details**, a small link at the end. It says that readings carry the
+  name of the app or device that recorded them, and that their name, email and
+  other profile details are not sent.
 
 Nothing is applied, and your server is not contacted, until they tap Continue.
 

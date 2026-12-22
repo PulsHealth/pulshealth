@@ -1771,6 +1771,34 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(h.model.showsPro, "the review explains it itself")
     }
 
+    /// A code read on a screen for another kind goes where its link would. As
+    /// with a tapped link, that is a question and nothing more.
+    func testACodeReadAnywhereInTheAppOpensItsOwnScreen() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"))
+        await h.model.start()
+        let before = h.model.appliedConfig
+
+        try h.model.open(IncomingCode(setupLink(host: "sync.example.test").absoluteString))
+        XCTAssertEqual(h.model.setupReview?.serverLabel, "sync.example.test")
+        XCTAssertNil(h.model.pairingLinkPrompt)
+        try h.model.open(IncomingCode(pairingLink(host: "late.example.test").absoluteString))
+        XCTAssertNil(h.model.pairingLinkPrompt, "the first one wins")
+        h.model.dismissSetup()
+
+        try h.model.open(IncomingCode(pairingLink(host: "next.example.test").absoluteString))
+        XCTAssertEqual(h.model.pairingLinkPrompt, .confirm(payload(host: "next.example.test")))
+        XCTAssertNil(h.model.confirmedPairing)
+        h.model.dismissPairingLink()
+
+        try h.model.open(IncomingCode("puls://collection?id=\(user)"))
+        XCTAssertEqual(h.model.sharing.invitation?.id.uuidString.lowercased(), user)
+
+        XCTAssertEqual(h.model.appliedConfig, before)
+        XCTAssertNil(h.model.lastConnectionTest)
+    }
+
     /// For design review: a first setup, and one with everything to say.
     func testSetupLinkReviewScreenshots() async throws {
         let fresh = try await makeModel(pro: false)
