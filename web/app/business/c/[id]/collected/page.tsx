@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { endCollection, replaceServerKey, testConnection } from "@/app/business/actions";
 import { ActionButton, ActionForm, CopyButton, When } from "@/components/business/client";
 import { CollectionForm } from "@/components/business/CollectionForm";
-import { Console, OrgTile } from "@/components/business/Frame";
+import { Console } from "@/components/business/Frame";
+import { OrgTile } from "@/components/business/OrgTile";
 import { isOver, serverKey } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { requireCollectionPage } from "@/lib/business/staff";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "What is collected — PulsHealth" };
+export const metadata: Metadata = { title: "Setup — PulsHealth" };
 
 export default async function CollectedPage({ params }: { params: Promise<{ id: string }> }) {
   const { org, collection: c, collections } = await requireCollectionPage((await params).id);
@@ -18,10 +19,6 @@ export default async function CollectedPage({ params }: { params: Promise<{ id: 
   const over = isOver(c);
   return (
     <Console org={org} collections={collections} current={c} tab="collected">
-      <div className="biz-between">
-        <h1>What is collected</h1>
-        {!over && <ActionButton action={endCollection} hidden={hidden} label="Close collection" confirm="Every phone stops sending. This cannot be undone. Close it?" className="biz-btn small danger" />}
-      </div>
       {over && <p className="biz-msg">This collection is closed. Phones have stopped sending. The list of people is deleted 30 days after it closed.</p>}
       {!over && (
         <section className="biz-panel biz-stack" id="server">
@@ -50,6 +47,12 @@ export default async function CollectedPage({ params }: { params: Promise<{ id: 
           organization={org.plan === "organization"}
           locked={c.members > 0}
         />
+      )}
+      {!over && (
+        <section className="biz-panel biz-between" style={{ alignItems: "center" }}>
+          <div><h2>Close this collection</h2><p className="biz-muted">Every phone stops sending. What your server has stays.</p></div>
+          <ActionButton action={endCollection} hidden={hidden} label="Close collection" confirm="This cannot be undone. Close it?" className="biz-btn small danger" />
+        </section>
       )}
     </Console>
   );

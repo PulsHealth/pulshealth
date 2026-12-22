@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CollectionForm } from "@/components/business/CollectionForm";
-import { Console, OrgTile } from "@/components/business/Frame";
+import { Console } from "@/components/business/Frame";
+import { OrgTile } from "@/components/business/OrgTile";
 import { isReady, listCollections } from "@/lib/business/collections";
 import { read, requireStaff } from "@/lib/business/staff";
 
@@ -14,7 +15,7 @@ export default async function NewCollectionPage() {
   if (!isReady(staff.org)) redirect("/business/agreement");
   const collections = await read(staff, listCollections);
   return (
-    <Console org={staff.org} collections={collections} tab="new">
+    <Console org={staff.org} collections={collections} tab="collections">
       <div>
         <h1>New collection</h1>
         <p className="biz-lead">The preview shows what people will see.</p>

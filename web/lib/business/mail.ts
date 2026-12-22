@@ -1,6 +1,6 @@
 // What the business pages email, and to whom: the operator, someone an
 // administrator just approved, and an approved business's own address. The
-// public waitlist form can mail nobody else.
+// public waitlist and contact forms can mail nobody else.
 
 import { DailyCap, NOTICES_PER_DAY, publicBase } from "../accounts/mail";
 import { mailConfig, sendMail } from "../email";
@@ -21,6 +21,14 @@ export async function notifyWaitlist(e: { email: string; name: string; people: P
     },
     config,
   );
+}
+
+const contactNotices = new DailyCap(NOTICES_PER_DAY);
+/** A message from the contact page, to the operator; false when it could not be sent. */
+export async function sendContact(m: { email: string; message: string }): Promise<boolean> {
+  const config = mailConfig();
+  if (!config?.admin || !contactNotices.allow()) return false;
+  return sendMail({ to: config.admin, replyTo: m.email, subject: "PulsHealth: a message about PulsHealth for businesses", text: `From ${m.email}\n\n${m.message}` }, config);
 }
 
 export function businessApprovalText(name: string, inviteToken: string | null, days: number, base = publicBase()): string {
@@ -79,4 +87,18 @@ export async function sendSignedCopy(signed: Signed): Promise<boolean> {
   const config = mailConfig();
   if (!config) return false;
   return sendMail({ to: signed.to, subject: "Your signed PulsHealth agreement", text: signedCopyText(signed), replyTo: config.admin ?? undefined }, config);
+}
+
+/** How many people need help, and where to see who. No names: email is not the place for them. */
+export function helpAlertText(people: number, base = publicBase()): string {
+  return [
+    people === 1 ? "1 person’s data has stopped or is incomplete." : `${people.toLocaleString("en-US")} people’s data has stopped or is incomplete.`,
+    "",
+    `See who, and send them the fix: ${base}/business/people?show=help`,
+    "",
+    `Turn these emails off: ${base}/business/settings`,
+  ].join("\n");
+}
+export async function sendHelpAlert(to: string, people: number): Promise<boolean> {
+  return sendMail({ to, subject: people === 1 ? "PulsHealth: 1 person needs help" : `PulsHealth: ${people.toLocaleString("en-US")} people need help`, text: helpAlertText(people) });
 }

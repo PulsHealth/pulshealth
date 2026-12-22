@@ -30,7 +30,10 @@ DO $$ BEGIN
       business.approve(bytea, uuid, text, text),
       business.decline(bytea, uuid[]),
       business.admin_update(bytea, uuid, text, text, timestamptz),
-      business.org_for_session(bytea)
+      business.org_for_session(bytea),
+      business.team(bytea),
+      business.invite_teammate(bytea, text, bytea, integer),
+      business.remove_teammate(bytea, uuid)
     TO web_app;
   END IF;
 END $$;
@@ -83,7 +86,7 @@ TO business_app;
 -- An organization's name and plan are the administrator's to change
 -- (business.admin_update), so a flaw in the business pages cannot upgrade one
 -- or rename it to somebody else.
-GRANT UPDATE (privacy_url, privacy_text, consent_text, logo, logo_type, notified_at_people) ON business.organizations TO business_app;
+GRANT UPDATE (privacy_url, privacy_text, consent_text, logo, logo_type, notified_at_people, alerts, alerted_at) ON business.organizations TO business_app;
 
 DO $$
 DECLARE bad text;

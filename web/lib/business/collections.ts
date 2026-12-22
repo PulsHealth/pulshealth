@@ -22,6 +22,8 @@ export interface Org {
   noticeHash: string | null;
   consentText: string;
   hasLogo: boolean;
+  /** Email the business once a day when someone newly needs help. */
+  alerts: boolean;
   createdAt: number;
   endsAt: number | null;
   /** The version signed, or null before signing. */
@@ -35,7 +37,7 @@ export const readNotice = async (q: QueryFn): Promise<string | null> =>
   (await q<{ privacy_text: string | null }>("SELECT privacy_text FROM organizations"))[0]?.privacy_text ?? null;
 
 export async function readOrg(q: QueryFn): Promise<Org | null> {
-  const [r] = await q<Record<string, unknown>>("SELECT id, name, plan, contact_email, privacy_url, md5(privacy_text) AS notice_hash, consent_text, logo IS NOT NULL AS has_logo, created_at, ends_at FROM organizations");
+  const [r] = await q<Record<string, unknown>>("SELECT id, name, plan, contact_email, privacy_url, md5(privacy_text) AS notice_hash, consent_text, logo IS NOT NULL AS has_logo, alerts, created_at, ends_at FROM organizations");
   if (!r) return null;
   const [a] = await q<{ version: string; accepted_at: Date; name: string }>("SELECT version, accepted_at, name FROM agreements ORDER BY id DESC LIMIT 1");
   return {
@@ -47,6 +49,7 @@ export async function readOrg(q: QueryFn): Promise<Org | null> {
     noticeHash: r.notice_hash as string | null,
     consentText: r.consent_text as string,
     hasLogo: r.has_logo as boolean,
+    alerts: r.alerts as boolean,
     createdAt: (r.created_at as Date).getTime(),
     endsAt: (r.ends_at as Date | null)?.getTime() ?? null,
     signed: a ? { version: a.version, at: a.accepted_at.getTime(), name: a.name } : null,
