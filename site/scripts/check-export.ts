@@ -190,11 +190,13 @@ export function checkExport(siteDir = process.cwd()): void {
     ...posts.filter(post => !post.draft).map(post => `https://pulshealth.com/blog/${post.slug}/`),
     ...identifiers.map(identifier => `https://pulshealth.com/knowledge-base/types/${identifier}/`),
   ]);
-  // Its address carries a token after the "#": not for search, and see isUnmeasuredPage.
-  const setup = requireFile(path.join(outDir, "setup/index.html"));
-  if (!setup.includes('content="noindex, nofollow"')) throw new Error("The setup-link page must be noindex");
-  if (!setup.includes('name="referrer" content="no-referrer"')) throw new Error("The setup-link page must send no referrer");
-  checkLocalLinks(setup, "/setup/", outDir);
+  // They hold a token, in the address or in a field: not for search, and see isUnmeasuredPage.
+  for (const route of ["setup", "once", "link-builder"]) {
+    const html = requireFile(path.join(outDir, route, "index.html"));
+    if (!html.includes('content="noindex, nofollow"')) throw new Error(`/${route}/ must be noindex`);
+    if (!html.includes('name="referrer" content="no-referrer"')) throw new Error(`/${route}/ must send no referrer`);
+    checkLocalLinks(html, `/${route}/`, outDir);
+  }
   const campaignDir = path.join(outDir, "go");
   sameSet(filesIn(campaignDir).filter(file => file.endsWith(`${path.sep}index.html`)).map(file => path.basename(path.dirname(file))), campaigns.map(item => item.id), "Campaign pages");
   for (const item of campaigns) {

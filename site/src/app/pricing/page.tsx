@@ -42,6 +42,7 @@ export default function PricingPage() {
         <nav aria-label="Plan information" className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-brand">
           <Link href="/pro" className="hover:underline">About Pro</Link>
           <Link href="/server" className="hover:underline">Run your own database</Link>
+          <Link href="/business" className="hover:underline">For businesses</Link>
           <Link href="/support" className="hover:underline">Get help</Link>
         </nav>
       </section>

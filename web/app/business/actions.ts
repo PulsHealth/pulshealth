@@ -4,19 +4,22 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { normalizeEmail } from "@/lib/accounts/store";
 import type { QueryFn } from "@/lib/db";
+import { isUuid } from "@/lib/uuid";
 import {
-  cleanLabel, cleanRef, closeCollection, collectionById, createCollection, createGroupLink, createInvites, findCollection, hasEnded, linkFor,
+  cleanLabel, cleanRef, closeCollection, collectionById, createCollection, createGroupLink, createInvites, findCollection, hasEnded, hasNotice, linkFor,
   replaceInvite, revokeInvite, testServer, updateCollection, type CollectionInput, type Collection,
 } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { inOrg } from "@/lib/business/db";
-import { InvalidInput } from "@/lib/business/definition";
-import { sendSignCode } from "@/lib/business/mail";
+import { InvalidInput, NOTICE_MAX } from "@/lib/business/definition";
+import { sendSignCode, sendSignedCopy } from "@/lib/business/mail";
 import { changeMember, memberById } from "@/lib/business/members";
 import { failureReason, parseServerUrl, send } from "@/lib/business/outbound";
 import { currentStaff, type Staff } from "@/lib/business/staff";
 import { BOXES, TERMS_VERSION } from "@/lib/business/terms";
+import { inviteTeammate, removeTeammate, TEAMMATE_INVITE_DAYS } from "@/lib/business/team";
 import { newApiKey, sha256, signWebhook, webhookSecret } from "@/lib/business/tokens";
 
 // Everything the business pages change. Each action finds the signed-in
@@ -63,6 +66,22 @@ function httpsLink(value: string): string {
   return url.href;
 }
 
+/** The privacy notice, as a link or as its text, and the consent text. */
+async function saveNotice(q: QueryFn, form: FormData): Promise<void> {
+  const consent = text(form, "consent").trim();
+  if (consent.length > 5000) throw new InvalidInput("Keep your consent text under 5,000 characters.");
+  let url: string | null = null;
+  let words: string | null = null;
+  if (text(form, "notice") === "text") {
+    words = text(form, "noticeText").replaceAll("\r\n", "\n").replaceAll("\0", "").trim();
+    if (!words) throw new InvalidInput("Add the text of your privacy notice.");
+    if (words.length > NOTICE_MAX) throw new InvalidInput("Keep your privacy notice under 50,000 characters.");
+  } else {
+    url = httpsLink(text(form, "privacy"));
+  }
+  await q("UPDATE organizations SET privacy_url = $1, privacy_text = $2, consent_text = $3", [url, words, consent]);
+}
+
 // ── the agreement ──────────────────────────────────────────────────────────
 
 const CODE_MINUTES = 15;
@@ -72,11 +91,11 @@ export async function startSigning(_: Result, form: FormData): Promise<Result> {
   let mailTo = "";
   let code = "";
   const result = await act(async (q, { org }) => {
-    if (!BOXES.every((b) => form.get(b.name) === "yes")) throw new InvalidInput("Tick all three to continue.");
-    const consent = text(form, "consent").trim();
-    if (consent.length > 5000) throw new InvalidInput("Keep your consent text under 5,000 characters.");
-    await q("UPDATE organizations SET privacy_url = $1, consent_text = $2", [httpsLink(text(form, "privacy")), consent]);
-    code = await newCode(q, org.id);
+    if (!BOXES.every((b) => form.get(b.name) === "yes")) throw new InvalidInput("Tick both boxes to continue.");
+    const name = cleanLabel(text(form, "name"));
+    if (!name) throw new InvalidInput("Enter your name.");
+    await saveNotice(q, form);
+    code = await newCode(q, org.id, name);
     mailTo = org.contactEmail;
   });
   if (!result?.ok) return result;
@@ -84,14 +103,14 @@ export async function startSigning(_: Result, form: FormData): Promise<Result> {
   redirect("/business/agreement/sign");
 }
 
-async function newCode(q: QueryFn, orgId: string): Promise<string> {
+async function newCode(q: QueryFn, orgId: string, name: string): Promise<string> {
   const recent = await q("SELECT 1 FROM sign_codes WHERE sent_at > now() - interval '30 seconds'");
   if (recent.length > 0) throw new InvalidInput("We just sent a code. Wait half a minute before asking for another.");
   const code = String(randomInt(1_000_000)).padStart(6, "0");
   await q(
-    `INSERT INTO sign_codes (org_id, code_hash, version, expires_at) VALUES ($1, $2, $3, now() + make_interval(mins => $4))
-     ON CONFLICT (org_id) DO UPDATE SET code_hash = EXCLUDED.code_hash, version = EXCLUDED.version, attempts = 0, sent_at = now(), expires_at = EXCLUDED.expires_at`,
-    [orgId, sha256(`${orgId}:${code}`), TERMS_VERSION, CODE_MINUTES],
+    `INSERT INTO sign_codes (org_id, code_hash, version, expires_at, name) VALUES ($1, $2, $3, now() + make_interval(mins => $4), $5)
+     ON CONFLICT (org_id) DO UPDATE SET code_hash = EXCLUDED.code_hash, version = EXCLUDED.version, attempts = 0, sent_at = now(), expires_at = EXCLUDED.expires_at, name = EXCLUDED.name`,
+    [orgId, sha256(`${orgId}:${code}`), TERMS_VERSION, CODE_MINUTES, name],
   );
   return code;
 }
@@ -100,8 +119,9 @@ export async function resendCode(): Promise<Result> {
   let mailTo = "";
   let code = "";
   const result = await act(async (q, { org }) => {
-    if (!org.privacyUrl) throw new InvalidInput("Go back to the agreement first.");
-    code = await newCode(q, org.id);
+    const [asked] = await q<{ name: string }>("SELECT name FROM sign_codes");
+    if (!asked?.name || !hasNotice(org)) throw new InvalidInput("Go back to the agreement first.");
+    code = await newCode(q, org.id, asked.name);
     mailTo = org.contactEmail;
   });
   if (!result?.ok) return result;
@@ -110,23 +130,25 @@ export async function resendCode(): Promise<Result> {
 
 export async function sign(_: Result, form: FormData): Promise<Result> {
   let wrong = "";
+  let signed: Parameters<typeof sendSignedCopy>[0] | null = null;
   const result = await act(async (q, { org }) => {
-    const name = cleanLabel(text(form, "name"));
-    if (!name) throw new InvalidInput("Enter your name.");
     // Counted before it is compared, and kept even when it is wrong: so this
     // reports the mistake after the transaction instead of undoing it.
-    const [row] = await q<{ code_hash: Buffer; version: string; attempts: number }>("UPDATE sign_codes SET attempts = attempts + 1 WHERE expires_at > now() RETURNING code_hash, version, attempts");
-    if (!row || row.attempts > CODE_TRIES || row.version !== TERMS_VERSION) {
+    const [row] = await q<{ code_hash: Buffer; version: string; attempts: number; name: string }>("UPDATE sign_codes SET attempts = attempts + 1 WHERE expires_at > now() RETURNING code_hash, version, attempts, name");
+    if (!row?.name || row.attempts > CODE_TRIES || row.version !== TERMS_VERSION) {
       wrong = "That code no longer works. Send a new one.";
     } else if (!row.code_hash.equals(sha256(`${org.id}:${text(form, "code").trim()}`))) {
       wrong = "That is not the code we sent.";
     } else {
-      await q("INSERT INTO agreements (org_id, name, email, version) VALUES ($1, $2, $3, $4)", [org.id, name, org.contactEmail, row.version]);
+      await q("INSERT INTO agreements (org_id, name, email, version) VALUES ($1, $2, $3, $4)", [org.id, row.name, org.contactEmail, row.version]);
+      signed = { to: org.contactEmail, business: org.name, name: row.name, at: new Date() };
       await q("DELETE FROM sign_codes");
     }
   });
   if (!result?.ok) return result;
   if (wrong) return { ok: false, error: wrong };
+  // The signature stands without it, and the same text is on the public pages.
+  if (signed) await sendSignedCopy(signed).catch(() => false);
   redirect("/business/home");
 }
 
@@ -275,20 +297,66 @@ export async function testWebhook(_: Result, form: FormData): Promise<Result> {
 
 // ── the business itself ────────────────────────────────────────────────────
 
-export async function saveSettings(_: Result, form: FormData): Promise<Result> {
+export async function saveAlerts(_: Result, form: FormData): Promise<Result> {
+  const on = form.get("alerts") === "on";
+  return act(async (q) => {
+    // From now: turning it on does not report what happened while it was off.
+    await q("UPDATE organizations SET alerts = $1, alerted_at = CASE WHEN alerts THEN alerted_at ELSE now() END", [on]);
+    return { message: on ? "Emails are on" : "Emails are off" };
+  });
+}
+
+// ── the team ───────────────────────────────────────────────────────────────
+
+async function onTeam(work: (session: Buffer) => Promise<{ message?: string; value?: string } | void>): Promise<Result> {
+  const staff = await currentStaff().catch(() => null);
+  if (!staff) return { ok: false, error: "Sign in again to do that." };
+  if (hasEnded(staff.org)) return { ok: false, error: "This plan has ended." };
+  try {
+    const done = await work(staff.session.id);
+    revalidatePath("/business/settings/team");
+    return { ok: true, ...(done ?? {}) };
+  } catch (e) {
+    return refuse(e);
+  }
+}
+export async function addTeammate(_: Result, form: FormData): Promise<Result> {
+  return onTeam(async (session) => {
+    const email = normalizeEmail(text(form, "email"));
+    if (!email) throw new InvalidInput("Enter a valid email address.");
+    const token = await inviteTeammate(session, email);
+    return { message: `Send this link to ${email}. It works once, for ${TEAMMATE_INVITE_DAYS} days.`, value: `${requireBusiness().base}/invite/${token}` };
+  });
+}
+export async function dropTeammate(_: Result, form: FormData): Promise<Result> {
+  return onTeam(async (session) => {
+    const user = text(form, "user");
+    if (!isUuid(user)) throw new InvalidInput("They are no longer on your team.");
+    await removeTeammate(session, user);
+  });
+}
+
+export async function savePrivacy(_: Result, form: FormData): Promise<Result> {
+  return act(async (q) => {
+    await saveNotice(q, form);
+    return { message: "Saved" };
+  });
+}
+
+export async function removeLogo(): Promise<Result> {
+  return act(async (q) => void (await q("UPDATE organizations SET logo = NULL, logo_type = NULL")));
+}
+
+export async function saveLogo(_: Result, form: FormData): Promise<Result> {
   const logo = form.get("logo");
   const bytes = logo instanceof File && logo.size > 0 ? Buffer.from(await logo.arrayBuffer().catch(() => new ArrayBuffer(0))) : null;
   return act(async (q) => {
-    const consent = text(form, "consent").trim();
-    if (consent.length > 5000) throw new InvalidInput("Keep your consent text under 5,000 characters.");
-    await q("UPDATE organizations SET privacy_url = $1, consent_text = $2", [httpsLink(text(form, "privacy")), consent]);
-    if (bytes) {
-      // By what the file is, not what it is called.
-      const type = bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? "image/png" : bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? "image/jpeg" : null;
-      if (!type) throw new InvalidInput("The logo has to be a PNG or JPEG.");
-      if (bytes.length > 262_144) throw new InvalidInput("The logo has to be under 256 KB.");
-      await q("UPDATE organizations SET logo = $1, logo_type = $2", [bytes, type]);
-    }
+    if (!bytes) throw new InvalidInput("Choose a picture first.");
+    // By what the file is, not what it is called.
+    const type = bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? "image/png" : bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? "image/jpeg" : null;
+    if (!type) throw new InvalidInput("The logo has to be a PNG or JPEG.");
+    if (bytes.length > 262_144) throw new InvalidInput("The logo has to be under 256 KB.");
+    await q("UPDATE organizations SET logo = $1, logo_type = $2", [bytes, type]);
     return { message: "Saved" };
   });
 }

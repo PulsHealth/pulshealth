@@ -2,6 +2,7 @@ import Foundation
 import XCTest
 import SwiftUI
 import Security
+import os
 import StoreKitTest
 import PulsHealthSync
 @testable import PulsHealth
@@ -103,7 +104,8 @@ final class AppModelTests: XCTestCase {
         unreadable: Bool = false,
         access: FakeHealthAccess = FakeHealthAccess(),
         pro: Bool = true,
-        subscriptions: SubscriptionStore? = nil
+        subscriptions: SubscriptionStore? = nil,
+        sender: FakeCopySender? = nil
     ) async throws -> Harness {
         let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("puls-appmodel-\(UUID())", isDirectory: true)
@@ -137,7 +139,14 @@ final class AppModelTests: XCTestCase {
             defaults: defaults,
             healthAccess: access,
             capabilitiesReader: NoCapabilities(),
-            subscriptions: subscriptions ?? SubscriptionStore(entitlementReader: { pro }, productReader: { [] }))
+            subscriptions: subscriptions ?? SubscriptionStore(entitlementReader: { pro }, productReader: { [] }),
+            oneTime: OneTimeModel(
+                history: SentCopies(directory: dir.appendingPathComponent("copies", isDirectory: true)),
+                makeSender: { _, _, dates in
+                    let sender = sender ?? FakeCopySender()
+                    sender.dates.withLock { $0.append(dates) }
+                    return sender
+                }))
         cleanups.append {
             await engine.stopObserving()
             defaults.removePersistentDomain(forName: suite)
@@ -1843,6 +1852,307 @@ final class AppModelTests: XCTestCase {
         }
         XCTAssertEqual(busy.model.setupReview, second, "rendering accepts nothing")
     }
+}
+
+// MARK: - One-time links
+
+extension AppModelTests {
+    private func oneTimeLink(host: String = "sync.example.test", _ rest: String = "") -> URL {
+        URL(string: "puls://once?url=https://\(host)&token=t-\(host)&user=5ea4d000-0000-4000-8000-0000000000aa"
+            + "&types=HKQuantityTypeIdentifierBodyMass,HKWorkoutTypeIdentifier"
+            + "&daily=HKQuantityTypeIdentifierStepCount&workouts=enhanced,routes\(rest)")!
+    }
+
+    private func openOneTimeLink(_ h: Harness, _ url: URL? = nil) async throws -> OneTimeReview {
+        h.model.handleIncomingURL(url ?? oneTimeLink())
+        let opened = await eventually { h.model.oneTime.review != nil }
+        XCTAssertTrue(opened)
+        return try XCTUnwrap(h.model.oneTime.review)
+    }
+
+    private func send(_ h: Harness) async {
+        h.model.oneTime.send { await h.model.requestHealthAccessForExport(selection: $0) }
+        let ended = await eventually { !h.model.oneTime.isSending }
+        XCTAssertTrue(ended)
+    }
+
+    private nonisolated static let received = OneTimeSender.Result(counts: [
+        "HKQuantityTypeIdentifierBodyMass": .init(records: 28),
+        "HKWorkoutTypeIdentifier": .init(records: 12),
+        "HKQuantityTypeIdentifierStepCount": .init(days: 30),
+    ])
+
+    /// The point of the whole kind of link: the person's own sync is the same
+    /// before, during and after, and the server is not contacted by opening it.
+    func testAOneTimeLinkSendsOneCopyAndLeavesTheOwnSyncAlone() async throws {
+        let sender = FakeCopySender(.success(Self.received))
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"), sender: sender)
+        await h.model.start()
+        let applied = await h.engine.store.configuration
+        let review = try await openOneTimeLink(h)
+        XCTAssertEqual(review.request.serverLabel, "sync.example.test")
+        XCTAssertNil(h.model.setupReview)
+        XCTAssertNil(h.model.pairingLinkPrompt)
+        XCTAssertEqual(sender.tests.withLock { $0 }, 0, "nothing is contacted before Continue")
+        XCTAssertTrue(h.model.reviewRequestsBlocked)
+
+        await send(h)
+
+        XCTAssertEqual(h.model.oneTime.phase, .sent(Self.received))
+        XCTAssertEqual(sender.dates.withLock { $0 }, [try XCTUnwrap(review.dates(.unrestricted))])
+        let asked = await h.access.requests
+        XCTAssertEqual(Set(asked.joined()), review.request.selection.exportSelection.readAuthorizationIdentifiers)
+        let after = await h.engine.store.configuration
+        XCTAssertEqual(after, applied)
+        XCTAssertEqual(h.model.appliedConfig, applied)
+        XCTAssertNil(h.model.lastConnectionTest)
+        XCTAssertEqual(h.model.savedDestinations.count, 1)
+        let synced = await h.access.syncedTypes
+        XCTAssertTrue(synced.isEmpty)
+
+        let copy = try XCTUnwrap(h.model.oneTime.copies.first)
+        XCTAssertEqual(copy.server, "sync.example.test")
+        XCTAssertTrue(copy.isComplete)
+        XCTAssertEqual(copy.types.count, 3)
+        let log = await h.engine.eventLog.recent(limit: 100)
+        XCTAssertFalse(log.contains { $0.message.contains("t-sync") }, "the token is never logged")
+
+        h.model.oneTime.close()
+        XCTAssertNil(h.model.oneTime.review)
+        let discarded = await eventually { sender.discards.withLock { $0 } == 1 }
+        XCTAssertTrue(discarded)
+
+        let again = try await openOneTimeLink(h)
+        XCTAssertNotNil(again.lastSent, "a second tap says a copy was sent before")
+        h.model.oneTime.close()
+        h.model.oneTime.removeCopy(copy.id)
+        XCTAssertTrue(h.model.oneTime.copies.isEmpty)
+    }
+
+    func testTheFirstLinkWinsAcrossKinds() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        await h.model.start()
+        let first = try await openOneTimeLink(h)
+        h.model.handleIncomingURL(oneTimeLink(host: "second.example.test"))
+        h.model.handleIncomingURL(setupLink(host: "second.example.test"))
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(h.model.oneTime.review, first)
+        XCTAssertNil(h.model.setupReview)
+        XCTAssertThrowsError(try h.model.open(IncomingCode(oneTimeLink().absoluteString)))
+        h.model.oneTime.close()
+
+        _ = try await openSetupLink(h, host: "sync.example.test")
+        h.model.handleIncomingURL(oneTimeLink())
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(h.model.oneTime.review)
+    }
+
+    func testAScannedOrPastedOneTimeLinkOpensItsReview() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        await h.model.start()
+        let page = oneTimeLink().absoluteString
+            .replacingOccurrences(of: "puls://once?", with: "https://pulshealth.com/once/#")
+        try h.model.open(IncomingCode(page))
+        XCTAssertEqual(h.model.oneTime.review?.request.serverLabel, "sync.example.test")
+    }
+
+    func testABrokenOneTimeLinkSaysSo() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        await h.model.start()
+        h.model.handleIncomingURL(oneTimeLink("&from=soon"))
+        let prompted = await eventually { h.model.pairingLinkPrompt != nil }
+        XCTAssertTrue(prompted)
+        XCTAssertEqual(
+            h.model.pairingLinkPrompt,
+            .rejected(OneTimeLink.Failure.incomplete.localizedDescription))
+        XCTAssertNil(h.model.oneTime.review)
+    }
+
+    /// It sends during the first run, and is not a setup: the flow stays.
+    func testAOneTimeLinkDoesNotEndTheFirstRun() async throws {
+        let sender = FakeCopySender(.success(Self.received))
+        let h = try await makeModel(pro: false, sender: sender)
+        await h.model.start()
+        let review = try await openOneTimeLink(h, oneTimeLink("&from=2020-01-01"))
+        await send(h)
+        XCTAssertEqual(h.model.oneTime.phase, .sent(Self.received))
+        XCTAssertTrue(h.model.showsOnboarding)
+        XCTAssertFalse(h.defaults.bool(forKey: "authorizationRequested"))
+        XCTAssertEqual(sender.dates.withLock { $0 }, [try XCTUnwrap(review.dates(.free))], "Free's thirty days")
+    }
+
+    func testAServerThatTurnsTheLinkDownGetsNothing() async throws {
+        let sender = FakeCopySender(connection: .tokenRejected)
+        let h = try await makeModel(flags: ["onboardingCompleted": true], sender: sender)
+        await h.model.start()
+        _ = try await openOneTimeLink(h)
+        await send(h)
+        XCTAssertEqual(h.model.oneTime.phase, .reviewing)
+        XCTAssertEqual(h.model.oneTime.problem, SetupLinkReview.problem(for: .tokenRejected))
+        XCTAssertEqual(sender.sends.withLock { $0 }, 0)
+        let asked = await h.access.requests
+        XCTAssertTrue(asked.isEmpty, "no permission sheet for a link that does not work")
+        XCTAssertTrue(h.model.oneTime.copies.isEmpty)
+    }
+
+    /// A broken connection keeps the place: Continue goes on with the same
+    /// sender. A changed choice starts another copy.
+    func testAnInterruptedCopyContinuesAndIsListedAsPartial() async throws {
+        let sender = FakeCopySender(
+            .failure(TransportError.serverError(status: 503, body: "")), acknowledged: Self.received.counts)
+        let h = try await makeModel(flags: ["onboardingCompleted": true], sender: sender)
+        await h.model.start()
+        _ = try await openOneTimeLink(h)
+        await send(h)
+        XCTAssertEqual(h.model.oneTime.phase, .reviewing)
+        XCTAssertEqual(h.model.oneTime.problem?.contains("send the rest"), true)
+        XCTAssertEqual(h.model.oneTime.copies.map(\.isComplete), [false])
+
+        sender.answer.withLock { $0 = .success(Self.received) }
+        await send(h)
+        XCTAssertEqual(sender.dates.withLock { $0.count }, 1, "the same copy")
+        XCTAssertEqual(h.model.oneTime.copies.map(\.isComplete), [true])
+
+        h.model.oneTime.close()
+        _ = try await openOneTimeLink(h)
+        h.model.oneTime.edit { $0.includesRoutes = false }
+        await send(h)
+        XCTAssertEqual(sender.dates.withLock { $0.count }, 2)
+        XCTAssertEqual(h.model.oneTime.copies.count, 2)
+    }
+
+    func testStopEndsTheCopyWithoutAnError() async throws {
+        let sender = FakeCopySender(.failure(CancellationError()), waits: true)
+        let h = try await makeModel(flags: ["onboardingCompleted": true], sender: sender)
+        await h.model.start()
+        _ = try await openOneTimeLink(h)
+        h.model.oneTime.send { _ in }
+        let started = await eventually { sender.sends.withLock { $0 } == 1 }
+        XCTAssertTrue(started)
+        h.model.oneTime.close()
+        XCTAssertNotNil(h.model.oneTime.review, "it cannot be closed while it sends")
+        h.model.oneTime.stop()
+        let ended = await eventually { !h.model.oneTime.isSending }
+        XCTAssertTrue(ended)
+        XCTAssertEqual(h.model.oneTime.problem, "Stopped. Nothing was sent.")
+    }
+
+    /// Denied access and no data look the same to an app, so it says both.
+    func testNothingToSendIsNotCalledSent() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true], sender: FakeCopySender(.success(.init(counts: [:]))))
+        await h.model.start()
+        _ = try await openOneTimeLink(h)
+        await send(h)
+        XCTAssertEqual(h.model.oneTime.phase, .reviewing)
+        XCTAssertEqual(h.model.oneTime.problem?.hasPrefix("Nothing was sent"), true)
+        XCTAssertTrue(h.model.oneTime.copies.isEmpty)
+    }
+
+    /// For design review.
+    func testOneTimeLinkScreenshots() async throws {
+        let sender = FakeCopySender(.success(Self.received), waits: true)
+        let h = try await makeModel(flags: ["onboardingCompleted": true], pro: false, sender: sender)
+        await h.model.start()
+        let review = try await openOneTimeLink(h)
+        let screen = OneTimeLinkView(opened: review).environment(h.model)
+        try await capture(screen, as: "One-time link")
+        try await capture(screen, as: "One-time link tall", height: 1300)
+        try await capture(screen, as: "One-time link tall dark", height: 1300, scheme: .dark)
+        try await capture(
+            NavigationStack { Color.clear.linkPrivacyDetails(isPresented: .constant(true), notes: review.privacyNotes) },
+            as: "One-time link privacy details")
+        try await capture(screen, as: "One-time link large text", size: .accessibility2)
+        h.model.oneTime.send { _ in }
+        let started = await eventually { sender.sends.withLock { $0 } == 1 }
+        XCTAssertTrue(started)
+        sender.report(1_240)
+        try await capture(screen, as: "One-time link sending")
+        sender.waits.withLock { $0 = false }
+        let ended = await eventually { !h.model.oneTime.isSending }
+        XCTAssertTrue(ended)
+        try await capture(screen, as: "One-time link sent")
+        h.model.oneTime.close()
+
+        let older = try await openOneTimeLink(h, oneTimeLink("&from=2020-01-01"))
+        try await capture(OneTimeLinkView(opened: older).environment(h.model), as: "One-time link older", height: 1300)
+        sender.answer.withLock {
+            $0 = .success(.init(
+                counts: ["HKQuantityTypeIdentifierBodyMass": .init(records: 28)],
+                issues: [ExportIssue(type: "HKWorkoutTypeIdentifier", message: "Health access was not granted")]))
+        }
+        await send(h)
+        try await capture(OneTimeLinkView(opened: older).environment(h.model), as: "One-time link sent in part", height: 1000)
+        h.model.oneTime.close()
+        try await capture(
+            NavigationStack { ConnectionsView(path: .constant([]), history: true) }.environment(h.model),
+            as: "Connection history")
+    }
+
+    private func capture(
+        _ view: some View, as name: String, height: CGFloat = 852,
+        scheme: ColorScheme = .light, size: DynamicTypeSize = .large
+    ) async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 393, height: height)
+        let controller = UIHostingController(rootView: view.dynamicTypeSize(size).preferredColorScheme(scheme))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        controller.view.frame = window.bounds
+        window.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(300))
+        let attachment = XCTAttachment(image: UIGraphicsImageRenderer(size: window.bounds.size).image { _ in
+            controller.view.drawHierarchy(in: controller.view.bounds, afterScreenUpdates: true)
+        })
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        window.isHidden = true
+    }
+}
+
+/// Stands in for `OneTimeSender`: no HealthKit, no socket.
+private final class FakeCopySender: CopySending {
+    let connection: ConnectionTestResult
+    let acknowledged: [String: OneTimeSender.Count]
+    let answer: OSAllocatedUnfairLock<Result<OneTimeSender.Result, any Error>>
+    let waits: OSAllocatedUnfairLock<Bool>
+    let dates = OSAllocatedUnfairLock<[Range<Date>]>(initialState: [])
+    let tests = OSAllocatedUnfairLock(initialState: 0)
+    let sends = OSAllocatedUnfairLock(initialState: 0)
+    let discards = OSAllocatedUnfairLock(initialState: 0)
+    private let progress = OSAllocatedUnfairLock<(@Sendable (Int) -> Void)?>(initialState: nil)
+
+    init(
+        _ answer: Result<OneTimeSender.Result, any Error> = .failure(CancellationError()),
+        connection: ConnectionTestResult = .okNoCapabilities,
+        acknowledged: [String: OneTimeSender.Count] = [:], waits: Bool = false
+    ) {
+        self.connection = connection
+        self.acknowledged = acknowledged
+        self.answer = OSAllocatedUnfairLock(initialState: answer)
+        self.waits = OSAllocatedUnfairLock(initialState: waits)
+    }
+
+    var counts: [String: OneTimeSender.Count] { get async { acknowledged } }
+
+    func testConnection() async -> ConnectionTestResult {
+        tests.withLock { $0 += 1 }
+        return connection
+    }
+
+    func send(progress: (@Sendable (Int) -> Void)?) async throws -> OneTimeSender.Result {
+        self.progress.withLock { $0 = progress }
+        sends.withLock { $0 += 1 }
+        while waits.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(20)) }
+        return try answer.withLock { $0 }.get()
+    }
+
+    func report(_ count: Int) { progress.withLock { $0 }?(count) }
+    func discard() async { discards.withLock { $0 += 1 } }
 }
 
 /// A server that knows no such token.

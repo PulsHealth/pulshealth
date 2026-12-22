@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { memberAction, newLinkForMember } from "@/app/business/actions";
@@ -35,7 +34,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
     ["Background refresh", m.backgroundRefresh === null ? "Not known" : m.backgroundRefresh ? "On" : "Off"],
     ["iOS", m.iosVersion ?? "Not known"],
     ["PulsHealth", m.appVersion ?? "Not known"],
-    ["Covered by your plan", m.covered ? "Yes" : "No, own plan’s limits"],
+    ["Covered by your plan", m.covered ? "Yes" : "No"],
     ["X-User-ID on your server", <span key="u" className="biz-mono biz-small">{m.personId}</span>],
   ];
 
@@ -44,10 +43,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
       <Refresh />
       <div className="biz-between">
         <div>
-          <p className="biz-muted"><Link className="biz-link" href={`/business/c/${c.publicId}/people`}>People</Link> / {m.label}</p>
-          <div className="biz-row" style={{ marginTop: 10 }}>
+                   <div className="biz-row" >
             <Avatar label={m.label} />
-            <h1 style={{ overflowWrap: "anywhere" }}>{m.label}</h1>
+            <h2 style={{ fontSize: 24, lineHeight: "32px", overflowWrap: "anywhere" }}>{m.label}</h2>
             <StatusMark status={m.status} />
           </div>
           <p className="biz-muted" style={{ marginTop: 6 }}>{m.ref && <>Your ID <span className="biz-mono">{m.ref}</span> · </>}Joined <When at={m.joinedAt} day /></p>
@@ -67,12 +65,12 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           {message && (
             <>
               <p className="biz-code wrap" style={{ fontFamily: "inherit", fontSize: 14 }}>{message}</p>
-              <div className="biz-row"><CopyButton text={message} label="Copy message" className="biz-btn primary" /><span className="biz-small biz-muted">This page updates by itself when data is back.</span></div>
+              <div className="biz-row"><CopyButton text={message} label="Copy message" className="biz-btn primary" /><span className="biz-small biz-muted">This page updates by itself.</span></div>
             </>
           )}
         </section>
       )}
-      {m.status === "paused" && <p className="biz-msg">{m.pausedBy === "business" ? "You paused this. Nothing is sent until you resume." : "They paused this in the app, and only they can resume it."}</p>}
+      {m.status === "paused" && <p className="biz-msg">{m.pausedBy === "business" ? "You paused this. Nothing is sent until you resume." : "They paused this in the app. Only they can resume it."}</p>}
 
       <section className="biz-panel flush">
         <div className="biz-tablehead"><h2 style={{ flex: 1 }}>What is arriving</h2><span className="biz-small biz-muted">Last 30 days</span></div>

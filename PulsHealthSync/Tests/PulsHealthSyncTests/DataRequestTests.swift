@@ -85,6 +85,47 @@ struct DataRequestTests {
         }
         try DataRequest.validateDestination(URL(string: "https://uploads.example.org/requests")!)
     }
+    @Test func answeringLeavesOutOnlyWhatWasDeclined() throws {
+        let r = request()
+        let answer = r.answered(without: ["HKCategoryTypeIdentifierSleepAnalysis"])
+        #expect(answer.metrics == [.init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)])
+        #expect(answer.selection().types.isEmpty)
+        #expect(answer.id == r.id && answer.startDay == r.startDay)
+        #expect(r.answered(without: []) == r)
+    }
+    @Test func reviewNamesTheServerAndAsksForAgreementOnlyWhenOneReceives() {
+        var r = request()
+        #expect(r.destinationHost == nil)
+        #expect(r.agreement == nil)
+        r.destination = .init(name: "A trusted clinic", url: URL(string: "https://uploads.example.org/requests")!)
+        #expect(r.destinationHost == "uploads.example.org")
+        #expect(r.agreement?.contains("agree to send this data to whoever runs this server") == true)
+        #expect(r.agreement?.contains("A trusted clinic") == false)
+    }
+    @Test func privacyNotesSayWhatTheFileHolds() {
+        let utc = TimeZone(secondsFromGMT: 0)!
+        var r = request()
+        var notes = r.privacyNotes(now: now, timeZone: utc)
+        #expect(notes.first?.contains("study@example.org") == true)
+        #expect(notes.contains { $0.contains("name you gave your Apple Watch") })
+        #expect(notes.contains { $0.contains("once you’ve shared it") })
+        #expect(!notes.contains { $0.contains("today’s are left out") })
+        r.metrics = [.init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)]
+        r.endDay = DataRequest.day(now, timeZone: utc)
+        r.destination = .init(name: "Team", url: URL(string: "https://example.org/upload")!)
+        notes = r.privacyNotes(now: now, timeZone: utc)
+        #expect(!notes.contains { $0.contains("Apple Watch") })
+        #expect(notes.contains { $0.contains("today’s are left out") })
+        #expect(notes.contains { $0.contains("straight from this iPhone to https://example.org/upload") })
+    }
+    @Test func titleFitsWhateverTheRequesterIsCalled() throws {
+        #expect(DataRequest.title(from: "Example team") == "Request from Example team")
+        let long = String(repeating: "a", count: 80)
+        #expect(DataRequest.title(from: long) == long)
+        var r = request()
+        r.requester = long; r.title = DataRequest.title(from: long)
+        try r.validate(now: now)
+    }
     @Test func receiptMustMatchBytesAndSubmission() throws {
         let id = UUID(), url = URL(string: "https://example.org/upload")!
         let response = HTTPURLResponse(url: url, statusCode: 201, httpVersion: nil, headerFields: nil)!

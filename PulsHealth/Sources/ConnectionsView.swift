@@ -20,7 +20,7 @@ struct ConnectionsView: View {
             if !history {
                 if model.sharing.hasSavedDraft {
                     NavigationLink(value: SyncRoute.createRequest) {
-                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.title, status: "Not created", symbol: "square.and.pencil")
+                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.name, status: "Not created", symbol: "square.and.pencil")
                     }
                 }
                 ForEach(model.savedDestinations) { destination in
@@ -42,6 +42,9 @@ struct ConnectionsView: View {
             } else {
                 ForEach(model.sharing.requests.filter { $0.status != "open" }) { request in
                     NavigationLink(value: SyncRoute.organizer(request.id)) { organizerRow(request) }
+                }
+                ForEach(model.oneTime.copies) { copy in
+                    SentCopyRow(copy: copy) { model.oneTime.removeCopy(copy.id) }
                 }
             }
             ForEach(enrollments.filter { e in !model.sharing.requests.contains { $0.id == e.request.id } }) { enrollment in
@@ -73,9 +76,16 @@ struct ConnectionsView: View {
                     NavigationLink("Add a connection", value: SyncRoute.addConnection).buttonStyle(.borderedProminent).controlSize(.large)
                 }.frame(maxWidth: .infinity).padding(.vertical, 48)
             }
-            if history && enrollments.isEmpty && !model.sharing.requests.contains(where: { $0.status != "open" }) {
+            // Quiet, and only once there is something behind it.
+            if !history && !model.oneTime.copies.isEmpty {
+                NavigationLink(value: SyncRoute.history) {
+                    Text("Connection history").font(.subheadline).foregroundStyle(Color.accentColor)
+                        .frame(maxWidth: .infinity).padding(.vertical, 10).contentShape(Rectangle())
+                }
+            }
+            if history && enrollments.isEmpty && model.oneTime.copies.isEmpty && !model.sharing.requests.contains(where: { $0.status != "open" }) {
                 ContentUnavailableView("No past connections", systemImage: "clock.arrow.circlepath",
-                                       description: Text("Completed and expired connections will appear here."))
+                                       description: Text("Completed and expired connections, and copies you sent once, will appear here."))
             }
         }
         .buttonStyle(.plain)
@@ -251,7 +261,7 @@ struct ConnectionRouteView: View {
         case .managedDatabase: PulsHealthConnectionSetupView()
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
-        case .createRequest: CreateCollectionRequestView()
+        case .createRequest: AskForDataView()
         case .history: ConnectionsView(path: $path, history: true)
         case .personalDestination(let id):
             if let destination = model.savedDestinations.first(where: { $0.id == id }) { PersonalConnectionView(destination: destination, path: $path) }

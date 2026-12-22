@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function SetupPage() {
   return (
     <main className="container mx-auto flex max-w-xl flex-1 flex-col px-5 py-10 md:py-16">
-      <SetupLinkPanel />
+      <SetupLinkPanel kind="setup" />
       <noscript>
         <p className="text-muted-foreground">
           This page reads the link in your browser and never sends it anywhere, so it needs JavaScript. Turn it on and

@@ -126,6 +126,24 @@ final class ConnectionsNavigationTests: XCTestCase {
         app.navigationBars["Setup link"].buttons["Cancel"].tap()
         XCTAssertTrue(app.navigationBars["Paste a link"].waitForExistence(timeout: 5))
     }
+    /// One place takes every link, and each leads to its own review.
+    func testAPastedOneTimeLinkOpensItsReview() {
+        let link = "puls://once?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass"
+        let app = launchConnections()
+        app.navigationBars.buttons["Add a connection"].tap()
+        app.buttons["Share with someone"].tap()
+        app.buttons["Paste a link"].tap()
+        let field = app.descendants(matching: .any)["pasteLink.link"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(link)
+        app.buttons["Open"].tap()
+        let title = app.staticTexts["Send a copy of your data to this server?"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        app.navigationBars["One-time link"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Paste a link"].waitForExistence(timeout: 5))
+    }
     func testASetupLinkIsReviewedOverTheFirstRun() {
         let app = XCUIApplication()
         app.launchArguments = ["-onboardingCompleted", "NO", "-authorizationRequested", "NO"]
@@ -134,6 +152,24 @@ final class ConnectionsNavigationTests: XCTestCase {
         XCTAssertTrue(welcome.waitForExistence(timeout: 15))
         openSetupLink(in: app, capturedAs: "Setup link over the first run")
         XCTAssertTrue(welcome.waitForExistence(timeout: 5), "Cancel goes back to the flow, not past it")
+    }
+    func testAOneTimeLinkIsReviewedOverTheConnectionsTab() {
+        let app = launchConnections()
+        app.open(URL(string: "puls://once?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001"
+            + "&types=HKQuantityTypeIdentifierBodyMass&daily=HKQuantityTypeIdentifierStepCount")!)
+        XCTAssertTrue(app.staticTexts["sync.example.invalid"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Send a copy of your data to this server?"].exists)
+        XCTAssertTrue(app.buttons["oneTimeLink.continue"].isHittable)
+        XCTAssertTrue(app.staticTexts["oneTimeLink.agreement"].isHittable, "Continue never shows without what it agrees to")
+        Thread.sleep(forTimeInterval: 1) // Let the presentation finish before capturing it.
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "One-time link over Connections"; capture.lifetime = .keepAlways; add(capture)
+        // The sentence covers the list. A tap on it stays there.
+        app.staticTexts["oneTimeLink.agreement"].tap()
+        XCTAssertFalse(app.navigationBars["Privacy details"].waitForExistence(timeout: 1))
+        app.navigationBars["One-time link"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
     }
     func testManualSetupAndSharingChoicesUseTheRootRouteRegistration() {
         let app = launchConnections()

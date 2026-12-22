@@ -38,8 +38,15 @@ export const currentStaff = cache(async (): Promise<Staff | null> => {
 export async function requireStaff(): Promise<Staff> {
   const staff = await currentStaff();
   if (!staff) redirect("/business");
-  if (hasEnded(staff.org)) redirect("/business/plan");
+  if (hasEnded(staff.org)) redirect("/business/settings/plan");
   return staff;
+}
+
+/** For settings a business keeps after its plan ended: the plan, and signing in. */
+export async function requireSettings(): Promise<Staff & { collections: Collection[] }> {
+  const staff = await currentStaff();
+  if (!staff) redirect("/business");
+  return { ...staff, collections: hasEnded(staff.org) ? [] : await read(staff, listCollections) };
 }
 
 /** For a page about one collection: signed agreement first, and only this business's own. */

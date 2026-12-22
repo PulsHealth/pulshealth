@@ -56,10 +56,14 @@ pauses (nothing is lost) until the server is updated.
   for each approved business its collections, invitations, people and their
   connection status, an API under `/v1/` and signed webhooks. Readings go from
   each iPhone to the business's own server, never to this one. Migration
-  `036_business.sql` and the optional `business_app` role
-  (`BUSINESS_DB_PASSWORD`). No released app joins a collection yet. See
+  `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql` and the
+  optional `business_app` role (`BUSINESS_DB_PASSWORD`). No released app joins a collection yet. See
   [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it
-  with made-up people.
+  with made-up people. A business gives its privacy notice as a link or as
+  text, and is emailed a copy of what it signed. Data types are picked by
+  category, from ready-made sets, or by loading an AI assistant's answer. A home
+  page covers all its collections, teammates can be added, and an email a day at
+  most says when someone needs help.
 - **Ingest accepts a business's collection keys** (`PULS_COLLECTION_KEYS`): each
   person who joined sends a token that works for their own `X-User-ID` only.
 
@@ -123,6 +127,13 @@ pauses (nothing is lost) until the server is updated.
   more columnstore batches than before. On a test database, 1000 deletions
   went from ~2 s to ~0.2 s (recent or clustered samples) and from ~3.3 s to
   ~1.7 s (spread over three compressed years).
+
+### Security
+
+- **The Go services are built with Go 1.27.5.** It fixes four advisories in
+  the standard library's HTTP and JSON code that `ingest`, `api` and `mcp`
+  use: GO-2026-7038, GO-2026-7049, GO-2026-7051 and GO-2026-7052. Nothing
+  needs changing in `.env`.
 
 ## [0.3.0] - 2026-10-04
 

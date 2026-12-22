@@ -59,9 +59,10 @@ Save & Apply; signing in alone uploads no Health data.
 - **You choose each way health data leaves the phone.** Regular sync uploads
   to the database you configure and apply. The Export tab writes files for the
   iOS share sheet. A one-time Data Request writes a ZIP and either opens that
-  share sheet or, after you review the destination and tap **Generate & Send**,
-  uploads it directly to that HTTPS destination. Opening or scanning a request
-  alone reads and sends no health data.
+  share sheet or, after you review the destination and tap **Continue**,
+  uploads it directly to that HTTPS destination. A one-time link sends one copy
+  to the server it names after you review it and tap **Continue**. Opening or
+  scanning a request or a link alone reads and sends no health data.
 - **No analytics, no advertising, no tracking, no third-party SDKs.** The app
   and its `PulsHealthSync` library have zero third-party dependencies. Nothing
   profiles you for advertising. Exports and sync contain the identifiers described below.
@@ -202,6 +203,21 @@ pulshealth.com, which reads it in your browser: the part with the server, token
 and user ID follows a `#`, which browsers do not send, and that page loads no
 analytics.
 
+**One-time links.** A link can also ask for one copy of some of your Health data
+for fixed dates. The app shows the server's address, each type and the dates, and
+you can switch off any type. Nothing is read or sent until you tap Continue.
+Continue tests the connection, asks iOS for access to the types you left on, and
+sends that copy to that server. Nothing is sent after it, no connection is saved,
+and your own sync and its database do not change. The copy goes under a random
+device ID made for it, without the name, email address, date of birth and sex you
+may have entered in the app. Readings include the name of the app or device that
+recorded them. As with setup links, PulsHealth does not check who runs the
+server, and what it receives is held by whoever runs it, under their own policies.
+The app cannot take a copy back. The link can lead through a page on
+pulshealth.com that works the same way as the one for setup links. The page there
+that makes links works in the browser alone: what is typed into it is not sent to
+the developer, and it loads no analytics.
+
 Plain `http://` is permitted **only** for hosts on your local network
 (`localhost`, `*.local`, and the private IP ranges `10.x`, `172.16–31.x`,
 `192.168.x`), because a self-hosted database commonly lives on a home network
@@ -230,6 +246,12 @@ uploaded server data or revoke credentials on the server.
   removes it. That file carries the same protection as the rest of the app's
   data: unreadable until the first unlock after a restart, and excluded from
   device and iCloud backups, so a parked token is never carried off the phone.
+- **Copies you sent with a one-time link** — one file listing, for each copy, the
+  server's address, the user ID in the link, when it was sent, its dates and its
+  data types. It holds no readings and no token, is excluded from backups, and is
+  not sent anywhere. You can remove an entry in Connections → Connection history.
+  While a copy is being sent, a temporary file records how far it got; it holds no
+  readings and is deleted when you close the link or at the next launch.
 - **Sync state** — one file, `sync-state.json`, in the app's private container,
   holding your saved database configurations, optional connection names and their separate sync progress. Connection names stay on this iPhone and are never uploaded.
   Only the selected active database receives automatic uploads. Each saved
@@ -325,9 +347,10 @@ background.
 
 Data requests are a separate, opt-in account feature. An organizer can
 create a request for a person, group or study, with a purpose, contact, consent
-text, specific quantity/category types, raw records or daily summaries, a
-history window, duration and retention period. Opening an invitation does not
-read or upload Health data. After you explicitly approve, the app sends only
+text, specific quantity/category types, raw records or daily summaries, a start,
+an end date or none, and a retention period. One with no end date keeps
+collecting until you stop or the organizer closes it, and says so before you
+agree. Opening an invitation does not read or upload Health data. After you explicitly approve, the app sends only
 the selected scope to the PulsHealth account server for that organizer.
 
 Each enrollment has a separate upload credential in the device-bound Keychain
@@ -351,7 +374,7 @@ their separate retention. Background updates depend on iOS and Health access.
 The app also keeps group creation drafts and locally removed connection IDs in
 protected, backup-excluded files on this iPhone. Drafts contain the organizer's
 entered request details and metric choices, not contributions or credentials.
-They are cleared after successful creation. Native organizer downloads are
+They are cleared once the request exists. Native organizer downloads are
 paged, held in memory for the file picker, and saved only where you choose.
 
 You can request deletion for an individual collection contribution, with or
@@ -368,7 +391,7 @@ information only, and is not verification of identity or research approval.
 
 ## Data Requests
 
-Settings → Create Request makes a self-contained link and QR code describing
+Asking for data once makes a self-contained link and QR code describing
 requested data types, fixed inclusive dates, format, purpose, contact and an
 optional HTTPS upload destination. It contains no health data or app sync
 credentials. Anyone with the link can read and edit its details; requester
@@ -376,10 +399,11 @@ identity is not verified. Links expire after 30 days by default, can be reused
 by multiple people, and cannot be remotely revoked. Request details appear in
 the export manifest, so do not put participant secrets in them.
 
-Opening a request shows its details before any health read. **Generate & Share**
-creates a ZIP and opens the share sheet. **Generate & Send** creates that ZIP
-and uploads it directly to the displayed destination in one action. A partial
-extraction stops for a separate **Send Available Data** choice. Apple Health
+Opening a request shows its details before any health read, and you can switch
+off any type it asks for. **Create File** creates a ZIP and opens the share
+sheet. For a request that names a server, **Continue** creates that ZIP and
+uploads it directly to the displayed server in one action. A file with something
+missing is sent only after a separate **Send What’s There** choice. Apple Health
 can return no records when permission is denied; empty data does not prove
 that access was granted. There is no study enrollment, participant account,
 ongoing synchronization, or research consent process in this feature.
@@ -398,18 +422,20 @@ redirects. The endpoint receives the ZIP, request ID, random submission ID,
 SHA-256 checksum and normal network information such as the IP address.
 PulsHealth confirms delivery only when the endpoint returns a matching receipt;
 this is not verification of the recipient's identity, retention practices, or
-study participation. Retry reuses the same submission ID and file. Cancel stops
+study participation. Trying again reuses the same submission ID and file. Stop ends
 further work but cannot recall a copy already received. Manage received copies
 with the recipient under their own policies.
 
 ## Camera
 
-The app uses the camera to read database pairing and Data Request QR codes.
+The app uses the camera to read QR codes for database pairing, Data Requests
+and one-time links.
 The camera runs only while the scanning screen is open. No photo or video frame
 is recorded, stored, or transmitted. Only the decoded text leaves the scanner.
 If you decline camera access you can enter or paste a link instead. A pairing
 link asks for confirmation before filling database fields; a setup link shows
-the server and the data it asks for before it applies anything; a request link shows
+the server and the data it asks for before it applies anything; a one-time link
+shows the server, the data and the dates before it sends anything; a request link shows
 its data, dates and destination before you choose to generate or send anything.
 
 ## Health data and Apple's rules
@@ -418,8 +444,8 @@ PulsHealth does not use HealthKit data for advertising, marketing, or
 data-mining purposes, and does not sell HealthKit data. Uploads go to
 the database you set up — your own, or the PulsHealth database if you chose
 it, where the developer holds it for you as described
-[below](#if-you-use-the-developers-viewer) — and an exported file goes only
-where you send it, including a request destination you approve. Likewise, the only AI assistant that reads data from the
+[below](#if-you-use-the-developers-viewer) — and an exported file or a one-time
+copy goes only where you send it, including a destination you approve. Likewise, the only AI assistant that reads data from the
 PulsHealth database is one you connected and approved yourself, and it can
 be revoked at any time.
 
@@ -663,7 +689,11 @@ version of the app joins a business's collection yet.
   support@pulshealth.com to be removed at any time.
 - **Businesses.** For an approved business we store its name, email address,
   logo, privacy notice, what it collects and its server's address, and the
-  name, email address, time and version when it accepted the terms.
+  name, email address, time and version when it accepted the terms. If it adds
+  teammates, we store their email addresses and when they last signed in, until
+  the business removes them. We email the business when someone needs help, with
+  numbers and no names, unless it turns that off. A message sent through the
+  contact form on the business pages reaches us as an email.
 - **People who join a business's collection.** Your readings go from your
   iPhone straight to the business's server. PulsHealth does not receive them.
   We store, for the business, the name or email you type (or only the code it

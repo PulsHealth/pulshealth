@@ -70,13 +70,16 @@ Everything in this repository is in scope, in particular:
   the confirmation it is supposed to require; a setup link (a pairing link that
   also names data to send) applying anything, or the app contacting its server,
   before Continue on its review, or that review hiding or misstating the server
-  or the data; and the PulsHealth database's
+  or the data; a one-time link (`puls://once`) sending anything before Continue,
+  anything other than the types and dates shown, or anything after its one copy,
+  or changing the person's own sync; and the PulsHealth database's
   sign-in sheet: a payload it did not return filling the fields, or one it did
   being applied without Save & Apply; health data written anywhere
   the user did not ask for — the one intended case is an on-device export,
   staged in the app's temporary directory and handed to the share sheet, so an
   export that lingers, lands somewhere else, or carries the token or profile
-  is in scope; data sent anywhere other than the configured server.
+  is in scope; data sent anywhere other than the configured server
+  or a destination the user approved for one export or copy.
 - **Compose stack and schema** (`server/docker-compose.yml`, `server/db/migrations`):
   defaults that expose a service or credential more widely than documented.
 - **Web viewer** (`web/`): as deployed the documented way — bound to loopback
@@ -380,7 +383,7 @@ for judging what is.
 
 Request links are untrusted, self-contained instructions, not signed invitations
 or study consent. The app bounds and validates the payload, supports fixed past
-dates, and shows the full recipient before Generate & Send. Opening never reads
+dates, and shows the full recipient before Continue, which creates the file and sends it. Opening never reads
 health data. Request generation uses an isolated export engine and fresh user
 and device IDs; source/sample metadata can still identify a person. The manifest
 includes the request. No configured credentials or profile are included.

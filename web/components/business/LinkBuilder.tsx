@@ -5,7 +5,9 @@ import { useState } from "react";
 import { setupLink } from "@/lib/business/setupLink";
 
 import { CopyButton } from "./client";
-import { type Asked, TypePicker, USUAL } from "./CollectionForm";
+import { type Asked, USUAL } from "@/lib/business/choose";
+import { AskAi } from "./AskAi";
+import { TypePicker } from "./TypePicker";
 
 /** Free setup links, made entirely in this browser: nothing typed here is sent anywhere. */
 export function LinkBuilder() {
@@ -18,6 +20,7 @@ export function LinkBuilder() {
     <div className="biz-cols" style={{ alignItems: "flex-start", gap: 24 }}>
       <div className="biz-panel" style={{ flex: "1 1 460px" }}>
         <h2>What to ask for</h2>
+        <AskAi onLoad={({ types, daily, workouts, routes }) => setAsked({ types, daily, workouts, routes: routes === "required" ? "optional" : routes })} />
         <TypePicker value={asked} onChange={setAsked} routesRequired={false} />
       </div>
       <div className="biz-stack" style={{ flex: "1 1 360px" }}>
@@ -35,9 +38,9 @@ export function LinkBuilder() {
           {link.ok ? (
             <>
               <p className="biz-code wrap">{link.url}</p>
-              <p className="biz-soft biz-small">You are responsible for the data this link brings you, and for telling people what you do with it.</p>
+              <p className="biz-soft biz-small">You are responsible for the data you receive. Tell people what you do with it.</p>
               <div><CopyButton text={link.url} label="Copy link" className="biz-btn primary" /></div>
-              <p className="biz-muted biz-small">It carries their token, so send it only to them.</p>
+              <p className="biz-muted biz-small">Send it only to them. It contains their token.</p>
             </>
           ) : (
             <p className="biz-muted">{link.missing}</p>

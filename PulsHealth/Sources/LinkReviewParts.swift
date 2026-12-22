@@ -1,0 +1,233 @@
+import SwiftUI
+import PulsHealthSync
+
+// What the reviews of a setup link, a one-time link and a data request have in
+// common: who asks, what is unusual about it, what it asks for, privacy details
+// and Continue. The facts and the wording are each review's own.
+
+/// Who asks.
+struct LinkHeader: View {
+    /// A link's server, or whoever a request says it is from.
+    let server: String
+    let title: String
+    var symbol = "server.rack"
+    /// A request's own reason, always in quotation marks: anyone can write one.
+    var purpose: String? = nil
+    /// The server a request sends to, when `server` is only who asks. Up here
+    /// because Continue agrees to it, and the list below may be long.
+    var destination: String? = nil
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    TypeIcon(symbol: symbol, color: .secondary, size: .large)
+                    VStack(alignment: .leading, spacing: 2) {
+                        // The whole host, on as many lines as it takes: a
+                        // shortened one is how a look-alike address passes.
+                        Text(verbatim: server)
+                            .font(.headline)
+                            .textSelection(.enabled)
+                        // Not a Label: a list spaces its icon like a row's.
+                        // Only the icon is orange, which is hard to read as text.
+                        Text("\(Text(Image(systemName: "exclamationmark.triangle.fill")).foregroundStyle(.orange)) \(SetupLinkReview.unverified)")
+                            .font(.footnote)
+                    }
+                }
+                Text(title)
+                    .font(.title2.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                if let purpose {
+                    Text(verbatim: "“\(purpose)”").foregroundStyle(.secondary)
+                }
+                if let destination {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "server.rack").foregroundStyle(.secondary).accessibilityHidden(true)
+                        Text("Goes to \(Text(verbatim: destination).bold())").textSelection(.enabled)
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .listRowBackground(Color.clear)
+            // The row is clipped to the section's rounded corners even with no
+            // background, so the icon needs the space above it.
+            .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
+        }
+    }
+}
+
+struct LinkNotices: View {
+    let notices: [String]
+
+    var body: some View {
+        if !notices.isEmpty {
+            Section {
+                ForEach(notices, id: \.self) { notice in
+                    Label {
+                        Text(notice).font(.subheadline)
+                    } icon: {
+                        if notice == SetupLinkReview.unencrypted {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        } else {
+                            Image(systemName: "info.circle").foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// What it asks for, each type with its switch.
+struct LinkDataSection: View {
+    let review: SetupLinkReview
+    let edit: @MainActor ((inout SetupLinkReview) -> Void) -> Void
+
+    var body: some View {
+        Section {
+            if review.items.isEmpty {
+                Text("Nothing this iPhone can send.").foregroundStyle(.secondary)
+            }
+            ForEach(review.items) { item in
+                Toggle(isOn: Binding(
+                    get: { review.includes(item.id) },
+                    set: { included in edit { $0.set(item.id, included: included) } }
+                )) {
+                    if let descriptor = HealthTypeCatalog.descriptor(for: item.id) {
+                        LinkDataRow(icon: TypeIcon(descriptor), name: item.name, detail: item.detail)
+                    }
+                }
+                if item.id == HealthTypeCatalog.workoutIdentifier, review.offersRoutes {
+                    Toggle(isOn: Binding(
+                        get: { review.includesRoutes },
+                        set: { included in edit { $0.includesRoutes = included } }
+                    )) {
+                        LinkDataRow(
+                            icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
+                            name: "GPS routes", detail: "Where each workout took place, which can show where you live")
+                    }
+                }
+            }
+        } header: {
+            Text("What it asks for")
+        }
+    }
+}
+
+/// One thing that is asked for, and how much of it.
+struct LinkDataRow: View {
+    let icon: TypeIcon
+    let name: String
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            icon
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                Text(detail).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// The small link at the end of a review. What it opens is worth saying, but
+/// not to everyone on the way to Continue (`linkPrivacyDetails`).
+struct LinkPrivacyRow: View {
+    let identifier: String
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        Section {
+            Button { isPresented = true } label: {
+                Text("Privacy details").font(.footnote).frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .accessibilityIdentifier(identifier)
+        }
+        .listSectionSpacing(.compact)
+    }
+}
+
+extension View {
+    /// The page `LinkPrivacyRow` opens, in the same sheet.
+    func linkPrivacyDetails(isPresented: Binding<Bool>, notes: [String]) -> some View {
+        navigationDestination(isPresented: isPresented) {
+            List {
+                Section {
+                    ForEach(notes, id: \.self) { Text($0) }
+                }
+                Section {
+                    Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
+                }
+            }
+            .navigationTitle("Privacy details")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+/// Why the last try changed nothing, what Continue agrees to, and Continue.
+struct LinkContinueBar: View {
+    let problem: String?
+    /// What tapping the button agrees to, if it agrees to anything.
+    let agreement: String?
+    let isBusy: Bool
+    let canContinue: Bool
+    /// The prefix of the two accessibility identifiers.
+    let identifier: String
+    var title = "Continue"
+    let action: () -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if let problem {
+                Label(problem, systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let agreement {
+                Text(agreement)
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // The bar must leave room for the list it covers.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityIdentifier("\(identifier).agreement")
+            }
+            Button(action: action) {
+                ZStack {
+                    // The title keeps the button's size while the spinner shows.
+                    Text(title).opacity(isBusy ? 0 : 1)
+                    if isBusy { ProgressView() }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(isBusy || !canContinue)
+            .accessibilityLabel(title)
+            .accessibilityIdentifier("\(identifier).continue")
+        }
+        .linkBar()
+    }
+}
+
+extension View {
+    /// The bar under a link's screens, whatever it holds.
+    func linkBar() -> some View {
+        padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+            .background(.bar)
+            .overlay(alignment: .top) { Divider() }
+            // The list runs on underneath. Without this, a tap on the bar's text
+            // reaches whatever has scrolled there: a switch, or a link.
+            .contentShape(Rectangle())
+            .onTapGesture {}
+    }
+}

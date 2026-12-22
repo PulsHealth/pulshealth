@@ -92,9 +92,9 @@ struct ServerSettingsView: View {
             // pairing code, not a malformed URL.
             if let payload = setup.own.pairingCodeInURLField {
                 applyPairing(payload)
-            } else if case .request(let link) = try? IncomingCode(setup.own.urlText) {
+            } else if let code = try? IncomingCode(setup.own.urlText) {
                 restoreFields()
-                openRequest(link)
+                receive(code)
             } else {
                 connectionTest.invalidate(for: setup.fieldsForChoice)
             }
@@ -348,18 +348,15 @@ struct ServerSettingsView: View {
         connectionTest.cancel()
     }
 
-    /// A code from the scanner or the Paste button. A data request is not for
-    /// this screen, so it opens as it would anywhere else.
+    /// A code from the scanner or the Paste button. A data request or a one-time
+    /// link is not for this screen, so it opens as it would anywhere else.
     private func receive(_ code: IncomingCode) {
         switch code {
         case .pairing(let payload): applyPairing(payload)
-        case .request(let link): openRequest(link)
+        case .request, .once:
+            // RootView shows the reason, as for a link that was tapped.
+            do { try model.open(code) } catch { model.dataRequests.error = error.localizedDescription }
         }
-    }
-
-    private func openRequest(_ link: String) {
-        // RootView shows the reason, as for a link that was tapped.
-        do { try model.openRequestLink(link) } catch { model.dataRequests.error = error.localizedDescription }
     }
 
     /// What the fields start from: nothing for a new connection.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { OrgTile } from "@/components/business/Frame";
+import { OrgTile } from "@/components/business/OrgTile";
 import { Opened } from "@/components/business/client";
 import { BrandMark } from "@/components/BrandMark";
 import { APP_STORE_URL } from "@/lib/accounts/mail";
@@ -39,11 +39,13 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
       <Opened code={code} />
       <div className="biz-stack" style={{ alignItems: "center", textAlign: "center" }}>
         <OrgTile org={{ id: orgId, name: found.business.name, hasLogo: orgId !== "" }} size={64} />
-        <div><strong>{found.business.name}</strong><div className="biz-small biz-muted">{found.collection.ethicsRef ? "Verified, ethics approval on file" : "Verified business"}</div></div>
+        <div><strong>{found.business.name}</strong><div className="biz-small biz-muted">Verified</div></div>
         <h1 style={{ overflowWrap: "anywhere" }}>{found.collection.title}</h1>
       </div>
       <div className="biz-panel">
         {found.collection.items.map((i) => <div className="biz-item" key={i.key}><h3 className="grow">{i.name}</h3><span className="biz-muted">{i.detail}</span></div>)}
+        {/* The business typed this itself, so it stays apart from "Verified". */}
+        {found.collection.ethicsRef ? <div className="biz-item"><h3 className="grow">Ethics approval</h3><span className="biz-muted" style={{ overflowWrap: "anywhere" }}>{found.collection.ethicsRef}</span></div> : null}
       </div>
       <a className="biz-btn primary block" href={`puls://join?code=${code}&host=${encodeURIComponent(new URL(config.base).host)}`}>Open in PulsHealth</a>
       <a className="biz-btn block" href={APP_STORE_URL}>Get PulsHealth first</a>

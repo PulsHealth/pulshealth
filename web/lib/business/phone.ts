@@ -52,7 +52,7 @@ async function load(q: QueryFn, inviteId: string): Promise<Found> {
 function describe({ org, collection, definition, invite }: Found, covered: boolean) {
   const { base } = requireBusiness();
   return {
-    business: { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.privacyUrl },
+    business: { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.noticeHash ? `${base}/business/notice/${org.id}` : org.privacyUrl },
     collection: {
       id: collection.publicId,
       title: collection.title,
@@ -208,7 +208,7 @@ async function connection(q: QueryFn, memberId: string) {
 }
 
 /** Finds the phone by its token, and refuses it once there is nothing left to be connected to. */
-async function withMember<T>(token: string, fn: (q: QueryFn, orgId: string, memberId: string) => Promise<T>): Promise<T> {
+async function withMember<T>(token: string, fn: (q: QueryFn, orgId: string, memberId: string) => Promise<T>, whileEnded = false): Promise<T> {
   if (!/^pmt_[A-Za-z0-9_-]{43}$/.test(token)) throw new Refusal(401, "unauthorized", "Not a member token.");
   const [row] = await lookup<{ org_id: string | null; member_id: string | null; outcome: string | null }>("SELECT * FROM find_member($1)", [sha256(token)]);
   // `ended`: the business's plan stopped, so this connection goes on within
@@ -223,7 +223,7 @@ async function withMember<T>(token: string, fn: (q: QueryFn, orgId: string, memb
     if (!org || !m || !c || isOver(c) || m.state === "left" || m.state === "removed") throw new Refusal(410, "closed", "This connection has ended.");
     // With the connection as it last was, for as long as there is one to give:
     // a phone that was away while the key was replaced still gets its token.
-    if (hasEnded(org)) throw new Refusal(410, "ended", "This business no longer has a plan. Your own limits apply.", { connection: { ...(await connection(q, memberId)), covered: false } });
+    if (hasEnded(org) && !whileEnded) throw new Refusal(410, "ended", "This business no longer has a plan. Your own limits apply.", { connection: { ...(await connection(q, memberId)), covered: false } });
     return fn(q, orgId, memberId);
   });
 }
@@ -234,7 +234,8 @@ export const changeOwn = (token: string, change: "pause" | "resume" | "leave") =
   withMember(token, async (q, orgId, id) => {
     await changeMember(q, orgId, id, change, "person");
     return connection(q, id);
-  });
+    // Leaving always works, or they would look silent if the plan came back.
+  }, change === "leave");
 
 /** Turns optional items off, and on again, within what the person agreed to. */
 export function changeSelection(token: string, body: unknown) {

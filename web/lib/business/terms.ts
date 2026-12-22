@@ -6,7 +6,7 @@
 // hand to people the operator knows, until the company that will sell them
 // exists. Review it before that changes.
 
-export const TERMS_VERSION = "2026-12-22";
+export const TERMS_VERSION = "2026-12-22.3";
 
 export interface Clause {
   title: string;
@@ -14,7 +14,7 @@ export interface Clause {
   points?: string[];
 }
 
-export const TERMS_INTRO = "These terms are between you, the business, study or person collecting data, and PulsHealth (“we”).";
+export const TERMS_INTRO = "These terms are between you, the business, study or person collecting data, and Sean Wade, operating PulsHealth (“PulsHealth”, “we”).";
 
 export const TERMS: Clause[] = [
   {
@@ -69,11 +69,15 @@ export const DATA_AGREEMENT: [string, string][] = [
   ["Data", "Name or email, or a code; the business’s ID; data types arriving; time and size of each phone’s last delivery"],
   ["Special category data", "Yes. The list of data types can hint at someone’s health"],
   ["Not included", "Health readings, workouts and routes, which PulsHealth never receives"],
-  ["Duration", "While the plan is active, then deleted within 30 days"],
+  ["Duration", "While the plan is active, then deleted within 30 days. Backups expire 7 days later"],
+  ["Where", "A server PulsHealth runs in the United States"],
+  ["Other companies involved", "Cloudflare, which carries the web traffic, and Amazon Web Services, which sends email"],
+  ["Security", "Encrypted connections; keys and access tokens stored only as hashes; each business limited to its own rows by the database; restricted administrator access; daily backups"],
+  ["People in the EU, UK or Switzerland", "Not covered yet. Ask us before you invite anyone there"],
+  ["Security contact", "support@pulshealth.com"],
 ];
 
 export const BOXES = [
-  { name: "terms", label: "We accept the PulsHealth terms for businesses, and we are responsible for the data we collect.", detail: "You need a legal reason to collect it, you answer people’s requests about it, and you delete it when they ask.", link: ["Read the terms, one page", "/business/terms"] },
-  { name: "no_sale", label: "We will not sell the data or use it for advertising.", detail: "Apple requires this of every app that reads Health data.", link: null },
-  { name: "data", label: "We accept the data processing agreement for the member details PulsHealth holds for us.", detail: "Names or emails, your IDs, which data types arrive, and when each phone last sent and how much.", link: ["Read the agreement", "/business/data-agreement"] },
+  { name: "terms", label: "We accept the PulsHealth terms for businesses and the data processing agreement.", links: [["Read the terms", "/business/terms"], ["Read the agreement", "/business/data-agreement"]] },
+  { name: "data", label: "We are responsible for the data we collect and will not sell it or use it for advertising.", links: [] },
 ] as const;

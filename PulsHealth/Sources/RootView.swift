@@ -111,6 +111,8 @@ struct RootView: View {
                 SyncReviewFixtureView()
             } else if UserDefaults.standard.bool(forKey: "PulsPreviewTypeSync") {
                 TypeSyncPreview()
+            } else if let dates = UserDefaults.standard.string(forKey: "PulsPreviewGroupReview") {
+                CollectionReviewFixtureView(hasNoEnd: dates == "noEnd")
             } else {
                 presentedContent
             }
@@ -160,6 +162,7 @@ struct RootView: View {
         // A link that also says which data to send is reviewed, and applied,
         // on a screen of its own, under the same two conditions.
         .setupLinkReview(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
+        .oneTimeLink(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
         // Accepted: take the user to the fields the link filled in, the same
         // place a scan from the Database screen would have left them.
         // ServerSettingsView collects the payload itself; nothing is applied

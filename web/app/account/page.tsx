@@ -11,6 +11,7 @@ import { errorMessage, noticeMessage, param } from "@/lib/accounts/messages";
 import { PASSWORD_MIN_LENGTH } from "@/lib/accounts/password";
 import { myDevices } from "@/lib/accounts/signups";
 import { formatFull } from "@/lib/format";
+import { describeAgent } from "@/lib/accounts/agent";
 import { DEMO_SESSION_HOURS, listSessions } from "@/lib/accounts/session";
 import { orgForSession } from "@/lib/business/staff";
 import { signupsOpen, viewerMode } from "@/lib/mode";
@@ -262,31 +263,4 @@ function DemoAccount({ error }: { error: string | null }) {
       </section>
     </>
   );
-}
-
-// "Safari on macOS", "Chrome on Android", … from a User-Agent; good enough to
-// tell your own browsers apart, never used for anything else.
-function describeAgent(agent: string | null): string {
-  if (!agent) return "Unknown browser";
-  const browser = /Edg\//.test(agent)
-    ? "Edge"
-    : /Firefox\//.test(agent)
-      ? "Firefox"
-      : /Chrome\//.test(agent)
-        ? "Chrome"
-        : /Safari\//.test(agent)
-          ? "Safari"
-          : "Browser";
-  const os = /iPhone|iPad/.test(agent)
-    ? "iOS"
-    : /Android/.test(agent)
-      ? "Android"
-      : /Mac OS X/.test(agent)
-        ? "macOS"
-        : /Windows/.test(agent)
-          ? "Windows"
-          : /Linux/.test(agent)
-            ? "Linux"
-            : null;
-  return os ? `${browser} on ${os}` : browser;
 }

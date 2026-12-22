@@ -5,6 +5,7 @@ import CoreImage
 
 private actor RequestDeliverySpy {
     var ids: [UUID] = []
+    var requests: [DataRequest] = []
     var configurations: [SyncConfiguration] = []
     var failFirst = false
     init(failFirst: Bool = false) { self.failFirst = failFirst }
@@ -20,7 +21,7 @@ private actor RequestDeliverySpy {
                 + (request.dataRequest?.completionIssues() ?? []), warnings: [], totalBytes: 19, duration: 0)
     }
     func send(_ file: URL, _ request: DataRequest, _ id: UUID) throws -> RequestUploader.Receipt {
-        ids.append(id)
+        ids.append(id); requests.append(request)
         if failFirst && ids.count == 1 { throw URLError(.timedOut) }
         return RequestUploader.Receipt(submissionID: id, sha256: try RequestUploader.digest(file), receipt: "fixture-received")
     }
@@ -166,6 +167,32 @@ final class DataRequestModelTests: XCTestCase {
         subject.cancel(); try await finish(subject)
         let ids = await spy.ids, configs = await spy.configurations
         XCTAssertTrue(ids.isEmpty); XCTAssertTrue(configs.isEmpty); XCTAssertNil(subject.result)
+        XCTAssertNil(subject.error, "stopping before anything was sent needs no message")
+        subject.close()
+    }
+    func testDeclinedTypesAreNeitherAskedForNorSent() async throws {
+        let spy = RequestDeliverySpy(), subject = model(spy)
+        let steps = "HKQuantityTypeIdentifierStepCount", weight = "HKQuantityTypeIdentifierBodyMass"
+        var both = request()
+        both.metrics = [.init(type: steps), .init(type: weight)]
+        subject.open(try both.link().absoluteString)
+        subject.set(steps, included: false)
+        subject.set(weight, included: false)
+        XCTAssertFalse(subject.canStart)
+        subject.start(configuration: SyncConfiguration()) { _ in XCTFail("nothing was left to read") }
+        XCTAssertFalse(subject.isBusy)
+        subject.set(weight, included: true)
+        XCTAssertTrue(subject.canStart); XCTAssertFalse(subject.includes(steps))
+        var asked: Set<String> = []
+        subject.start(configuration: SyncConfiguration()) { asked = Set($0.types) }
+        subject.set(weight, included: false)
+        try await finish(subject)
+        XCTAssertEqual(asked, [weight])
+        let sent = await spy.requests
+        XCTAssertEqual(sent.map { $0.metrics.map(\.type) }, [[weight]])
+        subject.close()
+        subject.open(try both.link().absoluteString)
+        XCTAssertTrue(subject.includes(steps), "the next request starts with everything on")
         subject.close()
     }
 }
