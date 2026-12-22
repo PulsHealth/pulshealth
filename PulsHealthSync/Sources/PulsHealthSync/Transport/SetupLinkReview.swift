@@ -144,8 +144,9 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     public static let title = "Send your data to this server?"
     public static let caution = "Continue only if you know who sent you this link."
     /// Under the server's name, on every link: anyone can make one, and the
-    /// page on pulshealth.com that opens them does not make them ours.
-    public static let unverified = "Not checked by PulsHealth"
+    /// page on pulshealth.com that opens them does not make them ours. Two
+    /// words are enough, because `caution` says what to do about it.
+    public static let unverified = "Not verified"
 
     /// What continuing would change, or what is unusual about the link. Empty
     /// for a first, encrypted database, the ordinary case.

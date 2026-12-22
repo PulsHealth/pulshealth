@@ -378,7 +378,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `SetupLinkReviewView`, never to the server fields. It is untrusted: until
   Continue nothing is applied, the server it names is not contacted (the
   connection test sends it the token and device ID), the screen always shows
-  the host and "Not checked by PulsHealth", and the link's own text is never
+  the host and "Not verified", and the link's own text is never
   shown (an unknown type is counted, not printed). Routes are sent only when
   the link asks for them. `SetupLinkReview.commit` starts from the *applied*
   configuration and drops the profile for a new destination, so nobody's name

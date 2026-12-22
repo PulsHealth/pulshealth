@@ -83,9 +83,9 @@ browser: it is not sent to pulshealth.com, and that page loads no analytics.
 
 ## What the person sees
 
-- Your server's address, marked as not checked by PulsHealth. The app never
-  shows a name or a message from the link, because anyone can write one. Tell
-  people the address to expect.
+- Your server's address, marked "Not verified", because PulsHealth does not
+  check who runs it. The app never shows a name or a message from the link,
+  because anyone can write one. Tell people the address to expect.
 - Each type, with how much of it is sent, and a switch to leave it out. GPS
   routes have a switch of their own.
 - The start date: 30 days back for a new server.

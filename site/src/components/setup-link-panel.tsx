@@ -51,7 +51,7 @@ function ReadyLink({ link, onIPhone }: { link: Extract<SetupLink, { state: "read
           <p className="text-lg font-semibold [overflow-wrap:anywhere]">{link.server}</p>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-amber-400">
             <TriangleAlert className="size-4 shrink-0" aria-hidden />
-            Not checked by PulsHealth
+            Not verified
           </p>
         </div>
       </div>
