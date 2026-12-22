@@ -87,6 +87,14 @@ export const DOCS: DocEntry[] = [
     group: "Reference",
   },
   {
+    slug: "setup-links",
+    title: "Setup links",
+    repoPath: "docs/setup-links.md",
+    description:
+      "Send people one link that connects PulsHealth to your server and asks for the Health data you need: the format, an example and what they see.",
+    group: "Reference",
+  },
+  {
     slug: "database",
     title: "Database guide",
     repoPath: "docs/database-guide.md",

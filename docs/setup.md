@@ -159,6 +159,9 @@ For separate, revocable phone credentials, use
 separate user IDs and appropriate viewer access; the default single-password
 viewer can show every user on the server.
 
+To set up someone else's phone with the data already chosen, send them a
+[setup link](setup-links.md).
+
 ## 5. Verify the whole path
 
 From the repository root on the server:

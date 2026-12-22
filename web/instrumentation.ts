@@ -70,6 +70,15 @@ export async function register() {
         `[puls-web] OAuth for AI assistants is ON: issuer ${oauth.issuer}, tokens for the MCP server at ${oauth.resource}.`,
       );
     }
+    // PulsHealth for businesses: a missing setting leaves it off, and says so.
+    const { businessConfig, businessProblem } = await import("./lib/business/config");
+    const problem = businessProblem();
+    if (problem) console.error(`[puls-web] ${problem}, so PulsHealth for businesses is OFF.`);
+    if (businessConfig()) {
+      const { startWorker } = await import("./lib/business/worker");
+      startWorker();
+      console.log("[puls-web] PulsHealth for businesses is ON at /business.");
+    }
     return;
   }
 

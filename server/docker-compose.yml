@@ -104,6 +104,10 @@ services:
       # in schema `web`). Unset, the role is not created and an existing one
       # cannot log in. See web/README.md, "Access control".
       WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:-}
+      # Optional: the business_app role behind PulsHealth for businesses, for
+      # the operator of a hosted viewer only (docs/business.md). Unset, the
+      # role is not created and an existing one cannot log in.
+      BUSINESS_DB_PASSWORD: ${BUSINESS_DB_PASSWORD:-}
       # 022 keeps public-demo phone pairing disabled in the database.
       WEB_DEMO_USER: ${WEB_DEMO_USER:-}
       WEB_PERSONAL_USERS: ${WEB_PERSONAL_USERS:-}
@@ -141,6 +145,9 @@ services:
       # PULS_ALLOW_SHARED_TOKEN=false, and only device tokens authenticate.
       PULS_TOKEN: ${PULS_TOKEN:-}
       PULS_ALLOW_SHARED_TOKEN: ${PULS_ALLOW_SHARED_TOKEN:-true}
+      # For a business receiving a PulsHealth collection: the key from the
+      # collection's page, or several separated by commas (docs/business.md).
+      PULS_COLLECTION_KEYS: ${PULS_COLLECTION_KEYS:-}
       # Not read by the server. `ingest devices issue` puts it in the pairing
       # QR code it prints with a new token, when --url does not say otherwise:
       # a container cannot see the proxy in front of it or the host's LAN
@@ -334,6 +341,11 @@ services:
       # sample data (`make web-demo` creates the account). Unset, /demo is a
       # 404. See web/README.md, "Demo account".
       WEB_DEMO_USER: ${WEB_DEMO_USER:-}
+      # Accounts mode only: businesses inviting people to share data with the
+      # business's own server (docs/business.md). Off, all of it is a 404.
+      WEB_BUSINESS: ${WEB_BUSINESS:-false}
+      WEB_BUSINESS_DATABASE_URL: ${WEB_BUSINESS_DATABASE_URL:-}
+      WEB_BUSINESS_SECRET: ${WEB_BUSINESS_SECRET:-}
       # Accounts mode only: the viewer is the OAuth authorization server for
       # the MCP server's hosted connectors, signing access tokens for
       # PULS_MCP_URL with PULS_MCP_OAUTH_SECRET (the same two values the mcp

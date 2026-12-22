@@ -385,15 +385,27 @@ Sources/
 │                         pulshealth.com/docs/server/#setup in Safari). Each
 │                         opens the Database screen with that option chosen;
 │                         nothing is applied from here.
-├── PairingScannerView.swift  AVFoundation QR sheet feeding PairingPayload.parse.
-│                         Used by Connections → Database (its Scan Pairing Code, or a
-│                         route with scan: true, opens it). Handles
-│                         not-yet-asked, denied, and no-camera, each with a
-│                         "Type It Instead" way out; no frame is ever stored.
+├── IncomingCode.swift    What a scanned or pasted code is for: a data request, a
+│                         pairing code or a setup link. Every scanner and
+│                         paste field reads through it, so any of them takes
+│                         any kind; AppModel.open sends a code that is not
+│                         for the current screen to its own.
+├── CodeScannerView.swift  The one AVFoundation QR sheet, presented with
+│                         codeScanner(isPresented:onCode:) by Connections →
+│                         Database (its Scan Pairing Code, or a route with
+│                         scan: true) and Data requests → Open request.
+│                         Handles not-yet-asked, denied, and no-camera, each
+│                         with a "Paste It Instead" way out; no frame is ever
+│                         stored.
 ├── PairingLinkPrompt.swift  The "Pair with <host>?" alert an incoming puls://
 │                         link has to get through (attached to RootView and to
 │                         OnboardingView, which covers it), and the "Paste
 │                         Pairing Code" row built on the system PasteButton.
+├── SetupLinkReviewView.swift  The review of a setup link, a pairing link that
+│                         also names the data to send: the server, a switch per
+│                         type, what continuing replaces, a small link to the
+│                         privacy details, and Continue under what it agrees
+│                         to. Attached to the same two views, as a sheet.
 ├── TypeStyle.swift       Category colours and per-type SF Symbols.
 └── BenchmarkView.swift   Throughput test: reads real HealthKit data through a
                           discarding transport with temporary state — touches no
@@ -454,6 +466,15 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   page says a link is waiting; when the flow ends, and at any other time, the
   app switches to the Connections tab and pushes Connections → Database, popping anything
   pushed there.
+- **Setup links.** A pairing code that also names the data to send
+  ([`docs/setup-links.md`](../docs/setup-links.md)) is a whole setup, so it
+  skips the prompt and the Database screen. Tapped, scanned or pasted, it goes
+  to `AppModel.offerSetup`, which shows `SetupLinkReviewView`. Until Continue
+  nothing is applied and the server is not contacted. `acceptSetup` then tests
+  the connection, applies the link (`SetupLinkReview.commit`), asks for Health
+  access and starts the backfill; a failure leaves the configuration and any
+  edits as they were, with the reason on the screen. During first run it also
+  ends the flow. A link and a pairing prompt share one "first link wins" rule.
 - **The PulsHealth database.** The developer's own instance, which anyone may
   ask to join (`web/README.md`, "Access requests"), offered on Connections →
   Database next to your own. The app holds one address for it,

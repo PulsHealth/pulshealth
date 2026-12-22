@@ -74,6 +74,9 @@ A receiver that implements only `POST /v1/batches` is conformant. The read
 endpoints in [section 9](#9-optional-read-endpoints) back optional app
 screens (server-side counts, reconciliation, connection testing).
 
+To connect people's phones to a receiver and ask for the types it needs, send
+them a [setup link](../setup-links.md).
+
 ## 2. Transport
 
 ### 2.1 Endpoint

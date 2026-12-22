@@ -13,6 +13,7 @@ from pathlib import Path
 from dev_evidence import IOS_INPUTS, fingerprint, git, state_dir, timestamp, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
+DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 
 
 def directory(component):
@@ -26,11 +27,17 @@ def runtime_id(version):
 def available_runtime(runtimes, version):
     # Match the version value as well: Apple sometimes omits trailing .0 in IDs.
     wanted = tuple(map(int, version.split(".")))
+    found = []
     for runtime in runtimes:
         actual = tuple(map(int, runtime.get("version", "0").split(".")))
-        if runtime.get("isAvailable") and actual[:len(wanted)] == wanted:
-            return runtime["identifier"]
-    return None
+        # A version can have a second runtime, for one newer iPhone alone:
+        # GitHub's xcode-27 image has two of iOS 27.2, in no fixed order.
+        devices = runtime.get("supportedDeviceTypes")
+        fits = not devices or any(device.get("identifier") == DEVICE_TYPE for device in devices)
+        if runtime.get("isAvailable") and actual[:len(wanted)] == wanted and fits:
+            found.append(runtime["identifier"])
+    ordinary = runtime_id(version)
+    return ordinary if ordinary in found else next(iter(found), None)
 
 
 class Runner:
@@ -53,8 +60,11 @@ class Runner:
         except (RuntimeError, subprocess.TimeoutExpired):
             # An exit code alone does not tell a failing test from a simulator
             # that stopped answering, and a hosted run's log is a download away.
-            lines = path.read_text(errors="replace").splitlines()[-60:]
-            print(f"--- end of {name}.log, load {os.getloadavg()[0]:.0f}", *lines, "---", sep="\n", flush=True)
+            # A test's own failure can be thousands of lines above the end.
+            lines = path.read_text(errors="replace").splitlines()
+            errors = [line for line in lines[:-60] if " error: " in line][:40]
+            print(f"--- errors in {name}.log", *errors,
+                  f"--- end of {name}.log, load {os.getloadavg()[0]:.0f}", *lines[-60:], "---", sep="\n", flush=True)
             raise
 
     def remove_device(self):
@@ -89,7 +99,7 @@ class Runner:
             try:
                 self.device = subprocess.check_output([
                     "xcrun", "simctl", "create", "PulsHealth-" + uuid.uuid4().hex[:10],
-                    "com.apple.CoreSimulator.SimDeviceType.iPhone-17", runtime,
+                    DEVICE_TYPE, runtime,
                 ], text=True, timeout=180).strip()
                 self.owned_devices.add(self.device)
                 self.command(["xcrun", "simctl", "boot", self.device], f"boot-{attempt}")
@@ -126,15 +136,14 @@ class Runner:
     def test(self, component, signed=False, only=None):
         command = self.xcodebuild("test-without-building", component,
                                   f"platform=iOS Simulator,id={self.device}", signed)
-        # On the machine that never settles (see `build`) everything takes many
-        # times longer: minutes until the simulator answers, after which
-        # xcodebuild gives up with exit 70 before it has run a test, and more
-        # than 20 minutes for the app's tests, which take 9 elsewhere.
+        # On a busy machine (see `build`) it can take minutes until the simulator
+        # answers, and xcodebuild gives up with exit 70 before it has run a test.
+        # The app's tests take up to 13 minutes on GitHub's machines.
         command += ["-destination-timeout", "600", "-parallel-testing-enabled", "NO",
                     "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
         if only:
             command += ["-only-testing:" + only]
-        self.command(command, component + "-tests", self.root / directory(component), timeout=3000)
+        self.command(command, component + "-tests", self.root / directory(component), timeout=1800)
         summary = json.loads(subprocess.check_output([
             "xcrun", "xcresulttool", "get", "test-results", "summary", "--path",
             str(self.artifacts / (component + ".xcresult")),

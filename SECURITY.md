@@ -67,7 +67,10 @@ Everything in this repository is in scope, in particular:
   another identity); and any write.
 - **iOS app and `PulsHealthSync`**: handling of the server URL and bearer
   token, including a pairing link (`puls://pair`) changing the server without
-  the confirmation it is supposed to require, and the PulsHealth database's
+  the confirmation it is supposed to require; a setup link (a pairing link that
+  also names data to send) applying anything, or the app contacting its server,
+  before Continue on its review, or that review hiding or misstating the server
+  or the data; and the PulsHealth database's
   sign-in sheet: a payload it did not return filling the fields, or one it did
   being applied without Save & Apply; health data written anywhere
   the user did not ask for — the one intended case is an on-device export,
@@ -390,6 +393,20 @@ Request IDs and links are not authentication. Receiver operators must implement
 access controls, storage protection, retention and any study consent themselves.
 The reference sync ingest endpoint is not a request ZIP receiver. See
 [the request contract](docs/requests.md).
+
+## PulsHealth for businesses
+
+Off by default (`WEB_BUSINESS`, [`docs/business.md`](docs/business.md)). Readings
+go from a phone to the business's own server and never through the viewer: a
+check-in with any field it does not know is refused. The pages connect as
+`business_app`, which reaches schema `business` only, one business at a time
+through row-level security. Links, member tokens, collection keys and webhook
+secrets are derived from `WEB_BUSINESS_SECRET`; the database stores hashes, so
+that secret, not a database copy, is what opens them. An API key reads status and
+manages people, and no key reads a health value. A collection key on the
+business's server accepts a token only for the user it was made for. A business
+is trusted with what its own people send it. Its verified name is set by an
+administrator, not by the business.
 
 ## Hosted operating procedures
 

@@ -207,6 +207,21 @@ class SimulatorTests(unittest.TestCase):
         self.assertIsNone(ios.available_runtime(runtimes, '26.5'))
         self.assertEqual(ios.available_runtime(runtimes, '27.0'), 'new')
 
+    def test_skips_a_runtime_that_cannot_run_the_test_device(self):
+        # GitHub's xcode-27 image lists these two in either order.
+        def runtime(identifier, device):
+            return {'identifier': identifier, 'version': '27.2', 'isAvailable': True,
+                    'supportedDeviceTypes': [{'identifier': device}]}
+        usable = runtime(ios.runtime_id('27.2'), ios.DEVICE_TYPE)
+        special = runtime(ios.runtime_id('27.2') + '-iPhone19-4', 'com.apple.CoreSimulator.SimDeviceType.other')
+        self.assertEqual(ios.available_runtime([special, usable], '27.2'), usable['identifier'])
+        self.assertEqual(ios.available_runtime([usable, special], '27.2'), usable['identifier'])
+        self.assertIsNone(ios.available_runtime([special], '27.2'))
+        # The ordinary one wins even where the list does not say what each supports.
+        for item in (usable, special):
+            del item['supportedDeviceTypes']
+        self.assertEqual(ios.available_runtime([special, usable], '27.2'), usable['identifier'])
+
     def test_boot_retry_only_removes_owned_devices(self):
         runner = ios.Runner(Path('.'), Path('.'))
         with patch.object(ios.subprocess, 'check_output', side_effect=['own-1', 'own-2']), patch.object(ios.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as cleanup, patch.object(runner, 'command', side_effect=[RuntimeError('boot unavailable'), None, None]):
@@ -260,12 +275,14 @@ class SimulatorTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         runner = ios.Runner(Path(temp.name), Path(temp.name))
-        for script, timeout, error in [('echo first; seq 100; echo lost the simulator; exit 70', 30, RuntimeError),
-                                       ('echo first; seq 100; echo lost the simulator; exec sleep 30', 1, subprocess.TimeoutExpired)]:
+        start = 'echo first; echo "T.swift:7: error: -[T testIt] : failed"; seq 100; echo lost the simulator; '
+        for script, timeout, error in [(start + 'exit 70', 30, RuntimeError),
+                                       (start + 'exec sleep 30', 1, subprocess.TimeoutExpired)]:
             with patch('builtins.print') as printed, self.assertRaises(error):
                 runner.command(['sh', '-c', script], 'app-tests', timeout=timeout)
             shown = printed.call_args.args
             self.assertIn('app-tests.log', shown[0])
+            self.assertIn('T.swift:7: error: -[T testIt] : failed', shown)
             self.assertIn('lost the simulator', shown)
             self.assertNotIn('first', shown)
 
