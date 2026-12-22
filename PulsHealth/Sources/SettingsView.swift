@@ -180,7 +180,7 @@ private struct PerformanceSettingsView: View {
             ServerPicker()
             // Not sync-only: the on-device export and the benchmark run the
             // same sweep with these values.
-            Section("Performance") {
+            Section {
                 Stepper(value: $model.config.maxConcurrentTypes, in: 1...8) {
                     LabeledContent("Concurrent types", value: "\(model.config.maxConcurrentTypes)")
                 }

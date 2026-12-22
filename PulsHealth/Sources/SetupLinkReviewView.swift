@@ -46,7 +46,7 @@ struct SetupLinkReviewView: View {
             .safeAreaInset(edge: .bottom) {
                 LinkContinueBar(
                     problem: model.setupProblem, agreement: SetupLinkReview.agreement, isBusy: model.isAcceptingSetup,
-                    canContinue: review.canContinue(policy), identifier: "setupLink"
+                    canContinue: review.canContinue(policy), identifier: "setupLink", limit: limit
                 ) { Task { await model.acceptSetup() } }
             }
         }
@@ -60,19 +60,20 @@ struct SetupLinkReviewView: View {
             LabeledContent("Starts from") {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
-            if review.typesOverLimit(policy) > 0 {
-                NavigationLink("See PulsHealth Pro") {
-                    ProView(context: .syncTypes(policy.typesElsewhere.union(review.selection.typeIdentifiers).count))
-                }
-            }
-        } footer: {
-            let excess = review.typesOverLimit(policy)
-            if excess > 0, let limit = policy.maximumTypes {
-                Text(policy.typesElsewhere.isEmpty
-                     ? "The Free plan sends up to \(limit) types. Switch off \(excess) to continue."
-                     : "The Free plan sends up to \(limit) types in all, and your other servers use \(policy.typesElsewhere.count). Switch off \(excess) to continue.")
+            // Someone with a server may take a link for a change of address.
+            if !review.keepsConnection, review.otherServers > 0 {
+                LabeledContent(
+                    review.otherServers == 1 ? "Your other server" : "Your other servers", value: "No change")
             }
         }
+    }
+
+    private var limit: LinkContinueBar.Limit? {
+        LinkContinueBar.Limit(
+            review.limitNotice(policy),
+            plan: .syncTypes(
+                review.selection.typeIdentifiers.union(policy.typesElsewhere).count,
+                acrossServers: !policy.typesElsewhere.isEmpty))
     }
 
     /// The sync never goes further back than the plan allows, whatever the

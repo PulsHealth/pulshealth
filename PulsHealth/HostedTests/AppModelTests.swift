@@ -768,6 +768,8 @@ final class AppModelTests: XCTestCase {
         h.model.setSyncRawTypes(types.union([extra]))
         XCTAssertEqual(h.model.config.enabledTypes, types)
         XCTAssertTrue(h.model.showsPro)
+        XCTAssertEqual(h.model.proContext, .syncTypes(6))
+        XCTAssertEqual(h.model.typeLimitNotice, "The Free plan sends 5 types.")
         XCTAssertTrue(h.model.syncTypeRequiresPro(extra))
 
         let shared = try XCTUnwrap(AggregateList.measurementTypes.first { types.contains($0.identifier) }?.identifier)
@@ -776,6 +778,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(h.model.syncTypeRequiresPro(shared))
         h.model.setSyncRawTypes([shared])
         XCTAssertEqual(h.model.config.enabledTypes, [shared])
+        XCTAssertNil(h.model.typeLimitNotice)
         XCTAssertFalse(h.model.syncTypeRequiresPro(extra))
     }
 
@@ -1425,10 +1428,12 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(h.model.showsPro)
         XCTAssertFalse(first.syncPausedByPlan)
         XCTAssertFalse(other.syncPausedByPlan)
+        XCTAssertEqual(other.typeLimitNotice, "The Free plan sends 5 types across all your servers.")
 
         other.setSyncRawTypes(Set(types[3...]))
         XCTAssertEqual(other.config.enabledTypes, Set(types[3..<5]), "a sixth type needs Pro")
         XCTAssertTrue(h.model.showsPro)
+        XCTAssertEqual(h.model.proContext, .syncTypes(6, acrossServers: true), "not the three of this one")
         h.model.showsPro = false
         first.setSyncRawTypes(Set(types[1..<5]))
         XCTAssertEqual(first.config.enabledTypes, Set(types[1..<5]), "one that is sent already does not")

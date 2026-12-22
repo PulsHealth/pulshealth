@@ -571,8 +571,8 @@ final class ServerModel: Identifiable {
         configuration.observedTypeIdentifiers.union(policy.typesElsewhere)
     }
 
-    private func showPlan(for configuration: SyncConfiguration) {
-        app.showPro(.syncTypes(plannedTypes(configuration).count))
+    func proContext(for configuration: SyncConfiguration) -> ProContext {
+        .syncTypes(plannedTypes(configuration).count, acrossServers: !policy.typesElsewhere.isEmpty)
     }
 
     /// Rejects additions beyond Free's distinct-type allowance, while allowing
@@ -584,7 +584,7 @@ final class ServerModel: Identifiable {
     /// The same, showing the plans when it does not.
     func acceptSyncTypeSelection(_ proposed: SyncConfiguration) -> Bool {
         guard planAllows(proposed) else {
-            showPlan(for: proposed)
+            app.showPro(proContext(for: proposed))
             return false
         }
         return true
@@ -611,8 +611,15 @@ final class ServerModel: Identifiable {
     }
 
     var syncProContext: ProContext {
-        let count = plannedTypes(appliedConfig).count
-        return count > 5 ? .syncTypes(count) : .syncHistory
+        plannedTypes(appliedConfig).count > 5 ? proContext(for: appliedConfig) : .syncHistory
+    }
+
+    /// Under the pickers' switches once the plan has no room for another type,
+    /// which is when the rest turn grey.
+    var typeLimitNotice: String? {
+        guard let limit = policy.maximumTypes, plannedTypes(config).count >= limit else { return nil }
+        return policy.typesElsewhere.isEmpty
+            ? "The Free plan sends \(limit) types." : "The Free plan sends \(limit) types across all your servers."
     }
 
     var syncPausedByPlan: Bool { !isPaused && !policy.allows(appliedConfig) }

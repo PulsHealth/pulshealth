@@ -181,6 +181,19 @@ extension View {
 
 /// Why the last try changed nothing, what Continue agrees to, and Continue.
 struct LinkContinueBar: View {
+    /// What the person's plan does not allow, and the page about that plan.
+    struct Limit {
+        let notice: String
+        let plan: ProContext
+
+        /// Nil without a notice: the plan allows it.
+        init?(_ notice: String?, plan: ProContext) {
+            guard let notice else { return nil }
+            self.notice = notice
+            self.plan = plan
+        }
+    }
+
     let problem: String?
     /// What tapping the button agrees to, if it agrees to anything.
     let agreement: String?
@@ -189,6 +202,8 @@ struct LinkContinueBar: View {
     /// The prefix of the two accessibility identifiers.
     let identifier: String
     var title = "Continue"
+    /// Shown instead of `agreement`, because there is nothing to agree to yet.
+    var limit: Limit? = nil
     let action: () -> Void
 
     var body: some View {
@@ -200,7 +215,17 @@ struct LinkContinueBar: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let agreement {
+            if let limit {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(limit.notice).fixedSize(horizontal: false, vertical: true)
+                    NavigationLink("See PulsHealth Pro") { ProView(context: limit.plan) }
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("\(identifier).limit")
+            } else if let agreement {
                 Text(agreement)
                     .font(.footnote)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,21 +234,29 @@ struct LinkContinueBar: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("\(identifier).agreement")
             }
-            Button(action: action) {
-                ZStack {
-                    // The title keeps the button's size while the spinner shows.
-                    Text(title).opacity(isBusy ? 0 : 1)
-                    if isBusy { ProgressView() }
-                }
-                .frame(maxWidth: .infinity)
+            // Switched off, the filled style is all but invisible on the bar.
+            if canContinue || isBusy {
+                button.filledButtonStyle()
+            } else {
+                button.buttonStyle(.bordered)
             }
-            .filledButtonStyle()
-            .controlSize(.large)
-            .disabled(isBusy || !canContinue)
-            .accessibilityLabel(title)
-            .accessibilityIdentifier("\(identifier).continue")
         }
         .linkBar()
+    }
+
+    private var button: some View {
+        Button(action: action) {
+            ZStack {
+                // The title keeps the button's size while the spinner shows.
+                Text(title).opacity(isBusy ? 0 : 1)
+                if isBusy { ProgressView() }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .disabled(isBusy || !canContinue)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier("\(identifier).continue")
     }
 }
 

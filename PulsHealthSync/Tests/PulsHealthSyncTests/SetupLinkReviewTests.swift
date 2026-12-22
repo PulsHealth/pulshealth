@@ -79,6 +79,8 @@ import Testing
         #expect(!review.keepsConnection)
         #expect(!review.isSecondUser)
         #expect(review.notices.isEmpty)
+        #expect(review.otherServers == 2)
+        #expect(try self.review().otherServers == 0)
     }
 
     @Test func tellsTheSameServerFromAnotherUserOnIt() throws {
@@ -90,6 +92,7 @@ import Testing
         #expect(same.keepsConnection)
         #expect(!same.isSecondUser)
         #expect(same.notices.first?.contains("replaces its saved token") == true)
+        #expect(same.otherServers == 2, "the one that asks is not another")
 
         let other = try review(connections: [mine, SyncConfiguration(serverURL: url, userID: otherUser)])
         #expect(!other.keepsConnection)
@@ -151,6 +154,28 @@ import Testing
         policy.typesElsewhere = [types.sorted()[2], "HKQuantityTypeIdentifierUVExposure"]
         #expect(review.typesOverLimit(policy) == 1)
         #expect(!review.canContinue(policy))
+    }
+
+    /// The person can only do something about it here if it is something the
+    /// link adds, so that is all it asks to switch off.
+    @Test func saysWhatToSwitchOffForTheFreePlan() throws {
+        let six = HealthTypeCatalog.all.prefix(6).map(\.identifier)
+        #expect(try review().limitNotice(.free) == nil)
+        #expect(try review(SetupSelection(rawTypes: Set(six))).limitNotice(.unrestricted) == nil)
+        #expect(try review(SetupSelection(rawTypes: Set(six))).limitNotice(.free)
+            == "The Free plan sends up to 5 types. Switch off 1 to continue.")
+
+        let two = try review(SetupSelection(rawTypes: Set(six.prefix(2))))
+        var policy = SyncAccessPolicy.free
+        policy.typesElsewhere = Set(six.suffix(4))
+        #expect(two.limitNotice(policy)
+            == "The Free plan sends up to 5 types across all your servers. Switch off 1 to continue.")
+        policy.typesElsewhere = Set(six.suffix(5))
+        #expect(two.limitNotice(policy)
+            == "The Free plan sends up to 5 types across all your servers. Switch off 1 that your other servers don’t send.")
+        policy.typesElsewhere = Set(six)
+        #expect(two.limitNotice(policy)
+            == "The Free plan sends up to 5 types across all your servers, and your other servers already send 6.")
     }
 
     @Test func nothingLeftToSendCannotContinue() throws {

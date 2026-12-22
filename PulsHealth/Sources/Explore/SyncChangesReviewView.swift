@@ -46,7 +46,7 @@ struct SyncChangesReviewView: View {
             VStack(spacing: 0) {
                 List {
                     Section {
-                        LabeledContent("Database", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Not connected")
+                        LabeledContent("Server", value: model.config.serverURL == nil ? "Not connected" : model.server.name)
                         LabeledContent("History from", value: model.config.startDate.formatted(date: .abbreviated, time: .omitted))
                     }
                     Section("Data to sync") {

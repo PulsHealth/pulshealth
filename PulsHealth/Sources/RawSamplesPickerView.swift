@@ -100,6 +100,8 @@ struct RawSamplesPickerView: View {
                     WorkoutEnhancedDataToggleRow(showsCategory: true)
                 }
             }
+        } footer: {
+            if !matches.isEmpty, let notice = model.typeLimitNotice { Text(notice) }
         }
     }
 }
@@ -123,6 +125,8 @@ private struct TypeCategoryView: View {
             } header: {
                 let enabled = types.count { model.config.enabledTypes.contains($0.identifier) }
                 Text("\(enabled) of \(types.count) on")
+            } footer: {
+                if let notice = model.typeLimitNotice { Text(notice) }
             }
         }
         .navigationTitle(group.rawValue)
@@ -168,7 +172,8 @@ private struct TypeToggleRow: View {
         .overlay {
             if model.syncTypeRequiresPro(descriptor.identifier) {
                 Color.clear.contentShape(Rectangle())
-                    .onTapGesture { model.showPro(.syncTypes(model.config.observedTypeIdentifiers.count + 1)) }
+                    // Shows the plans: the row is only covered when it is one too many.
+                    .onTapGesture { model.setSyncRawTypes(model.config.enabledTypes.union([descriptor.identifier])) }
                     .accessibilityElement()
                     .accessibilityLabel("Unlock \(descriptor.displayName) with Pro")
                     .accessibilityAddTraits(.isButton)

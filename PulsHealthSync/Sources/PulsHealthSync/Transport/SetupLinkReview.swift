@@ -36,6 +36,9 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     public let keepsConnection: Bool
     /// The server is already in use, as another user. That is two connections.
     public let isSecondUser: Bool
+    /// How many servers the app sends to besides the one that asks. Continue
+    /// leaves them alone.
+    public let otherServers: Int
     /// Where the sync would start from.
     public let startDate: Date
 
@@ -62,6 +65,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         keepsConnection = existing != nil
         isSecondUser = existing == nil
             && connections.contains { ServerIdentity(configuration: $0)?.serverLabel == target?.serverLabel }
+        otherServers = connections.count - (existing == nil ? 0 : 1)
         startDate = (existing ?? SyncConfiguration()).startDate
         includesRoutes = requested.includesRoutes
     }
@@ -140,6 +144,25 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     public func canContinue(_ policy: SyncAccessPolicy) -> Bool {
         !selection.typeIdentifiers.isEmpty && typesOverLimit(policy) == 0
+    }
+
+    /// Why the plan does not let it continue, and how to change that. A type
+    /// that another server gets already is not one more, so switching it off
+    /// here would not help. Nil within the plan.
+    public func limitNotice(_ policy: SyncAccessPolicy) -> String? {
+        let excess = typesOverLimit(policy)
+        guard excess > 0, let limit = policy.maximumTypes else { return nil }
+        guard !policy.typesElsewhere.isEmpty else {
+            return "The Free plan sends up to \(limit) types. Switch off \(excess) to continue."
+        }
+        let plan = "The Free plan sends up to \(limit) types across all your servers"
+        let new = selection.typeIdentifiers.subtracting(policy.typesElsewhere)
+        guard excess <= new.count else {
+            return "\(plan), and your other servers already send \(policy.typesElsewhere.count)."
+        }
+        return new.count == selection.typeIdentifiers.count
+            ? "\(plan). Switch off \(excess) to continue."
+            : "\(plan). Switch off \(excess) that your other servers don’t send."
     }
 
     // MARK: - What it says
