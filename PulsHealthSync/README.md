@@ -28,6 +28,7 @@ apply across these modules.
 | `Transport/` | Gzip HTTP uploads, retries, capabilities, URL validation and pairing | `SyncTransport.swift`, `ConnectionTest.swift`, `PairingPayload.swift` |
 | `Models/` | Configuration, the authoritative type catalog, aggregate choices and wire DTOs | `SyncConfiguration.swift`, `HealthTypeCatalog.swift`, `SyncModels.swift` |
 | `Serialization/` | HealthKit-to-wire conversion, canonical units, metadata and NDJSON encoding | `SampleMapper.swift`, `NDJSONEncoder.swift` |
+| `Memberships/` | One connection to a business: invitation, joining, its own engine, check-ins | `MemberSync.swift`, `MemberRecord.swift`, `MemberReview.swift` |
 | `Export/` | Isolated export engine, CSV/JSON/JSONL writers, manifests and ZIPs | `HealthExporter.swift`, `ExportPlan.swift`, `ExportModels.swift` |
 | `Explore/` | Read-only scans, profiles, aggregate previews and bounded statistical summaries | `HealthExplorer.swift`, `TypeProfile.swift`, `AggregateQuery.swift` |
 | `Metrics/` | Scrubbed event logs and background-wake telemetry | `SyncEventLog.swift`, `ErrorScrubber.swift`, `WakeLog.swift` |
@@ -193,6 +194,18 @@ the package does with it.
   directory, logs and device ID, no profile and no deletions. The first upload
   that fails for good ends the run, and `send` may be called again to go on from
   the last acknowledged page. `discard` deletes the directory.
+- **Connections to a business.** `Memberships/` is the phone's half of
+  `docs/business.md`. `MemberClient` talks to the PulsHealth server (read an
+  invitation, join, check in, pause, leave) and never carries a reading or
+  follows a redirect. `MemberSync` holds one connection: an engine of its own,
+  with its own state directory and logs, that uploads to the business's server.
+  Every batch passes `MemberRecord.trimmed`, which drops what is not in the
+  selection, any profile and any pause the person chose not to send. What the
+  person does (pause, switch an item off, leave) counts on the phone at once and
+  is told to the server when it can be. Check-ins report counts per type, only of
+  what the business's server acknowledged; an unanswered one goes again before
+  the next. A business whose plan covers its members lifts the app's limits
+  for that connection alone; once that plan ends the person's own limits apply.
 - **Pairing by signing in.** The app's PulsHealth database option gets the
   same code from an account page, through a web sign-in sheet, rather than
   from a QR code. Its database URL is the operator's to choose, so the app
@@ -267,8 +280,9 @@ later runs only what is new in it. Its acks move that anchor alone — never
 `anchorData`, never `backfillComplete`, not the sample count — and the sweep
 sends those samples again when it gets there; the server ignores the repeats.
 The stream is dropped when the backfill completes and skipped for a sync range
-under 60 days. `HealthSyncEngine(recentWindowFirst: false)` turns it off where a
-repeated sample would be a duplicate row rather than a no-op.
+under 60 days. `HealthSyncEngine(recentWindowFirst: false)` turns it off, with
+the recent aggregate window below, where a repeated sample would be a duplicate
+row or a second count rather than a no-op.
 
 Incremental sync is the same loop, triggered by one multi-type `HKObserverQuery`
 with `.immediate` background delivery, plus a `BGProcessingTask` safety net and a

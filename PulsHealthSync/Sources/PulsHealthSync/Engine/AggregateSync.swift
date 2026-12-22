@@ -207,8 +207,10 @@ extension HealthSyncEngine {
     /// also means an interrupted first backfill keeps re-covering the recent
     /// window on each run until the full pass makes its first acked progress,
     /// which is the behaviour we want while there is nothing else to show.
+    ///
+    /// Not where nothing may go twice (`recentWindowFirst`).
     public func syncRecentAggregates(reason: SyncReason = .backfill) async {
-        guard let configurationUse = beginConfigurationUse() else { return }
+        guard recentWindowFirst, let configurationUse = beginConfigurationUse() else { return }
         defer { activeSyncs.remove(configurationUse) }
         var pending: [AggregateConfig] = []
         for agg in await store.configuration.aggregates where agg.enabled {

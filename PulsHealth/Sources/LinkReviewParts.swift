@@ -118,14 +118,14 @@ struct LinkDataSection: View {
 struct LinkDataRow: View {
     let icon: TypeIcon
     let name: String
-    let detail: String
+    let detail: String?
 
     var body: some View {
         HStack(spacing: 12) {
             icon
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                Text(detail).font(.footnote).foregroundStyle(.secondary)
+                if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
             }
         }
     }
@@ -150,21 +150,32 @@ struct LinkPrivacyRow: View {
     }
 }
 
-extension View {
-    /// The page `LinkPrivacyRow` opens, in the same sheet.
-    func linkPrivacyDetails(isPresented: Binding<Bool>, notes: [String]) -> some View {
-        navigationDestination(isPresented: isPresented) {
-            List {
-                Section {
-                    ForEach(notes, id: \.self) { Text($0) }
-                }
-                Section {
-                    Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
-                }
+/// The page `LinkPrivacyRow` opens, in the same sheet.
+struct LinkPrivacyDetails: View {
+    let notes: [String]
+    /// The asker's own privacy notice, when someone has checked who they are.
+    var notice: (title: String, address: URL)? = nil
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(notes, id: \.self) { Text($0) }
             }
-            .navigationTitle("Privacy details")
-            .navigationBarTitleDisplayMode(.inline)
+            Section {
+                if let notice { Link(notice.title, destination: notice.address) }
+                Link(
+                    notice == nil ? "Privacy Policy" : "PulsHealth’s privacy policy",
+                    destination: URL(string: "https://pulshealth.com/privacy")!)
+            }
         }
+        .navigationTitle("Privacy details")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+extension View {
+    func linkPrivacyDetails(isPresented: Binding<Bool>, notes: [String]) -> some View {
+        navigationDestination(isPresented: isPresented) { LinkPrivacyDetails(notes: notes) }
     }
 }
 

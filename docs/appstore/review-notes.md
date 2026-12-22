@@ -30,6 +30,7 @@ the throwaway review backend of [`review-backend.md`](review-backend.md).
 |---|---|
 | `<<<DEMO_ACCOUNT_EMAIL>>>` | The demo account's email address. |
 | `<<<DEMO_ACCOUNT_PASSWORD>>>` | Its password. Change it, or delete the account, after review: it ends up in Apple's notes. |
+| `<<<REVIEW_INVITATION_URL>>>` | A sample business's link **for everyone** (`https://app.pulshealth.com/join/…`), so that it works more than once. The business and its people are made up, and its server accepts the data ([Invitations](#an-invitation-from-a-business-or-a-study)). |
 | `<<<REVIEW_SERVER_URL>>>` | Optional block only: the HTTPS URL of the review instance, e.g. `https://review.example.net`. Must be HTTPS and reachable from anywhere. |
 | `<<<REVIEW_TOKEN>>>` | Optional block only: its `PULS_TOKEN`. Never reuse it after review. |
 
@@ -59,7 +60,7 @@ DEMO ACCOUNT (PulsHealth database)
   Email:    <<<DEMO_ACCOUNT_EMAIL>>>
   Password: <<<DEMO_ACCOUNT_PASSWORD>>>
 
-This approved account contains only test data.
+It is approved and holds only test data.
 
 HOW TO EXERCISE THE APP (about 5 minutes)
 
@@ -69,11 +70,11 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
 5. Choose types and history, then tap Apply to start syncing. The connection shows its database address and status.
 
-ACCOUNT DELETION: Settings > Profile > "Delete Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion. No support request is needed.
+ACCOUNT DELETION: Settings > Profile > "Delete Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion.
 
 WHAT YOU SHOULD SEE
 
-On an empty device, add a Weight entry in Apple Health, then open its connection and pull down to sync. Samples sent rises once uploaded.
+On an empty device, add a Weight entry in Apple Health, then open its connection and pull down. Samples sent rises.
 
 YOUR OWN DATABASE (optional)
 
@@ -81,7 +82,7 @@ Connections > + > Your server > Enter details manually: enter Server URL <<<REVI
 
 WITHOUT A DATABASE
 
-After completing onboarding, open Export to create CSV, JSON or JSONL files. Share or Save to Files opens the share sheet. No network request is made; temporary files are deleted after sharing and at launch.
+Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch.
 
 PRO (optional in-app purchase)
 
@@ -89,7 +90,7 @@ Plans: Yearly (preselected), Lifetime, Monthly at US $12/year, $24 once, $2/mont
 
 WHY WE DECLARE NSAllowsLocalNetworking
 
-HTTP is allowed only for local-network databases (localhost, *.local, unqualified names, private IPs), enforced in app validation. No NSAllowsArbitraryLoads. Public databases and the PulsHealth database require HTTPS.
+HTTP is allowed only for local-network databases (localhost, *.local, unqualified names, private IPs), enforced in app validation. All others require HTTPS.
 
 HEALTHKIT (Guideline 5.1.3)
 
@@ -99,19 +100,23 @@ HEALTHKIT (Guideline 5.1.3)
 
 CAMERA
 
-Used to read database pairing and Data Request QR codes. No frame is stored or sent. Manual entry is also available.
+Reads QR codes for databases, requests and invitations. No frame is stored or sent.
 
 URL SCHEME (puls://)
 
-puls://pair links ask for host confirmation, then fill database fields reviewed before Apply. Ones listing data types open a server and type review; Continue applies them. Request links show data, dates, purpose and recipient before sharing.
+Every link opens a review of who receives the data, what and which dates. Nothing is read or sent before Continue or Apply.
 
 DATA REQUESTS
 
-Connections > + leads to asking someone for their data. Stay on Once, choose types and dates, and create the link. Opening it shows a review; Create File makes a ZIP to share. Ongoing requests need an approved account.
+Connections > + > Share with someone > Ask someone for their data. Stay on Once, choose types and dates, create the link. Opening it shows a review; Create File makes a ZIP to share. Ongoing requests need an account.
+
+INVITATIONS
+
+Businesses and studies can invite people to share with their own server. On the iPhone, open <<<REVIEW_INVITATION_URL>>> and tap Open in PulsHealth. The app shows who asks for what; Continue joins. Connections lists it, with Pause and Leave. It can include more types and dates than Free, for that connection only. The app sells nothing for this.
 
 BACKGROUND MODES
 
-"processing" plus HealthKit background delivery, so new samples upload without opening the app.
+"processing" and HealthKit background delivery upload new samples.
 
 Source (Apache-2.0): https://github.com/PulsHealth/pulshealth
 Privacy policy: https://pulshealth.com/privacy
@@ -185,6 +190,29 @@ A one-time link (`puls://once`) opens the same kind of screen for one copy of
 the data on fixed dates, and the same holds for its Cancel button. It follows
 the export limits: on Free, any types from the last 30 days. After the server
 confirms the copy nothing more is sent.
+
+### An invitation from a business or a study
+
+`docs/business.md` describes it. For review, an approved business on
+`app.pulshealth.com` needs a collection that asks for a name (not a participant
+code), a few types with one marked optional, and a server that has the
+collection's key in `PULS_COLLECTION_KEYS`: the review instance of
+[`review-backend.md`](review-backend.md) will do. Send the connection test from
+its page first. The reviewer needs no account and no approval to join.
+
+- **Who sees what.** Readings go from the iPhone to the business's server. The
+  developer's server gets the name or code, the types, and when and how much was
+  sent (`docs/privacy-policy.md`, "Invitations from a business or a study").
+- **"Not now" on the first screen** turns the business down. Like Cancel on a
+  setup link, it is not a pre-permission screen (5.1.1(iv)); Continue always
+  leads to iOS's sheet when a type has not been asked about.
+- **Consent (5.1.3).** A study's own consent form comes before the last screen,
+  and the person can share a copy of it. "Verified" means that the developer
+  approved the business by hand and chose the name shown. The ethics approval
+  number is the study's own statement and stands apart from it.
+- **Free and Pro.** Nothing else in the app changes for someone who joins. The
+  business's plan covers its own connection, and is not offered or mentioned as
+  something to buy in the app.
 
 ### "Where do exported files go, and what is in them?"
 

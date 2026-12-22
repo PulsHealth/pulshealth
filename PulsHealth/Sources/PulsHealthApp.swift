@@ -38,6 +38,7 @@ struct PulsHealthApp: App {
         // exist in the launched process and the wake would be wasted. `start()`
         // is idempotent, so the view's `.task` stays as the foreground path.
         Task { await model.start(); await model.sharing.start() }
+        Task { await model.memberships.start() }
     }
 
     var body: some Scene {
@@ -60,6 +61,7 @@ struct PulsHealthApp: App {
                 Task {
                     await model.syncNow(trigger: "foreground")
                     await model.sharing.catchUp()
+                    await model.memberships.catchUp()
                     model.reviews.finishForegroundSync(catchup)
                 }
             case .background:

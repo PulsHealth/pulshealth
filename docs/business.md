@@ -7,9 +7,9 @@ which data types arrive, and when a phone last sent and how much.
 
 It is part of the web viewer, off unless the operator turns it on
 (`WEB_BUSINESS=true`, accounts mode only). Off, every page and call below is a
-404. **Businesses are approved by hand from a waitlist, and no released iPhone app
-joins a collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
-one has to do.
+404. **Businesses are approved by hand from a waitlist.** The PulsHealth iPhone app
+joins a collection from version 2.7. The section
+[For the iPhone app](#for-the-iphone-app) is what an app has to do.
 
 A business without a page for its privacy notice can give the text instead.
 The viewer then shows it at `/business/notice/<id>` and `privacyUrl` is that
@@ -152,6 +152,9 @@ person. Keep the `memberToken` in the Keychain.
   "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
 ```
 
+Ask before sending, at most once a minute, so that a pause or a removal is heard
+before the next reading goes. Without an answer, go on.
+
 Send readings to `server` with the sync protocol, only while `sending` is true,
 only what `selection` names, and nothing recorded before `historyStart`.
 
@@ -179,7 +182,8 @@ there was nothing to send. The answer is the connection, which may have changed.
   "appVersion": "2.8", "iosVersion": "27.0", "backgroundRefresh": true, "readableSince": null, "serverError": null, "finished": false }
 ```
 
-- Count only what the business's server acknowledged since the last check-in.
+- Count only what the business's server acknowledged since the last check-in, and
+  each reading, day and route once, however often it is sent.
 - `empty: true` means a query for the type returned nothing **at all**, not only
   nothing new. A type that used to have readings then shows as probably off.
 - `readableSince` is the earliest date iOS lets the app read, when it is limited.

@@ -218,6 +218,32 @@ pulshealth.com that works the same way as the one for setup links. The page ther
 that makes links works in the browser alone: what is typed into it is not sent to
 the developer, and it loads no analytics.
 
+**Invitations from a business or a study.** A link or QR code from a business or
+a study asks to share some of your Health data with it, once or over time.
+Opening it asks PulsHealth's server who is inviting you and what they ask for;
+nothing about you or your health is sent. The app then shows the business, its
+server's address, each type, how often and until when, and you can switch off
+what it marks as optional. A study also shows its own consent form. Until your
+last Continue nothing is joined, read or sent. That Continue asks iOS for access
+to the types you left on and joins. From then on your readings go from your
+iPhone **straight to the business's server**. PulsHealth does not receive them.
+
+So that the business can see who is connected, the app also tells PulsHealth's
+server: the name or email address you type (or only the code a study gave you),
+that you agreed and are 18 or older, the types you left on, those your iPhone
+does not have, and, about once a day, how many readings of each type were sent
+and when, types with no readings, a date before which iOS lets the app read
+nothing, an error from the business's server, whether Background App Refresh is
+on, and the app and iOS versions. These messages never hold a reading. Your
+readings carry the name of the app or device that recorded them. The name, email
+address, date of birth and sex you may have entered for another database are not
+sent. Your own sync, its database and your plan do not change.
+
+You can switch off optional items, pause or leave at any time in Connections.
+Leaving stops new data and removes the tokens from your iPhone. What the
+business already has stays with it, under its own policies, and the app cannot
+take it back: ask the business to delete it.
+
 Plain `http://` is permitted **only** for hosts on your local network
 (`localhost`, `*.local`, and the private IP ranges `10.x`, `172.16–31.x`,
 `192.168.x`), because a self-hosted database commonly lives on a home network
@@ -252,6 +278,14 @@ uploaded server data or revoke credentials on the server.
   not sent anywhere. You can remove an entry in Connections → Connection history.
   While a copy is being sent, a temporary file records how far it got; it holds no
   readings and is deleted when you close the link or at the next launch.
+- **Connections to a business or a study** — for each one, the invitation as you
+  accepted it (its wording, types and dates), the name, email address or code you
+  gave, the server's address, when it last sent and how far it got, any pauses,
+  and what is waiting to be reported. Its two tokens are in the Keychain, as
+  above. It holds no readings, has the same file protection as the sync state and
+  is excluded from backups. If joining got no answer, what you entered is kept
+  until a later try gets one. A connection that ended stays in Connections →
+  Connection history until you remove it.
 - **Sync state** — one file, `sync-state.json`, in the app's private container,
   holding your saved database configurations, optional connection names and their separate sync progress. Connection names stay on this iPhone and are never uploaded.
   Only the selected active database receives automatic uploads. Each saved
@@ -428,14 +462,15 @@ with the recipient under their own policies.
 
 ## Camera
 
-The app uses the camera to read QR codes for database pairing, Data Requests
-and one-time links.
+The app uses the camera to read QR codes for database pairing, Data Requests,
+one-time links and invitations.
 The camera runs only while the scanning screen is open. No photo or video frame
 is recorded, stored, or transmitted. Only the decoded text leaves the scanner.
 If you decline camera access you can enter or paste a link instead. A pairing
 link asks for confirmation before filling database fields; a setup link shows
 the server and the data it asks for before it applies anything; a one-time link
-shows the server, the data and the dates before it sends anything; a request link shows
+shows the server, the data and the dates before it sends anything; an invitation
+shows the business, its server and the data before you join; a request link shows
 its data, dates and destination before you choose to generate or send anything.
 
 ## Health data and Apple's rules
@@ -677,8 +712,8 @@ opens the form), or the developer invites you. What happens to your data:
 
 ## PulsHealth for businesses
 
-Businesses can join a waitlist, and we approve each one by hand. No released
-version of the app joins a business's collection yet.
+Businesses can join a waitlist, and we approve each one by hand. Joining a
+business's collection needs version 2.7 of the app or later.
 
 - **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
   store your email address, the name you give, the rough number of people, and

@@ -1,0 +1,239 @@
+import SwiftUI
+import PulsHealthSync
+
+/// What the person shares with one business: when each item was last sent, and
+/// pausing or leaving.
+struct MemberConnectionView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let id: UUID
+    @State private var asksHowToResume = false
+    @State private var asksToLeave = false
+    @State private var isBusy = false
+    /// Items being switched on: on once PulsHealth agrees.
+    @State private var turningOn: Set<String> = []
+
+    private var memberships: MembershipModel { model.memberships }
+    private var policy: SyncAccessPolicy { model.subscriptions.hasPro ? .unrestricted : .free }
+
+    var body: some View {
+        if let record = memberships.connections.first(where: { $0.id == id }) {
+            page(record)
+        } else {
+            ContentUnavailableView("You left", systemImage: "person.2.slash", description: Text("Nothing more is sent."))
+        }
+    }
+
+    private func page(_ record: MemberRecord) -> some View {
+        List {
+            header(record)
+            attention(record)
+            items(record)
+            Section {
+                LabeledContent("Known to them as", value: record.knownAs)
+                if record.isCovered {
+                    LabeledContent("Cost", value: "Covered by \(record.business)")
+                }
+                if let end = record.connection.endsAt { LabeledContent("Ends", value: end.longDay) }
+                NavigationLink("Privacy details") {
+                    LinkPrivacyDetails(
+                        notes: MemberReview(record.invitation).privacyNotes,
+                        notice: record.invitation.business.noticeLink)
+                }
+            }
+            actions(record)
+        }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .navigationTitle("What you share")
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { memberships.sync(id) }
+    }
+
+    private func header(_ record: MemberRecord) -> some View {
+        Section {
+            HStack(spacing: 12) {
+                MemberLogo(business: record.invitation.business)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: record.business).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
+                    HStack(spacing: 6) {
+                        if isSendingFirstCopy(record) { ProgressView().controlSize(.mini) }
+                        Text(summary(record)).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
+        }
+    }
+
+    private func isSendingFirstCopy(_ record: MemberRecord) -> Bool {
+        record.status(isSyncing: memberships.syncing.contains(id), policy: policy) == "Syncing"
+    }
+
+    private func summary(_ record: MemberRecord) -> String {
+        if isSendingFirstCopy(record) { return "Sending. Keep PulsHealth open." }
+        if !record.isOver, record.isPausedByBusiness { return "Paused by \(record.business)" }
+        let status = record.status(isSyncing: false, policy: policy)
+        return record.lastSent.map { "\(status), last sent \($0.ago)" } ?? "\(status), nothing sent yet"
+    }
+
+    @ViewBuilder private func attention(_ record: MemberRecord) -> some View {
+        if record.isOver || record.isPausedByPerson || record.isPausedByBusiness {
+        } else if record.isOverPlan(policy) {
+            Section {
+                NavigationLink("See PulsHealth Pro") {
+                    ProView(context: .syncTypes(record.selection.typeIdentifiers.count))
+                }
+            } footer: {
+                Text("\(record.business) no longer covers this, and the Free plan sends up to \(policy.maximumTypes ?? 0) types. Switch some off, or see Pro.")
+            }
+        } else if record.serverError != nil {
+            Section {
+                Label("\(record.business)’s server isn’t taking data right now. Nothing is lost: PulsHealth keeps trying.", systemImage: "exclamationmark.triangle")
+                    .font(.subheadline)
+            }
+        } else if !record.silent.isEmpty {
+            Section {
+                NavigationLink {
+                    MemberAccessGuide(id: id)
+                } label: {
+                    Label("Check Health access", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+            }
+        }
+    }
+
+    private func items(_ record: MemberRecord) -> some View {
+        Section("What they get") {
+            ForEach(record.invitation.collection.items.filter { record.connection.agreed.contains($0.key) }) { item in
+                // Until anything was sent, the header says so for all of them.
+                let detail = record.sent[item.key].map { "Last sent \($0.ago)" }
+                    ?? (record.lastSent == nil ? item.detail : "Nothing sent yet")
+                if let isOn = record.isOn(item) {
+                    Toggle(isOn: Binding(
+                        get: { isOn || turningOn.contains(item.key) }, set: { on in set(item, on: on) }
+                    )) { MemberItemRow(item: item, detail: isOn ? detail : "Off") }
+                } else {
+                    MemberItemRow(item: item, detail: detail)
+                }
+            }
+        }
+    }
+
+    // MARK: - Pausing and leaving
+
+    private func actions(_ record: MemberRecord) -> some View {
+        Section {
+            if record.isOver {
+                Button("Remove from this list", role: .destructive) {
+                    dismiss()
+                    memberships.remove(id)
+                }
+            } else {
+                if record.isPausedByPerson {
+                    // Says so right here: the header may have scrolled away.
+                    // Not a `LabeledContent`: that reads as one button, "Paused, Resume".
+                    HStack {
+                        Text("Paused")
+                        Spacer()
+                        Button("Resume") { asksHowToResume = true }
+                            .buttonStyle(.borderless)
+                            .confirmationDialog(
+                                "Send what was recorded while paused?", isPresented: $asksHowToResume, titleVisibility: .visible
+                            ) {
+                                Button("Send it too") { resume(skipping: false) }
+                                Button("Leave it out") { resume(skipping: true) }
+                            }
+                    }
+                } else if !record.isPausedByBusiness {
+                    Button("Pause") { perform { await memberships.pause(id) } }
+                }
+                Button("Leave", role: .destructive) { asksToLeave = true }
+                    .confirmationDialog(
+                        "Leave \(record.business)?", isPresented: $asksToLeave, titleVisibility: .visible
+                    ) {
+                        Button("Leave", role: .destructive) {
+                            dismiss()
+                            Task { await memberships.leave(id) }
+                        }
+                    } message: {
+                        Text("Nothing more is sent. Ask \(record.business) to delete what it already has.")
+                    }
+            }
+        } footer: {
+            if let problem = memberships.problem { Text(problem).foregroundStyle(.red) }
+        }
+        .disabled(isBusy)
+    }
+
+    private func set(_ item: MemberInvitation.Item, on: Bool) {
+        if on { turningOn.insert(item.key) }
+        Task {
+            await memberships.set(item, on: on, in: id)
+            turningOn.remove(item.key)
+        }
+    }
+
+    private func resume(skipping: Bool) { perform { await memberships.resume(id, skipping: skipping) } }
+
+    private func perform(_ action: @escaping @MainActor () async -> Void) {
+        isBusy = true
+        Task {
+            await action()
+            isBusy = false
+        }
+    }
+}
+
+/// How to turn Health access back on. iOS does not say that it is off: all the
+/// app can see is that an item which had readings now has none.
+struct MemberAccessGuide: View {
+    @Environment(AppModel.self) private var model
+    let id: UUID
+
+    private var record: MemberRecord? { model.memberships.connections.first { $0.id == id } }
+
+    var body: some View {
+        List {
+            if let record, !record.silent.isEmpty {
+                let names = record.silentItems.map(\.name).formatted(.list(type: .and))
+                Section {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("\(names) stopped arriving").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                        Text("Health access is probably off. Apple doesn’t let apps check.").foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
+                }
+                Section("Turn it back on") {
+                    step(1, "Open the Settings app")
+                    step(2, "Tap Privacy & Security, then Health")
+                    step(3, "Tap PulsHealth")
+                    step(4, "Turn on \(names)")
+                }
+            } else {
+                RequestOutcomeHeader(symbol: "checkmark.circle.fill", color: .green, title: "It’s arriving again")
+            }
+        }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .navigationTitle("Health access")
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            if record?.silent.isEmpty == false {
+                LinkContinueBar(
+                    problem: nil, agreement: nil, isBusy: model.memberships.syncing.contains(id), canContinue: true,
+                    identifier: "healthAccess", title: "Check now"
+                ) { model.memberships.sync(id) }
+            }
+        }
+    }
+
+    private func step(_ number: Int, _ text: String) -> some View {
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: "\(number).circle.fill").foregroundStyle(.tint)
+        }
+    }
+}
