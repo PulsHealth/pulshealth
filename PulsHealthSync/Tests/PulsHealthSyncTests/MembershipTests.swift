@@ -220,7 +220,7 @@ private struct Phone {
     @Test func theAgreementNamesTheBusinessAndWhatPulsHealthSees() {
         let gym = MemberReview(invitation([item(weight)])).agreement
         #expect(gym.contains("Northside Strength, which is responsible"))
-        #expect(gym.contains("your name or email"))
+        #expect(gym.contains("your name or email and when you send, never your readings"))
         #expect(gym.contains("18 or older"))
         #expect(MemberReview(invitation([item(weight)], known: "code")).agreement.contains("sees your code"))
         #expect(!MemberReview(invitation([item(weight)], cadence: "once")).agreement.contains("leave"))

@@ -100,7 +100,7 @@ public struct MemberReview: Sendable, Equatable {
     /// Above Continue, always on screen with it.
     public var agreement: String {
         "By tapping Continue, you agree to share this with \(business), which is responsible for your data. "
-            + "PulsHealth sees \(knownBy), never your readings. "
+            + "PulsHealth sees \(knownBy) and when you send, never your readings. "
             + "\(invitation.isOnce ? "" : "You can leave at any time. ")You must be 18 or older."
     }
 
@@ -116,9 +116,9 @@ public struct MemberReview: Sendable, Equatable {
             "Readings carry the name of the app or device that recorded them, "
                 + "such as the name you gave your Apple Watch.",
             invitation.isOnce
-                ? "This is one copy. Ask \(business) to delete it."
+                ? "This is one copy. PulsHealth can’t take it back, so ask \(business) to delete it."
                 : "You can leave at any time in Connections, which stops new data. "
-                    + "Ask \(business) to delete what it already has.",
+                    + "PulsHealth can’t take back what was sent, so ask \(business) to delete it.",
         ]
     }
 }
