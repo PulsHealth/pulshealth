@@ -117,7 +117,7 @@ struct TypePageView: View {
                     Button { model.explore.analyze(identifier, force: true) } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "arrow.clockwise").accessibilityHidden(true)
-                            Text("Update")
+                            Text("Update").fixedSize()
                         }
                         .font(.subheadline.weight(.medium))
                     }

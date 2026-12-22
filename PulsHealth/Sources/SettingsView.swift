@@ -335,6 +335,7 @@ private struct UserRow: View {
             }
             .foregroundStyle(.white)
             .frame(width: 44, height: 44)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? "Your profile")

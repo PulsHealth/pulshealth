@@ -11,6 +11,7 @@ import PulsHealthSync
 /// leaving this screen mid-export neither cancels it nor strands its files.
 struct ExportView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var sharing = false
     @State private var confirmDelete = false
     @State private var confirmClearSelection = false
@@ -102,15 +103,17 @@ struct ExportView: View {
         let included = draft.types.contains(HealthTypeCatalog.workoutIdentifier)
         return HStack(spacing: 14) {
             TypeIcon(symbol: "figure.run", color: .teal, size: .small)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Workouts")
-                if included, !extras.isEmpty {
-                    Text("With " + extras.formatted(.list(type: .and)))
-                        .font(.subheadline).foregroundStyle(.secondary)
+            rowLayout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Workouts")
+                    if included, !extras.isEmpty {
+                        Text("With " + extras.formatted(.list(type: .and)))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(included ? "On" : "Off").foregroundStyle(.secondary)
             }
-            Spacer(minLength: 8)
-            Text(included ? "On" : "Off").foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
     }
@@ -118,18 +121,26 @@ struct ExportView: View {
     private func dataRow(_ title: String, names: [String], symbol: String, color: Color) -> some View {
         HStack(spacing: 14) {
             TypeIcon(symbol: symbol, color: color, size: .small)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                if !names.isEmpty {
-                    Text(names.prefix(3).joined(separator: ", ")
-                        + (names.count > 3 ? " and \(names.count - 3) more" : ""))
-                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+            rowLayout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                    if !names.isEmpty {
+                        Text(names.prefix(3).joined(separator: ", ")
+                            + (names.count > 3 ? " and \(names.count - 3) more" : ""))
+                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if names.isEmpty { Text("Choose").foregroundStyle(.secondary) }
             }
-            Spacer(minLength: 8)
-            if names.isEmpty { Text("Choose").foregroundStyle(.secondary) }
         }
         .padding(.vertical, 2)
+    }
+
+    /// The largest text sizes leave no room for a title and its state on one line.
+    private var rowLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
     }
 
     private var rangeSection: some View {
@@ -610,8 +621,10 @@ private struct ExportWorkoutsView: View {
                 Toggle(isOn: $export.draft.includeWorkoutEnhancedData) {
                     HStack(spacing: 14) {
                         TypeIcon(symbol: "waveform.path.ecg", color: .pink, size: .small)
-                        Text("Heart rate, speed and laps").layoutPriority(1)
-                        EnhancedWorkoutInfoButton(note: "Makes the export larger.")
+                        HStack(spacing: 6) {
+                            Text("Heart rate, speed and laps").layoutPriority(1)
+                            EnhancedWorkoutInfoButton(note: "Makes the export larger.")
+                        }
                     }
                 }
             }

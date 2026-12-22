@@ -382,6 +382,7 @@ private struct ExploreTypeRow: View {
                 .font(.body.weight(.medium))
                 .foregroundStyle(descriptor.group.color)
                 .frame(width: 36)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityHidden(true)
             // The largest text sizes leave no room for both on one line.
             let layout = dynamicTypeSize.isAccessibilitySize

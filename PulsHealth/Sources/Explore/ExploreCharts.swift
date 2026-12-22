@@ -59,6 +59,8 @@ struct HistogramChart: View {
         return "\(formatValue(bin.lower)) to \(formatValue(bin.upper))\(unitText) · \(bin.count.formatted()) readings"
     }
 
+    private static let labelWidth: CGFloat = 64
+
     /// A label is centred under its mark, so one at the very edge of the plot
     /// would hang off the card.
     private func hasRoom(_ value: Double) -> Bool {
@@ -82,7 +84,12 @@ struct HistogramChart: View {
             AxisMarks(values: .automatic(desiredCount: 5)) { value in
                 if let number = value.as(Double.self), hasRoom(number) {
                     AxisGridLine()
-                    AxisValueLabel(anchor: .top, horizontalSpacing: 0) { Text(formatValue(number)) }
+                    // The axis starts a label at its mark whatever the anchor,
+                    // so centre the text in a box that starts half its width
+                    // before. The boxes may overlap; the numbers do not.
+                    AxisValueLabel(collisionResolution: .disabled, horizontalSpacing: -Self.labelWidth / 2) {
+                        Text(formatValue(number)).frame(width: Self.labelWidth)
+                    }
                 }
             }
         }
@@ -143,6 +150,7 @@ struct ShareBars: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(row.label)
                             .font(.subheadline.weight(.medium))
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(row.measure > 0 ? .primary : .secondary)
                         Spacer(minLength: 8)
                         Text(row.measureText)
