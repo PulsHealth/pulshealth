@@ -489,6 +489,16 @@ the account too (`UPDATE auth.accounts SET disabled_at = now() WHERE user_id
 = '<uuid>'`), or the demo sessions already handed out keep working, no
 longer view-only, until their two hours end.
 
+### Businesses
+
+`WEB_BUSINESS=true` (accounts mode only) adds PulsHealth for businesses: a
+public page with a waitlist at `/business`, approval at `/admin/businesses`,
+and for each approved business its collections, invitations, people, API
+(`/v1/`) and webhooks. It has its own database role, secret and phone contract:
+[`docs/business.md`](../docs/business.md). `scripts/business-demo.sh` runs it
+with made-up people. `lib/business.integration.test.ts` also needs
+`BUSINESS_APP_DATABASE_URL`.
+
 ### AI assistants (OAuth)
 
 In accounts mode the viewer can also be the **OAuth 2.1 authorization

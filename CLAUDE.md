@@ -370,6 +370,23 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   A pairing link accepted during the flow waits
   in `confirmedPairing` until then (`pairingAwaitsSyncTab`), when RootView
   opens Connections → Database with it.
+  A setup link (next item) is the one other way out of a first run: its
+  Continue asks iOS about the types it named before `completeOnboarding()`.
+- **A setup link does nothing until Continue.** A pairing code that also names
+  the data to send (`PairingPayload.selection`; format in
+  `docs/setup-links.md`) goes, however it arrived, to `AppModel.offerSetup` and
+  `SetupLinkReviewView`, never to the server fields. It is untrusted: until
+  Continue nothing is applied, the server it names is not contacted (the
+  connection test sends it the token and device ID), the screen always shows
+  the host and "Not verified", and the link's own text is never
+  shown (an unknown type is counted, not printed). Routes are sent only when
+  the link asks for them. `SetupLinkReview.commit` starts from the *applied*
+  configuration and drops the profile for a new destination, so nobody's name
+  or date of birth follows a link to someone else's server. A link never
+  unlocks a plan. Older apps ignore the added items, so keep any change to them
+  additive. `https://pulshealth.com/setup/` (`site/src/lib/setup-link.ts`, the
+  same rules in TypeScript) reads the link after the `#` in the browser and must
+  stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
 - **`site/` reads its content by relative path:** `knowledge-base/`
   (`site/src/lib/api.ts`), `blog/` (`site/src/lib/blog.ts`, `copy-blog-images`
   in `site/package.json`) and the repository files in the
@@ -539,6 +556,22 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   administrator approved — keep the public form unable to mail anyone else,
   and never log an address.
 
+- **PulsHealth for businesses never holds a reading** (`docs/business.md`,
+  `web/lib/business/`, `036_business.sql`; off unless `WEB_BUSINESS`). Phones
+  send to the business's own server; here they only check in, and `phone.ts`
+  refuses any field it does not name. Every business read or write goes through
+  `inOrg(orgId, q => …)` as `business_app`, whose row-level security depends on
+  that setting; `lookup` is only for the `find_*`/`due_*` functions. A new table
+  there needs `org_id`, a policy, and its grant in `103_business_roles.sh`.
+  Links, member tokens, collection keys and webhook secrets are derived from
+  `WEB_BUSINESS_SECRET` and a row id (`tokens.ts`), so changing a derivation
+  cuts off everyone who joined; `personToken` is pinned to the same vector in
+  `server/ingest/collection_keys_test.go`. A definition cannot change once
+  someone joined. Requests to an address a business typed go through
+  `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
+  before it, and an account made for a business can pair no iPhone. The privacy
+  policy lists what is stored: change them together.
+
 - **AI assistants connect over OAuth, and the token decides whose data.**
   In accounts mode, with `PULS_MCP_OAUTH_SECRET` and `PULS_MCP_URL` set,
   the viewer is the OAuth authorization server (`web/lib/oauth/`,
@@ -679,7 +712,9 @@ nothing here assumes a particular machine.
   `db/migrations/` (which `migrate` mounts) come from it.
 - CI: `ci.yml` (Go vet/tests, lint, shellcheck, `check-public-tree.sh`,
   `docker compose config` over **both** compose variants, the `images` build
-  for `linux/amd64`) and `ios-ci.yml`. `release.yml` publishes multi-arch
+  for `linux/amd64`). The iPhone tests run on the maintainer's Mac before a
+  merge; `ios-ci.yml` runs them only for forks and when started by hand, so a
+  green `iOS result` does not mean they ran. `release.yml` publishes multi-arch
   images to `ghcr.io/pulshealth` on `v*` tags and `workflow_dispatch` (which
   never moves `latest`). There is no deploy workflow.
 - **Backups are opt-in** (the `backup` Compose profile; `make backup`,

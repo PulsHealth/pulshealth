@@ -127,7 +127,7 @@ If moving from LAN to HTTPS later, set `INGEST_BIND_ADDR=127.0.0.1` in
 ## 4. Pair the app and choose what to sync
 
 1. Open PulsHealth, complete the first-run Health permission step, then open
-   **Connections → + → Your database** (or open your existing database in **Connections**).
+   **Connections → + → Your server** (or open your existing database in **Connections**).
 2. Use **Scan Pairing Code** or **Paste Pairing Code** with the script's output.
    Alternatively enter the database URL and token; keep the user ID the server
    supplied. Pairing fills the fields and tests the connection. Use **Test
@@ -158,6 +158,9 @@ For separate, revocable phone credentials, use
 [`--issue-device`](../server/README.md#tokens). Multiple people also need
 separate user IDs and appropriate viewer access; the default single-password
 viewer can show every user on the server.
+
+To set up someone else's phone with the data already chosen, send them a
+[setup link](setup-links.md).
 
 ## 5. Verify the whole path
 

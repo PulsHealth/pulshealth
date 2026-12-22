@@ -65,7 +65,7 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 
 1. Launch the app. Swipe through Welcome, Export and Always in sync.
 2. On the final Health access page, tap Continue. Answer the Health permissions sheet (iOS 27 also asks which history to share; any choice works), then continue into the app.
-3. Open Connections > + > PulsHealth database > Sign in & continue.
+3. Open Connections > + > PulsHealth server > Sign in & continue.
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
 5. Choose types and history, then tap Apply to start syncing. The connection shows its database address and status.
 
@@ -77,7 +77,7 @@ On an empty device, add a Weight entry in Apple Health, then open its connection
 
 YOUR OWN DATABASE (optional)
 
-Connections > + > Your database > Enter details manually: enter Database URL <<<REVIEW_SERVER_URL>>> and Token <<<REVIEW_TOKEN>>>, then Continue. Review types and history, then Apply.
+Connections > + > Your server > Enter details manually: enter Server URL <<<REVIEW_SERVER_URL>>> and Token <<<REVIEW_TOKEN>>>, then Continue. Review types and history, then Apply.
 
 WITHOUT A DATABASE
 
@@ -103,7 +103,7 @@ Used to read database pairing and Data Request QR codes. No frame is stored or s
 
 URL SCHEME (puls://)
 
-puls://pair links ask for host confirmation and fill database fields; a new connection is reviewed before Apply starts syncing. Request links show data, dates, purpose and recipient before sharing.
+puls://pair links ask for host confirmation, then fill database fields reviewed before Apply. Ones listing data types open a server and type review; Continue applies them. Request links show data, dates, purpose and recipient before sharing.
 
 DATA REQUESTS
 
@@ -170,6 +170,16 @@ receipt hashes expire 30 days after completion. Older backups are subject to
 retention and must have deletions replayed before being reopened. Confirm the
 hosted retention configuration before submission. Disconnect in the app only
 stops syncing.
+
+### "The setup link screen has a Cancel button before the Health sheet"
+
+A setup link (`docs/setup-links.md`) comes from someone who runs a server, and
+the screen it opens is the choice of whether to connect to that server: it
+names the address and lists the types, each with a switch. Cancel turns the
+server down. It is not a pre-permission screen (5.1.1(iv)): it does not mention
+or argue for Health access, and Continue always leads to iOS's sheet when a
+type has not been asked about. The link unlocks nothing. The Free and Pro
+limits are the same as for a server set up by hand.
 
 ### "Where do exported files go, and what is in them?"
 

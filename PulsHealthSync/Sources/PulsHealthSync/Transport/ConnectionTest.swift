@@ -139,7 +139,7 @@ public struct ConnectionTester: Sendable {
         case TransportError.network(let underlying):
             return .unreachable(describe(underlying))
         case TransportError.notConfigured:
-            return .unreachable("Database URL or token missing.")
+            return .unreachable("Server URL or token missing.")
         case is DecodingError:
             return missingEndpointIsFatal ? .unreachable("Unexpected response body.") : nil
         case is CancellationError:

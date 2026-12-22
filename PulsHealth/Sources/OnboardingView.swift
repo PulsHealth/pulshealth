@@ -11,6 +11,10 @@ import PulsHealthSync
 /// accepted payload then waits in `AppModel.confirmedPairing` until the flow
 /// ends: `pairingAwaitsSyncTab` turns true, RootView opens Connections → Database,
 /// and that screen fills its fields from it.
+///
+/// A setup link (`SetupLinkReview`) is a setup in itself. Its review comes up
+/// over the flow, and Continue there applies it, asks iOS about the types the
+/// link named and ends the flow: the last page's question, already answered.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -62,6 +66,7 @@ struct OnboardingView: View {
         // link has to come from here. Not over the iOS Health sheet, and not
         // during the final Apply.
         .pairingLinkPrompt(canPresent: !requestingHealthAccess && !finishing)
+        .setupLinkReview(canPresent: !requestingHealthAccess && !finishing)
         .task {
             // Waits for the stored configuration and the preselected starter
             // set, so "nothing to ask" is never the answer for an empty draft.
@@ -140,7 +145,7 @@ struct OnboardingView: View {
                         "Save any of it to CSV, JSON or JSONL files.")
                     feature(
                         "server.rack", "Connections",
-                        "Connect a database or share selected data with others.")
+                        "Connect a server or share selected data with others.")
                 }
             }
         }
@@ -201,10 +206,10 @@ struct OnboardingView: View {
                 bodyText("Keep your own copy or share selected Health data with others.")
                 VStack(alignment: .leading, spacing: 18) {
                     feature(
-                        "externaldrive", "Your database",
-                        "Sync automatically to your own server or PulsHealth.")
+                        "server.rack", "Your server",
+                        "Sync automatically to your own server or PulsHealth’s.")
                     feature(
-                        "person.2", "Data requests",
+                        "person.2", "Share with someone",
                         "Review who’s asking and what they need, then share once or on an ongoing basis.")
                 }
                 // Opens in Safari, outside the app.

@@ -32,7 +32,7 @@ const db = vi.hoisted(() => {
 });
 const findSession = vi.hoisted(() => vi.fn());
 const cookieValue = vi.hoisted(() => ({ current: undefined as string | undefined }));
-const mail = vi.hoisted(() => ({ notifyNewRequest: vi.fn(), sendApproval: vi.fn(), notifyDeletion: vi.fn(), publicBase: vi.fn(() => "") }));
+const mail = vi.hoisted(() => ({ notifyNewRequest: vi.fn(), sendApproval: vi.fn(), notifyDeletion: vi.fn(), publicBase: vi.fn(() => process.env.WEB_PUBLIC_URL ?? "") }));
 
 vi.mock("@/lib/db", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/db")>()), ...db }));
 vi.mock("@/lib/accounts/session", async (importOriginal) => ({
@@ -128,6 +128,8 @@ const ROUTES: Record<string, { methods: Method[]; guard: Guard }> = {
   "/api/auth/invite": { methods: ["POST"], guard: { kind: "public", why: "the invite token is the credential (rate-limited)" } },
   "/api/auth/logout": { methods: ["POST"], guard: { kind: "public", why: "acts only on the cookie it is sent" } },
   "/api/auth/signup": { methods: ["POST"], guard: { kind: "public", why: "records a request; creates nothing until approved" } },
+  "/api/business/waitlist": { methods: ["POST"], guard: { kind: "public", why: "joins the business waitlist; creates nothing until approved" } },
+  "/api/business/export": { methods: ["GET"], guard: { kind: "session", noSession: "/login?next=%2Fbusiness" } },
   "/api/healthz": { methods: ["GET"], guard: { kind: "health" } },
   "/api/user": { methods: ["POST"], guard: { kind: "absent" } },
 };
@@ -188,6 +190,8 @@ function form(): FormData {
 }
 
 function request(path: string, method: Method, headers: Record<string, string>, cookie = true): NextRequest {
+  // PulsHealth for businesses is on only with a public address.
+  if (path.startsWith("/api/business/")) process.env.WEB_PUBLIC_URL = "https://viewer.example";
   const h = new Headers(headers);
   if (cookie) h.set("cookie", COOKIE);
   const init: { method: string; headers: Headers; body?: FormData } = { method, headers: h };
@@ -218,6 +222,9 @@ beforeEach(() => {
   process.env.WEB_SIGNUPS = "true";
   process.env.TRUST_PROXY_HEADERS = "true";
   process.env.WEB_INGEST_URL = "https://ingest.example";
+  process.env.WEB_BUSINESS = "true";
+  process.env.WEB_BUSINESS_DATABASE_URL = "postgres://business_app:x@127.0.0.1:1/none";
+  process.env.WEB_BUSINESS_SECRET = "b".repeat(64);
   delete process.env.WEB_AUTH_PASSWORD;
   delete process.env.WEB_PUBLIC_URL;
   delete process.env.WEB_CLIENT_IP_HEADER;

@@ -60,6 +60,11 @@ final class SubscriptionStoreTests: XCTestCase {
     }
 
 
+    /// How often to look, 100 ms apart, for what StoreKit's test server was
+    /// told to do. Usually a few times; on GitHub's xcode-27 machine, with a
+    /// load of 300, four seconds were not always enough.
+    private static let polls = 300
+
     private enum FixtureError: Error {
         case propagationTimedOut(String)
     }
@@ -69,7 +74,7 @@ final class SubscriptionStoreTests: XCTestCase {
     private static func synchronizeFixture(_ operation: String,
         ready: () async -> Bool) async throws {
         try await AppStore.sync()
-        for _ in 0..<40 {
+        for _ in 0..<Self.polls {
             if await ready() { return }
             try await Task.sleep(for: .milliseconds(100))
         }
@@ -111,7 +116,7 @@ final class SubscriptionStoreTests: XCTestCase {
     }
 
     private func assertAccess(_ expected: Bool, store: SubscriptionStore, file: StaticString = #filePath, line: UInt = #line) async {
-        for _ in 0..<40 {
+        for _ in 0..<Self.polls {
             await store.refreshEntitlements()
             if store.hasPro == expected { break }
             try? await Task.sleep(for: .milliseconds(100))
@@ -147,7 +152,7 @@ final class SubscriptionStoreTests: XCTestCase {
                             file: StaticString = #filePath, line: UInt = #line) async throws {
         // Pro can remain active while StoreKit replaces its source (for
         // example, subscription to lifetime). Wait for that plan, not hasPro.
-        for _ in 0..<40 {
+        for _ in 0..<Self.polls {
             await store.refreshEntitlements()
             if store.plan?.productID == productID { break }
             try await Task.sleep(for: .milliseconds(100))
@@ -199,7 +204,7 @@ final class SubscriptionStoreTests: XCTestCase {
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
         await assertAccess(true, store: store)
-        for _ in 0..<40 {
+        for _ in 0..<Self.polls {
             await store.refreshEntitlements()
             if store.plan?.renewal == .ends { break }
             try await Task.sleep(for: .milliseconds(100))
@@ -231,7 +236,7 @@ final class SubscriptionStoreTests: XCTestCase {
         XCTAssertEqual(store.complimentaryExpiresAt, deadline)
         let annual = try XCTUnwrap(store.products.first { $0.id == SubscriptionStore.annualID })
         await store.purchase(annual)
-        for _ in 0..<40 {
+        for _ in 0..<Self.polls {
             await store.refreshEntitlements()
             if store.plan?.productID == SubscriptionStore.annualID { break }
             try await Task.sleep(for: .milliseconds(100))
@@ -244,7 +249,7 @@ final class SubscriptionStoreTests: XCTestCase {
         try session.expireSubscription(productIdentifier: SubscriptionStore.annualID)
         try await Self.waitForRemoval(productID: SubscriptionStore.annualID, transactionID: nil, refunded: false)
         // StoreKit's status stream can lag the fixture's expiry operation.
-        for _ in 0..<40 {
+        for _ in 0..<Self.polls {
             await store.refreshEntitlements()
             if store.complimentaryExpiresAt != nil { break }
             try await Task.sleep(for: .milliseconds(100))
@@ -363,7 +368,7 @@ final class SubscriptionStoreTests: XCTestCase {
         await store.loadProducts()
         let product = try XCTUnwrap(store.products.first { $0.id == SubscriptionStore.monthlyID })
         var enteredGrace = false
-        for _ in 0..<40 {
+        for _ in 0..<Self.polls {
             enteredGrace = try await product.subscription?.status.contains { $0.state == .inGracePeriod } ?? false
             if enteredGrace { break }
             try await Task.sleep(for: .milliseconds(100))

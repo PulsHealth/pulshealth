@@ -39,7 +39,7 @@ final class ConnectionsNavigationTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Add a connection"].waitForExistence(timeout: 5))
         let choices = XCTAttachment(screenshot: app.screenshot())
         choices.name = "Add connection cards"; choices.lifetime = .keepAlways; add(choices)
-        app.buttons["PulsHealth database"].tap()
+        app.buttons["PulsHealth server"].tap()
         XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.navigationBars["PulsHealth"].exists)
         XCTAssertEqual(app.state, .runningForeground)
@@ -51,8 +51,8 @@ final class ConnectionsNavigationTests: XCTestCase {
     func testNewDatabaseOpensReviewWithoutPoppingItAgain() {
         let app = launchConnections()
         app.navigationBars.buttons["Add a connection"].tap()
-        app.buttons["Your database"].tap()
-        let url = app.textFields["Database URL"]
+        app.buttons["Your server"].tap()
+        let url = app.textFields["Server URL"]
         XCTAssertTrue(url.waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Saved Databases"].exists)
         XCTAssertFalse(app.staticTexts["Your Own Server"].exists)
@@ -69,22 +69,89 @@ final class ConnectionsNavigationTests: XCTestCase {
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = "Database review"; capture.lifetime = .keepAlways; add(capture)
     }
-    func testManualSetupAndDataRequestChoicesUseTheRootRouteRegistration() {
+    /// Opens a setup link in the running app and reads its review. Whether the
+    /// sheet comes up over what is on screen is something only the app can show.
+    private func openSetupLink(in app: XCUIApplication, capturedAs name: String) {
+        app.open(URL(string: "puls://pair?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001"
+            + "&types=HKQuantityTypeIdentifierBodyMass,HKQuantityTypeIdentifierBodyFatPercentage,HKWorkoutTypeIdentifier"
+            + "&daily=HKQuantityTypeIdentifierStepCount&workouts=enhanced,routes")!)
+        XCTAssertTrue(app.staticTexts["sync.example.invalid"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Send your data to this server?"].exists)
+        XCTAssertTrue(app.switches.matching(NSPredicate(format: "label CONTAINS 'GPS routes'")).firstMatch.exists)
+        XCTAssertTrue(app.buttons["setupLink.continue"].isHittable)
+        XCTAssertTrue(app.staticTexts["setupLink.agreement"].isHittable, "Continue never shows without what it agrees to")
+        Thread.sleep(forTimeInterval: 1) // Let the presentation finish before capturing it.
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = name; capture.lifetime = .keepAlways; add(capture)
+
+        // A row under the bar can call itself hittable, so go by where it is.
+        let agreement = app.staticTexts["setupLink.agreement"]
+        let privacy = app.buttons["setupLink.privacy"]
+        // The sentence covers the list. A tap on it stays there.
+        agreement.tap()
+        XCTAssertFalse(app.navigationBars["Privacy details"].waitForExistence(timeout: 1))
+        for _ in 0..<5 where !privacy.exists || privacy.frame.maxY > agreement.frame.minY { app.swipeUp() }
+        XCTAssertLessThanOrEqual(privacy.frame.maxY, agreement.frame.minY)
+        let end = XCTAttachment(screenshot: app.screenshot())
+        end.name = name + ", end"; end.lifetime = .keepAlways; add(end)
+        privacy.tap()
+        XCTAssertTrue(app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS 'the name of the app or device'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["setupLink.continue"].exists, "Continue belongs to the review")
+        let details = XCTAttachment(screenshot: app.screenshot())
+        details.name = name + ", privacy details"; details.lifetime = .keepAlways; add(details)
+        app.navigationBars["Privacy details"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Setup link"].waitForExistence(timeout: 5))
+        app.navigationBars["Setup link"].buttons["Cancel"].tap()
+    }
+    func testASetupLinkIsReviewedOverTheConnectionsTab() {
+        let app = launchConnections()
+        openSetupLink(in: app, capturedAs: "Setup link over Connections")
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
+    }
+    /// Paste a link takes every kind of PulsHealth link, a setup link included.
+    func testAPastedSetupLinkOpensItsReview() {
         let app = launchConnections()
         app.navigationBars.buttons["Add a connection"].tap()
-        app.buttons["Your database"].tap()
-        XCTAssertTrue(app.textFields["Database URL"].waitForExistence(timeout: 5))
+        app.buttons["Share with someone"].tap()
+        app.buttons["Paste a link"].tap()
+        let field = app.descendants(matching: .any)["pasteLink.link"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("puls://pair?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass")
+        app.buttons["Open"].tap()
+        XCTAssertTrue(app.staticTexts["Send your data to this server?"].waitForExistence(timeout: 5))
+        app.navigationBars["Setup link"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Paste a link"].waitForExistence(timeout: 5))
+    }
+    func testASetupLinkIsReviewedOverTheFirstRun() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingCompleted", "NO", "-authorizationRequested", "NO"]
+        app.launch()
+        let welcome = app.staticTexts["Unlock your Health Data"]
+        XCTAssertTrue(welcome.waitForExistence(timeout: 15))
+        openSetupLink(in: app, capturedAs: "Setup link over the first run")
+        XCTAssertTrue(welcome.waitForExistence(timeout: 5), "Cancel goes back to the flow, not past it")
+    }
+    func testManualSetupAndSharingChoicesUseTheRootRouteRegistration() {
+        let app = launchConnections()
+        app.navigationBars.buttons["Add a connection"].tap()
+        app.buttons["Your server"].tap()
+        XCTAssertTrue(app.textFields["Server URL"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Add a connection"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
         app.navigationBars.buttons["Add a connection"].tap()
-        app.buttons["Data requests"].tap()
-        XCTAssertTrue(app.navigationBars["Data requests"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Open request"].exists)
-        XCTAssertTrue(app.buttons["Create request"].exists)
+        app.buttons["Share with someone"].tap()
+        XCTAssertTrue(app.navigationBars["Share with someone"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Scan a code"].exists)
+        XCTAssertTrue(app.buttons["Paste a link"].exists)
+        XCTAssertTrue(app.buttons["Ask someone for their data"].exists)
         let capture = XCTAttachment(screenshot: app.screenshot())
-        capture.name = "Data request choices"; capture.lifetime = .keepAlways; add(capture)
+        capture.name = "Share with someone"; capture.lifetime = .keepAlways; add(capture)
 
     }
     func testExploreOffersExportWithoutConnectionChanges() {

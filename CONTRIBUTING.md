@@ -61,14 +61,20 @@ stacks, never production data.
 PRs avoid unrelated backend builds, database tests and restore drills. Shared
 contracts, scripts, workflow changes and unknown paths run the full suite.
 The public-tree gate and check-selection tests always run. Pushes to `main`
-and image-release calls run the full backend/site suite. The iOS workflow
-reports on every PR and main push, selecting its tests inside the workflow.
-Shared selector changes and generated catalog/knowledge inputs select iOS
-checks. Home Assistant has independent CI and releases in
+and image-release calls run the full backend/site suite.
+
+**The iPhone tests run on the maintainer's Mac, not on GitHub.** Before merging
+a change to the app, the Swift package, or the catalog and knowledge files
+they are built from, run `make ios-test ARGS='--ios 27.0 --signed'` on the
+commit to be merged and put the result in the PR. A green `iOS result` on a
+branch of this repository does not mean that they ran. GitHub does run them for
+a PR from a fork, and on both Xcode versions when the iOS workflow is started
+by hand: do that once before each App Store release. The workflow creates its own simulator for each pinned SDK/runtime and
+downloads the runtime only when missing, rather than depending on pre-created
+runner devices. Both SDK matrix entries must pass when it runs the tests.
+
+Home Assistant has independent CI and releases in
 [PulsHealth/home-assistant](https://github.com/PulsHealth/home-assistant).
-iOS CI creates its own simulator for each pinned SDK/runtime and downloads
-the runtime only when missing, rather than depending on pre-created runner
-devices. Both SDK matrix entries must pass when iOS tests are selected.
 
 `main` requires PRs and these two GitHub Actions summary checks:
 `CI result` and `iOS result`. Each summary verifies
@@ -101,9 +107,9 @@ retiring the branch; do not squash-merge a backport-only branch into `main`.
 If `main` cannot safely ship an urgent fix, branch from the shipped revision
 and reconcile the fix with `main`. The current backend publisher refuses
 release tags whose commits are not contained in `main`; publishing a divergent
-backend maintenance branch needs an explicit workflow change first. iOS
-push workflows target `main`, so candidate fixes need PR checks or explicit
-local release validation rather than assuming a branch push ran CI.
+backend maintenance branch needs an explicit workflow change first. A
+branch push runs no iPhone tests, so candidate fixes need `make ios-test` or
+the iOS workflow started by hand.
 
 Deploy compatible server/schema support before clients that need it. Keep old
 clients working and prefer additive migrations; a Git merge does not make
@@ -220,9 +226,9 @@ python3 scripts/test-ios.py --ios 27.0 --signed --suite app
 ```
 
 Set `DEVELOPER_DIR` to the intended Xcode installation; the wrapper never
-changes global Xcode selection. It always regenerates the app project, creates
-an isolated simulator, waits for boot, and saves logs/xcresult/receipt under
-Git's private state directory. CI explicitly permits a missing pinned runtime
+changes global Xcode selection. It always regenerates the app project, builds
+it, then creates an isolated simulator, waits for boot, tests, and saves
+logs/xcresult/receipt under Git's private state directory. CI explicitly permits a missing pinned runtime
 to be downloaded. Only simulator setup gets one fresh-device retry; test
 failures remain failures. Inspect the retained evidence before retrying a job.
 For scoped Keychain acceptance, use `--signed --suite app --only-testing

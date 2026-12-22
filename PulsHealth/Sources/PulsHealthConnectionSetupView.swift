@@ -50,7 +50,7 @@ struct PulsHealthConnectionSetupView: View {
             switch PulsHealthDatabase.outcome(ofCallback: callback) {
             case .paired(let payload):
                 guard PulsHealthDatabase.isUnderDomain(payload.serverURL) else {
-                    throw CollectionError("The returned connection is not a PulsHealth database.")
+                    throw CollectionError("The returned connection is not a PulsHealth server.")
                 }
                 var setup = DatabaseSetup(applied: model.appliedConfig, preferred: .pulsHealth)
                 guard setup.receiveSignIn(payload) else {

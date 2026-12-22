@@ -110,6 +110,10 @@ comments. Beyond the passwords and tokens:
 - `PULS_ALLOW_SHARED_TOKEN` — whether ingest accepts the shared `PULS_TOKEN`;
   default `true`. `false` (or an empty `PULS_TOKEN`) leaves only per-device
   tokens. See "Tokens".
+- `PULS_COLLECTION_KEYS` — optional: keys of PulsHealth collections this server
+  receives, separated by commas. Each person who joined sends a token that works
+  for their own `X-User-ID` only (`ingest/collection_keys.go`,
+  [`docs/business.md`](../docs/business.md)). A malformed key stops the start.
 - `TRUST_PROXY_HEADERS` — whether ingest, the product API and the MCP
   server believe `X-Forwarded-*`: which client a failed authentication is
   charged to, and which host `GET /openapi.json` advertises in
@@ -435,7 +439,7 @@ stamped with when it was last used.
 
 Pairing a phone with one is a single command. It prints the same block the
 shared token gets — URL, token, user ID and a QR code, which the app scans
-with **Scan Pairing Code** on its Database screen (**Connections → + → Your database**
+with **Scan Pairing Code** on its Database screen (**Connections → + → Your server**
 before a database is configured, **Connections → Database** after):
 
 ```bash

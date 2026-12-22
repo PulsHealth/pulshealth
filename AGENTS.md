@@ -199,8 +199,9 @@ python3 scripts/test-ios.py --ios 27.0       # package + regenerated app
 python3 scripts/test-ios.py --ios 26.5 --suite package
 ```
 
-The runner creates and removes only its own simulator, waits for boot, and
-retains logs, result bundles and a receipt outside the source tree. Missing
+The runner builds first, then boots a simulator of its own, which it also
+removes, and retains logs, result bundles and a receipt outside the source
+tree. Missing
 runtimes fail clearly; `--download-runtime` explicitly permits installation.
 Use `--suite app --only-testing <identifier>` for focused checks. Assertion
 failures are never retried automatically. See CONTRIBUTING.md for signing.

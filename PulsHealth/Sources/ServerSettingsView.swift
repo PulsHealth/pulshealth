@@ -71,12 +71,12 @@ struct ServerSettingsView: View {
             openSheet(on: PulsHealthDatabase.connectURL)
         }
         .disabled(model.isUpdatingConnection)
-        .navigationTitle(preferred != nil || needsInitialSyncReview ? "Connect database" : "Connection details")
+        .navigationTitle(preferred != nil || needsInitialSyncReview ? "Connect server" : "Connection details")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if !loaded {
                 loaded = true
-                setup = DatabaseSetup(applied: preferred != nil ? SyncConfiguration() : model.isSettingUpInitialSync ? model.config : model.appliedConfig, scanOnArrival: scanOnArrival, preferred: preferred, isStaged: model.isSettingUpInitialSync)
+                setup = DatabaseSetup(applied: startingConfiguration, scanOnArrival: scanOnArrival, preferred: preferred, isStaged: model.isSettingUpInitialSync)
                 showScanner = scanOnArrival
             }
             // This screen is built lazily: an accepted pairing link can be
@@ -92,6 +92,9 @@ struct ServerSettingsView: View {
             // pairing code, not a malformed URL.
             if let payload = setup.own.pairingCodeInURLField {
                 applyPairing(payload)
+            } else if case .request(let link) = try? IncomingCode(setup.own.urlText) {
+                restoreFields()
+                openRequest(link)
             } else {
                 connectionTest.invalidate(for: setup.fieldsForChoice)
             }
@@ -102,15 +105,17 @@ struct ServerSettingsView: View {
         .onChange(of: model.pairingLinkPrompt) { _, prompt in
             if prompt != nil { showScanner = false }
         }
+        // Nor can a setup link's review, which RootView presents too.
+        .onChange(of: model.setupReview?.id) { _, id in
+            if id != nil { showScanner = false }
+        }
         .alert("Currently Full", isPresented: $showSignupNotice) {
             Button("Create Account & Join Waitlist") { openSheet(on: PulsHealthDatabase.signUpURL) }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("PulsHealth hosting is currently full. Create an account request to join the waitlist. We’ll email you when a spot is available so you can finish setting up your account.")
         }
-        .sheet(isPresented: $showScanner) {
-            PairingScannerView { applyPairing($0) }
-        }
+        .codeScanner(isPresented: $showScanner) { receive($0) }
     }
 
     // MARK: - The choice
@@ -118,15 +123,15 @@ struct ServerSettingsView: View {
     private var destinationSection: some View {
         Section {
             destinationRow(
-                .own, title: "Your database",
+                .own, title: "Your server",
                 detail: "Connect a server you run and control.",
                 symbol: "externaldrive.connected.to.line.below")
             destinationRow(
-                .pulsHealth, title: "PulsHealth database",
-                detail: "Sign in and connect to your PulsHealth server.",
+                .pulsHealth, title: "PulsHealth server",
+                detail: "Sign in with your PulsHealth account.",
                 symbol: "cloud")
         } header: {
-            Text("Connect database")
+            Text("Connect server")
         } footer: {
             if setup.destination == nil {
                 Text("Choose where PulsHealth keeps a live copy of your Health data. You can change it later.")
@@ -185,7 +190,7 @@ struct ServerSettingsView: View {
                         .foregroundStyle(.green)
                 }
                 if let label = setup.signedInDatabaseLabel {
-                    LabeledContent("Database", value: label)
+                    LabeledContent("Server", value: label)
                 }
                 if connectionTest.running {
                     HStack {
@@ -199,12 +204,12 @@ struct ServerSettingsView: View {
                 Text("Signed In")
             }
             applySection(disabled: signedIn.validatedURL == nil) {
-                Text("No Health data is uploaded until you apply your selection. Testing the connection only asks the database what it supports.")
+                Text("No Health data is uploaded until you apply your selection. Testing the connection only asks the server what it supports.")
             }
         } else if model.usesPulsHealthDatabase {
             Section {
                 Label {
-                    Text("Connected to the PulsHealth database")
+                    Text("Connected to the PulsHealth server")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
@@ -212,7 +217,7 @@ struct ServerSettingsView: View {
                 // Always with its address: the label says whose database it
                 // is, and the host says where the data actually goes.
                 if let label = DatabaseSetup.databaseLabel(model.appliedConfig.serverURL) {
-                    LabeledContent("Database", value: label)
+                    LabeledContent("Server", value: label)
                 }
                 Link(destination: PulsHealthDatabase.accountURL) {
                     Label("Manage Account", systemImage: "person.crop.circle")
@@ -236,7 +241,7 @@ struct ServerSettingsView: View {
                     Text(signInProblem).font(.caption).foregroundStyle(.red)
                 }
             } footer: {
-                Text("Sign in and tap Connect this iPhone in the browser. Then add the database and review your selection on the Connections tab.")
+                Text("Sign in and tap Connect this iPhone in the browser. Then add the server and review your selection on the Connections tab.")
             }
         }
     }
@@ -247,7 +252,7 @@ struct ServerSettingsView: View {
         if let signInElsewhere {
             Section {
                 Label {
-                    Text("The page you signed in to sent a pairing code for \(signInElsewhere), which is not the PulsHealth database. It is filled in below as your own database. Tap Save & Apply only if you trust that database.")
+                    Text("The page you signed in to sent a pairing code for \(signInElsewhere), which is not the PulsHealth server. It is filled in below as your own server. Tap Save & Apply only if you trust that server.")
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
@@ -260,14 +265,14 @@ struct ServerSettingsView: View {
             } label: {
                 Label("Scan Pairing Code", systemImage: "qrcode.viewfinder")
             }
-            PastePairingCodeRow(urlText: setup.own.urlText) { applyPairing($0) }
+            PastePairingCodeRow(urlText: setup.own.urlText) { receive($0) }
         }
 
         Section {
             // Verbatim prompts: as a string literal the URL became a
             // localized key, and Text styled it as a tappable link.
-            LabeledContent("Database URL") {
-                TextField("Database URL", text: $setup.own.urlText, prompt: Text(verbatim: "https://your-host:8443"))
+            LabeledContent("Server URL") {
+                TextField("Server URL", text: $setup.own.urlText, prompt: Text(verbatim: "https://your-host:8443"))
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -343,13 +348,47 @@ struct ServerSettingsView: View {
         connectionTest.cancel()
     }
 
+    /// A code from the scanner or the Paste button. A data request is not for
+    /// this screen, so it opens as it would anywhere else.
+    private func receive(_ code: IncomingCode) {
+        switch code {
+        case .pairing(let payload): applyPairing(payload)
+        case .request(let link): openRequest(link)
+        }
+    }
+
+    private func openRequest(_ link: String) {
+        // RootView shows the reason, as for a link that was tapped.
+        do { try model.openRequestLink(link) } catch { model.dataRequests.error = error.localizedDescription }
+    }
+
+    /// What the fields start from: nothing for a new connection.
+    private var startingConfiguration: SyncConfiguration {
+        preferred != nil ? SyncConfiguration() : model.isSettingUpInitialSync ? model.config : model.appliedConfig
+    }
+
+    /// Takes a link that is not for these fields out of them. They go back to
+    /// what they started from: an emptied URL would disconnect on save.
+    private func restoreFields() {
+        setup.own = DatabaseSetup(applied: startingConfiguration).own
+    }
+
     /// The one place a pairing code lands for your own database, whatever
     /// brought it: the scanner, the Paste button, a `puls://pair?…` string put
     /// in the URL field, or a link the user accepted (`collectConfirmedPairing`).
     /// It fills the three values and tests them. It never applies anything —
     /// Save & Apply does, and that still runs the server/user-change prompt if
     /// the target moved.
+    ///
+    /// A setup link is the exception: these fields have no place for the data
+    /// it asks for, so it goes to its own review and leaves them alone.
     private func applyPairing(_ payload: PairingPayload) {
+        guard payload.selection == nil else {
+            // The link itself may be what was put in the URL field.
+            if setup.own.pairingCodeInURLField != nil { restoreFields() }
+            model.offerSetup(payload)
+            return
+        }
         choose(.own)
         signInElsewhere = nil
         setup.receivePairing(payload)
@@ -407,6 +446,8 @@ struct ServerSettingsView: View {
                 // your own database (`DatabaseSetup.receiveSignIn`), filled in
                 // and tested, with a warning naming where it leads.
                 applyPairing(payload)
+                // A setup link's review names the server itself.
+                guard payload.selection == nil else { return }
                 signInElsewhere = DatabaseSetup.databaseLabel(payload.serverURL)
                     ?? payload.serverURL.absoluteString
             case .cancelled:
