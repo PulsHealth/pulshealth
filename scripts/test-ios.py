@@ -182,6 +182,7 @@ def main():
             runtime = available_runtime(runtimes, args.ios)
         if not runtime:
             raise RuntimeError(f"iOS {args.ios} runtime unavailable; install it or use --download-runtime")
+        print(f"Simulator: {runtime}", flush=True)
         suites = ["package", "app"] if args.suite == "all" else [args.suite]
         for suite in suites:
             runner.build(suite, args.signed)
