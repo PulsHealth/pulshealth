@@ -386,7 +386,7 @@ Sources/
 │                         opens the Database screen with that option chosen;
 │                         nothing is applied from here.
 ├── IncomingCode.swift    What a scanned or pasted code is for: a data request, a
-│                         pairing code or a setup link. Every scanner and
+│                         pairing code, a setup link or a one-time link. Every scanner and
 │                         paste field reads through it, so any of them takes
 │                         any kind; AppModel.open sends a code that is not
 │                         for the current screen to its own.
@@ -401,6 +401,11 @@ Sources/
 │                         link has to get through (attached to RootView and to
 │                         OnboardingView, which covers it), and the "Paste
 │                         Pairing Code" row built on the system PasteButton.
+├── LinkReviewParts.swift  What the reviews of a setup link and of a one-time
+│                         link share: the server, the switches, Continue.
+├── Requests/OneTimeModel.swift, OneTimeViews.swift
+│                         A one-time link: its review, the copy on its way, what
+│                         the server confirmed, and the list of copies sent.
 ├── SetupLinkReviewView.swift  The review of a setup link, a pairing link that
 │                         also names the data to send: the server, a switch per
 │                         type, what continuing replaces, a small link to the
@@ -475,6 +480,16 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   access and starts the backfill; a failure leaves the configuration and any
   edits as they were, with the reason on the screen. During first run it also
   ends the flow. A link and a pairing prompt share one "first link wins" rule.
+- **One-time links.** `puls://once?…` ([`docs/setup-links.md`](../docs/setup-links.md#one-time-links))
+  asks for one copy for fixed dates. `OneTimeModel` holds it from the review to
+  the end and knows neither the app's engine nor its configuration, so the
+  person's own sync cannot change. Continue tests the connection, asks for Health
+  access and runs a `OneTimeSender` under a background-task assertion; after a
+  stop or a lost connection the same sender goes on where it was. It counts only
+  what the server acknowledged. Each copy leaves a line on Connections →
+  Connection history (`SentCopies`: server, dates and types, no readings). It can
+  be sent during first run and does not end it. The "first link wins" rule covers
+  all kinds of link.
 - **The PulsHealth database.** The developer's own instance, which anyone may
   ask to join (`web/README.md`, "Access requests"), offered on Connections →
   Database next to your own. The app holds one address for it,

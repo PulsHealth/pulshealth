@@ -183,6 +183,16 @@ the package does with it.
   `apply(to:)` never writes the selection. `parse` also takes the address of
   the page that carries a setup link, `https://pulshealth.com/setup/#url=…`,
   because that is what people are sent.
+- **One-time links.** `OneTimeLink` reads `puls://once?…` and its page
+  `https://pulshealth.com/once/#…`: a setup link's items plus `from=` and `to=`.
+  The host is its own because an older app ignores unknown items, so a flag on
+  `puls://pair` would start an ongoing sync there; `PairingPayload.parse` answers
+  `.oneTimeLink`, never a payload. `OneTimeReview` adds the dates and Export's
+  plan limit to `SetupLinkReview`. `OneTimeSender` is `HealthExporter`'s sweep
+  with `HTTPSyncTransport` at the end: a throwaway engine with its own state
+  directory, logs and device ID, no profile and no deletions. The first upload
+  that fails for good ends the run, and `send` may be called again to go on from
+  the last acknowledged page. `discard` deletes the directory.
 - **Pairing by signing in.** The app's PulsHealth database option gets the
   same code from an account page, through a web sign-in sheet, rather than
   from a QR code. Its database URL is the operator's to choose, so the app

@@ -181,6 +181,11 @@ or argue for Health access, and Continue always leads to iOS's sheet when a
 type has not been asked about. The link unlocks nothing. The Free and Pro
 limits are the same as for a server set up by hand.
 
+A one-time link (`puls://once`) opens the same kind of screen for one copy of
+the data on fixed dates, and the same holds for its Cancel button. It follows
+the export limits: on Free, any types from the last 30 days. After the server
+confirms the copy nothing more is sent.
+
 ### "Where do exported files go, and what is in them?"
 
 Into the app's temporary directory (never backed up), then to the iOS share

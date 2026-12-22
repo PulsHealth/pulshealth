@@ -130,7 +130,7 @@ struct RequestCodeView: View {
                 Text(link.absoluteString).font(.caption2).textSelection(.enabled).lineLimit(4)
             }
             Section {
-                Text("Open this link or scan the code with PulsHealth installed. If it isn’t installed, install PulsHealth, then reopen the same link. Connections → + → Data requests → Open request also accepts a pasted link.")
+                Text("Open this link or scan the code with PulsHealth installed. If it isn’t installed, install PulsHealth, then reopen the same link. Connections → + → Share with someone → Paste a link also accepts a pasted link.")
                 Link("Get PulsHealth", destination: URL(string: "https://apps.apple.com/app/id6757657354")!)
                 Text("The requester’s identity is not verified by this code. Editing the request creates a different link; an existing link cannot be recalled.")
             }
@@ -162,8 +162,9 @@ struct PasteLinkView: View {
     private func open(_ code: IncomingCode) {
         do { try model.open(code); problem = nil }
         catch { problem = error.localizedDescription }
-        // A pairing code holds a token, so it does not stay on screen.
-        if case .pairing = code { text = "" }
+        // Every link but a request holds a token, so it does not stay on screen.
+        if case .request = code { return }
+        text = ""
     }
 }
 

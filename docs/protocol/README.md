@@ -75,7 +75,8 @@ endpoints in [section 9](#9-optional-read-endpoints) back optional app
 screens (server-side counts, reconciliation, connection testing).
 
 To connect people's phones to a receiver and ask for the types it needs, send
-them a [setup link](../setup-links.md).
+them a [setup link](../setup-links.md), or a
+[one-time link](../setup-links.md#one-time-links) for a single copy.
 
 ## 2. Transport
 

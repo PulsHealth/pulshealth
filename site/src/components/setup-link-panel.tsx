@@ -6,7 +6,7 @@ import { Check, Copy, Server, TriangleAlert } from "lucide-react";
 
 import { AppStoreBadge } from "@/components/app-store-badge";
 import { Button } from "@/components/ui/button";
-import { readSetupLink, type SetupLink } from "@/lib/setup-link";
+import { readSetupLink, type LinkKind, type SetupLink } from "@/lib/setup-link";
 
 const onHashChange = (notify: () => void) => {
   window.addEventListener("hashchange", notify);
@@ -19,29 +19,50 @@ const isIPhoneOrIPad = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent)
   || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
+const WORDS = {
+  setup: {
+    title: "Send Health data to this server?",
+    lede: "Whoever sent you this link wants PulsHealth, an iPhone app, to send some of your Health data here:",
+    choose: "The app lists what this server asks for. Switch off anything you don’t want to send, then tap Continue.",
+    emptyTitle: "This page opens setup links",
+    empty: "A setup link connects PulsHealth on an iPhone to a server and lists the Health data that server asks for.",
+  },
+  once: {
+    title: "Send a copy of your Health data to this server?",
+    lede: "Whoever sent you this link wants PulsHealth, an iPhone app, to send one copy of some of your Health data here. Nothing is sent after that.",
+    choose: "The app lists what this server asks for and for which dates. Switch off anything you don’t want to send, then tap Continue.",
+    emptyTitle: "This page opens one-time links",
+    empty: "A one-time link asks PulsHealth on an iPhone to send one copy of some Health data to a server, and nothing after that.",
+  },
+} satisfies Record<LinkKind, object>;
+
 /**
  * The page's one job is to say who asks and hand the link to the app. What the
  * server asks for is listed in the app, which can also refuse it. The link's
  * own words are never shown: anyone can write one, and this page's address
  * would vouch for them.
  */
-export function SetupLinkPanel() {
+export function SetupLinkPanel({ kind }: { kind: LinkKind }) {
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => undefined);
   const onIPhone = useSyncExternalStore(never, isIPhoneOrIPad, () => undefined);
   // The export cannot know either; the browser fills both in at once.
   if (hash === undefined || onIPhone === undefined) return <div className="min-h-[60vh]" aria-busy="true" />;
 
-  const link = readSetupLink(hash);
-  if (link.state === "none") return <NoLink />;
+  const link = readSetupLink(hash, kind);
+  if (link.state === "none") return <NoLink kind={kind} />;
   if (link.state === "broken") return <BrokenLink />;
-  return <ReadyLink link={link} onIPhone={onIPhone} />;
+  return <ReadyLink kind={kind} link={link} onIPhone={onIPhone} />;
 }
 
-function ReadyLink({ link, onIPhone }: { link: Extract<SetupLink, { state: "ready" }>; onIPhone: boolean }) {
+function ReadyLink({ kind, link, onIPhone }: {
+  kind: LinkKind;
+  link: Extract<SetupLink, { state: "ready" }>;
+  onIPhone: boolean;
+}) {
   return (
     <>
-      <Title>Send Health data to this server?</Title>
-      <Lede>Whoever sent you this link wants PulsHealth, an iPhone app, to send some of your Health data here:</Lede>
+      <Title>{WORDS[kind].title}</Title>
+      <Lede>{WORDS[kind].lede}</Lede>
 
       <div className="mt-6 flex items-center gap-4 rounded-2xl border bg-card p-5">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-muted text-brand">
@@ -73,7 +94,7 @@ function ReadyLink({ link, onIPhone }: { link: Extract<SetupLink, { state: "read
             <p className="mt-3 text-sm">If nothing happens, open this page in Safari and try again.</p>
           </Step>
           <Step number={3} title="Choose what to send">
-            <p>The app lists what this server asks for. Switch off anything you don’t want to send, then tap Continue.</p>
+            <p>{WORDS[kind].choose}</p>
           </Step>
         </ol>
       ) : (
@@ -106,17 +127,16 @@ function BrokenLink() {
   );
 }
 
-function NoLink() {
+function NoLink({ kind }: { kind: LinkKind }) {
   return (
     <>
-      <Title>This page opens setup links</Title>
+      <Title>{WORDS[kind].emptyTitle}</Title>
       <Lede>
-        A setup link connects PulsHealth on an iPhone to a server and lists the Health data that server asks for. If
-        someone sent you one, open the whole link from their message.
+        {WORDS[kind].empty} If someone sent you one, open the whole link from their message.
       </Lede>
       <p className="mt-6">
-        <Link href="/docs/setup-links/" className="text-brand underline-offset-4 hover:underline">
-          Make a setup link for your own server
+        <Link href="/link-builder/" className="text-brand underline-offset-4 hover:underline">
+          Make a link for your own server
         </Link>
       </p>
     </>
