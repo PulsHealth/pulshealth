@@ -75,7 +75,7 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
         for (value, limit) in [(title, 80), (requester, 80), (purpose, 300), (contact, 120)] {
             guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   value.utf8.count <= limit, !value.unicodeScalars.contains(where: { $0.value < 32 }) else {
-                throw Invalid("Say who is asking, what it’s for and how to reach them, each in a few words.")
+                throw Invalid("Use only a few words each for who is asking, what it’s for and how to reach them.")
             }
         }
         guard expiresAt > now, expiresAt < now.addingTimeInterval(366 * 86_400) else {

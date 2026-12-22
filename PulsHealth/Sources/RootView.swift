@@ -127,7 +127,7 @@ struct RootView: View {
             } else if UserDefaults.standard.bool(forKey: "PulsPreviewTypeSync") {
                 TypeSyncPreview()
             } else if let dates = UserDefaults.standard.string(forKey: "PulsPreviewGroupReview") {
-                CollectionReviewFixtureView(hasNoEnd: dates == "noEnd")
+                CollectionReviewFixtureView(hasNoEnd: dates != "date", leavesOutTheRest: dates == "friend")
             } else {
                 presentedContent
             }

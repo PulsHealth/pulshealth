@@ -15,7 +15,8 @@ struct ConnectionDraft: Codable {
     var endDate = Calendar.current.date(byAdding: .day, value: 90, to: Date()) ?? Date()
     /// Runs until someone stops it. Optional, because older drafts lack it.
     var hasNoEnd: Bool? = nil
-    /// Days PulsHealth keeps each reading of an ongoing request.
+    /// Days PulsHealth keeps each reading of an ongoing request, or
+    /// `CollectionRequest.openRetention`.
     var retention = 90
     var metrics: [CollectionMetric] = []
     var file: FileConnectionDraft? = nil
@@ -47,13 +48,18 @@ struct ConnectionDraft: Codable {
         return (milliseconds(start), milliseconds(end))
     }
 
-    /// What people agree to, made of what they are shown anyway.
+    /// What people agree to, made of what they are shown anyway. It leaves out
+    /// what whoever asks left out.
     var consentText: String {
-        """
-        What it’s for: \(purpose)
-        Who can see your data: \(consent)
-        PulsHealth keeps each reading for \(retention) days after it arrives. You can stop at any time, and ask \(organizer) to delete what you sent.
-        """
+        let kept = retention == CollectionRequest.openRetention
+            ? "No time is set for how long PulsHealth keeps your data."
+            : "PulsHealth keeps each reading for \(retention) days after it arrives."
+        let asker = organizer.isEmpty ? "whoever made this request" : organizer
+        return [
+            purpose.isEmpty ? nil : "What it’s for: \(purpose)",
+            consent.isEmpty ? nil : "Who can see your data: \(consent)",
+            "\(kept) You can stop at any time, and ask \(asker) to delete what you sent.",
+        ].compactMap { $0 }.joined(separator: "\n")
     }
 }
 

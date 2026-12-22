@@ -171,7 +171,7 @@ struct ConnectionDeletionView: View {
                     }
                 }.disabled(model.sharing.busy)
             }
-            LabeledContent("Contact", value: enrollment.request.contact)
+            if let contact = DataRequest.given(enrollment.request.contact) { LabeledContent("Contact", value: contact) }
             if let problem = model.sharing.problem { Text(problem).foregroundStyle(.red) }
         }.navigationTitle("Delete shared data").navigationBarTitleDisplayMode(.inline)
     }

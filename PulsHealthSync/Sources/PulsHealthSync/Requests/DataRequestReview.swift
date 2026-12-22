@@ -45,9 +45,7 @@ extension DataRequest {
     /// Read by whoever opens the review's privacy details, so the review
     /// itself stays short.
     public func privacyNotes(now: Date = Date(), timeZone: TimeZone = .current) -> [String] {
-        var notes = [
-            "\(requester) wrote this request. PulsHealth hasn’t checked who they are. Contact: \(contact)"
-        ]
+        var notes = [Self.authorNote(name: requester, contact: contact)]
         if let destination {
             notes.append("The file goes straight from this iPhone to \(destination.url.absoluteString).")
         }
@@ -70,7 +68,34 @@ extension DataRequest {
     /// The title for a request made in the app, which asks for no separate
     /// one. Apps before this review show it in large type.
     public static func title(from requester: String) -> String {
-        let title = "Request from \(requester)"
-        return title.utf8.count <= 80 ? title : requester
+        guard let name = given(requester) else { return "Request for health data" }
+        let title = "Request from \(name)"
+        return title.utf8.count <= 80 ? title : name
+    }
+
+    /// A title that says something of its own, unlike the ones the app writes.
+    public static func ownTitle(_ title: String, requester: String) -> String? {
+        title == Self.title(from: requester) || title.localizedCaseInsensitiveContains(requester) ? nil : title
+    }
+
+    // MARK: - What was left out
+
+    /// What a request says where its author gave no name, or no reason or way
+    /// to reach them. A request always has all of them, and no version opens
+    /// one with an empty field, so the app writes these: one that does not know
+    /// them shows the same words.
+    public static let noName = "No name given"
+    public static let notGiven = "Not given"
+
+    /// Nil for what was left out.
+    public static func given(_ text: String) -> String? {
+        [noName, notGiven].contains(text) ? nil : text
+    }
+
+    /// Who wrote a request, as far as they say. No one has checked it.
+    public static func authorNote(name: String, contact: String) -> String {
+        (given(name).map { "\($0) wrote this request." } ?? "Whoever wrote this request gave no name.")
+            + " PulsHealth hasn’t checked who they are. "
+            + (given(contact).map { "Contact: \($0)" } ?? "They gave no way to reach them.")
     }
 }

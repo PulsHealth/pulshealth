@@ -63,7 +63,7 @@ final class DataRequestScreensTests: XCTestCase {
         let create = app.buttons["askForData.continue"]
         capture(app, "Ask for data, once, empty")
         create.tap()
-        XCTAssertTrue(says("Still needed: the data, your name", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(says("Still needed: the data.", in: app).waitForExistence(timeout: 5))
         capture(app, "Ask for data, once, what is missing")
         chooseSteps(in: app)
         fill("Your name or group", with: "Eastside Running Club", in: app)
@@ -80,6 +80,16 @@ final class DataRequestScreensTests: XCTestCase {
         XCTAssertFalse(says("Finish request setup", in: app).exists, "a request that exists leaves no draft")
     }
 
+    /// One friend asking another: only the data has to be said.
+    func testAskingNeedsOnlyTheData() {
+        let app = launchConnections()
+        openAskForData(app)
+        chooseSteps(in: app)
+        capture(app, "Ask for data, only the data")
+        app.buttons["askForData.continue"].tap()
+        XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 5))
+    }
+
     func testAskingForOngoingDataOffersNoEndDate() {
         let app = launchConnections()
         openAskForData(app)
@@ -93,11 +103,18 @@ final class DataRequestScreensTests: XCTestCase {
         capture(app, "Ask for data, ongoing, no end date")
         for _ in 0..<3 where !says("PulsHealth server", in: app).exists { app.swipeUp() }
         XCTAssertTrue(says("PulsHealth server", in: app).exists)
+        let keptFor = app.buttons["askForData.keptFor"].firstMatch
+        for _ in 0..<3 where !keptFor.exists || !keptFor.isHittable { app.swipeUp() }
+        keptFor.tap()
+        XCTAssertTrue(app.buttons["Not specified"].waitForExistence(timeout: 5))
+        capture(app, "Ask for data, ongoing, kept for")
+        app.buttons["Not specified"].firstMatch.tap()
+        XCTAssertTrue(says("Not specified", in: app).waitForExistence(timeout: 5))
         capture(app, "Ask for data, ongoing, end")
     }
 
     /// Dates are relative, so the link stays valid; nothing about it is real.
-    private func openFileRequest(in app: XCUIApplication, server: String?) throws {
+    private func openFileRequest(in app: XCUIApplication, server: String?, isNamed: Bool = true) throws {
         let day = DateFormatter()
         day.calendar = Calendar(identifier: .gregorian); day.locale = Locale(identifier: "en_US_POSIX")
         day.dateFormat = "yyyy-MM-dd"
@@ -113,6 +130,10 @@ final class DataRequestScreensTests: XCTestCase {
                 ["type": "HKQuantityTypeIdentifierBodyMass"], ["type": "HKCategoryTypeIdentifierSleepAnalysis"],
             ],
         ]
+        if !isNamed {
+            request["title"] = "Request for health data"; request["requester"] = "No name given"
+            request["purpose"] = "Not given"; request["contact"] = "Not given"
+        }
         if let server { request["destination"] = ["name": "Eastside", "url": "https://\(server)/upload"] }
         let data = try JSONSerialization.data(withJSONObject: request).base64EncodedString()
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
@@ -143,6 +164,16 @@ final class DataRequestScreensTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
     }
 
+    func testAFileRequestWithoutANameSaysSo() throws {
+        let app = launchConnections()
+        try openFileRequest(in: app, server: nil, isNamed: false)
+        XCTAssertTrue(app.staticTexts["No name given"].isHittable)
+        XCTAssertFalse(says("Not given", in: app).exists, "what was left out is not shown as a reason")
+        XCTAssertFalse(says("Request for health data", in: app).exists)
+        capture(app, "File request without a name")
+        app.navigationBars["Request"].buttons["Cancel"].tap()
+    }
+
     func testAFileRequestForAServerSaysWhatContinueAgreesTo() throws {
         let app = launchConnections()
         try openFileRequest(in: app, server: "uploads.example.invalid")
@@ -153,6 +184,20 @@ final class DataRequestScreensTests: XCTestCase {
             "the server is named, not only its nickname, before anyone scrolls")
         capture(app, "File request for a server")
         app.navigationBars["Request"].buttons["Cancel"].tap()
+    }
+
+    func testAFriendsRequestSaysWhatWasLeftOut() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsPreviewGroupReview", "friend", "-onboardingCompleted", "YES"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Share your data?"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["No name given"].exists)
+        capture(app, "Friend's request")
+        let row = says("Not specified", in: app)
+        for _ in 0..<3 where !row.exists { app.swipeUp() }
+        XCTAssertTrue(row.exists)
+        XCTAssertFalse(says("Not given", in: app).exists)
+        capture(app, "Friend's request, end")
     }
 
     func testAGroupRequestSaysWhenItEnds() {

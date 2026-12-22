@@ -25,6 +25,21 @@ export function periodText(startAt: number, endAt: number, openEnd: string): str
   const start = new Date(startAt).toLocaleString();
   return endAt === NO_END ? `From ${start}, ${openEnd}` : `From ${start} to ${new Date(endAt).toLocaleString()}`;
 }
+/**
+ * How long PulsHealth keeps what arrives when a request sets no time: a hundred
+ * years, so everything that counts days goes on counting. The app reads the same
+ * number (`CollectionRequest.openRetention`), and a version that does not know it
+ * shows the days, so nobody agrees to less than they get.
+ */
+export const OPEN_RETENTION = 36500;
+export function retentionText(days: number): string {
+  return days === OPEN_RETENTION ? "Kept for: not specified" : `Retained for ${days} days after receipt`;
+}
+/**
+ * What the app writes where whoever asks left out what it is for
+ * (`DataRequest.notGiven`): a request always has every field.
+ */
+export const NOT_GIVEN = "Not given";
 export interface CollectionList { requests: CollectionRequest[]; enrollments: Enrollment[] }
 export function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected an object.");
@@ -65,7 +80,8 @@ export function definition(value: unknown): RequestDefinition {
     purpose: string(v.purpose, "purpose", 2000), contact: string(v.contact, "contact", 254),
     consentText: string(v.consentText, "consent details", 5000),
     historyDays: integer(v.historyDays, "history days", 3650), durationDays: integer(v.durationDays, "duration days", 365),
-    retentionDays: integer(v.retentionDays, "retention days", 365), metrics: metrics(v.metrics),
+    retentionDays: v.retentionDays === OPEN_RETENTION ? OPEN_RETENTION : integer(v.retentionDays, "retention days", 365),
+    metrics: metrics(v.metrics),
   };
 }
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

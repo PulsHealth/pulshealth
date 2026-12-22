@@ -24,15 +24,13 @@ struct AskForDataView: View {
         let expires: Date?
     }
 
-    /// What has to be filled in before there can be a link.
+    /// What has to be filled in before there can be a link. Who asks and why is
+    /// not: it may be one friend asking another.
     private var missing: [String] {
-        var fields = [
-            ("your name", draft.organizer), ("what it’s for", draft.purpose), ("a way to reach you", draft.contact),
-        ]
-        if draft.isOngoing { fields.append(("who can see their data", draft.consent)) }
-        if !draft.isOngoing, file.sends { fields.append(("your server’s address", file.endpoint)) }
-        return (draft.metrics.isEmpty ? ["the data"] : [])
-            + fields.filter { $0.1.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.map(\.0)
+        var fields: [String] = []
+        if draft.metrics.isEmpty { fields.append("the data") }
+        if !draft.isOngoing, file.sends, line(file.endpoint).isEmpty { fields.append("your server’s address") }
+        return fields
     }
 
     /// The first type on the list that PulsHealth can't collect.
@@ -145,9 +143,13 @@ struct AskForDataView: View {
     @ViewBuilder private var collection: some View {
         LabeledContent("Sent to", value: "PulsHealth server")
         Picker("Kept for", selection: $draft.retention) {
-            // A draft may hold a number that is not on the menu.
-            ForEach(Set([7, 30, 90, 180, 365, draft.retention]).sorted(), id: \.self) { Text("\($0) days").tag($0) }
+            // A draft may hold a number that is not on the menu. No set time is
+            // the highest, so it comes last.
+            ForEach(Set([7, 30, 90, 180, 365, CollectionRequest.openRetention, draft.retention]).sorted(), id: \.self) {
+                Text($0 == CollectionRequest.openRetention ? "Not specified" : "\($0) days").tag($0)
+            }
         }
+        .accessibilityIdentifier("askForData.keptFor")
     }
 
     private func load() {
@@ -169,16 +171,19 @@ struct AskForDataView: View {
         Task { await createCollection() }
     }
 
-    private func line(_ text: String) -> String {
-        text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+    /// What was typed, on one line, or the words for a field left empty.
+    private func line(_ text: String, or missing: String = "") -> String {
+        let line = text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        return line.isEmpty ? missing : line
     }
 
     private func createFileRequest() {
         do {
-            let name = line(draft.organizer)
+            let name = line(draft.organizer, or: DataRequest.noName)
             let request = DataRequest(
-                title: DataRequest.title(from: name), requester: name, purpose: line(draft.purpose),
-                contact: line(draft.contact), startDay: DataRequest.day(file.start), endDay: DataRequest.day(file.end),
+                title: DataRequest.title(from: name), requester: name,
+                purpose: line(draft.purpose, or: DataRequest.notGiven),
+                contact: line(draft.contact, or: DataRequest.notGiven), startDay: DataRequest.day(file.start), endDay: DataRequest.day(file.end),
                 metrics: draft.metrics.map { .init(type: $0.type, function: AggregateFunction(rawValue: $0.function)) },
                 format: file.format, destination: try file.destination())
             made = MadeRequest(link: try request.link(), expires: request.expiresAt)
@@ -204,9 +209,11 @@ struct AskForDataView: View {
             asked.contact = line(draft.contact); asked.consent = line(draft.consent)
             let period = try asked.period()
             // The service wants the two day counts even though the dates decide.
+            let name = line(asked.organizer, or: DataRequest.noName)
             let definition = Definition(
-                title: DataRequest.title(from: asked.organizer), organizer: asked.organizer, kind: "general",
-                purpose: asked.purpose, contact: asked.contact, consentText: asked.consentText, mode: "ongoing",
+                title: DataRequest.title(from: name), organizer: name, kind: "general",
+                purpose: line(asked.purpose, or: DataRequest.notGiven),
+                contact: line(asked.contact, or: DataRequest.notGiven), consentText: asked.consentText, mode: "ongoing",
                 historyDays: 30, durationDays: 90, retentionDays: asked.retention, metrics: asked.metrics,
                 startAt: period.startAt, endAt: period.endAt)
             let response: CollectionResponse<CollectionRequest> =
@@ -232,7 +239,7 @@ struct RequestField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField(title, text: $text, prompt: Text("Required"))
+            TextField(title, text: $text, prompt: Text("Optional"))
                 // The prompt replaces the title, so VoiceOver would hear only that.
                 .accessibilityLabel(title)
         }
