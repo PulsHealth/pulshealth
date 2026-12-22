@@ -1,23 +1,14 @@
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { BrandMark } from "@/components/BrandMark";
-import type { Collection, Org } from "@/lib/business/collections";
+import { type Collection, hasEnded, isOver, type Org } from "@/lib/business/collections";
+import { currentStaff } from "@/lib/business/staff";
+import { OrgTile } from "./OrgTile";
 import "./business.css";
 
-export function OrgTile({ org, size = 40 }: { org: { id: string; name: string; hasLogo: boolean }; size?: number }) {
-  return org.hasLogo ? (
-    // Served by this viewer from the business's own upload; nothing to optimise.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="biz-tile" src={`/v1/logo/${org.id}`} alt="" width={size} height={size} />
-  ) : (
-    <div className="biz-tile" aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.45 }}>
-      {org.name.slice(0, 1).toUpperCase()}
-    </div>
-  );
-}
-
-const Brand = () => (
-  <Link className="biz-brand" href="/business">
+const Brand = ({ home }: { home: string }) => (
+  <Link className="biz-brand" href={home}>
     <BrandMark size={26} />
     <div>
       PulsHealth <span>Enterprise</span>
@@ -25,107 +16,167 @@ const Brand = () => (
   </Link>
 );
 
-/** A public page: the offer, the waitlist, the terms. */
-export function PublicFrame({ children, signedIn = false }: { children: React.ReactNode; signedIn?: boolean }) {
+/** A public page: the offer, the documentation, the terms. */
+export async function PublicFrame({ children }: { children: React.ReactNode }) {
+  const signedIn = (await currentStaff().catch(() => null)) !== null;
   return (
     <div className="biz">
       <header className="biz-header">
-        <Brand />
+        <Brand home={signedIn ? "/business/home" : "/business"} />
         <nav aria-label="Main">
-          <Link href="/business#plans">Plans</Link>
+          {!signedIn && <Link href="/business#how">How it works</Link>}
+          {!signedIn && <Link href="/business#plans">Prices</Link>}
           <Link href="/business/docs">Developers</Link>
-          <a href="mailto:support@pulshealth.com">Contact</a>
-          <Link href={signedIn ? "/business/home" : "/login?next=%2Fbusiness%2Fhome"}>{signedIn ? "Your business" : "Sign in"}</Link>
+          <Link href="/business/contact">Contact</Link>
+          <Link href={signedIn ? "/business/home" : "/login?next=%2Fbusiness%2Fhome"} className="biz-btn small">{signedIn ? "Your business" : "Sign in"}</Link>
         </nav>
       </header>
       <main style={{ flex: 1 }}>{children}</main>
       <footer className="biz-footer">
-        Using PulsHealth for yourself?{" "}
-        <a className="biz-link" href="https://pulshealth.com">The app and its prices are on pulshealth.com</a>
+        <nav aria-label="More">
+          <Link href="/business/docs">Developers</Link>
+          <Link href="/business/link">Free link</Link>
+          <Link href="/business/terms">Terms</Link>
+          <Link href="/business/data-agreement">Data agreement</Link>
+          <a href="https://pulshealth.com/privacy">Privacy</a>
+          <Link href="/business/contact">Contact</Link>
+          <a href="https://pulshealth.com">PulsHealth for yourself</a>
+        </nav>
       </footer>
     </div>
   );
 }
 
-const TABS = [
-  ["people", "People"],
-  ["invite", "Invite"],
-  ["collected", "What is collected"],
-  ["developers", "Developers"],
-] as const;
-
 const Signed = ({ org }: { org: Org }) => (
   <div className="biz-org">
     <span>{org.name}</span>
-    <OrgTile org={org} />
+    <Link href="/business/settings" aria-label="Your business’s settings"><OrgTile org={org} /></Link>
     <form method="post" action="/api/auth/logout">
       <button className="biz-btn small quiet" type="submit">Sign out</button>
     </form>
   </div>
 );
 
-/** A signed-in business's page. */
+const ICONS = {
+  home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
+  people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7.5M18 14.5c2.5 1 4 3.5 4 6.5",
+  collections: "M4 7h16M4 12h16M4 17h10",
+  developers: "M8 6l-6 6 6 6M16 6l6 6-6 6",
+  settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M14 4v4M6 10v4M12 16v4",
+  help: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z",
+} as const;
+const Icon = ({ name }: { name: keyof typeof ICONS }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
+);
+
+const NAV = [
+  ["home", "Home"],
+  ["people", "People"],
+  ["collections", "Collections"],
+  ["developers", "Developers"],
+  ["settings", "Settings"],
+] as const;
+const TABS = [
+  ["people", "People"],
+  ["invite", "Invite"],
+  ["collected", "Setup"],
+] as const;
+const LISTED = 6;
+
+/** A signed-in business's page. With `current`, a page about that collection. */
 export function Console({
   org,
   collections = [],
   current,
   tab,
+  actions,
   children,
 }: {
   org: Org;
   collections?: Collection[];
   current?: Collection;
-  tab?: (typeof TABS)[number][0] | "plan" | "new";
+  tab: (typeof NAV)[number][0] | (typeof TABS)[number][0];
+  /** Beside a collection's title. */
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const shown = current ?? collections[0];
-  const here = (t: string) => (tab === t ? ("page" as const) : undefined);
+  const section = current ? "collections" : tab;
+  // Nothing but settings is open once a plan ended, and nothing to list before the agreement.
+  const nav = hasEnded(org) ? NAV.filter(([key]) => key === "settings") : NAV;
+  const open = collections.filter((c) => !isOver(c) || c.id === current?.id);
   return (
     <div className="biz">
       <header className="biz-header">
-        <Brand />
+        <Brand home={hasEnded(org) ? "/business/settings/plan" : "/business/home"} />
         <Signed org={org} />
       </header>
       <div className="biz-body">
-        <nav className="biz-nav" aria-label="Collection">
-          <details className="biz-switch">
-            <summary>
-              <span>
-                <span className="biz-small biz-muted">Collection</span>
-                <b>{current ? current.title : tab === "new" ? "New collection" : "Choose one"}</b>
-              </span>
-              <span aria-hidden="true">▾</span>
-            </summary>
-            <div className="menu">
-              {collections.map((c) => (
-                <Link key={c.id} href={`/business/c/${c.publicId}/people`}>
-                  {c.title}
-                  {c.status === "closed" && <span className="biz-muted"> · closed</span>}
-                </Link>
-              ))}
-              <Link href="/business/new">＋ New collection</Link>
-            </div>
-          </details>
-          {shown &&
-            TABS.map(([key, label]) => (
-              <Link key={key} href={`/business/c/${shown.publicId}/${key}`} aria-current={here(key)}>
-                {label}
-              </Link>
-            ))}
-          <Link href="/business/plan" aria-current={here("plan")}>Plan and settings</Link>
+        <nav className="biz-nav" aria-label="Your business">
+          {nav.map(([key, label]) => (
+            <Fragment key={key}>
+              <Link href={`/business/${key}`} aria-current={section === key ? (current ? "true" : "page") : undefined}><Icon name={key} />{label}</Link>
+              {key === "collections" && open.length > 0 && (
+                <div className="sub">
+                  {open.slice(0, LISTED).map((c) => <Link key={c.id} href={`/business/c/${c.publicId}/people`} aria-current={c.id === current?.id ? "page" : undefined}>{c.title}</Link>)}
+                </div>
+              )}
+            </Fragment>
+          ))}
+          <Link href="/business/contact" className="last"><Icon name="help" />Contact us</Link>
         </nav>
-        <main className="biz-main">{children}</main>
+        <main className="biz-main">
+          {current && (
+            <div>
+              <div className="biz-between">
+                <div style={{ minWidth: 0 }}>
+                  <p className="biz-small"><Link className="biz-link" href="/business/collections">Collections</Link></p>
+                  <h1 style={{ overflowWrap: "anywhere" }}>{current.title}</h1>
+                </div>
+                {actions && <div className="biz-row">{actions}</div>}
+              </div>
+              <nav className="biz-tabs" aria-label="This collection">
+                {TABS.map(([key, label]) => <Link key={key} href={`/business/c/${current.publicId}/${key}`} aria-current={tab === key ? "page" : undefined}>{label}</Link>)}
+              </nav>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );
 }
 
-/** A signed-in page before there is anything to navigate. */
+const SETTINGS = [
+  ["", "Business"],
+  ["team", "Team"],
+  ["privacy", "Privacy and consent"],
+  ["plan", "Plan"],
+  ["agreement", "Agreement"],
+  ["account", "Your sign-in"],
+] as const;
+
+/** One page of a business's settings. */
+export function Settings({ org, collections, page, children }: { org: Org; collections: Collection[]; page: (typeof SETTINGS)[number][0]; children: React.ReactNode }) {
+  const shown = hasEnded(org) ? SETTINGS.filter(([key]) => key === "plan" || key === "account") : SETTINGS;
+  return (
+    <Console org={org} collections={collections} tab="settings">
+      <div>
+        <h1>Settings</h1>
+        <nav className="biz-tabs" aria-label="Settings">
+          {shown.map(([key, label]) => <Link key={key} href={`/business/settings${key && `/${key}`}`} aria-current={page === key ? "page" : undefined}>{label}</Link>)}
+        </nav>
+      </div>
+      {children}
+    </Console>
+  );
+}
+
+/** Signing the agreement: one thing to do, so no menu. */
 export function SetupFrame({ org, children }: { org: Org; children: React.ReactNode }) {
   return (
     <div className="biz">
       <header className="biz-header">
-        <Brand />
+        <Brand home="/business/home" />
         <Signed org={org} />
       </header>
       <main style={{ flex: 1 }}>{children}</main>

@@ -11,6 +11,10 @@ It is part of the web viewer, off unless the operator turns it on
 joins a collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
 one has to do.
 
+A business without a page for its privacy notice can give the text instead.
+The viewer then shows it at `/business/notice/<id>` and `privacyUrl` is that
+address, so the app needs nothing new.
+
 ## Try it
 
 ```bash
@@ -38,6 +42,21 @@ everything on Ctrl+C.
 What a collection asks for cannot change once someone has joined, because it is
 what they agreed to. Ending a plan closes the pages and the API; each phone is
 told, and goes on within its person's own limits.
+
+## The pages
+
+Someone signed in to a business lands on `/business/home`: how many people are
+connected, who needs help, and what happened lately, across every open
+collection. People, collections, developers and settings sit beside it.
+
+- **Team.** The owner, whose account was made at approval, adds up to 20
+  teammates in Settings and sends each a link that works once, for 7 days.
+  They can do everything except change the team. Removing one deletes their
+  account.
+- **Email alerts.** At most once a day, an email to the business when somebody
+  has newly needed help since the last one. It gives numbers, never a name.
+  Settings turns it off.
+- **Contact.** `/business/contact` emails the operator and stores nothing.
 
 ## The business's server
 
@@ -128,6 +147,9 @@ person. Keep the `memberToken` in the Keychain.
   "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
 ```
 
+Ask before sending, at most once a minute, so that a pause or a removal is heard
+before the next reading goes. Without an answer, go on.
+
 Send readings to `server` with the sync protocol, only while `sending` is true,
 only what `selection` names, and nothing recorded before `historyStart`.
 
@@ -147,7 +169,8 @@ there was nothing to send. The answer is the connection, which may have changed.
   "appVersion": "2.8", "iosVersion": "27.0", "backgroundRefresh": true, "readableSince": null, "serverError": null, "finished": false }
 ```
 
-- Count only what the business's server acknowledged since the last check-in.
+- Count only what the business's server acknowledged since the last check-in, and
+  each reading, day and route once, however often it is sent.
 - `empty: true` means a query for the type returned nothing **at all**, not only
   nothing new. A type that used to have readings then shows as probably off.
 - `readableSince` is the earliest date iOS lets the app read, when it is limited.

@@ -103,8 +103,8 @@ public actor HealthSyncEngine {
         var estimatedTotal: Int?
     }
 
-    /// Whether a type still backfilling sends its recent window ahead of the
-    /// sweep (`RecentSampleWindow`). Right for anything that feeds a server;
+    /// Whether a type or aggregate still backfilling sends its recent window
+    /// ahead of the sweep (`RecentSampleWindow`, `syncRecentAggregates`). Right for anything that feeds a server;
     /// wrong for a destination where a sample sent twice is a duplicate row.
     let recentWindowFirst: Bool
 

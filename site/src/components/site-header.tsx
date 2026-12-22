@@ -17,6 +17,7 @@ const primary = [
   { title: "Consulting", href: "/consulting/" },
 ]
 const secondary = [
+  { title: "For businesses", href: "/business/" },
   { title: "Self-hosting", href: "/server/" },
   { title: "Support & FAQ", href: "/support/" },
   { title: "About", href: "/about/" },

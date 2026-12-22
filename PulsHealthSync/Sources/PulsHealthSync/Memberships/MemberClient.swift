@@ -60,8 +60,8 @@ public struct MemberClient: Sendable {
         return (try Self.decode(Joined.self, answer).memberToken, try Self.decode(MemberConnection.self, answer))
     }
 
-    func connection(token: String) async throws -> MemberConnection {
-        try await call("GET", "connection", token: token)
+    func connection(token: String, timeout: TimeInterval? = nil) async throws -> MemberConnection {
+        try await call("GET", "connection", token: token, timeout: timeout)
     }
 
     func checkIn(_ checkIn: MemberCheckIn, token: String) async throws -> MemberConnection {
@@ -78,9 +78,9 @@ public struct MemberClient: Sendable {
     }
 
     private func call<Answer: Decodable>(
-        _ method: String, _ path: String, token: String? = nil, body: Data? = nil
+        _ method: String, _ path: String, token: String? = nil, body: Data? = nil, timeout: TimeInterval? = nil
     ) async throws -> Answer {
-        try Self.decode(Answer.self, await data(method, path, token: token, body: body))
+        try Self.decode(Answer.self, await data(method, path, token: token, body: body, timeout: timeout))
     }
 
     private static func decode<Answer: Decodable>(_ type: Answer.Type, _ data: Data) throws -> Answer {
@@ -88,11 +88,14 @@ public struct MemberClient: Sendable {
         catch { throw Failure.refused(status: 200, code: "unreadable", message: "PulsHealth needs an update to open this.") }
     }
 
-    private func data(_ method: String, _ path: String, token: String? = nil, body: Data? = nil) async throws -> Data {
+    private func data(
+        _ method: String, _ path: String, token: String? = nil, body: Data? = nil, timeout: TimeInterval? = nil
+    ) async throws -> Data {
         guard let url = URL(string: "\(base)/v1/\(path)") else { throw Failure.unreachable }
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.httpBody = body
+        if let timeout { request.timeoutInterval = timeout }
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         let answer: Data

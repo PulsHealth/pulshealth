@@ -137,7 +137,9 @@ struct RootView: View {
         }
         .onChange(of: model.memberships.connectionToOpen) { _, id in
             guard let id else { return }
-            syncPath = [.member(id)]; selection = .sync
+            selection = .sync
+            // After the tab is there: a page pushed with it has no title.
+            Task { syncPath = [.member(id)] }
             model.memberships.connectionToOpen = nil
         }
         .onChange(of: model.sharing.returnToConnections) {
