@@ -17,6 +17,7 @@ export interface CatalogType {
   kind: "quantity" | "category" | "workout" | "activitySummary" | string;
   unit: string | null;
   minimumIOS: string;
+  allowedAggregateFunctions: string[];
   displayName: string;
   group: string;
 }

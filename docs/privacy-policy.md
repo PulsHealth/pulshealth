@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-21**
+**Last updated: 2026-12-22**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -60,8 +60,9 @@ Save & Apply; signing in alone uploads no Health data.
   to the database you configure and apply. The Export tab writes files for the
   iOS share sheet. A one-time Data Request writes a ZIP and either opens that
   share sheet or, after you review the destination and tap **Generate & Send**,
-  uploads it directly to that HTTPS destination. Opening or scanning a request
-  alone reads and sends no health data.
+  uploads it directly to that HTTPS destination. A one-time link sends one copy
+  to the server it names after you review it and tap **Continue**. Opening or
+  scanning a request or a link alone reads and sends no health data.
 - **No analytics, no advertising, no tracking, no third-party SDKs.** The app
   and its `PulsHealthSync` library have zero third-party dependencies. Nothing
   profiles you for advertising. Exports and sync contain the identifiers described below.
@@ -202,6 +203,21 @@ pulshealth.com, which reads it in your browser: the part with the server, token
 and user ID follows a `#`, which browsers do not send, and that page loads no
 analytics.
 
+**One-time links.** A link can also ask for one copy of some of your Health data
+for fixed dates. The app shows the server's address, each type and the dates, and
+you can switch off any type. Nothing is read or sent until you tap Continue.
+Continue tests the connection, asks iOS for access to the types you left on, and
+sends that copy to that server. Nothing is sent after it, no connection is saved,
+and your own sync and its database do not change. The copy goes under a random
+device ID made for it, without the name, email address, date of birth and sex you
+may have entered in the app. Readings include the name of the app or device that
+recorded them. As with setup links, PulsHealth does not check who runs the
+server, and what it receives is held by whoever runs it, under their own policies.
+The app cannot take a copy back. The link can lead through a page on
+pulshealth.com that works the same way as the one for setup links. The page there
+that makes links works in the browser alone: what is typed into it is not sent to
+the developer, and it loads no analytics.
+
 Plain `http://` is permitted **only** for hosts on your local network
 (`localhost`, `*.local`, and the private IP ranges `10.x`, `172.16–31.x`,
 `192.168.x`), because a self-hosted database commonly lives on a home network
@@ -230,6 +246,12 @@ uploaded server data or revoke credentials on the server.
   removes it. That file carries the same protection as the rest of the app's
   data: unreadable until the first unlock after a restart, and excluded from
   device and iCloud backups, so a parked token is never carried off the phone.
+- **Copies you sent with a one-time link** — one file listing, for each copy, the
+  server's address, the user ID in the link, when it was sent, its dates and its
+  data types. It holds no readings and no token, is excluded from backups, and is
+  not sent anywhere. You can remove an entry in Connections → Connection history.
+  While a copy is being sent, a temporary file records how far it got; it holds no
+  readings and is deleted when you close the link or at the next launch.
 - **Sync state** — one file, `sync-state.json`, in the app's private container,
   holding your saved database configurations, optional connection names and their separate sync progress. Connection names stay on this iPhone and are never uploaded.
   Only the selected active database receives automatic uploads. Each saved
@@ -404,12 +426,14 @@ with the recipient under their own policies.
 
 ## Camera
 
-The app uses the camera to read database pairing and Data Request QR codes.
+The app uses the camera to read QR codes for database pairing, Data Requests
+and one-time links.
 The camera runs only while the scanning screen is open. No photo or video frame
 is recorded, stored, or transmitted. Only the decoded text leaves the scanner.
 If you decline camera access you can enter or paste a link instead. A pairing
 link asks for confirmation before filling database fields; a setup link shows
-the server and the data it asks for before it applies anything; a request link shows
+the server and the data it asks for before it applies anything; a one-time link
+shows the server, the data and the dates before it sends anything; a request link shows
 its data, dates and destination before you choose to generate or send anything.
 
 ## Health data and Apple's rules
@@ -418,8 +442,8 @@ PulsHealth does not use HealthKit data for advertising, marketing, or
 data-mining purposes, and does not sell HealthKit data. Uploads go to
 the database you set up — your own, or the PulsHealth database if you chose
 it, where the developer holds it for you as described
-[below](#if-you-use-the-developers-viewer) — and an exported file goes only
-where you send it, including a request destination you approve. Likewise, the only AI assistant that reads data from the
+[below](#if-you-use-the-developers-viewer) — and an exported file or a one-time
+copy goes only where you send it, including a destination you approve. Likewise, the only AI assistant that reads data from the
 PulsHealth database is one you connected and approved yourself, and it can
 be revoked at any time.
 

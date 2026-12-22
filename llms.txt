@@ -52,7 +52,7 @@ Read the [database guide](docs/database-guide.md) before writing SQL or drawing 
 ## Build an integration
 
 - [Puls Sync Protocol v1](docs/protocol/README.md): implement a receiver; schemas, canonical units, idempotency and retries.
-- [Setup links](docs/setup-links.md): one link that connects the app to your receiver and asks for the types you need.
+- [Setup links](docs/setup-links.md): one link that connects the app to your receiver and asks for the types you need, ongoing or as one copy for fixed dates.
 - [Type catalog](docs/protocol/catalog.json): generated HealthKit identifiers, kinds, units and allowed aggregate functions.
 - [Catalog field guide](docs/protocol/catalog.md): meaning and generation of the vocabulary.
 - [Python/SQLite receiver](examples/receivers/python-sqlite/README.md): a minimal alternative backend.

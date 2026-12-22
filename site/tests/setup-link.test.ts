@@ -65,3 +65,27 @@ test("the page that holds a token is never measured", () => {
   assert.ok(!isUnmeasuredPage("/docs/setup/") && !isUnmeasuredPage("/"));
   assert.equal(sanitizeSitePayload("event", { name: "app_store_click" }, "/setup/"), false);
 });
+
+const weight = "&types=HKQuantityTypeIdentifierBodyMass";
+
+test("a one-time link opens the app's one-time review, never a pairing", () => {
+  const read = readSetupLink(link("https://sync.example.test", `${weight}&workouts=routes&from=2026-11-22&to=2026-12-21&note=hi`), "once");
+  assert.ok(read.state === "ready");
+  assert.equal(read.appLink, `puls://once?url=https%3A%2F%2Fsync.example.test&token=t&user=${user}`
+    + "&types=HKQuantityTypeIdentifierBodyMass&workouts=routes&from=2026-11-22&to=2026-12-21");
+  const setup = readSetupLink(link("https://sync.example.test", `${weight}&from=2026-11-22`));
+  assert.ok(setup.state === "ready" && setup.appLink.startsWith("puls://pair?") && !setup.appLink.includes("from"));
+});
+
+test("a one-time link the app would refuse is not offered", () => {
+  for (const rest of [
+    "", "&types=,", "&workouts=routes", `${weight}&from=`, `${weight}&from=2026-02-30`, `${weight}&to=1-2-2026`,
+    `${weight}&from=2026-12-02&to=2026-12-01`,
+  ]) assert.deepEqual(readSetupLink(link("https://sync.example.test", rest), "once"), { state: "broken" }, rest);
+  assert.deepEqual(readSetupLink("", "once"), { state: "none" });
+  assert.equal(readSetupLink(link("https://sync.example.test", `${weight}&from=2026-12-01&to=2026-12-01`), "once").state, "ready");
+});
+
+test("no page that holds a token is measured", () => {
+  for (const page of ["/once", "/once/", "/link-builder/"]) assert.ok(isUnmeasuredPage(page), page);
+});

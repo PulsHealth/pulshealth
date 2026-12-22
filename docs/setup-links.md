@@ -6,6 +6,11 @@ eighty. They see one screen with your server's address and everything the link
 asks for, switch off what they do not want to send, and tap **Continue**. iOS
 then asks for Health access and the sync starts.
 
+If you need the data once and not every day, use a
+[one-time link](#one-time-links) instead. The
+[link builder](https://pulshealth.com/link-builder/) makes both kinds in your
+browser.
+
 It is for anyone who receives Health data on a server of their own: a coach or
 clinic with an app, a study, or a household setting up a second phone. For data
 collected through PulsHealth's own server, see
@@ -117,3 +122,53 @@ Allow for three things:
 - **Sending a link again changes the selection.** For the server and user
   already in use, Continue replaces the token and the chosen data, and keeps the
   progress so far.
+
+## One-time links
+
+A one-time link asks for one copy of someone's data for fixed dates. The app
+sends it and is done: no connection is saved, nothing is sent later, and
+whatever the person already syncs, and where, stays as it is.
+
+```
+https://pulshealth.com/once/#url=…&token=…&user=…&types=…&daily=…&workouts=…&from=…&to=…
+puls://once?url=…&token=…&user=…&types=…&daily=…&workouts=…&from=…&to=…
+```
+
+It is a link of its own kind, not a setup link with an option, so that an older
+version of the app refuses it instead of starting an ongoing sync.
+
+The items are the same as above, with two differences. `types` or `daily` is
+required, and there are two more:
+
+| Item | Required | Value |
+|---|---|---|
+| `from` | no | The first day, as `YYYY-MM-DD`. Without it, the copy starts 30 days before its end. |
+| `to` | no | The last day, as `YYYY-MM-DD`, included. Without it, the copy ends with yesterday. |
+
+- Days are whole days in the time zone of the phone. A day that is not over yet
+  is not sent, so `to` never reaches past yesterday.
+- A link with a date the app cannot read, or a `from` after its `to`, is refused
+  as a whole.
+- On the Free plan a copy may have any number of types and reaches back 30 days.
+  If the link asks for older days, the person sees which dates will be sent. If
+  all of them are older, they cannot continue without Pro.
+
+### What your server receives from it
+
+1. The same connection test as for a setup link.
+2. Ordinary batches ([protocol](protocol/README.md)), under a device ID made up
+   for this copy. They hold no `profile` line and no deletions.
+
+**The protocol has no "finished" message.** The app shows the person when your
+server has confirmed everything. If the upload is interrupted, they can continue
+from the last confirmed batch. If they open the link again later, the app says
+when it last sent a copy and sends another if they continue. A reading arrives
+under the same ID each time, so a receiver that follows the protocol stores it
+once.
+
+Use a separate token for each link and switch it off when you have the copy.
+Until then the link works for anyone who holds it.
+
+The person keeps a line in the app's connection history: your server's address,
+the date, the days and the types. Removing it there does not delete anything from
+your server, so tell people how to ask you for that.

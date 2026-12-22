@@ -36,8 +36,12 @@ Hosted account calls to action say “Request” because access requires approva
 
 `/setup/` opens a [setup link](../docs/setup-links.md): it names the server,
 helps the reader install the app and hands the link to it. The link follows the
-`#` and stays in the browser. The page is noindex, outside the sitemap and
-loads no analytics.
+`#` and stays in the browser. `/once/` does the same for a
+[one-time link](../docs/setup-links.md#one-time-links), and `/link-builder/`
+makes both kinds in the browser (`src/lib/link-builder.ts`), with the types from
+`docs/protocol/catalog.json`. All three are noindex, outside the sitemap and load
+no analytics, because they hold a token (`isUnmeasuredPage`, checked by
+`scripts/check-export.ts`).
 
 Subscription details stay out of the primary navigation; the footer links to
 Pro and `/pricing/`. These two compact
