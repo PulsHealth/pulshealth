@@ -439,7 +439,7 @@ stamped with when it was last used.
 
 Pairing a phone with one is a single command. It prints the same block the
 shared token gets — URL, token, user ID and a QR code, which the app scans
-with **Scan Pairing Code** on its Database screen (**Connections → + → Your database**
+with **Scan Pairing Code** on its Database screen (**Connections → + → Your server**
 before a database is configured, **Connections → Database** after):
 
 ```bash
