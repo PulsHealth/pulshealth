@@ -269,6 +269,7 @@ struct TypeDataSelectionSheet: View {
                 NavigationStack {
                     ProView(context: .syncTypes(draft.merging(into: model.config).observedTypeIdentifiers.count))
                 }
+                .paywallSheetSize()
             }
             .confirmationDialog("Change this type’s aggregates?", isPresented: $confirmsChanges, titleVisibility: .visible) {
                 Button("Stage Changes") { save() }

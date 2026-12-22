@@ -89,9 +89,11 @@ struct RootView: View {
         }
         .sheet(isPresented: $model.showsPro) {
             NavigationStack { ProView(context: model.proContext) }.environment(model)
+                .paywallSheetSize()
         }
         .sheet(isPresented: $requests.presented, onDismiss: { model.dataRequests.close() }) {
             NavigationStack { FulfillDataRequestView() }.environment(model)
+                .paywallSheetSize()
         }
         .onChange(of: model.dataRequests.pending) { _, _ in presentDataRequest() }
         .onChange(of: model.showsOnboarding) { _, _ in presentDataRequest() }

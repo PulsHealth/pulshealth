@@ -426,3 +426,12 @@ struct ProView: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+extension View {
+    /// For a sheet that shows, or can push, `ProView`. iOS 18 gives iPad sheets
+    /// a short form size, where the pinned Continue bar covers two of the three
+    /// plans. Page size is what iOS 17 already used, and changes nothing on iPhone.
+    @ViewBuilder func paywallSheetSize() -> some View {
+        if #available(iOS 18.0, *) { presentationSizing(.page) } else { self }
+    }
+}
