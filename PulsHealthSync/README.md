@@ -567,8 +567,9 @@ JSONL is therefore the wire format itself (uncompressed batches, concatenated â€
 replayable into `/v1/batches`), and CSV is a per-dataset flattening of the same
 batches. The default dataset layout keeps the product API's shared column lists;
 category labels can be supplied from the caller's vocabulary. `request.csvOptions`
-selects dataset, per-type, combined or daily-summary tables, optional source/device
-and metadata columns, and an optional data-row limit per CSV part. Defaults preserve
+selects dataset, per-type, combined or daily-summary tables, the date format
+(epoch milliseconds, local date and time, or ISO 8601), readable type names,
+record IDs, optional source/device and metadata columns, and an optional data-row limit per CSV part. Defaults preserve
 the existing columns and filenames. JSON and JSONL ignore CSV options. JSON
 is a single array of the same header and record objects as JSONL, streamed one
 batch at a time and closed on successful completion. Daily summary requires

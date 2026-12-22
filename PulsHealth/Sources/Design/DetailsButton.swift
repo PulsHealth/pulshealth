@@ -22,6 +22,8 @@ struct DetailsButton<Content: View>: View {
                     content()
                 }
                 .font(.subheadline)
+                // Not the grey of a section header the button sits in.
+                .foregroundStyle(Color.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
                 .padding(.top, 8)

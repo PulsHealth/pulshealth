@@ -86,7 +86,7 @@ final class AppModel {
     var initialSyncReviewRequested = UUID()
     var showsPro = false
     var proContext: ProContext = .plan
-    let export = ExportModel()
+    let export: ExportModel
     let dataRequests = DataRequestModel()
     let sharing = SharingModel()
     /// Shared on-device review timing, independent of sync and export state.
@@ -198,6 +198,7 @@ final class AppModel {
         self.reviews = ReviewRequests(defaults: defaults)
         self.healthAccess = healthAccess
         self.capabilitiesReader = capabilitiesReader
+        self.export = ExportModel(defaults: defaults)
         self.explore = ExploreModel(engine: engine)
         servers = [ServerModel(
             id: ServerModel.firstID, engine: engine, folder: nil, app: self,
