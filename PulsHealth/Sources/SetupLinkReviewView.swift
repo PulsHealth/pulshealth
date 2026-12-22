@@ -32,6 +32,8 @@ struct SetupLinkReviewView: View {
                 .disabled(model.isAcceptingSetup)
             }
             .contentMargins(.top, 0, for: .scrollContent)
+            // The bar can end exactly where a row does, hiding that there is more.
+            .scrollIndicatorsFlash(onAppear: true)
             .navigationTitle("Setup link")
             .navigationBarTitleDisplayMode(.inline)
             .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)

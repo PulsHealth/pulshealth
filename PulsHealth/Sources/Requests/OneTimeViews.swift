@@ -50,6 +50,8 @@ struct OneTimeLinkView: View {
             .disabled(oneTime.isSending)
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        // The bar can end exactly where a row does, hiding that there is more.
+        .scrollIndicatorsFlash(onAppear: true)
         .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
