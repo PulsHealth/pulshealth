@@ -43,10 +43,10 @@ Export Apple Health data to CSV or JSON in a few taps, or keep it synced to your
 
 ## Description
 
-Limit 4000. Prepared for 2.7; awaiting the maintainer’s approval.
+Limit 4000. Approved for 2.7 on 2026-12-22.
 
 ```
-Export your Apple Health data in a few taps, and keep it synced to the database you choose.
+Export your Apple Health data in a few taps and keep it synced to the database you choose.
 
 EASY EXPORT
 Choose measurements and dates, then export CSV, JSON or JSONL. Open the file in Excel, Numbers, Google Sheets or Python, or attach it to an AI chat. No account or database needed.
@@ -73,7 +73,7 @@ Privacy: https://pulshealth.com/privacy/
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-`[1731/4000]`
+`[1730/4000]`
 
 > 80 is the app's own count on iOS 27 (`docs/protocol/catalog.json`). Two types
 > need iOS 18 and one needs iOS 27, so iOS 17 offers 77. Recount after a catalog
