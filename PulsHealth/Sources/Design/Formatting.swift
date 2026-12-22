@@ -1,4 +1,5 @@
 import Foundation
+import PulsHealthSync
 
 // Formatting helpers shared by views.
 
@@ -28,5 +29,21 @@ extension Date {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
         return formatter.localizedString(for: self, relativeTo: Date())
+    }
+}
+
+extension HealthTypeDescriptor {
+    /// The unit as people say it, for display only: the wire, the exports and
+    /// the database keep `unitString`. Nil for a plain count.
+    var plainUnit: String? {
+        switch unitString {
+        case nil, "count": nil
+        case "count/min": identifier.contains("HeartRate") ? "bpm" : "per min"
+        case "degC": "°C"
+        case "dBASPL": "dB"
+        case "ml/kg*min": "mL/kg·min"
+        case "kcal/hr*kg": "kcal/hr·kg"
+        default: unitString
+        }
     }
 }

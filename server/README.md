@@ -481,7 +481,7 @@ can have a token before their phone has synced — and a mistyped `--user`
 quietly creates a new user; check `list` after. A request with a device
 token acts as that token's user: `X-User-ID` must be absent or equal to it,
 or the request is refused with 403 before the body is read. The app sends
-the user ID set on it (by the pairing code, or under Settings → User), so
+the user ID set on it (by the pairing code, or under Settings → Profile), so
 that must match the token's.
 
 **Order and failure modes.** The shared token is checked first, in memory;

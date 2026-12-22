@@ -231,7 +231,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     /// Writes the server and what is left of the link's request into a copy of
     /// the *applied* configuration.
     ///
-    /// The profile on Settings → User (name, email, date of birth, sex) belongs
+    /// The profile on Settings → Profile (name, email, date of birth, sex) belongs
     /// to the database it was entered for. A link to another one must not carry
     /// it there: nothing on the review asked, and the server on the other end
     /// may be someone else's. The previous database keeps its own copy.

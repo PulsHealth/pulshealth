@@ -277,7 +277,7 @@ struct ProView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 34)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .buttonBorderShape(.roundedRectangle(radius: 14))
                 .controlSize(.large)
                 .disabled(store.isBusy)
@@ -389,7 +389,7 @@ struct ProView: View {
                     Text(isLifetime(selected) ? "Buy Lifetime for \(selected.displayPrice)" : "Subscribe for \(selected.displayPrice) per \(isAnnual(selected) ? "year" : "month")")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .controlSize(.large)
                 .disabled(store.isBusy)
                 .accessibilityIdentifier(isLifetime(selected) ? "pro.buyLifetime" : "pro.subscribe")

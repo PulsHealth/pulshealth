@@ -51,8 +51,9 @@ export function requireBusiness(): BusinessConfig {
 /** Pages reachable without signing in, beyond the machine API under /v1/. */
 export function isPublicBusinessPath(pathname: string): boolean {
   return (
-    ["/business", "/business/waitlist", "/business/terms", "/business/data-agreement", "/business/docs", "/business/link", "/api/business/waitlist"].includes(pathname) ||
-    /^\/(join|fix)\/[A-Za-z0-9-]{4,40}$/.test(pathname)
+    ["/business", "/business/waitlist", "/business/terms", "/business/data-agreement", "/business/docs", "/business/link", "/business/contact", "/api/business/waitlist", "/api/business/contact"].includes(pathname) ||
+    /^\/(join|fix)\/[A-Za-z0-9-]{4,40}$/.test(pathname) ||
+    /^\/business\/notice\/[0-9a-f-]{36}$/.test(pathname)
   );
 }
 

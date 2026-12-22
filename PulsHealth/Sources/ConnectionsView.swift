@@ -20,7 +20,7 @@ struct ConnectionsView: View {
             if !history {
                 if model.sharing.hasSavedDraft {
                     NavigationLink(value: SyncRoute.createRequest) {
-                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.title, status: "Not created", symbol: "square.and.pencil")
+                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.name, status: "Not created", symbol: "square.and.pencil")
                     }
                 }
                 ForEach(model.savedDestinations) { destination in
@@ -73,7 +73,7 @@ struct ConnectionsView: View {
                         .frame(width: 76, height: 76).background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
                     Text("Where should your data go?").font(.title2.bold()).multilineTextAlignment(.center)
                     Text("Connect a server, or share with someone.").foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    NavigationLink("Add a connection", value: SyncRoute.addConnection).buttonStyle(.borderedProminent).controlSize(.large)
+                    NavigationLink("Add a connection", value: SyncRoute.addConnection).filledButtonStyle().controlSize(.large)
                 }.frame(maxWidth: .infinity).padding(.vertical, 48)
             }
             // Quiet, and only once there is something behind it.
@@ -261,7 +261,7 @@ struct ConnectionRouteView: View {
         case .managedDatabase: PulsHealthConnectionSetupView()
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
-        case .createRequest: CreateCollectionRequestView()
+        case .createRequest: AskForDataView()
         case .history: ConnectionsView(path: $path, history: true)
         case .personalDestination(let id):
             if let destination = model.savedDestinations.first(where: { $0.id == id }) { PersonalConnectionView(destination: destination, path: $path) }

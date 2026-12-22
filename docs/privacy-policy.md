@@ -9,7 +9,7 @@ no database, writes it to files you then save or send yourself. This policy
 describes how the app and hosted service handle your data: it reads Apple Health, it uploads to the one database you set
 up, it exports a file when you ask for one, and it can send a one-time export or collect data over time for a request you explicitly approve.
 
-Settings → User also offers optional account sign-in independently of database
+Settings → Profile also offers optional account sign-in independently of database
 sync. It reads your account identity, name, date of birth and biological sex
 from app.pulshealth.com, and sends changes there only when you save them.
 Name, date of birth and biological sex remain optional. Changing your sign-in
@@ -59,7 +59,7 @@ Save & Apply; signing in alone uploads no Health data.
 - **You choose each way health data leaves the phone.** Regular sync uploads
   to the database you configure and apply. The Export tab writes files for the
   iOS share sheet. A one-time Data Request writes a ZIP and either opens that
-  share sheet or, after you review the destination and tap **Generate & Send**,
+  share sheet or, after you review the destination and tap **Continue**,
   uploads it directly to that HTTPS destination. A one-time link sends one copy
   to the server it names after you review it and tap **Continue**. Opening or
   scanning a request or a link alone reads and sends no health data.
@@ -150,7 +150,7 @@ If you fill them in, the app also sends the identity fields you typed into it �
 name, email address, date of birth, biological sex — to the database you choose, including PulsHealth hosting, so
 your data is stored under a person rather than an anonymous row and so
 heart-rate zones can be computed. Every one of those fields starts unset. You
-type them into Settings → User; the app never reads them from Apple Health or
+type them into Settings → Profile; the app never reads them from Apple Health or
 anywhere else, and leaving them blank is fully supported.
 
 Each upload also carries a `deviceID` so your database can tell one phone from
@@ -336,7 +336,7 @@ background.
   from; a JSONL export repeats the
   `deviceID` and app version at the head of each batch, as an upload does. The files do **not** contain the bearer token,
   the database URL, or the name, email address, date of birth or sex from
-  Settings → User.
+  Settings → Profile.
 - **Where they go.** Wherever you send them from the share sheet — Files,
   AirDrop, another app. The app's Copy action is turned off for exports, so the
   files are not placed on the clipboard. Once a file has left the app it is an
@@ -347,9 +347,10 @@ background.
 
 Data requests are a separate, opt-in account feature. An organizer can
 create a request for a person, group or study, with a purpose, contact, consent
-text, specific quantity/category types, raw records or daily summaries, a
-history window, duration and retention period. Opening an invitation does not
-read or upload Health data. After you explicitly approve, the app sends only
+text, specific quantity/category types, raw records or daily summaries, a start,
+an end date or none, and a retention period. One with no end date keeps
+collecting until you stop or the organizer closes it, and says so before you
+agree. Opening an invitation does not read or upload Health data. After you explicitly approve, the app sends only
 the selected scope to the PulsHealth account server for that organizer.
 
 Each enrollment has a separate upload credential in the device-bound Keychain
@@ -373,7 +374,7 @@ their separate retention. Background updates depend on iOS and Health access.
 The app also keeps group creation drafts and locally removed connection IDs in
 protected, backup-excluded files on this iPhone. Drafts contain the organizer's
 entered request details and metric choices, not contributions or credentials.
-They are cleared after successful creation. Native organizer downloads are
+They are cleared once the request exists. Native organizer downloads are
 paged, held in memory for the file picker, and saved only where you choose.
 
 You can request deletion for an individual collection contribution, with or
@@ -390,7 +391,7 @@ information only, and is not verification of identity or research approval.
 
 ## Data Requests
 
-Settings → Create Request makes a self-contained link and QR code describing
+Asking for data once makes a self-contained link and QR code describing
 requested data types, fixed inclusive dates, format, purpose, contact and an
 optional HTTPS upload destination. It contains no health data or app sync
 credentials. Anyone with the link can read and edit its details; requester
@@ -398,10 +399,11 @@ identity is not verified. Links expire after 30 days by default, can be reused
 by multiple people, and cannot be remotely revoked. Request details appear in
 the export manifest, so do not put participant secrets in them.
 
-Opening a request shows its details before any health read. **Generate & Share**
-creates a ZIP and opens the share sheet. **Generate & Send** creates that ZIP
-and uploads it directly to the displayed destination in one action. A partial
-extraction stops for a separate **Send Available Data** choice. Apple Health
+Opening a request shows its details before any health read, and you can switch
+off any type it asks for. **Create File** creates a ZIP and opens the share
+sheet. For a request that names a server, **Continue** creates that ZIP and
+uploads it directly to the displayed server in one action. A file with something
+missing is sent only after a separate **Send What’s There** choice. Apple Health
 can return no records when permission is denied; empty data does not prove
 that access was granted. There is no study enrollment, participant account,
 ongoing synchronization, or research consent process in this feature.
@@ -420,7 +422,7 @@ redirects. The endpoint receives the ZIP, request ID, random submission ID,
 SHA-256 checksum and normal network information such as the IP address.
 PulsHealth confirms delivery only when the endpoint returns a matching receipt;
 this is not verification of the recipient's identity, retention practices, or
-study participation. Retry reuses the same submission ID and file. Cancel stops
+study participation. Trying again reuses the same submission ID and file. Stop ends
 further work but cannot recall a copy already received. Manage received copies
 with the recipient under their own policies.
 
@@ -627,7 +629,7 @@ opens the form), or the developer invites you. What happens to your data:
   OpenTopoMap). Those requests carry no health data, but they do reveal to
   that provider which area the map shows, and the viewer's address.
 - **Leaving.** **Delete my account and data** on the account page (the app's
-  Delete PulsHealth Account, under Settings → User, opens it)
+  Delete Account, under Settings → Profile, opens it)
   disables your account, signs out browsers, disconnects iPhone uploads and
   revokes connected assistants. The service immediately attempts to remove
   your account, profile and stored health records, including derived database
@@ -687,7 +689,11 @@ version of the app joins a business's collection yet.
   support@pulshealth.com to be removed at any time.
 - **Businesses.** For an approved business we store its name, email address,
   logo, privacy notice, what it collects and its server's address, and the
-  name, email address, time and version when it accepted the terms.
+  name, email address, time and version when it accepted the terms. If it adds
+  teammates, we store their email addresses and when they last signed in, until
+  the business removes them. We email the business when someone needs help, with
+  numbers and no names, unless it turns that off. A message sent through the
+  contact form on the business pages reaches us as an email.
 - **People who join a business's collection.** Your readings go from your
   iPhone straight to the business's server. PulsHealth does not receive them.
   We store, for the business, the name or email you type (or only the code it

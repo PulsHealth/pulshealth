@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { memberAction, newLinkForMember } from "@/app/business/actions";
 import { ActionButton, CopyButton, Refresh, When } from "@/components/business/client";
 import { Console } from "@/components/business/Frame";
 import { Avatar, Spark, StatusMark } from "@/components/business/parts";
+import { remindersFor } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { items } from "@/lib/business/definition";
 import { helpFor, helpMessage } from "@/lib/business/help";
 import { eventLabel, fixUrl, memberByRef, memberEvents, memberTypeDays } from "@/lib/business/members";
+import { reminderDue } from "@/lib/business/reminders";
 import { read, requireCollectionPage } from "@/lib/business/staff";
 import { needsHelp } from "@/lib/business/status";
 
@@ -29,13 +30,14 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const gone = m.status === "left" || m.status === "removed";
   const help = needsHelp(m.status) ? helpFor(m) : null;
   const message = help?.forPerson ? helpMessage(m, org.name, fixUrl(requireBusiness(), m.id)) : null;
+  const reminder = m.status === "quiet" ? reminderDue(remindersFor(c), m.lastCheckInAt) : null;
   const hidden = { member: m.id };
   const details: [string, React.ReactNode][] = [
     ["Last check-in", <When key="c" at={m.lastCheckInAt} />],
     ["Background refresh", m.backgroundRefresh === null ? "Not known" : m.backgroundRefresh ? "On" : "Off"],
     ["iOS", m.iosVersion ?? "Not known"],
     ["PulsHealth", m.appVersion ?? "Not known"],
-    ["Covered by your plan", m.covered ? "Yes" : "No, own plan’s limits"],
+    ["Covered by your plan", m.covered ? "Yes" : "No"],
     ["X-User-ID on your server", <span key="u" className="biz-mono biz-small">{m.personId}</span>],
   ];
 
@@ -44,10 +46,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
       <Refresh />
       <div className="biz-between">
         <div>
-          <p className="biz-muted"><Link className="biz-link" href={`/business/c/${c.publicId}/people`}>People</Link> / {m.label}</p>
-          <div className="biz-row" style={{ marginTop: 10 }}>
+                   <div className="biz-row" >
             <Avatar label={m.label} />
-            <h1 style={{ overflowWrap: "anywhere" }}>{m.label}</h1>
+            <h2 style={{ fontSize: 24, lineHeight: "32px", overflowWrap: "anywhere" }}>{m.label}</h2>
             <StatusMark status={m.status} />
           </div>
           <p className="biz-muted" style={{ marginTop: 6 }}>{m.ref && <>Your ID <span className="biz-mono">{m.ref}</span> · </>}Joined <When at={m.joinedAt} day /></p>
@@ -63,16 +64,16 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
       {help && (
         <section className="biz-panel biz-stack" style={{ borderColor: "var(--warn)" }}>
-          <div><h2>{help.title}</h2><p className="biz-soft">{help.why}</p></div>
+          <div><h2>{help.title}</h2><p className="biz-soft">{help.why}</p>{reminder && <p className="biz-soft">{reminder.past ? "Their iPhone was due to remind them on" : "Their iPhone is due to remind them on"} <When at={reminder.at} day />.</p>}</div>
           {message && (
             <>
               <p className="biz-code wrap" style={{ fontFamily: "inherit", fontSize: 14 }}>{message}</p>
-              <div className="biz-row"><CopyButton text={message} label="Copy message" className="biz-btn primary" /><span className="biz-small biz-muted">This page updates by itself when data is back.</span></div>
+              <div className="biz-row"><CopyButton text={message} label="Copy message" className="biz-btn primary" /><span className="biz-small biz-muted">This page updates by itself.</span></div>
             </>
           )}
         </section>
       )}
-      {m.status === "paused" && <p className="biz-msg">{m.pausedBy === "business" ? "You paused this. Nothing is sent until you resume." : "They paused this in the app, and only they can resume it."}</p>}
+      {m.status === "paused" && <p className="biz-msg">{m.pausedBy === "business" ? "You paused this. Nothing is sent until you resume." : "They paused this in the app. Only they can resume it."}</p>}
 
       <section className="biz-panel flush">
         <div className="biz-tablehead"><h2 style={{ flex: 1 }}>What is arriving</h2><span className="biz-small biz-muted">Last 30 days</span></div>

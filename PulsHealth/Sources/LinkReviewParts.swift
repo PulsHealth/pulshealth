@@ -1,20 +1,27 @@
 import SwiftUI
 import PulsHealthSync
 
-// What the reviews of a setup link and of a one-time link have in common: who
-// asks, what is unusual about it, what it asks for, privacy details and Continue. The facts and
-// the wording are `SetupLinkReview`'s.
+// What the reviews of a setup link, a one-time link and a data request have in
+// common: who asks, what is unusual about it, what it asks for, privacy details
+// and Continue. The facts and the wording are each review's own.
 
 /// Who asks.
 struct LinkHeader: View {
+    /// A link's server, or whoever a request says it is from.
     let server: String
     let title: String
+    var symbol = "server.rack"
+    /// A request's own reason, always in quotation marks: anyone can write one.
+    var purpose: String? = nil
+    /// The server a request sends to, when `server` is only who asks. Up here
+    /// because Continue agrees to it, and the list below may be long.
+    var destination: String? = nil
 
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    TypeIcon(symbol: "server.rack", color: .secondary, size: .large)
+                    TypeIcon(symbol: symbol, color: .secondary, size: .large)
                     VStack(alignment: .leading, spacing: 2) {
                         // The whole host, on as many lines as it takes: a
                         // shortened one is how a look-alike address passes.
@@ -30,6 +37,15 @@ struct LinkHeader: View {
                 Text(title)
                     .font(.title2.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
+                if let purpose {
+                    Text(verbatim: "“\(purpose)”").foregroundStyle(.secondary)
+                }
+                if let destination {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "server.rack").foregroundStyle(.secondary).accessibilityHidden(true)
+                        Text("Goes to \(Text(verbatim: destination).bold())").textSelection(.enabled)
+                    }
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             .listRowBackground(Color.clear)
@@ -78,7 +94,7 @@ struct LinkDataSection: View {
                     set: { included in edit { $0.set(item.id, included: included) } }
                 )) {
                     if let descriptor = HealthTypeCatalog.descriptor(for: item.id) {
-                        row(TypeIcon(descriptor), item.name, item.detail)
+                        LinkDataRow(icon: TypeIcon(descriptor), name: item.name, detail: item.detail)
                     }
                 }
                 if item.id == HealthTypeCatalog.workoutIdentifier, review.offersRoutes {
@@ -86,9 +102,9 @@ struct LinkDataSection: View {
                         get: { review.includesRoutes },
                         set: { included in edit { $0.includesRoutes = included } }
                     )) {
-                        row(
-                            TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
-                            "GPS routes", "Where each workout took place, which can show where you live")
+                        LinkDataRow(
+                            icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
+                            name: "GPS routes", detail: "Where each workout took place, which can show where you live")
                     }
                 }
             }
@@ -96,8 +112,15 @@ struct LinkDataSection: View {
             Text("What it asks for")
         }
     }
+}
 
-    private func row(_ icon: TypeIcon, _ name: String, _ detail: String) -> some View {
+/// One thing that is asked for, and how much of it.
+struct LinkDataRow: View {
+    let icon: TypeIcon
+    let name: String
+    let detail: String
+
+    var body: some View {
         HStack(spacing: 12) {
             icon
             VStack(alignment: .leading, spacing: 2) {
@@ -148,11 +171,13 @@ extension View {
 /// Why the last try changed nothing, what Continue agrees to, and Continue.
 struct LinkContinueBar: View {
     let problem: String?
-    let agreement: String
+    /// What tapping the button agrees to, if it agrees to anything.
+    let agreement: String?
     let isBusy: Bool
     let canContinue: Bool
     /// The prefix of the two accessibility identifiers.
     let identifier: String
+    var title = "Continue"
     let action: () -> Void
 
     var body: some View {
@@ -164,25 +189,27 @@ struct LinkContinueBar: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(agreement)
-                .font(.footnote)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                // The bar must leave room for the list it covers.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityIdentifier("\(identifier).agreement")
+            if let agreement {
+                Text(agreement)
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // The bar must leave room for the list it covers.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityIdentifier("\(identifier).agreement")
+            }
             Button(action: action) {
                 ZStack {
                     // The title keeps the button's size while the spinner shows.
-                    Text("Continue").opacity(isBusy ? 0 : 1)
+                    Text(title).opacity(isBusy ? 0 : 1)
                     if isBusy { ProgressView() }
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .filledButtonStyle()
             .controlSize(.large)
             .disabled(isBusy || !canContinue)
-            .accessibilityLabel("Continue")
+            .accessibilityLabel(title)
             .accessibilityIdentifier("\(identifier).continue")
         }
         .linkBar()

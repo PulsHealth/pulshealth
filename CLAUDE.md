@@ -453,9 +453,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   fields as the person's own database, with a warning naming it, and the
   PulsHealth label always shows the host beside it.
   The screen's decisions live in `DatabaseSetup` (it starts from the
-  *applied* configuration). Delete PulsHealth Account (App Review 5.1.1(v),
+  *applied* configuration). Delete Account (App Review 5.1.1(v),
   `/account#delete-account`, whose `id` lives in `web/app/account/page.tsx`)
-  stays in Settings → User whether or not the iPhone is
+  stays in Settings → Profile whether or not the iPhone is
   connected: an iPhone paired through the account page's link in Safari is
   not marked. Changing any of this means changing
   `docs/privacy-policy.md` ("Where it goes", "If you use the developer's
@@ -568,7 +568,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   and never log an address.
 
 - **PulsHealth for businesses never holds a reading** (`docs/business.md`,
-  `web/lib/business/`, `036_business.sql`; off unless `WEB_BUSINESS`). Phones
+  `web/lib/business/`, `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`, `039_business_reminders.sql`; off unless `WEB_BUSINESS`). Phones
   send to the business's own server; here they only check in, and `phone.ts`
   refuses any field it does not name. Every business read or write goes through
   `inOrg(orgId, q => …)` as `business_app`, whose row-level security depends on
@@ -580,7 +580,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `server/ingest/collection_keys_test.go`. A definition cannot change once
   someone joined. Requests to an address a business typed go through
   `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
-  before it, and an account made for a business can pair no iPhone. The privacy
+  before it, and an account made for a business can pair no iPhone. Teammates are
+  accounts too, made and removed only through the owner-checked functions in `038`. The privacy
   policy lists what is stored: change them together.
 
 - **AI assistants connect over OAuth, and the token decides whose data.**

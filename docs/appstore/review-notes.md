@@ -69,7 +69,7 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
 5. Choose types and history, then tap Apply to start syncing. The connection shows its database address and status.
 
-ACCOUNT DELETION: Settings > User > "Delete PulsHealth Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion. No support request is needed.
+ACCOUNT DELETION: Settings > Profile > "Delete Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion. No support request is needed.
 
 WHAT YOU SHOULD SEE
 
@@ -107,7 +107,7 @@ puls://pair links ask for host confirmation, then fill database fields reviewed 
 
 DATA REQUESTS
 
-Settings > Create Request: choose types and dates, leave direct delivery off, create a link, then open it via Settings > Open or Scan Request. Review and tap Generate & Share for a ZIP. There is no ongoing sync, study enrollment or research consent process.
+Connections > + leads to asking someone for their data. Stay on Once, choose types and dates, and create the link. Opening it shows a review; Create File makes a ZIP to share. Ongoing requests need an approved account.
 
 BACKGROUND MODES
 
@@ -159,7 +159,7 @@ approves it, and an email invites them to choose a password. Signing in happens 
 receives is the pairing code the connection page makes for this iPhone. There
 is no third-party or social login, so Sign in with Apple is not required
 (4.8). Creating an account happens in the same sheet (Create Account), not in
-Safari. Deletion (5.1.1(v)): Delete PulsHealth Account under Settings → User, whether or not the iPhone is connected, opens the account page's deletion
+Safari. Deletion (5.1.1(v)): Delete Account under Settings → Profile, whether or not the iPhone is connected, opens the account page's deletion
 section directly (`/account#delete-account`). Delete my account and data signs
 the person out and disconnects their iPhones, then automatically erases the
 account and records, with retry if interrupted. A private receipt page distinguishes
@@ -193,7 +193,7 @@ sheet. The app deletes its copy when the share sheet reports completion, on
 Delete Export, when another export starts, and at every launch. The files hold
 the selected health data plus a manifest with the user ID, the app's random
 device ID, the time zone and row counts — no token, no database URL, and none of
-the name/e-mail/date-of-birth fields from Settings → User. The share sheet's
+the name/e-mail/date-of-birth fields from Settings → Profile. The share sheet's
 Copy action is excluded. CSV offers dataset, per-type, combined and daily-summary
 layouts, category labels, and collapsed optional source/device, metadata and
 row-splitting controls. These do not change JSONL or where data is sent.
@@ -234,7 +234,7 @@ The app does not interpret any of them; it copies them.
 
 Record the six steps above on a device with a little Health data in it, using
 the demo account. Show the sign-in sheet, the Test Connection success row and
-the connection's counter moving, then Delete PulsHealth Account opening the
+the connection's counter moving, then Delete Account opening the
 account page (without deleting), and the Export tab through to the share
 sheet. Do not use a real person's health history.
 
@@ -261,14 +261,16 @@ and are not sent to the developer. This flow does not appear in TestFlight.
 
 ### Data Requests (next release)
 
-Settings → Create Request builds a self-contained link and QR code without a
-HealthKit read. Choose data types, past dates and CSV, JSON or JSONL. Leave delivery
-off to test Generate & Share without a receiver. Open the link or use Settings
-→ Open or Scan Request. Review the request, then generate. Requests with a
-compatible HTTPS endpoint combine generation and sending in one explicit action.
-A partial extraction requires Send Available Data; an unconfirmed receipt allows
-manual retry with the same submission ID. No ongoing collection, participant
-account, institutional verification, or study enrollment is implemented.
+Ask for data, on Once, builds a self-contained link and QR code without a
+HealthKit read. Choose data types, past dates and CSV, JSON or JSONL. Leave Sent
+to at They choose to test without a receiver. Open the link, review the request,
+switch off anything, then tap Create File. Requests that name a compatible HTTPS
+server create and send the file in one explicit action, Continue. A file with
+something missing requires Send What's There; an unconfirmed receipt allows Try
+Again with the same submission ID. Ongoing requests are collected by PulsHealth,
+need an approved account on both sides, and say before Continue when they end or
+that they run until the person stops. No institutional verification or study
+approval is implemented.
 See docs/requests.md for the receiver contract. Use synthetic data for review.
 
 ## Pro purchases

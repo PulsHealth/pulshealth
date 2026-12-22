@@ -383,7 +383,7 @@ for judging what is.
 
 Request links are untrusted, self-contained instructions, not signed invitations
 or study consent. The app bounds and validates the payload, supports fixed past
-dates, and shows the full recipient before Generate & Send. Opening never reads
+dates, and shows the full recipient before Continue, which creates the file and sends it. Opening never reads
 health data. Request generation uses an isolated export engine and fresh user
 and device IDs; source/sample metadata can still identify a person. The manifest
 includes the request. No configured credentials or profile are included.
@@ -417,7 +417,7 @@ The [hosted operations runbook](docs/hosted-operations.md) defines operator acce
 
 ## Optional iPhone account access
 
-Settings → User signs in independently of Health sync. A same-origin protected
+Settings → Profile signs in independently of Health sync. A same-origin protected
 browser POST issues a five-minute one-use code with a SHA-256 PKCE challenge;
 the handoff is bound to the live authorizing browser session and cascades away
 on its revocation or password reset. Exchange locks the account before a fresh

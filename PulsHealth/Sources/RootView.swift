@@ -111,6 +111,10 @@ struct RootView: View {
             #if DEBUG && targetEnvironment(simulator)
             if UserDefaults.standard.bool(forKey: "PulsPreviewSyncReview") {
                 SyncReviewFixtureView()
+            } else if UserDefaults.standard.bool(forKey: "PulsPreviewTypeSync") {
+                TypeSyncPreview()
+            } else if let dates = UserDefaults.standard.string(forKey: "PulsPreviewGroupReview") {
+                CollectionReviewFixtureView(hasNoEnd: dates == "noEnd")
             } else {
                 presentedContent
             }
@@ -170,7 +174,7 @@ struct RootView: View {
             syncPath = [.server(scan: false)]
             selection = .sync
         }
-        // Save & Apply on Settings, the User page, the Database screen or the
+        // Save & Apply on Settings, the Profile page, the Database screen or the
         // Connections tab's Apply bar can all raise the server/user-change prompt; show it
         // above every tab.
         .serverChangePrompt()

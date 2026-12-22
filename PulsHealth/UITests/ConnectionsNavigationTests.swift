@@ -126,6 +126,7 @@ final class ConnectionsNavigationTests: XCTestCase {
         app.navigationBars["Setup link"].buttons["Cancel"].tap()
         XCTAssertTrue(app.navigationBars["Paste a link"].waitForExistence(timeout: 5))
     }
+    /// One place takes every link, and each leads to its own review.
     func testAPastedOneTimeLinkOpensItsReview() {
         let link = "puls://once?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
             + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass"

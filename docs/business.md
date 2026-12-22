@@ -11,6 +11,10 @@ It is part of the web viewer, off unless the operator turns it on
 joins a collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
 one has to do.
 
+A business without a page for its privacy notice can give the text instead.
+The viewer then shows it at `/business/notice/<id>` and `privacyUrl` is that
+address, so the app needs nothing new.
+
 ## Try it
 
 ```bash
@@ -38,6 +42,25 @@ everything on Ctrl+C.
 What a collection asks for cannot change once someone has joined, because it is
 what they agreed to. Ending a plan closes the pages and the API; each phone is
 told, and goes on within its person's own limits.
+
+## The pages
+
+Someone signed in to a business lands on `/business/home`: how many people are
+connected, who needs help, and what happened lately, across every open
+collection. People, collections, developers and settings sit beside it.
+
+- **Team.** The owner, whose account was made at approval, adds up to 20
+  teammates in Settings and sends each a link that works once, for 7 days.
+  They can do everything except change the team. Removing one deletes their
+  account.
+- **Email alerts.** At most once a day, an email to the business when somebody
+  has newly needed help since the last one. It gives numbers, never a name.
+  Settings turns it off.
+- **Reminders.** An ongoing collection's Setup page says when a phone reminds its
+  person that their data stopped: after 7 days and once, unless changed, or
+  never. It can change at any time. The iPhone does it, so the business sees
+  when one is due, not whether it was shown.
+- **Contact.** `/business/contact` emails the operator and stores nothing.
 
 ## The business's server
 
@@ -92,7 +115,8 @@ trusts, because the page's verified name and logo come from there.
     "items": [{ "key": "HKWorkoutTypeIdentifier", "name": "Workouts", "detail": "With heart rate and splits", "optional": false },
               { "key": "routes", "name": "Workout routes", "detail": "GPS maps, including near home", "optional": true }],
     "types": ["HKWorkoutTypeIdentifier"], "daily": ["HKQuantityTypeIdentifierStepCount"], "workouts": ["enhanced"],
-    "cadence": "ongoing", "history": "12m", "historyStart": 1766361600000, "endsAt": null, "ethicsRef": null, "server": "sync.example.com"
+    "cadence": "ongoing", "history": "12m", "historyStart": 1766361600000, "endsAt": null, "ethicsRef": null, "server": "sync.example.com",
+    "reminders": { "afterDays": 7, "repeatDays": null }
   },
   "known": "name", "code": null, "covered": true, "consentText": null, "consentVersion": "9f2c…"
 }
@@ -124,12 +148,20 @@ person. Keep the `memberToken` in the Keychain.
 
 ```json
 { "status": "active", "sending": true, "pausedBy": null, "covered": true, "selection": ["…"], "agreed": ["…"],
-  "historyStart": 1766361600000, "endsAt": null,
+  "historyStart": 1766361600000, "endsAt": null, "reminders": { "afterDays": 7, "repeatDays": null },
   "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
 ```
 
 Send readings to `server` with the sync protocol, only while `sending` is true,
 only what `selection` names, and nothing recorded before `historyStart`.
+
+**Remind the person:** `reminders` says when the phone itself tells its person
+that their data stopped: `afterDays` after it last sent to the business's
+server or checked in here, so that a failing server reminds nobody, then every
+`repeatDays`, or once when that is null. `null` means the business turned them
+off; an older viewer leaves the field out, and the app uses its own default. It
+can change at any check-in. The person can always turn reminders off, and
+nothing here turns them back on.
 
 **Turn an optional item off or on:** `POST /v1/connection/selection` with the full
 list, `{"selection": ["…"]}`. The answer is the connection. It must keep every

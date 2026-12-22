@@ -29,14 +29,14 @@ export function helpFor(m: Member): Help {
       return {
         title: `${what[0].toUpperCase()}${what.slice(1)} stopped${since ? ` on ${since}` : ""}`,
         short: `${what} stopped ${since}`.trim(),
-        why: "The phone still connects, so Health access is probably off for this. Apple does not let any app confirm that.",
+        why: "Health access is probably off for this. Apple does not let any app confirm it.",
         forPerson: true,
       };
     case "quiet":
       return {
         title: `No contact since ${day(m.lastCheckInAt)}`,
         short: `no contact since ${day(m.lastCheckInAt)}`,
-        why: "Phone off, app deleted, or background refresh off.",
+        why: "The phone may be off or the app deleted.",
         forPerson: true,
       };
     case "limited":
@@ -61,5 +61,5 @@ export function helpMessage(m: Member, business: string, fix: string): string {
   const first = m.name && !m.name.includes("@") ? ` ${m.name.split(/\s+/)[0]}` : "";
   const off = m.types.filter((t) => t.access === "probably_off").map((t) => t.type);
   const what = m.status === "check_access" ? `your ${named(off)} stopped reaching ${business}` : m.status === "limited" ? `your iPhone shares only part of your history with ${business}` : `your iPhone stopped sending to ${business}`;
-  return `Hi${first}, ${what}. This page shows how to turn it back on, it takes a minute: ${fix}`;
+  return `Hi${first}, ${what}. This page shows how to fix it in a minute: ${fix}`;
 }

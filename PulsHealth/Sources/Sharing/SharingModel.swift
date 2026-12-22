@@ -40,7 +40,7 @@ final class SharingModel {
         self.directory = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "CollectionSharing", directoryHint: .isDirectory)
         if let data = try? Data(contentsOf: self.directory.appending(path: "creation-draft.json")),
            var draft = try? JSONDecoder().decode(ConnectionDraft.self, from: data) {
-            draft.file?.metrics.removeAll { $0.type == HealthTypeCatalog.retiredMedicationDoseIdentifier }
+            draft.update()
             creationDraft = draft; hasSavedDraft = draft.hasContent
         }
         if let data = try? Data(contentsOf: self.directory.appending(path: "hidden-connections.json")),
@@ -212,7 +212,7 @@ final class SharingModel {
         do {
             await start(); guard writable else { throw CollectionError("Sharing state is unavailable.") }
             await account.restore()
-            guard let owner = account.savedProfile?.userID else { throw CollectionError("Sign in from Settings → User, then review this invitation again.") }
+            guard let owner = account.savedProfile?.userID else { throw CollectionError("Sign in from Settings → Profile, then review this invitation again.") }
             try checkSession(generation)
             if enrollments.contains(where: { $0.request.id == request.id }) {
                 throw CollectionError("You’re already connected. Open this connection from Connections.")
@@ -250,7 +250,7 @@ final class SharingModel {
         let folder = directory.appending(path: e.id.uuidString + "-" + String(e.generation), directoryHint: .isDirectory)
         let store = SyncStateStore(directory: folder, tokenStore: InMemoryTokenStore())
         guard !(await store.isReadOnly) else { throw CollectionError("This request’s sync state is unreadable. Unlock the iPhone and reopen the app.") }
-        let engine = HealthSyncEngine(store: store, eventLog: SyncEventLog(directory: folder), wakeLog: WakeLog(directory: folder), recentWindowFirst: false, readEnd: e.end, accessPolicy: accessPolicy)
+        let engine = HealthSyncEngine(store: store, eventLog: SyncEventLog(directory: folder), wakeLog: WakeLog(directory: folder), recentWindowFirst: false, readEnd: e.request.hasNoEnd ? nil : e.end, accessPolicy: accessPolicy)
         await Self.configureStore(store, enrollment: e)
         try checkSession(generation)
         guard activationRevisions[e.id, default: 0] == revision, isEnabled(e.id) else { throw CancellationError() }

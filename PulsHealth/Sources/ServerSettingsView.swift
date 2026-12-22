@@ -329,7 +329,7 @@ struct ServerSettingsView: View {
                 Text(applyTitle)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .filledButtonStyle()
             .controlSize(.large)
             .disabled(disabled || (needsInitialSyncReview && setup.fieldsForChoice?.isTestable != true))
             .listRowBackground(Color.clear)

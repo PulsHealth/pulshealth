@@ -7,21 +7,21 @@ quantity or category data. They share the Data requests tools with one-time
 ## Flows
 
 - **Organizer:** Connections → + → Share with someone → Ask someone for their data, or
-  the viewer's Data requests page. Choose General request, Group program or Research
-  study. Every type supports one-time or ongoing sharing. The iPhone creator
-  also offers Export a file for one-time requests; file delivery uses the share
-  sheet or a compatible receiver without a PulsHealth account. Hosted collection
-  is available in both the app and the website. Name the
-  organizer/contact and explain the purpose. Hosted delivery also asks for
-  consent, required/optional metrics, individual records or daily aggregates,
-  a fixed start/end window for ongoing sharing, history for one-time sharing,
-  and retention. File delivery asks for dates, metrics,
-  file format and an optional receiver. Share the generated invitation link.
+  the viewer's Data requests page. In the app, **Once** makes a
+  [request for a file](requests.md), which needs no PulsHealth account, and
+  **Ongoing** makes one that PulsHealth collects, which does: Create Link asks
+  for a sign-in when there is none. Ongoing asks for the data, how long it runs,
+  who is asking and why, a contact, who can see the data, and how long PulsHealth
+  keeps it. Each type can be every reading or one number a day, and needed to
+  join or optional. The agreement text is made of those answers
+  (`ConnectionDraft.consentText`). The website also collects once, takes its own
+  agreement text, and offers General request, Group program and Research study;
+  the app makes general requests. Share the link.
 - **Participant:** use Connections → + → Share with someone → Scan a code or Paste a link for either
   file-export links or hosted invitations. Hosted requests require sign-in:
-  review the recipient, data use, period and retention, select optional metrics,
-  and affirm consent. File requests need no account: review the data, dates
-  and destination, then generate and share or send the file. Both delivery
+  review the recipient, data use, period and retention, turn on any optional
+  types, and tap Continue under what it agrees to. File requests need no account:
+  review the data, dates and destination, then create the file. Both delivery
   methods require Health permissions; Free/Pro history/type limits still apply.
 - **Connections:** the list has no general sign-in prompt. Only hosted request
   review or creation asks for a PulsHealth account. File requests, including
@@ -58,8 +58,8 @@ is separate and requires explicit review/consent, even when you created the requ
 An owner can review/join without rotating the public invitation. Existing
 invitations open the existing connection rather than enrolling a second time.
 
-Save & close preserves an unfinished request definition on this iPhone in a
-protected, backup-excluded draft. Creation uses the existing PulsHealth collection
+Leaving the screen keeps an unfinished request on this iPhone in a protected,
+backup-excluded draft. Creation uses the existing PulsHealth collection
 service. Custom ongoing request servers are not supported; a compatible custom
 receiver remains available through one-time file delivery. Only the selected
 personal database receives automatic personal sync; other saved databases are
@@ -76,8 +76,10 @@ without deleting recipient copies. Pending deletion requests cannot be hidden.
 
 ## Ongoing request dates
 
-New ongoing requests specify an exact start and end date/time, displayed in the
-creator’s local time zone and stored as epoch milliseconds (`startAt`, `endAt`).
+New ongoing requests specify an exact start and end, stored as epoch
+milliseconds (`startAt`, `endAt`). The app asks for whole days in the creator's
+time zone, from the first midnight to the one after the last day; the website
+also takes a time. Either can have **no end date**.
 The same instants apply to every participant, regardless of when or where they
 join. A past start includes history (subject to plan and Health permissions);
 a future start allows enrollment now and collection later. The end must follow
@@ -93,10 +95,18 @@ or the original start, without extending the end. iOS controls delivery timing;
 future scheduling is not a promise of an upload at an exact time. Older requests
 without explicit dates retain their original history/duration behavior.
 
+**No end date** is stored as `endAt: 253402300799999`, the last millisecond the
+service accepts (`CollectionRequest.noEnd`, `NO_END`), so it needs no new field
+and nothing changes for requests people already joined. The app and website say
+"until you stop"; app versions from before it show the year 9999. It ends when
+the person withdraws, the organizer closes the request, or either account goes.
+An end date can't be added or removed later: that is a new request and a new
+agreement.
+
 ## Isolation and collection protocol
 
 Hosted delivery uses a separate JSON protocol at the viewer, not a change to Puls Sync v1.
-It requires accounts mode and migrations 032–034, privilege reset 098 and repeatable role grants 102.
+It requires accounts mode and migrations 032–035, privilege reset 098 and repeatable role grants 102.
 The native client uses the existing PulsHealth account service. Custom personal
 sync destinations do not affect it. A separate self-hosted native account/service
 selector is not implemented.
@@ -138,6 +148,11 @@ iOS controls background delivery, and HealthKit is unreadable while locked;
 continuous collection means best-effort updates, not a guaranteed real-time feed.
 
 ## Retention and operation
+
+Retention counts from when a record first arrives. A phone sends its daily totals
+again about once a month; that corrects the ones still stored without restarting
+their clock, and does not bring back deleted ones: a total is no longer stored
+once its day, or joining if later, is past retention (`035_collection_retention.sql`).
 
 Exports exclude records past the request's retention age. An hourly TimescaleDB
 job removes those records; receipts are removed after 14 days and expired grants

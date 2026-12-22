@@ -1,13 +1,16 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Export → Data types: which types the export draft covers. The same shape as
+/// Export → Every reading: which types the export draft covers. The same shape as
 /// the Raw Samples picker (categories that drill into per-category lists,
 /// search across every type), but with checkmarks rather than toggles and a
 /// draft of its own: nothing chosen here touches the sync selection.
 struct ExportTypePickerView: View {
     @Environment(AppModel.self) private var model
     @State private var searchText = ""
+
+    /// Everything but workouts, which have a page of their own in Export.
+    private static let types = HealthTypeCatalog.all.filter { $0.identifier != HealthTypeCatalog.workoutIdentifier }
 
     var body: some View {
         List {
@@ -17,7 +20,7 @@ struct ExportTypePickerView: View {
                 searchResultsSection
             }
         }
-        .navigationTitle("Data Types")
+        .navigationTitle("Every reading")
         .searchable(
             text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Search data types")
@@ -36,7 +39,8 @@ struct ExportTypePickerView: View {
                         model.export.draft.types = Set(HealthTypeCatalog.all.map(\.identifier))
                     }
                     Button("None", systemImage: "xmark.circle", role: .destructive) {
-                        model.export.draft.types = []
+                        // Workouts are not in this list, so it leaves them be.
+                        model.export.draft.types.subtract(Self.types.map(\.identifier))
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -48,40 +52,22 @@ struct ExportTypePickerView: View {
     private var categoriesSection: some View {
         Section {
             ForEach(HealthTypeDescriptor.Group.allCases, id: \.self) { group in
-                let types = HealthTypeCatalog.all.filter { $0.group == group }
+                let types = Self.types.filter { $0.group == group }
                 if !types.isEmpty {
                     NavigationLink {
                         ExportTypeCategoryView(group: group, types: types)
                     } label: {
-                        categoryRow(group, types: types)
+                        PickerCategoryRow(
+                            group: group, total: types.count,
+                            selected: types.count { model.export.draft.types.contains($0.identifier) })
                     }
                 }
             }
-        } header: {
-            Text("Health Categories")
-        } footer: {
-            Text("\(model.export.draft.types.count) of \(HealthTypeCatalog.all.count) types in this export. The sync selection is not changed.")
         }
-    }
-
-    private func categoryRow(_ group: HealthTypeDescriptor.Group, types: [HealthTypeDescriptor]) -> some View {
-        let selected = types.count { model.export.draft.types.contains($0.identifier) }
-        return HStack(spacing: 12) {
-            TypeIcon(group)
-            Text(group.rawValue)
-                .fontWeight(.semibold)
-            Spacer()
-            if selected > 0 {
-                Text("\(selected) of \(types.count)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
     }
 
     private var searchResultsSection: some View {
-        let matches = HealthTypeCatalog.all.filter { $0.matchesSearch(searchText) }
+        let matches = Self.types.filter { $0.matchesSearch(searchText) }
         return Section {
             if matches.isEmpty {
                 ContentUnavailableView.search(text: searchText)
@@ -109,10 +95,6 @@ struct ExportTypeCategoryView: View {
             } header: {
                 let selected = types.count { model.export.draft.types.contains($0.identifier) }
                 Text("\(selected) of \(types.count) selected")
-            } footer: {
-                if group == .workouts {
-                    Text("Workout routes and enhanced workout data are switched on from the Export tab once Workouts is selected.")
-                }
             }
         }
         .navigationTitle(group.rawValue)

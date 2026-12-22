@@ -6,7 +6,7 @@
 
 import type { QueryFn } from "../db";
 import { isUuid } from "../uuid";
-import { collectionById, coverage, type Collection, consentVersion, hasEnded, isOver, isReady, type Org, readOrg, serverKey } from "./collections";
+import { type Collection, collectionById, consentVersion, coverage, hasEnded, isOver, isReady, type Org, readOrg, remindersFor, serverKey } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
 import { type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection } from "./definition";
@@ -52,7 +52,7 @@ async function load(q: QueryFn, inviteId: string): Promise<Found> {
 function describe({ org, collection, definition, invite }: Found, covered: boolean) {
   const { base } = requireBusiness();
   return {
-    business: { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.privacyUrl },
+    business: { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.noticeHash ? `${base}/business/notice/${org.id}` : org.privacyUrl },
     collection: {
       id: collection.publicId,
       title: collection.title,
@@ -66,6 +66,7 @@ function describe({ org, collection, definition, invite }: Found, covered: boole
       historyStart: historyStart(definition.history, Date.now()),
       endsAt: collection.endsAt,
       ethicsRef: collection.ethicsRef || null,
+      reminders: remindersFor(collection),
       server: new URL(collection.serverUrl).host,
     },
     known: definition.known,
@@ -203,6 +204,7 @@ async function connection(q: QueryFn, memberId: string) {
     agreed: m.agreed as string[],
     historyStart: historyStart(parseDefinition(c.definition).history, (m.joined_at as Date).getTime()),
     endsAt: c.endsAt,
+    reminders: remindersFor(c),
     server: { url: c.serverUrl, user: m.person_id as string, token: personToken(serverKey(config, c), m.person_id as string) },
   };
 }

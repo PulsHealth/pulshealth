@@ -131,7 +131,7 @@ struct DatabaseSetup: Equatable {
             draft.commit(to: &configuration)
             // The paired user ID is in the configuration draft now, whichever
             // way a server-change prompt goes; holding on to it would
-            // overwrite a later edit on the User page.
+            // overwrite a later edit on the Profile page.
             draft.markCommitted()
             signedIn = draft
         case .own:
