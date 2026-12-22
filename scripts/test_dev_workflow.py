@@ -275,12 +275,14 @@ class SimulatorTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         runner = ios.Runner(Path(temp.name), Path(temp.name))
-        for script, timeout, error in [('echo first; seq 100; echo lost the simulator; exit 70', 30, RuntimeError),
-                                       ('echo first; seq 100; echo lost the simulator; exec sleep 30', 1, subprocess.TimeoutExpired)]:
+        start = 'echo first; echo "T.swift:7: error: -[T testIt] : failed"; seq 100; echo lost the simulator; '
+        for script, timeout, error in [(start + 'exit 70', 30, RuntimeError),
+                                       (start + 'exec sleep 30', 1, subprocess.TimeoutExpired)]:
             with patch('builtins.print') as printed, self.assertRaises(error):
                 runner.command(['sh', '-c', script], 'app-tests', timeout=timeout)
             shown = printed.call_args.args
             self.assertIn('app-tests.log', shown[0])
+            self.assertIn('T.swift:7: error: -[T testIt] : failed', shown)
             self.assertIn('lost the simulator', shown)
             self.assertNotIn('first', shown)
 
