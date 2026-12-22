@@ -79,8 +79,10 @@ struct ExportView: View {
 
     /// Trial 9: one card for what goes in the file. Names, not a second list.
     private var trialDataSection: some View {
-        @Bindable var export = model.export
-        let types = HealthTypeCatalog.all.filter { export.draft.types.contains($0.identifier) }.map(\.displayName)
+        let export = model.export
+        let types = HealthTypeCatalog.all
+            .filter { export.draft.types.contains($0.identifier) && $0.identifier != HealthTypeCatalog.workoutIdentifier }
+            .map(\.displayName)
         let aggregates = Set(export.draft.aggregates.map(\.typeIdentifier))
             .compactMap { HealthTypeCatalog.descriptor(for: $0)?.displayName }.sorted()
         return Section("Data") {
@@ -90,22 +92,31 @@ struct ExportView: View {
             NavigationLink { AggregatesPickerView(scope: .export) } label: {
                 trialRow("Totals and averages", names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
-            if export.draft.types.contains(HealthTypeCatalog.workoutIdentifier) {
-                Toggle(isOn: $export.draft.includeWorkoutRoutes) {
-                    HStack(spacing: 14) {
-                        TypeIcon(symbol: "map.fill", color: .green, size: .small)
-                        Text("Workout routes")
-                    }
-                }
-                Toggle(isOn: $export.draft.includeWorkoutEnhancedData) {
-                    HStack(spacing: 14) {
-                        TypeIcon(symbol: "figure.run", color: .teal, size: .small)
-                        Text("Workout details")
-                        EnhancedWorkoutInfoButton()
-                    }
+            NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
+        }
+    }
+
+    /// Workouts are their own thing to export: one row that says what is in.
+    private var workoutsRow: some View {
+        let draft = model.export.draft
+        let extras = [
+            draft.includeWorkoutRoutes ? "routes" : nil,
+            draft.includeWorkoutEnhancedData ? "heart rate and laps" : nil,
+        ].compactMap { $0 }
+        let included = draft.types.contains(HealthTypeCatalog.workoutIdentifier)
+        return HStack(spacing: 14) {
+            TypeIcon(symbol: "figure.run", color: .teal, size: .small)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Workouts")
+                if included, !extras.isEmpty {
+                    Text("With " + extras.formatted(.list(type: .and)))
+                        .font(.subheadline).foregroundStyle(.secondary)
                 }
             }
+            Spacer(minLength: 8)
+            Text(included ? "On" : "Off").foregroundStyle(.secondary)
         }
+        .padding(.vertical, 2)
     }
 
     private func trialRow(_ title: String, names: [String], symbol: String, color: Color) -> some View {
@@ -659,6 +670,44 @@ extension View {
         } message: {
             Text("Removes the exported files from this iPhone. Copies you already saved or sent elsewhere are not affected.")
         }
+    }
+}
+
+/// Trial 9: Export → Workouts, everything about workouts in one place. The
+/// same draft the Data Types picker edits, so the two always agree.
+private struct ExportWorkoutsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var export = model.export
+        let included = export.draft.types.contains(HealthTypeCatalog.workoutIdentifier)
+        Form {
+            Section {
+                Toggle("Include workouts", isOn: Binding(
+                    get: { export.draft.types.contains(HealthTypeCatalog.workoutIdentifier) },
+                    set: { on in
+                        if on { export.draft.types.insert(HealthTypeCatalog.workoutIdentifier) }
+                        else { export.draft.types.remove(HealthTypeCatalog.workoutIdentifier) }
+                    }))
+            }
+            Section("Add to each workout") {
+                Toggle(isOn: $export.draft.includeWorkoutRoutes) {
+                    HStack(spacing: 14) {
+                        TypeIcon(symbol: "map.fill", color: .green, size: .small)
+                        Text("Route")
+                    }
+                }
+                Toggle(isOn: $export.draft.includeWorkoutEnhancedData) {
+                    HStack(spacing: 14) {
+                        TypeIcon(symbol: "waveform.path.ecg", color: .pink, size: .small)
+                        Text("Heart rate, speed and laps")
+                        EnhancedWorkoutInfoButton()
+                    }
+                }
+            }
+            .disabled(!included)
+        }
+        .navigationTitle("Workouts")
     }
 }
 
