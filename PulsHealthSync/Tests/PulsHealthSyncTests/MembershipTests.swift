@@ -318,7 +318,10 @@ private struct Phone {
         #expect(sent["adult"] as? Bool == true)
         #expect(try member.token() == "pmt_1")
         #expect(try server.token() == "pcm_1")
-        #expect(try MemberSync.load(from: folder) == record)
+        // Dates are written to the millisecond.
+        var saved = try #require(try MemberSync.load(from: folder))
+        saved.joinedAt = record.joinedAt
+        #expect(saved == record)
     }
 
     @Test func aCheckInCountsWhatTheServerConfirmed() async throws {

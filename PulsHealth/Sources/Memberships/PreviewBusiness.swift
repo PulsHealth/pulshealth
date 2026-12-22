@@ -6,7 +6,7 @@ import PulsHealthSync
 /// and connection screens without a server. It answers in place of the network,
 /// and only a client from `client(_:)` asks it: the app uses one when launched
 /// with `-PulsPreviewBusiness YES`.
-final class PreviewBusiness: URLProtocol, @unchecked Sendable {
+final class PreviewBusiness: URLProtocol {
     static let gym = "puls://join?host=app.pulshealth.com&code=PREVIEWGYM"
     static let study = "puls://join?host=app.pulshealth.com&code=PREVIEWSTUDY"
 

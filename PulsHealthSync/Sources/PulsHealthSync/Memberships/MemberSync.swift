@@ -130,7 +130,7 @@ public actor MemberSync {
         defer { isStarting = false }
         let folder = directory.appendingPathComponent("sync", isDirectory: true)
         let store = SyncStateStore(directory: folder, tokenStore: InMemoryTokenStore())
-        guard !(await store.isReadOnly) else { return }
+        guard !store.isReadOnly else { return }
         let engine = HealthSyncEngine(
             store: store, eventLog: SyncEventLog(directory: folder), wakeLog: WakeLog(directory: folder),
             readEnd: record.readEnd,
