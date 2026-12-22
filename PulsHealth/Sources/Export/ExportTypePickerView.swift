@@ -9,6 +9,9 @@ struct ExportTypePickerView: View {
     @Environment(AppModel.self) private var model
     @State private var searchText = ""
 
+    /// Everything but workouts, which have a page of their own in Export.
+    private static let types = HealthTypeCatalog.all.filter { $0.identifier != HealthTypeCatalog.workoutIdentifier }
+
     var body: some View {
         List {
             if searchText.isEmpty {
@@ -17,7 +20,7 @@ struct ExportTypePickerView: View {
                 searchResultsSection
             }
         }
-        .navigationTitle("Data Types")
+        .navigationTitle("Every reading")
         .searchable(
             text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Search data types")
@@ -36,7 +39,8 @@ struct ExportTypePickerView: View {
                         model.export.draft.types = Set(HealthTypeCatalog.all.map(\.identifier))
                     }
                     Button("None", systemImage: "xmark.circle", role: .destructive) {
-                        model.export.draft.types = []
+                        // Workouts are not in this list, so it leaves them be.
+                        model.export.draft.types.subtract(Self.types.map(\.identifier))
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -48,7 +52,7 @@ struct ExportTypePickerView: View {
     private var categoriesSection: some View {
         Section {
             ForEach(HealthTypeDescriptor.Group.allCases, id: \.self) { group in
-                let types = HealthTypeCatalog.all.filter { $0.group == group }
+                let types = Self.types.filter { $0.group == group }
                 if !types.isEmpty {
                     NavigationLink {
                         ExportTypeCategoryView(group: group, types: types)
@@ -63,7 +67,7 @@ struct ExportTypePickerView: View {
     }
 
     private var searchResultsSection: some View {
-        let matches = HealthTypeCatalog.all.filter { $0.matchesSearch(searchText) }
+        let matches = Self.types.filter { $0.matchesSearch(searchText) }
         return Section {
             if matches.isEmpty {
                 ContentUnavailableView.search(text: searchText)

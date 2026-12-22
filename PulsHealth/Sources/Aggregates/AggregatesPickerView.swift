@@ -20,7 +20,7 @@ struct AggregatesPickerView: View {
                 searchResultsSection
             }
         }
-        .navigationTitle("Aggregates")
+        .navigationTitle(scope == .export ? "Totals and averages" : "Aggregates")
         .searchable(
             text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Search measurements")

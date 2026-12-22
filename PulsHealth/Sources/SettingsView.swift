@@ -347,8 +347,8 @@ private struct UserRow: View {
             }
         }
         .padding(.vertical, 2)
-        // Under the name, as every other row's separator is.
-        .alignmentGuide(.listRowSeparatorLeading) { _ in 44 + 12 }
+        // In line with the separators under the smaller tiles below.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 28 + 14 }
     }
 
     private var initials: String? {
@@ -546,14 +546,12 @@ struct UserView: View {
                 TextField("Optional", text: name)
                     .textContentType(.name)
                     .multilineTextAlignment(.trailing)
-                    .accessibilityLabel("Name")
             }
             LabeledContent("Email") {
                 TextField(signedIn ? "Required" : "Optional", text: email)
                     .textContentType(.emailAddress).keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .multilineTextAlignment(.trailing)
-                    .accessibilityLabel("Email")
             }
             if signedIn, account.profile != nil, emailChanged {
                 // The server asks for it before it changes a sign-in email.

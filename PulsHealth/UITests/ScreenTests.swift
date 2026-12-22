@@ -38,7 +38,8 @@ final class ScreenTests: XCTestCase {
         launch("export")
         XCTAssertFalse(app.buttons["Clear"].exists, "Nothing is selected yet")
         app.staticTexts["Every reading"].tap()
-        XCTAssertTrue(app.navigationBars["Data Types"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Every reading"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Workouts"].exists, "Workouts have their own page")
         capture("export, data types")
         app.navigationBars.buttons.element(boundBy: app.navigationBars.buttons.count - 1).tap()
         app.buttons["Common Set"].tap()
@@ -52,7 +53,7 @@ final class ScreenTests: XCTestCase {
         capture("export, workouts")
         back()
         app.staticTexts["Totals and averages"].tap()
-        XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Totals and averages"].waitForExistence(timeout: 5))
         capture("export, aggregates")
     }
 
@@ -65,7 +66,7 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(delete.isHittable)
         XCTAssertFalse(app.navigationBars["Profile"].buttons["Save"].isEnabled, "Nothing to save yet")
         capture("profile")
-        // The row's title and the field's own both reach the label: "Name, Name".
+        // The label carries the row's title and whatever the field adds to it.
         let name = app.textFields.matching(NSPredicate(format: "label BEGINSWITH 'Name'")).firstMatch
         name.tap(); name.typeText("Test")
         XCTAssertTrue(app.navigationBars["Profile"].buttons["Save"].isEnabled)

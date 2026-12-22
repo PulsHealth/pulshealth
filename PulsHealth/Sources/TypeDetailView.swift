@@ -1,33 +1,17 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Connections → type: everything we know about one type's sync state. A header
-/// (icon, name, what it is doing now) over `TypeSyncDetailsSections`.
+/// Connections → type: everything we know about one type's sync state
+/// (`TypeSyncDetailsSections`), under the type's name.
 struct TypeDetailView: View {
     let status: TypeSyncStatus
 
     var body: some View {
         List {
-            Section {
-                HStack(spacing: 14) {
-                    TypeIcon(status.descriptor, size: .large)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(status.descriptor.displayName)
-                            .font(.title3.weight(.semibold))
-                        if status.isPaused {
-                            StatusPill(text: "Paused", color: .orange)
-                        } else {
-                            StatusPill(text: status.activity.label, color: status.activity.color)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.vertical, 4)
-            }
             TypeSyncDetailsSections(status: status)
         }
         .navigationTitle(status.descriptor.displayName)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
     }
 }
 
@@ -105,6 +89,11 @@ struct TypeSyncDetailsSections: View {
                 StatTile(label: "Newest", value: day(state.latestExported))
             }
             .padding(.vertical, 6)
+            if status.isPaused {
+                StatusDot(text: status.pausedUntilText ?? "Paused", color: .orange)
+            } else if status.activity != .idle {
+                StatusDot(text: status.activity.label, color: status.activity.color)
+            }
             if let eta = status.estimatedSecondsRemaining {
                 LabeledContent("Time left", value: "About \(eta.shortDuration)")
             }

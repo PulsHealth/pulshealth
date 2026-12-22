@@ -82,7 +82,7 @@ struct HistogramChart: View {
             AxisMarks(values: .automatic(desiredCount: 5)) { value in
                 if let number = value.as(Double.self), hasRoom(number) {
                     AxisGridLine()
-                    AxisValueLabel(anchor: .top) { Text(formatValue(number)) }
+                    AxisValueLabel(anchor: .top, horizontalSpacing: 0) { Text(formatValue(number)) }
                 }
             }
         }
@@ -128,10 +128,12 @@ struct ShareBars: View {
 
     let rows: [Row]
     let color: Color
+    /// What a full bar stands for: the whole, for rows labelled in percent.
+    /// Nil makes the largest row span the card.
+    var whole: Double?
 
-    /// Bars are shares of the largest row, so the widest spans the card.
     private var denominator: Double {
-        max(rows.map(\.measure).max() ?? 1, .leastNonzeroMagnitude)
+        max(whole ?? rows.map(\.measure).max() ?? 1, .leastNonzeroMagnitude)
     }
 
     var body: some View {
@@ -453,10 +455,22 @@ struct AggregatePreviewChart: View {
                 }
             }
         }
-        .chartYAxisLabel(showsUnit ? unit ?? "" : "")
+        // Dates without grid lines: the last one has no room for its label,
+        // and a line with no date under it reads as a mistake.
+        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .modifier(UnitLabel(unit: showsUnit ? unit : nil))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// An empty axis label still takes a line's height above the plot.
+    private struct UnitLabel: ViewModifier {
+        let unit: String?
+
+        func body(content: Content) -> some View {
+            if let unit { content.chartYAxisLabel(unit) } else { content }
+        }
     }
 
     /// A level (average, min, max) reads better on a scale that fits it; an

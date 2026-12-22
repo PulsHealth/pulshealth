@@ -3,6 +3,7 @@ import SwiftUI
 /// A quiet ⓘ for what a card or row need not say up front: tapping it opens
 /// the explanation. Prefer it to small print under the control.
 struct DetailsButton<Content: View>: View {
+    /// Names the button, and heads the explanation.
     let label: String
     @ViewBuilder let content: () -> Content
     @State private var showing = false
@@ -16,15 +17,20 @@ struct DetailsButton<Content: View>: View {
         .accessibilityLabel(label)
         .popover(isPresented: $showing) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12, content: content)
-                    .font(.subheadline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(20)
-                    .padding(.top, 8)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(label).font(.headline)
+                    content()
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
+                .padding(.top, 8)
             }
             .frame(idealWidth: 340, idealHeight: 420)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
+            // Opaque: the page's bars would show through the text.
+            .presentationBackground(Color(.systemBackground))
         }
     }
 }

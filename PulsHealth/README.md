@@ -344,7 +344,7 @@ Sources/
 │                           HealthExplorer.aggregatePreview, shared with the
 │                           Type page) and how many values it makes. Nothing
 │                           is added until Add.
-├── TypeDetailView.swift  Connections → type: a header (icon, name, activity) over
+├── TypeDetailView.swift  Connections → type: under the type's name,
 │                         TypeSyncDetailsSections — four numbers, the last
 │                         error, Sync Now and Send Everything Again (the anchor
 │                         reset), then Technical details: counters, server-side

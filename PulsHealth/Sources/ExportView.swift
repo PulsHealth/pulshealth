@@ -27,6 +27,8 @@ struct ExportView: View {
                 }
             }
         }
+        // Close enough together that Create Export clears the tab bar.
+        .listSectionSpacing(.compact)
         .navigationTitle("Export")
         .toolbar {
             if case .finished = model.export.state {
@@ -608,7 +610,7 @@ private struct ExportWorkoutsView: View {
                 Toggle(isOn: $export.draft.includeWorkoutEnhancedData) {
                     HStack(spacing: 14) {
                         TypeIcon(symbol: "waveform.path.ecg", color: .pink, size: .small)
-                        Text("Heart rate, speed and laps")
+                        Text("Heart rate, speed and laps").layoutPriority(1)
                         EnhancedWorkoutInfoButton(note: "Makes the export larger.")
                     }
                 }

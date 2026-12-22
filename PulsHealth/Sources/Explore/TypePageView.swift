@@ -498,12 +498,13 @@ private struct RecordingSection: View {
                     }
                     .pickerStyle(.segmented)
                 }
+                let total = rows.reduce(0) { $0 + $1.count }
                 ShareBars(
                     rows: rows.enumerated().map { index, row in
                         ShareBars.Row(
                             id: "\(index)", label: row.name, measure: Double(row.count),
-                            measureText: share(row.count, of: rows.reduce(0) { $0 + $1.count }))
-                    }, color: color)
+                            measureText: share(row.count, of: total))
+                    }, color: color, whole: Double(total))
             }
         }
     }
