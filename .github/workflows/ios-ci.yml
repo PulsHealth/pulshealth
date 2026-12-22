@@ -49,9 +49,9 @@ jobs:
     if: needs.changes.outputs.selected == 'true'
     name: Build and test iOS (Xcode ${{ matrix.xcode }})
     runs-on: ${{ matrix.runner }}
-    # 16 minutes on macos-26. The xcode-27 image 20261216 is many times slower
-    # once a simulator runs (actions/runner-images#15553).
-    timeout-minutes: 110
+    # Up to 22 minutes on either machine. Leave room for one step that runs into
+    # its own limit in test-ios.py: a job that ends here instead loses its log.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -62,10 +62,12 @@ jobs:
             os: "26.5"
           # The SDK store archives are built with since 1.6: the same Xcode
           # 27.0 (27A266a) the maintainer archives with. The xcode-27 image
-          # is a public preview, arm64 only.
+          # is a public preview, arm64 only. The tests run on iOS 27.2: once an
+          # iOS 27.0 simulator has booted there, image 20261216 is too busy to
+          # get through them (actions/runner-images#15553).
           - runner: xcode-27
             xcode: "27.0"
-            os: "27.0"
+            os: "27.2"
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
