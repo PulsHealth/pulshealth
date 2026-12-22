@@ -84,7 +84,7 @@ struct OneTimeLinkView: View {
                 }
             }
         } footer: {
-            if let note = review.datesNote(policy) { Text(note) }
+            if let problem = review.datesProblem(policy) { Text(problem) }
         }
     }
 
@@ -121,7 +121,6 @@ private struct SentCopyResult: View {
     let retry: () -> Void
     let done: () -> Void
 
-    private var hasEmpty: Bool { items.contains { result.counts[$0.id] == nil } }
     private var isWhole: Bool { result.issues.isEmpty }
 
     var body: some View {
@@ -151,16 +150,12 @@ private struct SentCopyResult: View {
                     } label: {
                         Text(item.name)
                         if let date = result.limitedHistory[item.id] {
-                            Text("From \(date.formatted(.dateTime.day().month(.wide))): iOS limits what PulsHealth can read")
+                            Text("Only from \(date.formatted(.dateTime.day().month(.wide)))")
                         }
                     }
                 }
             } header: {
                 Text("What was sent")
-            } footer: {
-                if hasEmpty {
-                    Text("There was no data, or Health access is off.")
-                }
             }
             if !isWhole {
                 Section("Not sent") {
@@ -192,7 +187,7 @@ private struct SentCopyResult: View {
     }
 
     private func amount(_ item: SetupLinkReview.Item) -> String {
-        guard let count = result.counts[item.id] else { return "Nothing found" }
+        guard let count = result.counts[item.id] else { return "No data or no access" }
         func counted(_ number: Int, _ one: String, _ many: String) -> String? {
             number == 0 ? nil : "\(number.formatted()) \(number == 1 ? one : many)"
         }

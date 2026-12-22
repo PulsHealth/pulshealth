@@ -84,14 +84,10 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
         ]
     }
 
-    /// Under the dates, when they are not simply the ones asked for.
-    public func datesNote(_ policy: SyncAccessPolicy) -> String? {
-        guard requestedDates != nil else {
-            return "None of the days this link asks for are over yet. Open it again after the first one."
-        }
-        guard isShortened(policy), let days = policy.historyDays else { return nil }
-        return dates(policy) == nil
-            ? "This link asks for data from more than \(days) days ago. The Free plan sends the last \(days) days."
-            : "This link asks for older data too. The Free plan sends the last \(days) days."
+    /// Why the dates keep it from continuing. A copy the plan merely shortens
+    /// needs no sentence: the dates and the plan are on screen.
+    public func datesProblem(_ policy: SyncAccessPolicy) -> String? {
+        guard requestedDates != nil else { return "These days aren’t over yet." }
+        return dates(policy) == nil ? "The Free plan can’t send dates this old." : nil
     }
 }

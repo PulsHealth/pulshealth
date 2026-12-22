@@ -56,7 +56,7 @@ export function LinkBuilder({ groups }: { groups: { label: string; types: LinkTy
             />
           )}
         </Field>
-        <Field label="Token" hint="The app sends it with every request. Use a different one for each person, so you can switch one off.">
+        <Field label="Token" hint="A different one for each person.">
           {(props) => (
             <Input
               {...props} spellCheck={false} autoCapitalize="none"
@@ -66,7 +66,7 @@ export function LinkBuilder({ groups }: { groups: { label: string; types: LinkTy
         </Field>
         <Field
           label="Person"
-          hint="A UUID you keep for this person. Their data arrives under it, so never give two people the same one."
+          hint="A UUID. Their data arrives under it."
           problem={draft.user && !isUserID(draft.user) ? "This is not a UUID" : undefined}
         >
           {(props) => (
@@ -109,8 +109,7 @@ export function LinkBuilder({ groups }: { groups: { label: string; types: LinkTy
               </Field>
             </div>
             <p className="text-sm text-muted-foreground">
-              Leave both empty for the 30 days before the person opens the link. Days that are not over yet are not sent. The
-              app’s free plan sends the last 30 days at most.
+              Leave both empty for the last 30 days, the most the app’s free plan sends.
             </p>
           </div>
         )}
@@ -153,14 +152,13 @@ export function LinkBuilder({ groups }: { groups: { label: string; types: LinkTy
             );
           })}
         </select>
-        <p className="text-sm text-muted-foreground">
-          People see this list and can switch any of it off.
-          {draft.kind === "setup" && " The app’s free plan keeps up to five types connected."}
-        </p>
+        {draft.kind === "setup" && Object.keys(draft.data).length > 5 && (
+          <p className="text-sm text-muted-foreground">The app’s free plan connects up to five types.</p>
+        )}
       </Part>
 
       <Part title="Your link">
-        {link ? <Result link={link} once={draft.kind === "once"} /> : (
+        {link ? <Result link={link} /> : (
           <p className="rounded-2xl border border-dashed p-5 text-muted-foreground">
             Fill in your server and choose at least one type. The link appears here.
           </p>
@@ -256,7 +254,7 @@ function TypeRow({ type, detail, removable = false, onChange, children }: {
   );
 }
 
-function Result({ link, once }: { link: string; once: boolean }) {
+function Result({ link }: { link: string }) {
   const [status, setStatus] = useState<{ link: string; copied: boolean }>();
   const text = useRef<HTMLParagraphElement>(null);
   // Only for the link it was said about: a later change is not copied yet.
@@ -291,9 +289,7 @@ function Result({ link, once }: { link: string; once: boolean }) {
         </p>
       </div>
       <p className="text-sm text-muted-foreground">
-        Send it to this one person. It works like a password for your server, so make a new one if it goes astray
-        {once ? ", and switch its token off once you have their copy" : ""}. Tell them the server address to expect, because
-        the app shows it as not verified.
+        Send it to this one person only. It works like a password for your server.
       </p>
     </div>
   );
