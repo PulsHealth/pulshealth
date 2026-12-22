@@ -25,6 +25,8 @@ public actor MemberSync {
 
     /// A long first upload checks in this often on its way.
     static let checkInInterval: TimeInterval = 600
+    /// Before an upload, PulsHealth is asked this often whether to go on.
+    static let askInterval: TimeInterval = 60
 
     public private(set) var record: MemberRecord
     private let directory: URL
@@ -43,6 +45,7 @@ public actor MemberSync {
     private var isStarting = false
     private var isSyncing = false
     private var isCheckingIn = false
+    private var lastAsked: Date
 
     /// - Parameter hasReadings: a test's stand-in for asking HealthKit.
     public init(
@@ -53,6 +56,7 @@ public actor MemberSync {
         onChange: @escaping @Sendable (MemberRecord) -> Void
     ) {
         self.record = record
+        lastAsked = record.joinedAt
         self.directory = directory
         self.memberToken = memberToken
         self.serverToken = serverToken
@@ -133,7 +137,8 @@ public actor MemberSync {
         guard !store.isReadOnly else { return }
         let engine = HealthSyncEngine(
             store: store, eventLog: SyncEventLog(directory: folder), wakeLog: WakeLog(directory: folder),
-            readEnd: record.readEnd,
+            // Each reading goes once, or the business would see it counted twice.
+            recentWindowFirst: false, readEnd: record.readEnd,
             accessPolicy: { [weak self] in await self?.policy() ?? .free })
         await configure(store)
         await engine.setTransport(MemberUploads(sync: self))
@@ -205,6 +210,7 @@ public actor MemberSync {
     // MARK: - Uploads
 
     func upload(_ batch: SyncBatch) async throws -> UploadResult {
+        if record.isSending() { await ask() }
         guard record.isSending() else { throw CancellationError() }
         let batch = record.trimmed(batch)
         guard !batch.isEmpty else { return UploadResult(bytesSent: 0, duration: 0) }
@@ -232,6 +238,20 @@ public actor MemberSync {
             await checkIn()
         }
         return result
+    }
+
+    /// The business may have paused or removed this person meanwhile, and what
+    /// is about to go is then not meant for it any more. Without an answer the
+    /// upload goes on: PulsHealth being away stops nobody's data.
+    private func ask() async {
+        guard record.phase == .active, !isCheckingIn, abs(lastAsked.timeIntervalSinceNow) > Self.askInterval,
+              let token = try? memberToken.token() else { return }
+        isCheckingIn = true
+        lastAsked = Date()
+        do { await take(try await client.connection(token: token, timeout: 10)) } catch { await take(error) }
+        isCheckingIn = false
+        // What the person changed while the answer was on its way.
+        if record.change != nil || record.untoldSelection != nil { await checkIn() }
     }
 
     private func send(_ batch: SyncBatch) async throws -> UploadResult {
@@ -331,6 +351,7 @@ public actor MemberSync {
     /// kept again, and the connection does not come back.
     private func take(_ connection: MemberConnection) async {
         guard record.phase != .left else { return }
+        lastAsked = Date()
         if !connection.server.token.isEmpty { try? serverToken.setToken(connection.server.token) }
         let before = record
         update {

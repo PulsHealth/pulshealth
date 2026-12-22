@@ -280,8 +280,9 @@ later runs only what is new in it. Its acks move that anchor alone — never
 `anchorData`, never `backfillComplete`, not the sample count — and the sweep
 sends those samples again when it gets there; the server ignores the repeats.
 The stream is dropped when the backfill completes and skipped for a sync range
-under 60 days. `HealthSyncEngine(recentWindowFirst: false)` turns it off where a
-repeated sample would be a duplicate row rather than a no-op.
+under 60 days. `HealthSyncEngine(recentWindowFirst: false)` turns it off, with
+the recent aggregate window below, where a repeated sample would be a duplicate
+row or a second count rather than a no-op.
 
 Incremental sync is the same loop, triggered by one multi-type `HKObserverQuery`
 with `.immediate` background delivery, plus a `BGProcessingTask` safety net and a

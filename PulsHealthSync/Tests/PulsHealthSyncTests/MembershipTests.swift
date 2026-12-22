@@ -131,13 +131,14 @@ private struct Phone {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
     init(
-        _ business: Business, _ invitation: MemberInvitation,
+        _ business: Business, _ invitation: MemberInvitation, joinedAt: Date? = nil,
         facts: @escaping @Sendable () async -> Void = {}, onChange: @escaping @Sendable (MemberRecord) -> Void = { _ in }
     ) async throws {
         let application = MemberApplication(
             host: business.host, code: "7KQ2M4XY", review: MemberReview(invitation), knownAs: "Rosa Klein")
-        let record = try await MemberSync.join(
+        var record = try await MemberSync.join(
             application, client: business.client, memberToken: member, serverToken: server, in: directory)
+        if let joinedAt { record.joinedAt = joinedAt }
         sync = MemberSync(
             record: record, directory: directory, memberToken: member, serverToken: server, client: business.client,
             facts: {
@@ -292,6 +293,36 @@ private struct Phone {
         #expect(sent.aggregates.map(\.bucketStart) == [now.addingTimeInterval(86_400)])
     }
 
+    @Test func aDayAndARouteCountOnce() {
+        var record = record([workouts, "routes", dailySteps])
+        let days = (0..<5).map { day(now.addingTimeInterval(Double($0) * 86_400)) }
+        func route(_ workout: UUID, _ minutes: Range<Int>) -> RoutePayload {
+            RoutePayload(workoutUUID: workout, points: minutes.map {
+                RoutePoint(t: now.addingTimeInterval(Double($0) * 60), lat: 1, lon: 2)
+            })
+        }
+        let (run, ride) = (UUID(), UUID())
+        // A day without a reading is not one, and a long route comes in parts.
+        var none = day(now.addingTimeInterval(5 * 86_400))
+        none.value = nil
+        record.count(batch(aggregates: days + [none], routes: [route(run, 0..<30)]), bytes: 700)
+        record.count(batch(routes: [route(run, 30..<60)]), bytes: 100)
+        #expect(record.counts[dailySteps]?.records == 5)
+        #expect(record.counts["routes"]?.records == 1)
+
+        // The last week again, with the day that has a reading now.
+        record.counts = [:]
+        let later = now.addingTimeInterval(9_000)
+        none.value = 10
+        record.count(batch(aggregates: days + [none], routes: [route(run, 0..<60), route(ride, 90..<99)]), bytes: 80, at: later)
+        #expect(record.counts[dailySteps] == MemberRecord.Count(records: 1, bytes: 10))
+        #expect(record.counts["routes"] == MemberRecord.Count(records: 1, bytes: 10))
+        record.counts = [:]
+        record.count(batch(aggregates: days, routes: [route(run, 0..<30), route(run, 30..<60)]), bytes: 70, at: later)
+        #expect(record.counts.isEmpty)
+        #expect(record.sent[dailySteps] == later)
+    }
+
     @Test func aDayAfterTheEndNothingGoesOut() {
         var record = record([weight])
         record.connection.endsAt = now
@@ -416,6 +447,31 @@ private struct Phone {
         #expect(try phone.member.token() == nil)
         #expect(try phone.server.token() == nil)
         await #expect(throws: CancellationError.self) { try await phone.sync.upload(batch([sample(weight)])) }
+    }
+
+    @Test func aRemovalIsHeardBeforeTheNextReadingGoes() async throws {
+        let business = Business()
+        let phone = try await Phone(business, asked, joinedAt: now.addingTimeInterval(-86_400))
+        _ = try await phone.sync.upload(batch([sample(weight)]))
+        #expect(business.uploads == 1)
+        // Asked again only after a while.
+        _ = try await phone.sync.upload(batch([sample(weight)]))
+        #expect(business.bodies("/v1/connection").count { $0.isEmpty } == 1)
+
+        let removed = Business()
+        let other = try await Phone(removed, asked, joinedAt: now.addingTimeInterval(-86_400))
+        removed.refuse(410, "closed")
+        await #expect(throws: CancellationError.self) { try await other.sync.upload(batch([sample(weight)])) }
+        #expect(removed.uploads == 0)
+        #expect(await other.sync.record.phase == .ended)
+    }
+
+    @Test func pulsHealthBeingAwayHoldsNothingUp() async throws {
+        let business = Business()
+        let phone = try await Phone(business, asked, joinedAt: now.addingTimeInterval(-86_400))
+        business.set(reachable: false)
+        _ = try await phone.sync.upload(batch([sample(weight)]))
+        #expect(business.uploads == 1)
     }
 
     @Test func whenThePlanEndsItGoesOnWithinThePersonsOwnLimits() async throws {
