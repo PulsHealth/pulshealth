@@ -30,9 +30,6 @@ struct LinkHeader: View {
                 Text(title)
                     .font(.title2.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
-                Text(SetupLinkReview.caution)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             .listRowBackground(Color.clear)
@@ -144,11 +141,13 @@ extension View {
     }
 }
 
-/// Why the last try changed nothing, and Continue.
+/// Why the last try changed nothing, what Continue agrees to, and Continue.
 struct LinkContinueBar: View {
     let problem: String?
+    let agreement: String
     let isBusy: Bool
     let canContinue: Bool
+    /// The prefix of the two accessibility identifiers.
     let identifier: String
     let action: () -> Void
 
@@ -161,6 +160,13 @@ struct LinkContinueBar: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Text(agreement)
+                .font(.footnote)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                // The bar must leave room for the list it covers.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityIdentifier("\(identifier).agreement")
             Button(action: action) {
                 ZStack {
                     // The title keeps the button's size while the spinner shows.
@@ -173,7 +179,7 @@ struct LinkContinueBar: View {
             .controlSize(.large)
             .disabled(isBusy || !canContinue)
             .accessibilityLabel("Continue")
-            .accessibilityIdentifier(identifier)
+            .accessibilityIdentifier("\(identifier).continue")
         }
         .linkBar()
     }

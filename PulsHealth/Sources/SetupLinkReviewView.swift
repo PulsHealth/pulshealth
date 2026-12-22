@@ -43,8 +43,8 @@ struct SetupLinkReviewView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 LinkContinueBar(
-                    problem: model.setupProblem, isBusy: model.isAcceptingSetup,
-                    canContinue: review.canContinue(policy), identifier: "setupLink.continue"
+                    problem: model.setupProblem, agreement: SetupLinkReview.agreement, isBusy: model.isAcceptingSetup,
+                    canContinue: review.canContinue(policy), identifier: "setupLink"
                 ) { Task { await model.acceptSetup() } }
             }
         }

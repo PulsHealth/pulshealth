@@ -142,10 +142,17 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     // MARK: - What it says
 
     public static let title = "Send your data to this server?"
-    public static let caution = "Continue only if you know who sent you this link."
+    /// Above Continue, always on screen with it: what tapping it agrees to.
+    /// `docs/setup-links.md` quotes it.
+    public static let agreement = agreementToSend + " You can stop at any time."
+    /// The part that is also true of one copy (`OneTimeReview`).
+    static let agreementToSend =
+        "By tapping Continue, you agree to send this data to whoever runs this server. "
+        + "They are responsible for it, and PulsHealth can’t get it back. "
+        + "Continue only if you know who sent you the link."
     /// Under the server's name, on every link: anyone can make one, and the
     /// page on pulshealth.com that opens them does not make them ours. Two
-    /// words are enough, because `caution` says what to do about it.
+    /// words are enough, because `agreement` says what to do about it.
     public static let unverified = "Not verified"
 
     /// What continuing would change, or what is unusual about the link. Empty
@@ -186,7 +193,12 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     /// what does not. Read by whoever opens the review's privacy details, so
     /// the review itself stays short.
     public var privacyNotes: [String] {
-        var notes: [String] = []
+        sharingNotes + ["To stop, remove this server in Connections. What it already has stays there."]
+    }
+
+    /// The notes that are also true of one copy (`OneTimeReview`).
+    var sharingNotes: [String] {
+        var notes = ["Your data goes straight from this iPhone to this server. PulsHealth hasn’t checked who runs it."]
         if !selection.rawTypes.isEmpty {
             notes.append(
                 "Each reading includes the name of the app or device that recorded it, "

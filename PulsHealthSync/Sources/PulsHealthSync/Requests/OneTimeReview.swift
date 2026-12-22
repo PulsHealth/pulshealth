@@ -64,6 +64,8 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
     // MARK: - What it says
 
     public static let title = "Send a copy of your data to this server?"
+    /// A setup link's, without the stopping: one copy ends by itself.
+    public static let agreement = SetupLinkReview.agreementToSend
 
     public var notices: [String] {
         var notices = request.notices
@@ -77,7 +79,7 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
 
     /// For the review's privacy details, not the review itself.
     public var privacyNotes: [String] {
-        request.privacyNotes + [
+        request.sharingNotes + [
             "Your own sync and exports don’t change.",
             "What you send stays on that server. Ask whoever sent you the link if you want it deleted.",
             "PulsHealth keeps a note of the server, dates and types in Connection history, on this iPhone only.",

@@ -61,8 +61,8 @@ struct OneTimeLinkView: View {
                 sendingBar(count)
             } else {
                 LinkContinueBar(
-                    problem: oneTime.problem, isBusy: false,
-                    canContinue: review.canContinue(policy), identifier: "oneTimeLink.continue"
+                    problem: oneTime.problem, agreement: OneTimeReview.agreement, isBusy: false,
+                    canContinue: review.canContinue(policy), identifier: "oneTimeLink"
                 ) { oneTime.send(authorize: authorize) }
             }
         }

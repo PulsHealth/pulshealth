@@ -177,6 +177,8 @@ private func link(_ rest: String) throws -> OneTimeLink {
         let again = try review("types=\(weight)", lastSent: now)
         #expect(again.notices.count == 1)
         #expect(again.privacyNotes.contains { $0.hasPrefix("Your name, email") })
+        #expect(!again.privacyNotes.contains { $0.contains("To stop") }, "one copy ends by itself")
+        #expect(!OneTimeReview.agreement.contains("stop"))
     }
 }
 
