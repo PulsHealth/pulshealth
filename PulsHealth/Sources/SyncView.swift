@@ -57,6 +57,7 @@ struct SyncView: View {
     /// the sections' Edit buttons push their pickers the same way.
     @Binding var path: [SyncRoute]
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var serverToRemove: ServerModel?
     @State private var isChangingPause = false
     @State private var showsAllRaw = false
@@ -220,10 +221,11 @@ struct SyncView: View {
         Button(action: action) { rowLabel(title, symbol: symbol) }
     }
 
-    /// A `Label` whose text starts where that of the rows with a tile does.
-    private func rowLabel(_ title: String, symbol: String) -> some View {
+    /// A `Label` whose text starts where that of the rows with a tile does. A
+    /// button colours its symbol itself, and greys it while it is off.
+    private func rowLabel(_ title: String, symbol: String, isLink: Bool = false) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(.tint)
+            Image(systemName: symbol).foregroundStyle(isLink ? AnyShapeStyle(.tint) : AnyShapeStyle(.foreground))
                 .frame(width: TypeIcon.Size.regular.side).accessibilityHidden(true)
             Text(title)
         }
@@ -265,17 +267,20 @@ struct SyncView: View {
         if model.isSyncingAll { return SyncStatus(title: "Syncing", detail: lastSync) }
         if let problem {
             return SyncStatus(
-                symbol: "exclamationmark", color: problem.color, title: problem.title, detail: lastSync,
-                message: problem.message)
+                symbol: "exclamationmark", color: problem.color, title: problem.title,
+                // A type with nothing new counts as synced without asking the server.
+                detail: problem.isOutOfReach ? nil : lastSync, message: problem.message)
         }
         if let last { return SyncStatus(symbol: "checkmark", color: .green, title: "Synced \(last.ago)") }
         return SyncStatus(symbol: "clock", color: .gray, title: "Not synced yet")
     }
 
-    /// Where the data goes, unless the page's title is the address. For the
-    /// PulsHealth server that is always here too, whatever it is called.
+    /// Where the data goes, unless the page's title says it in full: a long
+    /// title is cut off. For the PulsHealth server that is always here too,
+    /// whatever it is called.
     private var address: String? {
-        guard let address = model.server.address, address != model.server.name else { return nil }
+        guard let address = model.server.address else { return nil }
+        if address == model.server.name { return address.count > 18 || dynamicTypeSize > .large ? address : nil }
         return model.usesPulsHealthDatabase && model.server.name != model.server.automaticName
             ? "PulsHealth server · \(address)" : address
     }
@@ -284,7 +289,7 @@ struct SyncView: View {
     /// type's sync error, then this session's Test Connection against that
     /// URL. A successful test after the last error outranks the error, which
     /// stays on the type until its next sync clears it.
-    private var problem: (title: String, message: String, color: Color)? {
+    private var problem: (title: String, message: String, color: Color, isOutOfReach: Bool)? {
         let failed = model.statuses
             .compactMap { status -> (at: Date, message: String)? in
                 guard let message = status.state.lastError else { return nil }
@@ -294,12 +299,13 @@ struct SyncView: View {
         let test = model.lastConnectionTest.flatMap { $0.url == model.appliedConfig.serverURL ? $0 : nil }
         if let failed, test.map({ !$0.result.isSuccess || $0.at < failed.at }) ?? true {
             if failed.message.hasPrefix(TransportError.networkPrefix) {
-                return ("Can’t reach the server", String(failed.message.dropFirst(TransportError.networkPrefix.count)), .red)
+                return (
+                    "Can’t reach the server", String(failed.message.dropFirst(TransportError.networkPrefix.count)), .red, true)
             }
-            return ("\(model.typesFailed) type\(model.typesFailed == 1 ? "" : "s") failing", failed.message, .red)
+            return ("\(model.typesFailed) type\(model.typesFailed == 1 ? "" : "s") failing", failed.message, .red, false)
         }
         if let test, !test.result.isSuccess {
-            return ("Connection test failed", test.result.message, .orange)
+            return ("Connection test failed", test.result.message, .orange, false)
         }
         return nil
     }
@@ -513,11 +519,11 @@ struct SyncView: View {
         Section {
             if model.server.isConnected {
                 NavigationLink(value: SyncRoute.connectionSettings) {
-                    rowLabel("Connection settings", symbol: "gearshape")
+                    rowLabel("Connection settings", symbol: "gearshape", isLink: true)
                 }
             }
             NavigationLink(value: SyncRoute.activity) {
-                rowLabel("Activity", symbol: "text.alignleft")
+                rowLabel("Activity", symbol: "text.alignleft", isLink: true)
             }
         }
     }

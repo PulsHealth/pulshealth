@@ -341,6 +341,8 @@ struct PendingChangesBar: View {
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 10)
+                // Larger, the two buttons leave no room for their own words.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .background(.bar)
                 .overlay(alignment: .top) { Divider() }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
