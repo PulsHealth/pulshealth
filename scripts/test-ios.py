@@ -60,8 +60,11 @@ class Runner:
         except (RuntimeError, subprocess.TimeoutExpired):
             # An exit code alone does not tell a failing test from a simulator
             # that stopped answering, and a hosted run's log is a download away.
-            lines = path.read_text(errors="replace").splitlines()[-60:]
-            print(f"--- end of {name}.log, load {os.getloadavg()[0]:.0f}", *lines, "---", sep="\n", flush=True)
+            # A test's own failure can be thousands of lines above the end.
+            lines = path.read_text(errors="replace").splitlines()
+            errors = [line for line in lines[:-60] if " error: " in line][:40]
+            print(f"--- errors in {name}.log", *errors,
+                  f"--- end of {name}.log, load {os.getloadavg()[0]:.0f}", *lines[-60:], "---", sep="\n", flush=True)
             raise
 
     def remove_device(self):
