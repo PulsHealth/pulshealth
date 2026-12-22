@@ -52,7 +52,7 @@ EASY EXPORT
 Choose measurements and dates, then export CSV, JSON or JSONL. Open the file in Excel, Numbers, Google Sheets or Python, or attach it to an AI chat. No account or database needed.
 
 AUTOMATIC DATABASE SYNC
-Connect a database and PulsHealth keeps your data flowing in the background as Apple Health records it. Raw readings, or hourly, daily, weekly and monthly summaries. Sync to your own server, a compatible receiver, or an approved PulsHealth account.
+Connect a database and PulsHealth keeps your data flowing in the background as Apple Health records it. Raw readings, or hourly, daily, weekly and monthly summaries. Sync to your own server or any compatible receiver.
 
 WHAT SYNC MAKES POSSIBLE
 • Ask ChatGPT, Claude and other AI assistants about your real data, through your database
@@ -73,8 +73,11 @@ Privacy: https://pulshealth.com/privacy/
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-`[1730/4000]`
+`[1699/4000]`
 
+> The hosted PulsHealth database is not offered here: it has a waitlist and is
+> not letting anyone in yet.
+>
 > 80 is the app's own count on iOS 27 (`docs/protocol/catalog.json`). Two types
 > need iOS 18 and one needs iOS 27, so iOS 17 offers 77. Recount after a catalog
 > change.
@@ -86,10 +89,10 @@ covers sync, export, health and data. Other apps’ names stay out of this field
 (guideline 2.3.7).
 
 ```
-apple,healthkit,csv,json,database,backup,mcp,ai,workout,hrv,postgres,self-hosted,exporter,excel,api
+apple,healthkit,csv,json,database,backup,mcp,ai,workout,fitness,sql,self-hosted,exporter,excel,api
 ```
 
-`[99/100]`
+`[98/100]`
 
 ## URLs
 
