@@ -36,9 +36,35 @@ public enum ExportCSVLayout: String, Codable, Sendable, CaseIterable, Identifiab
     }
 }
 
+/// How a CSV export writes an instant (`start`, `end`, `timestamp`, `t`,
+/// `bucketStart`, `bucketEnd`). Calendar-day columns are `YYYY-MM-DD` in all three.
+public enum ExportCSVDateFormat: String, Codable, Sendable, CaseIterable, Identifiable {
+    /// Whole epoch milliseconds, as the server's export writes them.
+    case unixMilliseconds
+    /// `2026-01-31 08:15:00` in the phone's time zone: what Numbers, Excel and
+    /// Google Sheets read as a date. Whole seconds and no zone; the manifest's
+    /// `timeZone` says which one it was.
+    case dateTime
+    /// `2026-01-31T08:15:00.000-08:00`: as precise as the milliseconds, with
+    /// the offset from UTC.
+    case iso8601
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .unixMilliseconds: "Unix timestamp"
+        case .dateTime: "Date and time"
+        case .iso8601: "ISO 8601"
+        }
+    }
+}
+
 /// Optional CSV details. Defaults preserve the existing dataset columns.
 public struct ExportCSVOptions: Codable, Sendable, Equatable {
     public var layout: ExportCSVLayout = .datasets
+    public var dateFormat: ExportCSVDateFormat = .unixMilliseconds
+    /// "Heart Rate" instead of `HKQuantityTypeIdentifierHeartRate`, in the
+    /// cells and in the daily summary's column names. File names keep the identifier.
+    public var readableTypeNames = false
     public var includeSourceDetails = false
     public var includeMetadata = false
     /// Data rows per part (headers do not count). Nil disables splitting.

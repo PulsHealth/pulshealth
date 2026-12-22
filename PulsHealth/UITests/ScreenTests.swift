@@ -46,6 +46,13 @@ final class ScreenTests: XCTestCase {
         back()
         XCTAssertTrue(app.buttons["Clear"].waitForExistence(timeout: 5))
         capture("export")
+        app.swipeUp()
+        app.staticTexts["More options"].tap()
+        XCTAssertTrue(app.staticTexts["Dates"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.switches["Readable type names"].exists)
+        app.swipeUp()
+        capture("export, more options")
+        app.swipeDown(); app.swipeDown()
         app.staticTexts["Workouts"].tap()
         let include = app.switches["Include workouts"]
         XCTAssertTrue(include.waitForExistence(timeout: 5))

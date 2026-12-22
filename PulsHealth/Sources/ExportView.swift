@@ -193,6 +193,12 @@ struct ExportView: View {
                     }
                     Text(export.draft.csvOptions.layout.explanation)
                         .font(.caption).foregroundStyle(.secondary)
+                    Picker("Dates", selection: $export.draft.csvOptions.dateFormat) {
+                        ForEach(ExportCSVDateFormat.allCases) { format in
+                            Text(format.title).tag(format)
+                        }
+                    }
+                    Toggle("Readable type names", isOn: $export.draft.csvOptions.readableTypeNames)
                     Toggle("Source and device details", isOn: $export.draft.csvOptions.includeSourceDetails)
                     Toggle("Sample metadata", isOn: $export.draft.csvOptions.includeMetadata)
                     Picker("Split large tables", selection: $export.draft.csvOptions.rowsPerFile) {

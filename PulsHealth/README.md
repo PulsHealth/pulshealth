@@ -592,7 +592,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   that would put health data on a shared clipboard.
   CSV's Layout picker offers dataset files (default), files per health type,
   one combined table, or a daily aggregate summary (raw selections remain separate).
-  A collapsed More options section adds source/device details, sample metadata,
+  A collapsed More options section adds readable dates and type names,
+  source/device details, sample metadata,
   and optional 100k/1m-row file splitting. Category enum labels come from the bundled
   knowledge base; unknown values stay numeric. JSONL stays the protocol format.
 

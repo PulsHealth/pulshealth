@@ -47,6 +47,8 @@ final class ExportOptionsTests: XCTestCase {
         XCTAssertTrue(draft.aggregates.isEmpty)
         XCTAssertEqual(draft.selectedTypeCount, 0)
         XCTAssertEqual(draft.csvOptions.layout, .datasets)
+        XCTAssertEqual(draft.csvOptions.dateFormat, .unixMilliseconds)
+        XCTAssertFalse(draft.csvOptions.readableTypeNames)
         XCTAssertFalse(draft.csvOptions.includeSourceDetails)
         XCTAssertFalse(draft.csvOptions.includeMetadata)
         XCTAssertNil(draft.csvOptions.rowsPerFile)

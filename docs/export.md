@@ -321,7 +321,29 @@ compute new totals from raw samples. It pivots the same HealthKit aggregates.
 A summary is bounded to one million series/bucket entries; a larger
 selection is rejected with a suggestion to shorten the range or use dataset files.
 
-**More options** is collapsed by default. Source and device details add
+**More options** is collapsed by default. **Dates** chooses how every instant
+(`start`, `end`, `timestamp`, `t`, `bucketStart`, `bucketEnd`) is written:
+
+| Dates | Example | Use it for |
+|---|---|---|
+| Unix timestamp (default) | `1767254709007` | Code, and files that must match the server's export |
+| Date and time | `2026-01-01 00:05:09` | Numbers, Excel and Google Sheets |
+| ISO 8601 | `2026-01-01T00:05:09.007-08:00` | Other tools that need the time zone in each cell |
+
+Both readable forms use the phone's time zone when the export was made, which
+the manifest records as `timeZone`. Date and time drops the milliseconds, and
+when clocks go back, two different moments can read the same; choose ISO 8601
+if that matters. Columns that hold a calendar day stay `YYYY-MM-DD`.
+
+**Readable type names** writes the app's names, such as `Heart Rate`, instead of
+HealthKit identifiers in `type` and `availableMetrics`, and names daily summary
+columns like `Heart Rate average, watch (count/min)`. The device is left out
+when it is all of them. File names and the manifest keep the identifiers.
+
+To convert a Unix timestamp already in a spreadsheet, divide it by 86,400,000
+and add it to 1 January 1970; the result is in UTC.
+
+Source and device details add
 `sourceBundleID,sourceVersion,device` to samples, workouts and mood entries. Sample metadata adds a `metadata` column containing JSON
 (`null` when absent), with normal CSV quoting. Basic sample
 source-name columns stay as before. These options do not change the JSONL
@@ -383,7 +405,7 @@ ID, the device ID, the requested range (`startDate`, `null` = all time;
 version, the time zone local days were computed in, the exported `types` and
 `aggregates` (each series as `type|func|intervalValue|intervalUnit|deviceFilter`),
 and per-file and per-dataset row counts. `csvOptions` records the CSV layout,
-detail switches and split limit. Per-file `rows` counts actual data rows in that
+date format, name and detail switches and split limit. Per-file `rows` counts actual data rows in that
 file or part; per-type files also record their `type`. Dataset counts retain the original record/bucket counts (a summary
 row can contain several aggregate buckets). `warnings` records extraction caveats
 for ordinary exports as well as requests. `complete` describes extraction; check

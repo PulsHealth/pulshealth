@@ -204,6 +204,7 @@ final class CSVExportWriter: ExportWriter {
     private var summaryCells = 0
     private var typeColumnCache: [ExportDataset: [String]] = [:]
     private var typeFileKeys: [String: String] = [:]
+    private var typeNames: [String: String] = [:]
     private var workouts: [WorkoutRow] = []
     private var workoutsWithRoute: Set<UUID> = []
     private var workoutMetrics: [UUID: Set<String>] = [:]
@@ -247,7 +248,7 @@ final class CSVExportWriter: ExportWriter {
             let id = route.workoutUUID.uuidString.lowercased()
             rows[.workoutRoutes, default: []] += route.points.map { point in
                 [
-                    id, CSVField.epochMilliseconds(point.t),
+                    id, instant(point.t),
                     CSVField.number(point.lat), CSVField.number(point.lon),
                     CSVField.number(point.alt), CSVField.number(point.hAcc),
                     CSVField.number(point.vAcc), CSVField.number(point.speed),
@@ -261,7 +262,7 @@ final class CSVExportWriter: ExportWriter {
             rows[.workoutSeries, default: []] += series.points.map { point in
                 [
                     id, series.type, series.unit ?? "",
-                    CSVField.epochMilliseconds(point.t), CSVField.number(point.value),
+                    instant(point.t), CSVField.number(point.value),
                 ]
             }
         }
@@ -269,8 +270,8 @@ final class CSVExportWriter: ExportWriter {
             rows[.aggregates, default: []].append([
                 bucket.type, bucket.function.rawValue, String(bucket.intervalValue),
                 bucket.intervalUnit.rawValue, bucket.deviceFilter.rawValue,
-                CSVField.epochMilliseconds(bucket.bucketStart),
-                CSVField.epochMilliseconds(bucket.bucketEnd),
+                bucketInstant(bucket.bucketStart),
+                bucketInstant(bucket.bucketEnd),
                 CSVField.number(bucket.value), bucket.unit ?? "",
             ])
         }
@@ -304,12 +305,12 @@ final class CSVExportWriter: ExportWriter {
             for workout in workouts {
                 _ = try append([
                     workout.uuid.uuidString.lowercased(), workout.activityType,
-                    CSVField.epochMilliseconds(workout.start), CSVField.epochMilliseconds(workout.end),
+                    instant(workout.start), instant(workout.end),
                     CSVField.number(workout.duration), CSVField.number(workout.distanceMeters),
                     CSVField.number(workout.energyKcal),
                     workoutsWithRoute.contains(workout.uuid) ? "true" : "false",
                     // Sorted, like the server's array_agg(DISTINCT … ORDER BY …).
-                    (workoutMetrics[workout.uuid] ?? []).sorted().joined(separator: ","),
+                    (workoutMetrics[workout.uuid] ?? []).map(typeName).sorted().joined(separator: ","),
                 ] + workout.details, to: .workouts)
             }
             workouts = []
@@ -317,7 +318,7 @@ final class CSVExportWriter: ExportWriter {
         if !summary.isEmpty {
             let columns = summaryColumns.sorted()
             let table = try table(key: "daily-summary", dataset: .aggregates,
-                                  columns: ["date", "timeZone", "bucketStart", "bucketEnd"] + columns)
+                                  columns: ["date", "timeZone", "bucketStart", "bucketEnd"] + columns.map(summaryTitle))
             for key in summary.keys.sorted(by: {
                 let lhs = Double($0.split(separator: "|")[0]) ?? 0
                 let rhs = Double($1.split(separator: "|")[0]) ?? 0
@@ -326,7 +327,8 @@ final class CSVExportWriter: ExportWriter {
                 try Task.checkCancellation()
                 let cells = summary[key]!
                 _ = try table.append([cells["date"]!, dayCalendar.timeZone.identifier,
-                                      cells["bucketStart"]!, cells["bucketEnd"]!]
+                                      instant(Self.date(epoch: cells["bucketStart"]!)),
+                                      instant(Self.date(epoch: cells["bucketEnd"]!))]
                                      + columns.map { cells[$0] ?? "" })
             }
             summary = [:]
@@ -422,8 +424,7 @@ final class CSVExportWriter: ExportWriter {
             let series = [row[0], row[1], row[2], row[3], row[4], row[8]].joined(separator: "|")
             let key = row[5] + "|" + row[6]
             if summary[key] == nil {
-                let date = Date(timeIntervalSince1970: (Double(row[5]) ?? 0) / 1_000)
-                summary[key] = ["date": Self.isoDay(date, calendar: dayCalendar),
+                summary[key] = ["date": Self.isoDay(Self.date(epoch: row[5]), calendar: dayCalendar),
                                 "bucketStart": row[5], "bucketEnd": row[6]]
             }
             if summary[key]?[series] == nil { summaryCells += 1 }
@@ -447,7 +448,7 @@ final class CSVExportWriter: ExportWriter {
                 default: type = dataset.rawValue
                 }
             }
-            cells["type"] = type
+            cells["type"] = typeName(type)
             let union: [String]
             let key: String
             if options.layout == .combined {
@@ -463,7 +464,53 @@ final class CSVExportWriter: ExportWriter {
                                   type: options.layout == .dataTypes ? type : nil)
             return try table.append([dataset.rawValue] + union.dropFirst().map { cells[$0] ?? "" })
         }
+        var row = row
+        if options.readableTypeNames, let index = columns.firstIndex(of: "type") {
+            row[index] = typeName(row[index])
+        }
         return try table(key: dataset.rawValue, dataset: dataset, columns: columns).append(row)
+    }
+
+    // MARK: Readable cells
+
+    /// Every instant goes through here, so one option covers every column.
+    private func instant(_ date: Date) -> String {
+        switch options.dateFormat {
+        case .unixMilliseconds: CSVField.epochMilliseconds(date)
+        case .dateTime: CSVField.dateTime(date, calendar: dayCalendar)
+        case .iso8601: CSVField.iso8601(date, calendar: dayCalendar)
+        }
+    }
+
+    /// The daily summary groups and sorts buckets by their epoch milliseconds
+    /// and formats them in `finish`: local times repeat when clocks go back.
+    private func bucketInstant(_ date: Date) -> String {
+        options.layout == .dailySummary ? CSVField.epochMilliseconds(date) : instant(date)
+    }
+
+    private static func date(epoch: String) -> Date {
+        Date(timeIntervalSince1970: (Double(epoch) ?? 0) / 1_000)
+    }
+
+    /// Rows carry identifiers until they are written, because the per-type
+    /// layout names its files by them. A type the catalog lacks keeps its own.
+    private func typeName(_ identifier: String) -> String {
+        guard options.readableTypeNames else { return identifier }
+        if let name = typeNames[identifier] { return name }
+        let name = HealthTypeCatalog.descriptor(for: identifier)?.displayName ?? identifier
+        typeNames[identifier] = name
+        return name
+    }
+
+    /// `Heart Rate average, watch (count/min)` for a summary column. Every
+    /// summary series is daily, so leaving the interval out keeps names unique.
+    private func summaryTitle(_ series: String) -> String {
+        guard options.readableTypeNames else { return series }
+        let parts = series.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 6 else { return series }
+        return "\(typeName(parts[0])) \(parts[1])"
+            + (parts[4] == AggregateDeviceFilter.all.rawValue ? "" : ", \(parts[4])")
+            + (parts[5].isEmpty ? "" : " (\(parts[5]))")
     }
 
     // MARK: Rows
@@ -474,7 +521,7 @@ final class CSVExportWriter: ExportWriter {
     private func sampleRow(_ sample: SyncSample) -> [String] {
         [
             sample.type, sample.unit ?? "", sample.uuid.uuidString.lowercased(),
-            CSVField.epochMilliseconds(sample.start), CSVField.epochMilliseconds(sample.end),
+            instant(sample.start), instant(sample.end),
             // A category sample's value is its raw HealthKit integer, as on the
             // server (`category_samples.value`).
             sample.kind == .category ? CSVField.number(sample.category) : CSVField.number(sample.value),
@@ -487,7 +534,7 @@ final class CSVExportWriter: ExportWriter {
         [
             sample.uuid.uuidString.lowercased(),
             Self.isoDay(sample.start, calendar: dayCalendar),
-            CSVField.epochMilliseconds(sample.start),
+            instant(sample.start),
             detail.kind, CSVField.number(detail.valence), detail.valenceClassification,
             detail.labels.joined(separator: ","), detail.associations.joined(separator: ","),
         ]
