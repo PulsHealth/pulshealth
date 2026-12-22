@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
+import Link from "next/link";
 
 import { ReportingTimeZone } from "@/components/ReportingTimeZone";
 import { reportingTimeZone } from "@/lib/reportingTimeZone";
@@ -11,6 +12,7 @@ import { PASSWORD_MIN_LENGTH } from "@/lib/accounts/password";
 import { myDevices } from "@/lib/accounts/signups";
 import { formatFull } from "@/lib/format";
 import { DEMO_SESSION_HOURS, listSessions } from "@/lib/accounts/session";
+import { orgForSession } from "@/lib/business/staff";
 import { signupsOpen, viewerMode } from "@/lib/mode";
 import { oauthConfig } from "@/lib/oauth/config";
 import { listConnectedApps } from "@/lib/oauth/store";
@@ -35,6 +37,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
   const returnToApp = /iPhone|iPad|iPod/.test((await headers()).get("user-agent") ?? "");
   if (session.demo) return <DemoAccount error={errorMessage(param(search.error))} />;
   const timeZone = await reportingTimeZone(session.userId);
+  // An account made for a business holds no health data and pairs no iPhone.
+  const businessOnly = (await orgForSession(session).catch(() => null))?.businessOnly ?? false;
   const [sessions, devices, assistants] = await Promise.all([
     listSessions(session.accountId, session.id),
     myDevices(session.id),
@@ -60,7 +64,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
         </div>
       )}
 
-      <section className="rise" style={{ marginTop: 8 }}>
+      {businessOnly && <p style={{ margin: "0 0 20px" }}><Link href="/business/home" style={{ textDecoration: "underline" }}>Back to your business</Link></p>}
+
+      {!businessOnly && <section className="rise" style={{ marginTop: 8 }}>
         <div className="eyebrow" style={{ marginBottom: 12 }}>Your iPhones</div>
         <ConnectIphone returnToApp={returnToApp} />
         {devices.length > 0 && (
@@ -87,9 +93,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
             ))}
           </div>
         )}
-      </section>
+      </section>}
 
-      <ReportingTimeZone timeZone={timeZone} />
+      {!businessOnly && <ReportingTimeZone timeZone={timeZone} />}
 
       {showAssistants && (
         <section className="rise" style={{ marginTop: 28 }}>

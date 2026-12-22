@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { OrgTile } from "@/components/business/Frame";
+import { Opened } from "@/components/business/client";
+import { BrandMark } from "@/components/BrandMark";
+import { APP_STORE_URL } from "@/lib/accounts/mail";
+import { businessConfig } from "@/lib/business/config";
+import { Refusal, readInvitation } from "@/lib/business/phone";
+import { displayCode, normalizeCode } from "@/lib/business/tokens";
+import { qrSvg } from "@/lib/qr";
+
+// An invitation, for someone who opens the link in a browser. The app opens
+// the same link itself once it is installed.
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Invitation — PulsHealth" };
+
+export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
+  const config = businessConfig();
+  if (!config) notFound();
+  const code = normalizeCode((await params).code);
+  const found = await readInvitation(code).catch((e: unknown) => {
+    if (e instanceof Refusal) return e;
+    throw e;
+  });
+  if (found instanceof Refusal) {
+    return (
+      <div className="biz"><main className="biz-invite">
+        <BrandMark size={36} />
+        <h1>{found.code === "used" ? "This link was used" : "This link does not work"}</h1>
+        <p className="biz-soft">{found.message}</p>
+      </main></div>
+    );
+  }
+  const url = `${config.base}/join/${code}`;
+  const orgId = found.business.logoUrl?.split("/").pop() ?? "";
+  return (
+    <div className="biz"><main className="biz-invite">
+      <Opened code={code} />
+      <div className="biz-stack" style={{ alignItems: "center", textAlign: "center" }}>
+        <OrgTile org={{ id: orgId, name: found.business.name, hasLogo: orgId !== "" }} size={64} />
+        <div><strong>{found.business.name}</strong><div className="biz-small biz-muted">{found.collection.ethicsRef ? "Verified, ethics approval on file" : "Verified business"}</div></div>
+        <h1 style={{ overflowWrap: "anywhere" }}>{found.collection.title}</h1>
+      </div>
+      <div className="biz-panel">
+        {found.collection.items.map((i) => <div className="biz-item" key={i.key}><h3 className="grow">{i.name}</h3><span className="biz-muted">{i.detail}</span></div>)}
+      </div>
+      <a className="biz-btn primary block" href={`puls://join?code=${code}&host=${encodeURIComponent(new URL(config.base).host)}`}>Open in PulsHealth</a>
+      <a className="biz-btn block" href={APP_STORE_URL}>Get PulsHealth first</a>
+      <details>
+        <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>On a computer?</summary>
+        <div className="biz-stack" style={{ alignItems: "center", paddingTop: 16 }}>
+          {/* Our own SVG of our own URL (lib/qr.ts). */}
+          <div style={{ width: 180, background: "#fff", borderRadius: 12, padding: 10 }} dangerouslySetInnerHTML={{ __html: qrSvg(url) }} />
+          <p className="biz-muted biz-small">Scan it with your iPhone{code.length <= 8 ? <>, or type <span className="biz-mono">{displayCode(code)}</span> in the app</> : null}.</p>
+        </div>
+      </details>
+      <p className="biz-small biz-muted" style={{ textAlign: "center" }}>Nothing is shared until you review it in the app and tap Continue.</p>
+    </main></div>
+  );
+}

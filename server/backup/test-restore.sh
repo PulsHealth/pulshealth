@@ -21,7 +21,7 @@
 #   3. A file that is not a dump is refused before anything is touched.
 #   4. Restores into the live, since-modified database (the drop-public path).
 #   5. Restores again into a wiped volume (the fresh-database path).
-#   After each restore: the row count of every table in public, auth and collections, the
+#   After each restore: the row count of every table in public, auth, collections and business, the
 #   compressed-chunk count, the continuous aggregate, metric_daily, the
 #   extension version and schema_migrations are identical to the moment of
 #   the dump; restore mode is off; migrate applied nothing; the product API
@@ -80,7 +80,7 @@ snapshot() {
            (xpath('/row/c/text()', query_to_xml(
               format('SELECT count(*) AS c FROM %I.%I', table_schema, table_name), false, true, '')))[1]::text
     FROM information_schema.tables
-    WHERE table_schema IN ('public', 'auth', 'collections') AND table_type = 'BASE TABLE'
+    WHERE table_schema IN ('public', 'auth', 'collections', 'business') AND table_type = 'BASE TABLE'
     ORDER BY 1"
   sql "SELECT 'quantity_rollups rows=' || count(*) || ' sum=' || coalesce(round(sum(sum_value)::numeric, 3), 0) FROM quantity_rollups"
   sql "SELECT 'metric_daily rows=' || count(*) FROM metric_daily"
@@ -134,6 +134,7 @@ rs=$server_dir/backup/restore.sh
 # line <text>: the first line of code (not comment) carrying <text>.
 line() { awk -v want="$1" '!/^[[:space:]]*#/ && index($0, want) { print NR; exit }' "$rs"; }
 l_collections=$(line 'DROP SCHEMA IF EXISTS collections CASCADE')
+l_business=$(line 'DROP SCHEMA IF EXISTS business CASCADE')
 l_web=$(line 'DROP SCHEMA IF EXISTS web CASCADE')
 l_auth=$(line 'DROP SCHEMA IF EXISTS auth CASCADE')
 l_drop=$(line 'DROP SCHEMA IF EXISTS public CASCADE')
@@ -141,15 +142,15 @@ l_ext=$(line 'CREATE EXTENSION IF NOT EXISTS timescaledb')
 l_pre=$(line 'SELECT timescaledb_pre_restore()')
 l_restore=$(line 'pg_restore --no-owner')
 l_post=$(line 'SELECT timescaledb_post_restore()')
-for v in l_collections l_web l_auth l_drop l_ext l_pre l_restore l_post; do
+for v in l_business l_collections l_web l_auth l_drop l_ext l_pre l_restore l_post; do
   [[ -n ${!v} ]] || fail "restore.sh: step $v not found"
 done
-(( l_collections < l_auth && l_web < l_drop && l_auth < l_drop && l_drop < l_ext && l_ext < l_pre && l_pre < l_restore && l_restore < l_post )) \
+(( l_business < l_auth && l_collections < l_auth && l_web < l_drop && l_auth < l_drop && l_drop < l_ext && l_ext < l_pre && l_pre < l_restore && l_restore < l_post )) \
   || fail "restore.sh: steps out of order (web $l_web, auth $l_auth, drop public $l_drop, extension $l_ext, pre_restore $l_pre, pg_restore $l_restore, post_restore $l_post)"
 if grep -E '^[^#]*pg_restore' "$rs" | grep -qE '(^|[[:space:]])(-j|--jobs)'; then
   fail "restore.sh: pg_restore must never run in parallel (-j/--jobs)"
 fi
-echo "drop collections/web/auth/public → extension → pre_restore → single-threaded pg_restore → post_restore"
+echo "drop business/collections/web/auth/public → extension → pre_restore → single-threaded pg_restore → post_restore"
 endgroup
 
 group "1. seed synthetic data: compressed chunks and a continuous aggregate"

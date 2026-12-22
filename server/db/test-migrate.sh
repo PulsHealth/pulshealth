@@ -82,7 +82,7 @@ migrate() {
     -e PGHOST="$db" -e PGPASSWORD=ci-secret -e MIGRATIONS_DIR=/puls/migrations \
     -e POSTGRES_DB="$database" -e PGOPTIONS="-c client_min_messages=warning" \
     -e GRAFANA_DB_PASSWORD=ci-grafana -e API_DB_PASSWORD=ci-api \
-    -e INGEST_DB_PASSWORD=ci-ingest -e WEB_DB_PASSWORD="${TEST_WEB_DB_PASSWORD-ci-web}" \
+    -e INGEST_DB_PASSWORD=ci-ingest -e WEB_DB_PASSWORD="${TEST_WEB_DB_PASSWORD-ci-web}" -e BUSINESS_DB_PASSWORD=ci-business \
     -e PULS_TIME_ZONE=Europe/Berlin \
     --entrypoint bash "$DB_IMAGE" /puls/migrate.sh "$@"
 }

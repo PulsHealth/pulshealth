@@ -1,5 +1,6 @@
 import { reportingTimeZone } from "@/lib/reportingTimeZone";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ApproveRequest } from "@/components/ApproveRequest";
@@ -17,6 +18,7 @@ import {
 } from "@/lib/accounts/signups";
 import { mailConfig } from "@/lib/email";
 import { formatFull } from "@/lib/format";
+import { businessConfig } from "@/lib/business/config";
 import { signupsOpen } from "@/lib/mode";
 
 // The operator's page (accounts mode, administrators only; anyone else gets
@@ -56,6 +58,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             : "Sign-up requests are off (WEB_SIGNUPS). Invite people with make web-invite."
         }
       />
+      {businessConfig() && <p style={{ margin: "0 0 16px" }}><Link href="/admin/businesses" style={{ textDecoration: "underline" }}>Businesses and their waitlist</Link></p>}
       {error && <div className="form-message error" role="alert" style={{ maxWidth: 720 }}>{error}</div>}
       {notice && <div className="form-message notice" role="status" style={{ maxWidth: 720 }}>{notice}</div>}
       {!mail?.admin && (
