@@ -75,6 +75,15 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
         return notices
     }
 
+    /// For the review's privacy details, not the review itself.
+    public var privacyNotes: [String] {
+        request.privacyNotes + [
+            "Your own sync and exports don’t change.",
+            "What you send stays on that server. Ask whoever sent you the link if you want it deleted.",
+            "PulsHealth keeps a note of the server, dates and types in Connection history, on this iPhone only.",
+        ]
+    }
+
     /// Under the dates, when they are not simply the ones asked for.
     public func datesNote(_ policy: SyncAccessPolicy) -> String? {
         guard requestedDates != nil else {

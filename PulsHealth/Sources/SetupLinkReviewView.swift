@@ -13,6 +13,7 @@ struct SetupLinkReviewView: View {
     @Environment(AppModel.self) private var model
     /// What the sheet was opened with; what it keeps showing while it closes.
     let opened: SetupLinkReview
+    @State private var showsPrivacyDetails = false
 
     private var review: SetupLinkReview { model.setupReview ?? opened }
     /// `acceptSetup` asks for the current one again before it does anything.
@@ -26,12 +27,14 @@ struct SetupLinkReviewView: View {
                     LinkNotices(notices: review.notices)
                     LinkDataSection(review: review, edit: model.editSetup)
                     detailsSection
+                    LinkPrivacyRow(identifier: "setupLink.privacy", isPresented: $showsPrivacyDetails)
                 }
                 .disabled(model.isAcceptingSetup)
             }
             .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle("Setup link")
             .navigationBarTitleDisplayMode(.inline)
+            .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { model.dismissSetup() }

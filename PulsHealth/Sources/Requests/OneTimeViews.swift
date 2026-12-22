@@ -8,6 +8,7 @@ struct OneTimeLinkView: View {
     @Environment(AppModel.self) private var model
     /// What the sheet was opened with; what it keeps showing while it closes.
     let opened: OneTimeReview
+    @State private var showsPrivacyDetails = false
 
     private var oneTime: OneTimeModel { model.oneTime }
     private var review: OneTimeReview { oneTime.review ?? opened }
@@ -44,10 +45,12 @@ struct OneTimeLinkView: View {
                 LinkNotices(notices: review.notices)
                 LinkDataSection(review: review.request, edit: oneTime.edit)
                 detailsSection
+                LinkPrivacyRow(identifier: "oneTimeLink.privacy", isPresented: $showsPrivacyDetails)
             }
             .disabled(oneTime.isSending)
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { oneTime.close() }.disabled(oneTime.isSending)
@@ -69,7 +72,7 @@ struct OneTimeLinkView: View {
 
     private var detailsSection: some View {
         Section {
-            LabeledContent("How often", value: "Once")
+            LabeledContent("How often", value: "Once, nothing after that")
             if let dates = review.dates(policy) ?? review.requestedDates {
                 LabeledContent("From") { day(dates.lowerBound) }
                 LabeledContent("Through") { day(review.lastDay(of: dates)) }
@@ -81,10 +84,7 @@ struct OneTimeLinkView: View {
                 }
             }
         } footer: {
-            VStack(alignment: .leading, spacing: 8) {
-                if let note = review.datesNote(policy) { Text(note) }
-                Text("PulsHealth sends these days once and nothing after that. Your own sync doesn’t change.")
-            }
+            if let note = review.datesNote(policy) { Text(note) }
         }
     }
 
@@ -159,7 +159,7 @@ private struct SentCopyResult: View {
                 Text("What was sent")
             } footer: {
                 if hasEmpty {
-                    Text("PulsHealth can’t tell whether there was no data or its Health access is off.")
+                    Text("There was no data, or Health access is off.")
                 }
             }
             if !isWhole {
@@ -208,6 +208,7 @@ private struct SentCopyResult: View {
 struct SentCopyRow: View {
     let copy: SentCopy
     let remove: () -> Void
+    @State private var asksToRemove = false
 
     private var dates: String {
         let last = Calendar.gregorianCurrent.date(byAdding: .day, value: -1, to: copy.end) ?? copy.start
@@ -225,12 +226,19 @@ struct SentCopyRow: View {
                     Label("One-time copy", systemImage: "doc.on.doc").font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Menu {
-                        Button("Remove from this list", systemImage: "trash", role: .destructive, action: remove)
+                        Button("Remove from this list", systemImage: "trash", role: .destructive) { asksToRemove = true }
                     } label: {
                         Image(systemName: "ellipsis").foregroundStyle(.secondary)
                             .frame(minWidth: 44, minHeight: 28, alignment: .trailing).contentShape(Rectangle())
                     }
                     .accessibilityLabel("Options")
+                    .confirmationDialog(
+                        "Remove from this list?", isPresented: $asksToRemove, titleVisibility: .visible
+                    ) {
+                        Button("Remove", role: .destructive, action: remove)
+                    } message: {
+                        Text("The copy stays on the server. Ask whoever sent you the link to delete it.")
+                    }
                 }
                 Text(verbatim: copy.server).font(.system(.headline, design: .rounded))
                 Text(copy.isComplete

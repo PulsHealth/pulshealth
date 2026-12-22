@@ -1780,6 +1780,34 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(h.model.showsPro, "the review explains it itself")
     }
 
+    /// A code read on a screen for another kind goes where its link would. As
+    /// with a tapped link, that is a question and nothing more.
+    func testACodeReadAnywhereInTheAppOpensItsOwnScreen() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"))
+        await h.model.start()
+        let before = h.model.appliedConfig
+
+        try h.model.open(IncomingCode(setupLink(host: "sync.example.test").absoluteString))
+        XCTAssertEqual(h.model.setupReview?.serverLabel, "sync.example.test")
+        XCTAssertNil(h.model.pairingLinkPrompt)
+        try h.model.open(IncomingCode(pairingLink(host: "late.example.test").absoluteString))
+        XCTAssertNil(h.model.pairingLinkPrompt, "the first one wins")
+        h.model.dismissSetup()
+
+        try h.model.open(IncomingCode(pairingLink(host: "next.example.test").absoluteString))
+        XCTAssertEqual(h.model.pairingLinkPrompt, .confirm(payload(host: "next.example.test")))
+        XCTAssertNil(h.model.confirmedPairing)
+        h.model.dismissPairingLink()
+
+        try h.model.open(IncomingCode("puls://collection?id=\(user)"))
+        XCTAssertEqual(h.model.sharing.invitation?.id.uuidString.lowercased(), user)
+
+        XCTAssertEqual(h.model.appliedConfig, before)
+        XCTAssertNil(h.model.lastConnectionTest)
+    }
+
     /// For design review: a first setup, and one with everything to say.
     func testSetupLinkReviewScreenshots() async throws {
         let fresh = try await makeModel(pro: false)
@@ -1912,7 +1940,7 @@ extension AppModelTests {
         try await Task.sleep(for: .milliseconds(200))
         XCTAssertEqual(h.model.oneTime.review, first)
         XCTAssertNil(h.model.setupReview)
-        XCTAssertThrowsError(try h.model.openRequestLink(oneTimeLink().absoluteString))
+        XCTAssertThrowsError(try h.model.open(IncomingCode(oneTimeLink().absoluteString)))
         h.model.oneTime.close()
 
         _ = try await openSetupLink(h, host: "sync.example.test")
@@ -1921,12 +1949,12 @@ extension AppModelTests {
         XCTAssertNil(h.model.oneTime.review)
     }
 
-    func testOpenRequestTakesAOneTimeLink() async throws {
+    func testAScannedOrPastedOneTimeLinkOpensItsReview() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true])
         await h.model.start()
         let page = oneTimeLink().absoluteString
             .replacingOccurrences(of: "puls://once?", with: "https://pulshealth.com/once/#")
-        try h.model.openRequestLink(page)
+        try h.model.open(IncomingCode(page))
         XCTAssertEqual(h.model.oneTime.review?.request.serverLabel, "sync.example.test")
     }
 
@@ -2033,6 +2061,9 @@ extension AppModelTests {
         try await capture(screen, as: "One-time link")
         try await capture(screen, as: "One-time link tall", height: 1300)
         try await capture(screen, as: "One-time link tall dark", height: 1300, scheme: .dark)
+        try await capture(
+            NavigationStack { Color.clear.linkPrivacyDetails(isPresented: .constant(true), notes: review.privacyNotes) },
+            as: "One-time link privacy details")
         try await capture(screen, as: "One-time link large text", size: .accessibility2)
         h.model.oneTime.send { _ in }
         let started = await eventually { sender.sends.withLock { $0 } == 1 }

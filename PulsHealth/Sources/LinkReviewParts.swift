@@ -2,7 +2,7 @@ import SwiftUI
 import PulsHealthSync
 
 // What the reviews of a setup link and of a one-time link have in common: who
-// asks, what is unusual about it, what it asks for, and Continue. The facts and
+// asks, what is unusual about it, what it asks for, privacy details and Continue. The facts and
 // the wording are `SetupLinkReview`'s.
 
 /// Who asks.
@@ -93,8 +93,6 @@ struct LinkDataSection: View {
             }
         } header: {
             Text("What it asks for")
-        } footer: {
-            Text(review.sharingNote)
         }
     }
 
@@ -105,6 +103,43 @@ struct LinkDataSection: View {
                 Text(name)
                 Text(detail).font(.footnote).foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+/// The small link at the end of a review. What it opens is worth saying, but
+/// not to everyone on the way to Continue (`linkPrivacyDetails`).
+struct LinkPrivacyRow: View {
+    let identifier: String
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        Section {
+            Button { isPresented = true } label: {
+                Text("Privacy details").font(.footnote).frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .accessibilityIdentifier(identifier)
+        }
+        .listSectionSpacing(.compact)
+    }
+}
+
+extension View {
+    /// The page `LinkPrivacyRow` opens, in the same sheet.
+    func linkPrivacyDetails(isPresented: Binding<Bool>, notes: [String]) -> some View {
+        navigationDestination(isPresented: isPresented) {
+            List {
+                Section {
+                    ForEach(notes, id: \.self) { Text($0) }
+                }
+                Section {
+                    Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
+                }
+            }
+            .navigationTitle("Privacy details")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

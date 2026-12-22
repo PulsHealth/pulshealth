@@ -46,10 +46,6 @@ struct ConnectionsView: View {
                 ForEach(model.oneTime.copies) { copy in
                     SentCopyRow(copy: copy) { model.oneTime.removeCopy(copy.id) }
                 }
-                if !model.oneTime.copies.isEmpty {
-                    Text("Removing a copy from this list doesn’t delete it from the server. Ask whoever sent you the link for that.")
-                        .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 4)
-                }
             }
             ForEach(enrollments.filter { e in !model.sharing.requests.contains { $0.id == e.request.id } }) { enrollment in
                 NavigationLink(value: SyncRoute.contribution(enrollment.id)) {

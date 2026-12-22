@@ -106,14 +106,15 @@ struct CollectionError: LocalizedError { var errorDescription: String?; init(_ m
 enum RequestInvitation {
     case file(DataRequest)
     case collection(CollectionInvitation)
-    case once(OneTimeLink)
+
+    /// Whether a link is meant as a request, valid or not.
+    static func isRequest(_ url: URL) -> Bool {
+        (url.scheme == "puls" && ["collection", "request"].contains(url.host ?? ""))
+            || (url.scheme == "https" && url.host == PulsHealthDatabase.viewerURL.host && url.path.hasPrefix("/collect/"))
+    }
 
     init(_ text: String) throws {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if OneTimeLink.recognizes(text) {
-            self = .once(try OneTimeLink.parse(text).get())
-            return
-        }
         guard let url = URL(string: text) else { throw CollectionError("Enter a valid request link.") }
         if url.scheme == "puls", url.host == "request" {
             self = .file(try DataRequest.parse(text))

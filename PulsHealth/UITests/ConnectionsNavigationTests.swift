@@ -83,12 +83,60 @@ final class ConnectionsNavigationTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1) // Let the presentation finish before capturing it.
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = name; capture.lifetime = .keepAlways; add(capture)
+
+        let privacy = app.buttons["setupLink.privacy"]
+        for _ in 0..<5 where !privacy.isHittable { app.swipeUp() }
+        let end = XCTAttachment(screenshot: app.screenshot())
+        end.name = name + ", end"; end.lifetime = .keepAlways; add(end)
+        privacy.tap()
+        XCTAssertTrue(app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS 'the name of the app or device'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["setupLink.continue"].exists, "Continue belongs to the review")
+        let details = XCTAttachment(screenshot: app.screenshot())
+        details.name = name + ", privacy details"; details.lifetime = .keepAlways; add(details)
+        app.navigationBars["Privacy details"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Setup link"].waitForExistence(timeout: 5))
         app.navigationBars["Setup link"].buttons["Cancel"].tap()
     }
     func testASetupLinkIsReviewedOverTheConnectionsTab() {
         let app = launchConnections()
         openSetupLink(in: app, capturedAs: "Setup link over Connections")
         XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
+    }
+    /// The screen is for data requests, but a setup link is what someone may
+    /// have been sent.
+    func testASetupLinkPastedAsADataRequestOpensItsReview() {
+        let app = launchConnections()
+        app.navigationBars.buttons["Add a connection"].tap()
+        app.buttons["Data requests"].tap()
+        app.buttons["Open request"].tap()
+        let field = app.descendants(matching: .any)["openRequest.link"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("puls://pair?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass")
+        app.buttons["Open Request"].tap()
+        XCTAssertTrue(app.staticTexts["Send your data to this server?"].waitForExistence(timeout: 5))
+        app.navigationBars["Setup link"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Open Request"].waitForExistence(timeout: 5))
+    }
+    /// The screen is for data requests; the link still leads to its own review.
+    func testAOneTimeLinkPastedAsADataRequestOpensItsReview() {
+        let link = "puls://once?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass"
+        let app = launchConnections()
+        app.navigationBars.buttons["Add a connection"].tap()
+        app.buttons["Data requests"].tap()
+        app.buttons["Open request"].tap()
+        let field = app.descendants(matching: .any)["openRequest.link"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(link)
+        app.buttons["Open Request"].tap()
+        let title = app.staticTexts["Send a copy of your data to this server?"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        app.navigationBars["One-time link"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Open Request"].waitForExistence(timeout: 5))
     }
     func testASetupLinkIsReviewedOverTheFirstRun() {
         let app = XCUIApplication()

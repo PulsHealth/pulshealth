@@ -176,7 +176,7 @@ private func link(_ rest: String) throws -> OneTimeLink {
         #expect(try review("types=\(weight)").notices.isEmpty)
         let again = try review("types=\(weight)", lastSent: now)
         #expect(again.notices.count == 1)
-        #expect(again.request.sharingNote.contains("Your name, email"))
+        #expect(again.privacyNotes.contains { $0.hasPrefix("Your name, email") })
     }
 }
 

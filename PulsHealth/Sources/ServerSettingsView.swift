@@ -76,7 +76,7 @@ struct ServerSettingsView: View {
         .onAppear {
             if !loaded {
                 loaded = true
-                setup = DatabaseSetup(applied: preferred != nil ? SyncConfiguration() : model.isSettingUpInitialSync ? model.config : model.appliedConfig, scanOnArrival: scanOnArrival, preferred: preferred, isStaged: model.isSettingUpInitialSync)
+                setup = DatabaseSetup(applied: startingConfiguration, scanOnArrival: scanOnArrival, preferred: preferred, isStaged: model.isSettingUpInitialSync)
                 showScanner = scanOnArrival
             }
             // This screen is built lazily: an accepted pairing link can be
@@ -92,6 +92,9 @@ struct ServerSettingsView: View {
             // pairing code, not a malformed URL.
             if let payload = setup.own.pairingCodeInURLField {
                 applyPairing(payload)
+            } else if let code = try? IncomingCode(setup.own.urlText) {
+                restoreFields()
+                receive(code)
             } else {
                 connectionTest.invalidate(for: setup.fieldsForChoice)
             }
@@ -112,9 +115,7 @@ struct ServerSettingsView: View {
         } message: {
             Text("PulsHealth hosting is currently full. Create an account request to join the waitlist. We’ll email you when a spot is available so you can finish setting up your account.")
         }
-        .sheet(isPresented: $showScanner) {
-            PairingScannerView { applyPairing($0) }
-        }
+        .codeScanner(isPresented: $showScanner) { receive($0) }
     }
 
     // MARK: - The choice
@@ -264,7 +265,7 @@ struct ServerSettingsView: View {
             } label: {
                 Label("Scan Pairing Code", systemImage: "qrcode.viewfinder")
             }
-            PastePairingCodeRow(urlText: setup.own.urlText) { applyPairing($0) }
+            PastePairingCodeRow(urlText: setup.own.urlText) { receive($0) }
         }
 
         Section {
@@ -347,6 +348,28 @@ struct ServerSettingsView: View {
         connectionTest.cancel()
     }
 
+    /// A code from the scanner or the Paste button. A data request or a one-time
+    /// link is not for this screen, so it opens as it would anywhere else.
+    private func receive(_ code: IncomingCode) {
+        switch code {
+        case .pairing(let payload): applyPairing(payload)
+        case .request, .once:
+            // RootView shows the reason, as for a link that was tapped.
+            do { try model.open(code) } catch { model.dataRequests.error = error.localizedDescription }
+        }
+    }
+
+    /// What the fields start from: nothing for a new connection.
+    private var startingConfiguration: SyncConfiguration {
+        preferred != nil ? SyncConfiguration() : model.isSettingUpInitialSync ? model.config : model.appliedConfig
+    }
+
+    /// Takes a link that is not for these fields out of them. They go back to
+    /// what they started from: an emptied URL would disconnect on save.
+    private func restoreFields() {
+        setup.own = DatabaseSetup(applied: startingConfiguration).own
+    }
+
     /// The one place a pairing code lands for your own database, whatever
     /// brought it: the scanner, the Paste button, a `puls://pair?…` string put
     /// in the URL field, or a link the user accepted (`collectConfirmedPairing`).
@@ -358,11 +381,8 @@ struct ServerSettingsView: View {
     /// it asks for, so it goes to its own review and leaves them alone.
     private func applyPairing(_ payload: PairingPayload) {
         guard payload.selection == nil else {
-            // The link itself may be what was put in the URL field. Put back
-            // what is applied: an emptied field would disconnect on save.
-            if setup.own.pairingCodeInURLField != nil {
-                setup.own = DatabaseSetup(applied: model.appliedConfig).own
-            }
+            // The link itself may be what was put in the URL field.
+            if setup.own.pairingCodeInURLField != nil { restoreFields() }
             model.offerSetup(payload)
             return
         }

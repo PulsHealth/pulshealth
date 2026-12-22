@@ -32,7 +32,7 @@ import Testing
 
     /// Everything the screen puts into words.
     private func words(_ review: SetupLinkReview) -> String {
-        ([review.serverLabel, review.sharingNote] + review.notices
+        ([review.serverLabel] + review.privacyNotes + review.notices
             + review.items.flatMap { [$0.name, $0.detail] }).joined(separator: "\n")
     }
 
@@ -200,7 +200,7 @@ import Testing
         #expect(configuration.authToken == "s3cr3t-t0ken")
         #expect(configuration.startDate == start)
         #expect(configuration.userName == "Test Person")
-        #expect(!review.sharingNote.contains("not sent"), "it may have been sent before")
+        #expect(!review.privacyNotes.contains { $0.contains("not sent") }, "it may have been sent before")
     }
 
     @Test func onlyAFailedTestIsAProblem() {

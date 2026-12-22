@@ -385,11 +385,18 @@ Sources/
 │                         pulshealth.com/docs/server/#setup in Safari). Each
 │                         opens the Database screen with that option chosen;
 │                         nothing is applied from here.
-├── PairingScannerView.swift  AVFoundation QR sheet feeding PairingPayload.parse.
-│                         Used by Connections → Database (its Scan Pairing Code, or a
-│                         route with scan: true, opens it). Handles
-│                         not-yet-asked, denied, and no-camera, each with a
-│                         "Type It Instead" way out; no frame is ever stored.
+├── IncomingCode.swift    What a scanned or pasted code is for: a data request, a
+│                         pairing code, a setup link or a one-time link. Every scanner and
+│                         paste field reads through it, so any of them takes
+│                         any kind; AppModel.open sends a code that is not
+│                         for the current screen to its own.
+├── CodeScannerView.swift  The one AVFoundation QR sheet, presented with
+│                         codeScanner(isPresented:onCode:) by Connections →
+│                         Database (its Scan Pairing Code, or a route with
+│                         scan: true) and Data requests → Open request.
+│                         Handles not-yet-asked, denied, and no-camera, each
+│                         with a "Paste It Instead" way out; no frame is ever
+│                         stored.
 ├── PairingLinkPrompt.swift  The "Pair with <host>?" alert an incoming puls://
 │                         link has to get through (attached to RootView and to
 │                         OnboardingView, which covers it), and the "Paste
@@ -401,7 +408,8 @@ Sources/
 │                         the server confirmed, and the list of copies sent.
 ├── SetupLinkReviewView.swift  The review of a setup link, a pairing link that
 │                         also names the data to send: the server, a switch per
-│                         type, what continuing replaces, Continue. Attached to
+│                         type, what continuing replaces, Continue, and a
+│                         small link to the privacy details. Attached to
 │                         the same two views, as a sheet.
 ├── TypeStyle.swift       Category colours and per-type SF Symbols.
 └── BenchmarkView.swift   Throughput test: reads real HealthKit data through a
