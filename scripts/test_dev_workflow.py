@@ -227,7 +227,7 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(len(runner.cleanup_errors), 2)
         self.assertEqual(runner.owned_devices, {'own-1'})
         self.assertEqual([c.args[0][-1] for c in cleanup.call_args_list], ['own-1', 'own-1', 'own-2', 'own-2'])
-        self.assertTrue(all(c.kwargs['timeout'] == 30 for c in cleanup.call_args_list))
+        self.assertTrue(all(c.kwargs['timeout'] == 120 for c in cleanup.call_args_list))
 
     def test_final_boot_error_is_not_masked_by_cleanup_failure(self):
         runner = ios.Runner(Path('.'), Path('.'))
