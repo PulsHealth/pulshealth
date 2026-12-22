@@ -31,7 +31,7 @@ export default async function SettingsPage() {
             <dt>Verified name</dt><dd>{org.name}</dd>
             <dt>Email</dt><dd>{org.contactEmail}</dd>
           </dl>
-          <p className="biz-muted">People see the name as verified, so we change it for you. <Link className="biz-link" href="/business/contact?about=details">Ask for a change</Link></p>
+          <p><Link className="biz-link" href="/business/contact?about=details">Ask for a change</Link></p>
         </section>
         <section className="biz-panel biz-stack">
           <h2>Email alerts</h2>
