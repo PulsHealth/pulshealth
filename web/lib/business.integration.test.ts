@@ -461,6 +461,24 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect(await everyone()).toEqual([1, 1, 1]);
   });
 
+  it("tells phones when to remind their person, and follows a change", async () => {
+    const b = await business("Nudge", "team");
+    const link = await groupLink(b);
+    const p = phone(link);
+    const read = await p.invitation();
+    expect(read.collection.reminders).toEqual({ afterDays: 7, repeatDays: null });
+    await p.join({ name: "Ana" });
+    const set = (r: { afterDays: number; repeatDays: number | null } | null) => db.inOrg(b.org.id, async (q) => collections.setReminders(q, (await collections.findCollection(q, b.c.publicId))!, r));
+    await set({ afterDays: 3, repeatDays: 7 });
+    expect((await p.sync()).connection.reminders).toEqual({ afterDays: 3, repeatDays: 7 });
+    await set(null);
+    expect((await p.sync()).connection.reminders).toBeNull();
+    // Nobody agreed to it, so changing it asks nobody again.
+    expect((await phone(link).invitation()).consentVersion).toBe(read.consentVersion);
+    const once = await db.inOrg(b.org.id, (q) => collections.createCollection(q, b.org, { title: "Once", serverUrl: receiverUrl, definition: { ...definition, cadence: "once" }, ethicsRef: "", endsAt: null } as never));
+    expect((await phone(await groupLink({ org: b.org, c: once })).invitation()).collection.reminders).toBeNull();
+  });
+
   it("never pairs an iPhone to an account made for a business", async () => {
     const b = await business("Office", "team");
     expect(members.FILTERS).toContain("help");

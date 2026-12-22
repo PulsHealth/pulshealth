@@ -56,6 +56,10 @@ collection. People, collections, developers and settings sit beside it.
 - **Email alerts.** At most once a day, an email to the business when somebody
   has newly needed help since the last one. It gives numbers, never a name.
   Settings turns it off.
+- **Reminders.** An ongoing collection's Setup page says when a phone reminds its
+  person that their data stopped: after 7 days and once, unless changed, or
+  never. It can change at any time. The iPhone does it, so the business sees
+  when one is due, not whether it was shown.
 - **Contact.** `/business/contact` emails the operator and stores nothing.
 
 ## The business's server
@@ -111,7 +115,8 @@ trusts, because the page's verified name and logo come from there.
     "items": [{ "key": "HKWorkoutTypeIdentifier", "name": "Workouts", "detail": "With heart rate and splits", "optional": false },
               { "key": "routes", "name": "Workout routes", "detail": "GPS maps, including near home", "optional": true }],
     "types": ["HKWorkoutTypeIdentifier"], "daily": ["HKQuantityTypeIdentifierStepCount"], "workouts": ["enhanced"],
-    "cadence": "ongoing", "history": "12m", "historyStart": 1766361600000, "endsAt": null, "ethicsRef": null, "server": "sync.example.com"
+    "cadence": "ongoing", "history": "12m", "historyStart": 1766361600000, "endsAt": null, "ethicsRef": null, "server": "sync.example.com",
+    "reminders": { "afterDays": 7, "repeatDays": null }
   },
   "known": "name", "code": null, "covered": true, "consentText": null, "consentVersion": "9f2c…"
 }
@@ -143,12 +148,20 @@ person. Keep the `memberToken` in the Keychain.
 
 ```json
 { "status": "active", "sending": true, "pausedBy": null, "covered": true, "selection": ["…"], "agreed": ["…"],
-  "historyStart": 1766361600000, "endsAt": null,
+  "historyStart": 1766361600000, "endsAt": null, "reminders": { "afterDays": 7, "repeatDays": null },
   "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
 ```
 
 Send readings to `server` with the sync protocol, only while `sending` is true,
 only what `selection` names, and nothing recorded before `historyStart`.
+
+**Remind the person:** `reminders` says when the phone itself tells its person
+that their data stopped: `afterDays` after it last sent to the business's
+server or checked in here, so that a failing server reminds nobody, then every
+`repeatDays`, or once when that is null. `null` means the business turned them
+off; an older viewer leaves the field out, and the app uses its own default. It
+can change at any check-in. The person can always turn reminders off, and
+nothing here turns them back on.
 
 **Turn an optional item off or on:** `POST /v1/connection/selection` with the full
 list, `{"selection": ["…"]}`. The answer is the connection. It must keep every

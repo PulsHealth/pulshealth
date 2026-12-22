@@ -7,6 +7,7 @@ import type { QueryFn } from "../db";
 import { type BusinessConfig, requireBusiness } from "./config";
 import { type Definition, InvalidInput, items, parseDefinition } from "./definition";
 import { failureReason, parseServerUrl, send } from "./outbound";
+import type { Reminders } from "./reminders";
 import { TERMS_VERSION } from "./terms";
 import { collectionKey, inviteCode, newPublicId, personToken, sha256 } from "./tokens";
 
@@ -76,6 +77,8 @@ export interface Collection {
   serverResult: string | null;
   keyVersion: number;
   ethicsRef: string;
+  /** When phones remind their people that data stopped; null when off. Not part of what they agreed to. */
+  reminders: Reminders | null;
   status: "open" | "closed";
   endsAt: number | null;
   createdAt: number;
@@ -93,6 +96,7 @@ function toCollection(r: Record<string, unknown>): Collection {
     serverResult: r.server_result as string | null,
     keyVersion: r.key_version as number,
     ethicsRef: r.ethics_ref as string,
+    reminders: r.remind_after === null ? null : { afterDays: r.remind_after as number, repeatDays: r.remind_every as number | null },
     status: r.status as Collection["status"],
     endsAt: (r.ends_at as Date | null)?.getTime() ?? null,
     createdAt: (r.created_at as Date).getTime(),
@@ -160,6 +164,14 @@ export async function updateCollection(q: QueryFn, org: Org, publicId: string, i
     [before.id, c.title, JSON.stringify(c.definition), c.ethicsRef, c.endsAt === null ? null : new Date(c.endsAt), c.serverUrl],
   );
 }
+
+/** Phones follow it from their next check-in. */
+export async function setReminders(q: QueryFn, c: Collection, r: Reminders | null): Promise<void> {
+  if (isOver(c)) throw new InvalidInput("That collection is closed.");
+  await q("UPDATE collections SET remind_after = $2, remind_every = $3 WHERE id = $1", [c.id, r?.afterDays ?? null, r?.repeatDays ?? null]);
+}
+/** What a phone is told: a collection that ends after one delivery reminds nobody. */
+export const remindersFor = (c: Collection): Reminders | null => (parseDefinition(c.definition).cadence === "ongoing" ? c.reminders : null);
 
 /** Ends it for everyone: phones stop at their next check-in, and what we hold about people goes 30 days later. */
 export async function closeCollection(q: QueryFn, publicId: string): Promise<void> {
