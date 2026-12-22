@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "PulsHealth for businesses" };
 
 const PLANS = [
-  { name: "Free links", badge: "Ready to use", for: "Send people to your own server.", price: "Free", href: "/business/link", action: "Build a link", points: ["Any number of people", "You choose the data types and workout options", "Each person’s own plan sets the limits", "Works with any server that reads Puls Sync"] },
+  { name: "Free links", badge: "With the next app update", for: "Send people to your own server.", price: "Free", href: "/business/link", action: "Build a link", points: ["Any number of people", "You choose the data types and workout options", "Each person’s own plan sets the limits", "Works with any server that reads Puls Sync"] },
   { name: "Team", badge: "Opens in 2027", for: "For coaches, gyms and teams.", price: "$49", href: "/business/waitlist?people=up_to_50", action: "Join the waitlist", points: ["See who joined, who is sending and who needs help", "Your verified name and logo on every invitation", "Status API and webhooks", "Up to 50 people, who share everything you ask for", "No limit on data types or history"] },
   { name: "Organization", badge: "Opens in 2027", for: "For studies and large programs.", price: "$199", href: "/business/waitlist?people=51_to_1000", action: "Join the waitlist", points: ["Everything in Team", "Any number of people, 500 or 30,000", "Consent form, participant codes and an end date"] },
 ];

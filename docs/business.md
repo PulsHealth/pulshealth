@@ -7,8 +7,8 @@ which data types arrive, and when a phone last sent and how much.
 
 It is part of the web viewer, off unless the operator turns it on
 (`WEB_BUSINESS=true`, accounts mode only). Off, every page and call below is a
-404. **It is not open to the public yet, and no released iPhone app joins a
-collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
+404. **Businesses are approved by hand from a waitlist, and no released iPhone app
+joins a collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
 one has to do.
 
 ## Try it

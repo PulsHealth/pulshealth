@@ -637,8 +637,8 @@ opens the form), or the developer invites you. What happens to your data:
 
 ## PulsHealth for businesses
 
-This service is not open yet, and no released version of the app joins it. The
-waitlist and these rules apply from the day its page is published.
+Businesses can join a waitlist, and we approve each one by hand. No released
+version of the app joins a business's collection yet.
 
 - **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
   store your email address, the name you give, the rough number of people, and
