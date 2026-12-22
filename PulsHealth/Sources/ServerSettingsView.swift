@@ -353,7 +353,7 @@ struct ServerSettingsView: View {
     private func receive(_ code: IncomingCode) {
         switch code {
         case .pairing(let payload): applyPairing(payload)
-        case .request, .once:
+        case .request, .once, .member:
             // RootView shows the reason, as for a link that was tapped.
             do { try model.open(code) } catch { model.dataRequests.error = error.localizedDescription }
         }
