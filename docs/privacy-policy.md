@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-21**
+**Last updated: 2026-12-22**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -648,6 +648,36 @@ opens the form), or the developer invites you. What happens to your data:
   size (up to five 50 MB files per service), rather than on a fixed age schedule.
   Do not send health data or credentials in URLs; infrastructure providers may
   also retain their own operational records under their policies.
+
+## PulsHealth for businesses
+
+Businesses can join a waitlist, and we approve each one by hand. No released
+version of the app joins a business's collection yet.
+
+- **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
+  store your email address, the name you give, the rough number of people, and
+  your note if you write one. We use them only to tell you when you can start
+  and to understand what you need. Please do not put health information in the
+  note. A declined entry is deleted at once and an approved one after 30 days;
+  one still waiting is kept until it is decided. Write to
+  support@pulshealth.com to be removed at any time.
+- **Businesses.** For an approved business we store its name, email address,
+  logo, privacy notice, what it collects and its server's address, and the
+  name, email address, time and version when it accepted the terms.
+- **People who join a business's collection.** Your readings go from your
+  iPhone straight to the business's server. PulsHealth does not receive them.
+  We store, for the business, the name or email you type (or only the code it
+  gave you), its own ID for you, what you agreed to share and the text you
+  agreed to, when your iPhone last connected and sent, how many records and
+  bytes of each data type, which types stopped arriving, were turned off or are
+  not on your iPhone, and your iOS and app
+  versions. The business sees all of this. It is responsible for your data and
+  for its server, and its own privacy notice applies there.
+- **How long.** Those details are deleted 30 days after you leave, the business
+  closes the collection or its plan ends. Counts for each day are deleted after
+  60 days, and the history of events after 180.
+- **Leaving.** You can leave at any time, and your iPhone stops sending. What
+  the business already has stays with it: ask the business to delete it.
 
 ## Changes to this policy
 
