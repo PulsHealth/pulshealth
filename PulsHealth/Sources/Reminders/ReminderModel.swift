@@ -19,8 +19,9 @@ protocol ReminderCenter: AnyObject {
     func status() async -> UNAuthorizationStatus
     /// Quietly: no question, and only Notification Center shows them.
     func authorize(quietly: Bool) async
-    /// Takes every earlier reminder back, shown or not, and sets these.
-    func replace(with notices: [ReminderNotice]) async
+    /// Takes the earlier reminders back and sets these. Those on screen go too,
+    /// unless what they say is still true.
+    func replace(with notices: [ReminderNotice], keepingShown: Bool) async
 }
 
 /// Tells the person when a connection has had no data for a while.
@@ -46,7 +47,7 @@ final class ReminderModel {
     /// take back the reminders of whatever has not been read yet.
     @ObservationIgnored private var servers: [ReminderSource]?
     @ObservationIgnored private var memberships: [ReminderSource]?
-    @ObservationIgnored private var scheduled: [ReminderNotice]?
+    @ObservationIgnored private var scheduled: (notices: [ReminderNotice], isOverdue: Bool)?
     @ObservationIgnored private(set) var work: Task<Void, Never>?
 
     private enum Key {
@@ -90,17 +91,21 @@ final class ReminderModel {
             source.policy = settings.policy
             return source
         }
-        let notices = ReminderPlan.notices(for: own + memberships.filter { !muted.contains($0.id) }, now: now())
+        let sources = own + memberships.filter { !muted.contains($0.id) }
+        let notices = ReminderPlan.notices(for: sources, now: now())
+        // iOS may start the app while nothing works yet. What a reminder says
+        // is true until then, and it would not come a second time.
+        let isOverdue = ReminderPlan.isOverdue(sources, now: now())
         // Most syncs change nothing here: the date only moves once a day.
-        guard notices != scheduled else { return }
-        scheduled = notices
+        guard scheduled.map({ $0 != (notices, isOverdue) }) ?? true else { return }
+        scheduled = (notices, isOverdue)
         let due = ReminderPlan.notices(for: own, now: now()).first?.date
         if let due { defaults.set(due, forKey: Key.due) } else if settings.isOn == false { defaults.removeObject(forKey: Key.due) }
         let previous = work
         work = Task { [center] in
             await previous?.value
             if !notices.isEmpty, await center.status() == .notDetermined { await center.authorize(quietly: true) }
-            await center.replace(with: notices)
+            await center.replace(with: notices, keepingShown: isOverdue)
             status = await center.status()
         }
     }
@@ -151,11 +156,13 @@ final class SystemReminderCenter: ReminderCenter {
         _ = try? await center.requestAuthorization(options: quietly ? [.alert, .sound, .provisional] : [.alert, .sound])
     }
 
-    func replace(with notices: [ReminderNotice]) async {
+    func replace(with notices: [ReminderNotice], keepingShown: Bool) async {
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
         center.removePendingNotificationRequests(withIdentifiers: pending)
-        let shown = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.prefix) }
-        center.removeDeliveredNotifications(withIdentifiers: shown)
+        if !keepingShown {
+            let shown = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.prefix) }
+            center.removeDeliveredNotifications(withIdentifiers: shown)
+        }
         for (index, notice) in notices.enumerated() {
             let content = UNMutableNotificationContent()
             content.title = notice.title

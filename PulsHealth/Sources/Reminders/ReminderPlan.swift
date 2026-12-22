@@ -8,7 +8,7 @@ struct ReminderSource: Equatable, Sendable {
         case quiet
         /// One of the person's own servers turned some of it down.
         case refused
-        /// Items that used to have readings have none. iOS does not say why.
+        /// Items have no readings, or none any more. iOS does not say why.
         case healthAccess
     }
 
@@ -56,6 +56,11 @@ enum ReminderPlan {
         return due.sorted { $0.key < $1.key }.prefix(limit).map { date, sources in notice(sources, at: date) }
     }
 
+    /// Whether a reminder came due for one that still gets nothing.
+    static func isOverdue(_ sources: [ReminderSource], now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        sources.contains { dates(for: $0, calendar: calendar).contains { $0 <= now } }
+    }
+
     static func dates(for source: ReminderSource, calendar: Calendar) -> [Date] {
         guard let days = source.policy.afterDays,
               let limit = calendar.date(byAdding: .day, value: days, to: source.since),
@@ -78,7 +83,7 @@ enum ReminderPlan {
         let day = source.since.formatted(.dateTime.month(.wide).day())
         let title: String, body: String
         if source.isMembership {
-            title = "\(source.name ?? "A study") stopped getting your data"
+            title = "\(source.name ?? "A study") isn’t getting your data"
             body = source.reason == .healthAccess ? "Open PulsHealth to check Health access." : "Open PulsHealth to send it."
         } else if source.reason == .refused {
             title = "\(source.name ?? "Your server") needs a look"
@@ -127,14 +132,20 @@ extension ReminderSource {
     /// A business, study or team, or nil when it is not to get anything now.
     static func membership(_ record: MemberRecord, isOverPlan: Bool) -> ReminderSource? {
         guard !record.isOver, !record.isPausedByPerson, !record.isPausedByBusiness, !isOverPlan,
-              !record.invitation.isOnce, let sent = record.sent.values.max() else { return nil }
+              !record.invitation.isOnce else { return nil }
+        let sent = record.sent.values.max()
         var source = ReminderSource(
             id: record.id, name: record.invitation.collection.ethicsRef == nil ? record.business : nil,
             isMembership: true, policy: record.connection.reminders,
             // A check-in counts too: when only the business's own server is
             // failing, the business hears of it and its members do not.
-            since: max(sent, record.lastCheckIn ?? sent), until: record.connection.endsAt)
-        if let silentSince = record.silentSince, silentSince < source.since {
+            since: max(sent ?? record.joinedAt, record.lastCheckIn ?? record.joinedAt), until: record.connection.endsAt)
+        if sent == nil, record.hasCaughtUp, record.serverError == nil {
+            // Everything was read and there was nothing: Health access was
+            // probably refused, and only the person can change that.
+            source.since = record.joinedAt
+            source.reason = .healthAccess
+        } else if let silentSince = record.silentSince, silentSince < source.since {
             source.since = silentSince
             source.reason = .healthAccess
         }

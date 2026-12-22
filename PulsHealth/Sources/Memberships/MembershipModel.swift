@@ -101,6 +101,8 @@ final class MembershipModel {
             guard let id = UUID(uuidString: folder.lastPathComponent), syncs[id] == nil else { continue }
             do {
                 if let record = try MemberSync.load(from: folder) { add(record) }
+            } catch is DecodingError {
+                // Damaged, so no later visit reads it. The rest goes on.
             } catch { isComplete = false }
         }
         hasReadAll = isComplete
