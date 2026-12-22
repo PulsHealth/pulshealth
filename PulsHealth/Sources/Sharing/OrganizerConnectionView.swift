@@ -31,7 +31,7 @@ struct OrganizerConnectionView: View {
                     LabeledContent("Participants", value: String(request.participantCount ?? 0))
                     if let ms = request.lastContribution { LabeledContent("Last contribution", value: Date(timeIntervalSince1970: Double(ms)/1000).formatted()) }
                 }
-                CollectionSummaryView(request: request)
+                CollectionSummaryView(request: request, isOrganizer: true)
                 Section {
                     NavigationLink("Participants", value: SyncRoute.participants(requestID))
                     if request.status == "open" {

@@ -107,7 +107,7 @@ puls://pair links ask for host confirmation, then fill database fields reviewed 
 
 DATA REQUESTS
 
-Settings > Create Request: choose types and dates, leave direct delivery off, create a link, then open it via Settings > Open or Scan Request. Review and tap Generate & Share for a ZIP. There is no ongoing sync, study enrollment or research consent process.
+Connections > + leads to asking someone for their data. Stay on Once, choose types and dates, and create the link. Opening it shows a review; Create File makes a ZIP to share. Ongoing requests need an approved account.
 
 BACKGROUND MODES
 
@@ -261,14 +261,16 @@ and are not sent to the developer. This flow does not appear in TestFlight.
 
 ### Data Requests (next release)
 
-Settings → Create Request builds a self-contained link and QR code without a
-HealthKit read. Choose data types, past dates and CSV, JSON or JSONL. Leave delivery
-off to test Generate & Share without a receiver. Open the link or use Settings
-→ Open or Scan Request. Review the request, then generate. Requests with a
-compatible HTTPS endpoint combine generation and sending in one explicit action.
-A partial extraction requires Send Available Data; an unconfirmed receipt allows
-manual retry with the same submission ID. No ongoing collection, participant
-account, institutional verification, or study enrollment is implemented.
+Ask for data, on Once, builds a self-contained link and QR code without a
+HealthKit read. Choose data types, past dates and CSV, JSON or JSONL. Leave Sent
+to at They choose to test without a receiver. Open the link, review the request,
+switch off anything, then tap Create File. Requests that name a compatible HTTPS
+server create and send the file in one explicit action, Continue. A file with
+something missing requires Send What's There; an unconfirmed receipt allows Try
+Again with the same submission ID. Ongoing requests are collected by PulsHealth,
+need an approved account on both sides, and say before Continue when they end or
+that they run until the person stops. No institutional verification or study
+approval is implemented.
 See docs/requests.md for the receiver contract. Use synthetic data for review.
 
 ## Pro purchases

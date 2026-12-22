@@ -383,7 +383,7 @@ for judging what is.
 
 Request links are untrusted, self-contained instructions, not signed invitations
 or study consent. The app bounds and validates the payload, supports fixed past
-dates, and shows the full recipient before Generate & Send. Opening never reads
+dates, and shows the full recipient before Continue, which creates the file and sends it. Opening never reads
 health data. Request generation uses an isolated export engine and fresh user
 and device IDs; source/sample metadata can still identify a person. The manifest
 includes the request. No configured credentials or profile are included.

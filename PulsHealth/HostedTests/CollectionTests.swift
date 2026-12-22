@@ -111,31 +111,96 @@ final class CollectionTests: XCTestCase {
         e.status = "stopped"
         XCTAssertEqual(ConnectionPresentation.sharing(e, running: false, enabled: false, now: now).label, "Withdrawn")
     }
-    func testGroupDraftRetainsFieldsAcrossRestartWithoutCreatingARequest() throws {
+    func testDraftSurvivesARestartWithoutCreatingARequest() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let first = SharingModel(directory: folder)
-        first.creationDraft.title = "Saved draft"
-        first.creationDraft.mode = "once"
-        first.creationDraft.contact = "contact@example.org"
+        XCTAssertFalse(first.creationDraft.isOngoing, "asking once needs no account, so it comes first")
+        first.creationDraft.purpose = "Saved draft"
+        first.creationDraft.mode = "ongoing"
+        first.creationDraft.hasNoEnd = true
+        first.creationDraft.metrics = [CollectionMetric(type: "HKQuantityTypeIdentifierStepCount", function: .sum)]
         first.creationDraft.file = FileConnectionDraft()
         first.creationDraft.file?.format = .jsonl
         first.creationDraft.file?.endpoint = "https://example.org/receive"
-        first.creationDraft.file?.metrics = [
-            .init(type: "HKQuantityTypeIdentifierStepCount", function: .sum),
-            .init(type: "HKMedicationDoseEventTypeIdentifierMedicationDoseEvent"),
-        ]
         try first.saveDraft()
         let restored = SharingModel(directory: folder)
         XCTAssertTrue(restored.hasSavedDraft)
-        XCTAssertEqual(restored.creationDraft.title, "Saved draft")
-        XCTAssertEqual(restored.creationDraft.mode, "once")
+        XCTAssertEqual(restored.creationDraft.name, "Saved draft")
+        XCTAssertTrue(restored.creationDraft.isOngoing)
+        XCTAssertEqual(restored.creationDraft.hasNoEnd, true)
+        XCTAssertEqual(restored.creationDraft.metrics, first.creationDraft.metrics)
         XCTAssertEqual(restored.creationDraft.file?.format, .jsonl)
         XCTAssertEqual(restored.creationDraft.file?.endpoint, "https://example.org/receive")
-        XCTAssertEqual(restored.creationDraft.file?.metrics, [.init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)])
         XCTAssertTrue(restored.requests.isEmpty)
         try restored.clearDraft()
         XCTAssertFalse(SharingModel(directory: folder).hasSavedDraft)
+    }
+    func testDraftFromAnOlderVersionKeepsItsTypes() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let json = """
+        {"title":"Old title","organizer":"Example","kind":"group","purpose":"Test","contact":"contact@example.org","consent":"","mode":"once","delivery":"file","history":30,"startDate":800000000,"endDate":807776000,"retention":90,"metrics":[],
+        "file":{"start":797408000,"end":800000000,"format":"csv","sends":false,"destinationName":"","endpoint":"","metrics":[{"type":"HKQuantityTypeIdentifierStepCount","function":"sum"},{"type":"HKMedicationDoseEventTypeIdentifierMedicationDoseEvent"}]}}
+        """
+        try Data(json.utf8).write(to: folder.appending(path: "creation-draft.json"))
+        let restored = SharingModel(directory: folder)
+        XCTAssertTrue(restored.hasSavedDraft)
+        XCTAssertEqual(restored.creationDraft.organizer, "Example")
+        XCTAssertEqual(restored.creationDraft.metrics, [CollectionMetric(type: "HKQuantityTypeIdentifierStepCount", function: .sum)])
+    }
+    func testOngoingPeriodCoversWholeDaysOrHasNoEnd() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        func date(_ day: Int, _ hour: Int = 0) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))!
+        }
+        func milliseconds(_ date: Date) -> Int64 { Int64(date.timeIntervalSince1970 * 1000) }
+        let now = date(21, 22)
+        var draft = ConnectionDraft()
+        draft.startDate = now; draft.endDate = date(24, 9)
+        let period = try draft.period(now: now, calendar: calendar)
+        XCTAssertEqual(period.startAt, milliseconds(date(21)))
+        XCTAssertEqual(period.endAt, milliseconds(date(25)), "the last day counts whole")
+        draft.endDate = date(20)
+        XCTAssertThrowsError(try draft.period(now: now, calendar: calendar))
+        draft.startDate = date(1); draft.endDate = date(20, 23)
+        XCTAssertThrowsError(try draft.period(now: now, calendar: calendar), "it is over already")
+        draft.hasNoEnd = true
+        XCTAssertEqual(try draft.period(now: now, calendar: calendar).endAt, CollectionRequest.noEnd)
+    }
+    func testPeriodReadsAsDaysAndNamesNoEnd() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        calendar.locale = Locale(identifier: "en_US")
+        func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0) -> Date {
+            calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+        }
+        let now = date(2026, 12, 21, 22)
+        func text(_ start: Date, _ end: Date?) -> String {
+            SharingPeriod(start: start, end: end).text(now: now, calendar: calendar)
+        }
+        XCTAssertEqual(text(date(2026, 12, 21), date(2027, 3, 22)), "Today to Mar 21, 2027")
+        XCTAssertEqual(text(date(2026, 12, 21), nil), "From today, until you stop")
+        XCTAssertEqual(text(date(2026, 12, 1), nil), "From Dec 1, 2026, until you stop")
+        XCTAssertEqual(text(date(2026, 12, 1), date(2026, 12, 2)), "Dec 1, 2026")
+        XCTAssertTrue(text(date(2026, 12, 21, 15), date(2027, 3, 21, 9)).contains("9:00"), "a time that is not midnight shows")
+        XCTAssertEqual(
+            SharingPeriod(start: date(2026, 12, 21), end: nil).text(openEnd: "no end date", now: now, calendar: calendar),
+            "From today, no end date")
+    }
+    func testRequestWithNoEndKeepsGoingAndOlderOnesKeepTheirs() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var request = CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "general", purpose: "Test", contact: "contact@example.org", consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
+        XCTAssertNil(request.period, "an older request counts days from joining")
+        request.startAt = Int64(start.timeIntervalSince1970 * 1000); request.endAt = CollectionRequest.noEnd
+        XCTAssertTrue(request.hasNoEnd); XCTAssertNil(try XCTUnwrap(request.period).end)
+        let e = CollectionEnrollment(id: UUID(), request: request, status: "active", metrics: [], start: start, end: try XCTUnwrap(request.sharingEnd), generation: 1, consentedAt: start)
+        XCTAssertNil(e.period.end)
+        XCTAssertEqual(ConnectionPresentation.sharing(e, running: false, enabled: true, now: start.addingTimeInterval(20 * 365 * 86400)).label, "Active")
+        request.endAt = Int64(start.addingTimeInterval(86400).timeIntervalSince1970 * 1000)
+        XCTAssertFalse(request.hasNoEnd); XCTAssertNotNil(request.period?.end)
     }
     func testRestartPreservesRawAndAggregateProgress() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
