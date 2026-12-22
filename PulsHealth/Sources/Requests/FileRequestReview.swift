@@ -46,7 +46,7 @@ struct FulfillDataRequestView: View {
             Group {
                 LinkHeader(
                     server: request.requester, title: "Share a copy of your data?", symbol: "person.fill",
-                    purpose: request.purpose)
+                    purpose: request.purpose, destination: request.destinationHost)
                 RequestedDataSection(
                     items: request.metrics.map {
                         RequestedItem(
@@ -95,10 +95,8 @@ struct FulfillDataRequestView: View {
                     NavigationLink("See PulsHealth Pro") { ProView(context: .dataRequestHistory) }
                 }
             }
-            LabeledContent("Goes to") {
-                // A server's whole name, on as many lines as it takes.
-                Text(verbatim: request.destinationHost ?? "Wherever you choose")
-            }
+            // A server is named at the top, where Continue can't hide it.
+            if request.destination == nil { LabeledContent("Goes to", value: "Wherever you choose") }
         }
     }
 }

@@ -43,12 +43,18 @@ final class DataRequestScreensTests: XCTestCase {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap(); search.typeText("Steps")
-        let steps = app.switches.firstMatch
+        // A tap while the list is still being filtered is lost.
+        XCTAssertTrue(app.switches["Walking + Running Distance"].waitForNonExistence(timeout: 5))
+        let steps = app.switches["Steps"].firstMatch
         XCTAssertTrue(steps.waitForExistence(timeout: 5))
-        steps.switches.firstMatch.exists ? steps.switches.firstMatch.tap() : steps.tap()
-        XCTAssertEqual(steps.value as? String, "1")
-        if app.navigationBars["Data"].exists == false { app.buttons["Cancel"].firstMatch.tap() }
-        app.navigationBars["Data"].buttons.element(boundBy: 0).tap()
+        steps.switches.firstMatch.tap()
+        let isOn = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: steps)
+        XCTAssertEqual(XCTWaiter.wait(for: [isOn], timeout: 5), .completed)
+        // Search has a button of its own where the way back was.
+        app.buttons["Close"].firstMatch.tap()
+        let back = app.navigationBars["Data"].buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
         XCTAssertTrue(says("One total a day", in: app).waitForExistence(timeout: 5))
     }
 
@@ -56,14 +62,16 @@ final class DataRequestScreensTests: XCTestCase {
         let app = launchConnections()
         openAskForData(app)
         let create = app.buttons["askForData.continue"]
-        XCTAssertFalse(create.isEnabled)
         capture(app, "Ask for data, once, empty")
+        create.tap()
+        XCTAssertTrue(says("Still needed: the data, your name", in: app).waitForExistence(timeout: 5))
+        capture(app, "Ask for data, once, what is missing")
         chooseSteps(in: app)
         fill("Your name or group", with: "Eastside Running Club", in: app)
         fill("What it’s for", with: "To plan the spring training groups", in: app)
         fill("Email or link to reach you", with: "coach@eastside.example", in: app)
         capture(app, "Ask for data, once, filled in")
-        XCTAssertTrue(create.isEnabled)
+        XCTAssertFalse(says("Still needed", in: app).exists)
         create.tap()
         XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["requestLink.share"].isHittable)
@@ -78,11 +86,11 @@ final class DataRequestScreensTests: XCTestCase {
         openAskForData(app)
         app.buttons["Ongoing"].tap()
         XCTAssertTrue(says("Starts", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(app.datePickers["End date"].exists)
+        XCTAssertTrue(app.staticTexts["End date"].exists)
         capture(app, "Ask for data, ongoing, with an end date")
         app.buttons["askForData.ends"].firstMatch.tap()
         app.buttons["No end date"].firstMatch.tap()
-        XCTAssertTrue(app.datePickers["End date"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["End date"].waitForNonExistence(timeout: 5))
         capture(app, "Ask for data, ongoing, no end date")
         for _ in 0..<3 where !says("PulsHealth server", in: app).exists { app.swipeUp() }
         XCTAssertTrue(says("PulsHealth server", in: app).exists)
@@ -141,8 +149,9 @@ final class DataRequestScreensTests: XCTestCase {
         try openFileRequest(in: app, server: "uploads.example.invalid")
         XCTAssertEqual(app.buttons["dataRequest.continue"].label, "Continue")
         XCTAssertTrue(app.staticTexts["dataRequest.agreement"].isHittable)
-        for _ in 0..<5 where !says("uploads.example.invalid", in: app).exists { app.swipeUp() }
-        XCTAssertTrue(says("uploads.example.invalid", in: app).exists, "the server is named, not only its nickname")
+        XCTAssertTrue(
+            says("uploads.example.invalid", in: app).isHittable,
+            "the server is named, not only its nickname, before anyone scrolls")
         capture(app, "File request for a server")
         app.navigationBars["Request"].buttons["Cancel"].tap()
     }

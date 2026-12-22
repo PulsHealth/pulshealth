@@ -13,6 +13,9 @@ struct LinkHeader: View {
     var symbol = "server.rack"
     /// A request's own reason, always in quotation marks: anyone can write one.
     var purpose: String? = nil
+    /// The server a request sends to, when `server` is only who asks. Up here
+    /// because Continue agrees to it, and the list below may be long.
+    var destination: String? = nil
 
     var body: some View {
         Section {
@@ -36,6 +39,12 @@ struct LinkHeader: View {
                     .accessibilityAddTraits(.isHeader)
                 if let purpose {
                     Text(verbatim: "“\(purpose)”").foregroundStyle(.secondary)
+                }
+                if let destination {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "server.rack").foregroundStyle(.secondary).accessibilityHidden(true)
+                        Text("Goes to \(Text(verbatim: destination).bold())").textSelection(.enabled)
+                    }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
