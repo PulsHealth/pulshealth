@@ -211,5 +211,10 @@ extension View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
             .background(.bar)
+            .overlay(alignment: .top) { Divider() }
+            // The list runs on underneath. Without this, a tap on the bar's text
+            // reaches whatever has scrolled there: a switch, or a link.
+            .contentShape(Rectangle())
+            .onTapGesture {}
     }
 }

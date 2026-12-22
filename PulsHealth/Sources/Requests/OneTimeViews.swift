@@ -50,6 +50,8 @@ struct OneTimeLinkView: View {
             .disabled(oneTime.isSending)
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        // The bar can end exactly where a row does, hiding that there is more.
+        .scrollIndicatorsFlash(onAppear: true)
         .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -123,6 +125,13 @@ private struct SentCopyResult: View {
 
     private var isWhole: Bool { result.issues.isEmpty }
 
+    /// Without the types of which nothing went and "Not sent" says why.
+    private var sent: [SetupLinkReview.Item] {
+        items.filter { item in
+            result.counts[item.id] != nil || !result.issues.contains { $0.type == item.id }
+        }
+    }
+
     var body: some View {
         List {
             Section {
@@ -144,7 +153,7 @@ private struct SentCopyResult: View {
                 .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
             }
             Section {
-                ForEach(items) { item in
+                ForEach(sent) { item in
                     LabeledContent {
                         Text(amount(item))
                     } label: {
