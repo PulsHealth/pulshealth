@@ -301,11 +301,23 @@ struct PendingChangesBar: View {
         (isAtList ? [model.server] + model.servers : [model.server]).first(where: \.needsApply)
     }
 
-    private func summary(_ server: ServerModel) -> String {
+    /// The server's name and what changed: on one line when they fit, else the
+    /// name on a line of its own, so that a long one never cuts off the rest.
+    @ViewBuilder private func summary(_ server: ServerModel) -> some View {
+        let selected = server.config.observedTypeIdentifiers.count
         let changes = server.isSettingUpInitialSync
-            ? "\(server.config.observedTypeIdentifiers.count) types selected" : server.pendingChangesSummary
-        return model.connections.isEmpty || model.connections.first === server && model.connections.count == 1
-            ? changes : "\(server.name) · \(changes)"
+            ? "\(selected) type\(selected == 1 ? "" : "s") selected" : server.pendingChangesSummary
+        if model.connections.isEmpty || model.connections.first === server && model.connections.count == 1 {
+            Text(changes)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                Text("\(server.name) · \(changes)").lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(server.name).lineLimit(1).truncationMode(.middle)
+                    Text(changes).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     var body: some View {
@@ -315,10 +327,9 @@ struct PendingChangesBar: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(server.isSettingUpInitialSync ? "First sync" : "Unapplied changes")
                             .font(.headline)
-                        Text(summary(server))
+                        summary(server)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .lineLimit(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // One button: discarding is on the page it opens.
