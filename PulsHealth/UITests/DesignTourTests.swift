@@ -22,7 +22,7 @@ final class DesignTourTests: XCTestCase {
     private func recording(_ name: String) {
         look = name
         for type in ["Heart Rate", "Sleep Stages"] {
-            launch("explore", trial: "5"); open(type)
+            launch("explore", trial: "2,3,4,5,6"); open(type)
             scroll(to: "How it’s recorded")
             shot("05b-recording-\(type == "Heart Rate" ? "heart" : "sleep")")
         }
