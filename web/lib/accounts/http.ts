@@ -57,6 +57,9 @@ export function field(form: FormData | null, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
+/** Where a change to the account answers: the page its form was on, of the two that have one. */
+export const accountPage = (form: FormData | null): string => (field(form, "from") === "business" ? "/business/settings/account" : "/account");
+
 export async function readForm(request: NextRequest): Promise<FormData | null> {
   try {
     return await request.formData();

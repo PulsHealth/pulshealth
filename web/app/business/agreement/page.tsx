@@ -6,19 +6,12 @@ import { ActionForm } from "@/components/business/client";
 import { SetupFrame } from "@/components/business/Frame";
 import { NoticeField } from "@/components/business/NoticeField";
 import { readNotice } from "@/lib/business/collections";
+import { HOLDS } from "@/lib/business/plans";
 import { read, requireStaff } from "@/lib/business/staff";
 import { BOXES } from "@/lib/business/terms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Before you invite anyone — PulsHealth" };
-
-const HOLDS: [string, string, string][] = [
-  ["Health readings", "Yes", "Never"],
-  ["Workout routes", "Yes", "Never"],
-  ["Names, emails and your IDs", "Yes", "Yes"],
-  ["Time and size of the last delivery", "Yes", "Yes"],
-  ["Which data types arrive", "Yes", "Yes"],
-];
 
 export default async function AgreementPage() {
   const staff = await requireStaff();
