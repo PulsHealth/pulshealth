@@ -10,6 +10,8 @@ struct ProView: View {
     @State private var selectedID = SubscriptionStore.annualID
     @State private var redeemingCode = false
     @State private var managingSubscriptions = false
+    /// Short but wide, as on an iPad mini in landscape.
+    @State private var isShortAndWide = false
 
     private var store: SubscriptionStore { model.subscriptions }
     private var selectedProduct: Product? {
@@ -80,8 +82,16 @@ struct ProView: View {
         ScrollView {
             VStack(spacing: 22) {
                 hero
-                benefits
-                planPicker
+                // Stacked, the pinned bar would cover plans on a short screen.
+                if isShortAndWide && !dynamicTypeSize.isAccessibilitySize {
+                    HStack(alignment: .top, spacing: 28) {
+                        benefits
+                        planPicker
+                    }
+                } else {
+                    benefits
+                    planPicker
+                }
                 if let message = store.message {
                     Text(message)
                         .font(.footnote).foregroundStyle(.secondary)
@@ -93,7 +103,7 @@ struct ProView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
-            .frame(maxWidth: 520)
+            .frame(maxWidth: isShortAndWide ? 800 : 520)
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemGroupedBackground))
@@ -106,6 +116,9 @@ struct ProView: View {
                     .frame(maxWidth: .infinity)
                     .background(Color(.systemGroupedBackground))
             }
+        }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 600 && $0.size.height < 760 } action: {
+            isShortAndWide = $0
         }
     }
 
