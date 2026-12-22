@@ -51,6 +51,8 @@ private final class Business: @unchecked Sendable {
     private var selection = [weight, dailySteps]
     private var calls: [(path: String, body: [String: Any], token: String?)] = []
     private var uploadCount = 0
+    /// Runs while PulsHealth answers a check-in, before the answer arrives.
+    private var whileAnswering: (@Sendable () -> Void)?
 
     init() {
         MockURLProtocol.register(host: host) { [self] in answer($0) }
@@ -58,10 +60,12 @@ private final class Business: @unchecked Sendable {
     }
 
     func set(reachable: Bool) { lock.withLock { isReachable = reachable } }
+    func whileAnswering(_ action: @escaping @Sendable () -> Void) { lock.withLock { whileAnswering = action } }
     func set(token: String) { lock.withLock { goodToken = token } }
     func refuse(_ status: Int, _ code: String, connection: Bool = false) {
         lock.withLock { refusal = (status, code, connection) }
     }
+    func acceptAgain() { lock.withLock { refusal = nil } }
     var uploads: Int { lock.withLock { uploadCount } }
     var paths: [String] { lock.withLock { calls.map(\.path) } }
     func bodies(_ path: String) -> [[String: Any]] { lock.withLock { calls.filter { $0.path == path }.map(\.body) } }
@@ -75,7 +79,8 @@ private final class Business: @unchecked Sendable {
     }
 
     private func answer(_ request: MockURLProtocol.Recorded) -> MockURLProtocol.Reply {
-        lock.withLock {
+        if request.request.url?.path == "/v1/connection" { lock.withLock { whileAnswering }?() }
+        return lock.withLock {
             guard isReachable else { return .failure(.notConnectedToInternet) }
             let path = request.request.url!.path
             let body = (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any] ?? [:]
@@ -125,15 +130,21 @@ private struct Phone {
     let server = InMemoryTokenStore()
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
-    init(_ business: Business, _ invitation: MemberInvitation) async throws {
+    init(
+        _ business: Business, _ invitation: MemberInvitation,
+        facts: @escaping @Sendable () async -> Void = {}, onChange: @escaping @Sendable (MemberRecord) -> Void = { _ in }
+    ) async throws {
         let application = MemberApplication(
             host: business.host, code: "7KQ2M4XY", review: MemberReview(invitation), knownAs: "Rosa Klein")
         let record = try await MemberSync.join(
             application, client: business.client, memberToken: member, serverToken: server, in: directory)
         sync = MemberSync(
             record: record, directory: directory, memberToken: member, serverToken: server, client: business.client,
-            facts: { .init(appVersion: "2.8", iosVersion: "27.0", backgroundRefresh: true) },
-            accessPolicy: { .free }, hasReadings: { _, _ in nil }, onChange: { _ in })
+            facts: {
+                await facts()
+                return .init(appVersion: "2.8", iosVersion: "27.0", backgroundRefresh: true)
+            },
+            accessPolicy: { .free }, hasReadings: { _, _ in nil }, onChange: onChange)
     }
 }
 
@@ -432,6 +443,45 @@ private struct Phone {
         #expect(await phone.sync.finishLeaving())
         #expect(business.paths.last == "/v1/connection/leave")
         #expect(try phone.member.token() == nil)
+    }
+
+    /// Collects the phone for closures that are made before it.
+    private final class Later: @unchecked Sendable { var phone: Phone? }
+
+    @Test func leavingStopsACheckInThatIsBeingWritten() async throws {
+        let business = Business()
+        let later = Later()
+        let phone = try await Phone(business, asked, facts: { _ = await later.phone?.sync.leave() })
+        later.phone = phone
+        await phone.sync.checkIn()
+        #expect(business.paths.last == "/v1/connection/leave")
+        #expect(!business.paths.contains("/v1/connection"))
+    }
+
+    enum Answer: CaseIterable { case usual, planEnds, planIsBack, lastOfOneCopy }
+
+    /// One at a time: each holds a thread until the person has left.
+    @Test(.serialized, arguments: Answer.allCases) func anAnswerAfterLeavingChangesNothing(_ answer: Answer) async throws {
+        let business = Business()
+        let left = DispatchSemaphore(value: 0)
+        let phone = try await Phone(business, asked, onChange: { if $0.phase == .left { left.signal() } })
+        if answer == .planIsBack {
+            business.refuse(410, "ended", connection: true)
+            await phone.sync.checkIn()
+            #expect(await phone.sync.record.phase == .planEnded)
+            business.acceptAgain()
+        }
+        business.whileAnswering {
+            Task { await phone.sync.leave() }
+            #expect(left.wait(timeout: .now() + 10) == .success)
+        }
+        if answer == .planEnds { business.refuse(410, "ended", connection: true) }
+        await phone.sync.checkIn(finished: answer == .lastOfOneCopy)
+        #expect(await phone.sync.record.phase == .left)
+        #expect(try phone.server.token() == nil)
+        // PulsHealth hears of it, then or later.
+        #expect(await phone.sync.finishLeaving())
+        #expect(business.paths.contains("/v1/connection/leave"))
     }
 
     @Test func anItemTurnedOffStopsBeforeAnyoneAnswers() async throws {

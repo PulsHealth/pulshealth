@@ -263,6 +263,7 @@ public actor MemberSync {
                 // Answers only once the business has a plan again. Until then
                 // the refusal says where its server is (`take`).
                 let connection = try await client.connection(token: token)
+                guard record.phase == .planEnded else { return } // The person may have left meanwhile.
                 update { $0.phase = .active }
                 await take(connection)
                 return
@@ -273,6 +274,7 @@ public actor MemberSync {
             if let unanswered = record.outbox { try await post(unanswered, token: token) }
             guard record.phase == .active else { return }
             var next = await compose(asksHealth: asksHealth)
+            guard record.phase == .active else { return } // The same.
             next.finished = finished
             // From here to `update` nothing is awaited, so no upload is missed.
             let counts = record.counts
@@ -325,7 +327,10 @@ public actor MemberSync {
         await take(answer)
     }
 
+    /// An answer that arrives after the person left changes nothing: no key is
+    /// kept again, and the connection does not come back.
     private func take(_ connection: MemberConnection) async {
+        guard record.phase != .left else { return }
         if !connection.server.token.isEmpty { try? serverToken.setToken(connection.server.token) }
         let before = record
         update {
@@ -342,6 +347,7 @@ public actor MemberSync {
     }
 
     private func take(_ error: any Error) async {
+        guard record.phase != .left else { return }
         switch error as? MemberClient.Failure {
         case .planEnded(let connection):
             update {
@@ -361,6 +367,8 @@ public actor MemberSync {
     }
 
     private func end() async {
+        // Someone who left still has to be able to say so (`finishLeaving`).
+        guard record.phase != .left else { return }
         update {
             $0.phase = .ended
             $0.outbox = nil
@@ -409,13 +417,14 @@ public actor MemberSync {
     /// Stops for good. True once PulsHealth knows, and this can be forgotten.
     @discardableResult
     public func leave() async -> Bool {
-        let wasActive = record.phase == .active
+        // After the business's plan ended too: it may have one again.
+        let isKnown = record.phase == .active || record.phase == .planEnded
         update {
             $0.phase = .left
-            $0.change = wasActive ? .leave : nil
+            $0.change = isKnown ? .leave : nil
         }
-        await stop()
         try? serverToken.setToken(nil)
+        await stop()
         return await finishLeaving()
     }
 
@@ -461,7 +470,7 @@ public actor MemberSync {
             let answer = try await client.select(selection, token: token)
             update { $0.untoldSelection = nil }
             await take(answer)
-        } catch MemberClient.Failure.refused(status: 400..<410, code: _, message: _) where record.untoldSelection != nil {
+        } catch MemberClient.Failure.refused(status: 400..<410, code: _, message: _) where record.untoldSelection != nil && record.phase != .left {
             // The business is back, and needs an item that was turned off while
             // its plan had ended. Better nothing than that item.
             update {

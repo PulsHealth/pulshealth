@@ -132,8 +132,12 @@ struct MemberConnectionView: View {
             } else {
                 if record.isPausedByPerson {
                     // Says so right here: the header may have scrolled away.
-                    LabeledContent("Paused") {
+                    // Not a `LabeledContent`: that reads as one button, "Paused, Resume".
+                    HStack {
+                        Text("Paused")
+                        Spacer()
                         Button("Resume") { asksHowToResume = true }
+                            .buttonStyle(.borderless)
                             .confirmationDialog(
                                 "Send what was recorded while paused?", isPresented: $asksHowToResume, titleVisibility: .visible
                             ) {

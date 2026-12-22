@@ -11,11 +11,21 @@ final class MembershipTests: XCTestCase {
 
     override func setUp() async throws { PreviewBusiness.reset() }
 
-    override func tearDown() async throws { try? FileManager.default.removeItem(at: directory) }
+    private var models: [MembershipModel] = []
+
+    override func tearDown() async throws {
+        // A sync that goes on would check in during the next test.
+        for _ in 0..<1_200 where models.contains(where: { !$0.syncing.isEmpty }) { try await Task.sleep(for: .milliseconds(25)) }
+        XCTAssertTrue(models.allSatisfy(\.syncing.isEmpty), "Every sync ends")
+        models = []
+        try? FileManager.default.removeItem(at: directory)
+    }
 
     private func model() -> MembershipModel {
-        MembershipModel(
+        let model = MembershipModel(
             directory: directory, tokens: PreviewBusiness.tokens, client: PreviewBusiness.client)
+        models.append(model)
+        return model
     }
 
     private func link(_ text: String) throws -> MemberLink {
