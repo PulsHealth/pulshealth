@@ -5,10 +5,12 @@ import { memberAction, newLinkForMember } from "@/app/business/actions";
 import { ActionButton, CopyButton, Refresh, When } from "@/components/business/client";
 import { Console } from "@/components/business/Frame";
 import { Avatar, Spark, StatusMark } from "@/components/business/parts";
+import { remindersFor } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { items } from "@/lib/business/definition";
 import { helpFor, helpMessage } from "@/lib/business/help";
 import { eventLabel, fixUrl, memberByRef, memberEvents, memberTypeDays } from "@/lib/business/members";
+import { reminderDue } from "@/lib/business/reminders";
 import { read, requireCollectionPage } from "@/lib/business/staff";
 import { needsHelp } from "@/lib/business/status";
 
@@ -28,6 +30,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const gone = m.status === "left" || m.status === "removed";
   const help = needsHelp(m.status) ? helpFor(m) : null;
   const message = help?.forPerson ? helpMessage(m, org.name, fixUrl(requireBusiness(), m.id)) : null;
+  const reminder = m.status === "quiet" ? reminderDue(remindersFor(c), m.lastCheckInAt) : null;
   const hidden = { member: m.id };
   const details: [string, React.ReactNode][] = [
     ["Last check-in", <When key="c" at={m.lastCheckInAt} />],
@@ -61,7 +64,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
       {help && (
         <section className="biz-panel biz-stack" style={{ borderColor: "var(--warn)" }}>
-          <div><h2>{help.title}</h2><p className="biz-soft">{help.why}</p></div>
+          <div><h2>{help.title}</h2><p className="biz-soft">{help.why}</p>{reminder && <p className="biz-soft">{reminder.past ? "Their iPhone was due to remind them on" : "Their iPhone is due to remind them on"} <When at={reminder.at} day />.</p>}</div>
           {message && (
             <>
               <p className="biz-code wrap" style={{ fontFamily: "inherit", fontSize: 14 }}>{message}</p>

@@ -5,6 +5,7 @@ import { ActionButton, ActionForm, CopyButton, When } from "@/components/busines
 import { CollectionForm } from "@/components/business/CollectionForm";
 import { Console } from "@/components/business/Frame";
 import { OrgTile } from "@/components/business/OrgTile";
+import { RemindersForm } from "@/components/business/RemindersForm";
 import { isOver, serverKey } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { requireCollectionPage } from "@/lib/business/staff";
@@ -47,6 +48,12 @@ export default async function CollectedPage({ params }: { params: Promise<{ id: 
           organization={org.plan === "organization"}
           locked={c.members > 0}
         />
+      )}
+      {!over && c.definition.cadence === "ongoing" && (
+        <section className="biz-panel biz-stack" id="reminders">
+          <div><h2>Reminders</h2><p className="biz-muted">A notification on their iPhone. Each person can turn it off there.</p></div>
+          <RemindersForm collection={c.publicId} initial={c.reminders} />
+        </section>
       )}
       {!over && (
         <section className="biz-panel biz-between" style={{ alignItems: "center" }}>
