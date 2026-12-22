@@ -60,7 +60,8 @@ pauses (nothing is lost) until the server is updated.
   (`BUSINESS_DB_PASSWORD`). No released app joins a collection yet. See
   [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it
   with made-up people. A business gives its privacy notice as a link or as
-  text, and is emailed a copy of what it signed.
+  text, and is emailed a copy of what it signed. Data types are picked by
+  category, from ready-made sets, or by loading an AI assistant's answer.
 - **Ingest accepts a business's collection keys** (`PULS_COLLECTION_KEYS`): each
   person who joined sends a token that works for their own `X-User-ID` only.
 
