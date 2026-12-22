@@ -2,6 +2,7 @@ import XCTest
 
 /// Asking someone for data and answering such a request, as far as either goes
 /// without an account or Health data. Every screen is kept as a picture.
+@MainActor
 final class DataRequestScreensTests: XCTestCase {
     private func launchConnections() -> XCUIApplication {
         let app = XCUIApplication()
