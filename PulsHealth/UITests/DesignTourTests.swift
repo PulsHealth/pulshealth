@@ -8,14 +8,20 @@ final class DesignTourTests: XCTestCase {
     private var look = "light"
 
     override func setUp() { continueAfterFailure = true }
-    override func tearDown() { XCUIDevice.shared.appearance = .light }
 
-    func testLight() { tour(.light, "light") }
-    func testDark() { tour(.dark, "dark") }
+    // XCUIDevice.appearance has no effect on the iOS 27.0 simulator, so set the
+    // look before each test: `xcrun simctl ui <udid> appearance light|dark`.
+    func testLight() { tour("light") }
+    func testDark() { tour("dark") }
+    func testProfileLight() { for after in [false, true] { profile(after: after) } }
 
-    private func tour(_ appearance: XCUIDevice.Appearance, _ name: String) {
+    private func profile(after: Bool) {
+        launch("settings", trial: after ? "8" : "none")
+        app.staticTexts["User"].firstMatch.tap(); settle(); shot("08-profile-\(after ? "after" : "before")")
+    }
+
+    private func tour(_ name: String) {
         look = name
-        XCUIDevice.shared.appearance = appearance
         for after in [false, true] {
             let when = after ? "after" : "before"
             func on(_ n: Int) -> String { after ? "\(n)" : "none" }
@@ -40,8 +46,7 @@ final class DesignTourTests: XCTestCase {
             launch("settings", trial: on(7)); shot("07-settings-\(when)")
             app.swipeUp(); settle(); shot("07-settings-end-\(when)")
 
-            launch("settings", trial: on(8))
-            app.staticTexts["User"].firstMatch.tap(); settle(); shot("08-profile-\(when)")
+            profile(after: after)
 
             launch("export", trial: on(9))
             app.staticTexts[after ? "Every reading" : "Data types"].firstMatch.tap(); settle()
