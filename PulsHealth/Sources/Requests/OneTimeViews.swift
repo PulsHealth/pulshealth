@@ -149,7 +149,7 @@ private struct SentCopyResult: View {
                         .accessibilityAddTraits(.isHeader)
                     Text(isWhole
                         ? "\(server) confirmed it has your copy. Nothing else will be sent."
-                        : "\(server) confirmed it has what is listed here. Some of your data could not be read.")
+                        : "\(server) confirmed what it received. Some of your data could not be read.")
                         .foregroundStyle(.secondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
