@@ -1,4 +1,3 @@
-import PulsHealthSync
 import SwiftUI
 import PulsHealthSync
 import UniformTypeIdentifiers
