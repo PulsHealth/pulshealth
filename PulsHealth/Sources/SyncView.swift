@@ -162,7 +162,8 @@ struct SyncView: View {
             // So that "Synced just now" does not stay on a screen left open.
             TimelineView(.everyMinute) { _ in statusRow(syncStatus) }
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-            HStack(spacing: 16) {
+            // Bottom, for a label that wraps at a large text size.
+            HStack(alignment: .bottom, spacing: 16) {
                 StatTile(label: "Samples sent", value: model.totalSamples.compactString)
                 Divider()
                 StatTile(label: "Uploaded", value: model.totalBytes.byteString)
@@ -225,8 +226,10 @@ struct SyncView: View {
     /// button colours its symbol itself, and greys it while it is off.
     private func rowLabel(_ title: String, symbol: String, isLink: Bool = false) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(isLink ? AnyShapeStyle(.tint) : AnyShapeStyle(.foreground))
-                .frame(width: TypeIcon.Size.regular.side).accessibilityHidden(true)
+            Group {
+                if isLink { Image(systemName: symbol).foregroundStyle(.tint) } else { Image(systemName: symbol) }
+            }
+            .frame(width: TypeIcon.Size.regular.side).accessibilityHidden(true)
             Text(title)
         }
     }
