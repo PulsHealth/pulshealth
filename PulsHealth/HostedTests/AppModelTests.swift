@@ -1516,6 +1516,22 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(gone, "nothing of it stays on the iPhone")
     }
 
+    /// iOS reports the tap that starts the app before there is anything on screen.
+    func testATapThatStartsTheAppIsNotLost() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        h.model.sharing.returnToConnections = UUID()
+        h.model.memberships.connectionToOpen = UUID()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: RootView().environment(h.model))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let isTaken = await eventually {
+            h.model.sharing.returnToConnections == nil && h.model.memberships.connectionToOpen == nil
+        }
+        XCTAssertTrue(isTaken)
+    }
+
     /// Each server has its own reminder, and one that is paused or gone has none.
     func testEveryServerThatSendsHasItsReminder() async throws {
         let center = RecordingReminderCenter()
