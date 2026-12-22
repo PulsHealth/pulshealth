@@ -68,9 +68,6 @@ struct SetupLinkReviewView: View {
                 Text(SetupLinkReview.title)
                     .font(.title2.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
-                Text(SetupLinkReview.caution)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             .listRowBackground(Color.clear)
@@ -203,6 +200,13 @@ struct SetupLinkReviewView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Text(SetupLinkReview.agreement)
+                .font(.footnote)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                // The bar must leave room for the list it covers.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityIdentifier("setupLink.agreement")
             Button {
                 Task { await model.acceptSetup() }
             } label: {

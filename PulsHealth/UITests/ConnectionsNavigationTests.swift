@@ -80,6 +80,7 @@ final class ConnectionsNavigationTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Send your data to this server?"].exists)
         XCTAssertTrue(app.switches.matching(NSPredicate(format: "label CONTAINS 'GPS routes'")).firstMatch.exists)
         XCTAssertTrue(app.buttons["setupLink.continue"].isHittable)
+        XCTAssertTrue(app.staticTexts["setupLink.agreement"].isHittable, "Continue never shows without what it agrees to")
         Thread.sleep(forTimeInterval: 1) // Let the presentation finish before capturing it.
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = name; capture.lifetime = .keepAlways; add(capture)

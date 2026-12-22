@@ -403,9 +403,9 @@ Sources/
 │                         Pairing Code" row built on the system PasteButton.
 ├── SetupLinkReviewView.swift  The review of a setup link, a pairing link that
 │                         also names the data to send: the server, a switch per
-│                         type, what continuing replaces, Continue, and a
-│                         small link to the privacy details. Attached to
-│                         the same two views, as a sheet.
+│                         type, what continuing replaces, a small link to the
+│                         privacy details, and Continue under what it agrees
+│                         to. Attached to the same two views, as a sheet.
 ├── TypeStyle.swift       Category colours and per-type SF Symbols.
 └── BenchmarkView.swift   Throughput test: reads real HealthKit data through a
                           discarding transport with temporary state — touches no
