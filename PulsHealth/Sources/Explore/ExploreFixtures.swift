@@ -3,7 +3,7 @@ import Foundation
 import PulsHealthSync
 
 /// Synthetic `TypeProfile`s for a scripted simulator run: debug builds
-/// accept `-PulsFixtureProfiles 1` alongside `-PulsInitialType`, and
+/// accept `-PulsFixtureProfiles 1` (which the flags below add to) alongside `-PulsInitialType`, and
 /// `ExploreModel.load` seeds these in memory instead of reading the store,
 /// so a Type page can be screenshotted on a simulator that holds no Health
 /// data and cannot grant access. Nothing is written to disk and nothing
@@ -15,6 +15,29 @@ enum ExploreFixtures {
     /// so a page shows as it does before its first analysis.
     static var isUnanalyzed: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureUnanalyzed") }
 
+    /// `-PulsFixtureAllTypes 1` invents data for every catalog type rather than
+    /// five, to look through all the pages; one of them was last recorded
+    /// three years ago. `-PulsFixtureEmpty 1` is an analysis that found nothing.
+    static var coversAllTypes: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureAllTypes") }
+    static var isEmpty: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureEmpty") }
+
+    /// The types that hold data.
+    private static var populated: [TypeProfile] {
+        if isEmpty { return [] }
+        guard coversAllTypes else { return profiles }
+        let own = Set(profiles.map(\.typeIdentifier)).union([oldTypeID])
+        return profiles + HealthTypeCatalog.all.filter { !own.contains($0.identifier) }.map(invented)
+    }
+
+    /// The analyses `ExploreModel` starts with.
+    static var seededProfiles: [TypeProfile] {
+        if isUnanalyzed { return [] }
+        if isEmpty { return HealthTypeCatalog.all.map(emptyProfile) }
+        return populated + (coversAllTypes ? [HealthTypeCatalog.descriptor(for: oldTypeID)].compactMap { $0 }.map(emptyProfile) : [])
+    }
+
+    private static let oldTypeID = "HKQuantityTypeIdentifierHeight"
+
     static var profiles: [TypeProfile] {
         [sleep, heartRate, steps, cyclingDistance, workouts]
     }
@@ -23,8 +46,13 @@ enum ExploreFixtures {
     /// these facts, a simulator's denied reads leave all other types unknown
     /// and Hide Types Without Data cannot show the five sample profiles alone.
     static func quickFacts(for identifiers: [String]) -> [String: TypeQuickFacts] {
-        let population = Dictionary(uniqueKeysWithValues: profiles.map { ($0.typeIdentifier, $0) })
+        let population = Dictionary(uniqueKeysWithValues: populated.map { ($0.typeIdentifier, $0) })
         return Dictionary(uniqueKeysWithValues: identifiers.map { id in
+            if coversAllTypes, id == oldTypeID {
+                return (id, TypeQuickFacts(
+                    typeIdentifier: id, earliestStart: daysAgo(2_600), latestStart: daysAgo(1_100),
+                    sourceNames: ["Health"]))
+            }
             let profile = population[id]
             return (id, TypeQuickFacts(
                 typeIdentifier: id, earliestStart: profile?.earliestStart,
@@ -48,7 +76,14 @@ enum ExploreFixtures {
         return (0..<count).map { index in
             let start = end.addingTimeInterval(-Double(count - index) * step)
             let wave = sin(Double(index) * 0.9) + 0.6 * sin(Double(index) * 2.3)
-            let value = config.function == .sum ? 8_600 + 1_900 * wave : 74 + 4 * wave
+            let value: Double
+            if coversAllTypes, let range = ranges[shortName(config.typeIdentifier)] {
+                value = config.function == .sum
+                    ? range.daily * (1 + 0.22 * wave)
+                    : range.low + (range.high - range.low) * (0.45 + 0.12 * wave)
+            } else {
+                value = config.function == .sum ? 8_600 + 1_900 * wave : 74 + 4 * wave
+            }
             return HealthExplorer.AggregateBucket(
                 start: start, end: start.addingTimeInterval(step), value: value, unit: config.unitString)
         }
@@ -227,5 +262,99 @@ enum ExploreFixtures {
             minGapSeconds: 3_600, maxGapSeconds: 19 * 86_400, zeroGapCount: 0, isEstimated: false)
         return profile
     }
+
+    // MARK: - Every type
+
+    private static func shortName(_ identifier: String) -> String {
+        identifier.replacingOccurrences(of: "HKQuantityTypeIdentifier", with: "")
+    }
+
+    private static func emptyProfile(_ descriptor: HealthTypeDescriptor) -> TypeProfile {
+        TypeProfile(
+            typeIdentifier: descriptor.identifier, kind: descriptor.kind, unitString: descriptor.unitString,
+            computedAt: now.addingTimeInterval(-3_600), timeZoneID: TimeZone.current.identifier,
+            rangeStart: daysAgo(ExploreModel.lookbackDays), lookbackDays: ExploreModel.lookbackDays)
+    }
+
+    /// A plausible year of any type, as often as the catalog expects it.
+    private static func invented(_ descriptor: HealthTypeDescriptor) -> TypeProfile {
+        let days = ExploreModel.lookbackDays
+        let perDay = max(descriptor.estimatedSamplesPerDay, 1)
+        let daily = dailyCounts(days: days) { offset in
+            offset % 6 == 2 ? 0 : max(perDay * (70 + (offset * 37) % 60) / 100, 1)
+        }
+        let total = daily.reduce(0) { $0 + $1.count }
+        var profile = base(
+            descriptor.identifier, kind: descriptor.kind, unit: descriptor.unitString, sampleCount: total,
+            days: days, daily: daily)
+        profile.cadence = TypeProfile.Cadence(
+            gapCount: total - 1, medianGapSeconds: 57_600 / Double(perDay), p90GapSeconds: 172_800 / Double(perDay),
+            minGapSeconds: 0, maxGapSeconds: 3 * 86_400, zeroGapCount: 0, isEstimated: true)
+        switch descriptor.kind {
+        case .quantity:
+            guard let range = ranges[shortName(descriptor.identifier)] else { break }
+            let binCount = 40
+            let width = (range.high - range.low) / Double(binCount)
+            let counts = (0..<binCount).map { Int(Double(total) * exp(-pow((Double($0) - 17) / 8, 2)) / 14.2) }
+            profile.values = TypeProfile.ValueDistribution(
+                count: total, min: range.low, max: range.high, mean: range.low + 18 * width, stddev: 6 * width,
+                p5: range.low + 7 * width, median: range.low + 17 * width, p95: range.low + 30 * width,
+                isEstimated: true,
+                histogram: TypeProfile.Histogram(
+                    lowerBound: range.low, upperBound: range.high, binCount: binCount, counts: counts,
+                    isEstimated: true))
+        case .category:
+            let isStandHour = descriptor.identifier.hasSuffix("AppleStandHour")
+            profile.labelCounts = isStandHour
+                ? [.init(label: "0", rawValue: 0, count: total * 3 / 4, totalDurationSeconds: Double(total) * 2_700),
+                   .init(label: "1", rawValue: 1, count: total / 4, totalDurationSeconds: Double(total) * 900)]
+                : [.init(label: "0", rawValue: 0, count: total, totalDurationSeconds: Double(total) * 40)]
+        case .ecg:
+            profile.labelCounts = [
+                .init(label: "sinusRhythm", count: total - 9), .init(label: "inconclusivePoorReading", count: 9),
+            ]
+        case .stateOfMind:
+            profile.labelCounts = [
+                .init(label: "momentaryEmotion", count: total * 2 / 3), .init(label: "dailyMood", count: total / 3),
+            ]
+        case .activitySummary:
+            profile.sources = []
+            profile.devices = []
+        default:
+            break
+        }
+        return profile
+    }
+
+    /// Invented readings per type, in catalog units: the lowest, the highest
+    /// and, for the types that add up, a day's total.
+    private static let ranges: [String: (low: Double, high: Double, daily: Double)] = [
+        "ActiveEnergyBurned": (0.1, 12, 540), "BasalEnergyBurned": (0.5, 28, 1_720),
+        "AppleExerciseTime": (1, 2, 42), "AppleMoveTime": (1, 2, 75), "AppleStandTime": (1, 5, 160),
+        "FlightsClimbed": (1, 6, 11), "DistanceWalkingRunning": (2, 900, 6_800),
+        "DistanceSwimming": (25, 100, 1_200), "SwimmingStrokeCount": (8, 30, 620),
+        "PhysicalEffort": (1, 11, 0), "TimeInDaylight": (1, 10, 74), "UVExposure": (0, 9, 0),
+        "RunningSpeed": (2.1, 4.6, 0), "RunningPower": (170, 340, 0), "RunningStrideLength": (0.8, 1.45, 0),
+        "RunningVerticalOscillation": (6.2, 11.4, 0), "RunningGroundContactTime": (205, 310, 0),
+        "CyclingSpeed": (2, 13, 0), "CyclingPower": (60, 380, 0), "CyclingCadence": (45, 112, 0),
+        "WalkingSpeed": (0.8, 1.7, 0), "WalkingStepLength": (0.55, 0.85, 0),
+        "WalkingAsymmetryPercentage": (0, 0.12, 0), "WalkingDoubleSupportPercentage": (0.24, 0.34, 0),
+        "NumberOfTimesFallen": (1, 2, 1), "VO2Max": (38, 47, 0),
+        "HeartRate": (39, 181, 0), "RestingHeartRate": (49, 68, 0), "WalkingHeartRateAverage": (82, 118, 0),
+        "HeartRateVariabilitySDNN": (18, 124, 0), "HeartRateVariabilityRMSSD": (14, 110, 0),
+        "HeartRateRecoveryOneMinute": (14, 44, 0), "AtrialFibrillationBurden": (0, 0.04, 0),
+        "PeripheralPerfusionIndex": (0.01, 0.08, 0), "BloodPressureSystolic": (104, 138, 0),
+        "BloodPressureDiastolic": (64, 90, 0), "OxygenSaturation": (0.92, 1, 0), "RespiratoryRate": (11, 21, 0),
+        "BodyTemperature": (36.1, 38.2, 0), "BasalBodyTemperature": (36.1, 36.9, 0),
+        "AppleSleepingWristTemperature": (34.6, 36.9, 0), "BloodGlucose": (72, 164, 0),
+        "BloodAlcoholContent": (0, 0.0008, 0), "BodyMass": (72.4, 76.8, 0), "BodyMassIndex": (22.4, 23.8, 0),
+        "BodyFatPercentage": (0.16, 0.2, 0), "LeanBodyMass": (59.4, 62.1, 0), "WaistCircumference": (0.8, 0.86, 0),
+        "EnvironmentalAudioExposure": (32, 94, 0), "HeadphoneAudioExposure": (41, 88, 0),
+        "EnvironmentalSoundReduction": (4, 27, 0), "DietaryEnergyConsumed": (60, 980, 2_150),
+        "DietaryProtein": (1, 52, 104), "DietaryCarbohydrates": (2, 120, 248), "DietaryFatTotal": (1, 46, 78),
+        "DietaryFiber": (0.5, 14, 29), "DietarySugar": (0.5, 40, 58), "DietarySodium": (20, 1_400, 2_260),
+        "DietaryCaffeine": (30, 200, 210), "DietaryWater": (120, 750, 2_100),
+        "StepCount": (1, 900, 8_600), "DistanceCycling": (1, 9, 14_000),
+    ]
 }
 #endif

@@ -18,7 +18,14 @@ struct RootView: View {
         }
     }
     @State private var selection: Tab = Tab.initial
-    @State private var exploredType: ExploreRoute?
+    /// Debug builds open the page `-PulsInitialType <identifier>` names.
+    @State private var exploredType: ExploreRoute? = {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "PulsInitialType").map(ExploreRoute.type)
+        #else
+        return nil
+        #endif
+    }()
     @State private var typeActions = TypeActions()
     @State private var connectionsNavigationID = UUID()
     @State private var exportNavigationID = UUID()

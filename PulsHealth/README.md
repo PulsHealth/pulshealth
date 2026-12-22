@@ -225,6 +225,7 @@ Sources/
 │   │                       interval and device, and has Add to Export), four
 │   │                       facts with Update, the range, readings per day,
 │   │                       and How it's recorded (cadence, sources, devices).
+│   │                       An analysis that found nothing says so in one card.
 │   │                       Limits and errors show only when there are any.
 │   │                       Connection settings stay in Connections.
 │   ├── ExploreCharts.swift The page's Swift Charts: the values, the

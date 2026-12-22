@@ -46,7 +46,11 @@ struct TypePageView: View {
                 progressSection(descriptor, progress: progress)
             }
             if let profile {
-                summaryCard(descriptor, profile: profile, facts: facts)
+                if profile.sampleCount > 0 {
+                    summaryCard(descriptor, profile: profile, facts: facts)
+                } else if explore.running[identifier] == nil {
+                    emptyCard(descriptor, profile: profile, facts: facts)
+                }
             } else if explore.running[identifier] == nil {
                 analyzeCard(descriptor, facts: facts)
             }
@@ -54,7 +58,8 @@ struct TypePageView: View {
                 // Static reference from the knowledge base, so it is worth
                 // showing before (or without) an analysis; the counts join
                 // it once there is a profile.
-                CategoryValuesSection(profile: profile, knowledge: knowledge, color: color)
+                CategoryValuesSection(
+                    profile: (profile?.sampleCount ?? 0) > 0 ? profile : nil, knowledge: knowledge, color: color)
             }
             if let profile {
                 distributionSection(descriptor, profile: profile, color: color)
@@ -80,11 +85,11 @@ struct TypePageView: View {
         }
     }
 
-    /// The chart needs data it may read: a finished analysis, or a reading
+    /// The chart needs data it may read: an analysis that found some, or a reading
     /// from the past year, which only a type with Health access reports.
     /// Before that it could draw nothing but an error.
     private func showsValues(profile: TypeProfile?, facts: TypeQuickFacts?) -> Bool {
-        if profile != nil { return true }
+        if (profile?.sampleCount ?? 0) > 0 { return true }
         guard let latest = facts?.latestStart else { return false }
         return latest > Date().addingTimeInterval(-365 * 86_400)
     }
@@ -195,7 +200,7 @@ struct TypePageView: View {
         }
     }
 
-    /// Before the first analysis, or after one that found nothing: what is
+    /// Before the first analysis, or after one that failed: what is
     /// already known about the type, and the button that finds out the rest.
     @ViewBuilder
     private func analyzeCard(_ descriptor: HealthTypeDescriptor, facts: TypeQuickFacts?) -> some View {
@@ -203,12 +208,9 @@ struct TypePageView: View {
         if let first = facts?.earliestStart, let last = facts?.latestStart {
             Section {
                 VStack(alignment: .leading, spacing: 16) {
-                    LazyVGrid(columns: gridColumns, spacing: 16) {
-                        StatTile(label: "Latest", value: last.relativeString)
-                        StatTile(label: "Since", value: first.formatted(.dateTime.month(.abbreviated).year()))
-                    }
+                    factTiles(first: first, last: last)
                     if let error { note(error, color: .orange) }
-                    analyzeButton
+                    analyzeButton()
                 }
                 .padding(.vertical, 6)
             }
@@ -221,20 +223,48 @@ struct TypePageView: View {
                     : "Apple Health holds no \(descriptor.displayName) data, or read access was declined. iOS does not tell apps which."
             ) {
                 note(error, color: .orange)
-                analyzeButton
+                analyzeButton()
             }
         } else {
             Section {
-                analyzeButton
+                analyzeButton()
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
         }
     }
 
-    private var analyzeButton: some View {
+    /// After an analysis that found nothing: either the past year is empty,
+    /// or HealthKit shows no reading at all.
+    private func emptyCard(
+        _ descriptor: HealthTypeDescriptor, profile: TypeProfile, facts: TypeQuickFacts?
+    ) -> some View {
+        CardSection(facts?.latestStart == nil ? "No data" : "Nothing in the past year") {
+            if facts?.latestStart == nil {
+                DetailsButton(label: "Why there is no data") {
+                    Text("Apple Health has no \(descriptor.displayName) data, or PulsHealth may not read it. iOS does not tell apps which.")
+                    Text("To check, open Settings → Privacy & Security → Health → PulsHealth.")
+                }
+            }
+        } content: {
+            if let first = facts?.earliestStart, let last = facts?.latestStart {
+                factTiles(first: first, last: last)
+            }
+            summaryNotes(descriptor, profile: profile)
+            analyzeButton("Check Again")
+        }
+    }
+
+    private func factTiles(first: Date, last: Date) -> some View {
+        LazyVGrid(columns: gridColumns, spacing: 16) {
+            StatTile(label: "Latest", value: last.relativeString)
+            StatTile(label: "Since", value: first.formatted(.dateTime.month(.abbreviated).year()))
+        }
+    }
+
+    private func analyzeButton(_ title: String = "Analyze") -> some View {
         Button { model.explore.analyze(identifier, force: true) } label: {
-            Text("Analyze").fontWeight(.semibold).frame(maxWidth: .infinity)
+            Text(title).fontWeight(.semibold).frame(maxWidth: .infinity)
         }
         .filledButtonStyle()
         .controlSize(.large)
@@ -266,7 +296,8 @@ struct TypePageView: View {
         switch descriptor.kind {
         case .quantity:
             if let values = profile.values, values.count > 0 {
-                ValueRangeSection(values: values, unit: descriptor.plainUnit, color: color)
+                ValueRangeSection(
+                    values: values, unit: descriptor.plainUnit, factor: descriptor.displayFactor, color: color)
             }
         case .category:
             EmptyView()  // the values card sits above
@@ -351,8 +382,17 @@ func gapString(_ seconds: TimeInterval) -> String {
 private struct ValueRangeSection: View {
     let values: TypeProfile.ValueDistribution
     let unit: String?
+    /// What turns the stored values into `unit` (`displayFactor`).
+    let factor: Double
     let color: Color
     @State private var readout: String?
+
+    private var histogram: TypeProfile.Histogram {
+        var histogram = values.histogram
+        histogram.lowerBound *= factor
+        histogram.upperBound *= factor
+        return histogram
+    }
 
     /// The share of readings the chart leaves off its axis: the tails that
     /// would otherwise squash every bar into a corner.
@@ -367,7 +407,7 @@ private struct ValueRangeSection: View {
                 VStack(alignment: .leading, spacing: 12) { tiles }
             }
             .padding(.vertical, 4)
-            HistogramChart(histogram: values.histogram, unit: unit, color: color, readout: $readout)
+            HistogramChart(histogram: histogram, unit: unit, color: color, readout: $readout)
             if outside >= 0.05 {
                 Text("\(outside.formatted(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
                     .font(.footnote)
@@ -377,9 +417,9 @@ private struct ValueRangeSection: View {
     }
 
     @ViewBuilder private var tiles: some View {
-        StatTile(label: "Lowest", value: formatValue(values.min), unit: unit)
-        StatTile(label: "Median", value: formatValue(values.median), unit: unit)
-        StatTile(label: "Highest", value: formatValue(values.max), unit: unit)
+        StatTile(label: "Lowest", value: formatValue(values.min * factor), unit: unit)
+        StatTile(label: "Median", value: formatValue(values.median * factor), unit: unit)
+        StatTile(label: "Highest", value: formatValue(values.max * factor), unit: unit)
     }
 }
 
@@ -475,7 +515,8 @@ private struct CategoryValuesSection: View {
     }
 
     var body: some View {
-        if !entries.isEmpty {
+        // One value ("Not applicable", for a notification) says nothing.
+        if entries.count > 1 {
             CardSection("Values") {
                 if hasDuration || entries.contains(where: { $0.description != nil }) { details }
             } content: {
