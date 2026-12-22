@@ -7,12 +7,10 @@ struct ProView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedID = SubscriptionStore.annualID
     @State private var redeemingCode = false
     @State private var managingSubscriptions = false
-    /// Short but wide, as on an iPad mini in landscape.
-    @State private var isShortAndWide = false
 
     private var store: SubscriptionStore { model.subscriptions }
     private var selectedProduct: Product? {
@@ -79,64 +77,90 @@ struct ProView: View {
 
     // MARK: - Paywall (not yet Pro)
 
+    /// The roomiest layout that shows every plan with Continue pinned below
+    /// them. When none fits, the page scrolls and Continue scrolls with it, so
+    /// the bar never covers a plan.
     private var paywall: some View {
-        ScrollView {
-            VStack(spacing: 22) {
-                hero
-                // Stacked, the pinned bar would cover plans on a short screen.
-                if isShortAndWide && !dynamicTypeSize.isAccessibilitySize {
-                    HStack(alignment: .top, spacing: 28) {
-                        benefits
-                        planPicker
-                    }
+        ViewThatFits(in: .vertical) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                pinnedPaywall { stackedPage(showsLogo: true) }
+                if horizontalSizeClass == .regular {
+                    pinnedPaywall { sideBySidePage }
                 } else {
-                    benefits
-                    planPicker
+                    pinnedPaywall { stackedPage(showsLogo: false) }
                 }
-                if let message = store.message {
-                    Text(message)
-                        .font(.footnote).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .accessibilityIdentifier("pro.purchaseMessage")
-                }
-                if !pinsPurchaseBar { purchaseBar }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
-            .frame(maxWidth: isShortAndWide ? 800 : 520)
-            .frame(maxWidth: .infinity)
+            ScrollView {
+                VStack(spacing: 22) {
+                    if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
+                        sideBySidePage
+                    } else {
+                        stackedPage(showsLogo: dynamicTypeSize.isAccessibilitySize)
+                    }
+                    purchaseBar.frame(maxWidth: 520)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGroupedBackground))
-        .safeAreaInset(edge: .bottom) {
-            if pinsPurchaseBar {
-                purchaseBar
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
-                    .frame(maxWidth: 560)
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.systemGroupedBackground))
+    }
+
+    private func pinnedPaywall(@ViewBuilder page: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            page()
+            Spacer(minLength: 12)
+            purchaseBar.frame(maxWidth: 520)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func stackedPage(showsLogo: Bool) -> some View {
+        VStack(spacing: 22) {
+            hero(showsLogo: showsLogo)
+            benefits
+            planPicker
+            purchaseMessage
+        }
+        .frame(maxWidth: 480)
+    }
+
+    private var sideBySidePage: some View {
+        VStack(spacing: 22) {
+            hero(showsLogo: true)
+            HStack(alignment: .top, spacing: 28) {
+                benefits
+                planPicker
             }
+            purchaseMessage
         }
-        .onGeometryChange(for: Bool.self) { $0.size.width >= 600 && $0.size.height < 760 } action: {
-            isShortAndWide = $0
+        .frame(maxWidth: 760)
+    }
+
+    @ViewBuilder private var purchaseMessage: some View {
+        if let message = store.message {
+            Text(message)
+                .font(.footnote).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("pro.purchaseMessage")
         }
     }
 
-    /// At accessibility sizes, or on an iPhone in landscape, a pinned bar would
-    /// cover the plans, so it scrolls with them.
-    private var pinsPurchaseBar: Bool {
-        !dynamicTypeSize.isAccessibilitySize && verticalSizeClass != .compact
-    }
-
-    private var hero: some View {
+    private func hero(showsLogo: Bool) -> some View {
         VStack(spacing: 10) {
-            // The app's own mark, as on the first-run Welcome page.
-            Image("Logo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 64, height: 64)
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
+            if showsLogo {
+                // The app's own mark, as on the first-run Welcome page.
+                Image("Logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 64, height: 64)
+                    .foregroundStyle(.tint)
+                    .accessibilityHidden(true)
+            }
             Text(context.title)
                 .font(.title.weight(.heavy))
                 .multilineTextAlignment(.center)
