@@ -49,9 +49,9 @@ jobs:
     if: needs.changes.outputs.selected == 'true'
     name: Build and test iOS (Xcode ${{ matrix.xcode }})
     runs-on: ${{ matrix.runner }}
-    # 16 minutes on macos-26. The xcode-27 image 20261216 is many times slower
-    # once a simulator runs (actions/runner-images#15553).
-    timeout-minutes: 110
+    # Up to 22 minutes on either machine. Leave room for one step that runs into
+    # its own limit in test-ios.py: a job that ends here instead loses its log.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
