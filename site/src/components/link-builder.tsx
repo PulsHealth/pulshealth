@@ -289,7 +289,7 @@ function Result({ link }: { link: string }) {
         </p>
       </div>
       <p className="text-sm text-muted-foreground">
-        Send it to this one person only. It works like a password for your server.
+        Send it to this one person only. It works like a password for your server. They need PulsHealth 2.7 or later.
       </p>
     </div>
   );

@@ -16,9 +16,9 @@ clinic with an app, a study, or a household setting up a second phone. For data
 collected through PulsHealth's own server, see
 [data requests](collection-requests.md).
 
-> Setup links need an app version that supports them. An older version ignores
-> the part that names the data: it pairs as usual, and the person chooses the
-> types by hand.
+> Setup links and one-time links need PulsHealth 2.7 or later. An older version
+> ignores the part of a setup link that names the data: it pairs as usual, and
+> the person chooses the types by hand. It does not open one-time links.
 
 ## The link
 

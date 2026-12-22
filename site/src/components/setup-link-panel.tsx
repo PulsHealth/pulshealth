@@ -84,7 +84,7 @@ function ReadyLink({ kind, link, onIPhone }: {
       {onIPhone ? (
         <ol className="mt-8 space-y-7">
           <Step number={1} title="Get PulsHealth">
-            <p>It’s free. If you already have it, make sure it’s up to date.</p>
+            <p>It’s free. If you already have it, make sure it’s version 2.7 or later.</p>
             <AppStoreBadge className="mt-3" />
           </Step>
           <Step number={2} title="Come back here and open the link">
