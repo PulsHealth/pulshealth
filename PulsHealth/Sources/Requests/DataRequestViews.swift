@@ -151,7 +151,7 @@ struct OpenDataRequestView: View {
                     .accessibilityIdentifier("openRequest.link")
                 Button("Open Request") { open() }.disabled(text.isEmpty)
                 Button("Scan Request QR Code", systemImage: "qrcode.viewfinder") { scanning = true }
-            } footer: { Text("Open a one-time or ongoing request. You’ll review the data, schedule and destination before sharing.") }
+            }
             if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle("Open Request")
