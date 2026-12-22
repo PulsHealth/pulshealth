@@ -124,6 +124,13 @@ pauses (nothing is lost) until the server is updated.
   went from ~2 s to ~0.2 s (recent or clustered samples) and from ~3.3 s to
   ~1.7 s (spread over three compressed years).
 
+### Security
+
+- **The Go services are built with Go 1.27.5.** It fixes four advisories in
+  the standard library's HTTP and JSON code that `ingest`, `api` and `mcp`
+  use: GO-2026-7038, GO-2026-7049, GO-2026-7051 and GO-2026-7052. Nothing
+  needs changing in `.env`.
+
 ## [0.3.0] - 2026-10-04
 
 **Upgrading:** take `make backup`, check out `v0.3.0`, set
