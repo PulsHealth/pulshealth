@@ -106,9 +106,14 @@ struct CollectionError: LocalizedError { var errorDescription: String?; init(_ m
 enum RequestInvitation {
     case file(DataRequest)
     case collection(CollectionInvitation)
+    case once(OneTimeLink)
 
     init(_ text: String) throws {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if OneTimeLink.recognizes(text) {
+            self = .once(try OneTimeLink.parse(text).get())
+            return
+        }
         guard let url = URL(string: text) else { throw CollectionError("Enter a valid request link.") }
         if url.scheme == "puls", url.host == "request" {
             self = .file(try DataRequest.parse(text))

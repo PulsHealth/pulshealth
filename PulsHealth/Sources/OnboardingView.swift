@@ -67,6 +67,7 @@ struct OnboardingView: View {
         // during the final Apply.
         .pairingLinkPrompt(canPresent: !requestingHealthAccess && !finishing)
         .setupLinkReview(canPresent: !requestingHealthAccess && !finishing)
+        .oneTimeLink(canPresent: !requestingHealthAccess && !finishing)
         .task {
             // Waits for the stored configuration and the preselected starter
             // set, so "nothing to ask" is never the answer for an empty draft.

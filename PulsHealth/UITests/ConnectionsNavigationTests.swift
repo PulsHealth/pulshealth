@@ -99,6 +99,20 @@ final class ConnectionsNavigationTests: XCTestCase {
         openSetupLink(in: app, capturedAs: "Setup link over the first run")
         XCTAssertTrue(welcome.waitForExistence(timeout: 5), "Cancel goes back to the flow, not past it")
     }
+    func testAOneTimeLinkIsReviewedOverTheConnectionsTab() {
+        let app = launchConnections()
+        app.open(URL(string: "puls://once?url=https%3A%2F%2Fsync.example.invalid&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001"
+            + "&types=HKQuantityTypeIdentifierBodyMass&daily=HKQuantityTypeIdentifierStepCount")!)
+        XCTAssertTrue(app.staticTexts["sync.example.invalid"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Send a copy of your data to this server?"].exists)
+        XCTAssertTrue(app.buttons["oneTimeLink.continue"].isHittable)
+        Thread.sleep(forTimeInterval: 1) // Let the presentation finish before capturing it.
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "One-time link over Connections"; capture.lifetime = .keepAlways; add(capture)
+        app.navigationBars["One-time link"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
+    }
     func testManualSetupAndDataRequestChoicesUseTheRootRouteRegistration() {
         let app = launchConnections()
         app.navigationBars.buttons["Add a connection"].tap()
