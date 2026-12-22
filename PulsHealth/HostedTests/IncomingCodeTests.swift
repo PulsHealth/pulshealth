@@ -28,6 +28,16 @@ final class IncomingCodeTests: XCTestCase {
         }
     }
 
+    func testRecognizesOneTimeLinks() throws {
+        for link in ["puls://once?" + values + data, "https://pulshealth.com/once/#" + values + data] {
+            guard case .once(let copy) = try IncomingCode(link) else { return XCTFail(link) }
+            XCTAssertEqual(copy.payload.serverURL.host, "sync.example.test")
+        }
+        XCTAssertThrowsError(try IncomingCode("puls://once?" + values + data + "&from=soon")) {
+            XCTAssertEqual($0 as? IncomingCode.Failure, .unusable(OneTimeLink.Failure.incomplete.localizedDescription))
+        }
+    }
+
     func testRecognizesBothKindsOfRequestInsideAMessage() throws {
         for link in [try fileRequest(), hosted, "puls://collection?id=70000000-0000-4000-8000-000000000001"] {
             XCTAssertEqual(try IncomingCode(link), .request(link: link))

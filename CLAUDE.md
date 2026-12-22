@@ -387,6 +387,17 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   additive. `https://pulshealth.com/setup/` (`site/src/lib/setup-link.ts`, the
   same rules in TypeScript) reads the link after the `#` in the browser and must
   stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
+- **A one-time link is never a pairing.** `puls://once` (`OneTimeLink`; page
+  `pulshealth.com/once/`) has a host of its own because older apps ignore unknown
+  items and would sync for good; `PairingPayload.parse` must keep refusing it.
+  `OneTimeSender` is an export with a server at the end and follows the export
+  invariant above: a throwaway engine, own state under `PulsHealthCopies` in the
+  temporary directory (cleared at launch and on `discard`), no profile, no
+  deletions, a random device ID. `OneTimeModel` must not reach the app's engine or
+  configuration. Export's plan limits apply (any types, Free's last 30 days),
+  clipped on screen before Continue. `SentCopies` keeps server, dates and types,
+  never a reading or token; the privacy policy says so. `/once/` and
+  `/link-builder/` follow `/setup/`'s rules: unmeasured, noindex, client-side.
 - **`site/` reads its content by relative path:** `knowledge-base/`
   (`site/src/lib/api.ts`), `blog/` (`site/src/lib/blog.ts`, `copy-blog-images`
   in `site/package.json`) and the repository files in the

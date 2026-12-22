@@ -140,7 +140,7 @@ public final class HealthExporter: Sendable {
         }
 
         var config = ExportPlan.configuration(for: request)
-        let aligned = try await alignAggregates(
+        let aligned = try await Self.alignAggregates(
             config.aggregates, request: request, exportStart: config.startDate, engine: engine)
         config.aggregates = aligned.configs
         await engine.configure(config)
@@ -182,9 +182,15 @@ public final class HealthExporter: Sendable {
         let collector = await ExportEventCollector.start(on: engine.eventLog)
 
         do {
-            try await sweep(
-                engine: engine, config: config, selection: request.selection,
-                transport: transport, collector: collector)
+            try await Self.sweep(engine: engine, config: config) { phase in
+                try Task.checkCancellation()
+                if let reason = await transport.writeFailure {
+                    throw HealthExportError.writeFailed(reason)
+                }
+                guard let phase else { return }
+                await collector.mark(phase)
+                await transport.setPhase(phase)
+            }
             await transport.setPhase(.finishing)
 
             let events = await collector.finish()
@@ -305,59 +311,49 @@ public final class HealthExporter: Sendable {
     /// cancellation check, so the sweep does drain quickly — and it treats a
     /// transport error as one type's bad day. For an export, cancellation and
     /// a dead disk both end the run.
-    private func sweep(
-        engine: HealthSyncEngine, config: SyncConfiguration, selection: ExportSelection,
-        transport: ExportFileTransport, collector: ExportEventCollector
+    ///
+    /// `checkpoint` is told each phase before it starts, and nil after the
+    /// last one; a throw from it ends the sweep. `OneTimeSender` runs the same
+    /// phases towards a server.
+    static func sweep(
+        engine: HealthSyncEngine, config: SyncConfiguration,
+        checkpoint: @Sendable (ExportProgress.Phase?) async throws -> Void
     ) async throws {
-        func begin(_ phase: ExportProgress.Phase) async throws {
-            try Task.checkCancellation()
-            if let reason = await transport.writeFailure {
-                throw HealthExportError.writeFailed(reason)
-            }
-            await collector.mark(phase)
-            await transport.setPhase(phase)
-        }
-
         let sampleTypes = config.enabledTypes.sorted()
             .filter { !HealthTypeCatalog.isActivitySummary($0) }
 
         if config.enabledTypes.contains(HealthTypeCatalog.activitySummaryIdentifier) {
-            try await begin(.activity)
+            try await checkpoint(.activity)
             await engine.syncActivitySummary(reason: .manual)
         }
         if !sampleTypes.isEmpty {
-            try await begin(.samples)
+            try await checkpoint(.samples)
             // Any reason but `.incremental` takes the per-type backfill path:
             // full pages, `maxConcurrentTypes` pipelines, heaviest type first.
             await engine.syncTypes(sampleTypes, reason: .manual)
         }
         if !config.aggregates.isEmpty {
-            try await begin(.aggregates)
+            try await checkpoint(.aggregates)
             await engine.syncAllAggregates(reason: .manual)
         }
         if sampleTypes.contains(HealthTypeCatalog.workoutIdentifier) {
-            // Keyed on the selection (which `config` was built from, so the
-            // engine's own gate on its configuration switch agrees).
-            if selection.includeWorkoutRoutes {
-                try await begin(.workoutRoutes)
+            if config.includeWorkoutRoutes {
+                try await checkpoint(.workoutRoutes)
                 await engine.syncWorkoutRoutes(reason: .manual)
             }
-            if selection.includeWorkoutEnhancedData {
-                try await begin(.workoutStreams)
+            if config.includeWorkoutEnhancedData {
+                try await checkpoint(.workoutStreams)
                 await engine.syncWorkoutStreams(reason: .manual)
             }
         }
-        try Task.checkCancellation()
-        if let reason = await transport.writeFailure {
-            throw HealthExportError.writeFailed(reason)
-        }
+        try await checkpoint(nil)
     }
 
     /// Give each aggregate series its start (`ExportPlan.alignedAggregateStart`).
     /// A series whose type has no samples is left out — it could only produce
     /// null buckets — and one whose first-sample query fails is left out *and*
     /// reported, since its statistics queries would fail the same way.
-    private func alignAggregates(
+    static func alignAggregates(
         _ aggregates: [AggregateConfig], request: ExportRequest,
         exportStart: Date, engine: HealthSyncEngine
     ) async throws -> (configs: [AggregateConfig], issues: [ExportIssue]) {
@@ -394,7 +390,7 @@ public final class HealthExporter: Sendable {
         return (configs, issues)
     }
 
-    private static func outcome(
+    static func outcome(
         of engine: HealthSyncEngine, config: SyncConfiguration
     ) async -> ExportPlan.Outcome {
         let store = engine.store
