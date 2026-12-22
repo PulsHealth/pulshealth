@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batch, definition, metrics } from "./model";
+import { batch, definition, metrics, NO_END, periodText } from "./model";
 import { classifyPath, decideAccounts } from "../accounts/policy";
 const step = "HKQuantityTypeIdentifierStepCount";
 const id = "70000000-0000-4000-8000-000000000001";
@@ -29,6 +29,12 @@ describe("collection contract",()=>{
   expect(definition({...d,startAt:now+86400000}).startAt).toBe(now+86400000);
   for(const change of [{endAt:now-1},{startAt:d.endAt},{startAt:null},{endAt:undefined},{startAt:"123"},{startAt:1.5},{startAt:-1},{endAt:253402300800000},{mode:"once"}])
    expect(()=>definition({...d,...change})).toThrow();
+ });
+ it("accepts an ongoing request with no end date and says so to each reader",()=>{
+  const startAt=Date.now(), d={title:"Club",organizer:"Example",kind:"general",purpose:"Example purpose",contact:"contact@example.org",consentText:"Consent",mode:"ongoing",historyDays:30,durationDays:90,retentionDays:90,metrics:[{type:step,function:"sum",required:true}],startAt,endAt:NO_END};
+  expect(definition(d).endAt).toBe(NO_END);
+  expect(periodText(startAt,NO_END,"until you stop")).toMatch(/^From .*, until you stop$/);
+  expect(periodText(startAt,startAt+86400000,"until you stop")).not.toContain("stop");
  });
  it("keeps browser writes protected and exempts only exact machine paths",()=>{
   expect(classifyPath('/api/collections')).toBe('protected');

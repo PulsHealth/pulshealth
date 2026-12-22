@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { requireIntegrationDatabases } from "../integrationEnv";
 import { newToken, tokenHash } from "../accounts/session";
-import { definition } from "./model";
+import { definition, NO_END } from "./model";
 const {webUrl,adminUrl}=requireIntegrationDatabases();
 describe.skipIf(!webUrl||!adminUrl)("collection authorization (real web_app role)",()=>{
  let admin:Client,web:Client;
@@ -103,6 +103,48 @@ describe.skipIf(!webUrl||!adminUrl)("collection authorization (real web_app role
    await cmd('pause',1,{id:e.id});
    const resumed=await cmd('resume',1,{id:e.id,tokenHash:tokenHash(newToken())!.toString('hex')});
    expect(resumed.start).toBeGreaterThan(startAt);expect(resumed.end).toBe(endAt);
+  }finally{await admin.query('DELETE FROM collections.requests WHERE id=$1',[r.id]);}
+ });
+ it('runs without an end date until the person stops',async()=>{
+  const startAt=Date.now()-86400000,endAt=NO_END;
+  const r=await cmd('create',0,{definition:{...def,startAt,endAt},inviteHash:invite.toString('hex')});
+  try {
+   const openToken=tokenHash(newToken())!;
+   const join={id:r.id,inviteHash:invite.toString('hex'),accepted:true,version:1,metrics:[metric],startAt,tokenHash:openToken.toString('hex')};
+   await expect(cmd('join',1,{...join,endAt:startAt+90*86400000})).rejects.toMatchObject({code:'22023'});
+   const e=await cmd('join',1,{...join,endAt});
+   expect(e.end).toBe(NO_END);
+   await admin.query("CALL collections.prune(null,null)");
+   const now=Date.now(),row={key:randomUUID(),type:metric.type,function:'raw',unit:'count',start:now-10000,end:now-5000,value:12};
+   const upload=()=>web.query('SELECT collections.upload($1,$2,$3,$4,$5)',[openToken,randomUUID(),'f'.repeat(64),JSON.stringify([row]),'[]']);
+   await upload();
+   expect(await cmd('export',0,{id:r.id})).toHaveLength(1);
+   expect((await cmd('stop',1,{id:e.id})).status).toBe('stopped');
+   await expect(upload()).rejects.toMatchObject({code:'42501'});
+  }finally{await admin.query('DELETE FROM collections.requests WHERE id=$1',[r.id]);}
+ });
+ it('deletes daily totals on time however often the phone sends them again',async()=>{
+  const day=86400000,sum={...metric,function:'sum'},today=Math.floor(Date.now()/day)*day,startAt=today-120*day,endAt=NO_END;
+  const r=await cmd('create',0,{definition:{...def,metrics:[sum],startAt,endAt},inviteHash:invite.toString('hex')});
+  try {
+   const sumToken=tokenHash(newToken())!;
+   const e=await cmd('join',1,{id:r.id,inviteHash:invite.toString('hex'),accepted:true,version:1,metrics:[sum],startAt,endAt,tokenHash:sumToken.toString('hex')});
+   const total=(daysAgo:number,value:number)=>({key:`sum:${today-daysAgo*day}`,type:metric.type,function:'sum',unit:'count',start:today-daysAgo*day,end:today-(daysAgo-1)*day,value});
+   const upload=(rows:unknown[])=>web.query('SELECT collections.upload($1,$2,$3,$4,$5)',[sumToken,randomUUID(),'9'.repeat(64),JSON.stringify(rows),'[]']);
+   const stored=async()=>(await admin.query("SELECT (payload->>'value')::int AS value,(now()-received_at>interval '10 days') AS old FROM collections.records WHERE enrollment_id=$1 ORDER BY (payload->>'start')::bigint",[e.id])).rows;
+   // Joining sends history older than the 30 days it is kept for.
+   await upload([total(100,1),total(20,2)]);
+   expect(await stored()).toHaveLength(2);
+   // 40 days in: both arrived long ago, the first 40 days, the second 19.
+   await admin.query("UPDATE collections.enrollments SET consent_at=now()-interval '40 days' WHERE id=$1",[e.id]);
+   await admin.query("UPDATE collections.records SET received_at=now()-CASE WHEN payload->>'value'='1' THEN interval '40 days' ELSE interval '19 days' END WHERE enrollment_id=$1",[e.id]);
+   // The monthly repeat corrects what is kept, without restarting its 30 days.
+   await upload([total(100,1),total(20,3),total(1,4)]);
+   await admin.query("CALL collections.prune(null,null)");
+   expect(await stored()).toEqual([{value:3,old:true},{value:4,old:false}]);
+   // The next one does not bring back what was deleted.
+   await upload([total(100,1),total(20,3),total(1,4)]);
+   expect(await stored()).toEqual([{value:3,old:true},{value:4,old:false}]);
   }finally{await admin.query('DELETE FROM collections.requests WHERE id=$1',[r.id]);}
  });
  it('allows advance enrollment without collecting before the scheduled start',async()=>{
