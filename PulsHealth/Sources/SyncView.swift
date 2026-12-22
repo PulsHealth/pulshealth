@@ -79,23 +79,18 @@ struct SyncView: View {
                 rawSamplesSection
                 aggregatesSection
             } else {
-                if model.server.isPaused {
-                    pausedCard
-                } else if model.syncPausedByPlan {
-                    planLimitCard
-                }
-                statusCard
+                statusSection
                 limitedHistoryNotice
-                if !model.server.isPaused, !model.syncPausedByPlan {
-                    syncNowSection
-                }
                 rawSamplesSection
                 aggregatesSection
             }
             linksSection
             if model.server.isConnected {
                 Section {
-                    if !model.server.isPaused {
+                    // The one in the status card is out of sight from here.
+                    if model.server.isPaused {
+                        Button("Resume") { changePause { await $0.resume() } }.disabled(isChangingPause)
+                    } else {
                         Button("Pause") { changePause { await $0.pause() } }.disabled(isChangingPause)
                     }
                     Button("Remove connection", role: .destructive) { serverToRemove = model.server }
@@ -138,19 +133,6 @@ struct SyncView: View {
         }
     }
 
-    private var pausedCard: some View {
-        CardSection("Paused", subtitle: "Nothing is sent to this server.") {
-            Image(systemName: "pause.circle")
-                .font(.title3)
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
-        } content: {
-            Button("Resume") { changePause { await $0.resume() } }
-                .filledButtonStyle()
-                .disabled(isChangingPause)
-        }
-    }
-
     /// First connection is staged on the normal Sync screen. The existing
     /// pickers and Apply bar are shared with later edits; no setup-only page.
     private var initialSyncSection: some View {
@@ -172,67 +154,132 @@ struct SyncView: View {
 
     // MARK: - Status
 
-    private var statusCard: some View {
-        let connection = connectionSummary
-        return CardSection(host, subtitle: model.server.lastSync.map { "Last sync \($0.relativeString)" } ?? "Not synced yet") {
-            if model.syncPausedByPlan {
-                StatusPill(text: "Sync paused", color: .orange)
-            } else if model.typesFailed > 0 {
-                StatusPill(text: "\(model.typesFailed) failing", color: .red)
-            }
-        } content: {
-            // The card above has said that nothing is sent.
-            if !model.server.isPaused {
-                VStack(alignment: .leading, spacing: 3) {
-                    StatusDot(
-                        text: connection.label,
-                        color: connection.color)
-                    if let detail = connection.detail {
-                        Text(detail)
-                            .font(.caption)
-                            .foregroundStyle(connection.color == .red ? Color.red : .secondary)
-                            .lineLimit(3)
-                    }
-                    if !model.syncPausedByPlan, let paused = pausedSummary {
-                        Text(paused)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            // Top-aligned, so a tile with a footnote does not push its
-            // neighbour's label down to its middle.
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .top), count: 2), spacing: 12) {
+    /// How the sync is going, what this server has got, and the one thing to
+    /// do about it, in one card.
+    private var statusSection: some View {
+        Section {
+            // So that "Synced just now" does not stay on a screen left open.
+            TimelineView(.everyMinute) { _ in statusRow(syncStatus) }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+            HStack(spacing: 16) {
                 StatTile(label: "Samples sent", value: model.totalSamples.compactString)
-                StatTile(label: "Uploaded", value: model.totalBytes.byteString, footnote: "gzip")
+                Divider()
+                StatTile(label: "Uploaded", value: model.totalBytes.byteString)
             }
-            if model.isUpdatingConnection {
-                ProgressBanner(title: "Preparing sync", subtitle: "Checking Health access and preparing your selected history")
-            } else if model.continuedBackfillPending {
-                ProgressBanner(title: "Starting backfill", subtitle: "iOS is preparing the task. Keep PulsHealth open for the best progress.")
-            } else if model.typesBackfilling > 0 {
-                ProgressBanner(
-                    title: "Backfilling \(model.typesBackfilling) type\(model.typesBackfilling == 1 ? "" : "s")",
-                    subtitle: model.backfillRemaining.map { "About \($0.shortDuration) left" }
-                        ?? "Estimating how long it will take")
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 4)
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+            if model.server.isPaused {
+                actionRow("Resume", symbol: "play.fill") { changePause { await $0.resume() } }
+                    .disabled(isChangingPause)
+            } else if model.syncPausedByPlan {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { planLimitActions }
+                    VStack(alignment: .leading, spacing: 12) { planLimitActions }
+                }
+                .padding(.vertical, 4)
+            } else {
+                actionRow("Sync Now", symbol: "arrow.triangle.2.circlepath") {
+                    Task { await model.syncNow(trigger: "manual") }
+                }
+                .disabled(model.backfillActive || !model.configured)
             }
         }
     }
 
-    /// Any database by its host; the PulsHealth database by name *and* host,
-    /// so the label never hides where the data goes.
-    private var host: String {
-        let address = model.server.address ?? "Server"
-        return model.usesPulsHealthDatabase ? "PulsHealth server · \(address)" : address
+    private func statusRow(_ status: SyncStatus) -> some View {
+        HStack(spacing: 12) {
+            if let symbol = status.symbol {
+                TypeIcon(symbol: symbol, color: status.color)
+            } else {
+                ProgressView().frame(width: TypeIcon.Size.regular.side, height: TypeIcon.Size.regular.side)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(status.title).font(.headline)
+                if let detail = status.detail {
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+                if let address {
+                    Text(verbatim: address).font(.subheadline).foregroundStyle(.secondary)
+                }
+                if !model.server.isPaused, !model.syncPausedByPlan {
+                    if let problem {
+                        Text(problem.message).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                    }
+                    if let pausedSummary {
+                        Text(pausedSummary).font(.caption).foregroundStyle(.orange)
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
-    /// What is known about reaching the applied server, newest evidence first:
-    /// a type's sync error, then this session's Test Connection against that
-    /// URL, then the fact that something has synced at all. A successful test
-    /// after the last error outranks the error, which stays on the type until
-    /// its next sync clears it.
-    private var connectionSummary: (color: Color, label: String, detail: String?) {
+    /// Its text starts where the status above it does.
+    private func actionRow(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).frame(width: TypeIcon.Size.regular.side).accessibilityHidden(true)
+                Text(title)
+            }
+        }
+    }
+
+    private struct SyncStatus {
+        /// Nil while something runs.
+        var symbol: String?
+        var color = Color.accentColor
+        let title: String
+        var detail: String?
+    }
+
+    /// The one state that matters most: that nothing is sent, then what is
+    /// running, then what went wrong, then when it last worked.
+    private var syncStatus: SyncStatus {
+        let last = model.server.lastSync
+        let lastSync = last.map { "Last sync \($0.ago)" } ?? "Not synced yet"
+        if model.server.isPaused {
+            return SyncStatus(symbol: "pause.fill", color: .orange, title: "Paused", detail: lastSync)
+        }
+        if model.syncPausedByPlan {
+            return SyncStatus(symbol: "pause.fill", color: .orange, title: "Sync paused", detail: model.syncPlanNotice)
+        }
+        if model.isUpdatingConnection {
+            return SyncStatus(title: "Preparing sync", detail: "Checking Health access")
+        }
+        if model.continuedBackfillPending {
+            return SyncStatus(title: "Starting", detail: "Keep PulsHealth open for the best progress.")
+        }
+        if model.typesBackfilling > 0 {
+            let types = "\(model.typesBackfilling) type\(model.typesBackfilling == 1 ? "" : "s")"
+            return SyncStatus(
+                title: "Sending your history",
+                detail: model.backfillRemaining.map { "\(types), about \($0.shortDuration) left" } ?? types)
+        }
+        if model.isSyncingAll { return SyncStatus(title: "Syncing", detail: lastSync) }
+        if let problem {
+            return SyncStatus(symbol: "exclamationmark", color: problem.color, title: problem.title, detail: lastSync)
+        }
+        if let last { return SyncStatus(symbol: "checkmark", color: .green, title: "Synced \(last.ago)") }
+        return SyncStatus(symbol: "clock", color: .gray, title: "Not synced yet")
+    }
+
+    /// Where the data goes, unless the page's title is the address. For the
+    /// PulsHealth server that is always here too, whatever it is called.
+    private var address: String? {
+        guard let address = model.server.address, address != model.server.name else { return nil }
+        return model.usesPulsHealthDatabase && model.server.name != model.server.automaticName
+            ? "PulsHealth server · \(address)" : address
+    }
+
+    /// What keeps this server from getting data, newest evidence first: a
+    /// type's sync error, then this session's Test Connection against that
+    /// URL. A successful test after the last error outranks the error, which
+    /// stays on the type until its next sync clears it.
+    private var problem: (title: String, message: String, color: Color)? {
         let failed = model.statuses
             .compactMap { status -> (at: Date, message: String)? in
                 guard let message = status.state.lastError else { return nil }
@@ -241,17 +288,12 @@ struct SyncView: View {
             .max { $0.at < $1.at }
         let test = model.lastConnectionTest.flatMap { $0.url == model.appliedConfig.serverURL ? $0 : nil }
         if let failed, test.map({ !$0.result.isSuccess || $0.at < failed.at }) ?? true {
-            return (.red, "Sync error", failed.message)
+            return ("\(model.typesFailed) type\(model.typesFailed == 1 ? "" : "s") failing", failed.message, .red)
         }
-        if let test {
-            return test.result.isSuccess
-                ? (.green, "Connected", nil)
-                : (.orange, "Connection test failed", test.result.message)
+        if let test, !test.result.isSuccess {
+            return ("Connection test failed", test.result.message, .orange)
         }
-        if model.statuses.contains(where: { $0.state.lastSyncAt != nil }) {
-            return (.green, "Connected", nil)
-        }
-        return (.gray, "Connection not tested", nil)
+        return nil
     }
 
     /// Types automatic syncs are skipping after a refused upload
@@ -307,23 +349,6 @@ struct SyncView: View {
             .formatted(.interval.day().month(.abbreviated).year())
     }
 
-    /// One explanation and two ways forward; connection health stays in the
-    /// database card instead of repeating the plan's pause state there.
-    private var planLimitCard: some View {
-        CardSection("Sync paused", subtitle: model.syncPlanNotice) {
-            Image(systemName: "pause.circle")
-                .font(.title3)
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
-        } content: {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { planLimitActions }
-                VStack(alignment: .leading, spacing: 12) { planLimitActions }
-            }
-            .padding(.top, 4)
-        }
-    }
-
     @ViewBuilder private var planLimitActions: some View {
         Menu {
             Button("Raw Samples", systemImage: "list.bullet.rectangle") { path.append(.rawSamples) }
@@ -335,23 +360,6 @@ struct SyncView: View {
 
         Button("View Pro") { model.showPro(model.syncProContext) }
             .filledButtonStyle()
-    }
-
-    private var syncNowSection: some View {
-        Section {
-            Button {
-                Task { await model.syncNow(trigger: "manual") }
-            } label: {
-                HStack {
-                    Label("Sync Now", systemImage: "arrow.triangle.2.circlepath")
-                    if model.isSyncingAll {
-                        Spacer()
-                        ProgressView()
-                    }
-                }
-            }
-            .disabled(model.backfillActive || !model.configured)
-        }
     }
 
     // MARK: - What is sent
@@ -434,7 +442,7 @@ struct SyncView: View {
     private var aggregatesEmptyState: some View {
         let raw = model.config.enabledTypes
         let missing = model.aggregateList(.sync).missingDailyDefaults(for: raw)
-        return VStack(alignment: .leading, spacing: 10) {
+        return Group {
             Text("A daily total or average for each measurement, computed on this iPhone.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -444,10 +452,8 @@ struct SyncView: View {
                 Button("Match Raw Samples") {
                     model.editAggregates(.sync) { $0.addDailyDefaults(for: raw) }
                 }
-                .buttonStyle(.bordered)
             }
         }
-        .padding(.vertical, 4)
     }
 
     /// The applied aggregates' types, by name.
@@ -543,22 +549,8 @@ struct TypeRow: View {
         HStack(spacing: 12) {
             TypeIcon(status.descriptor)
             VStack(alignment: .leading, spacing: 3) {
-                HStack {
-                    Text(status.descriptor.displayName)
-                    Spacer()
-                    activityBadge
-                }
-                HStack(spacing: 12) {
-                    Text("\(status.state.totalSamplesExported.compactString) samples")
-                    if let last = status.state.lastSyncAt {
-                        Text("synced \(last.relativeString)")
-                    }
-                    if let rate = status.currentRate {
-                        Text("\(Int(rate))/s").monospacedDigit()
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Text(status.descriptor.displayName)
+                Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 if let error = status.state.lastError {
                     Text(error).font(.caption2).foregroundStyle(.red).lineLimit(1)
                 }
@@ -567,7 +559,18 @@ struct TypeRow: View {
                         .font(.caption2).foregroundStyle(.orange).lineLimit(1)
                 }
             }
+            Spacer(minLength: 0)
+            activityBadge
         }
+    }
+
+    private var detail: String {
+        let samples = status.state.totalSamplesExported
+        return [
+            "\(samples.compactString) sample\(samples == 1 ? "" : "s")",
+            status.state.lastSyncAt.map { "synced \($0.ago)" },
+            status.currentRate.map { "\(Int($0))/s" },
+        ].compactMap(\.self).joined(separator: " · ")
     }
 
     @ViewBuilder private var activityBadge: some View {

@@ -199,7 +199,7 @@ Sources/
 │                         new-server prompts and presents OnboardingView on a
 │                         first run.
 ├── Design/               The design system: TypeIcon (Health-style tile),
-│                         CardSection, StatTile + StatusPill, TileRow (a
+│                         CardSection, StatTile + StatusDot, TileRow (a
 │                         Settings row), DetailsButton (the ⓘ that holds what
 │                         would be small print), ProgressBanner, EmptyState,
 │                         and the Formatting helpers (byteString,
@@ -266,12 +266,13 @@ Sources/
 ├── ConnectionsView.swift The Connections tab: a card per server, request and
 │                         business, + to add one, and Connection history. A
 │                         server's card selects it and opens SyncView.
-├── SyncView.swift        One server's page: a paused card with Resume, or the status
-│                         card (host, or "PulsHealth server · host"; last sync,
-│                         backfill progress + ETA, failing count, which types
-│                         are paused), the iOS 27 "Limited Health history"
-│                         card while any applied type is readable only from a
-│                         recent date, Sync Now, then two sections, each with
+├── SyncView.swift        One server's page: the status card (paused, sending
+│                         history with an ETA, failing types, or when it last
+│                         synced; the host unless it is the title; samples
+│                         sent and uploaded; Sync Now, Resume or the plan's
+│                         two ways forward), the iOS 27 "Limited Health
+│                         history" card while any applied type is readable only
+│                         from a recent date, then two sections, each with
 │                         Edit in its header for its picker: Raw Samples (the
 │                         applied raw types, TypeRow → TypeDetailView) and
 │                         Aggregates (the applied aggregated types, what each
@@ -735,10 +736,10 @@ reject additions beyond five distinct types, counting raw and enabled aggregates
 once per type; unavailable additions appear gray and open Pro when tapped.
 Existing selections can still be removed. Onboarding explains Export and Sync
 before its final, required Health permission step.
-An older saved selection over Free's limit stays visible, with an explicit
-Sync paused status and an explanation beside Sync Now. That section offers
-raw/aggregate editing and Pro so a connected database is not mistaken for an
-actively syncing selection.
+An older saved selection over Free's limit stays visible. The top of its server's
+page says Sync paused and why, and offers raw/aggregate editing and Pro where Sync
+Now would be, so a connected database is not mistaken for an actively syncing
+selection.
 
 Existing users whose verified original App Store build predates Pro (build 23)
 receive 30 complimentary days starting on their first foreground opening of the

@@ -30,9 +30,11 @@ struct ConnectionsView: View {
                         model.select(server)
                         path.append(.personal)
                     } label: {
-                        ConnectionRow(
-                            title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal",
-                            detail: server.connectionDetail, status: server.connectionStatus, symbol: "externaldrive")
+                        TimelineView(.everyMinute) { _ in
+                            ConnectionRow(
+                                title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal",
+                                detail: server.connectionDetail, status: server.connectionStatus, symbol: "externaldrive")
+                        }
                     }
                 }
                 ForEach(model.sharing.requests.filter { $0.status == "open" }) { request in
@@ -116,7 +118,7 @@ private extension ServerModel {
 
     /// The address, unless the name is it already, and the last sync.
     var connectionDetail: String {
-        let receipt = lastSync.map { "Last sync \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Nothing sent yet"
+        let receipt = lastSync.map { "Last sync \($0.ago)" } ?? "Nothing sent yet"
         return [address == name ? nil : address, receipt].compactMap(\.self).joined(separator: " · ")
     }
 
@@ -169,8 +171,11 @@ struct ConnectionRow: View {
     var body: some View {
         ConnectionSurface {
             VStack(alignment: .leading, spacing: 10) {
-                Label(ownership, systemImage: ownership.hasPrefix("Personal") ? "externaldrive" : "person.2")
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Image(systemName: ownership.hasPrefix("Personal") ? "externaldrive" : "person.2").accessibilityHidden(true)
+                    Text(ownership)
+                }
+                .font(.caption).foregroundStyle(.secondary)
                 HStack(alignment: .top, spacing: 14) {
                     Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(.primary)
                     Spacer(minLength: 4)
