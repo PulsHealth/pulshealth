@@ -153,6 +153,8 @@ struct MemberInvitationView: View {
                 LabeledContent("Your plan", value: "Free, last \(days) days")
                 NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
             }
+            // The study's own words: nobody at PulsHealth looks the number up.
+            if let approval = review.invitation.collection.ethicsRef { LabeledContent("Ethics approval", value: approval) }
             if let code = review.invitation.code { LabeledContent("Known to them as", value: code) }
         } header: {
             Text("How it works")
@@ -274,7 +276,7 @@ struct MemberHeader: View {
                         Text(verbatim: invitation.business.name).font(.headline)
                         if invitation.business.verified {
                             // Not a Label: a list spaces its icon like a row's.
-                            Text("\(Image(systemName: "checkmark.seal.fill")) \(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified, ethics approval on file")")
+                            Text("\(Image(systemName: "checkmark.seal.fill")) \(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified")")
                                 .font(.footnote)
                                 .foregroundStyle(.tint)
                         }
