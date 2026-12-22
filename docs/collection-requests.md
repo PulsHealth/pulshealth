@@ -10,9 +10,10 @@ quantity or category data. They share the Data requests tools with one-time
   the viewer's Data requests page. In the app, **Once** makes a
   [request for a file](requests.md), which needs no PulsHealth account, and
   **Ongoing** makes one that PulsHealth collects, which does: Create Link asks
-  for a sign-in when there is none. Ongoing asks for the data, how long it runs,
-  who is asking and why, a contact, who can see the data, and how long PulsHealth
-  keeps it. Each type can be every reading or one number a day, and needed to
+  for a sign-in when there is none. Ongoing asks for the data, how long it runs
+  and how long PulsHealth keeps it. Who is asking and why, a contact and who can
+  see the data are optional in the app, and the person asked reads "No name given"
+  where there is none ([what is stored](requests.md#link-format)). Each type can be every reading or one number a day, and needed to
   join or optional. The agreement text is made of those answers
   (`ConnectionDraft.consentText`). The website also collects once, takes its own
   agreement text, and offers General request, Group program and Research study;

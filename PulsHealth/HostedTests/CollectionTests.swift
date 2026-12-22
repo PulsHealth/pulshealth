@@ -214,6 +214,20 @@ final class CollectionTests: XCTestCase {
         XCTAssertTrue(draft.consentText.contains("No time is set"))
         XCTAssertFalse(draft.consentText.contains("36500"))
     }
+    func testRequestThatNamesNoOneReadsWell() {
+        var request = CollectionRequest(id: UUID(), title: DataRequest.title(from: DataRequest.noName), organizer: DataRequest.noName, kind: "general", purpose: DataRequest.notGiven, contact: DataRequest.notGiven, consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
+        XCTAssertTrue(request.agreement.contains("whoever made this request can download it. Continue only if you know who sent it to you."))
+        for text in request.privacyNotes + [request.agreement, request.withdrawalNote] {
+            XCTAssertFalse(text.contains(DataRequest.noName) || text.contains(DataRequest.notGiven), text)
+        }
+        request.organizer = "Example"
+        XCTAssertTrue(request.agreement.contains("Example can download it."))
+        XCTAssertFalse(request.agreement.contains("Continue only if"))
+        var draft = ConnectionDraft()
+        XCTAssertEqual(draft.consentText, "PulsHealth keeps each reading for 90 days after it arrives. You can stop at any time, and ask whoever made this request to delete what you sent.")
+        draft.organizer = "Example"; draft.purpose = "A walk together"; draft.consent = "Only me"
+        XCTAssertEqual(draft.consentText, "What it’s for: A walk together\nWho can see your data: Only me\nPulsHealth keeps each reading for 90 days after it arrives. You can stop at any time, and ask Example to delete what you sent.")
+    }
     func testRestartPreservesRawAndAggregateProgress() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

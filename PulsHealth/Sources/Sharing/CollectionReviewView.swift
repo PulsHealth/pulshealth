@@ -5,6 +5,8 @@ import PulsHealthSync
 // unlike a link's, the wording says that PulsHealth stores it.
 extension CollectionRequest {
     var isOnce: Bool { mode == "once" }
+    /// Who asks, inside a sentence.
+    var asker: String { DataRequest.given(organizer) ?? "whoever made this request" }
 
     var question: String {
         switch kind {
@@ -15,13 +17,14 @@ extension CollectionRequest {
     }
 
     var agreement: String {
-        "By tapping Continue, you agree to this request. PulsHealth stores what you send, and \(organizer) can download it."
+        "By tapping Continue, you agree to this request. PulsHealth stores what you send, and \(asker) can download it."
+            + (DataRequest.given(organizer) == nil ? " Continue only if you know who sent it to you." : "")
             + (isOnce ? "" : " You can stop at any time.")
     }
 
     var privacyNotes: [String] {
         var notes = [
-            "\(organizer) wrote this request. PulsHealth hasn’t checked who they are. Contact: \(contact)",
+            DataRequest.authorNote(name: organizer, contact: contact),
             "They see a code for you. Your name, email and the names of your apps and devices are not sent to them.",
             (hasOpenRetention
                 ? "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account."
@@ -40,7 +43,7 @@ extension CollectionRequest {
             + (hasOpenRetention
                 ? "What you already sent stays with PulsHealth until you request its deletion."
                 : "PulsHealth deletes each reading \(retentionDays) days after it arrived.")
-            + " Ask \(organizer) about copies they downloaded."
+            + " Ask \(asker) about copies they downloaded."
     }
 }
 
@@ -86,7 +89,8 @@ struct CollectionReviewView: View {
         List {
             if let request {
                 LinkHeader(
-                    server: request.organizer, title: request.question, symbol: "person.2.fill", purpose: request.purpose)
+                    server: request.organizer, title: request.question, symbol: "person.2.fill",
+                    purpose: DataRequest.given(request.purpose))
                 RequestedDataSection(
                     items: request.metrics.map {
                         RequestedItem(id: $0.id, type: $0.type, detail: $0.detail, isNeeded: $0.required)
@@ -96,9 +100,8 @@ struct CollectionReviewView: View {
                         if included { selected.insert(id) } else { selected.remove(id) }
                     })
                 Section("How it works") {
-                    // Most titles repeat who asks, because the app writes them that way.
-                    if !request.title.localizedCaseInsensitiveContains(request.organizer) {
-                        LabeledContent("Request", value: request.title)
+                    if let title = DataRequest.ownTitle(request.title, requester: request.organizer) {
+                        LabeledContent("Request", value: title)
                     }
                     CollectionTermsRows(request: request)
                     if let days = policy.historyDays, !request.allowsHistory(policy) {
@@ -190,7 +193,9 @@ struct AgreementTextView: View {
     var body: some View {
         List {
             Section { Text(request.consentText).textSelection(.enabled) }
-            Section { LabeledContent("Contact", value: request.contact).textSelection(.enabled) }
+            if let contact = DataRequest.given(request.contact) {
+                Section { LabeledContent("Contact", value: contact).textSelection(.enabled) }
+            }
         }
         .navigationTitle("What you agree to").navigationBarTitleDisplayMode(.inline)
     }
@@ -202,11 +207,12 @@ struct CollectionReviewFixtureView: View {
     @State private var model: AppModel
     private let invitation: CollectionInvitation
 
-    init(hasNoEnd: Bool) {
+    /// `leavesOutTheRest` is one friend asking another: only the data is said.
+    init(hasNoEnd: Bool, leavesOutTheRest: Bool = false) {
         let calendar = Calendar.gregorianCurrent, today = calendar.startOfDay(for: Date())
         let end = calendar.date(byAdding: .day, value: 90, to: today) ?? today
         func milliseconds(_ date: Date) -> Int64 { Int64(date.timeIntervalSince1970 * 1000) }
-        let request = CollectionRequest(
+        var request = CollectionRequest(
             id: UUID(), title: "Request from Riverside Sleep Group", organizer: "Riverside Sleep Group", kind: "group",
             purpose: "To compare sleep before and after a change of shift.", contact: "sleep@riverside.example",
             consentText: "Who can see your data: the two people who run the group.", mode: "ongoing", historyDays: 30,
@@ -217,6 +223,14 @@ struct CollectionReviewFixtureView: View {
             ],
             version: 1, status: "open", listing: "private", startAt: milliseconds(today),
             endAt: hasNoEnd ? CollectionRequest.noEnd : milliseconds(end))
+        if leavesOutTheRest {
+            var draft = ConnectionDraft()
+            draft.retention = CollectionRequest.openRetention
+            request.kind = "general"; request.organizer = DataRequest.noName
+            request.title = DataRequest.title(from: request.organizer)
+            request.purpose = DataRequest.notGiven; request.contact = DataRequest.notGiven
+            request.consentText = draft.consentText; request.retentionDays = draft.retention
+        }
         let model = AppModel()
         model.sharing.requests = [request]
         _model = State(initialValue: model)

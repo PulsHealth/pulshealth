@@ -126,6 +126,27 @@ struct DataRequestTests {
         r.requester = long; r.title = DataRequest.title(from: long)
         try r.validate(now: now)
     }
+    /// Released versions refuse an empty field, so what was left out is said in
+    /// words they show as they are.
+    @Test func whatWasLeftOutIsSaidInWordsEveryVersionOpens() throws {
+        var r = request()
+        r.requester = DataRequest.noName; r.title = DataRequest.title(from: r.requester)
+        r.purpose = DataRequest.notGiven; r.contact = DataRequest.notGiven
+        let parsed = try DataRequest.parse(r.link(now: now).absoluteString, now: now)
+        #expect(parsed.title == "Request for health data")
+        #expect(DataRequest.given(parsed.requester) == nil)
+        #expect(DataRequest.given(parsed.purpose) == nil)
+        #expect(DataRequest.given("Example team") == "Example team")
+        let note = try #require(parsed.privacyNotes(now: now).first)
+        #expect(note == "Whoever wrote this request gave no name. PulsHealth hasn’t checked who they are. They gave no way to reach them.")
+        r.contact = ""
+        #expect(throws: (any Error).self) { try r.link(now: now) }
+    }
+    @Test func onlyATitleOfItsOwnIsShown() {
+        #expect(DataRequest.ownTitle("Request from Example team", requester: "Example team") == nil)
+        #expect(DataRequest.ownTitle("Request for health data", requester: DataRequest.noName) == nil)
+        #expect(DataRequest.ownTitle("Sleep and steps", requester: "Example team") == "Sleep and steps")
+    }
     @Test func receiptMustMatchBytesAndSubmission() throws {
         let id = UUID(), url = URL(string: "https://example.org/upload")!
         let response = HTTPURLResponse(url: url, statusCode: 201, httpVersion: nil, headerFields: nil)!

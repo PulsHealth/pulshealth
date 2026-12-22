@@ -48,16 +48,18 @@ struct ConnectionDraft: Codable {
         return (milliseconds(start), milliseconds(end))
     }
 
-    /// What people agree to, made of what they are shown anyway.
+    /// What people agree to, made of what they are shown anyway. It leaves out
+    /// what whoever asks left out.
     var consentText: String {
         let kept = retention == CollectionRequest.openRetention
             ? "No time is set for how long PulsHealth keeps your data."
             : "PulsHealth keeps each reading for \(retention) days after it arrives."
-        return """
-        What it’s for: \(purpose)
-        Who can see your data: \(consent)
-        \(kept) You can stop at any time, and ask \(organizer) to delete what you sent.
-        """
+        let asker = organizer.isEmpty ? "whoever made this request" : organizer
+        return [
+            purpose.isEmpty ? nil : "What it’s for: \(purpose)",
+            consent.isEmpty ? nil : "Who can see your data: \(consent)",
+            "\(kept) You can stop at any time, and ask \(asker) to delete what you sent.",
+        ].compactMap { $0 }.joined(separator: "\n")
     }
 }
 
