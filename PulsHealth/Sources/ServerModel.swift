@@ -258,7 +258,7 @@ final class ServerModel: Identifiable {
         if submitted.serverURL != nil {
             let policy = await subscriptions.currentPolicy(forServer: id)
             guard policy.allows(submitted) else {
-                showPlan(for: submitted)
+                app.showPro(proContext(for: submitted))
                 return false
             }
         }
@@ -494,7 +494,7 @@ final class ServerModel: Identifiable {
     /// Goes on where it stopped, with what was recorded meanwhile.
     func resume() async {
         guard (await subscriptions.currentPolicy(forServer: id)).allows(appliedConfig) else {
-            showPlan(for: appliedConfig)
+            app.showPro(proContext(for: appliedConfig))
             return
         }
         await engine.setPaused(false)

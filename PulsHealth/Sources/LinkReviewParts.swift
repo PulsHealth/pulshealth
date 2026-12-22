@@ -11,6 +11,7 @@ struct LinkHeader: View {
     let server: String
     let title: String
     var symbol = "server.rack"
+    var note: String? = nil
     /// A request's own reason, always in quotation marks: anyone can write one.
     var purpose: String? = nil
     /// The server a request sends to, when `server` is only who asks. Up here
@@ -37,6 +38,7 @@ struct LinkHeader: View {
                 Text(title)
                     .font(.title2.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
+                if let note { Text(note).foregroundStyle(.secondary) }
                 if let purpose {
                     Text(verbatim: "“\(purpose)”").foregroundStyle(.secondary)
                 }
@@ -234,11 +236,10 @@ struct LinkContinueBar: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("\(identifier).agreement")
             }
-            // Switched off, the filled style is all but invisible on the bar.
             if canContinue || isBusy {
                 button.filledButtonStyle()
             } else {
-                button.buttonStyle(.bordered)
+                button.buttonStyle(UnavailableButtonStyle())
             }
         }
         .linkBar()
@@ -257,6 +258,22 @@ struct LinkContinueBar: View {
         .disabled(isBusy || !canContinue)
         .accessibilityLabel(title)
         .accessibilityIdentifier("\(identifier).continue")
+    }
+}
+
+/// A large button that cannot be used yet. iOS draws its own disabled styles
+/// all but invisibly on a bar.
+private struct UnavailableButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.secondary)
+            .frame(minHeight: 50)
+            .background(Color(uiColor: .secondarySystemFill), in: shape)
+    }
+
+    /// As the filled style draws a large button.
+    private var shape: AnyShape {
+        if #available(iOS 26.0, *) { AnyShape(.capsule) } else { AnyShape(.rect(cornerRadius: 12)) }
     }
 }
 

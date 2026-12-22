@@ -203,13 +203,11 @@ struct SyncView: View {
                 if let address {
                     Text(verbatim: address).font(.subheadline).foregroundStyle(.secondary)
                 }
-                if !model.server.isPaused, !model.syncPausedByPlan {
-                    if let problem {
-                        Text(problem.message).font(.caption).foregroundStyle(.secondary).lineLimit(3)
-                    }
-                    if let pausedSummary {
-                        Text(pausedSummary).font(.caption).foregroundStyle(.orange)
-                    }
+                if let message = status.message {
+                    Text(message).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                }
+                if !model.server.isPaused, !model.syncPausedByPlan, let pausedSummary {
+                    Text(pausedSummary).font(.caption).foregroundStyle(.orange)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -218,13 +216,16 @@ struct SyncView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Its text starts where the status above it does.
     private func actionRow(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: symbol).frame(width: TypeIcon.Size.regular.side).accessibilityHidden(true)
-                Text(title)
-            }
+        Button(action: action) { rowLabel(title, symbol: symbol) }
+    }
+
+    /// A `Label` whose text starts where that of the rows with a tile does.
+    private func rowLabel(_ title: String, symbol: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).foregroundStyle(.tint)
+                .frame(width: TypeIcon.Size.regular.side).accessibilityHidden(true)
+            Text(title)
         }
     }
 
@@ -234,6 +235,8 @@ struct SyncView: View {
         var color = Color.accentColor
         let title: String
         var detail: String?
+        /// What the server or iOS said about it.
+        var message: String?
     }
 
     /// The one state that matters most: that nothing is sent, then what is
@@ -261,7 +264,9 @@ struct SyncView: View {
         }
         if model.isSyncingAll { return SyncStatus(title: "Syncing", detail: lastSync) }
         if let problem {
-            return SyncStatus(symbol: "exclamationmark", color: problem.color, title: problem.title, detail: lastSync)
+            return SyncStatus(
+                symbol: "exclamationmark", color: problem.color, title: problem.title, detail: lastSync,
+                message: problem.message)
         }
         if let last { return SyncStatus(symbol: "checkmark", color: .green, title: "Synced \(last.ago)") }
         return SyncStatus(symbol: "clock", color: .gray, title: "Not synced yet")
@@ -288,6 +293,9 @@ struct SyncView: View {
             .max { $0.at < $1.at }
         let test = model.lastConnectionTest.flatMap { $0.url == model.appliedConfig.serverURL ? $0 : nil }
         if let failed, test.map({ !$0.result.isSuccess || $0.at < failed.at }) ?? true {
+            if failed.message.hasPrefix(TransportError.networkPrefix) {
+                return ("Can’t reach the server", String(failed.message.dropFirst(TransportError.networkPrefix.count)), .red)
+            }
             return ("\(model.typesFailed) type\(model.typesFailed == 1 ? "" : "s") failing", failed.message, .red)
         }
         if let test, !test.result.isSuccess {
@@ -505,11 +513,11 @@ struct SyncView: View {
         Section {
             if model.server.isConnected {
                 NavigationLink(value: SyncRoute.connectionSettings) {
-                    Label("Connection settings", systemImage: "gearshape")
+                    rowLabel("Connection settings", symbol: "gearshape")
                 }
             }
             NavigationLink(value: SyncRoute.activity) {
-                Label("Activity", systemImage: "text.alignleft")
+                rowLabel("Activity", symbol: "text.alignleft")
             }
         }
     }
@@ -552,7 +560,7 @@ struct TypeRow: View {
                 Text(status.descriptor.displayName)
                 Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 if let error = status.state.lastError {
-                    Text(error).font(.caption2).foregroundStyle(.red).lineLimit(1)
+                    Text(error).font(.caption2).foregroundStyle(.red).lineLimit(2)
                 }
                 if status.isPaused, let paused = status.pausedUntilText {
                     Text("\(paused) · Sync Now retries")

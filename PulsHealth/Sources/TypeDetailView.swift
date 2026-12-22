@@ -122,7 +122,10 @@ struct TypeSyncDetailsSections: View {
                     isPresented: $confirmReset, titleVisibility: .visible
                 ) {
                     Button("Send Again", role: .destructive) {
-                        Task { await model.resetType(status.id) }
+                        Task {
+                            await model.resetType(status.id)
+                            await model.syncOne(status.id)
+                        }
                     }
                 }
         }

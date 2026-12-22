@@ -23,7 +23,7 @@ struct SetupLinkReviewView: View {
         NavigationStack {
             List {
                 Group {
-                    LinkHeader(server: review.serverLabel, title: SetupLinkReview.title)
+                    LinkHeader(server: review.serverLabel, title: SetupLinkReview.title, note: review.othersNote)
                     LinkNotices(notices: review.notices)
                     LinkDataSection(review: review, edit: model.editSetup)
                     detailsSection
@@ -59,11 +59,6 @@ struct SetupLinkReviewView: View {
         Section {
             LabeledContent("Starts from") {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
-            }
-            // Someone with a server may take a link for a change of address.
-            if !review.keepsConnection, review.otherServers > 0 {
-                LabeledContent(
-                    review.otherServers == 1 ? "Your other server" : "Your other servers", value: "No change")
             }
         }
     }

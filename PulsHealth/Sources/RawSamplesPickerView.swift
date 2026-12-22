@@ -100,8 +100,8 @@ struct RawSamplesPickerView: View {
                     WorkoutEnhancedDataToggleRow(showsCategory: true)
                 }
             }
-        } footer: {
-            if !matches.isEmpty, let notice = model.typeLimitNotice { Text(notice) }
+        } header: {
+            if !matches.isEmpty { TypeLimitHeader() }
         }
     }
 }
@@ -124,9 +124,7 @@ private struct TypeCategoryView: View {
                 }
             } header: {
                 let enabled = types.count { model.config.enabledTypes.contains($0.identifier) }
-                Text("\(enabled) of \(types.count) on")
-            } footer: {
-                if let notice = model.typeLimitNotice { Text(notice) }
+                TypeLimitHeader("\(enabled) of \(types.count) on")
             }
         }
         .navigationTitle(group.rawValue)
@@ -143,6 +141,24 @@ private struct TypeCategoryView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+            }
+        }
+    }
+}
+
+/// Above the switches, because a bar with unapplied changes may stand where
+/// they end: how many are on, and why the others are grey once Free's are used.
+struct TypeLimitHeader: View {
+    @Environment(AppModel.self) private var model
+    var count: String?
+
+    init(_ count: String? = nil) { self.count = count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let count { Text(count) }
+            if let notice = model.typeLimitNotice {
+                Text(notice).font(.subheadline.weight(.regular)).textCase(nil)
             }
         }
     }
