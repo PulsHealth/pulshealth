@@ -37,8 +37,8 @@ final class ScreenTests: XCTestCase {
     func testExportWorkoutsHaveTheirOwnPage() {
         launch("export")
         XCTAssertFalse(app.buttons["Clear"].exists, "Nothing is selected yet")
-        app.staticTexts["Every reading"].tap()
-        XCTAssertTrue(app.navigationBars["Every reading"].waitForExistence(timeout: 5))
+        app.staticTexts["Raw Samples"].tap()
+        XCTAssertTrue(app.navigationBars["Raw Samples"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Workouts"].exists, "Workouts have their own page")
         capture("export, data types")
         app.navigationBars.buttons.element(boundBy: app.navigationBars.buttons.count - 1).tap()
@@ -59,8 +59,8 @@ final class ScreenTests: XCTestCase {
         XCTAssertEqual(include.value as? String, "1", "The common set has workouts")
         capture("export, workouts")
         back()
-        app.staticTexts["Totals and averages"].tap()
-        XCTAssertTrue(app.navigationBars["Totals and averages"].waitForExistence(timeout: 5))
+        app.staticTexts["Aggregates"].tap()
+        XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
         capture("export, aggregates")
     }
 

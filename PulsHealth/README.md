@@ -233,8 +233,8 @@ Sources/
 │                           decoded from the
 │                           bundled knowledge.json (rendered from
 │                           knowledge-base/ by scripts/gen-knowledge-json.py).
-├── ExportView.swift      The Export tab as a builder: Every reading (data types,
-│                         a picker of its own), Totals and averages (Sync's
+├── ExportView.swift      The Export tab as a builder: Raw Samples (data types,
+│                         a picker of its own), Aggregates (Sync's
 │                         Aggregates picker over the draft), Workouts (one page:
 │                         include them, routes, heart rate and laps), a range (30
 │                         days / 90 days / a year / all time, or a start and
@@ -244,7 +244,7 @@ Sources/
 │                         UIActivityViewController share sheet, whose
 │                         completion is what deletes the staged copy.
 ├── Export/
-│   └── ExportTypePickerView.swift  Export → Every reading: the Raw Samples
+│   └── ExportTypePickerView.swift  Export → Raw Samples: the Raw Samples
 │                           picker's shape (categories, per-category lists,
 │                           search) with checkmarks rather than toggles, over
 │                           the export's own draft — nothing chosen here

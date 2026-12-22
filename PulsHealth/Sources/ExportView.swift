@@ -72,7 +72,7 @@ struct ExportView: View {
         exportButtonSection
     }
 
-    /// What goes in the file: readings, totals and averages, workouts. Each row
+    /// What goes in the file: raw samples, aggregates, workouts. Each row
     /// names what is chosen, so there is no second list under it.
     private var dataSection: some View {
         let draft = model.export.draft
@@ -84,10 +84,10 @@ struct ExportView: View {
             .sorted()
         return Section("Data") {
             NavigationLink { ExportTypePickerView() } label: {
-                dataRow("Every reading", names: types, symbol: "waveform.path.ecg", color: .red)
+                dataRow("Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
             }
             NavigationLink { AggregatesPickerView(scope: .export) } label: {
-                dataRow("Totals and averages", names: aggregates, symbol: "chart.bar.fill", color: .orange)
+                dataRow("Aggregates", names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
             NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
         }
