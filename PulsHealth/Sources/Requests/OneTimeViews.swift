@@ -54,8 +54,11 @@ struct OneTimeLinkView: View {
         .scrollIndicatorsFlash(onAppear: true)
         .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { oneTime.close() }.disabled(oneTime.isSending)
+            // While it sends, Stop in the bar is the way out.
+            if !oneTime.isSending {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { oneTime.close() }
+                }
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -125,10 +128,12 @@ private struct SentCopyResult: View {
 
     private var isWhole: Bool { result.issues.isEmpty }
 
-    /// Without the types of which nothing went and "Not sent" says why.
-    private var sent: [SetupLinkReview.Item] {
+    private var sent: [SetupLinkReview.Item] { items.filter { result.counts[$0.id] != nil } }
+    /// Types with nothing to send and no problem to report. HealthKit does not
+    /// say whether that is no data or no access.
+    private var empty: [SetupLinkReview.Item] {
         items.filter { item in
-            result.counts[item.id] != nil || !result.issues.contains { $0.type == item.id }
+            result.counts[item.id] == nil && !result.issues.contains { $0.type == item.id }
         }
     }
 
@@ -150,7 +155,7 @@ private struct SentCopyResult: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
+                .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 16, trailing: 4))
             }
             Section {
                 ForEach(sent) { item in
@@ -166,8 +171,9 @@ private struct SentCopyResult: View {
             } header: {
                 Text("What was sent")
             }
-            if !isWhole {
+            if !isWhole || !empty.isEmpty {
                 Section("Not sent") {
+                    ForEach(empty) { LabeledContent($0.name, value: "No data or no access") }
                     ForEach(result.issues.indices, id: \.self) { index in
                         let issue = result.issues[index]
                         LabeledContent {
@@ -196,7 +202,7 @@ private struct SentCopyResult: View {
     }
 
     private func amount(_ item: SetupLinkReview.Item) -> String {
-        guard let count = result.counts[item.id] else { return "No data or no access" }
+        guard let count = result.counts[item.id] else { return "" }
         func counted(_ number: Int, _ one: String, _ many: String) -> String? {
             number == 0 ? nil : "\(number.formatted()) \(number == 1 ? one : many)"
         }
