@@ -305,10 +305,11 @@ enum ExploreFixtures {
                     isEstimated: true))
         case .category:
             let isStandHour = descriptor.identifier.hasSuffix("AppleStandHour")
+            let only = TypeKnowledge.article(for: descriptor.identifier)?.categoryValues?.first?.value ?? 0
             profile.labelCounts = isStandHour
                 ? [.init(label: "0", rawValue: 0, count: total * 3 / 4, totalDurationSeconds: Double(total) * 2_700),
                    .init(label: "1", rawValue: 1, count: total / 4, totalDurationSeconds: Double(total) * 900)]
-                : [.init(label: "0", rawValue: 0, count: total, totalDurationSeconds: Double(total) * 40)]
+                : [.init(label: "\(only)", rawValue: only, count: total, totalDurationSeconds: Double(total) * 40)]
         case .ecg:
             profile.labelCounts = [
                 .init(label: "sinusRhythm", count: total - 9), .init(label: "inconclusivePoorReading", count: 9),
