@@ -328,7 +328,7 @@ launches; the selected data is not remembered. **Dates** chooses how every insta
 | Dates | Example | Use it for |
 |---|---|---|
 | Unix timestamp (default) | `1767254709007` | Code, and files that must match the server's export |
-| Date and time | `2026-01-01 00:05:09` | Numbers, Excel and Google Sheets |
+| Date and time | `2026-01-01 00:05:09` | Reading the file in a spreadsheet |
 | ISO 8601 | `2026-01-01T00:05:09.007-08:00` | Other tools that need the time zone in each cell |
 
 Both readable forms use the phone's time zone when the export was made, which
@@ -345,8 +345,19 @@ when it is all of them. File names and the manifest keep the identifiers.
 samples and mood entries; workouts keep theirs, because their route and stream
 rows refer to it.
 
-To convert a Unix timestamp already in a spreadsheet, divide it by 86,400,000
-and add it to 1 January 1970; the result is in UTC.
+Numbers opens every date in a CSV as text (checked with Numbers 14.5). Date and
+time still reads and sorts correctly there. To calculate with it, or use it in a
+chart, turn it into a real date in a new column. With the date in `A3`:
+
+```text
+=DATEVALUE(A3)+TIMEVALUE(A3)
+```
+
+To convert a Unix timestamp in Numbers instead, which gives the time in UTC:
+
+```text
+=DATE(1970,1,1)+DURATION(0,0,0,0,0,A3)
+```
 
 Source and device details add
 `sourceBundleID,sourceVersion,device` to samples, workouts and mood entries. Sample metadata adds a `metadata` column containing JSON

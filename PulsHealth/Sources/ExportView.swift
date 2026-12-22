@@ -203,7 +203,8 @@ struct ExportView: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text("More options")
             if !changes.isEmpty {
-                Text(changes.joined(separator: ", "))
+                // Wraps between choices, never inside one.
+                Text(changes.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: ", "))
                     .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
             }
         }

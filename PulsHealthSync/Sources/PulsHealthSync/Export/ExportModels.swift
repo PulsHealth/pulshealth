@@ -41,9 +41,10 @@ public enum ExportCSVLayout: String, Codable, Sendable, CaseIterable, Identifiab
 public enum ExportCSVDateFormat: String, Codable, Sendable, CaseIterable, Identifiable {
     /// Whole epoch milliseconds, as the server's export writes them.
     case unixMilliseconds
-    /// `2026-01-31 08:15:00` in the phone's time zone: what Numbers, Excel and
-    /// Google Sheets read as a date. Whole seconds and no zone; the manifest's
-    /// `timeZone` says which one it was.
+    /// `2026-01-31 08:15:00` in the phone's time zone: readable, and it
+    /// sorts correctly even as text, which is how Numbers opens every date in
+    /// a CSV. Whole seconds and no zone; the manifest's `timeZone` says which
+    /// one it was.
     case dateTime
     /// `2026-01-31T08:15:00.000-08:00`: as precise as the milliseconds, with
     /// the offset from UTC.
