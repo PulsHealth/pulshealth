@@ -1,17 +1,17 @@
 # PulsHealth Requests v1
 
 Requests can collect once or on an ongoing basis for a person, group or study.
-This page documents the one-time **Export a file** delivery option. For hosted
+This page documents requests for a file: **Once** in the app. For hosted
 contributions and ongoing sharing, see [data requests](collection-requests.md). For your own files, use [Export](export.md#on-device-export-no-server).
 For ongoing database sync, use [server setup](setup.md).
 
-Create file requests in **Connections → + → Data requests → Create request**, and stay on **Once**. Choose the data, the first and last day, and say who is asking, what it is
+Create file requests in **Connections → + → Share with someone → Ask someone for their data**, and stay on **Once**. Choose the data, the first and last day, and say who is asking, what it is
 for and how to reach you. Each type opens a page to ask for every reading or for
 one number a day. **Where it goes** starts at *They choose*, which is the iOS
 share sheet, and a CSV file; *My server* takes the address of a compatible HTTPS
 receiver. **Create Link** shows the QR code and shares either.
 
-The participant opens the link or scans it with Connections → + → Data requests → Open request,
+The participant opens the link or scans it with Connections → + → Share with someone → Scan a code or Paste a link,
 reviews who asks, the data and the dates, and can switch off any type. Then
 **Create File** opens the share sheet, or, for a request that names a server,
 **Continue** makes the file and sends it there in one step, under a sentence

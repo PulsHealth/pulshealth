@@ -1055,7 +1055,7 @@ final class AppModel {
 
     func connectionName(_ destination: SavedSyncDestination) -> String {
         destination.name ?? (destination.id == activeDestinationID && usesPulsHealthDatabase
-                            ? "PulsHealth database" : destination.identity.serverLabel)
+                            ? "PulsHealth server" : destination.identity.serverLabel)
     }
 
     @discardableResult

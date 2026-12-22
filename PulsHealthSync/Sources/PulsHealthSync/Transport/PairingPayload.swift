@@ -72,8 +72,8 @@ public struct PairingPayload: Sendable, Equatable {
             case .invalidUserID:
                 return "The pairing code's user ID is not a UUID."
             case .oneTimeLink:
-                return "This link sends one copy of your data and doesn’t connect a database. "
-                    + "Open it under Connections → Add a connection → Data requests → Open request."
+                return "This link sends one copy of your data and doesn’t connect a server. "
+                    + "Open it under Connections → Add a connection → Share with someone."
             }
         }
     }

@@ -253,7 +253,7 @@ Sources/
 │                         files. A run outlives the screen that started it.
 ├── SyncView.swift        The Connections tab. No database applied: the first-time
 │                         screen (SyncIntro). Otherwise the status
-│                         card (host, or "PulsHealth Database · host"; last sync,
+│                         card (host, or "PulsHealth server · host"; last sync,
 │                         backfill progress + ETA, failing count, which types
 │                         are paused), the iOS 27 "Limited Health history"
 │                         card while any applied type is readable only from a
@@ -393,7 +393,7 @@ Sources/
 ├── CodeScannerView.swift  The one AVFoundation QR sheet, presented with
 │                         codeScanner(isPresented:onCode:) by Connections →
 │                         Database (its Scan Pairing Code, or a route with
-│                         scan: true) and Data requests → Open request.
+│                         scan: true) and Share with someone → Scan a code.
 │                         Handles not-yet-asked, denied, and no-camera, each
 │                         with a "Paste It Instead" way out; no frame is ever
 │                         stored.

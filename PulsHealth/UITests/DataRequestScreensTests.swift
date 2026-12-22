@@ -25,8 +25,8 @@ final class DataRequestScreensTests: XCTestCase {
 
     private func openAskForData(_ app: XCUIApplication) {
         app.navigationBars.buttons["Add a connection"].tap()
-        app.buttons["Data requests"].tap()
-        app.buttons["Create request"].tap()
+        app.buttons["Share with someone"].tap()
+        app.buttons["Ask someone for their data"].tap()
         XCTAssertTrue(app.navigationBars["Ask for data"].waitForExistence(timeout: 5))
     }
 
