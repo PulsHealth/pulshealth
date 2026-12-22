@@ -1,0 +1,191 @@
+# PulsHealth for businesses
+
+A business, study or team invites people to share Apple Health data with **the
+business's own server**. Readings go from each iPhone straight there. The
+viewer (`web/`) holds only the connection: who joined, what they agreed to,
+which data types arrive, and when a phone last sent and how much.
+
+It is part of the web viewer, off unless the operator turns it on
+(`WEB_BUSINESS=true`, accounts mode only). Off, every page and call below is a
+404. **It is not open to the public yet, and no released iPhone app joins a
+collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
+one has to do.
+
+## Try it
+
+```bash
+scripts/business-demo.sh
+```
+
+Needs only Docker. It starts a throwaway copy with a gym, a sleep study and a
+waitlist entry to approve, prints the addresses and the password, and deletes
+everything on Ctrl+C.
+
+## How it works
+
+1. Someone joins the waitlist at `/business/waitlist`. That stores an email
+   address, a name, a rough number of people and a note, and creates nothing.
+2. An administrator approves on `/admin/businesses`, choosing the verified name
+   and the plan: **Team** covers 50 people, **Organization** any number. The
+   business gets an invitation to set a password. There is no payment.
+3. The business accepts the terms with a code sent to its email address, then
+   makes a collection: which data types, how often, how far back, its server.
+4. It puts the collection's key on its server, tests the connection, and sends
+   people links: one for each person, or one for everyone.
+5. People join in the app. The business sees who is connected and who needs
+   help, on its pages, through the API and by webhook.
+
+What a collection asks for cannot change once someone has joined, because it is
+what they agreed to. Ending a plan closes the pages and the API; each phone is
+told, and goes on within its person's own limits.
+
+## The business's server
+
+The [PulsHealth server](../server/README.md) needs one line in `.env`:
+
+```
+PULS_COLLECTION_KEYS=pck_…
+```
+
+Several keys are separated by commas: for several collections, or while one is
+being replaced. Any other receiver of the [sync protocol](protocol/README.md)
+checks each request itself. A phone sends
+
+```
+X-User-ID: <the person's UUID>
+Authorization: Bearer pcm_<base64url(HMAC-SHA256(key, lowercase UUID))>
+```
+
+with no padding, where the HMAC's key is the whole text of the collection key,
+`pck_` included. A test vector:
+
+| | |
+|---|---|
+| Key | `pck_` followed by 43 times `A` |
+| `X-User-ID` | `5ea4d000-0000-4000-8000-000000000001` |
+| Token | `pcm_aZgYdOJg0mU30fY4RyzJNypYnU0Ga9GblguYxNw8etQ` |
+
+A token works for one person only, and the server keeps no list. Replacing the
+key on the collection's page cuts off the old one: phones get their new token
+at their next check-in, so keep both keys until they have.
+
+The API and webhooks are documented on the viewer at `/business/docs`
+(`web/app/business/docs/page.tsx`).
+
+## For the iPhone app
+
+Base address: the host of the invitation link. JSON in and out, times in
+milliseconds since 1970, errors as `{"error": code, "message": text for a person}`.
+`web/scripts/pretend-iphone.mjs` is a complete client.
+
+An invitation link is `https://<viewer>/join/<code>`; the page also opens
+`puls://join?code=<code>&host=<viewer host>`. An app must accept only a host it
+trusts, because the page's verified name and logo come from there.
+
+**Read it:** `GET /v1/join/{code}`
+
+```json
+{
+  "business": { "name": "Northside Strength", "verified": true, "logoUrl": null, "privacyUrl": "https://…" },
+  "collection": {
+    "id": "col_…", "title": "Share your training with your coach",
+    "items": [{ "key": "HKWorkoutTypeIdentifier", "name": "Workouts", "detail": "With heart rate and splits", "optional": false },
+              { "key": "routes", "name": "Workout routes", "detail": "GPS maps, including near home", "optional": true }],
+    "types": ["HKWorkoutTypeIdentifier"], "daily": ["HKQuantityTypeIdentifierStepCount"], "workouts": ["enhanced"],
+    "cadence": "ongoing", "history": "12m", "historyStart": 1766361600000, "endsAt": null, "ethicsRef": null, "server": "sync.example.com"
+  },
+  "known": "name", "code": null, "covered": true, "consentText": null, "consentVersion": "9f2c…"
+}
+```
+
+`types`, `daily` and `workouts` mean what they do in a setup link. `cadence` is
+`ongoing` or `once`. `known` is `name` (ask for a name or email) or `code` (ask
+for the participant code, unless `code` is filled in). `covered` says whether
+the business's plan still has a place: a covered person shares everything asked
+for, past the free plan's limits, **for this connection only**. Anyone else
+joins within their own limits.
+
+**Join:** `POST /v1/join/{code}`
+
+```json
+{ "installId": "<UUID made once for this connection>", "consentVersion": "9f2c…", "adult": true,
+  "name": "Rosa Klein", "selection": ["HKWorkoutTypeIdentifier", "daily:HKQuantityTypeIdentifierStepCount"] }
+```
+
+`selection` is every item's `key` that the person left on. The answer (201) is
+the invitation again plus `memberToken` and the connection below. If the answer
+is lost, send the same request with the same `installId`: it returns the same
+person. Keep the `memberToken` in the Keychain.
+
+**The connection:** `GET /v1/connection` with `Authorization: Bearer <memberToken>`
+
+```json
+{ "status": "active", "sending": true, "pausedBy": null, "covered": true, "selection": ["…"],
+  "historyStart": 1766361600000, "endsAt": null,
+  "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
+```
+
+Send readings to `server` with the sync protocol, only while `sending` is true,
+only what `selection` names, and nothing recorded before `historyStart`.
+
+**Check in:** `POST /v1/connection` after a sync, and about once a day when
+there was nothing to send. The answer is the connection, which may have changed.
+
+```json
+{ "id": "<new UUID; the same one when retrying>",
+  "types": [{ "type": "HKWorkoutTypeIdentifier", "records": 2, "bytes": 48211, "lastSent": 1797857280000 },
+            { "type": "HKQuantityTypeIdentifierBodyMass", "empty": true }],
+  "appVersion": "2.8", "iosVersion": "27.0", "backgroundRefresh": true, "readableSince": null, "serverError": null, "finished": false }
+```
+
+- Count only what the business's server acknowledged since the last check-in.
+- `empty: true` means a query for the type returned nothing **at all**, not only
+  nothing new. A type that used to have readings then shows as probably off.
+- `readableSince` is the earliest date iOS lets the app read, when it is limited.
+- `serverError` is `unauthorized`, `unreachable` or `error`.
+- `finished: true` ends a `once` collection.
+- An unknown field is refused, so a reading can never be stored here by mistake.
+
+`POST /v1/connection/pause`, `/resume` and `/leave` do what the person taps.
+Whoever paused resumes: neither the business nor the person can undo the other's
+pause.
+
+| Answer | What the app does |
+|---|---|
+| 409 `changed` | The invitation changed. Read it again and ask again. |
+| 410 `used` | A personal link that someone used. Ask the business for another. |
+| 404 `unknown_code` | The participant code is not on the list. |
+| 410 `closed` | Stop sending. The business removed the person or closed the collection. |
+| 410 `ended` | The business's plan ended. Keep the connection, within the person's own limits. |
+| 429, 503 | Wait for `Retry-After`, then try again. |
+
+## Running it
+
+For the operator of an accounts-mode viewer ([`web/README.md`](../web/README.md)).
+In `server/.env`:
+
+```
+BUSINESS_DB_PASSWORD=…           # openssl rand -hex 32
+WEB_BUSINESS=true
+WEB_BUSINESS_DATABASE_URL=postgres://business_app:${BUSINESS_DB_PASSWORD}@db:5432/postgres?sslmode=disable
+WEB_BUSINESS_SECRET=…            # openssl rand -hex 32
+```
+
+`WEB_PUBLIC_URL` and email (`WEB_SES_*`) must be set too: the agreement is
+signed with an emailed code.
+
+- **The secret matters as much as the database.** Every link, member token,
+  collection key and webhook secret is derived from `WEB_BUSINESS_SECRET` and a
+  row's id; the database holds only hashes. Changing it cuts off everyone who
+  joined. Back it up apart from the database.
+- **Isolation.** The pages use the role `business_app`, which can reach schema
+  `business` and nothing else: no reading, account or session. Row-level
+  security shows it one business at a time (`inOrg` in `web/lib/business/db.ts`).
+  `103_business_roles.sh` asserts the grants on every run, and
+  `web/lib/business.integration.test.ts` checks both.
+- **Calls to addresses a business types** (its webhook, the connection test) go
+  only over https to a public address, resolved once and without redirects
+  (`web/lib/business/outbound.ts`).
+- **Deletion.** `business.prune` runs hourly. People's details go 30 days after
+  they leave, the collection closes or the plan ends; daily counts after 60
+  days; events after 180.

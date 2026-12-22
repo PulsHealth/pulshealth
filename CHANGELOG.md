@@ -51,6 +51,18 @@ pauses (nothing is lost) until the server is updated.
 
 ### Added
 
+- **PulsHealth for businesses** (accounts mode, `WEB_BUSINESS`, off by
+  default). A public page with a waitlist, approval on `/admin/businesses`, and
+  for each approved business its collections, invitations, people and their
+  connection status, an API under `/v1/` and signed webhooks. Readings go from
+  each iPhone to the business's own server, never to this one. Migration
+  `036_business.sql` and the optional `business_app` role
+  (`BUSINESS_DB_PASSWORD`). No released app joins a collection yet. See
+  [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it
+  with made-up people.
+- **Ingest accepts a business's collection keys** (`PULS_COLLECTION_KEYS`): each
+  person who joined sends a token that works for their own `X-User-ID` only.
+
 - **Product API documentation on pulshealth.com**: a guide
   ([`docs/api.md`](docs/api.md), at `/docs/api/`) and an endpoint-by-endpoint
   reference with examples (`/docs/api-reference/`), rendered from the

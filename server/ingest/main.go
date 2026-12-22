@@ -125,6 +125,10 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	allowShared = allowShared && token != ""
+	collectionKeys, err := parseCollectionKeys(os.Getenv("PULS_COLLECTION_KEYS"))
+	if err != nil {
+		return err
+	}
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
 		return errors.New("DATABASE_URL must be set")
@@ -159,12 +163,16 @@ func run(logger *slog.Logger) error {
 	store := NewStore(pool)
 	srv := newServer(store, store, token, allowShared, trustProxyHeaders, logger)
 	srv.lifetime = lifetime
+	srv.collectionKeys = collectionKeys
 	srv.batchSlots = make(chan struct{}, maxInflightBatches(os.Getenv("PULS_MAX_INFLIGHT_BATCHES")))
 	logAuthMode(logger, allowShared)
 	logger.Info("auth failure limiting",
 		"burst", authFailureBurst, "per_minute", authFailurePerMinute,
 		"trust_proxy_headers", trustProxyHeaders)
-	if !allowShared {
+	if len(collectionKeys) > 0 {
+		logger.Info("collection keys accepted", "count", len(collectionKeys))
+	}
+	if !allowShared && len(collectionKeys) == 0 {
 		// Never fatal: the operator may be about to issue one. But an
 		// install with no accepted credential at all should say so.
 		n, err := store.ActiveDeviceTokenCount(ctx)
@@ -284,7 +292,10 @@ type Server struct {
 	// (false when PULS_ALLOW_SHARED_TOKEN=false or the token is empty).
 	sharedToken string
 	allowShared bool
-	log         *slog.Logger
+	// collectionKeys verify the tokens of people who joined a business's
+	// collection (PULS_COLLECTION_KEYS, collection_keys.go).
+	collectionKeys []string
+	log            *slog.Logger
 
 	// Per-client-IP token bucket charged by failed authentications only
 	// (see ratelimit.go).

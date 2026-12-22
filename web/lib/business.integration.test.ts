@@ -1,0 +1,325 @@
+// PulsHealth for businesses against a real, migrated database
+// (036_business.sql), through its own route handlers, connected as web_app
+// and business_app: the waitlist creates nothing until an administrator
+// approves; a phone joins, checks in, pauses and leaves; person 51 on Team is
+// not covered and takes the next free place; one business sees nothing of
+// another's; a webhook is retried; a reading is refused; a plan's end closes
+// the pages and hands each person back to their own limits. Skipped without
+// the connection strings. scripts/pretend-iphone.mjs is the phone.
+
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { randomUUID } from "node:crypto";
+import { NextRequest } from "next/server";
+import { Client } from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { requireIntegrationDatabases } from "./integrationEnv";
+
+const { webUrl: WEB_URL, adminUrl: ADMIN_URL, required } = requireIntegrationDatabases();
+const BUSINESS_URL = process.env.BUSINESS_APP_DATABASE_URL;
+if (required && !BUSINESS_URL) throw new Error("BUSINESS_APP_DATABASE_URL is missing");
+
+const BASE = "https://enterprise.example";
+const WEIGHT = "HKQuantityTypeIdentifierBodyMass";
+const STEPS = "HKQuantityTypeIdentifierStepCount";
+const tag = randomUUID().slice(0, 8);
+const definition = { types: ["HKWorkoutTypeIdentifier", WEIGHT], daily: [STEPS], workouts: ["enhanced"], routes: "optional", cadence: "ongoing", history: "30d", known: "name" };
+
+describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for businesses (integration)", () => {
+  let sql: Client;
+  let adminSession: Buffer;
+  let adminAccount: string;
+  let receiver: Server;
+  let receiverUrl: string;
+  const hooks: { signature: string; body: string }[] = [];
+  let hookStatus = 200;
+  let collections: typeof import("./business/collections");
+  let admin: typeof import("./business/admin");
+  let members: typeof import("./business/members");
+  let worker: typeof import("./business/worker");
+  let db: typeof import("./business/db");
+  let tokens: typeof import("./business/tokens");
+  let PretendIphone: typeof import("../scripts/pretend-iphone.mjs").PretendIphone;
+  type Org = import("./business/collections").Org;
+  type Collection = import("./business/collections").Collection;
+  type Handler = (request: NextRequest, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
+  let route: (method: string, path: string) => Promise<[Handler, Record<string, string>]>;
+
+  /** The viewer's /v1/ routes for calls to BASE, and the network for the rest. */
+  const net = (async (url: string, init: RequestInit = {}) => {
+    if (!String(url).startsWith(BASE)) return fetch(url, init);
+    const { pathname } = new URL(url);
+    const [handler, params] = await route(init.method ?? "GET", pathname);
+    const headers = new Headers(init.headers);
+    headers.set("x-forwarded-for", "198.51.100.9");
+    return handler(new NextRequest(url, { method: init.method, headers, body: init.body as string }), { params: Promise.resolve(params) });
+  }) as typeof fetch;
+  const phone = (link: string) => new PretendIphone({ link, fetch: net });
+  const refusal = async (p: Promise<unknown>) => p.then(() => "none", (e: { status?: number; code?: string }) => `${e.status} ${e.code}`);
+
+  beforeAll(async () => {
+    Object.assign(process.env, {
+      WEB_ACCOUNTS: "true", TRUST_PROXY_HEADERS: "true", DATABASE_URL: WEB_URL, WEB_PUBLIC_URL: BASE,
+      WEB_BUSINESS: "true", WEB_BUSINESS_DATABASE_URL: BUSINESS_URL, WEB_BUSINESS_SECRET: "integration-secret-integration-secret", WEB_BUSINESS_ALLOW_PRIVATE: "true",
+    });
+    sql = new Client({ connectionString: ADMIN_URL });
+    await sql.connect();
+    const user = randomUUID();
+    await sql.query("INSERT INTO users (id) VALUES ($1)", [user]);
+    adminAccount = (await sql.query("INSERT INTO auth.accounts (user_id, email, password_hash, is_admin) VALUES ($1, $2, 'unused', true) RETURNING id::text", [user, `admin-${tag}@example.com`])).rows[0].id;
+    [collections, admin, members, worker, db, tokens, { PretendIphone }] = await Promise.all([
+      import("./business/collections"), import("./business/admin"), import("./business/members"), import("./business/worker"), import("./business/db"), import("./business/tokens"), import("../scripts/pretend-iphone.mjs"),
+    ]);
+    const { createSession } = await import("./accounts/session");
+    const session = await createSession(adminAccount, { ip: null, userAgent: null } as never);
+    adminSession = (await import("./accounts/session")).tokenHash(typeof session === "string" ? session : (session as { token: string }).token)!;
+
+    receiver = createServer((request, response) => {
+      let body = "";
+      request.on("data", (d) => (body += d)).on("end", () => {
+        if (request.url === "/hook") hooks.push({ signature: String(request.headers["puls-signature"]), body });
+        response.writeHead(request.url === "/hook" ? hookStatus : 200).end("{}");
+      });
+    });
+    await new Promise<void>((done) => receiver.listen(0, "127.0.0.1", done));
+    receiverUrl = `http://127.0.0.1:${(receiver.address() as AddressInfo).port}`;
+
+    const at = { join: await import("@/app/v1/join/[code]/route"), connection: await import("@/app/v1/connection/route"), own: await import("@/app/v1/connection/[action]/route"), people: await import("@/app/v1/collections/[id]/members/route"), person: await import("@/app/v1/collections/[id]/members/[ref]/route"), act: await import("@/app/v1/collections/[id]/members/[ref]/[action]/route"), invites: await import("@/app/v1/collections/[id]/invites/route"), list: await import("@/app/v1/collections/route") };
+    route = async (method, path) => {
+      const p = path.split("/").slice(2);
+      const [module, params] =
+        p[0] === "join" ? [at.join, { code: p[1] }]
+        : p[0] === "connection" ? (p[1] ? [at.own, { action: p[1] }] : [at.connection, {}])
+        : p.length === 1 ? [at.list, {}]
+        : p[2] === "invites" ? [at.invites, { id: p[1] }]
+        : p.length === 3 ? [at.people, { id: p[1] }]
+        : p.length === 4 ? [at.person, { id: p[1], ref: p[3] }]
+        : [at.act, { id: p[1], ref: p[3], action: p[4] }];
+      return [(module as unknown as Record<string, Handler>)[method], params as Record<string, string>];
+    };
+  }, 60_000);
+
+  afterAll(async () => {
+    receiver?.close();
+    await (await import("./db")).getPool()?.end();
+    await sql?.query("DELETE FROM business.organizations WHERE contact_email LIKE $1", [`%-${tag}@example.com`]);
+    await sql?.end();
+  });
+
+  /** An approved business that signed, with one collection. */
+  async function business(name: string, plan: "team" | "organization", part: Record<string, unknown> = {}): Promise<{ org: Org; c: Collection; key: string; userId: string }> {
+    const email = `${name.toLowerCase()}-${tag}@example.com`;
+    await admin.joinWaitlist({ email, name, people: "up_to_50", note: "" });
+    const entry = (await admin.waitlist(adminSession)).find((w) => w.email === email)!;
+    expect((await admin.approve(adminSession, adminAccount, entry.id, name, plan)).inviteToken).toBeTruthy();
+    const { id, user_id: userId } = (await sql.query("SELECT o.id::text, i.user_id::text FROM business.organizations o JOIN auth.invites i ON lower(i.email) = lower(o.contact_email) WHERE o.contact_email = $1", [email])).rows[0];
+    const key = tokens.newApiKey();
+    return db.inOrg(id, async (q) => {
+      await q("UPDATE organizations SET privacy_url = 'https://example.com/privacy'");
+      await q("INSERT INTO agreements (org_id, name, email, version) VALUES ($1, 'Jonas Weber', $2, $3)", [id, email, (await import("./business/terms")).TERMS_VERSION]);
+      await q("INSERT INTO api_keys (org_id, key_hash, last4) VALUES ($1, $2, $3)", [id, tokens.sha256(key), key.slice(-4)]);
+      const org = (await collections.readOrg(q))!;
+      const c = await collections.createCollection(q, org, { title: "Share your training", serverUrl: receiverUrl, definition: { ...definition, ...part }, ethicsRef: "", endsAt: null } as never);
+      return { org, c, key, userId };
+    });
+  }
+  const groupLink = ({ org, c }: { org: Org; c: Collection }) =>
+    db.inOrg(org.id, async (q) => {
+      await collections.createGroupLink(q, org, c);
+      return (await collections.listInvites(q, c.id, "group", 1)).invites[0].url;
+    });
+  const invite = ({ org, c }: { org: Org; c: Collection }, label: string, ref: string | null = null) =>
+    db.inOrg(org.id, async (q) => (await collections.createInvites(q, org, c, [{ label, ref }]))[0]);
+  const api = async (key: string, path: string, method = "GET") => {
+    const r = await net(`${BASE}/v1${path}`, { method, headers: { Authorization: `Bearer ${key}` } });
+    return { status: r.status, body: await r.json() };
+  };
+
+  it("creates nothing for a business until an administrator approves", async () => {
+    const email = `early-${tag}@example.com`;
+    await admin.joinWaitlist({ email, name: "Early", people: "more", note: "" });
+    expect((await sql.query("SELECT 1 FROM business.organizations WHERE contact_email = $1", [email])).rowCount).toBe(0);
+    expect((await sql.query("SELECT 1 FROM auth.invites WHERE email = $1", [email])).rowCount).toBe(0);
+    const { id } = (await admin.waitlist(adminSession)).find((w) => w.email === email)!;
+    await expect(admin.approve(Buffer.alloc(32), adminAccount, id, "Early", "team")).rejects.toMatchObject({ code: "42501" });
+    await admin.decline(adminSession, id);
+    expect((await admin.waitlist(adminSession)).some((w) => w.email === email)).toBe(false);
+  });
+
+  it("follows one person from invitation to leaving", async () => {
+    const b = await business("Northside", "team");
+    const link = await invite(b, "Marco Vidal", "c-1042");
+    const marco = phone(link.url);
+    const joined = await marco.join({ name: "Marco Vidal", routes: false });
+    expect(joined).toMatchObject({ status: "waiting", covered: true, sending: true, server: { url: receiverUrl, user: link.personId } });
+    expect(joined.selection).not.toContain("routes");
+    expect(joined.server.token).toBe(tokens.personToken(collections.serverKey({ secret: process.env.WEB_BUSINESS_SECRET! } as never, b.c), link.personId!));
+    expect(await refusal(phone(link.url).join({ name: "Someone else" }))).toBe("410 used");
+    // The same phone asking again gets the same answer, not a refusal.
+    expect((await marco.join({ name: "Marco Vidal" })).memberToken).toBe(joined.memberToken);
+
+    await marco.sync({ days: 3 });
+    const path = `/collections/${b.c.publicId}/members/c-1042`;
+    expect((await api(b.key, path)).body).toMatchObject({ status: "active", name: "Marco Vidal", userId: link.personId });
+    await marco.sync({ silent: [WEIGHT] });
+    const silent = (await api(b.key, path)).body;
+    expect(silent.status).toBe("check_access");
+    expect(silent.types.find((t: { type: string }) => t.type === WEIGHT).access).toBe("probably_off");
+    const { readFix } = await import("./business/phone");
+    expect(await readFix(silent.fixUrl.split("/").pop())).toEqual({ business: "Northside", types: [WEIGHT], status: "check_access" });
+    await marco.sync();
+    expect((await api(b.key, path)).body.status).toBe("active");
+
+    // Whoever paused resumes.
+    await marco.change("pause");
+    expect((await api(b.key, `${path}/resume`, "POST")).body.status).toBe("paused");
+    await marco.change("resume");
+    await api(b.key, `${path}/pause`, "POST");
+    expect((await marco.sync()).connection).toMatchObject({ sending: false, pausedBy: "business" });
+    expect((await marco.change("resume")).status).toBe("paused");
+    await api(b.key, `${path}/resume`, "POST");
+
+    // Three days without a word.
+    await sql.query("UPDATE business.members SET last_checkin_at = now() - interval '73 hours' WHERE org_id = $1", [b.org.id]);
+    await worker.runOnce();
+    expect((await api(b.key, path)).body.status).toBe("quiet");
+
+    await marco.change("leave").catch(() => {});
+    expect(await refusal(marco.sync())).toBe("410 closed");
+    expect((await api(b.key, path)).body.status).toBe("left");
+    const events = (await sql.query("SELECT type FROM business.events WHERE org_id = $1 ORDER BY created_at, id", [b.org.id])).rows.map((r) => r.type);
+    for (const e of ["member.joined", "member.first_data", "member.check_access", "member.recovered", "member.paused", "member.resumed", "member.quiet", "member.left"]) expect(events).toContain(e);
+  }, 30_000);
+
+  it("refuses a reading, a wrong type, a minor and a stale consent", async () => {
+    const b = await business("Strict", "team");
+    const p = phone(await groupLink(b));
+    const read = await p.invitation();
+    const body = { installId: randomUUID(), consentVersion: read.consentVersion, adult: true, name: "Ida", selection: read.collection.items.map((i: { key: string }) => i.key) };
+    const join = (part: object) => refusal(p.call("POST", `/join/${p.code}`, { ...body, ...part }));
+    expect(await join({ adult: false })).toBe("403 adults_only");
+    expect(await join({ consentVersion: "old" })).toBe("409 changed");
+    expect(await join({ name: " " })).toBe("400 invalid");
+    expect(await join({ selection: [] })).toBe("400 invalid");
+    await p.join({ name: "Ida" });
+    const check = (part: object) => refusal(p.call("POST", "/connection", { id: randomUUID(), types: [], ...part }));
+    expect(await check({ samples: [{ value: 78 }] })).toBe("400 invalid");
+    expect(await check({ types: [{ type: WEIGHT, records: 1, value: 78 }] })).toBe("400 invalid");
+    expect(await check({ types: [{ type: "HKQuantityTypeIdentifierHeartRate", records: 1 }] })).toBe("400 invalid");
+    // A check-in whose answer was lost counts once.
+    const same = { id: randomUUID(), types: [{ type: WEIGHT, records: 5, bytes: 10 }] };
+    await p.call("POST", "/connection", same);
+    await p.call("POST", "/connection", same);
+    expect((await sql.query("SELECT sum(records)::int AS n FROM business.member_days WHERE org_id = $1", [b.org.id])).rows[0].n).toBe(5);
+  });
+
+  it("covers 50 on Team, and gives a free place to the next person", async () => {
+    const b = await business("Fifty", "team");
+    const link = await groupLink(b);
+    const people: InstanceType<typeof PretendIphone>[] = [];
+    // Several at once: the last places must not be given twice.
+    for (let i = 0; i < 52; i += 13) await Promise.all(Array.from({ length: 13 }, async (_, j) => { const p = phone(link); await p.join({ name: `Person ${i + j}` }); people.push(p); }));
+    const covered = async () => (await sql.query("SELECT count(*) FILTER (WHERE covered)::int AS n FROM business.members WHERE org_id = $1 AND state = 'joined'", [b.org.id])).rows[0].n;
+    expect(await covered()).toBe(50);
+    expect((await people[0].invitation()).covered).toBe(false);
+    await people.find((p) => p.connection.covered)!.change("leave").catch(() => {});
+    expect(await covered()).toBe(50);
+    await admin.updateOrganization(adminSession, b.org.id, "Fifty", "organization", null);
+    expect(await covered()).toBe(51);
+  }, 60_000);
+
+  it("knows people in a study by code only", async () => {
+    const b = await business("Study", "organization", { known: "code", cadence: "once" });
+    await invite(b, "", "HS-4471");
+    const link = await groupLink(b);
+    expect(await refusal(phone(link).join({ code: "HS-9999" }))).toBe("404 unknown_code");
+    const p = phone(link);
+    await p.join({ code: "hs-4471", name: "Never kept" });
+    expect(await refusal(phone(link).join({ code: "HS-4471" }))).toBe("410 used");
+    expect((await sql.query("SELECT name FROM business.members WHERE org_id = $1", [b.org.id])).rows).toEqual([{ name: "" }]);
+    // One copy is done only once the business's server has it.
+    expect((await p.call("POST", "/connection", { id: randomUUID(), types: [], finished: true, serverError: "unauthorized" })).status).toBe("server_refused");
+    expect((await p.sync({ finished: true })).connection.status).toBe("done");
+  });
+
+  it("shows one business nothing of another's", async () => {
+    const [a, b] = [await business("Alpha", "team"), await business("Beta", "team")];
+    const p = phone((await invite(a, "Rosa", "r-1")).url);
+    await p.join({ name: "Rosa" });
+    expect((await api(b.key, `/collections/${a.c.publicId}/members`)).status).toBe(404);
+    expect((await api(b.key, "/collections")).body.collections).toHaveLength(1);
+    expect((await api("puls_live_wrong", "/collections")).status).toBe(401);
+    const tables = (await sql.query("SELECT table_name FROM information_schema.columns WHERE table_schema = 'business' AND column_name = 'org_id' AND table_name IN (SELECT tablename FROM pg_tables WHERE schemaname = 'business')")).rows.map((r) => r.table_name as string);
+    expect(tables.length).toBeGreaterThan(8);
+    for (const t of tables) {
+      // No WHERE anywhere: the database alone decides (tables it may not read at all are fine too).
+      const rows = await db.inOrg(b.org.id, (q) => q<{ org_id: string }>(`SELECT DISTINCT org_id::text FROM ${t}`)).catch((e: { code?: string }) => { expect(e.code, t).toBe("42501"); return []; });
+      expect(rows.every((r) => r.org_id === b.org.id), t).toBe(true);
+      expect(await db.lookup(`SELECT 1 FROM ${t}`).catch(() => []), `${t} with no business set`).toEqual([]);
+    }
+    await expect(db.inOrg(b.org.id, (q) => q("UPDATE members SET name = 'x' WHERE org_id = $1 RETURNING id", [a.org.id]))).resolves.toEqual([]);
+    for (const t of ["public.quantity_samples", "public.users", "auth.accounts", "auth.sessions"]) await expect(db.lookup(`SELECT 1 FROM ${t}`), t).rejects.toMatchObject({ code: "42501" });
+  });
+
+  it("signs a webhook and sends it again until it is taken", async () => {
+    const b = await business("Hooked", "team");
+    const id = await db.inOrg(b.org.id, async (q) => (await q<{ id: string }>("INSERT INTO webhooks (org_id, url) VALUES ($1, $2) RETURNING id", [b.org.id, `${receiverUrl}/hook`]))[0].id);
+    hookStatus = 500;
+    await phone(await groupLink(b)).join({ name: "Theo" });
+    await worker.runOnce();
+    await worker.runOnce();
+    expect(hooks).toHaveLength(1);
+    hookStatus = 200;
+    await sql.query("UPDATE business.deliveries SET next_at = now() WHERE org_id = $1", [b.org.id]);
+    await worker.runOnce();
+    expect(hooks).toHaveLength(2);
+    expect(hooks[1].body).toBe(hooks[0].body);
+    const [, t] = /^t=(\d+),v1=/.exec(hooks[1].signature)!;
+    expect(hooks[1].signature).toBe(tokens.signWebhook(tokens.webhookSecret(process.env.WEB_BUSINESS_SECRET!, id), hooks[1].body, Number(t)));
+    expect(JSON.parse(hooks[1].body)).toMatchObject({ type: "member.joined", collection: b.c.publicId, member: { name: "Theo", status: "waiting" } });
+    expect((await sql.query("SELECT attempts, last_result, next_at FROM business.deliveries WHERE org_id = $1", [b.org.id])).rows).toEqual([{ attempts: 2, last_result: "Delivered", next_at: null }]);
+  });
+
+  it("ends a plan, and restores it", async () => {
+    const b = await business("Ending", "team");
+    const link = await groupLink(b);
+    const p = phone(link);
+    await p.join({ name: "Elena" });
+    await admin.updateOrganization(adminSession, b.org.id, "Ending", "team", Date.now() + 1000);
+    await sql.query("UPDATE business.organizations SET ends_at = now() - interval '1 second' WHERE id = $1", [b.org.id]);
+    expect(await refusal(p.sync())).toBe("410 ended");
+    expect((await api(b.key, "/collections")).body.error).toBe("ended");
+    expect(await refusal(phone(link).join({ name: "Late" }))).toBe("410 closed");
+    await admin.updateOrganization(adminSession, b.org.id, "Ending", "team", null);
+    expect(await refusal(p.sync())).toBe("none");
+    // Closing the collection stops every phone.
+    await db.inOrg(b.org.id, (q) => collections.closeCollection(q, b.c.publicId));
+    expect(await refusal(p.sync())).toBe("410 closed");
+  });
+
+  it("forgets everyone a while after the end", async () => {
+    const b = await business("Gone", "team");
+    const p = phone(await groupLink(b));
+    await p.join({ name: "Ana" });
+    await sql.query("UPDATE business.organizations SET ends_at = now() - interval '31 days' WHERE id = $1", [b.org.id]);
+    await sql.query("CALL business.prune(0, '{}')");
+    expect((await sql.query("SELECT 1 FROM business.members WHERE org_id = $1", [b.org.id])).rowCount).toBe(0);
+    // Its phone still learns why, rather than being told its token is wrong.
+    expect(await refusal(p.sync())).toBe("410 ended");
+  });
+
+  it("never pairs an iPhone to an account made for a business", async () => {
+    const b = await business("Office", "team");
+    expect(members.FILTERS).toContain("help");
+    const account = (await sql.query("INSERT INTO auth.accounts (user_id, email, password_hash) VALUES ($1, $2, 'unused') RETURNING id::text", [b.userId, `office-${tag}@example.com`])).rows[0].id;
+    const { createSession, tokenHash } = await import("./accounts/session");
+    const session = await createSession(account, { ip: null, userAgent: null } as never);
+    const hash = tokenHash(typeof session === "string" ? session : (session as { token: string }).token)!;
+    const { orgForSession } = await import("./business/staff");
+    expect(await orgForSession({ id: hash, demo: false })).toEqual({ orgId: b.org.id, businessOnly: true });
+    expect(await orgForSession({ id: hash, demo: true })).toBeNull();
+    const { query } = await import("./db");
+    await expect(query("SELECT * FROM auth.issue_device_token($1, $2, $3, $4)", [hash, Buffer.alloc(32, 1), "abcdefgh", "iPhone"])).rejects.toMatchObject({ code: "42501" });
+  });
+});

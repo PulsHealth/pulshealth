@@ -36,6 +36,7 @@ The site publishes plain Markdown at `https://pulshealth.com/docs/<slug>.md`, in
 - [Server configuration and operations](server/README.md): services, networking, secrets, migrations, backups and upgrades.
 - [Connect an AI assistant](docs/ai.md): query already-synced data through MCP or the API. This is separate from using a coding assistant to install the server.
 - [Web viewer](web/README.md): dashboards, access and optional accounts.
+- [PulsHealth for businesses](docs/business.md): people sharing with a business's own server; not open yet. Server key, phone contract and operation.
 - [Export data](docs/export.md): on-device files, server exports and the CLI.
 - [Product API guide](docs/api.md): authentication, queries, pagination and errors.
 - [API reference](server/api/openapi.json): machine-readable OpenAPI; also at https://pulshealth.com/openapi.json.

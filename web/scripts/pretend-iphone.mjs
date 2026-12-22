@@ -1,0 +1,172 @@
+// An iPhone that is not one: joins a business's collection from an invitation
+// link, sends made-up readings to the business's server and checks in here,
+// exactly as docs/business.md, "For the iPhone app", describes. For trying
+// PulsHealth for businesses, and for a business testing its own server.
+//
+//   node scripts/pretend-iphone.mjs <invitation link> [--name "Rosa Klein"]
+//     [--code HS-4471] [--days 14] [--no-routes] [--id <uuid>]
+//     [--silent <type>]    sends nothing of that type and reports it empty
+//     [--then pause|resume|leave]
+//
+// The same --id is the same iPhone, so running it again sends the next data.
+
+import { createHash, randomUUID } from "node:crypto";
+import { parseArgs } from "node:util";
+
+const DAY = 86_400_000;
+const WORKOUT = "HKWorkoutTypeIdentifier";
+/** Middle and spread of a made-up reading; anything else gets around 50 "count". */
+const READINGS = {
+  HKQuantityTypeIdentifierBodyMass: [78, 1.2, "kg"],
+  HKQuantityTypeIdentifierBodyFatPercentage: [0.21, 0.01, "%"],
+  HKQuantityTypeIdentifierStepCount: [8200, 3000, "count"],
+  HKQuantityTypeIdentifierHeartRate: [68, 12, "count/min"],
+  HKQuantityTypeIdentifierRestingHeartRate: [56, 3, "count/min"],
+  HKQuantityTypeIdentifierHeartRateVariabilitySDNN: [48, 14, "ms"],
+};
+
+/** A straight run through the sea, so a made-up route is at nobody's home. */
+const route = (workout) => ({
+  route: { workoutUUID: workout.uuid, points: Array.from({ length: 30 }, (_, i) => ({ t: workout.start + i * 10_000, lat: i / 5000, lon: i / 5000, alt: 0, hAcc: 5, vAcc: 5, speed: 3, course: 45 })) },
+});
+
+export class PretendIphone {
+  /** @param {{ link: string, base?: string, installId?: string, fetch?: typeof fetch }} options */
+  constructor({ link, base, installId = randomUUID(), fetch: send = fetch }) {
+    const url = new URL(link);
+    this.base = base ?? url.origin;
+    this.code = url.pathname.split("/").pop();
+    this.installId = installId;
+    this.send = send;
+  }
+
+  async call(method, path, body, headers = {}) {
+    const response = await this.send(`${this.base}/v1${path}`, {
+      method,
+      headers: { "Content-Type": "application/json", ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}), ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const answer = await response.json();
+    if (!response.ok) throw Object.assign(new Error(answer.message ?? `HTTP ${response.status}`), { status: response.status, code: answer.error });
+    return answer;
+  }
+
+  invitation() {
+    return this.call("GET", `/join/${this.code}`);
+  }
+  /**
+   * Asking twice is fine: the answer to the first may have been lost.
+   * @param {{ name?: string, code?: string, routes?: boolean }} person
+   */
+  async join({ name, code, routes = true }) {
+    const invitation = (this.read ??= await this.invitation());
+    const joined = await this.call("POST", `/join/${this.code}`, {
+      installId: this.installId,
+      consentVersion: invitation.consentVersion,
+      adult: true,
+      ...(invitation.known === "name" ? { name } : { code: code ?? invitation.code }),
+      selection: invitation.collection.items.filter((i) => !i.optional || routes).map((i) => i.key),
+    });
+    this.token = joined.memberToken;
+    this.connection = joined;
+    return joined;
+  }
+  async change(what) {
+    this.connection = await this.call("POST", `/connection/${what}`);
+    return this.connection;
+  }
+
+  /** The readings of one item over the last `days` days, as sync protocol lines. */
+  readings(key, days, now) {
+    const daily = key.startsWith("daily:");
+    const type = key.replace("daily:", "");
+    const [middle, spread, unit] = READINGS[type] ?? [50, 10, "count"];
+    const lines = [];
+    for (let d = days; d >= 1; d -= 1) {
+      const start = Math.floor(now / DAY) * DAY - (d - 1) * DAY;
+      // The same phone, item and day give the same reading, so resending repeats it.
+      const hash = createHash("sha256").update(`${this.installId}:${key}:${start}`).digest();
+      const value = middle + spread * (hash[0] / 128 - 1);
+      const uuid = [hash.toString("hex", 0, 4), hash.toString("hex", 4, 6), `4${hash.toString("hex", 6, 8).slice(1)}`, `8${hash.toString("hex", 8, 10).slice(1)}`, hash.toString("hex", 10, 16)].join("-");
+      const at = Math.min(start + 7 * 3_600_000, now - 60_000);
+      if (daily) {
+        lines.push({ aggregate: { type, func: type.endsWith("StepCount") ? "sum" : "average", intervalValue: 1, intervalUnit: "day", deviceFilter: "all", bucketStart: start, bucketEnd: start + DAY, value: Math.round(value), unit } });
+      } else if (type === WORKOUT) {
+        if (hash[1] % 3 === 0) continue;
+        const duration = 1800 + hash[2] * 10;
+        lines.push({ uuid, type, kind: "workout", start: at - duration * 1000, end: at, sourceName: "Pretend iPhone", workout: { activityType: hash[3] % 2 ? "running" : "functionalStrengthTraining", duration, totalEnergyKcal: duration / 6 } });
+      } else if (type in READINGS) {
+        lines.push({ uuid, type, kind: "quantity", start: at, end: at, value, unit, sourceName: "Pretend iPhone" });
+      }
+    }
+    return lines;
+  }
+
+  /**
+   * Sends to the business's server, then tells PulsHealth how much, and nothing else.
+   * @param {{ days?: number, silent?: string[], now?: number, finished?: boolean, readableSince?: number }} [options]
+   */
+  async sync({ days = 1, silent = [], now = Date.now(), finished = false, ...facts } = {}) {
+    const { server, selection, sending } = this.connection;
+    const report = [];
+    let serverError = null;
+    for (const key of sending ? selection : []) {
+      const type = key.replace("daily:", "");
+      if (key === "routes") continue; // a route travels with its workout, below
+      if (silent.includes(key) || silent.includes(type)) {
+        report.push({ type: key, empty: true });
+        continue;
+      }
+      const lines = this.readings(key, days, now);
+      if (lines.length === 0) continue;
+      const aggregates = lines.filter((l) => l.aggregate).length;
+      const routes = type === WORKOUT && selection.includes("routes") ? lines.filter((l) => l.workout.activityType === "running").map(route) : [];
+      const header = {
+        schemaVersion: 1, clientVersion: "pretend-iphone/1", batchID: randomUUID(), deviceID: this.installId, type, reason: days > 1 ? "backfill" : "incremental", exportedAt: now,
+        sampleCount: lines.length - aggregates, deletionCount: 0, routeCount: routes.length, seriesCount: 0, aggregateCount: aggregates, activitySummaryCount: 0, profileCount: 0,
+      };
+      const body = [header, ...lines, ...routes].map((l) => JSON.stringify(l)).join("\n") + "\n";
+      try {
+        const response = await this.send(`${server.url}/v1/batches`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-ndjson", Authorization: `Bearer ${server.token}`, "X-User-ID": server.user, "X-Puls-Protocol": "1" },
+          body,
+        });
+        await response.arrayBuffer();
+        if (!response.ok) serverError = response.status === 401 || response.status === 403 ? "unauthorized" : "error";
+      } catch {
+        serverError = "unreachable";
+      }
+      if (serverError) break;
+      report.push({ type: key, records: lines.length, bytes: Buffer.byteLength(body), lastSent: now });
+      if (routes.length > 0) report.push({ type: "routes", records: routes.length, bytes: Buffer.byteLength(JSON.stringify(routes)), lastSent: now });
+    }
+    this.connection = await this.call("POST", "/connection", { id: randomUUID(), types: report, appVersion: "2.8", iosVersion: "27.0", backgroundRefresh: true, serverError, finished, ...facts });
+    return { report, serverError, connection: this.connection };
+  }
+}
+
+if (import.meta.main) {
+  const { values: o, positionals } = parseArgs({
+    allowPositionals: true,
+    allowNegative: true,
+    options: { name: { type: "string", default: "Pretend Person" }, code: { type: "string" }, days: { type: "string", default: "14" }, routes: { type: "boolean", default: true }, id: { type: "string" }, silent: { type: "string", multiple: true }, then: { type: "string" } },
+  });
+  if (positionals.length !== 1) {
+    console.error('usage: node scripts/pretend-iphone.mjs <invitation link> [--name "Rosa Klein"] [--days 14] [--silent <type>] [--then pause|resume|leave] [--id <uuid>]');
+    process.exit(2);
+  }
+  try {
+    const phone = new PretendIphone({ link: positionals[0], installId: o.id });
+    const { business, collection } = await phone.join({ name: o.name, code: o.code, routes: o.routes });
+    console.log(`Joined “${collection.title}” from ${business.name}. This iPhone is --id ${phone.installId}`);
+    const { report, serverError, connection } = await phone.sync({ days: Number(o.days), silent: o.silent });
+    for (const r of report) console.log(`  ${r.type}: ${r.empty ? "nothing (silent)" : `${r.records} records`}`);
+    if (serverError) console.log(`  ${connection.server.url} did not take the readings: ${serverError}`);
+    if (o.then) await phone.change(o.then);
+    console.log(`Status: ${phone.connection.status}`);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+}

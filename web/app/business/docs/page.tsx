@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { PublicFrame } from "@/components/business/Frame";
+import { STATUS_MEANINGS } from "@/lib/business/status";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Developer documentation — PulsHealth for businesses" };
+
+const CALLS: [string, string][] = [
+  ["GET /v1/collections", "Your collections."],
+  ["GET /v1/collections/{id}/members", "People, 100 at a time. ?status=help or a status name filters, ?offset= pages."],
+  ["GET /v1/collections/{id}/members/{ref}", "One person, by your ID or their mem_ id."],
+  ["POST /v1/collections/{id}/members/{ref}/pause", "Also /resume and /remove."],
+  ["GET /v1/collections/{id}/invites", "Personal links and whether they were opened."],
+  ["POST /v1/collections/{id}/invites", "A personal link. Body: {\"ref\": \"c-1074\", \"label\": \"Elio G.\"}. Both are optional."],
+  ["DELETE /v1/collections/{id}/invites/{invite}", "Turn a link off before it is used."],
+];
+const ERRORS: [string, string][] = [
+  ["400 invalid", "Something in the request is wrong; message says what."],
+  ["401 unauthorized", "No valid key."],
+  ["403 ended", "Your plan has ended."],
+  ["404 no_collection, no_member", "Nothing of yours has that id."],
+  ["429 too_many_requests", "Wait for Retry-After seconds. The limit is about 10 calls a second."],
+];
+
+function Rows({ rows }: { rows: [string, string][] }) {
+  return <div className="biz-panel flush biz-scroll"><table className="biz-table"><tbody>{rows.map(([k, v]) => <tr key={k}><td className="biz-mono" style={{ color: "var(--fg)", minWidth: 240 }}>{k}</td><td>{v}</td></tr>)}</tbody></table></div>;
+}
+
+export default function DocsPage() {
+  return (
+    <PublicFrame>
+      <article className="biz-page text">
+        <div>
+          <h1>Developer documentation</h1>
+          <p className="biz-lead">Readings go from each iPhone to your server. This API is about the connection: who joined, whether data arrives, and who needs help. It never returns a health value.</p>
+        </div>
+
+        <section className="biz-stack" id="server">
+          <h2>What your server needs</h2>
+          <p className="biz-soft">The free <a className="biz-link" href="https://pulshealth.com/docs/server/">PulsHealth server</a> does all of this. Put your collection’s key in its .env file, then restart it:</p>
+          <pre className="biz-code">PULS_COLLECTION_KEYS=pck_…</pre>
+          <p className="biz-soft">Any server that reads the <a className="biz-link" href="https://pulshealth.com/docs/protocol/">sync protocol</a> works too. Every request carries the person’s id and a token made for that person:</p>
+          <pre className="biz-code">{`X-User-ID: 5ea4d000-0000-4000-8000-000000000001
+Authorization: Bearer pcm_…`}</pre>
+          <p className="biz-soft">Accept it when the token matches the id. You keep one key, not a list of tokens:</p>
+          <pre className="biz-code">{`import { createHmac, timingSafeEqual } from "node:crypto";
+
+const id = req.headers["x-user-id"].toLowerCase();
+const token = "pcm_" + createHmac("sha256", process.env.COLLECTION_KEY)
+  .update(id).digest("base64url");
+const sent = Buffer.from(req.headers.authorization.slice(7));
+const ok = sent.length === token.length && timingSafeEqual(sent, Buffer.from(token));`}</pre>
+          <p className="biz-soft">Answer 401 when it does not match. “Test the connection” on your collection’s page asks for GET /v1/capabilities with a made-up id, and expects 200.</p>
+        </section>
+
+        <section className="biz-stack" id="api">
+          <h2>API</h2>
+          <p className="biz-soft">Create a key on your collection’s Developers page and send it from your server, never from an app or a web page. Times are in milliseconds since 1970.</p>
+          <pre className="biz-code">Authorization: Bearer puls_live_…</pre>
+          <Rows rows={CALLS} />
+        </section>
+
+        <section className="biz-stack" id="status">
+          <h2>Status</h2>
+          <p className="biz-soft">fixUrl is a page for that person with the steps to fix it. Show it in your app when the status is one they can fix.</p>
+          <Rows rows={Object.entries(STATUS_MEANINGS)} />
+          <p className="biz-soft">iPhones never tell an app that someone turned a Health permission off. The app sees a data type go empty, so check_access and probably_off are a strong hint, not a fact.</p>
+        </section>
+
+        <section className="biz-stack" id="webhooks">
+          <h2>Webhooks</h2>
+          <p className="biz-soft">We post JSON when something changes for one person. Answer with any 2xx within 10 seconds. Otherwise we try again after 1 minute, 5 minutes, 30 minutes, 2 hours, 12 hours and a day. The same event always has the same id, so ignore one you have seen.</p>
+          <pre className="biz-code">{`POST /hooks/puls
+Puls-Signature: t=1797857280000,v1=5f2b…
+
+{ "id": "43dc6b8f-…", "type": "member.check_access", "createdAt": 1797857280000,
+  "collection": "col_…", "member": { "id": "mem_…", "ref": "c-1042", … } }`}</pre>
+          <p className="biz-soft">Check the signature against the raw body, and refuse one more than five minutes old:</p>
+          <pre className="biz-code">{`const [, t, v1] = req.headers["puls-signature"].match(/^t=(\\d+),v1=([0-9a-f]{64})$/);
+const want = createHmac("sha256", process.env.SIGNING_SECRET)
+  .update(t + "." + rawBody).digest("hex");
+const ok = timingSafeEqual(Buffer.from(v1), Buffer.from(want))
+  && Math.abs(Date.now() - Number(t)) < 300_000;`}</pre>
+        </section>
+
+        <section className="biz-stack" id="errors">
+          <h2>Errors</h2>
+          <p className="biz-soft">Every error is {"{"}&quot;error&quot;: &quot;…&quot;, &quot;message&quot;: &quot;…&quot;{"}"}.</p>
+          <Rows rows={ERRORS} />
+        </section>
+        <p className="biz-muted">Questions? <a className="biz-link" href="mailto:support@pulshealth.com">support@pulshealth.com</a>. No plan yet? <Link className="biz-link" href="/business/waitlist">Join the waitlist</Link></p>
+      </article>
+    </PublicFrame>
+  );
+}
