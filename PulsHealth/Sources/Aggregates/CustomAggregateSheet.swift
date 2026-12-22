@@ -204,7 +204,7 @@ struct AggregatePreviewPane: View {
         let from = Calendar.current.date(byAdding: .day, value: -days, to: to) ?? to
         #if DEBUG
         if ExploreFixtures.isEnabled {
-            buckets = ExploreFixtures.buckets(for: config, days: days)
+            buckets = Self.shown(ExploreFixtures.buckets(for: config, days: days))
             isComputing = false
             return
         }
@@ -214,7 +214,7 @@ struct AggregatePreviewPane: View {
             let result = try await model.explore.explorer.aggregatePreview(
                 config, from: from, to: to, gridAnchor: anchor)
             guard !Task.isCancelled else { return }
-            buckets = result
+            buckets = Self.shown(result)
         } catch is CancellationError {
             return
         } catch {
@@ -223,6 +223,15 @@ struct AggregatePreviewPane: View {
             buckets = []
         }
         isComputing = false
+    }
+
+    /// The buckets in the unit the chart names (`displayFactor`).
+    private static func shown(_ buckets: [HealthExplorer.AggregateBucket]) -> [HealthExplorer.AggregateBucket] {
+        buckets.map { bucket in
+            var bucket = bucket
+            bucket.value = bucket.value.map { $0 * HealthTypeDescriptor.displayFactor(unit: bucket.unit) }
+            return bucket
+        }
     }
 
     /// The chart slot's empty and error states, the chart's own height so the

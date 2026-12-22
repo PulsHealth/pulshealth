@@ -225,17 +225,23 @@ Sources/
 │   │                       opened; kept until Refresh), and
 │   │                       deleteAll — what Settings → Advanced → Delete
 │   │                       Analysis calls. Profiles persist in TypeProfileStore.
-│   ├── TypePageView.swift  The Type page, once analyzed: the values over
+│   ├── TypePageView.swift  The Type page. Before an analysis: what the type
+│   │                       is, its values over time when there is a reading
+│   │                       from the past year, its latest and first reading, and
+│   │                       Analyze. Once analyzed: the values over
 │   │                       time (quantity types; its menu picks value,
 │   │                       interval and device, and has Add to Export), four
 │   │                       facts with Update, the range, readings per day,
 │   │                       and How it's recorded (cadence, sources, devices).
+│   │                       An analysis that found nothing says so in one card.
 │   │                       Limits and errors show only when there are any.
 │   │                       Connection settings stay in Connections.
 │   ├── ExploreCharts.swift The page's Swift Charts: the values, the
 │   │                       histogram (over the middle of the data), daily
 │   │                       counts, share bars. A touched value is read out
 │   │                       in the card's title.
+│   ├── TypeDescriptions.swift  The sentence under each type's title, one
+│   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page
 │                           uses (category value names and descriptions),
 │                           decoded from the

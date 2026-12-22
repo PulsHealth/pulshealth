@@ -44,8 +44,15 @@ extension HealthTypeDescriptor {
         case "degC": "°C"
         case "dBASPL": "dB"
         case "ml/kg*min": "mL/kg·min"
-        case "kcal/hr*kg": "kcal/hr·kg"
+        // One MET is 1 kcal per kilogram per hour.
+        case "kcal/hr*kg": "MET"
         default: unitString
         }
     }
+
+    /// What a stored value is multiplied by to be shown beside `plainUnit`.
+    var displayFactor: Double { Self.displayFactor(unit: unitString) }
+
+    /// HealthKit's percent is a fraction: 0.97 is 97%.
+    static func displayFactor(unit: String?) -> Double { unit == "%" ? 100 : 1 }
 }
