@@ -7,6 +7,7 @@ struct ProView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var selectedID = SubscriptionStore.annualID
     @State private var redeemingCode = false
     @State private var managingSubscriptions = false
@@ -98,8 +99,7 @@ struct ProView: View {
                         .multilineTextAlignment(.center)
                         .accessibilityIdentifier("pro.purchaseMessage")
                 }
-                // At accessibility sizes a pinned bar would cover the plans.
-                if dynamicTypeSize.isAccessibilitySize { purchaseBar }
+                if !pinsPurchaseBar { purchaseBar }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
@@ -108,7 +108,7 @@ struct ProView: View {
         }
         .background(Color(.systemGroupedBackground))
         .safeAreaInset(edge: .bottom) {
-            if !dynamicTypeSize.isAccessibilitySize {
+            if pinsPurchaseBar {
                 purchaseBar
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -120,6 +120,12 @@ struct ProView: View {
         .onGeometryChange(for: Bool.self) { $0.size.width >= 600 && $0.size.height < 760 } action: {
             isShortAndWide = $0
         }
+    }
+
+    /// At accessibility sizes, or on an iPhone in landscape, a pinned bar would
+    /// cover the plans, so it scrolls with them.
+    private var pinsPurchaseBar: Bool {
+        !dynamicTypeSize.isAccessibilitySize && verticalSizeClass != .compact
     }
 
     private var hero: some View {
