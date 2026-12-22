@@ -223,7 +223,6 @@ private struct Phone {
         let own = MemberReview(invitation(six, covered: false, historyStart: start))
         #expect(!own.canContinue(.free))
         #expect(own.typesOverLimit(.free) == 1)
-        #expect(own.limitNotice(.free) == "The Free plan sends up to 5 types. This needs 1 more.")
         #expect(own.canContinue(.unrestricted))
         #expect(own.start(.free, now: now) == SyncAccessPolicy.free.earliestDate(now: now))
         #expect(own.isShortened(.free, now: now))

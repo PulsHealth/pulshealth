@@ -79,8 +79,6 @@ import Testing
         #expect(!review.keepsConnection)
         #expect(!review.isSecondUser)
         #expect(review.notices.isEmpty)
-        #expect(review.othersNote == "Your other servers don’t change.")
-        #expect(try self.review().othersNote == nil)
     }
 
     @Test func tellsTheSameServerFromAnotherUserOnIt() throws {
@@ -92,12 +90,10 @@ import Testing
         #expect(same.keepsConnection)
         #expect(!same.isSecondUser)
         #expect(same.notices.first?.contains("replaces its saved token") == true)
-        #expect(same.othersNote == nil, "the notice says what changes")
 
         let other = try review(connections: [mine, SyncConfiguration(serverURL: url, userID: otherUser)])
         #expect(!other.keepsConnection)
         #expect(other.isSecondUser)
-        #expect(other.othersNote != nil)
         #expect(other.notices.first?.contains("as a different user") == true)
         #expect(other.notices.first?.contains(PairingConfirmation.storedOnce) == true)
     }

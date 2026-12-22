@@ -88,8 +88,7 @@ struct MemberInvitationView: View {
             if hasForm {
                 LinkContinueBar(
                     problem: memberships.joiningProblem, agreement: nil, isBusy: false,
-                    canContinue: review.canContinue(policy), identifier: "invitation", title: "Read the consent form",
-                    limit: limit(review)
+                    canContinue: review.canContinue(policy), identifier: "invitation", title: "Read the consent form"
                 ) { path.append(.consent) }
             } else {
                 continueBar(review)
@@ -146,7 +145,9 @@ struct MemberInvitationView: View {
             }
             if review.invitation.covered {
                 LabeledContent("Cost", value: "Covered by \(review.business)")
-            } else if review.typesOverLimit(policy) == 0, let days = policy.historyDays, review.isShortened(policy) {
+            } else if review.typesOverLimit(policy) > 0 {
+                NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
+            } else if let days = policy.historyDays, review.isShortened(policy) {
                 LabeledContent("Your plan", value: "Free, last \(days) days")
                 NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
             }
@@ -155,18 +156,18 @@ struct MemberInvitationView: View {
             if let code = review.invitation.code { LabeledContent("Known to them as", value: code) }
         } header: {
             Text("How it works")
+        } footer: {
+            let excess = review.typesOverLimit(policy)
+            if excess > 0, let limit = policy.maximumTypes {
+                Text("The Free plan sends up to \(limit) types. This needs \(excess) more.")
+            }
         }
-    }
-
-    private func limit(_ review: MemberReview) -> LinkContinueBar.Limit? {
-        LinkContinueBar.Limit(
-            review.limitNotice(policy), plan: .syncTypes(review.setup.typeIdentifiers.count))
     }
 
     private func continueBar(_ review: MemberReview) -> some View {
         LinkContinueBar(
             problem: memberships.joiningProblem, agreement: review.agreement, isBusy: memberships.isJoining,
-            canContinue: review.canContinue(policy), identifier: "invitation", limit: limit(review)
+            canContinue: review.canContinue(policy), identifier: "invitation"
         ) {
             if let code = review.invitation.code, review.invitation.asksForCode {
                 join(as: code)

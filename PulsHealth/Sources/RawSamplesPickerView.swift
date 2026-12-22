@@ -100,8 +100,6 @@ struct RawSamplesPickerView: View {
                     WorkoutEnhancedDataToggleRow(showsCategory: true)
                 }
             }
-        } header: {
-            if !matches.isEmpty { TypeLimitHeader() }
         }
     }
 }
@@ -124,7 +122,7 @@ private struct TypeCategoryView: View {
                 }
             } header: {
                 let enabled = types.count { model.config.enabledTypes.contains($0.identifier) }
-                TypeLimitHeader("\(enabled) of \(types.count) on")
+                Text("\(enabled) of \(types.count) on")
             }
         }
         .navigationTitle(group.rawValue)
@@ -141,24 +139,6 @@ private struct TypeCategoryView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
-            }
-        }
-    }
-}
-
-/// Above the switches, because a bar with unapplied changes may stand where
-/// they end: how many are on, and why the others are grey once Free's are used.
-struct TypeLimitHeader: View {
-    @Environment(AppModel.self) private var model
-    var count: String?
-
-    init(_ count: String? = nil) { self.count = count }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let count { Text(count) }
-            if let notice = model.typeLimitNotice {
-                Text(notice).font(.subheadline.weight(.regular)).textCase(nil)
             }
         }
     }
@@ -188,8 +168,7 @@ private struct TypeToggleRow: View {
         .overlay {
             if model.syncTypeRequiresPro(descriptor.identifier) {
                 Color.clear.contentShape(Rectangle())
-                    // Shows the plans: the row is only covered when it is one too many.
-                    .onTapGesture { model.setSyncRawTypes(model.config.enabledTypes.union([descriptor.identifier])) }
+                    .onTapGesture { model.showPro(.syncTypes) }
                     .accessibilityElement()
                     .accessibilityLabel("Unlock \(descriptor.displayName) with Pro")
                     .accessibilityAddTraits(.isButton)

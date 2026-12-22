@@ -97,8 +97,6 @@ struct AggregatesPickerView: View {
                     AggregateTypeRow(descriptor: descriptor, scope: scope)
                 }
             }
-        } header: {
-            if scope == .sync, !matches.isEmpty { TypeLimitHeader() }
         }
     }
 }
@@ -118,8 +116,7 @@ private struct AggregateCategoryView: View {
                     AggregateTypeRow(descriptor: descriptor, scope: scope)
                 }
             } header: {
-                let count = "\(types.count { list.contains(type: $0.identifier) }) of \(types.count) aggregated"
-                if scope == .sync { TypeLimitHeader(count) } else { Text(count) }
+                Text("\(types.count { list.contains(type: $0.identifier) }) of \(types.count) aggregated")
             }
         }
         .navigationTitle(group.rawValue)

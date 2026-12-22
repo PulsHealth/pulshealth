@@ -1310,7 +1310,6 @@ extension AppModel {
     var syncProContext: ProContext { server.syncProContext }
     var syncPausedByPlan: Bool { server.syncPausedByPlan }
     var syncPlanNotice: String? { server.syncPlanNotice }
-    var typeLimitNotice: String? { server.typeLimitNotice }
     func acceptSyncTypeSelection(_ proposed: SyncConfiguration) -> Bool { server.acceptSyncTypeSelection(proposed) }
     func setSyncRawTypes(_ types: Set<String>) { server.setSyncRawTypes(types) }
     func syncTypeRequiresPro(_ identifier: String) -> Bool { server.syncTypeRequiresPro(identifier) }

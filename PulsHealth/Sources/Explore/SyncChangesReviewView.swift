@@ -194,6 +194,22 @@ struct SyncSettingsChanges {
     }
 }
 
+/// A large button that cannot be used yet. iOS draws its own disabled styles
+/// all but invisibly on a bar.
+private struct UnavailableButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.secondary)
+            .frame(minHeight: 50)
+            .background(Color(uiColor: .secondarySystemFill), in: shape)
+    }
+
+    /// As the filled style draws a large button.
+    private var shape: AnyShape {
+        if #available(iOS 26.0, *) { AnyShape(.capsule) } else { AnyShape(.rect(cornerRadius: 12)) }
+    }
+}
+
 #if DEBUG && targetEnvironment(simulator)
 /// Synthetic full-selection preview. This model is never started or applied.
 struct SyncReviewFixtureView: View {

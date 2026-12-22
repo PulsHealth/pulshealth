@@ -23,7 +23,7 @@ struct SetupLinkReviewView: View {
         NavigationStack {
             List {
                 Group {
-                    LinkHeader(server: review.serverLabel, title: SetupLinkReview.title, note: review.othersNote)
+                    LinkHeader(server: review.serverLabel, title: SetupLinkReview.title)
                     LinkNotices(notices: review.notices)
                     LinkDataSection(review: review, edit: model.editSetup)
                     detailsSection
@@ -46,7 +46,7 @@ struct SetupLinkReviewView: View {
             .safeAreaInset(edge: .bottom) {
                 LinkContinueBar(
                     problem: model.setupProblem, agreement: SetupLinkReview.agreement, isBusy: model.isAcceptingSetup,
-                    canContinue: review.canContinue(policy), identifier: "setupLink", limit: limit
+                    canContinue: review.canContinue(policy), identifier: "setupLink"
                 ) { Task { await model.acceptSetup() } }
             }
         }
@@ -60,15 +60,12 @@ struct SetupLinkReviewView: View {
             LabeledContent("Starts from") {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
+            if review.typesOverLimit(policy) > 0 {
+                NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
+            }
+        } footer: {
+            if let notice = review.limitNotice(policy) { Text(notice) }
         }
-    }
-
-    private var limit: LinkContinueBar.Limit? {
-        LinkContinueBar.Limit(
-            review.limitNotice(policy),
-            plan: .syncTypes(
-                review.selection.typeIdentifiers.union(policy.typesElsewhere).count,
-                acrossServers: !policy.typesElsewhere.isEmpty))
     }
 
     /// The sync never goes further back than the plan allows, whatever the

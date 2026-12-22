@@ -85,13 +85,6 @@ public struct MemberReview: Sendable, Equatable {
         !setup.typeIdentifiers.isEmpty && typesOverLimit(policy) == 0
     }
 
-    /// Why the person's own plan does not let it continue. Nil when it does.
-    public func limitNotice(_ policy: SyncAccessPolicy) -> String? {
-        let excess = typesOverLimit(policy)
-        guard excess > 0, let limit = policy.maximumTypes else { return nil }
-        return "The Free plan sends up to \(limit) types. This needs \(excess) more."
-    }
-
     /// The first day that is sent. Nil for everything there is.
     public func start(_ policy: SyncAccessPolicy, now: Date = Date()) -> Date? {
         [invitation.collection.historyStart, limit(policy)?.earliestDate(now: now)].compactMap { $0 }.max()

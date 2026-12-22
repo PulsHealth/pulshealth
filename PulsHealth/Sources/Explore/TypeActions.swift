@@ -271,7 +271,7 @@ struct TypeDataSelectionSheet: View {
             }
             .sheet(isPresented: $showsUpgrade) {
                 NavigationStack {
-                    ProView(context: model.server.proContext(for: draft.merging(into: model.config)))
+                    ProView(context: .syncTypes)
                 }
             }
             .confirmationDialog("Change this type’s aggregates?", isPresented: $confirmsChanges, titleVisibility: .visible) {

@@ -36,8 +36,6 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     public let keepsConnection: Bool
     /// The server is already in use, as another user. That is two connections.
     public let isSecondUser: Bool
-    /// How many servers the app sends to besides the one that asks.
-    let otherServers: Int
     /// Where the sync would start from.
     public let startDate: Date
 
@@ -64,7 +62,6 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         keepsConnection = existing != nil
         isSecondUser = existing == nil
             && connections.contains { ServerIdentity(configuration: $0)?.serverLabel == target?.serverLabel }
-        otherServers = connections.count - (existing == nil ? 0 : 1)
         startDate = (existing ?? SyncConfiguration()).startDate
         includesRoutes = requested.includesRoutes
     }
@@ -167,12 +164,6 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     // MARK: - What it says
 
     public static let title = "Send your data to this server?"
-    /// Under the title. Someone with a server may take a link for a change of
-    /// address. Nil when there is no other, and when the notices say what changes.
-    public var othersNote: String? {
-        guard !keepsConnection, otherServers > 0 else { return nil }
-        return otherServers == 1 ? "Your other server doesn’t change." : "Your other servers don’t change."
-    }
     /// Above Continue, always on screen with it: what tapping it agrees to.
     /// `docs/setup-links.md` quotes it.
     public static let agreement = agreementToSend + " You can stop at any time."
