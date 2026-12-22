@@ -76,7 +76,7 @@ struct ServerSettingsView: View {
         .onAppear {
             if !loaded {
                 loaded = true
-                setup = DatabaseSetup(applied: preferred != nil ? SyncConfiguration() : model.isSettingUpInitialSync ? model.config : model.appliedConfig, scanOnArrival: scanOnArrival, preferred: preferred, isStaged: model.isSettingUpInitialSync)
+                setup = DatabaseSetup(applied: startingConfiguration, scanOnArrival: scanOnArrival, preferred: preferred, isStaged: model.isSettingUpInitialSync)
                 showScanner = scanOnArrival
             }
             // This screen is built lazily: an accepted pairing link can be
@@ -92,6 +92,9 @@ struct ServerSettingsView: View {
             // pairing code, not a malformed URL.
             if let payload = setup.own.pairingCodeInURLField {
                 applyPairing(payload)
+            } else if case .request(let link) = try? IncomingCode(setup.own.urlText) {
+                restoreFields()
+                openRequest(link)
             } else {
                 connectionTest.invalidate(for: setup.fieldsForChoice)
             }
@@ -102,15 +105,17 @@ struct ServerSettingsView: View {
         .onChange(of: model.pairingLinkPrompt) { _, prompt in
             if prompt != nil { showScanner = false }
         }
+        // Nor can a setup link's review, which RootView presents too.
+        .onChange(of: model.setupReview?.id) { _, id in
+            if id != nil { showScanner = false }
+        }
         .alert("Currently Full", isPresented: $showSignupNotice) {
             Button("Create Account & Join Waitlist") { openSheet(on: PulsHealthDatabase.signUpURL) }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("PulsHealth hosting is currently full. Create an account request to join the waitlist. We’ll email you when a spot is available so you can finish setting up your account.")
         }
-        .sheet(isPresented: $showScanner) {
-            PairingScannerView { applyPairing($0) }
-        }
+        .codeScanner(isPresented: $showScanner) { receive($0) }
     }
 
     // MARK: - The choice
@@ -260,7 +265,7 @@ struct ServerSettingsView: View {
             } label: {
                 Label("Scan Pairing Code", systemImage: "qrcode.viewfinder")
             }
-            PastePairingCodeRow(urlText: setup.own.urlText) { applyPairing($0) }
+            PastePairingCodeRow(urlText: setup.own.urlText) { receive($0) }
         }
 
         Section {
@@ -343,13 +348,47 @@ struct ServerSettingsView: View {
         connectionTest.cancel()
     }
 
+    /// A code from the scanner or the Paste button. A data request is not for
+    /// this screen, so it opens as it would anywhere else.
+    private func receive(_ code: IncomingCode) {
+        switch code {
+        case .pairing(let payload): applyPairing(payload)
+        case .request(let link): openRequest(link)
+        }
+    }
+
+    private func openRequest(_ link: String) {
+        // RootView shows the reason, as for a link that was tapped.
+        do { try model.openRequestLink(link) } catch { model.dataRequests.error = error.localizedDescription }
+    }
+
+    /// What the fields start from: nothing for a new connection.
+    private var startingConfiguration: SyncConfiguration {
+        preferred != nil ? SyncConfiguration() : model.isSettingUpInitialSync ? model.config : model.appliedConfig
+    }
+
+    /// Takes a link that is not for these fields out of them. They go back to
+    /// what they started from: an emptied URL would disconnect on save.
+    private func restoreFields() {
+        setup.own = DatabaseSetup(applied: startingConfiguration).own
+    }
+
     /// The one place a pairing code lands for your own database, whatever
     /// brought it: the scanner, the Paste button, a `puls://pair?…` string put
     /// in the URL field, or a link the user accepted (`collectConfirmedPairing`).
     /// It fills the three values and tests them. It never applies anything —
     /// Save & Apply does, and that still runs the server/user-change prompt if
     /// the target moved.
+    ///
+    /// A setup link is the exception: these fields have no place for the data
+    /// it asks for, so it goes to its own review and leaves them alone.
     private func applyPairing(_ payload: PairingPayload) {
+        guard payload.selection == nil else {
+            // The link itself may be what was put in the URL field.
+            if setup.own.pairingCodeInURLField != nil { restoreFields() }
+            model.offerSetup(payload)
+            return
+        }
         choose(.own)
         signInElsewhere = nil
         setup.receivePairing(payload)
@@ -407,6 +446,8 @@ struct ServerSettingsView: View {
                 // your own database (`DatabaseSetup.receiveSignIn`), filled in
                 // and tested, with a warning naming where it leads.
                 applyPairing(payload)
+                // A setup link's review names the server itself.
+                guard payload.selection == nil else { return }
                 signInElsewhere = DatabaseSetup.databaseLabel(payload.serverURL)
                     ?? payload.serverURL.absoluteString
             case .cancelled:

@@ -1,5 +1,4 @@
 import SwiftUI
-import AVFoundation
 import CoreImage.CIFilterBuiltins
 import PulsHealthSync
 
@@ -143,62 +142,31 @@ struct OpenDataRequestView: View {
     @Environment(AppModel.self) private var model
     @State private var text = ""
     @State private var scanning = false
-    @State private var scanned = false
     @State private var problem: String?
     var body: some View {
         Form {
             Section {
                 TextField("Paste a PulsHealth request link", text: $text, axis: .vertical)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityIdentifier("openRequest.link")
                 Button("Open Request") { open() }.disabled(text.isEmpty)
                 Button("Scan Request QR Code", systemImage: "qrcode.viewfinder") { scanning = true }
-            } footer: { Text("Open a one-time or ongoing request. You’ll review the data, schedule and destination before sharing.") }
+            }
             if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle("Open Request")
-        .sheet(isPresented: $scanning, onDismiss: {
-            if scanned { scanned = false; open() }
-        }) {
-            RequestScanner { code in
-                text = code
-                scanned = true
-                scanning = false
-            }
-        }
+        .codeScanner(isPresented: $scanning) { open($0) }
     }
     private func open() {
-        do { try model.openRequestLink(text); problem = nil }
+        do { open(try IncomingCode(text)) }
         catch { problem = error.localizedDescription }
     }
-}
-
-private struct RequestScanner: View {
-    let onCode: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var allowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
-    @State private var problem: String?
-    @State private var done = false
-    var body: some View {
-        NavigationStack {
-            VStack {
-                if allowed {
-                    CameraPreview(onCode: { code in
-                        guard !done else { return }
-                        do { _ = try RequestInvitation(code); done = true; onCode(code) }
-                        catch { problem = error.localizedDescription }
-                    }, onFailure: { problem = $0 })
-                    Text("Scan a PulsHealth request code. You will review the request after scanning.")
-                } else {
-                    Text("The camera is used only to read a QR code. No images are saved. You can also paste a request link.")
-                    Button("Allow Camera Access") {
-                        Task { allowed = await AVCaptureDevice.requestAccess(for: .video) }
-                    }
-                    Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-                }
-                if let problem { Text(problem).foregroundStyle(.red) }
-            }.padding().navigationTitle("Scan Request")
-                .toolbar { Button("Done") { dismiss() } }
-        }
+    /// Any code, not only a request: what someone was sent may be a setup link.
+    private func open(_ code: IncomingCode) {
+        do { try model.open(code); problem = nil }
+        catch { problem = error.localizedDescription }
+        // A pairing code holds a token, so it does not stay on screen.
+        if case .pairing = code { text = "" }
     }
 }
 

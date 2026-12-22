@@ -189,6 +189,19 @@ confirm and then treats like any database's. (Versions up to 1.6 have no
 sign-in sheet: there, the account page's pairing code is scanned or opened
 like any other.)
 
+**Setup links.** Someone who runs a server can send you a link that connects
+the app to it and lists the Health data it asks for. The app shows you the
+server's address and each type before anything happens, and you can switch off
+any of them. Until you tap Continue nothing is applied and the app does not
+contact that server. Continue tests the connection, asks iOS for access to the
+types you left on, and starts sending them. PulsHealth does not check who runs
+the server. What it receives is held by whoever runs it, under their own
+policies. The name, email address, date of birth and sex you may have entered
+for another database are not sent to it. The link can lead through a page on
+pulshealth.com, which reads it in your browser: the part with the server, token
+and user ID follows a `#`, which browsers do not send, and that page loads no
+analytics.
+
 Plain `http://` is permitted **only** for hosts on your local network
 (`localhost`, `*.local`, and the private IP ranges `10.x`, `172.16–31.x`,
 `192.168.x`), because a self-hosted database commonly lives on a home network
@@ -395,7 +408,8 @@ The app uses the camera to read database pairing and Data Request QR codes.
 The camera runs only while the scanning screen is open. No photo or video frame
 is recorded, stored, or transmitted. Only the decoded text leaves the scanner.
 If you decline camera access you can enter or paste a link instead. A pairing
-link asks for confirmation before filling database fields; a request link shows
+link asks for confirmation before filling database fields; a setup link shows
+the server and the data it asks for before it applies anything; a request link shows
 its data, dates and destination before you choose to generate or send anything.
 
 ## Health data and Apple's rules

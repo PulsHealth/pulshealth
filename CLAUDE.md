@@ -370,6 +370,23 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   A pairing link accepted during the flow waits
   in `confirmedPairing` until then (`pairingAwaitsSyncTab`), when RootView
   opens Connections → Database with it.
+  A setup link (next item) is the one other way out of a first run: its
+  Continue asks iOS about the types it named before `completeOnboarding()`.
+- **A setup link does nothing until Continue.** A pairing code that also names
+  the data to send (`PairingPayload.selection`; format in
+  `docs/setup-links.md`) goes, however it arrived, to `AppModel.offerSetup` and
+  `SetupLinkReviewView`, never to the server fields. It is untrusted: until
+  Continue nothing is applied, the server it names is not contacted (the
+  connection test sends it the token and device ID), the screen always shows
+  the host and "Not verified", and the link's own text is never
+  shown (an unknown type is counted, not printed). Routes are sent only when
+  the link asks for them. `SetupLinkReview.commit` starts from the *applied*
+  configuration and drops the profile for a new destination, so nobody's name
+  or date of birth follows a link to someone else's server. A link never
+  unlocks a plan. Older apps ignore the added items, so keep any change to them
+  additive. `https://pulshealth.com/setup/` (`site/src/lib/setup-link.ts`, the
+  same rules in TypeScript) reads the link after the `#` in the browser and must
+  stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
 - **`site/` reads its content by relative path:** `knowledge-base/`
   (`site/src/lib/api.ts`), `blog/` (`site/src/lib/blog.ts`, `copy-blog-images`
   in `site/package.json`) and the repository files in the
@@ -695,7 +712,9 @@ nothing here assumes a particular machine.
   `db/migrations/` (which `migrate` mounts) come from it.
 - CI: `ci.yml` (Go vet/tests, lint, shellcheck, `check-public-tree.sh`,
   `docker compose config` over **both** compose variants, the `images` build
-  for `linux/amd64`) and `ios-ci.yml`. `release.yml` publishes multi-arch
+  for `linux/amd64`). The iPhone tests run on the maintainer's Mac before a
+  merge; `ios-ci.yml` runs them only for forks and when started by hand, so a
+  green `iOS result` does not mean they ran. `release.yml` publishes multi-arch
   images to `ghcr.io/pulshealth` on `v*` tags and `workflow_dispatch` (which
   never moves `latest`). There is no deploy workflow.
 - **Backups are opt-in** (the `backup` Compose profile; `make backup`,

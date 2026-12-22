@@ -1585,6 +1585,276 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(h.model.pairingLinkPrompt)
         XCTAssertNil(h.model.confirmedPairing)
     }
+
+    // MARK: - Setup links
+
+    private let weight = "HKQuantityTypeIdentifierBodyMass"
+    private let workouts = HealthTypeCatalog.workoutIdentifier
+
+    /// Weight, workouts with everything, and daily steps.
+    private func setupLink(host: String) -> URL {
+        URL(string: pairingLink(host: host).absoluteString
+            + "&types=\(weight),\(workouts)&daily=\(steps)&workouts=enhanced,routes")!
+    }
+
+    /// A session whose every request is answered by `answer`, never a socket.
+    private func session(_ answer: URLProtocol.Type) -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [answer]
+        let session = URLSession(configuration: configuration)
+        cleanups.append { session.invalidateAndCancel() }
+        return session
+    }
+
+    private func openSetupLink(_ h: Harness, host: String) async throws -> SetupLinkReview {
+        h.model.handleIncomingURL(setupLink(host: host))
+        let opened = await eventually { h.model.setupReview != nil }
+        XCTAssertTrue(opened)
+        return try XCTUnwrap(h.model.setupReview)
+    }
+
+    /// The link is untrusted: until Continue it is a screen and nothing more.
+    /// The server it names is not contacted, and no second link, of either
+    /// kind, can take the place of the one on screen.
+    func testASetupLinkOnlyOpensItsReviewAndTheFirstLinkWins() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"))
+        await h.model.start()
+        let before = h.model.appliedConfig
+
+        let review = try await openSetupLink(h, host: "first.example.test")
+        XCTAssertEqual(review.serverLabel, "first.example.test")
+        XCTAssertEqual(review.effect, .replacesServer(current: "mine.example.test"))
+        XCTAssertNil(h.model.pairingLinkPrompt, "one screen, not a prompt and a screen")
+
+        h.model.handleIncomingURL(setupLink(host: "second.example.test"))
+        h.model.handleIncomingURL(pairingLink(host: "third.example.test"))
+        let ignored = await eventually {
+            await h.engine.eventLog.recent(limit: 100)
+                .filter { $0.message.hasPrefix("Pairing link ignored") }.count == 2
+        }
+        XCTAssertTrue(ignored)
+        XCTAssertEqual(h.model.setupReview, review)
+        XCTAssertNil(h.model.pairingLinkPrompt)
+
+        XCTAssertNil(h.model.lastConnectionTest)
+        let requests = await h.access.requests
+        XCTAssertTrue(requests.isEmpty)
+        let log = await h.engine.eventLog.recent(limit: 100)
+        XCTAssertFalse(log.contains { $0.message.contains("t-first") }, "the token is never logged")
+
+        h.model.dismissSetup()
+        XCTAssertNil(h.model.setupReview)
+        XCTAssertEqual(h.model.config, before)
+        let stored = await h.engine.store.configuration
+        XCTAssertEqual(stored, before)
+    }
+
+    /// The whole setup of someone who has just installed the app: Continue
+    /// applies the link, asks iOS about the types it names and no others,
+    /// starts the backfill and ends the first-run flow.
+    func testContinueDuringFirstRunIsTheWholeSetup() async throws {
+        let h = try await makeModel(pro: false)
+        await h.model.start()
+        XCTAssertTrue(h.model.showsOnboarding)
+        let review = try await openSetupLink(h, host: "sync.example.test")
+
+        await h.model.acceptSetup(session: session(CapabilityTestProtocol.self))
+
+        XCTAssertNil(h.model.setupProblem)
+        XCTAssertNil(h.model.setupReview)
+        XCTAssertFalse(h.model.showsOnboarding)
+        XCTAssertTrue(h.defaults.bool(forKey: "onboardingCompleted"))
+        let applied = await h.engine.store.configuration
+        XCTAssertEqual(applied.serverURL?.host, "sync.example.test")
+        XCTAssertEqual(applied.userID, user)
+        XCTAssertEqual(applied.enabledTypes, [weight, workouts], "not the flow's starter set")
+        XCTAssertEqual(applied.aggregates.map(\.typeIdentifier), [steps])
+        XCTAssertTrue(applied.includeWorkoutEnhancedData)
+        XCTAssertTrue(applied.includeWorkoutRoutes)
+        XCTAssertEqual(h.model.config, h.model.appliedConfig)
+
+        let asked = await h.access.requests
+        XCTAssertEqual(asked.count, 1)
+        XCTAssertEqual(
+            Set(asked.joined()),
+            ExportSelection(configuration: applied).readAuthorizationIdentifiers)
+        let settled = await eventually { !h.model.isSyncingAll }
+        XCTAssertTrue(settled)
+        let synced = await h.access.syncedTypes
+        XCTAssertEqual(Set(synced), [weight, workouts])
+        XCTAssertEqual(review.selection.typeIdentifiers.count, 3, "within the Free plan's five")
+    }
+
+    /// What was switched off is neither applied nor asked about.
+    func testContinueAppliesOnlyWhatWasLeftOn() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        await h.model.start()
+        _ = try await openSetupLink(h, host: "sync.example.test")
+        h.model.editSetup { $0.set(weight, included: false) }
+        h.model.editSetup { $0.includesRoutes = false }
+
+        await h.model.acceptSetup(session: session(CapabilityTestProtocol.self))
+
+        XCTAssertEqual(h.model.appliedConfig.enabledTypes, [workouts])
+        XCTAssertFalse(h.model.appliedConfig.includeWorkoutRoutes)
+        XCTAssertTrue(h.model.appliedConfig.includeWorkoutEnhancedData)
+        let asked = await h.access.requests
+        XCTAssertFalse(Set(asked.joined()).contains(weight))
+        let settled = await eventually { !h.model.isSyncingAll }
+        XCTAssertTrue(settled)
+    }
+
+    /// A link to another database adds it. The one in use stays saved, and the
+    /// profile entered for it goes nowhere.
+    func testASetupLinkLeavesTheOldDatabaseSavedAndItsProfileBehind() async throws {
+        var own = SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own")
+        own.userName = "Test Person"
+        let h = try await makeModel(flags: ["onboardingCompleted": true], stored: own, progress: true)
+        await h.model.start()
+        let ownID = try XCTUnwrap(h.model.activeDestinationID)
+        _ = try await openSetupLink(h, host: "sync.example.test")
+
+        await h.model.acceptSetup(session: session(CapabilityTestProtocol.self))
+
+        XCTAssertNil(h.model.pendingServerChange, "the review was the question")
+        XCTAssertNil(h.model.appliedConfig.userName)
+        let settled = await eventually { !h.model.isSyncingAll }
+        XCTAssertTrue(settled)
+        let back = await h.model.switchDestination(id: ownID)
+        XCTAssertTrue(back)
+        XCTAssertEqual(h.model.appliedConfig.serverURL, mine)
+        XCTAssertEqual(h.model.appliedConfig.enabledTypes, [heartRate])
+        XCTAssertEqual(h.model.appliedConfig.userName, "Test Person")
+    }
+
+    /// An expired link says so and changes nothing, edits in progress
+    /// included; the review stays up to try again or cancel.
+    func testALinkTheServerTurnsDownChangesNothing() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"))
+        await h.model.start()
+        let applied = h.model.appliedConfig
+        h.model.config.enabledTypes.insert(steps)
+        let draft = h.model.config
+        let review = try await openSetupLink(h, host: "sync.example.test")
+
+        await h.model.acceptSetup(session: session(UnauthorizedTestProtocol.self))
+
+        XCTAssertEqual(h.model.setupProblem, SetupLinkReview.problem(for: .tokenRejected))
+        XCTAssertEqual(h.model.setupReview, review)
+        XCTAssertFalse(h.model.isAcceptingSetup)
+        XCTAssertEqual(h.model.appliedConfig, applied)
+        XCTAssertEqual(h.model.config, draft)
+        let requests = await h.access.requests
+        XCTAssertTrue(requests.isEmpty)
+    }
+
+    /// The Free limit holds here as everywhere: the person switches types off
+    /// or upgrades. The server hears nothing until the selection fits.
+    func testAnOverLimitSetupLinkDoesNotContinueOnFree() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true], pro: false)
+        await h.model.start()
+        let types = HealthTypeCatalog.all.prefix(6).map(\.identifier).joined(separator: ",")
+        h.model.handleIncomingURL(try XCTUnwrap(URL(
+            string: pairingLink(host: "sync.example.test").absoluteString + "&types=\(types)")))
+        let opened = await eventually { h.model.setupReview != nil }
+        XCTAssertTrue(opened)
+
+        await h.model.acceptSetup(session: session(CapabilityTestProtocol.self))
+
+        XCTAssertNotNil(h.model.setupReview)
+        XCTAssertNil(h.model.lastConnectionTest)
+        XCTAssertNil(h.model.appliedConfig.serverURL)
+        XCTAssertFalse(h.model.showsPro, "the review explains it itself")
+    }
+
+    /// A code read on a screen for another kind goes where its link would. As
+    /// with a tapped link, that is a question and nothing more.
+    func testACodeReadAnywhereInTheAppOpensItsOwnScreen() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"))
+        await h.model.start()
+        let before = h.model.appliedConfig
+
+        try h.model.open(IncomingCode(setupLink(host: "sync.example.test").absoluteString))
+        XCTAssertEqual(h.model.setupReview?.serverLabel, "sync.example.test")
+        XCTAssertNil(h.model.pairingLinkPrompt)
+        try h.model.open(IncomingCode(pairingLink(host: "late.example.test").absoluteString))
+        XCTAssertNil(h.model.pairingLinkPrompt, "the first one wins")
+        h.model.dismissSetup()
+
+        try h.model.open(IncomingCode(pairingLink(host: "next.example.test").absoluteString))
+        XCTAssertEqual(h.model.pairingLinkPrompt, .confirm(payload(host: "next.example.test")))
+        XCTAssertNil(h.model.confirmedPairing)
+        h.model.dismissPairingLink()
+
+        try h.model.open(IncomingCode("puls://collection?id=\(user)"))
+        XCTAssertEqual(h.model.sharing.invitation?.id.uuidString.lowercased(), user)
+
+        XCTAssertEqual(h.model.appliedConfig, before)
+        XCTAssertNil(h.model.lastConnectionTest)
+    }
+
+    /// For design review: a first setup, and one with everything to say.
+    func testSetupLinkReviewScreenshots() async throws {
+        let fresh = try await makeModel(pro: false)
+        await fresh.model.start()
+        let first = try await openSetupLink(fresh, host: "sync.example.test")
+
+        let busy = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"))
+        await busy.model.start()
+        let link = pairingLink(host: "sync.example.test").absoluteString
+            .replacingOccurrences(of: "https://sync.example.test", with: "http://192.168.1.20:8080")
+        busy.model.handleIncomingURL(try XCTUnwrap(URL(string: link + "&types=\(weight),HKNotAType")))
+        let opened = await eventually { busy.model.setupReview != nil }
+        XCTAssertTrue(opened)
+        let second = try XCTUnwrap(busy.model.setupReview)
+
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let screens: [(String, SetupLinkReview, AppModel, ColorScheme, DynamicTypeSize)] = [
+            ("Setup link first", first, fresh.model, .light, .large),
+            ("Setup link first dark", first, fresh.model, .dark, .large),
+            ("Setup link large text", first, fresh.model, .light, .accessibility2),
+            ("Setup link replaces", second, busy.model, .light, .large),
+        ]
+        for (name, review, model, scheme, size) in screens {
+            let window = UIWindow(windowScene: scene)
+            window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+            let controller = UIHostingController(rootView: SetupLinkReviewView(opened: review)
+                .environment(model).dynamicTypeSize(size).preferredColorScheme(scheme))
+            window.rootViewController = controller
+            window.makeKeyAndVisible()
+            controller.view.frame = window.bounds
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(300))
+            let attachment = XCTAttachment(image: UIGraphicsImageRenderer(size: window.bounds.size).image { _ in
+                controller.view.drawHierarchy(in: controller.view.bounds, afterScreenUpdates: true)
+            })
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            window.isHidden = true
+        }
+        XCTAssertEqual(busy.model.setupReview, second, "rendering accepts nothing")
+    }
+}
+
+/// A server that knows no such token.
+private final class UnauthorizedTestProtocol: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let response = HTTPURLResponse(url: request.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }
 
 private final class CapabilityTestProtocol: URLProtocol, @unchecked Sendable {

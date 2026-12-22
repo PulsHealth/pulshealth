@@ -62,7 +62,8 @@ extension View {
 
 /// "Paste Pairing Code": the route for a database whose QR code is not in
 /// front of the camera — a terminal on the same device, a payload sent over a
-/// message. Used by the Connections tab’s Database screen.
+/// message. Used by the Connections tab’s Database screen. Like the scanner it
+/// takes every kind of PulsHealth code, not only a pairing code.
 ///
 /// It is the system `PasteButton` rather than a button that reads
 /// `UIPasteboard`: the tap itself is the permission, so iOS shows no
@@ -73,9 +74,8 @@ struct PastePairingCodeRow: View {
     /// user typing — means the complaint below is about a paste that no longer
     /// matters, so it is dropped rather than left next to fields that are fine.
     let urlText: String
-    /// Called with a validated payload; the screen's one pairing function.
-    let onPayload: (PairingPayload) -> Void
-    /// Why the last paste was not a usable pairing code.
+    let onCode: (IncomingCode) -> Void
+    /// Why the last paste was not a usable code.
     @State private var problem: String?
 
     var body: some View {
@@ -100,21 +100,21 @@ struct PastePairingCodeRow: View {
 
     private func paste(_ strings: [String]) {
         // A pasteboard can hold several strings; the first that parses wins,
-        // and the first failure that is at least pairing-code-shaped is the
-        // one worth explaining.
-        var shapedFailure: PairingPayload.Failure?
+        // and the first failure of a code that is at least ours is the one
+        // worth explaining.
+        var unusable: IncomingCode.Failure?
         for text in strings {
-            switch PairingPayload.parse(text) {
-            case .success(let payload):
+            do {
+                let code = try IncomingCode(text)
                 problem = nil
-                onPayload(payload)
+                onCode(code)
                 return
-            case .failure(let failure):
-                if failure != .notAPairingCode, shapedFailure == nil { shapedFailure = failure }
+            } catch {
+                if error != .notAPulsHealthCode, unusable == nil { unusable = error }
             }
         }
         // The token never appears here: no failure description carries one.
-        problem = shapedFailure?.errorDescription
+        problem = unusable?.errorDescription
             ?? "That is not a pairing code. Copy the line starting with puls://pair from your database's pairing block (make pairing), then paste again."
     }
 }

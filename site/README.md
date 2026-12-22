@@ -34,6 +34,11 @@ footer, and search metadata. Local exploration and exports need no account;
 database sync needs a compatible destination; AI tools connect through the database.
 Hosted account calls to action say “Request” because access requires approval.
 
+`/setup/` opens a [setup link](../docs/setup-links.md): it names the server,
+helps the reader install the app and hands the link to it. The link follows the
+`#` and stays in the browser. The page is noindex, outside the sitemap and
+loads no analytics.
+
 Subscription details stay out of the primary navigation; the footer links to
 Pro and `/pricing/`. These two compact
 pages explain full available history, all supported sync types, and the Free

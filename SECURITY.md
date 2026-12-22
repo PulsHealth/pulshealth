@@ -67,7 +67,10 @@ Everything in this repository is in scope, in particular:
   another identity); and any write.
 - **iOS app and `PulsHealthSync`**: handling of the server URL and bearer
   token, including a pairing link (`puls://pair`) changing the server without
-  the confirmation it is supposed to require, and the PulsHealth database's
+  the confirmation it is supposed to require; a setup link (a pairing link that
+  also names data to send) applying anything, or the app contacting its server,
+  before Continue on its review, or that review hiding or misstating the server
+  or the data; and the PulsHealth database's
   sign-in sheet: a payload it did not return filling the fields, or one it did
   being applied without Save & Apply; health data written anywhere
   the user did not ask for — the one intended case is an on-device export,
