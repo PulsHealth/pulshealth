@@ -11,6 +11,8 @@ struct AskForDataView: View {
     @State private var file = FileConnectionDraft()
     @State private var loaded = false
     @State private var problem: String?
+    /// Nothing is called missing before someone tries to go on without it.
+    @State private var triedToCreate = false
     @State private var isBusy = false
     @State private var signsIn = false
     @State private var made: MadeRequest?
@@ -22,10 +24,15 @@ struct AskForDataView: View {
         let expires: Date?
     }
 
-    private var isReady: Bool {
-        let texts = [draft.organizer, draft.purpose, draft.contact] + (draft.isOngoing ? [draft.consent] : [])
-        return !draft.metrics.isEmpty && onceOnly == nil && (draft.isOngoing || !file.sends || !file.endpoint.isEmpty)
-            && !texts.contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    /// What has to be filled in before there can be a link.
+    private var missing: [String] {
+        var fields = [
+            ("your name", draft.organizer), ("what it’s for", draft.purpose), ("a way to reach you", draft.contact),
+        ]
+        if draft.isOngoing { fields.append(("who can see their data", draft.consent)) }
+        if !draft.isOngoing, file.sends { fields.append(("your server’s address", file.endpoint)) }
+        return (draft.metrics.isEmpty ? ["the data"] : [])
+            + fields.filter { $0.1.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.map(\.0)
     }
 
     /// The first type on the list that PulsHealth can't collect.
@@ -36,6 +43,7 @@ struct AskForDataView: View {
 
     private var shownProblem: String? {
         if let onceOnly { return "\(onceOnly) can only be asked for once." }
+        if triedToCreate, !missing.isEmpty { return "Still needed: \(missing.formatted(.list(type: .and)))." }
         if draft.isOngoing, model.sharing.serviceUnavailable { return "PulsHealth can’t take new requests right now." }
         return problem
     }
@@ -76,16 +84,17 @@ struct AskForDataView: View {
                 Section { NavigationLink("Check your account") { UserView(account: model.sharing.account) } }
             }
         }
+        .contentMargins(.top, 12, for: .scrollContent)
         .navigationTitle("Ask for data").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             LinkContinueBar(
-                problem: shownProblem, agreement: nil, isBusy: isBusy, canContinue: isReady,
+                problem: shownProblem, agreement: nil, isBusy: isBusy, canContinue: onceOnly == nil,
                 identifier: "askForData", title: "Create Link", action: create)
         }
         .onAppear { if !loaded { load(); loaded = true } }
         // What was typed waits here until there is a link, or it is emptied.
         .onDisappear { if !isDone { save() } }
-        .onChange(of: draft.mode) { problem = nil }
+        .onChange(of: draft.mode) { problem = nil; triedToCreate = false }
         .onChange(of: model.sharing.accountRevision) { if made?.expires == nil { made = nil } }
         .task(id: draft.isOngoing) { if draft.isOngoing { await model.sharing.account.restore() } }
         .navigationDestination(item: $made) { RequestLinkView(link: $0.link, expires: $0.expires) }
@@ -153,6 +162,8 @@ struct AskForDataView: View {
     }
 
     private func create() {
+        triedToCreate = true
+        guard missing.isEmpty else { return }
         guard draft.isOngoing else { return createFileRequest() }
         guard model.sharing.account.hasSession else { signsIn = true; return }
         Task { await createCollection() }
@@ -222,6 +233,8 @@ struct RequestField: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
             TextField(title, text: $text, prompt: Text("Required"))
+                // The prompt replaces the title, so VoiceOver would hear only that.
+                .accessibilityLabel(title)
         }
     }
 }
@@ -326,7 +339,7 @@ private struct RequestedTypesPicker: View {
             .disabled(metrics.count >= 30 && !isChosen(type.identifier))
         }
         .navigationTitle("Data").navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search)
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
     }
 
     /// A day's total for what adds up over a day, every reading for the rest.
@@ -356,7 +369,7 @@ struct RequestLinkView: View {
                 if let qr {
                     // The image has its own quiet zone.
                     Image(uiImage: qr).interpolation(.none).resizable().scaledToFit()
-                        .frame(maxWidth: 280).clipShape(RoundedRectangle(cornerRadius: 24))
+                        .frame(maxWidth: 340).clipShape(RoundedRectangle(cornerRadius: 24))
                         .accessibilityLabel("PulsHealth request QR code")
                 }
                 if let expires {

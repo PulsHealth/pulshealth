@@ -83,7 +83,10 @@ struct CollectionReviewView: View {
                         if included { selected.insert(id) } else { selected.remove(id) }
                     })
                 Section("How it works") {
-                    LabeledContent("Request", value: request.title)
+                    // Most titles repeat who asks, because the app writes them that way.
+                    if !request.title.localizedCaseInsensitiveContains(request.organizer) {
+                        LabeledContent("Request", value: request.title)
+                    }
                     CollectionTermsRows(request: request)
                     if let days = policy.historyDays, !request.allowsHistory(policy) {
                         LabeledContent("Your plan", value: "Free, last \(days) days")
