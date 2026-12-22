@@ -6,7 +6,7 @@ quantity or category data. They share the Data requests tools with one-time
 
 ## Flows
 
-- **Organizer:** Connections → + → Data requests → Create request, or
+- **Organizer:** Connections → + → Share with someone → Ask someone for their data, or
   the viewer's Data requests page. Choose General request, Group program or Research
   study. Every type supports one-time or ongoing sharing. The iPhone creator
   also offers Export a file for one-time requests; file delivery uses the share
@@ -17,7 +17,7 @@ quantity or category data. They share the Data requests tools with one-time
   a fixed start/end window for ongoing sharing, history for one-time sharing,
   and retention. File delivery asks for dates, metrics,
   file format and an optional receiver. Share the generated invitation link.
-- **Participant:** use Connections → + → Data requests → Open request for either
+- **Participant:** use Connections → + → Share with someone → Scan a code or Paste a link for either
   file-export links or hosted invitations. Hosted requests require sign-in:
   review the recipient, data use, period and retention, select optional metrics,
   and affirm consent. File requests need no account: review the data, dates
@@ -41,7 +41,7 @@ quantity or category data. They share the Data requests tools with one-time
 
 The iPhone has four tabs: Explore, Export, Connections and Settings. Connections
 lists saved personal databases, joined requests and data requests you organize. The plus
-opens Your database, PulsHealth database and Data requests (open or create).
+opens Your server, PulsHealth server and Share with someone (scan, paste or ask).
 Data requests are
 invitation-only by default. Definitions cannot be edited after creation: a
 changed scope needs a new request and new consent. The creator is the sole
