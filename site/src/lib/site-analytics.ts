@@ -18,12 +18,13 @@ export function trackSiteEvent(name: SiteEvent, data?: {placement: string}) {
 }
 
 /**
- * `/setup/` carries a setup link after the `#`, token included. The tracker is
- * told to leave that part of an address out; this page does not rely on it, and
- * neither loads the tracker nor sends an event.
+ * `/setup/` and `/once/` carry a link after the `#`, token included, and
+ * `/link-builder/` is where one is made. The tracker is told to leave that part
+ * of an address out; these pages do not rely on it, and neither load the
+ * tracker nor send an event.
  */
 export function isUnmeasuredPage(pathname: string): boolean {
-  return pathname.replace(/\/$/, "") === "/setup";
+  return ["/setup", "/once", "/link-builder"].includes(pathname.replace(/\/$/, ""));
 }
 
 export function sanitizeSitePayload(type: string, payload: Record<string, unknown>, pathname: string): Record<string, unknown> | false {

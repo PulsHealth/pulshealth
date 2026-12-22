@@ -91,7 +91,7 @@ export const DOCS: DocEntry[] = [
     title: "Setup links",
     repoPath: "docs/setup-links.md",
     description:
-      "Send people one link that connects PulsHealth to your server and asks for the Health data you need: the format, an example and what they see.",
+      "Send people one link that asks for the Health data you need on your server, ongoing or once: the format, an example and what they see.",
     group: "Reference",
   },
   {

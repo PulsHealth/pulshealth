@@ -54,6 +54,8 @@ public struct PairingPayload: Sendable, Equatable {
         case invalidServerURL(ServerURLValidation.Failure)
         /// `user` is present but is not a UUID.
         case invalidUserID
+        /// A one-time link (`OneTimeLink`), which must never connect a server.
+        case oneTimeLink
 
         public var errorDescription: String? {
             switch self {
@@ -69,6 +71,9 @@ public struct PairingPayload: Sendable, Equatable {
                     .trimmingCharacters(in: .whitespaces)
             case .invalidUserID:
                 return "The pairing code's user ID is not a UUID."
+            case .oneTimeLink:
+                return "This link sends one copy of your data and doesn’t connect a database. "
+                    + "Open it under Connections → Add a connection → Data requests → Open request."
             }
         }
     }
@@ -77,7 +82,20 @@ public struct PairingPayload: Sendable, Equatable {
     /// `URLComponents`, so `url=https%3A%2F%2Fhost%3A8080` arrives as
     /// `https://host:8080`.
     public static func parse(_ text: String) -> Result<PairingPayload, Failure> {
-        guard let candidate = payloadText(in: text) ?? linkOnSetupPage(text),
+        let result = items(in: text, host: host, page: "/setup")
+        if case .failure(.notAPairingCode) = result, OneTimeLink.recognizes(text) {
+            return .failure(.oneTimeLink)
+        }
+        return result.map { $0.payload }
+    }
+
+    /// The payload of a `puls://<host>?…` link, or of the pulshealth.com page
+    /// that carries one, with every item the link has. `OneTimeLink` reads its
+    /// own host and page through here, so both kinds follow the same rules.
+    static func items(
+        in text: String, host: String, page: String
+    ) -> Result<(payload: PairingPayload, values: [String: String]), Failure> {
+        guard let candidate = payloadText(in: text) ?? link(to: host, onPage: page, in: text),
               let components = URLComponents(string: candidate),
               components.scheme?.lowercased() == scheme,
               (components.host ?? "").lowercased() == host
@@ -119,22 +137,22 @@ public struct PairingPayload: Sendable, Equatable {
         }
         guard let uuid = UUID(uuidString: rawUser) else { return .failure(.invalidUserID) }
 
-        return .success(
-            PairingPayload(
-                serverURL: url, token: rawToken, userID: uuid.uuidString.lowercased(),
-                selection: SetupSelection(
-                    types: values["types"], daily: values["daily"], workouts: values["workouts"])))
+        let payload = PairingPayload(
+            serverURL: url, token: rawToken, userID: uuid.uuidString.lowercased(),
+            selection: SetupSelection(
+                types: values["types"], daily: values["daily"], workouts: values["workouts"]))
+        return .success((payload, values))
     }
 
-    /// The pairing link inside `https://pulshealth.com/setup/#url=…`, the page
-    /// that opens a setup link for someone who may not have the app yet. That
-    /// is the address people are sent, so it is also what they scan or paste
-    /// here. The values follow the `#`, the part of an address a browser never
-    /// sends to the site.
-    private static func linkOnSetupPage(_ text: String) -> String? {
+    /// The link inside `https://pulshealth.com/setup/#url=…`, the page that
+    /// opens a setup link (`/once/` opens a one-time link) for someone who may
+    /// not have the app yet. That is the address people are sent, so it is also
+    /// what they scan or paste here. The values follow the `#`, the part of an
+    /// address a browser never sends to the site.
+    private static func link(to host: String, onPage path: String, in text: String) -> String? {
         guard let page = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
               page.scheme?.lowercased() == "https", page.host?.lowercased() == "pulshealth.com",
-              ["/setup", "/setup/"].contains(page.path),
+              [path, path + "/"].contains(page.path),
               let items = page.percentEncodedFragment, !items.isEmpty
         else { return nil }
         return "\(scheme)://\(host)?\(items)"

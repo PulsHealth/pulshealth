@@ -12,6 +12,8 @@ enum IncomingCode: Equatable {
     case request(link: String)
     /// A database's pairing code, or a setup link when it names data to send.
     case pairing(PairingPayload)
+    /// A link that asks for one copy of some data.
+    case once(OneTimeLink)
 
     enum Failure: LocalizedError, Equatable {
         /// Some other code or text altogether.
@@ -22,7 +24,7 @@ enum IncomingCode: Equatable {
         var errorDescription: String? {
             switch self {
             case .notAPulsHealthCode:
-                "This isn’t a PulsHealth code. PulsHealth can open setup links, pairing codes and data requests."
+                "This isn’t a PulsHealth code. PulsHealth can open setup links, one-time links, pairing codes and data requests."
             case .unusable(let reason): reason
             }
         }
@@ -32,6 +34,13 @@ enum IncomingCode: Equatable {
         if let link = Self.requestLink(in: text) {
             do { _ = try RequestInvitation(link) } catch { throw .unusable(error.localizedDescription) }
             self = .request(link: link)
+            return
+        }
+        if OneTimeLink.recognizes(text) {
+            switch OneTimeLink.parse(text) {
+            case .success(let link): self = .once(link)
+            case .failure(let failure): throw .unusable(failure.localizedDescription)
+            }
             return
         }
         switch PairingPayload.parse(text) {

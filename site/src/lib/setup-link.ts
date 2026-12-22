@@ -1,11 +1,14 @@
 /**
- * Reads the address of `/setup/`, the page a setup link is shared as:
+ * Reads the address of `/setup/`, the page a setup link is shared as, and of
+ * `/once/`, the page of a one-time link:
  *
  *   https://pulshealth.com/setup/#url=…&token=…&user=…&types=…
+ *   https://pulshealth.com/once/#url=…&token=…&user=…&types=…&from=…&to=…
  *
- * and turns it into the `puls://pair?…` link the app opens. The format is
- * `docs/setup-links.md`; the rules are the app's (`PairingPayload`,
- * `ServerURLValidation`), so a link this page accepts is one the app accepts.
+ * and turns it into the `puls://pair?…` or `puls://once?…` link the app opens.
+ * The format is `docs/setup-links.md`; the rules are the app's
+ * (`PairingPayload`, `OneTimeLink`, `ServerURLValidation`), so a link these
+ * pages accept is one the app accepts.
  *
  * Everything after the `#` stays in the browser. It holds the token, so it must
  * never be put in a request, a log or an analytics event.
@@ -25,11 +28,17 @@ export type SetupLink =
       appLink: string;
     };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** The optional items that name the data to send, in the order they are written. */
-const DATA_ITEMS = ["types", "daily", "workouts"] as const;
+export type LinkKind = "setup" | "once";
 
-export function readSetupLink(hash: string): SetupLink {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The items after the first three, in the order they are written. */
+const DATA_ITEMS: Record<LinkKind, readonly string[]> = {
+  setup: ["types", "daily", "workouts"],
+  once: ["types", "daily", "workouts", "from", "to"],
+};
+const APP_HOST: Record<LinkKind, string> = { setup: "pair", once: "once" };
+
+export function readSetupLink(hash: string, kind: LinkKind = "setup"): SetupLink {
   const items = hash.replace(/^#/, "");
   if (!items) return { state: "none" };
 
@@ -50,11 +59,12 @@ export function readSetupLink(hash: string): SetupLink {
   const token = values.get("token");
   const user = values.get("user") ?? "";
   if (!server || !token || !UUID.test(user)) return { state: "broken" };
+  if (kind === "once" && !isWholeOneTimeLink(values)) return { state: "broken" };
 
   // Built from the values read above, never by passing the text along, so the
   // app is sent to the server this page shows.
   const link = [["url", server.href], ["token", token], ["user", user]];
-  for (const name of DATA_ITEMS) {
+  for (const name of DATA_ITEMS[kind]) {
     const value = values.get(name);
     if (value) link.push([name, value]);
   }
@@ -62,8 +72,24 @@ export function readSetupLink(hash: string): SetupLink {
     state: "ready",
     server: server.label,
     encrypted: server.encrypted,
-    appLink: `puls://pair?${link.map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join("&")}`,
+    appLink: `puls://${APP_HOST[kind]}?${link.map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join("&")}`,
   };
+}
+
+/** One copy has to say what it is a copy of, and its dates have to be dates. */
+function isWholeOneTimeLink(values: Map<string, string>): boolean {
+  const names = (item: string) => (values.get(item) ?? "").split(",").some((entry) => entry.trim());
+  if (!names("types") && !names("daily")) return false;
+  const [from, to] = [values.get("from"), values.get("to")];
+  if ((from !== undefined && !isDay(from)) || (to !== undefined && !isDay(to))) return false;
+  return !from || !to || from <= to;
+}
+
+/** `yyyy-mm-dd`, of a day that exists. */
+export function isDay(text: string): boolean {
+  if (!/^(19|20)\d{2}-\d{2}-\d{2}$/.test(text)) return false;
+  const day = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(text);
 }
 
 function readServer(text: string): { href: string; label: string; encrypted: boolean } | undefined {
