@@ -110,7 +110,7 @@ struct ExploreView: View {
                 Button("Grant Health Access") {
                     Task { await model.requestAccessForEnabledTypesIfNeeded() }
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .controlSize(.small)
                 authorizationHint
             }
@@ -167,8 +167,6 @@ struct ExploreView: View {
             ForEach(visibleGroups, id: \.self) { group in
                 Section {
                     categoryRows(group, types: visibleTypes(in: group))
-                } header: {
-                    if group == visibleGroups.first { Text("Health Categories") }
                 }
                 .listSectionSpacing(12)
             }
@@ -342,7 +340,6 @@ struct ExploreView: View {
                 factsLoaded: explore.quickFactsLoaded,
                 isRunning: explore.isRunning(descriptor.identifier),
                 status: model.syncStatus(for: descriptor.identifier),
-                hasServer: !model.connections.isEmpty,
                 showsCategory: showsCategory)
         }
     }
@@ -363,6 +360,8 @@ enum ExploreSort: String, CaseIterable, Identifiable {
     }
 }
 
+/// A type's name and how fresh it is; the rest is on its own page. Its symbol
+/// has no tile, so a type never looks like the category above it.
 private struct ExploreTypeRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let descriptor: HealthTypeDescriptor
@@ -371,10 +370,6 @@ private struct ExploreTypeRow: View {
     let factsLoaded: Bool
     let isRunning: Bool
     let status: TypeSyncStatus?
-    /// A synced count means nothing without a server: an enabled type has a
-    /// status either way, and on a server-less install it only ever said
-    /// "0 synced".
-    let hasServer: Bool
     let showsCategory: Bool
 
     private var hasData: Bool { facts?.latestStart != nil || profile != nil }
@@ -383,46 +378,47 @@ private struct ExploreTypeRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TypeIcon(descriptor)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(descriptor.displayName)
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
-            if isRunning {
-                ProgressView().controlSize(.small)
-            }
-            if let status, status.isPaused {
-                Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
-                    .accessibilityLabel(status.pausedUntilText ?? "Paused")
+            Image(systemName: descriptor.symbol)
+                .font(.body.weight(.medium))
+                .foregroundStyle(descriptor.group.color)
+                .frame(width: 36)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityHidden(true)
+            // The largest text sizes leave no room for both on one line.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+            layout {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(descriptor.displayName)
+                    if showsCategory {
+                        Text(descriptor.group.rawValue)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                state
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 5)
         .contentShape(Rectangle())
         .opacity(muted ? 0.55 : 1)
     }
 
-    private var detail: String {
-        var parts: [String] = []
-        if showsCategory { parts.append(descriptor.group.rawValue) }
-        if let profile {
-            parts.append("\(profile.sampleCount.compactString) samples")
-            if let scope = profileScope(profile) { parts.append(scope) }
-            if let last = profile.latestStart { parts.append("last \(last.relativeString)") }
-        } else if let facts, let first = facts.earliestStart {
-            parts.append("Data since \(first.formatted(.dateTime.year()))")
-            parts.append("Ready to analyze")
-        } else if facts != nil {
-            parts.append("No data")
-        } else if let status, hasServer {
-            parts.append("\(status.state.totalSamplesExported.compactString) synced")
-        } else {
-            parts.append(kindLabel(descriptor.kind))
+    @ViewBuilder private var state: some View {
+        if isRunning {
+            ProgressView().controlSize(.small)
+        } else if let status, status.isPaused {
+            Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
+                .accessibilityLabel(status.pausedUntilText ?? "Paused")
+        } else if let last = facts?.latestStart ?? profile?.latestStart {
+            Text(last.relativeString)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else if muted {
+            Text("No data")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
-        return parts.joined(separator: " · ")
     }
 }

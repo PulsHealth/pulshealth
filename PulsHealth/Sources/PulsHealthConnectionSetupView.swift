@@ -25,7 +25,7 @@ struct PulsHealthConnectionSetupView: View {
                             Text(connecting ? "Signing in…" : "Sign in")
                         }.frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .filledButtonStyle()
                     .controlSize(.large)
                     .disabled(connecting)
                     if let problem { ConnectionNotice(title: "Couldn’t connect", message: problem) }

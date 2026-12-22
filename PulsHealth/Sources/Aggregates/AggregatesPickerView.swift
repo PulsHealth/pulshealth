@@ -1,7 +1,7 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Connections → Aggregates → Edit, and Export → Aggregated types: the measurements
+/// Connections → Aggregates → Edit, and Export → Totals and averages: the measurements
 /// by category, searchable, laid out like the raw picker. A row works like a
 /// calendar in the Calendar app's list: tapping it adds the type with its
 /// daily default or removes it, and a selected row's ⓘ opens the type's page
@@ -20,7 +20,7 @@ struct AggregatesPickerView: View {
                 searchResultsSection
             }
         }
-        .navigationTitle("Aggregates")
+        .navigationTitle(scope == .export ? "Totals and averages" : "Aggregates")
         .searchable(
             text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Search measurements")
@@ -84,10 +84,6 @@ struct AggregatesPickerView: View {
                     }
                 }
             }
-        } header: {
-            Text("Health Categories")
-        } footer: {
-            Text("Only measurements can be aggregated. Each one you add starts with a daily total or average.")
         }
     }
 
@@ -121,8 +117,6 @@ private struct AggregateCategoryView: View {
                 }
             } header: {
                 Text("\(types.count { list.contains(type: $0.identifier) }) of \(types.count) aggregated")
-            } footer: {
-                Text("Tap a type to add it with its daily total or average. Tap ⓘ to add more.")
             }
         }
         .navigationTitle(group.rawValue)
@@ -131,8 +125,8 @@ private struct AggregateCategoryView: View {
     }
 }
 
-/// A category in either picker: its symbol and name in the category's
-/// colour, and how many of its types are chosen.
+/// A category in any picker: its tile, its name, and how many of its types
+/// are chosen.
 struct PickerCategoryRow: View {
     let group: HealthTypeDescriptor.Group
     let total: Int
@@ -140,13 +134,9 @@ struct PickerCategoryRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: group.symbol)
-                .font(.body)
-                .foregroundStyle(group.color)
-                .frame(width: 28)
+            TypeIcon(group)
             Text(group.rawValue)
                 .fontWeight(.semibold)
-                .foregroundStyle(group.color)
             Spacer()
             if selected > 0 {
                 Text("\(selected) of \(total)")

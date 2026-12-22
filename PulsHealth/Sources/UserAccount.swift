@@ -184,7 +184,7 @@ final class UserAccount {
     func collectionCommand<Value: Decodable, Body: Encodable>(_ body: Body) async throws -> CollectionResponse<Value> {
         guard !busy else { throw AccountError("Wait for account sign-in or sign-out to finish, then try again.") }
         // Read Keychain anew so a sign-out in another screen cannot leave a stale session in use.
-        guard let credential = try credentials.token() else { throw AccountError("Sign in from Settings → User first.") }
+        guard let credential = try credentials.token() else { throw AccountError("Sign in from Settings → Profile first.") }
         return try await request("POST", token: credential, body: body, path: "collections")
     }
 

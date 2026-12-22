@@ -126,7 +126,7 @@ struct CollectionReviewView: View {
                 NavigationLink { SharingDetailView(enrollmentID: existing.id) } label: {
                     Text("Open Your Connection").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 if model.sharing.hiddenConnections.contains(existing.id) {
                     Button { model.sharing.restoreConnection(existing.id) } label: {
                         Text("Show It in Connections Again").frame(maxWidth: .infinity)

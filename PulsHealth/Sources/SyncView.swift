@@ -146,7 +146,7 @@ struct SyncView: View {
                 .accessibilityHidden(true)
         } content: {
             Button("Resume") { changePause { await $0.resume() } }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .disabled(isChangingPause)
         }
     }
@@ -331,7 +331,7 @@ struct SyncView: View {
         .buttonStyle(.bordered)
 
         Button("View Pro") { model.showPro(model.syncProContext) }
-            .buttonStyle(.borderedProminent)
+            .filledButtonStyle()
     }
 
     private var syncNowSection: some View {

@@ -423,7 +423,7 @@ The [hosted operations runbook](docs/hosted-operations.md) defines operator acce
 
 ## Optional iPhone account access
 
-Settings → User signs in independently of Health sync. A same-origin protected
+Settings → Profile signs in independently of Health sync. A same-origin protected
 browser POST issues a five-minute one-use code with a SHA-256 PKCE challenge;
 the handoff is bound to the live authorizing browser session and cascades away
 on its revocation or password reset. Exchange locks the account before a fresh

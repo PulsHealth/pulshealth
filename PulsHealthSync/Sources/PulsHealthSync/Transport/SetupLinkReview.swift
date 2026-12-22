@@ -227,7 +227,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     /// `configuration`: the connection's applied one when the link names a
     /// server already in use, and otherwise an empty one.
     ///
-    /// The profile on Settings → User (name, email, date of birth, sex) belongs
+    /// The profile on Settings → Profile (name, email, date of birth, sex) belongs
     /// to the database it was entered for. A link to another one must not carry
     /// it there, whatever `configuration` held: nothing on the review asked, and
     /// the server on the other end may be someone else's.

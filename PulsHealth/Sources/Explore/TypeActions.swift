@@ -249,7 +249,7 @@ struct TypeDataSelectionSheet: View {
                         else { save() }
                     }
                     .frame(maxWidth: .infinity)
-                    .buttonStyle(.borderedProminent)
+                    .filledButtonStyle()
                     .disabled(!canSave)
                     .accessibilityIdentifier(scope == .export ? "typeActions.selectExport" : "typeActions.stageSync")
                     if scope == .sync {

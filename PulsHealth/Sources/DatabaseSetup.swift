@@ -117,7 +117,7 @@ struct DatabaseSetup: Equatable {
             guard var draft = signedIn else { return false }
             draft.commit(to: &configuration)
             // The paired user ID is in the configuration draft now; holding on
-            // to it would overwrite a later edit on the User page.
+            // to it would overwrite a later edit on the Profile page.
             draft.markCommitted()
             signedIn = draft
         case .own:

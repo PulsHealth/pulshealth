@@ -641,7 +641,7 @@ final class ServerModel: Identifiable {
     }
 
     /// The Settings twin of `hasPendingChanges`: true while a field Settings
-    /// or its User page edits differs from what's applied. Settings shows its
+    /// or its Profile page edits differs from what's applied. Settings shows its
     /// Save & Apply only then — including for User edits left unsaved when
     /// that page was popped.
     var hasPendingSettingsChanges: Bool {
