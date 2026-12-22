@@ -50,7 +50,6 @@ final class ExportOptionsTests: XCTestCase {
         XCTAssertEqual(draft.csvOptions.dateFormat, .unixMilliseconds)
         XCTAssertFalse(draft.csvOptions.readableTypeNames)
         XCTAssertTrue(draft.csvOptions.includeRecordIDs)
-        XCTAssertTrue(draft.optionChanges.isEmpty)
         XCTAssertFalse(draft.csvOptions.includeSourceDetails)
         XCTAssertFalse(draft.csvOptions.includeMetadata)
         XCTAssertNil(draft.csvOptions.rowsPerFile)
@@ -65,7 +64,6 @@ final class ExportOptionsTests: XCTestCase {
         first.draft.csvOptions.dateFormat = .dateTime
         first.draft.csvOptions.includeRecordIDs = false
         first.draft.zipped = true
-        XCTAssertEqual(first.draft.optionChanges, ["Date and time", "No record IDs", "ZIP"])
 
         let next = ExportModel(defaults: defaults)
         XCTAssertEqual(next.draft.csvOptions, first.draft.csvOptions)

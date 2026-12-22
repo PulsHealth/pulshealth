@@ -370,21 +370,6 @@ struct ExportDraft: Equatable {
         customEnd = now
     }
 
-    /// The CSV options that differ from the usual file, in a few words each.
-    var optionChanges: [String] {
-        let usual = ExportCSVOptions()
-        return [
-            csvOptions.dateFormat != usual.dateFormat ? csvOptions.dateFormat.title : nil,
-            csvOptions.readableTypeNames ? "Readable type names" : nil,
-            csvOptions.includeRecordIDs ? nil : "No record IDs",
-            csvOptions.includeSourceDetails ? "Source and device details" : nil,
-            csvOptions.includeMetadata ? "Sample metadata" : nil,
-            csvOptions.layout != usual.layout ? csvOptions.layout.title : nil,
-            csvOptions.rowsPerFile != nil ? "Split tables" : nil,
-            zipped ? "ZIP" : nil,
-        ].compactMap { $0 }
-    }
-
     var selectedTypeCount: Int { types.union(aggregates.map(\.typeIdentifier)).count }
 
     func selection() -> ExportSelection {

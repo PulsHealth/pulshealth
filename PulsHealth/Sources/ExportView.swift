@@ -206,7 +206,7 @@ struct ExportView: View {
             .labelsHidden()
             // Same height for every format: JSON has nothing else to choose.
             if export.draft.format == .csv {
-                NavigationLink { ExportOptionsView() } label: { optionsRow }
+                NavigationLink("More options") { ExportOptionsView() }
             } else {
                 Toggle("Zip into one file", isOn: $export.draft.zipped)
             }
@@ -214,19 +214,6 @@ struct ExportView: View {
             Text("Format")
         } footer: {
             if let formatExplanation { Text(formatExplanation) }
-        }
-    }
-
-    /// More options, and what is set there when it is not the usual file.
-    private var optionsRow: some View {
-        let changes = model.export.draft.optionChanges
-        return VStack(alignment: .leading, spacing: 2) {
-            Text("More options")
-            if !changes.isEmpty {
-                // Wraps between choices, never inside one.
-                Text(changes.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: ", "))
-                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-            }
         }
     }
 
