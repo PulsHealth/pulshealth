@@ -43,7 +43,8 @@ extension CollectionRequest {
             + (hasOpenRetention
                 ? "What you already sent stays with PulsHealth until you request its deletion."
                 : "PulsHealth deletes each reading \(retentionDays) days after it arrived.")
-            + " Ask \(asker) about copies they downloaded."
+            + (DataRequest.given(contact) == nil
+                ? " Copies they downloaded are theirs to keep or delete." : " Ask \(asker) about copies they downloaded.")
     }
 }
 

@@ -54,11 +54,10 @@ struct ConnectionDraft: Codable {
         let kept = retention == CollectionRequest.openRetention
             ? "No time is set for how long PulsHealth keeps your data."
             : "PulsHealth keeps each reading for \(retention) days after it arrives."
-        let asker = organizer.isEmpty ? "whoever made this request" : organizer
         return [
             purpose.isEmpty ? nil : "What it’s for: \(purpose)",
             consent.isEmpty ? nil : "Who can see your data: \(consent)",
-            "\(kept) You can stop at any time, and ask \(asker) to delete what you sent.",
+            "\(kept) You can stop at any time, and ask in the app for what you sent to be deleted.",
         ].compactMap { $0 }.joined(separator: "\n")
     }
 }
