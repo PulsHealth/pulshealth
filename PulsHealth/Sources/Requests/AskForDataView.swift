@@ -145,8 +145,11 @@ struct AskForDataView: View {
     @ViewBuilder private var collection: some View {
         LabeledContent("Sent to", value: "PulsHealth server")
         Picker("Kept for", selection: $draft.retention) {
-            // A draft may hold a number that is not on the menu.
-            ForEach(Set([7, 30, 90, 180, 365, draft.retention]).sorted(), id: \.self) { Text("\($0) days").tag($0) }
+            // A draft may hold a number that is not on the menu. No set time is
+            // the highest, so it comes last.
+            ForEach(Set([7, 30, 90, 180, 365, CollectionRequest.openRetention, draft.retention]).sorted(), id: \.self) {
+                Text($0 == CollectionRequest.openRetention ? "Not specified" : "\($0) days").tag($0)
+            }
         }
     }
 

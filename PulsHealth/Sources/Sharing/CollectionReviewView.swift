@@ -23,12 +23,24 @@ extension CollectionRequest {
         var notes = [
             "\(organizer) wrote this request. PulsHealth hasn’t checked who they are. Contact: \(contact)",
             "They see a code for you. Your name, email and the names of your apps and devices are not sent to them.",
-            "PulsHealth keeps each reading for \(retentionDays) days after it arrives. Copies they download are theirs to keep or delete.",
+            (hasOpenRetention
+                ? "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account."
+                : "PulsHealth keeps each reading for \(retentionDays) days after it arrives.")
+                + " Copies they download are theirs to keep or delete.",
         ]
         if metrics.contains(where: { $0.function != "raw" }) {
             notes.append("Daily numbers cover finished days only.")
         }
         return notes
+    }
+
+    /// Before withdrawing, which stops what is sent but deletes nothing.
+    var withdrawalNote: String {
+        "Nothing more is sent. "
+            + (hasOpenRetention
+                ? "What you already sent stays with PulsHealth until you request its deletion."
+                : "PulsHealth deletes each reading \(retentionDays) days after it arrived.")
+            + " Ask \(organizer) about copies they downloaded."
     }
 }
 
@@ -41,7 +53,8 @@ struct CollectionTermsRows: View {
     var body: some View {
         LabeledContent("How often", value: request.isOnce ? "Once" : "Keeps sending")
         LabeledContent("Dates", value: dates)
-        LabeledContent("Kept for", value: "\(request.retentionDays) days, by PulsHealth")
+        LabeledContent(
+            "Kept for", value: request.hasOpenRetention ? "Not specified" : "\(request.retentionDays) days, by PulsHealth")
     }
 
     private var dates: String {

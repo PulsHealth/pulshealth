@@ -384,9 +384,10 @@ background.
 Data requests are a separate, opt-in account feature. An organizer can
 create a request for a person, group or study, with a purpose, contact, consent
 text, specific quantity/category types, raw records or daily summaries, a start,
-an end date or none, and a retention period. One with no end date keeps
-collecting until you stop or the organizer closes it, and says so before you
-agree. Opening an invitation does not read or upload Health data. After you explicitly approve, the app sends only
+an end date or none, and a retention period or none. One with no end date keeps
+collecting until you stop or the organizer closes it. One with no retention
+period keeps what you sent until the organizer deletes it at your request or
+either of you deletes the account. Both say so before you agree. Opening an invitation does not read or upload Health data. After you explicitly approve, the app sends only
 the selected scope to the PulsHealth account server for that organizer.
 
 Each enrollment has a separate upload credential in the device-bound Keychain

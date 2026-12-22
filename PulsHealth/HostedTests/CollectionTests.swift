@@ -197,6 +197,23 @@ final class CollectionTests: XCTestCase {
         request.endAt = Int64(start.addingTimeInterval(86400).timeIntervalSince1970 * 1000)
         XCTAssertFalse(request.hasNoEnd); XCTAssertNotNil(request.period?.end)
     }
+    func testRequestThatSetsNoTimeForKeepingDataSaysSo() {
+        var request = CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "general", purpose: "Test", contact: "contact@example.org", consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
+        XCTAssertFalse(request.hasOpenRetention)
+        XCTAssertTrue(request.privacyNotes.contains { $0.contains("for 90 days") })
+        XCTAssertTrue(request.withdrawalNote.contains("90 days"))
+        request.retentionDays = CollectionRequest.openRetention
+        XCTAssertTrue(request.privacyNotes.contains { $0.hasPrefix("No time is set") && $0.hasSuffix("theirs to keep or delete.") })
+        for text in request.privacyNotes + [request.withdrawalNote] {
+            XCTAssertFalse(text.contains("days after"), "a hundred years is how it is stored, not what anyone reads")
+        }
+        var draft = ConnectionDraft()
+        XCTAssertEqual(draft.retention, 90, "a set time stays the usual choice")
+        XCTAssertTrue(draft.consentText.contains("for 90 days"))
+        draft.retention = CollectionRequest.openRetention
+        XCTAssertTrue(draft.consentText.contains("No time is set"))
+        XCTAssertFalse(draft.consentText.contains("36500"))
+    }
     func testRestartPreservesRawAndAggregateProgress() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

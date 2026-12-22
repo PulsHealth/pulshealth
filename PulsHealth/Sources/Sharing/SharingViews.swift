@@ -53,7 +53,7 @@ struct SharingDetailView: View {
                     }.disabled(model.sharing.busy)
                     .confirmationDialog("Withdraw from \(e.request.organizer)?", isPresented: $confirmStop, titleVisibility: .visible) {
                         Button("Withdraw", role: .destructive) { Task { await model.sharing.change("stop", enrollment: e) } }
-                    } message: { Text("Nothing more is sent. PulsHealth deletes each reading \(e.request.retentionDays) days after it arrived. Ask \(e.request.organizer) about copies they downloaded.") }
+                    } message: { Text(e.request.withdrawalNote) }
                     .confirmationDialog("Finish this contribution?", isPresented: $confirmFinish, titleVisibility: .visible) {
                         Button("Finish contribution") { Task { await model.sharing.change("finish", enrollment: e) } }
                     } message: { Text("Anything not sent yet stays on this iPhone.") }
