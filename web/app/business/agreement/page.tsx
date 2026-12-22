@@ -4,7 +4,9 @@ import Link from "next/link";
 import { startSigning } from "@/app/business/actions";
 import { ActionForm } from "@/components/business/client";
 import { SetupFrame } from "@/components/business/Frame";
-import { requireStaff } from "@/lib/business/staff";
+import { NoticeField } from "@/components/business/NoticeField";
+import { readNotice } from "@/lib/business/collections";
+import { read, requireStaff } from "@/lib/business/staff";
 import { BOXES } from "@/lib/business/terms";
 
 export const dynamic = "force-dynamic";
@@ -13,19 +15,21 @@ export const metadata: Metadata = { title: "Before you invite anyone — PulsHea
 const HOLDS: [string, string, string][] = [
   ["Health readings", "Yes", "Never"],
   ["Workout routes", "Yes", "Never"],
-  ["Names or emails, and your IDs", "Yes", "Yes"],
-  ["When a phone last sent, and how much", "Yes", "Yes"],
+  ["Names, emails and your IDs", "Yes", "Yes"],
+  ["Time and size of the last delivery", "Yes", "Yes"],
   ["Which data types arrive", "Yes", "Yes"],
 ];
 
 export default async function AgreementPage() {
-  const { org } = await requireStaff();
+  const staff = await requireStaff();
+  const { org } = staff;
+  const notice = await read(staff, readNotice);
   return (
     <SetupFrame org={org}>
       <div className="biz-page" style={{ paddingTop: 48 }}>
         <div>
           <h1>Before you invite anyone</h1>
-          <p className="biz-lead">Health data goes from people’s iPhones straight to your server. You decide what to collect and why, so you are the one responsible for it.</p>
+          <p className="biz-lead">Health data goes straight from each iPhone to your server. You are responsible for it.</p>
         </div>
         <div className="biz-cols" style={{ alignItems: "flex-start" }}>
           <div className="biz-panel" style={{ flex: "3 1 480px" }}>
@@ -36,14 +40,14 @@ export default async function AgreementPage() {
                     <input type="checkbox" name={b.name} value="yes" required />
                     <span>
                       <span style={{ fontWeight: 500 }}>{b.label}</span>
-                      <br />
-                      <span className="biz-small biz-muted">{b.detail} {b.link && <Link className="biz-link" href={b.link[1]} target="_blank">{b.link[0]}</Link>}</span>
+                      {b.links.length > 0 && <><br /><span className="biz-row biz-small" style={{ gap: 16 }}>{b.links.map(([label, href]) => <Link key={href} className="biz-link" href={href} target="_blank">{label}</Link>)}</span></>}
                     </span>
                   </label>
                 ))}
               </div>
-              <label className="biz-field"><span>Your privacy notice, shown on every invitation</span><input className="biz-input" name="privacy" type="url" required maxLength={500} defaultValue={org.privacyUrl ?? ""} placeholder="https://example.com/privacy" /></label>
-              <label className="biz-field"><span>Your own consent text, optional</span><textarea className="biz-input" name="consent" rows={4} maxLength={5000} defaultValue={org.consentText} placeholder="What you use the data for, how long you keep it, and what happens when someone leaves" /></label>
+              <NoticeField url={org.privacyUrl} text={notice} />
+              <label className="biz-field"><span>Consent text (optional)</span><textarea className="biz-input" name="consent" rows={3} maxLength={5000} defaultValue={org.consentText} placeholder="How you use the data and how long you keep it" /></label>
+              <label className="biz-field"><span>Your name</span><input className="biz-input" name="name" required maxLength={120} autoComplete="name" /></label>
             </ActionForm>
           </div>
           <div className="biz-panel flush" style={{ flex: "2 1 340px" }}>

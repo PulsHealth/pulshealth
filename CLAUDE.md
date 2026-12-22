@@ -568,7 +568,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   and never log an address.
 
 - **PulsHealth for businesses never holds a reading** (`docs/business.md`,
-  `web/lib/business/`, `036_business.sql`; off unless `WEB_BUSINESS`). Phones
+  `web/lib/business/`, `036_business.sql`, `037_business_notice.sql`; off unless `WEB_BUSINESS`). Phones
   send to the business's own server; here they only check in, and `phone.ts`
   refuses any field it does not name. Every business read or write goes through
   `inOrg(orgId, q => …)` as `business_app`, whose row-level security depends on

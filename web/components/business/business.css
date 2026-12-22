@@ -82,6 +82,14 @@ textarea.biz-input { resize: vertical; }
 .biz-item:first-child { border-top: 0; }
 .biz-item > .grow { flex: 1 1 200px; min-width: 0; }
 .biz-item.sub { padding-left: 24px; }
+.biz-group { border-top: 1px solid var(--border); }
+.biz-fold { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.biz-fold > span:first-child { width: 12px; color: var(--faint); }
+.biz-fold b, .biz-fold b + span { display: block; font-weight: 500; }
+.biz-fold b + span { font-weight: 400; }
+.biz-ai { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 12px; }
+.biz-ai summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+button.biz-pill { background: none; cursor: pointer; font-family: inherit; }
 
 .biz-msg { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong); font-size: 14px; line-height: 20px; }
 .biz-msg.error { border-color: #ff7b7266; color: #ffb3ad; }
@@ -103,7 +111,7 @@ textarea.biz-input { resize: vertical; }
 .biz-tablehead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 20px; }
 .biz-tablefoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 14px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
 .biz-pill { min-height: 34px; padding: 0 13px; border-radius: 17px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--fg-soft) !important; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-.biz-pill[aria-current="true"] { background: var(--panel-strong); border-color: var(--border-strong); color: var(--accent) !important; }
+.biz-pill[aria-current="true"], .biz-pill[aria-pressed="true"] { background: var(--panel-strong); border-color: var(--border-strong); color: var(--accent) !important; }
 .biz-status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .biz-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
 .biz-status.good i { background: var(--good); }

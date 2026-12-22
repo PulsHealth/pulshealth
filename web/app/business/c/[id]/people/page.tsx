@@ -128,7 +128,7 @@ export default async function PeoplePage({ params, searchParams }: { params: Pro
             {at > 1 && <Link className="biz-link" href={link({ page: String(at - 1) })}>Previous</Link>}
             {at < pages && <Link className="biz-link" href={link({ page: String(at + 1) })}>Next</Link>}
           </span>
-          <span>Health values never appear here. They go straight to your server.</span>
+          <span>Health values never appear here.</span>
         </div>
       </section>
     </Console>

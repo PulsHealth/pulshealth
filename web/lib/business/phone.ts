@@ -52,7 +52,7 @@ async function load(q: QueryFn, inviteId: string): Promise<Found> {
 function describe({ org, collection, definition, invite }: Found, covered: boolean) {
   const { base } = requireBusiness();
   return {
-    business: { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.privacyUrl },
+    business: { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.noticeHash ? `${base}/business/notice/${org.id}` : org.privacyUrl },
     collection: {
       id: collection.publicId,
       title: collection.title,

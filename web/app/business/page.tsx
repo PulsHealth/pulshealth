@@ -10,9 +10,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "PulsHealth for businesses" };
 
 const PLANS = [
-  { name: "Free links", badge: "With the next app update", for: "Send people to your own server.", price: "Free", href: "/business/link", action: "Build a link", points: ["Any number of people", "You choose the data types and workout options", "Each person’s own plan sets the limits", "Works with any server that reads Puls Sync"] },
-  { name: "Team", badge: "Opens in 2027", for: "For coaches, gyms and teams.", price: "$49", href: "/business/waitlist?people=up_to_50", action: "Join the waitlist", points: ["See who joined, who is sending and who needs help", "Your verified name and logo on every invitation", "Status API and webhooks", "Up to 50 people, who share everything you ask for", "No limit on data types or history"] },
-  { name: "Organization", badge: "Opens in 2027", for: "For studies and large programs.", price: "$199", href: "/business/waitlist?people=51_to_1000", action: "Join the waitlist", points: ["Everything in Team", "Any number of people, 500 or 30,000", "Consent form, participant codes and an end date"] },
+  { name: "Free links", badge: null, for: "Send people to your own server.", price: "Free", href: "/business/link", action: "Build a link", points: ["Any number of people", "You choose the data types", "Each person’s own plan sets the limits", "Use your own server"] },
+  { name: "Team", badge: "Opens in 2027", for: "For coaches and gyms.", price: "$49", href: "/business/waitlist?people=up_to_50", action: "Join the waitlist", points: ["See who joined and who needs help", "Your name and logo on invitations", "Status API and webhooks", "Up to 50 people", "No limit on data types or history"] },
+  { name: "Organization", badge: "Opens in 2027", for: "For studies and large programs.", price: "$199", href: "/business/waitlist?people=51_to_1000", action: "Join the waitlist", points: ["Everything in Team", "Any number of people", "Consent form", "Participant codes", "An end date"] },
 ];
 const COMPARE = [
   ["People", "Any number", "Up to 50 covered", "Any number"],
@@ -28,14 +28,14 @@ export default async function BusinessPage() {
     <PublicFrame signedIn={staff !== null}>
       <div className="biz-page">
         <div className="biz-hero">
-          <h1>Flat prices, however many people join.</h1>
-          <p>Receive Apple Health data from the people you work with, on your own server. See who has joined, who is connected and who needs a nudge.</p>
+          <h1>Flat prices. No fee per person.</h1>
+          <p>Get Apple Health data on your own server. See who is connected and who needs help.</p>
         </div>
         <div className="biz-plans" id="plans">
           {PLANS.map((p, i) => (
             <section key={p.name} className={`biz-panel biz-plan ${i === 1 ? "lead" : ""}`}>
               <div>
-                <h2 className="name">{p.name}<span className={`biz-badge ${i === 0 ? "good" : ""}`}>{p.badge}</span></h2>
+                <h2 className="name">{p.name}{p.badge && <span className="biz-badge">{p.badge}</span>}</h2>
                 <p className="biz-soft">{p.for}</p>
               </div>
               <div className="price">{p.price}{i > 0 && <span>a month</span>}</div>
@@ -44,13 +44,13 @@ export default async function BusinessPage() {
             </section>
           ))}
         </div>
-        <div className="biz-panel flush biz-scroll">
-          <table className="biz-table" style={{ minWidth: 720 }}>
+        <details>
+          <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>Compare plans</summary>
+          <div className="biz-panel flush biz-scroll" style={{ marginTop: 16 }}><table className="biz-table" style={{ minWidth: 720 }}>
             <thead><tr>{["Compare", "Free links", "Team", "Organization"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
             <tbody>{COMPARE.map(([head, ...cells]) => <tr key={head}><th scope="row">{head}</th>{cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-        <p className="biz-muted">You run the server, or your developer does. Hosting it for you is planned for later.</p>
+          </table></div>
+        </details>
       </div>
     </PublicFrame>
   );
