@@ -58,7 +58,7 @@ enum PulsHealthDatabase {
     }
 
     /// Where someone without an account creates one (Create Account; the
-    /// page reads "Create your PulsHealth account"). Opened in the sign-in
+    /// page reads "Join the PulsHealth waitlist"). Opened in the sign-in
     /// sheet, like the account page: App Review expects an app's
     /// registration to happen in the app, not in Safari.
     static var signUpURL: URL { viewerURL.appending(path: "signup") }

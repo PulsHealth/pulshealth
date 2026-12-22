@@ -133,7 +133,7 @@ export default function SelfHostingPage() {
                 <a href={SIGNUP_URL} className="font-medium text-brand underline-offset-4 hover:underline">
                   The PulsHealth database
                 </a>{" "}
-                is the same stack, hosted for you.
+                is the same stack, hosted for you. It is waitlist only for now.
               </p>
             </header>
 

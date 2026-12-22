@@ -13,7 +13,7 @@ import { currentSession } from "@/lib/viewer";
 // never says an account was made. An administrator approves on /admin, and
 // only then does the person get an email with a link to choose a password.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Create account — PulsHealth" };
+export const metadata: Metadata = { title: "Join the waitlist — PulsHealth" };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -37,8 +37,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
 
   return (
     <AuthCard
-      title="Create your PulsHealth account"
-      subtitle="Sync your iPhone's health data here, and see it all on the web."
+      title="Join the PulsHealth waitlist"
+      subtitle="Hosted accounts are waitlist only for now. We'll email you when one is available."
       error={errorMessage(param(params.error))}
     >
       <form method="post" action="/api/auth/signup">
@@ -85,7 +85,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
           </span>
         </label>
         <button type="submit" className="btn btn-primary btn-block">
-          Create account
+          Join the waitlist
         </button>
       </form>
       <p className="form-hint" style={{ margin: "18px 0 0", lineHeight: 1.5 }}>

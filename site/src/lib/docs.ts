@@ -240,9 +240,9 @@ export const GUIDES: DocGuide[] = [
     title: "Use a hosted account",
     href: SIGNUP_URL,
     description:
-      "We run the database, the web viewer and the AI connection for you. Create an account and connect the app to it.",
+      "We run the database, the web viewer and the AI connection for you. New accounts are waitlist only for now.",
     group: "Getting started",
-    label: "Get started",
+    label: "Join the waitlist",
     indexOnly: true,
   },
 ];

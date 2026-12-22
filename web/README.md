@@ -312,7 +312,7 @@ Details:
 
 `WEB_SIGNUPS=true` (accounts mode only) adds `/signup`, where anyone can sign
 up — name, email, an optional note, and a box confirming they read the
-privacy policy. Entry links and the submit button say **Create account**; after
+privacy policy. Entry links and the submit button say **Join the waitlist**; after
 submitting, people are told PulsHealth is currently at capacity, they have joined
 the waitlist, and they will receive an email when access is available. **Nothing exists for them until an administrator
 approves**: a request creates no user, no account and no sync token, so no
@@ -464,7 +464,7 @@ second one. What the viewer does with it:
   assistant to it. A demo session is never an administrator or
   self-service, whatever the rows say. Sign out still works. The account
   page shows only a card saying what the account is; the sidebar shows
-  "Demo · sample data", both with Create your account when `WEB_SIGNUPS` is
+  "Demo · sample data", both with Join the waitlist when `WEB_SIGNUPS` is
   on, and `/login` offers Explore the demo.
 - **Never someone's real session.** A browser whose cookie names a live
   session, the demo's or anyone's, keeps it untouched, so another site
@@ -635,7 +635,7 @@ In accounts mode with `WEB_DEMO_USER` configured, signed-out visitors to `/`
 are redirected through `/demo` into the existing view-only sample account.
 Signed-in visitors keep their own session. Other protected pages and APIs
 still require authentication. A banner above demo pages labels the sample
-data and offers sign-in and, when sign-ups are open, a Create account link.
+data and offers sign-in and, when sign-ups are open, a Join the waitlist link.
 These actions stay visible when the mobile menu is closed.
 
 Desktop shows a persistent sidebar. At widths of 1023 px and below, a compact
