@@ -1,10 +1,15 @@
 name: Validate PulsHealth iOS
 
-# Always report stable required checks; select expensive tests inside the workflow.
+# The iPhone tests run on the maintainer's Mac (`make ios-test`), not here.
+# GitHub's machines for them were often missing or too slow, and each such run
+# mailed a failure that said nothing about the code. They still run here for a
+# pull request from a fork, whose code should not run on someone's own Mac, and
+# when started by hand, on both Xcode versions.
+#
+# "iOS result" is a required check, so it reports on every pull request.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,17 +36,18 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PUSH_BASE: ${{ github.event.before }}
+          FROM_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           set -euo pipefail
-          base="$PUSH_BASE"
-          if [ "$EVENT" = pull_request ]; then
-            base="$PR_BASE"
-          fi
-          if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then
+          if [ "$EVENT" = workflow_dispatch ]; then
             python3 scripts/ci_scope.py >> "$GITHUB_OUTPUT"
+          elif [ "$FROM_FORK" = true ]; then
+            python3 scripts/ci_scope.py "$PR_BASE" HEAD >> "$GITHUB_OUTPUT"
           else
-            python3 scripts/ci_scope.py "$base" HEAD >> "$GITHUB_OUTPUT"
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+            if python3 scripts/ci_scope.py "$PR_BASE" HEAD | grep -qx "ios=true"; then
+              echo "Not tested here. Run \`make ios-test\` on a Mac before merging." >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
 
   test:
