@@ -35,7 +35,7 @@ export type RouteClass =
 export const PUBLIC_PAGES = ["/login", "/signup", "/demo", "/forgot-password"] as const;
 // Sign-out too: leaving a session that already expired should not be an
 // error. Every POST, these included, still has to pass the origin check.
-export const PUBLIC_API = ["/api/auth/login", "/api/auth/invite", "/api/auth/logout", "/api/auth/signup", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/business/waitlist"] as const;
+export const PUBLIC_API = ["/api/auth/login", "/api/auth/invite", "/api/auth/logout", "/api/auth/signup", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/business/waitlist", "/api/business/contact"] as const;
 
 export function classifyPath(pathname: string, development = false): RouteClass {
   if (pathname === "/api/healthz") return "health";

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 
-import { accountsOnly, refuseDemo, field, readForm, requestIp, requestSession, seeOther, setSessionCookie } from "@/lib/accounts/http";
+import { accountPage, accountsOnly, refuseDemo, field, readForm, requestIp, requestSession, seeOther, setSessionCookie } from "@/lib/accounts/http";
 import { hashPassword, newPasswordProblem, verifyPassword } from "@/lib/accounts/password";
 import { authFailures, failureKeys, refundAll, takeAll } from "@/lib/accounts/ratelimit";
 import { changePasswordAndSession, findPasswordHash } from "@/lib/accounts/store";
@@ -22,25 +22,26 @@ export async function POST(request: NextRequest) {
   if (demo) return demo;
 
   const form = await readForm(request);
+  const page = accountPage(form);
   const password = field(form, "password");
   const problem = newPasswordProblem(password, field(form, "confirm"));
-  if (problem) return seeOther(`/account?error=${problem}`);
+  if (problem) return seeOther(`${page}?error=${problem}`);
 
   const keys = [...failureKeys(requestIp(request)), `account:${session.accountId}`];
-  if (!takeAll(authFailures, keys).allowed) return seeOther("/account?error=throttled");
+  if (!takeAll(authFailures, keys).allowed) return seeOther(`${page}?error=throttled`);
   try {
     const current = await findPasswordHash(session.accountId);
-    if (!current || !(await verifyPassword(field(form, "current"), current))) return seeOther("/account?error=current");
+    if (!current || !(await verifyPassword(field(form, "current"), current))) return seeOther(`${page}?error=current`);
     const token = await changePasswordAndSession(session.accountId, current, session.id, await hashPassword(password), {
       userAgent: request.headers.get("user-agent"),
       ip: requestIp(request),
     });
-    if (!token) return seeOther("/account?error=current");
+    if (!token) return seeOther(`${page}?error=current`);
     refundAll(authFailures, keys);
-    return setSessionCookie(seeOther("/account?notice=password"), token);
+    return setSessionCookie(seeOther(`${page}?notice=password`), token);
   } catch (e) {
     refundAll(authFailures, keys);
     console.error("[puls-web] password change failed:", e instanceof Error ? e.message : e);
-    return seeOther("/account?error=unavailable");
+    return seeOther(`${page}?error=unavailable`);
   }
 }

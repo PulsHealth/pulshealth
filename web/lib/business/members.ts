@@ -128,15 +128,19 @@ export interface Page {
   total: number;
 }
 
+/** One collection ($1), or with null every collection still running. */
+const IN_SCOPE = `(m.collection_id = $1::uuid OR ($1::uuid IS NULL AND m.collection_id IN
+  (SELECT id FROM collections WHERE status = 'open' AND (ends_at IS NULL OR ends_at > now()))))`;
+
 export async function listMembers(
   q: QueryFn,
-  collectionId: string,
+  collectionId: string | null,
   o: { filter?: Filter; status?: Status; search?: string; limit: number; offset: number },
 ): Promise<Page> {
   const statuses = o.status ? [o.status] : FILTER_STATUSES[o.filter ?? "all"];
   // LIKE's own wildcards are searched for as typed.
   const like = `%${(o.search ?? "").trim().toLowerCase().replace(/[\\%_]/g, "\\$&")}%`;
-  const where = "WHERE m.collection_id = $1 AND m.status = ANY($2) AND (lower(m.name) LIKE $3 OR lower(coalesce(m.ref, '')) LIKE $3)";
+  const where = `WHERE ${IN_SCOPE} AND m.status = ANY($2) AND (lower(m.name) LIKE $3 OR lower(coalesce(m.ref, '')) LIKE $3)`;
   const params = [collectionId, statuses, like];
   // One connection, so one after the other.
   const rows = await q<Row>(
@@ -160,20 +164,20 @@ export interface Overview {
   joined: { week: string; total: number }[];
 }
 
-export async function overview(q: QueryFn, collectionId: string): Promise<Overview> {
-  const rows = await q<{ status: Status; n: string; last: Date | null }>("SELECT status, count(*) AS n, max(last_sent_at) AS last FROM members WHERE collection_id = $1 GROUP BY status", [collectionId]);
+export async function overview(q: QueryFn, collectionId: string | null): Promise<Overview> {
+  const rows = await q<{ status: Status; n: string; last: Date | null }>(`SELECT m.status, count(*) AS n, max(m.last_sent_at) AS last FROM members m WHERE ${IN_SCOPE} GROUP BY m.status`, [collectionId]);
   const byStatus = Object.fromEntries(rows.map((r) => [r.status, Number(r.n)])) as Overview["byStatus"];
   const daily = await q<{ day: string; records: string; bytes: string }>(
     `SELECT d.day::text, sum(d.records) AS records, sum(d.bytes) AS bytes FROM member_days d JOIN members m ON m.id = d.member_id
-      WHERE m.collection_id = $1 AND d.day > (now() AT TIME ZONE 'UTC')::date - 30 GROUP BY d.day`,
+      WHERE ${IN_SCOPE} AND d.day > (now() AT TIME ZONE 'UTC')::date - 30 GROUP BY d.day`,
     [collectionId],
   );
   const joined = await q<{ week: string; total: string }>(
-    `SELECT w::date::text AS week, (SELECT count(*) FROM members m WHERE m.collection_id = $1 AND m.joined_at < w + interval '7 days') AS total
+    `SELECT w::date::text AS week, (SELECT count(*) FROM members m WHERE ${IN_SCOPE} AND m.joined_at < w + interval '7 days') AS total
        FROM generate_series(date_trunc('week', now()) - interval '11 weeks', date_trunc('week', now()), interval '1 week') w ORDER BY w`,
     [collectionId],
   );
-  const [{ n: invited }] = await q<{ n: string }>("SELECT count(*) AS n FROM invites WHERE collection_id = $1 AND kind = 'personal' AND revoked_at IS NULL", [collectionId]);
+  const [{ n: invited }] = await q<{ n: string }>(`SELECT count(*) AS n FROM invites m WHERE ${IN_SCOPE} AND kind = 'personal' AND revoked_at IS NULL`, [collectionId]);
   const now = Date.now();
   const byDay = new Map(daily.map((d) => [d.day, d]));
   const week = Array.from({ length: 7 }, (_, i) => byDay.get(utcDay(now - i * 86_400_000)));
@@ -218,6 +222,36 @@ export interface HistoryEvent {
 export async function memberEvents(q: QueryFn, memberId: string): Promise<HistoryEvent[]> {
   const rows = await q<{ id: string; type: string; detail: string; created_at: Date }>("SELECT id, type, detail, created_at FROM events WHERE member_id = $1 ORDER BY created_at DESC LIMIT 30", [memberId]);
   return rows.map((r) => ({ id: r.id, type: r.type, detail: r.detail, at: r.created_at.getTime() }));
+}
+
+export interface Activity extends HistoryEvent {
+  member: string;
+  memberId: string;
+  collectionId: string;
+}
+/** What happened last, to anyone. */
+export async function recentActivity(q: QueryFn, limit: number): Promise<Activity[]> {
+  const rows = await q<{ id: string; type: string; detail: string; created_at: Date; label: string; public_id: string; collection_id: string }>(
+    `SELECT e.id, e.type, e.detail, e.created_at, coalesce(nullif(m.name, ''), m.ref, m.public_id) AS label, m.public_id, e.collection_id
+       FROM events e JOIN members m ON m.id = e.member_id ORDER BY e.created_at DESC LIMIT $1`,
+    [limit],
+  );
+  return rows.map((r) => ({ id: r.id, type: r.type, detail: r.detail, at: r.created_at.getTime(), member: r.label, memberId: r.public_id, collectionId: r.collection_id }));
+}
+
+export interface CollectionCounts {
+  people: number;
+  help: number;
+  lastSentAt: number | null;
+}
+/** The people in each collection who have not left, by the collection's id. */
+export async function countByCollection(q: QueryFn): Promise<Map<string, CollectionCounts>> {
+  const rows = await q<{ collection_id: string; people: string; help: string; last: Date | null }>(
+    `SELECT collection_id, count(*) FILTER (WHERE status <> ALL($1)) AS people, count(*) FILTER (WHERE status = ANY($2)) AS help, max(last_sent_at) AS last
+       FROM members GROUP BY collection_id`,
+    [FILTER_STATUSES.gone, NEEDS_HELP],
+  );
+  return new Map(rows.map((r) => [r.collection_id, { people: Number(r.people), help: Number(r.help), lastSentAt: ms(r.last) }]));
 }
 
 export const fixUrl = (c: BusinessConfig, memberId: string): string => `${c.base}/fix/${fixCode(c.secret, memberId)}`;

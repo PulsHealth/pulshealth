@@ -724,7 +724,11 @@ version of the app joins a business's collection yet.
   support@pulshealth.com to be removed at any time.
 - **Businesses.** For an approved business we store its name, email address,
   logo, privacy notice, what it collects and its server's address, and the
-  name, email address, time and version when it accepted the terms.
+  name, email address, time and version when it accepted the terms. If it adds
+  teammates, we store their email addresses and when they last signed in, until
+  the business removes them. We email the business when someone needs help, with
+  numbers and no names, unless it turns that off. A message sent through the
+  contact form on the business pages reaches us as an email.
 - **People who join a business's collection.** Your readings go from your
   iPhone straight to the business's server. PulsHealth does not receive them.
   We store, for the business, the name or email you type (or only the code it

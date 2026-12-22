@@ -581,7 +581,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   and never log an address.
 
 - **PulsHealth for businesses never holds a reading** (`docs/business.md`,
-  `web/lib/business/`, `036_business.sql`; off unless `WEB_BUSINESS`). Phones
+  `web/lib/business/`, `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`; off unless `WEB_BUSINESS`). Phones
   send to the business's own server; here they only check in, and `phone.ts`
   refuses any field it does not name. Every business read or write goes through
   `inOrg(orgId, q => …)` as `business_app`, whose row-level security depends on
@@ -593,7 +593,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `server/ingest/collection_keys_test.go`. A definition cannot change once
   someone joined. Requests to an address a business typed go through
   `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
-  before it, and an account made for a business can pair no iPhone. The privacy
+  before it, and an account made for a business can pair no iPhone. Teammates are
+  accounts too, made and removed only through the owner-checked functions in `038`. The privacy
   policy lists what is stored: change them together.
 
 - **AI assistants connect over OAuth, and the token decides whose data.**

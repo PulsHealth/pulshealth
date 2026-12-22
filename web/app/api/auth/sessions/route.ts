@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 
-import { accountsOnly, refuseDemo, clearSessionCookie, field, readForm, requestSession, seeOther } from "@/lib/accounts/http";
+import { accountPage, accountsOnly, refuseDemo, clearSessionCookie, field, readForm, requestSession, seeOther } from "@/lib/accounts/http";
 import { deleteAccountSession, deleteOtherSessions } from "@/lib/accounts/session";
 
 // The account page's session list: sign out one browser (`session` is the
@@ -17,7 +17,9 @@ export async function POST(request: NextRequest) {
   const demo = refuseDemo(session);
   if (demo) return demo;
 
-  const target = field(await readForm(request), "session");
+  const form = await readForm(request);
+  const page = accountPage(form);
+  const target = field(form, "session");
   try {
     if (target === "others") {
       await deleteOtherSessions(session.accountId, session.id);
@@ -25,9 +27,9 @@ export async function POST(request: NextRequest) {
       await deleteAccountSession(session.accountId, target);
       if (target === session.id.toString("hex")) return clearSessionCookie(seeOther("/login?notice=signed-out"));
     }
-    return seeOther("/account?notice=sessions");
+    return seeOther(`${page}?notice=sessions`);
   } catch (e) {
     console.error("[puls-web] session sign-out failed:", e instanceof Error ? e.message : e);
-    return seeOther("/account?error=unavailable");
+    return seeOther(`${page}?error=unavailable`);
   }
 }

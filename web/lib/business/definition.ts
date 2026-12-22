@@ -29,6 +29,9 @@ export const REQUESTABLE: HealthType[] = CATALOG.filter((t) => t.kind !== "activ
 
 export const hasDaily = (t: HealthType): boolean => t.kind === "quantity" && t.allowedAggregateFunctions.length > 0;
 
+/** Characters in a privacy notice given as text. */
+export const NOTICE_MAX = 50_000;
+
 export class InvalidInput extends Error {}
 
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], name: string): T => {

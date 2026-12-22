@@ -30,6 +30,14 @@ export const STATIC_PAGES: SearchItem[] = [
     icon: 'Database',
   },
   {
+    id: 'page-business',
+    type: 'page',
+    title: 'For businesses',
+    description: 'Collect Apple Health data from clients, members or study participants on your own server. Plans and prices for coaches, gyms and research teams.',
+    href: '/business',
+    icon: 'Users',
+  },
+  {
     id: 'page-consulting',
     type: 'page',
     title: 'Consulting',

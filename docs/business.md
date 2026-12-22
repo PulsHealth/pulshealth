@@ -11,6 +11,10 @@ It is part of the web viewer, off unless the operator turns it on
 joins a collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
 one has to do.
 
+A business without a page for its privacy notice can give the text instead.
+The viewer then shows it at `/business/notice/<id>` and `privacyUrl` is that
+address, so the app needs nothing new.
+
 ## Try it
 
 ```bash
@@ -38,6 +42,21 @@ everything on Ctrl+C.
 What a collection asks for cannot change once someone has joined, because it is
 what they agreed to. Ending a plan closes the pages and the API; each phone is
 told, and goes on within its person's own limits.
+
+## The pages
+
+Someone signed in to a business lands on `/business/home`: how many people are
+connected, who needs help, and what happened lately, across every open
+collection. People, collections, developers and settings sit beside it.
+
+- **Team.** The owner, whose account was made at approval, adds up to 20
+  teammates in Settings and sends each a link that works once, for 7 days.
+  They can do everything except change the team. Removing one deletes their
+  account.
+- **Email alerts.** At most once a day, an email to the business when somebody
+  has newly needed help since the last one. It gives numbers, never a name.
+  Settings turns it off.
+- **Contact.** `/business/contact` emails the operator and stores nothing.
 
 ## The business's server
 

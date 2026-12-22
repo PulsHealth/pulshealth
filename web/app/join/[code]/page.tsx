@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { OrgTile } from "@/components/business/Frame";
+import { OrgTile } from "@/components/business/OrgTile";
 import { Opened } from "@/components/business/client";
 import { BrandMark } from "@/components/BrandMark";
 import { APP_STORE_URL } from "@/lib/accounts/mail";
