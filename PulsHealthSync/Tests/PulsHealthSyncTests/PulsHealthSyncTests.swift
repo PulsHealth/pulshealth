@@ -50,11 +50,12 @@ import Testing
                 == HealthTypeCatalog.heartRateVariabilityRMSSDIdentifier)
         }
         #endif
-        for descriptor in HealthTypeCatalog.definitions where descriptor.minimumIOS > .baseline {
-            #expect(
-                [HealthTypeCatalog.sleepApneaEventIdentifier, HealthTypeCatalog.stateOfMindIdentifier,
-                 HealthTypeCatalog.heartRateVariabilityRMSSDIdentifier].contains(descriptor.identifier),
-                "\(descriptor.identifier) is gated above iOS \(HealthTypeDescriptor.IOSVersion.baseline); pin it here")
+        // The rest are spelled where they are declared. HealthKit resolves an
+        // identifier only when it is spelled as the SDK spells it, so a gated
+        // type that this OS should have but does not resolve is a typo.
+        for descriptor in HealthTypeCatalog.definitions
+        where descriptor.minimumIOS > .baseline && descriptor.minimumIOS.isAvailableOnThisOS {
+            #expect(descriptor.isAvailableOnThisOS, "\(descriptor.identifier) does not exist on this iOS")
         }
     }
 

@@ -13,4 +13,15 @@ final class TypeDescriptionTests: XCTestCase {
             XCTAssertTrue(text.hasSuffix("."), identifier)
         }
     }
+
+    /// A symptom without an article still names its values rather than
+    /// printing numbers, and every icon exists on this iOS.
+    func testCategoryValuesHaveNamesAndIconsExist() {
+        for type in HealthTypeCatalog.definitions where type.kind == .category {
+            XCTAssertFalse(TypeKnowledge.article(for: type.identifier)?.categoryValues?.isEmpty ?? true, type.identifier)
+        }
+        for type in HealthTypeCatalog.definitions {
+            XCTAssertNotNil(UIImage(systemName: type.symbol), "\(type.identifier): \(type.symbol)")
+        }
+    }
 }

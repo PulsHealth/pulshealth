@@ -375,7 +375,7 @@ Function legality is the sharp edge: HealthKit raises an uncatchable
 NSInvalidArgumentException at query *execution* for illegal option×type combos.
 `HealthTypeCatalog.allowedAggregateFunctions(for:)` (cumulative → sum/mostRecent/
 duration; any discrete style → average/min/max/mostRecent/duration) is enforced
-in the UI and re-checked in the engine, and verified against all 378 combos by
+in the UI and re-checked in the engine, and verified against all 720 combos by
 the app-hosted `AggregateMatrixTests`.
 
 ## Limited history access (iOS 27)

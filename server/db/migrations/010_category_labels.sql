@@ -1,6 +1,6 @@
 -- puls:rerun
 -- Human-readable labels for HKCategorySample.value.
--- Seeded from the iPhoneOS 26.5 HealthKit headers:
+-- Seeded from the iPhoneOS 27.3 HealthKit headers:
 -- HKTypeIdentifiers.h maps category identifiers to value enums, and
 -- HKCategoryValues.h defines the enum values.
 --
@@ -78,6 +78,7 @@ severity_types(type_identifier) AS (
 ),
 vaginal_bleeding_types(type_identifier) AS (
     VALUES
+        ('HKCategoryTypeIdentifierBleedingAfterMenopause'),
         ('HKCategoryTypeIdentifierBleedingAfterPregnancy'),
         ('HKCategoryTypeIdentifierBleedingDuringPregnancy'),
         ('HKCategoryTypeIdentifierMenstrualFlow')
@@ -157,6 +158,10 @@ labels(type_identifier, value, enum_name, label, is_deprecated) AS (
 
         ('HKCategoryTypeIdentifierHeadphoneAudioExposureEvent', 1::smallint, 'HKCategoryValueHeadphoneAudioExposureEventSevenDayLimit', 'Seven Day Limit', false),
         ('HKCategoryTypeIdentifierLowCardioFitnessEvent', 1::smallint, 'HKCategoryValueLowCardioFitnessEventLowFitness', 'Low Fitness', false),
+
+        ('HKCategoryTypeIdentifierMenopausalState', 1::smallint, 'HKCategoryValueMenopausalStateMenopause', 'Menopause', false),
+        ('HKCategoryTypeIdentifierMenopausalState', 2::smallint, 'HKCategoryValueMenopausalStatePerimenopause', 'Perimenopause', false),
+        ('HKCategoryTypeIdentifierMenopausalState', 3::smallint, 'HKCategoryValueMenopausalStateNone', 'None', false),
 
         ('HKCategoryTypeIdentifierOvulationTestResult', 1::smallint, 'HKCategoryValueOvulationTestResultNegative', 'Negative', false),
         ('HKCategoryTypeIdentifierOvulationTestResult', 2::smallint, 'HKCategoryValueOvulationTestResultLuteinizingHormoneSurge', 'Luteinizing Hormone Surge', false),

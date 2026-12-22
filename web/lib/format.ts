@@ -13,6 +13,7 @@ const UNIT_DISPLAY: Record<string, string> = {
   "degF": "°F",
   "mmHg": "mmHg",
   "ms": "ms",
+  "mcS": "µS",
   "min": "min",
 };
 

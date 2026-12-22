@@ -67,6 +67,13 @@ pauses (nothing is lost) until the server is updated.
   page covers all its collections, teammates can be added, and an email a day at
   most says when someone needs help. Each collection sets when an iPhone reminds
   its person that their data stopped.
+- **115 more HealthKit types in the viewer**: symptoms, cycle tracking, vitamins
+  and minerals, rowing, paddling, skiing and skating, wheelchair use, walking
+  steadiness, lung function, insulin and more, with two new groups, Symptoms and
+  Cycle Tracking. Ingest already stored any of them; `010_category_labels.sql`
+  gains the names of the menopause values. The viewer now takes "total or
+  average" from HealthKit's own aggregation style, so insulin adds up and
+  breathing disturbances average.
 - **Ingest accepts a business's collection keys** (`PULS_COLLECTION_KEYS`): each
   person who joined sends a token that works for their own `X-User-ID` only.
 

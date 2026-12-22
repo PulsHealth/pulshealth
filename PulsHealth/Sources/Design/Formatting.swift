@@ -41,6 +41,7 @@ extension HealthTypeDescriptor {
         case "count/min": identifier.contains("HeartRate") ? "bpm" : "per min"
         case "degC": "°C"
         case "dBASPL": "dB"
+        case "mcS": "µS"
         case "ml/kg*min": "mL/kg·min"
         // One MET is 1 kcal per kilogram per hour.
         case "kcal/hr*kg": "MET"

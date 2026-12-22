@@ -633,7 +633,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   uncatchable NSInvalidArgumentException when the query *executes*, not when it
   is built. Only ever offer or construct functions from
   `HealthTypeCatalog.allowedAggregateFunctions(for:)` (derived from
-  `aggregationStyle`), verified against all 378 type×function combos by
+  `aggregationStyle`), verified against all 720 type×function combos by
   `PulsHealth/HostedTests/AggregateMatrixTests` (ObjC exception catcher +
   legacy `execute()`); re-run it on each new iOS runtime.
   Settings → Validate Aggregate Functions checks the legal set on-device.

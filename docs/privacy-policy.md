@@ -136,8 +136,9 @@ range you set. Depending on your selection this can include quantities (steps,
 heart rate, energy, weight, blood oxygen, …), categories (sleep, mindfulness,
 symptoms, …), workouts together with their GPS routes and per-second sensor
 series, and daily activity-ring summaries. Some of the types you may enable are
-particularly sensitive — ECG, State of Mind, and
-workout GPS routes among them. None of these is read unless you turn it on and
+particularly sensitive — ECG, State of Mind, symptoms, cycle tracking (which
+includes pregnancy, contraception and sexual activity) and workout GPS routes
+among them. None of these is read unless you turn it on and
 iOS grants permission for it. The full catalogue is visible in the app's Data
 Types screen and in [`docs/protocol/catalog.json`](protocol/catalog.json).
 
