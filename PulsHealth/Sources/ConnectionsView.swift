@@ -20,7 +20,7 @@ struct ConnectionsView: View {
             if !history {
                 if model.sharing.hasSavedDraft {
                     NavigationLink(value: SyncRoute.createRequest) {
-                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.title, status: "Not created", symbol: "square.and.pencil")
+                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.name, status: "Not created", symbol: "square.and.pencil")
                     }
                 }
                 ForEach(model.savedDestinations) { destination in
@@ -261,7 +261,7 @@ struct ConnectionRouteView: View {
         case .managedDatabase: PulsHealthConnectionSetupView()
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
-        case .createRequest: CreateCollectionRequestView()
+        case .createRequest: AskForDataView()
         case .history: ConnectionsView(path: $path, history: true)
         case .personalDestination(let id):
             if let destination = model.savedDestinations.first(where: { $0.id == id }) { PersonalConnectionView(destination: destination, path: $path) }

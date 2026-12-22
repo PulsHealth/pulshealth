@@ -14,6 +14,17 @@ export interface Enrollment {
   id: string; request: CollectionRequest; status: string; metrics: CollectionMetric[];
   start: number; end: number; generation: number; lastReceived: number | null; consentedAt: number;
 }
+/**
+ * The end of a request that has none: the last millisecond accepted. The app
+ * reads the same number (`CollectionRequest.noEnd`), and a version that does not
+ * know it shows the year 9999, so nobody agrees to less than they get.
+ */
+export const NO_END = 253402300799999;
+/** When a request with its own dates collects. `openEnd` suits whoever reads it. */
+export function periodText(startAt: number, endAt: number, openEnd: string): string {
+  const start = new Date(startAt).toLocaleString();
+  return endAt === NO_END ? `From ${start}, ${openEnd}` : `From ${start} to ${new Date(endAt).toLocaleString()}`;
+}
 export interface CollectionList { requests: CollectionRequest[]; enrollments: Enrollment[] }
 export function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected an object.");
@@ -43,7 +54,7 @@ export function definition(value: unknown): RequestDefinition {
   const v = object(value);
   if (!["general", "group", "study"].includes(String(v.kind)) || !["once", "ongoing"].includes(String(v.mode))) throw new Error("Choose a request type and collection mode.");
   const dated = v.startAt !== undefined || v.endAt !== undefined;
-  if (dated && (v.mode !== "ongoing" || ![v.startAt, v.endAt].every(n => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= 253402300799999)
+  if (dated && (v.mode !== "ongoing" || ![v.startAt, v.endAt].every(n => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= NO_END)
     || Number(v.endAt) <= Number(v.startAt) || Number(v.endAt) <= Date.now())) {
     throw new Error("Choose a start and end date, with the end after the start and in the future.");
   }

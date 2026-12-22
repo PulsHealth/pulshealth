@@ -16,8 +16,13 @@ final class DataRequestModel {
     private(set) var handedOff = false
     private(set) var sending = false
     private(set) var submissionID = UUID()
+    /// Types the person switched off. Neither the file nor its summary has them.
+    private(set) var declined: Set<String> = []
+    /// The request as they answer it.
+    private var answer: DataRequest? { pending?.answered(without: declined) }
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var directory: URL?
+    @ObservationIgnored private var ranOutOfTime = false
     static var root: URL { FileManager.default.temporaryDirectory.appendingPathComponent("PulsHealthRequests", isDirectory: true) }
 
     typealias Generator = @Sendable (ExportRequest, ExportProgressHandler?) async throws -> ExportResult
@@ -36,9 +41,19 @@ final class DataRequestModel {
     /// First request wins until dismissed. Never replace a reviewed recipient during a run.
     func open(_ text: String) {
         guard pending == nil, !isBusy else { return }
-        do { pending = try DataRequest.parse(text); error = nil }
+        do { pending = try DataRequest.parse(text); declined = []; error = nil }
         catch { self.error = error.localizedDescription }
     }
+
+    func includes(_ type: String) -> Bool { !declined.contains(type) }
+
+    /// Only while there is no file: one that exists holds what was chosen then.
+    func set(_ type: String, included: Bool) {
+        guard !isBusy, result == nil else { return }
+        if included { declined.remove(type) } else { declined.insert(type) }
+    }
+
+    var canStart: Bool { answer?.metrics.isEmpty == false }
 
     func discard() {
         guard !isBusy else { return }
@@ -48,9 +63,10 @@ final class DataRequestModel {
 
     func close() {
         guard !isBusy else { return }
-        discard(); pending = nil; error = nil; handedOff = false; presented = false
+        discard(); pending = nil; declined = []; error = nil; handedOff = false; presented = false
     }
     func cancel() { task?.cancel() }
+    private func runOutOfTime() { ranOutOfTime = true; cancel() }
     func showShare() { sharing = result != nil }
     func shareFinished(_ completed: Bool) {
         sharing = false
@@ -59,12 +75,12 @@ final class DataRequestModel {
     func hideShare() { sharing = false }
 
     func start(configuration: SyncConfiguration, authorize: @escaping @MainActor (ExportSelection) async -> Void) {
-        guard let request = pending, !isBusy else { return }
-        discard(); handedOff = false; error = nil; submissionID = UUID(); isBusy = true
+        guard let request = answer, !request.metrics.isEmpty, !isBusy else { return }
+        discard(); handedOff = false; error = nil; submissionID = UUID(); ranOutOfTime = false; isBusy = true
         task = Task { [weak self] in
             guard let self else { return }
             let assertion = UIApplication.shared.beginBackgroundTask(withName: "One-time health request") { [weak self] in
-                MainActor.assumeIsolated { self?.cancel() }
+                MainActor.assumeIsolated { self?.runOutOfTime() }
             }
             UIApplication.shared.isIdleTimerDisabled = true
             defer {
@@ -76,7 +92,7 @@ final class DataRequestModel {
                 try request.validate()
                 let requestedRange = try request.bounds()
                 guard (await accessPolicy()).allowsExport(start: requestedRange.start) else {
-                    error = "This request includes data older than the most recent 30 days. PulsHealth Pro is required. Nothing was exported or sent."
+                    error = "This asks for more than the last 30 days, which needs PulsHealth Pro."
                     return
                 }
                 await authorize(request.selection())
@@ -113,7 +129,11 @@ final class DataRequestModel {
                     try await send(request, result: generated)
                 } else { sharing = true }
             } catch is CancellationError {
-                discardAfterFailure(); error = "Cancelled. No further data will be sent. An upload already received cannot be recalled."
+                let mayHaveArrived = sending
+                discardAfterFailure()
+                // Stopping needs no message, unless it may have come too late.
+                error = mayHaveArrived ? "Stopped. The file may already have arrived."
+                    : ranOutOfTime ? "This stopped because PulsHealth was in the background. Try again and keep it open." : nil
             } catch {
                 self.error = error.localizedDescription
                 if result == nil { discardAfterFailure() }
@@ -122,19 +142,20 @@ final class DataRequestModel {
     }
 
     func retrySend() {
-        guard !isBusy, let request = pending, let result else { return }
-        isBusy = true; error = nil
+        guard !isBusy, let request = answer, let result else { return }
+        isBusy = true; error = nil; ranOutOfTime = false
         task = Task { [weak self] in
             guard let self else { return }
             let assertion = UIApplication.shared.beginBackgroundTask(withName: "Send health request") { [weak self] in
-                MainActor.assumeIsolated { self?.cancel() }
+                MainActor.assumeIsolated { self?.runOutOfTime() }
             }
             defer {
                 if assertion != .invalid { UIApplication.shared.endBackgroundTask(assertion) }
                 isBusy = false; sending = false; task = nil
             }
             do { try await send(request, result: result) }
-            catch { self.error = "Receipt not confirmed. \(error.localizedDescription)" }
+            catch is CancellationError { error = "Stopped. The file may already have arrived." }
+            catch { self.error = error.localizedDescription }
         }
     }
 

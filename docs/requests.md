@@ -1,27 +1,32 @@
 # PulsHealth Requests v1
 
 Requests can collect once or on an ongoing basis for a person, group or study.
-This page documents the one-time **Export a file** delivery option. For hosted
+This page documents requests for a file: **Once** in the app. For hosted
 contributions and ongoing sharing, see [data requests](collection-requests.md). For your own files, use [Export](export.md#on-device-export-no-server).
 For ongoing database sync, use [server setup](setup.md).
 
-Create file requests in **Connections → + → Share with someone → Ask someone for their data**, then choose **One time → Export a file**. Specify the title, requester, purpose, contact, inclusive dates, data
-types and CSV, JSON or JSONL. Select individual records or an allowed daily aggregate
-for each type. Delivery defaults to the iOS share sheet. Optionally supply a named
-compatible HTTPS receiver. Create Link & QR Code shares either representation.
+Create file requests in **Connections → + → Share with someone → Ask someone for their data**, and stay on **Once**. Choose the data, the first and last day, and say who is asking, what it is
+for and how to reach you. Each type opens a page to ask for every reading or for
+one number a day. **Where it goes** starts at *They choose*, which is the iOS
+share sheet, and a CSV file; *My server* takes the address of a compatible HTTPS
+receiver. **Create Link** shows the QR code and shares either.
 
 The participant opens the link or scans it with Connections → + → Share with someone → Scan a code or Paste a link,
-reviews its scope and recipient, then taps **Generate & Share** or **Generate &
-Send**. The latter generates and uploads in a single action. A partial extraction
-stops for **Send Available Data**; a failed upload allows manual retry of the same
-file. No data is sent just by opening a link. Requests wait through onboarding.
+reviews who asks, the data and the dates, and can switch off any type. Then
+**Create File** opens the share sheet, or, for a request that names a server,
+**Continue** makes the file and sends it there in one step, under a sentence
+that says so. The manifest's `dataRequest` lists only the types left on. A file
+with something missing says what, and is sent only with **Send What's There**; a
+failed upload offers **Try Again** with the same file. No data is sent just by
+opening a link. Requests wait through onboarding.
 
-Defaults: CSV in a ZIP, last 30 days through today, 30-day link expiry, no selected
-metrics, no destination, no workout routes or extra streams. Dates resolve in the
-participant's time zone, including daylight saving changes. Today is necessarily
-partial. Daily aggregates include completed days only: a request through today
-omits today’s aggregate, records that limitation in the ZIP summary, and requires
-**Send Available Data** before uploading.
+Defaults: CSV in a ZIP, the last 30 days through yesterday, 30-day link expiry,
+no selected metrics, no destination, no workout routes or extra streams. A type
+that adds up over a day starts at one total a day, any other at every reading.
+Dates resolve in the participant's time zone, including daylight saving changes.
+Today is necessarily partial. Daily aggregates include completed days only: a
+request through today omits today’s aggregate, records that limitation in the
+ZIP summary, and requires **Send What's There** before uploading.
 HealthKit may return no records for denied access; completeness describes
 extraction, not proof of available permissions or expected records.
 
@@ -94,7 +99,7 @@ After durably accepting the exact bytes, return HTTP 200 or 201 and JSON:
 
 The body must be at most 16 KiB and the receipt 1–200 UTF-8 bytes without control
 characters. The echoed submission and checksum must match. Anything else is
-**receipt not confirmed**, not evidence that the upload failed to arrive.
+**not confirmed**, not evidence that the upload failed to arrive.
 
 Receivers must stream and verify the checksum, bound file sizes, and atomically
 store an idempotency record keyed by request and submission ID. Repeating the

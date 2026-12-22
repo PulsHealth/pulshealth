@@ -8,7 +8,14 @@ struct CollectionMetric: Codable, Hashable, Identifiable, Sendable {
     var unit: String?
     var id: String { type + ":" + function }
     var name: String { HealthTypeCatalog.descriptor(for: type)?.displayName ?? type }
-    var detail: String { function == "raw" ? "Individual records" : "Daily \(function)" }
+    var detail: String { DataRequest.detail(type: type, function: AggregateFunction(rawValue: function)) }
+}
+extension CollectionMetric {
+    init(type: String, function: AggregateFunction?) {
+        self.init(
+            type: type, function: function?.rawValue ?? "raw", required: true,
+            unit: function == .duration ? "s" : HealthTypeCatalog.descriptor(for: type)?.unitString)
+    }
 }
 struct CollectionRequest: Codable, Identifiable, Sendable {
     var id: UUID
@@ -33,9 +40,45 @@ struct CollectionRequest: Codable, Identifiable, Sendable {
     var endAt: Int64? = nil
     var sharingStart: Date? { startAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
     var sharingEnd: Date? { endAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
+    /// The end of a request that has none: the last millisecond the service
+    /// accepts. The service needs an end, and an app that does not know this
+    /// one shows the year 9999, so nobody agrees to less than they get.
+    static let noEnd: Int64 = 253_402_300_799_999
+    var hasNoEnd: Bool { endAt == Self.noEnd }
+    /// Nil for older requests, which count days from when someone joins.
+    var period: SharingPeriod? {
+        sharingStart.map { SharingPeriod(start: $0, end: hasNoEnd ? nil : sharingEnd) }
+    }
     func allowsHistory(_ policy: SyncAccessPolicy, now: Date = Date(), calendar: Calendar = .current) -> Bool {
         if let start = sharingStart { return policy.allowsExport(start: start, now: now, calendar: calendar) }
         return policy.historyDays.map { historyDays <= $0 } ?? true
+    }
+}
+/// When a request collects, in words. Whole days read as days. One made on the
+/// website may start and end at any minute, and then the minutes show: they are
+/// what joining agrees to.
+struct SharingPeriod {
+    let start: Date
+    /// Nil when it runs until someone stops it.
+    let end: Date?
+
+    /// `openEnd` finishes "From today, …" for whoever is reading.
+    func text(openEnd: String = "until you stop", now: Date = Date(), calendar: Calendar = .gregorianCurrent) -> String {
+        func isMidnight(_ date: Date) -> Bool { calendar.startOfDay(for: date) == date }
+        func words(_ date: Date, showsTime: Bool) -> String {
+            var style = Date.FormatStyle(date: .abbreviated, time: showsTime ? .shortened : .omitted)
+            style.calendar = calendar; style.timeZone = calendar.timeZone
+            return date.formatted(style)
+        }
+        let startsToday = isMidnight(start) && calendar.isDate(start, inSameDayAs: now)
+        guard let end else {
+            return "From \(startsToday ? "today" : words(start, showsTime: !isMidnight(start))), \(openEnd)"
+        }
+        let first = startsToday ? "Today" : words(start, showsTime: !isMidnight(start))
+        // The midnight that ends a day belongs to that day.
+        let last = isMidnight(end) ? (calendar.date(byAdding: .day, value: -1, to: end) ?? end) : end
+        if isMidnight(start), isMidnight(end), calendar.isDate(last, inSameDayAs: start) { return first }
+        return "\(first) to \(words(last, showsTime: !isMidnight(end)))"
     }
 }
 struct CollectionEnrollment: Codable, Identifiable, Sendable {
@@ -49,6 +92,7 @@ struct CollectionEnrollment: Codable, Identifiable, Sendable {
     var lastReceived: Date?
     var consentedAt: Date
     var deletionStatus: String? = nil
+    var period: SharingPeriod { SharingPeriod(start: start, end: request.hasNoEnd ? nil : end) }
 }
 struct CollectionList: Decodable { var requests: [CollectionRequest]; var enrollments: [CollectionEnrollment] }
 struct CollectionResponse<Value: Decodable>: Decodable { var result: Value; var token: String?; var invite: String? }
