@@ -67,6 +67,7 @@ const ok = sent.length === token.length && timingSafeEqual(sent, Buffer.from(tok
           <p className="biz-soft">fixUrl is a page for that person with the steps to fix it. Show it in your app when the status is one they can fix.</p>
           <Rows rows={Object.entries(STATUS_MEANINGS)} />
           <p className="biz-soft">iPhones never tell an app that someone turned a Health permission off. The app sees a data type go empty, so check_access and probably_off are a strong hint, not a fact.</p>
+          <p className="biz-soft">Each person also has two lists. unavailable: data types their iPhone is too old to have. turnedOff: optional ones they stopped sharing, sent as member.item_off, or member.item_on when back. Neither counts as missing.</p>
         </section>
 
         <section className="biz-stack" id="webhooks">

@@ -88,7 +88,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                     <td className="nowrap">{t ? <When at={t.lastSent} /> : ""}</td>
                     <td>{t ? (days[i.key]?.weekRecords ?? 0).toLocaleString("en-US") : ""}</td>
                     <td>{t && <Spark values={days[i.key]?.days ?? Array.from({ length: 30 }, () => 0)} label={`${i.name}, records each day for 30 days`} />}</td>
-                    <td className="nowrap">{!t ? <span className="biz-muted">They chose not to share it</span> : t.access === "probably_off" ? <span className="biz-status help"><i aria-hidden="true" />Probably off</span> : t.access === "ok" ? <span className="biz-status good"><i aria-hidden="true" />Arriving</span> : <span className="biz-status"><i aria-hidden="true" />Nothing yet</span>}</td>
+                    <td className="nowrap">{!t ? <span className="biz-muted">{m.unavailable.includes(i.key) ? "Not available on this iPhone" : m.turnedOff.includes(i.key) ? "They turned it off" : "They chose not to share it"}</span> : t.access === "probably_off" ? <span className="biz-status help"><i aria-hidden="true" />Probably off</span> : t.access === "ok" ? <span className="biz-status good"><i aria-hidden="true" />Arriving</span> : <span className="biz-status"><i aria-hidden="true" />Nothing yet</span>}</td>
                   </tr>
                 );
               })}

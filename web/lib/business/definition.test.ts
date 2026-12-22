@@ -28,6 +28,10 @@ describe("what a collection asks for", () => {
     expect(parseSelection(asked, keys.filter((k) => k !== "routes"))).not.toContain("routes");
     expect(() => parseSelection(asked, keys.filter((k) => k !== WEIGHT))).toThrow(/leaves out/);
     expect(() => parseSelection({ ...asked, routes: "required" }, keys.filter((k) => k !== "routes"))).toThrow(/leaves out/);
+    // Not on an older iPhone, so not missing; but never both, and never nothing.
+    expect(parseSelection(asked, keys.filter((k) => k !== WEIGHT), [WEIGHT])).not.toContain(WEIGHT);
+    expect(() => parseSelection(asked, keys, [WEIGHT])).toThrow(/both/);
+    expect(() => parseSelection(asked, [], keys)).toThrow(/empty/);
     expect(() => parseSelection(asked, [...keys, "HKQuantityTypeIdentifierHeartRate"])).toThrow(/does not ask/);
   });
 

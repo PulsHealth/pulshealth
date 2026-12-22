@@ -655,7 +655,8 @@ waitlist and these rules apply from the day its page is published.
   We store, for the business, the name or email you type (or only the code it
   gave you), its own ID for you, what you agreed to share and the text you
   agreed to, when your iPhone last connected and sent, how many records and
-  bytes of each data type, which types stopped arriving, and your iOS and app
+  bytes of each data type, which types stopped arriving, were turned off or are
+  not on your iPhone, and your iOS and app
   versions. The business sees all of this. It is responsible for your data and
   for its server, and its own privacy notice applies there.
 - **How long.** Those details are deleted 30 days after you leave, the business

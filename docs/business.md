@@ -112,7 +112,10 @@ joins within their own limits.
   "name": "Rosa Klein", "selection": ["HKWorkoutTypeIdentifier", "daily:HKQuantityTypeIdentifierStepCount"] }
 ```
 
-`selection` is every item's `key` that the person left on. The answer (201) is
+`selection` is every item's `key` that the person left on. When this iPhone is too
+old to have an item, name it in `"unavailable": ["…"]` instead, required or not:
+the person joins without it, and the business sees "Not available on this
+iPhone". At least one item must be left. The answer (201) is
 the invitation again plus `memberToken` and the connection below. If the answer
 is lost, send the same request with the same `installId`: it returns the same
 person. Keep the `memberToken` in the Keychain.
@@ -120,13 +123,19 @@ person. Keep the `memberToken` in the Keychain.
 **The connection:** `GET /v1/connection` with `Authorization: Bearer <memberToken>`
 
 ```json
-{ "status": "active", "sending": true, "pausedBy": null, "covered": true, "selection": ["…"],
+{ "status": "active", "sending": true, "pausedBy": null, "covered": true, "selection": ["…"], "agreed": ["…"],
   "historyStart": 1766361600000, "endsAt": null,
   "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
 ```
 
 Send readings to `server` with the sync protocol, only while `sending` is true,
 only what `selection` names, and nothing recorded before `historyStart`.
+
+**Turn an optional item off or on:** `POST /v1/connection/selection` with the full
+list, `{"selection": ["…"]}`. The answer is the connection. It must keep every
+required item, and stay within `agreed`, which is what the person chose when they
+joined. Anything else needs a new invitation: one left off at first, or an
+unavailable one after an iOS update.
 
 **Check in:** `POST /v1/connection` after a sync, and about once a day when
 there was nothing to send. The answer is the connection, which may have changed.
@@ -144,6 +153,7 @@ there was nothing to send. The answer is the connection, which may have changed.
 - `readableSince` is the earliest date iOS lets the app read, when it is limited.
 - `serverError` is `unauthorized`, `unreachable` or `error`.
 - `finished: true` ends a `once` collection.
+- Report no `empty` for an item that is turned off.
 - An unknown field is refused, so a reading can never be stored here by mistake.
 
 `POST /v1/connection/pause`, `/resume` and `/leave` do what the person taps.
@@ -156,7 +166,8 @@ pause.
 | 410 `used` | A personal link that someone used. Ask the business for another. |
 | 404 `unknown_code` | The participant code is not on the list. |
 | 410 `closed` | Stop sending. The business removed the person or closed the collection. |
-| 410 `ended` | The business's plan ended. Keep the connection, within the person's own limits. |
+| 409 `not_agreed` | The person did not choose this item when they joined. |
+| 410 `ended` | The business's plan ended. Keep the connection, within the person's own limits. For 30 days the answer also has `connection`, as above: use its `server` from then on, since the key may have been replaced while the phone was away. After that there is none; keep the last one. |
 | 429, 503 | Wait for `Retry-After`, then try again. |
 
 ## Running it

@@ -39,13 +39,17 @@ export interface Member {
   pausedBy: "person" | "business" | null;
   consentVersion: string;
   types: MemberType[];
+  /** Asked for, and not on their iPhone: its iOS is too old. */
+  unavailable: string[];
+  /** Agreed to when joining, and turned off since. */
+  turnedOff: string[];
   /** Bytes for each of the last 14 days (UTC), oldest first. */
   days: number[];
   weekRecords: number;
   weekBytes: number;
 }
 
-type Row = Record<string, unknown> & { selection: string[]; type_rows: { type: string; sent: number | null; empty: boolean }[] | null; day_rows: Record<string, number> | null };
+type Row = Record<string, unknown> & { selection: string[]; agreed: string[]; unavailable: string[]; type_rows: { type: string; sent: number | null; empty: boolean }[] | null; day_rows: Record<string, number> | null };
 const ms = (v: unknown): number | null => (v instanceof Date ? v.getTime() : null);
 export const utcDay = (t: number): string => new Date(t).toISOString().slice(0, 10);
 
@@ -89,6 +93,8 @@ function toMember(r: Row): Member {
       const t = sent.get(type);
       return { type, access: t?.empty ? "probably_off" : t?.sent ? "ok" : "waiting", lastSent: t?.sent == null ? null : Number(t.sent) };
     }),
+    unavailable: r.unavailable,
+    turnedOff: r.agreed.filter((key) => !r.selection.includes(key)),
     days: Array.from({ length: 14 }, (_, i) => Number(r.day_rows?.[utcDay(now - (13 - i) * 86_400_000)] ?? 0)),
     weekRecords: Number(r.week_records),
     weekBytes: Number(r.week_bytes),
@@ -229,6 +235,8 @@ export function memberJson(m: Member) {
     lastSent: m.lastSentAt,
     covered: m.covered,
     types: m.types,
+    unavailable: m.unavailable,
+    turnedOff: m.turnedOff,
     userId: m.personId,
     fixUrl: fixUrl(requireBusiness(), m.id),
   };
@@ -309,6 +317,8 @@ export const EVENT_LABELS: Record<string, string> = {
   "member.recovered": "Data is back",
   "member.paused": "Paused",
   "member.resumed": "Resumed",
+  "member.item_off": "Turned off",
+  "member.item_on": "Turned on",
   "member.done": "Sent their one copy",
   "member.left": "Left",
   "member.removed": "Removed",
@@ -317,6 +327,7 @@ export const EVENT_LABELS: Record<string, string> = {
 export function eventLabel(e: HistoryEvent): string {
   const label = EVENT_LABELS[e.type] ?? e.type;
   if (e.type === "member.check_access" && e.detail) return `${itemName(e.detail)} stopped arriving`;
+  if (e.type === "member.item_off" || e.type === "member.item_on") return `${itemName(e.detail)} turned ${e.type === "member.item_on" ? "back on" : "off"} by them`;
   if ((e.type === "member.paused" || e.type === "member.resumed") && e.detail) return `${label} by ${e.detail === "person" ? "them" : "you"}`;
   return label;
 }

@@ -192,6 +192,41 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     for (const e of ["member.joined", "member.first_data", "member.check_access", "member.recovered", "member.paused", "member.resumed", "member.quiet", "member.left"]) expect(events).toContain(e);
   }, 30_000);
 
+  it("lets a person turn optional items off and on, and join without what their iPhone lacks", async () => {
+    const b = await business("Choices", "team");
+    const link = await groupLink(b);
+    const rosa = phone(link);
+    const joined = await rosa.join({ name: "Rosa" });
+    const all: string[] = joined.selection;
+    const without = all.filter((k) => k !== "routes");
+    const person = async (name: string) => (await api(b.key, `/collections/${b.c.publicId}/members?limit=10`)).body.members.find((m: { name: string }) => m.name === name);
+    await rosa.sync({ days: 5 });
+    await rosa.sync({ silent: ["routes"] });
+    await rosa.call("POST", "/connection", { id: randomUUID(), types: [{ type: "routes", empty: true }] });
+    expect((await person("Rosa")).status).toBe("check_access");
+    // Turned off is not missing, even if the phone still calls it empty.
+    expect((await rosa.select(without)).selection).toEqual(without);
+    expect(await person("Rosa")).toMatchObject({ status: "active", turnedOff: ["routes"], unavailable: [] });
+    await rosa.call("POST", "/connection", { id: randomUUID(), types: [{ type: "routes", empty: true }] });
+    expect((await person("Rosa")).status).toBe("active");
+    // What left just before the switch still counts.
+    await rosa.call("POST", "/connection", { id: randomUUID(), types: [{ type: "routes", records: 1, bytes: 10 }] });
+    expect(await refusal(rosa.select(without.filter((k) => k !== WEIGHT)))).toBe("400 invalid");
+    expect((await rosa.select(all)).selection).toEqual(all);
+    await rosa.select(all);
+    const events = (await sql.query("SELECT type FROM business.events WHERE org_id = $1 AND type LIKE 'member.item%' ORDER BY created_at, id", [b.org.id])).rows.map((r) => r.type);
+    expect(events).toEqual(["member.item_off", "member.item_on"]);
+
+    const old = phone(link);
+    const ida = await old.join({ name: "Ida", routes: false, unavailable: [WEIGHT] });
+    expect(ida.selection).not.toContain(WEIGHT);
+    await old.sync();
+    expect(await person("Ida")).toMatchObject({ status: "active", unavailable: [WEIGHT], turnedOff: [] });
+    // Never agreed to, so not theirs to turn on without a new invitation.
+    expect(await refusal(old.select([...ida.selection, "routes"]))).toBe("409 not_agreed");
+    expect(await refusal(phone(link).call("POST", `/join/${old.code}`, { installId: randomUUID(), consentVersion: (await old.invitation()).consentVersion, adult: true, name: "X", selection: all, unavailable: ["HKQuantityTypeIdentifierHeartRate"] }))).toBe("400 invalid");
+  }, 30_000);
+
   it("refuses a reading, a wrong type, a minor and a stale consent", async () => {
     const b = await business("Strict", "team");
     const p = phone(await groupLink(b));
@@ -289,6 +324,12 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     await admin.updateOrganization(adminSession, b.org.id, "Ending", "team", Date.now() + 1000);
     await sql.query("UPDATE business.organizations SET ends_at = now() - interval '1 second' WHERE id = $1", [b.org.id]);
     expect(await refusal(p.sync())).toBe("410 ended");
+    // The key was replaced while this phone was away: it still gets its token.
+    await sql.query("UPDATE business.collections SET key_version = key_version + 1 WHERE org_id = $1", [b.org.id]);
+    const before = p.connection.server.token;
+    const ended = await p.call("GET", "/connection").catch((e: { answer: unknown }) => e.answer);
+    expect(ended).toMatchObject({ error: "ended", connection: { covered: false, sending: true, server: { url: receiverUrl } } });
+    expect(ended.connection.server.token).not.toBe(before);
     expect((await api(b.key, "/collections")).body.error).toBe("ended");
     expect(await refusal(phone(link).join({ name: "Late" }))).toBe("410 closed");
     await admin.updateOrganization(adminSession, b.org.id, "Ending", "team", null);

@@ -9,7 +9,7 @@ import { isUuid } from "../uuid";
 import { collectionById, coverage, type Collection, consentVersion, hasEnded, isOver, isReady, type Org, readOrg, serverKey } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
-import { type Definition, historyStart, InvalidInput, items, parseDefinition, parseSelection } from "./definition";
+import { type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection } from "./definition";
 import { changeMember, emit, refreshStatus } from "./members";
 import { fixCode, memberToken, newPublicId, normalizeCode, personToken, sha256 } from "./tokens";
 
@@ -19,6 +19,8 @@ export class Refusal extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** More for the phone, beside the code and the message. */
+    readonly extra: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -100,7 +102,7 @@ function object(value: unknown, allowed: readonly string[]): Record<string, unkn
 }
 
 export async function join(code: string, body: unknown) {
-  const b = object(body, ["installId", "consentVersion", "adult", "name", "code", "selection"]);
+  const b = object(body, ["installId", "consentVersion", "adult", "name", "code", "selection", "unavailable"]);
   if (!isUuid(b.installId)) throw new InvalidInput("installId must be a UUID.");
   const installId = b.installId.toLowerCase();
   if (b.adult !== true) throw new Refusal(403, "adults_only", "You must be 18 or older to join.");
@@ -128,7 +130,8 @@ export async function join(code: string, body: unknown) {
     if (definition.known === "name" && !name) throw new InvalidInput("Enter your name or email.");
     const version = consentVersion(org, collection);
     if (b.consentVersion !== version) throw new Refusal(409, "changed", "The invitation changed. Read it again.");
-    const selection = parseSelection(definition, b.selection);
+    const unavailable = parseKeys(definition, b.unavailable ?? [], "unavailable");
+    const selection = parseSelection(definition, b.selection, unavailable);
 
     // Whoever this already is: the same phone asking again (the answer to its
     // first request may have been lost), or the person a personal link is for.
@@ -158,9 +161,9 @@ export async function join(code: string, body: unknown) {
         await q(
           `UPDATE members SET install_id = $2, token_hash = $3, name = $4, selection = $5, consent_version = $6, consent_text = $7, state = 'joined', paused_by = NULL,
                   status = 'waiting', status_since = now(), joined_at = now(), ended_at = NULL, first_data_at = NULL, last_checkin_at = NULL, last_checkin_id = NULL,
-                  server_error = NULL, readable_since = NULL, invite_id = $8
+                  server_error = NULL, readable_since = NULL, invite_id = $8, agreed = $5, unavailable = $9
             WHERE id = $1`,
-          [memberId, installId, sha256(memberToken(config.secret, memberId, installId)), definition.known === "name" ? name : "", JSON.stringify(selection), version, org.consentText, invite.id],
+          [memberId, installId, sha256(memberToken(config.secret, memberId, installId)), definition.known === "name" ? name : "", JSON.stringify(selection), version, org.consentText, invite.id, JSON.stringify(unavailable)],
         );
         await q("DELETE FROM member_types WHERE member_id = $1", [memberId]);
       }
@@ -169,10 +172,10 @@ export async function join(code: string, body: unknown) {
       await q("DELETE FROM members WHERE collection_id = $1 AND install_id = $2", [collection.id, installId]);
       memberId = crypto.randomUUID();
       await q(
-        `INSERT INTO members (id, org_id, collection_id, invite_id, public_id, install_id, person_id, ref, name, token_hash, fix_hash, selection, consent_version, consent_text)
-         VALUES ($1, $2, $3, $4, $5, $6, coalesce($7::uuid, gen_random_uuid()), $8, $9, $10, $11, $12, $13, $14)`,
+        `INSERT INTO members (id, org_id, collection_id, invite_id, public_id, install_id, person_id, ref, name, token_hash, fix_hash, selection, agreed, unavailable, consent_version, consent_text)
+         VALUES ($1, $2, $3, $4, $5, $6, coalesce($7::uuid, gen_random_uuid()), $8, $9, $10, $11, $12, $12, $15, $13, $14)`,
         [memberId, orgId, collection.id, invite.id, newPublicId("mem"), installId, invite.person_id ?? null, invite.ref ?? null, definition.known === "name" ? name : "",
-          sha256(memberToken(config.secret, memberId, installId)), sha256(fixCode(config.secret, memberId)), JSON.stringify(selection), version, org.consentText],
+          sha256(memberToken(config.secret, memberId, installId)), sha256(fixCode(config.secret, memberId)), JSON.stringify(selection), version, org.consentText, JSON.stringify(unavailable)],
       );
     }
     if (invite.kind === "personal") await q("UPDATE invites SET used_at = coalesce(used_at, now()), opened_at = coalesce(opened_at, now()) WHERE id = $1", [invite.id]);
@@ -196,6 +199,8 @@ async function connection(q: QueryFn, memberId: string) {
     pausedBy: m.paused_by as string | null,
     covered: m.covered as boolean,
     selection: m.selection as string[],
+    // What the person may turn on: what they agreed to when they joined.
+    agreed: m.agreed as string[],
     historyStart: historyStart(parseDefinition(c.definition).history, (m.joined_at as Date).getTime()),
     endsAt: c.endsAt,
     server: { url: c.serverUrl, user: m.person_id as string, token: personToken(serverKey(config, c), m.person_id as string) },
@@ -216,7 +221,9 @@ async function withMember<T>(token: string, fn: (q: QueryFn, orgId: string, memb
     const [m] = await q<{ state: string; collection_id: string }>("SELECT state, collection_id FROM members WHERE id = $1 FOR UPDATE", [memberId]);
     const c = m && (await collectionById(q, m.collection_id));
     if (!org || !m || !c || isOver(c) || m.state === "left" || m.state === "removed") throw new Refusal(410, "closed", "This connection has ended.");
-    if (hasEnded(org)) throw new Refusal(410, "ended", "This business no longer has a plan. Your own limits apply.");
+    // With the connection as it last was, for as long as there is one to give:
+    // a phone that was away while the key was replaced still gets its token.
+    if (hasEnded(org)) throw new Refusal(410, "ended", "This business no longer has a plan. Your own limits apply.", { connection: { ...(await connection(q, memberId)), covered: false } });
     return fn(q, orgId, memberId);
   });
 }
@@ -228,6 +235,29 @@ export const changeOwn = (token: string, change: "pause" | "resume" | "leave") =
     await changeMember(q, orgId, id, change, "person");
     return connection(q, id);
   });
+
+/** Turns optional items off, and on again, within what the person agreed to. */
+export function changeSelection(token: string, body: unknown) {
+  const b = object(body, ["selection"]);
+  return withMember(token, async (q, orgId, id) => {
+    const [m] = await q<{ selection: string[]; agreed: string[]; unavailable: string[]; definition: unknown }>(
+      "SELECT m.selection, m.agreed, m.unavailable, c.definition FROM members m JOIN collections c ON c.id = m.collection_id WHERE m.id = $1",
+      [id],
+    );
+    const selection = parseSelection(parseDefinition(m.definition), b.selection, m.unavailable);
+    if (selection.some((key) => !m.agreed.includes(key))) throw new Refusal(409, "not_agreed", "You did not choose to share this when you joined.");
+    const off = m.selection.filter((key) => !selection.includes(key));
+    const on = selection.filter((key) => !m.selection.includes(key));
+    if (off.length + on.length === 0) return connection(q, id);
+    await q("UPDATE members SET selection = $2 WHERE id = $1", [id, JSON.stringify(selection)]);
+    // Nothing they turned off is missing.
+    await q("UPDATE member_types SET empty_since = NULL WHERE member_id = $1 AND type = ANY($2)", [id, off]);
+    await refreshStatus(q, orgId, id);
+    for (const key of off) await emit(q, orgId, id, "member.item_off", key);
+    for (const key of on) await emit(q, orgId, id, "member.item_on", key);
+    return connection(q, id);
+  });
+}
 
 const count = (v: unknown, max: number, name: string): number => {
   if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > max) throw new InvalidInput(`${name} must be a whole number.`);
@@ -269,9 +299,10 @@ export function checkIn(token: string, body: unknown, now = Date.now()) {
   const id = b.id;
 
   return withMember(token, async (q, orgId, memberId) => {
-    const [m] = await q<{ selection: string[]; last_checkin_id: string | null; first_data_at: Date | null; state: string }>("SELECT selection, last_checkin_id, first_data_at, state FROM members WHERE id = $1", [memberId]);
+    const [m] = await q<{ selection: string[]; agreed: string[]; last_checkin_id: string | null; first_data_at: Date | null; state: string }>("SELECT selection, agreed, last_checkin_id, first_data_at, state FROM members WHERE id = $1", [memberId]);
     if (m.last_checkin_id === id.toLowerCase()) return connection(q, memberId);
-    const unknown = types.find((t) => !m.selection.includes(t.type));
+    // Agreed, not selected: something sent just before it was turned off still counts.
+    const unknown = types.find((t) => !m.agreed.includes(t.type));
     if (unknown) throw new InvalidInput(`${JSON.stringify(unknown.type.slice(0, 80))} is not something this person shares.`);
 
     const sent = types.filter((t) => t.records > 0);
@@ -288,7 +319,7 @@ export function checkIn(token: string, body: unknown, now = Date.now()) {
            ON CONFLICT (member_id, day, type) DO UPDATE SET records = member_days.records + EXCLUDED.records, bytes = member_days.bytes + EXCLUDED.bytes`,
           [orgId, memberId, new Date(now).toISOString().slice(0, 10), t.type, t.records, t.bytes],
         );
-      } else if (t.empty) {
+      } else if (t.empty && m.selection.includes(t.type)) {
         // Only a type that did have readings can have gone silent: iOS never
         // says whether an empty answer means "none" or "not allowed".
         const changed = await q("UPDATE member_types SET empty_since = now() WHERE member_id = $1 AND type = $2 AND last_sent_at IS NOT NULL AND empty_since IS NULL RETURNING type", [memberId, t.type]);

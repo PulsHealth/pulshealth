@@ -47,7 +47,7 @@ export class PretendIphone {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const answer = await response.json();
-    if (!response.ok) throw Object.assign(new Error(answer.message ?? `HTTP ${response.status}`), { status: response.status, code: answer.error });
+    if (!response.ok) throw Object.assign(new Error(answer.message ?? `HTTP ${response.status}`), { status: response.status, code: answer.error, answer });
     return answer;
   }
 
@@ -56,16 +56,17 @@ export class PretendIphone {
   }
   /**
    * Asking twice is fine: the answer to the first may have been lost.
-   * @param {{ name?: string, code?: string, routes?: boolean }} person
+   * @param {{ name?: string, code?: string, routes?: boolean, unavailable?: string[] }} person
    */
-  async join({ name, code, routes = true }) {
+  async join({ name, code, routes = true, unavailable = [] }) {
     const invitation = (this.read ??= await this.invitation());
     const joined = await this.call("POST", `/join/${this.code}`, {
       installId: this.installId,
       consentVersion: invitation.consentVersion,
       adult: true,
       ...(invitation.known === "name" ? { name } : { code: code ?? invitation.code }),
-      selection: invitation.collection.items.filter((i) => !i.optional || routes).map((i) => i.key),
+      selection: invitation.collection.items.filter((i) => (!i.optional || routes) && !unavailable.includes(i.key)).map((i) => i.key),
+      ...(unavailable.length > 0 && { unavailable }),
     });
     this.token = joined.memberToken;
     this.connection = joined;
@@ -73,6 +74,12 @@ export class PretendIphone {
   }
   async change(what) {
     this.connection = await this.call("POST", `/connection/${what}`);
+    return this.connection;
+  }
+
+  /** Turns optional items off or on: every key to share from now on. */
+  async select(selection) {
+    this.connection = await this.call("POST", "/connection/selection", { selection });
     return this.connection;
   }
 

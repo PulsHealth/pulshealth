@@ -51,7 +51,7 @@ export async function answer(request: NextRequest, handler: () => Promise<NextRe
     if (e instanceof InvalidInput) return problem(400, "invalid", e.message);
     if (e instanceof Refusal) {
       if (e.status === 401 || e.code === "not_found" || e.code === "unknown_code") failAll(failures, ipKeys);
-      return problem(e.status, e.code, e.message);
+      return json({ error: e.code, message: e.message, ...e.extra }, e.status);
     }
     if ((e as { code?: string }).code === "23505") return problem(409, "conflict", "That was just done by another request. Try again.");
     console.error("[puls-web] business API call failed:", e instanceof Error ? e.message : e);

@@ -144,7 +144,11 @@ CREATE TABLE business.members (
   name           text NOT NULL DEFAULT '' CHECK (char_length(name) <= 120),
   token_hash     bytea NOT NULL UNIQUE CHECK (octet_length(token_hash) = 32),
   fix_hash       bytea NOT NULL UNIQUE CHECK (octet_length(fix_hash) = 32),
+  -- What they share now; what they agreed to when joining, which selection
+  -- never goes beyond; and what their iPhone is too old to have.
   selection      jsonb NOT NULL,
+  agreed         jsonb NOT NULL,
+  unavailable    jsonb NOT NULL DEFAULT '[]',
   consent_version text NOT NULL,
   consent_text   text NOT NULL DEFAULT '',
   -- What the person or the business did; status is what that and the

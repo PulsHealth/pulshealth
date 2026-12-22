@@ -99,14 +99,23 @@ export function items(d: Definition): Item[] {
   return list;
 }
 
-/** The items a person kept: everything that is not optional, whatever they sent. */
-export function parseSelection(d: Definition, value: unknown): string[] {
+/** Some of a collection's items, in its order. */
+export function parseKeys(d: Definition, value: unknown, name: string): string[] {
   const all = items(d);
-  if (!Array.isArray(value)) throw new InvalidInput("selection must be a list.");
-  if (value.some((key) => !all.some((i) => i.key === key))) throw new InvalidInput("selection names something this collection does not ask for.");
-  const missing = all.find((i) => !i.optional && !value.includes(i.key));
-  if (missing) throw new InvalidInput(`selection leaves out ${missing.key}, which this collection needs.`);
+  if (!Array.isArray(value)) throw new InvalidInput(`${name} must be a list.`);
+  if (value.some((key) => !all.some((i) => i.key === key))) throw new InvalidInput(`${name} names something this collection does not ask for.`);
   return all.filter((i) => value.includes(i.key)).map((i) => i.key);
+}
+
+/** The items a person shares: at least everything required that their iPhone has. */
+export function parseSelection(d: Definition, value: unknown, unavailable: readonly string[] = []): string[] {
+  const selection = parseKeys(d, value, "selection");
+  const both = selection.find((key) => unavailable.includes(key));
+  if (both) throw new InvalidInput(`${both} is both in selection and unavailable.`);
+  const missing = items(d).find((i) => !i.optional && !selection.includes(i.key) && !unavailable.includes(i.key));
+  if (missing) throw new InvalidInput(`selection leaves out ${missing.key}, which this collection needs.`);
+  if (selection.length === 0) throw new InvalidInput("selection is empty, so there is nothing to share.");
+  return selection;
 }
 
 /** First moment the collection asks for, in ms; null for everything. */
