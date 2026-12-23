@@ -46,6 +46,26 @@ final class RequestDataScreensTests: XCTestCase {
         app.buttons["requestData.aggregates"].tap()
         choose("Activity", "Steps", on: "Aggregates", in: app, capturing: true)
         XCTAssertTrue(says("one total a day", in: app).waitForExistence(timeout: 5))
+        app.buttons["requestData.aggregates"].tap()
+        XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        let activity = app.buttons["Activity"].firstMatch
+        for _ in 0..<5 where !activity.exists || !activity.isHittable { app.swipeUp() }
+        activity.tap()
+        let menu = app.buttons["Steps aggregates"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !menu.isHittable { app.swipeUp() }
+        menu.tap()
+        let hourly = app.buttons["Hourly total"].firstMatch
+        XCTAssertTrue(hourly.waitForExistence(timeout: 5))
+        capture(app, "Aggregates, a type's menu")
+        hourly.tap()
+        app.buttons["More Options…"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Steps"].waitForExistence(timeout: 5))
+        XCTAssertTrue(says("Hourly total", in: app).exists)
+        capture(app, "Aggregates, a type's page")
+        app.navigationBars["Steps"].buttons["BackButton"].tap()
+        XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        app.navigationBars["Aggregates"].buttons["BackButton"].tap()
         XCTAssertTrue(create.isEnabled, "the rest is optional")
 
         app.buttons["requestData.destination"].tap()
@@ -129,8 +149,9 @@ final class RequestDataScreensTests: XCTestCase {
         if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
         app.open(try XCTUnwrap(URL(string: "puls://pair?url=https%3A%2F%2Fpuls.home.example&token=synthetic-test-token"
             + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierHeartRate"
-            + "&daily=HKQuantityTypeIdentifierStepCount&name=Sam&message=For%20our%20running%20challenge")))
+            + "&daily=HKQuantityTypeIdentifierStepCount&aggregates=HKQuantityTypeIdentifierStepCount%3Asum%3Ahour&name=Sam&message=For%20our%20running%20challenge")))
         XCTAssertTrue(app.staticTexts["Send your data to Sam?"].waitForExistence(timeout: 15))
+        XCTAssertTrue(says("One total a day, and one total an hour", in: app).exists)
         XCTAssertTrue(app.staticTexts["puls.home.example"].isHittable, "a name never stands in for the address")
         XCTAssertTrue(says("Not verified", in: app).isHittable)
         XCTAssertTrue(says("For our running challenge", in: app).exists)

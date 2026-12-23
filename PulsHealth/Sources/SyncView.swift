@@ -10,7 +10,7 @@ enum SyncRoute: Hashable {
     case personal, account
     case addConnection, ownDatabase, share, pasteLink, history, managedDatabase
     case connectionSettings
-    case organizer(UUID), contribution(UUID), participants(UUID), deletion(UUID)
+    case contribution(UUID), deletion(UUID)
     case member(UUID)
     /// The Database screen; `scan` opens the pairing scanner on arrival, and
     /// `choice` is the option picked on the first-time screen (`SyncIntro`).

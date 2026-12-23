@@ -26,7 +26,7 @@ Send people this address. It opens a page that helps them install the app first
 if they need to, then opens the link in it:
 
 ```
-https://pulshealth.com/setup/#url=…&token=…&user=…&types=…&daily=…&workouts=…
+https://pulshealth.com/setup/#url=…&token=…&user=…&types=…&daily=…&aggregates=…&workouts=…
 ```
 
 The same items also work as a link that opens the app directly, for a page or
@@ -35,7 +35,7 @@ and so does any scanner in the app. This one is the
 [pairing link](setup.md#4-pair-the-app-and-choose-what-to-sync) with the data added:
 
 ```
-puls://pair?url=…&token=…&user=…&types=…&daily=…&workouts=…
+puls://pair?url=…&token=…&user=…&types=…&daily=…&aggregates=…&workouts=…
 ```
 
 | Item | Required | Value |
@@ -45,18 +45,38 @@ puls://pair?url=…&token=…&user=…&types=…&daily=…&workouts=…
 | `user` | yes | A UUID you choose for this person. The app sends it as `X-User-ID`. |
 | `types` | no | Type identifiers, separated by commas. Each reading is sent as it was recorded. |
 | `daily` | no | Type identifiers, separated by commas. Each is sent as one value a day: a total for types that add up, such as steps, and an average for the rest, such as weight. |
+| `aggregates` | no | Other values of a type, separated by commas, each as `type:function:period`. See [below](#other-aggregates). |
 | `workouts` | no | `enhanced` for heart rate, pace, splits and the rest of a workout's detail, `routes` for GPS routes, or both separated by a comma. Only with `HKWorkoutTypeIdentifier` in `types`. |
 | `name` | no | Who is asking, up to 60 characters. The screen's title uses it. |
 | `message` | no | A line for the person, up to 300 characters. Shown in quotation marks. |
 
-Percent-encode every value. A link with neither `types` nor `daily` is an
-ordinary pairing link.
+Percent-encode every value. A link with none of `types`, `daily` and
+`aggregates` is an ordinary pairing link.
 
 Type identifiers are the ones in [`catalog.json`](protocol/catalog.json), such
 as `HKQuantityTypeIdentifierBodyMass`. An identifier the phone cannot send is
 left out, and the screen says how many were. That happens when one is
 misspelled, needs a newer iOS, or is in `daily` but has no daily value, such as
 sleep.
+
+### Other aggregates
+
+`daily` asks for the usual value of a day. For another kind of value or another
+period, use `aggregates`:
+
+```
+aggregates=HKQuantityTypeIdentifierHeartRate:max:hour,HKQuantityTypeIdentifierStepCount:sum:week:watch
+```
+
+| Part | Value |
+|---|---|
+| function | `sum`, `average`, `min`, `max` or `mostRecent`, if [`catalog.json`](protocol/catalog.json) allows it for the type |
+| period | `hour`, `day`, `week` or `month` |
+| device | Left out for all devices, or `watch` or `iphone` |
+
+A type may be there more than once, and in `types` and `daily` too. Weeks and
+months count from the first day the link covers. Anything else is left out and
+counted like an unknown identifier.
 
 ### Example
 
@@ -158,15 +178,15 @@ sends it and is done: no connection is saved, nothing is sent later, and
 whatever the person already syncs, and where, stays as it is.
 
 ```
-https://pulshealth.com/once/#url=…&token=…&user=…&types=…&daily=…&workouts=…&from=…&to=…
-puls://once?url=…&token=…&user=…&types=…&daily=…&workouts=…&from=…&to=…
+https://pulshealth.com/once/#url=…&token=…&user=…&types=…&daily=…&aggregates=…&workouts=…&from=…&to=…
+puls://once?url=…&token=…&user=…&types=…&daily=…&aggregates=…&workouts=…&from=…&to=…
 ```
 
 It is a link of its own kind, not a setup link with an option, so that an older
 version of the app refuses it instead of starting an ongoing sync.
 
-The items are the same as above, with two differences. `types` or `daily` is
-required, and there are two more:
+The items are the same as above, with two differences. One of `types`, `daily`
+and `aggregates` is required, and there are two more:
 
 | Item | Required | Value |
 |---|---|---|
@@ -175,6 +195,8 @@ required, and there are two more:
 
 - Days are whole days in the time zone of the phone. A day that is not over yet
   is not sent, so `to` never reaches past yesterday.
+- Only whole periods are sent. A copy of 30 days has four weekly values, and none
+  for a month of 31 days.
 - A link with a date the app cannot read, or a `from` after its `to`, is refused
   as a whole.
 - On the Free plan a copy may have any number of types and reaches back 30 days.

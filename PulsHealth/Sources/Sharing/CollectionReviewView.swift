@@ -51,8 +51,6 @@ extension CollectionRequest {
 /// When it runs and for how long PulsHealth keeps what arrives.
 struct CollectionTermsRows: View {
     let request: CollectionRequest
-    /// Whoever asked reads "no end date" where the others read "until you stop".
-    var isOrganizer = false
 
     var body: some View {
         LabeledContent("How often", value: request.isOnce ? "Once" : "Keeps sending")
@@ -63,7 +61,7 @@ struct CollectionTermsRows: View {
 
     private var dates: String {
         if let period = request.period {
-            return isOrganizer ? period.text(openEnd: "no end date") : period.text()
+            return period.text()
         }
         return request.isOnce ? "Last \(request.historyDays) days"
             : "Last \(request.historyDays) days, and the next \(request.durationDays)"
@@ -76,6 +74,8 @@ struct CollectionReviewView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let invitation: CollectionInvitation
+    /// A test's request, in place of the service's.
+    var preview: CollectionRequest?
     @State private var request: CollectionRequest?
     /// The needed ones, and any other the person turns on themselves.
     @State private var selected: Set<String> = []
@@ -174,7 +174,7 @@ struct CollectionReviewView: View {
     private func load() async {
         do {
             let loaded: CollectionRequest?
-            if let owned = model.sharing.requests.first(where: { $0.id == invitation.id }) { loaded = owned }
+            if let preview { loaded = preview }
             else { loaded = try await model.sharing.discover(invitation).first }
             guard let loaded else {
                 throw CollectionError("This invitation has expired or was closed. Ask for a new link.")
@@ -205,8 +205,8 @@ struct AgreementTextView: View {
 #if DEBUG && targetEnvironment(simulator)
 /// A made-up invitation, for the UI tests: a real one needs the service.
 struct CollectionReviewFixtureView: View {
-    @State private var model: AppModel
-    private let invitation: CollectionInvitation
+    @State private var model = AppModel()
+    private let request: CollectionRequest
 
     /// `leavesOutTheRest` is one friend asking another: only the data is said.
     init(hasNoEnd: Bool, leavesOutTheRest: Bool = false) {
@@ -231,12 +231,12 @@ struct CollectionReviewFixtureView: View {
             request.consentText = CollectionRequest.consentText(purpose: nil)
             request.retentionDays = CollectionRequest.openRetention
         }
-        let model = AppModel()
-        model.sharing.requests = [request]
-        _model = State(initialValue: model)
-        invitation = CollectionInvitation(id: request.id)
+        self.request = request
     }
 
-    var body: some View { NavigationStack { CollectionReviewView(invitation: invitation) }.environment(model) }
+    var body: some View {
+        NavigationStack { CollectionReviewView(invitation: CollectionInvitation(id: request.id), preview: request) }
+            .environment(model)
+    }
 }
 #endif

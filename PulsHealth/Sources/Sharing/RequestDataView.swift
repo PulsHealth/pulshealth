@@ -22,9 +22,10 @@ struct RequestDataView: View {
         return model.connections.first { $0.id == id }
     }
 
-    /// Why the destination can't take what was chosen.
+    /// Why the destination can't take what was chosen, or the days can't hold it.
     private var misfit: String? {
-        switch destination {
+        if let problem = draft.daysProblem { return problem }
+        return switch destination {
         case .pulsHealth: draft.pulsHealthProblem
         case .file: draft.fileProblem
         case .server, nil: nil
@@ -48,13 +49,13 @@ struct RequestDataView: View {
                 .listRowInsets(EdgeInsets())
             }
             Section("Data") {
-                NavigationLink { RequestedRawPicker() } label: {
+                NavigationLink { RawSamplesPicker(scope: .request) } label: {
                     ChosenDataRow(title: "Raw Samples", names: names(draft.raw), symbol: "waveform.path.ecg", color: .red)
                 }
                 .accessibilityIdentifier("requestData.raw")
-                NavigationLink { RequestedDailyPicker() } label: {
+                NavigationLink { AggregatesPicker(scope: .request) } label: {
                     ChosenDataRow(
-                        title: "Aggregates", names: names(draft.daily), note: dailyNote, symbol: "chart.bar.fill",
+                        title: "Aggregates", names: names(AggregateList(draft.aggregates).typeIdentifiers), note: aggregatesNote, symbol: "chart.bar.fill",
                         color: .orange)
                 }
                 .accessibilityIdentifier("requestData.aggregates")
@@ -141,10 +142,10 @@ struct RequestDataView: View {
     }
 
     /// "one total a day", when that is what every one of them is.
-    private var dailyNote: String? {
-        let functions = Set(draft.daily.compactMap { AggregateConfig.dailyDefault(for: $0)?.function })
-        guard let only = functions.first else { return nil }
-        return functions.count == 1 ? "one \(only.plainName.lowercased()) a day" : "one value a day"
+    private var aggregatesNote: String? {
+        let amounts = Set(draft.aggregates.map(\.amount))
+        if amounts.count == 1 { return amounts.first }
+        return !amounts.isEmpty && draft.aggregates.allSatisfy(\.isDailyDefault) ? "one value a day" : nil
     }
 
     private func create() async {
@@ -260,63 +261,6 @@ private struct RequestDestinationView: View {
         } label: { row }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
-    }
-}
-
-/// The same pickers as a server's. A request's Aggregates are each type's daily
-/// value, the one a link can ask for.
-private struct RequestedRawPicker: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        @Bindable var sharing = model.sharing
-        RequestedPicker(title: "Raw Samples", types: HealthTypeCatalog.all, chosen: $sharing.requestDraft.raw) { type in
-            // A file has each workout without these.
-            if type.identifier == HealthTypeCatalog.workoutIdentifier, model.requestDestination != .file {
-                Toggle("Route", isOn: $sharing.requestDraft.includesRoutes)
-                Toggle("Heart rate, speed and laps", isOn: $sharing.requestDraft.includesEnhancedWorkouts)
-            }
-        }
-    }
-}
-
-private struct RequestedDailyPicker: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        @Bindable var sharing = model.sharing
-        RequestedPicker(
-            title: "Aggregates", types: AggregateList.measurementTypes, chosen: $sharing.requestDraft.daily,
-            summary: { AggregateConfig.dailyDefault(for: $0)?.label }
-        ) { _ in EmptyView() }
-    }
-}
-
-private struct RequestedPicker<Extras: View>: View {
-    let title: String
-    let types: [HealthTypeDescriptor]
-    @Binding var chosen: Set<String>
-    var summary: (String) -> String? = { _ in nil }
-    @ViewBuilder let extras: (HealthTypeDescriptor) -> Extras
-
-    var body: some View {
-        let all = Set(types.map(\.identifier))
-        DataPicker(
-            title: title,
-            types: types,
-            isChosen: { chosen.contains($0) },
-            choose: { types, isOn in
-                if isOn { chosen.formUnion(types) } else { chosen.subtract(types) }
-            },
-            summary: summary,
-            trailing: { _ in EmptyView() },
-            extras: extras,
-            choices: {
-                Button("Common Set", systemImage: "star") { chosen.formUnion(TypePresets.common.intersection(all)) }
-                Button("All Types", systemImage: "checkmark.circle") { chosen = all }
-                Button("None", systemImage: "xmark.circle", role: .destructive) { chosen = [] }
-                    .disabled(chosen.isEmpty)
-            })
     }
 }
 

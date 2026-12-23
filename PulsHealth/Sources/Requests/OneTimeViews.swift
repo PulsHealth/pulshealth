@@ -210,7 +210,9 @@ private struct SentCopyResult: View {
             ? counted(count.records, "workout", "workouts")
             : HealthTypeCatalog.isActivitySummary(item.id)
                 ? counted(count.records, "day", "days") : counted(count.records, "reading", "readings")
-        return [records, counted(count.days, "day", "days")].compactMap { $0 }.joined(separator: ", ")
+        return [
+            records, counted(count.days, "day", "days"), counted(count.values, "value", "values"),
+        ].compactMap { $0 }.joined(separator: ", ")
     }
 }
 

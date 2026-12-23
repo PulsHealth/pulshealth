@@ -43,6 +43,7 @@ extension PairingPayload {
             ("url", serverURL.absoluteString), ("token", token), ("user", userID),
             ("types", selection.rawTypes.sorted().joined(separator: ",")),
             ("daily", selection.dailyTypes.sorted().joined(separator: ",")),
+            ("aggregates", selection.aggregates.map(\.text).sorted().joined(separator: ",")),
             ("workouts", workouts.joined(separator: ",")),
             ("name", name ?? ""), ("message", message ?? ""),
         ] + dates

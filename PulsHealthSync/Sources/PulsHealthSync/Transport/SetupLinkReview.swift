@@ -159,13 +159,11 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     /// What Continue would send: the link's request without what was declined.
     public var selection: SetupSelection {
-        let raw = requested.rawTypes.subtracting(declined)
-        let sendsWorkouts = raw.contains(HealthTypeCatalog.workoutIdentifier)
+        let left = requested.without(declined)
         return SetupSelection(
-            rawTypes: raw,
-            dailyTypes: requested.dailyTypes.subtracting(declined),
-            includesEnhancedWorkouts: sendsWorkouts && requested.includesEnhancedWorkouts,
-            includesRoutes: sendsWorkouts && requested.includesRoutes && includesRoutes)
+            rawTypes: left.rawTypes, dailyTypes: left.dailyTypes, aggregates: left.aggregates,
+            includesEnhancedWorkouts: left.includesEnhancedWorkouts,
+            includesRoutes: left.includesRoutes && includesRoutes)
     }
 
     // MARK: - Whether it can continue

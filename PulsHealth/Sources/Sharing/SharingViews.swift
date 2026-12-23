@@ -4,7 +4,6 @@ import PulsHealthSync
 /// What a request is and when it runs, on the pages of a connection.
 struct CollectionSummaryView: View {
     let request: CollectionRequest
-    var isOrganizer = false
     var body: some View {
         Section {
             Text(request.title).font(.title2.bold())
@@ -12,7 +11,7 @@ struct CollectionSummaryView: View {
             if let purpose = DataRequest.given(request.purpose) { Text(purpose) }
         }
         Section("How it works") {
-            CollectionTermsRows(request: request, isOrganizer: isOrganizer)
+            CollectionTermsRows(request: request)
             if let contact = DataRequest.given(request.contact) { LabeledContent("Contact", value: contact) }
         }
     }
@@ -69,5 +68,35 @@ struct SharingDetailView: View {
                 } message: { Text("Copies that were sent stay where they are.") }
             }
         }.navigationTitle("Connection").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ConnectionDeletionView: View {
+    @Environment(AppModel.self) private var model
+    let enrollment: CollectionEnrollment
+    @State private var withdraw = true
+    @State private var sent = false
+    var body: some View {
+        Form {
+            LabeledContent("Recipient", value: enrollment.request.organizer)
+            if sent || enrollment.deletionStatus == "requested" {
+                Label("Awaiting organizer", systemImage: "clock")
+                Text("Deletion has been requested. Confirmation is still pending.")
+            } else if enrollment.deletionStatus == "confirmed" {
+                Label("Deletion confirmed", systemImage: "checkmark.circle")
+                Text("Contributions held for this request were deleted. Downloaded copies may need separate follow-up.")
+            } else {
+                Toggle("Also withdraw from future sharing", isOn: $withdraw)
+                if !withdraw { Text("Sharing continues until the organizer confirms deletion. Confirmation ends this connection.").font(.footnote).foregroundStyle(.secondary) }
+                Button("Request Deletion", role: .destructive) {
+                    Task {
+                        await model.sharing.requestDeletion(enrollment, withdraw: withdraw)
+                        sent = model.sharing.enrollments.first { $0.id == enrollment.id }?.deletionStatus == "requested"
+                    }
+                }.disabled(model.sharing.busy)
+            }
+            if let contact = DataRequest.given(enrollment.request.contact) { LabeledContent("Contact", value: contact) }
+            if let problem = model.sharing.problem { Text(problem).foregroundStyle(.red) }
+        }.navigationTitle("Delete shared data").navigationBarTitleDisplayMode(.inline)
     }
 }
