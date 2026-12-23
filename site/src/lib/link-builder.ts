@@ -8,14 +8,20 @@ import { readSetupLink, type LinkKind } from "@/lib/setup-link";
  */
 export const WORKOUTS = "HKWorkoutTypeIdentifier";
 
-/** "readings" sends each one as recorded, "daily" one value a day. */
-export type Detail = "readings" | "daily";
+/** The kinds of value and the periods the app's own menus offer (`AggregateChoices.swift`). */
+export const FUNCTIONS = { sum: "Total", average: "Average", min: "Minimum", max: "Maximum", mostRecent: "Latest" } as const;
+export const PERIODS = { hour: "Hourly", day: "Daily", week: "Weekly", month: "Monthly" } as const;
+export type Fn = keyof typeof FUNCTIONS;
+export type Period = keyof typeof PERIODS;
+
+/** "readings" sends each one as recorded, anything else one value for each period. */
+export type Detail = "readings" | { fn: Fn; period: Period };
 
 export interface LinkType {
   id: string;
   name: string;
-  /** What a daily value of it is. Null for a type that has none, such as sleep. */
-  daily: "total" | "average" | null;
+  /** The values it can be sent as, the usual one first. None for sleep and the like. */
+  functions: Fn[];
 }
 
 export interface LinkDraft {
@@ -31,25 +37,31 @@ export interface LinkDraft {
   to: string;
 }
 
-/** The app's rule (`AggregateConfig.dailyDefault`): a total if it adds up, else an average. */
+/** `FUNCTIONS` is in the order of the app's rule for a daily value: a total if it adds up, else an average. */
 export function linkType(type: Pick<CatalogType, "identifier" | "displayName" | "allowedAggregateFunctions">): LinkType {
-  const functions = type.allowedAggregateFunctions;
-  const daily = functions.includes("sum") ? "total" : functions.includes("average") ? "average" : null;
-  return { id: type.identifier, name: type.displayName, daily };
+  const functions = (Object.keys(FUNCTIONS) as Fn[]).filter((fn) => type.allowedAggregateFunctions.includes(fn));
+  return { id: type.identifier, name: type.displayName, functions };
 }
 
 /** What a newly added type starts as: a total is what people want of steps, a reading of weight. */
 export function defaultDetail(type: LinkType): Detail {
-  return type.daily === "total" ? "daily" : "readings";
+  return type.functions[0] === "sum" ? { fn: "sum", period: "day" } : "readings";
 }
 
 /** The address to send, or null while something is missing or the app would refuse it. */
 export function buildLink(draft: LinkDraft): string | null {
-  const chosen = (detail: Detail) => Object.keys(draft.data).filter((id) => draft.data[id] === detail).sort();
-  const types = chosen("readings");
-  const daily = chosen("daily");
+  const types: string[] = [];
+  const daily: string[] = [];
+  const aggregates: string[] = [];
+  for (const id of Object.keys(draft.data).sort()) {
+    const detail = draft.data[id];
+    if (detail === "readings") types.push(id);
+    // An older app reads `daily` and not `aggregates`, so the usual value goes there.
+    else if (detail.period === "day" && (detail.fn === "sum" || detail.fn === "average")) daily.push(id);
+    else aggregates.push(`${id}:${detail.fn}:${detail.period}`);
+  }
   // Without data a setup link would be a plain pairing link, which is not what this makes.
-  if (!types.length && !daily.length) return null;
+  if (!types.length && !daily.length && !aggregates.length) return null;
   const workouts = types.includes(WORKOUTS)
     ? [draft.enhanced && "enhanced", draft.routes && "routes"].filter(Boolean)
     : [];
@@ -59,6 +71,7 @@ export function buildLink(draft: LinkDraft): string | null {
     ["user", draft.user.trim()],
     ["types", types.join(",")],
     ["daily", daily.join(",")],
+    ["aggregates", aggregates.join(",")],
     ["workouts", workouts.join(",")],
   ];
   if (draft.kind === "once") items.push(["from", draft.from], ["to", draft.to]);

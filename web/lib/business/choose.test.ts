@@ -1,17 +1,21 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { aiPrompt, COMMON, EVERYTHING, NOTHING, readAnswer, USUAL, withoutTypes, withTypes } from "./choose";
+import { aiPrompt, amountOf, COMMON, EVERYTHING, NOTHING, readAnswer, USUAL, withAmount, withoutTypes, withTypes } from "./choose";
 import { parseDefinition, REQUESTABLE, WORKOUT } from "./definition";
 
 const STEPS = "HKQuantityTypeIdentifierStepCount";
 const WEIGHT = "HKQuantityTypeIdentifierBodyMass";
+const HEART = "HKQuantityTypeIdentifierHeartRate";
 const SLEEP = "HKCategoryTypeIdentifierSleepAnalysis";
 const rest = { cadence: "ongoing", history: "12m", known: "name" };
 
 describe("ready-made sets", () => {
   it("are collections the server accepts", () => {
-    for (const set of [USUAL, COMMON, EVERYTHING]) expect(parseDefinition({ ...set, ...rest })).toMatchObject(set);
+    for (const { aggregates, ...set } of [USUAL, COMMON, EVERYTHING]) {
+      expect(aggregates).toEqual([]);
+      expect(parseDefinition({ ...set, ...rest })).toMatchObject(set);
+    }
     expect(EVERYTHING.types.length + EVERYTHING.daily.length).toBe(REQUESTABLE.length);
   });
   it("match the app's Common Set", () => {
@@ -26,6 +30,17 @@ describe("ready-made sets", () => {
   });
 });
 
+describe("how one type is sent", () => {
+  it("goes from every reading to a value of a period and back, in one list at a time", () => {
+    const steps = REQUESTABLE.find((t) => t.identifier === STEPS)!;
+    const weekly = withAmount(USUAL, steps, { fn: "sum", period: "week" });
+    expect([amountOf(USUAL, steps), amountOf(weekly, steps), weekly.daily, weekly.aggregates]).toEqual([{ fn: "sum", period: "day" }, { type: STEPS, fn: "sum", period: "week" }, [], [`${STEPS}:sum:week`]]);
+    expect(withAmount(weekly, steps, { fn: "sum", period: "day" })).toEqual(USUAL);
+    expect(withAmount(weekly, steps, "each")).toMatchObject({ types: [...USUAL.types, STEPS], daily: [], aggregates: [] });
+    expect(withoutTypes(weekly, [STEPS]).aggregates).toEqual([]);
+  });
+});
+
 describe("an AI assistant's answer", () => {
   it("names every type in the prompt, and its own example loads", () => {
     for (const p of [aiPrompt({ collection: true, studies: true }), aiPrompt({ collection: false })]) {
@@ -37,7 +52,11 @@ describe("an AI assistant's answer", () => {
   });
   it("is read with words around it, and mistakes are put right or named", () => {
     const answer = `Here you go!\n\`\`\`json\n${JSON.stringify({ title: " Sleep ", types: [STEPS, "HKMadeUp"], daily: [STEPS, SLEEP], routes: "always", history: "30d", known: 4 })}\n\`\`\`\nPaste it in.`;
-    expect(readAnswer(answer)).toEqual({ loaded: { title: "Sleep", types: [SLEEP], daily: [STEPS], workouts: [], routes: "off", history: "30d" }, skipped: ["HKMadeUp"] });
+    expect(readAnswer(answer)).toEqual({ loaded: { title: "Sleep", types: [SLEEP], daily: [STEPS], aggregates: [], workouts: [], routes: "off", history: "30d" }, skipped: ["HKMadeUp"] });
+  });
+  it("may ask for another value or period, once for each type", () => {
+    const answer = JSON.stringify({ types: [WEIGHT], daily: [], aggregates: [`${HEART}:max:hour`, `${HEART}:min:hour`, `${STEPS}:sum:day`, `${WEIGHT}:average:week`, `${STEPS}:max:day`] });
+    expect(readAnswer(answer)).toMatchObject({ loaded: { types: [WEIGHT], daily: [STEPS], aggregates: [`${HEART}:max:hour`] }, skipped: [`${STEPS}:max:day`] });
   });
   it.each(["", "Sure, what do you do?", '{ "types": [', '{ "types": ["HKMadeUp"] }', "{}"])("is refused: %s", (text) => expect(() => readAnswer(text)).toThrow());
 });

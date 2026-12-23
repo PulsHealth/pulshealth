@@ -6,7 +6,7 @@ import { ActionButton, When } from "@/components/business/client";
 import { Console } from "@/components/business/Frame";
 import { MoreForm } from "@/components/business/MoreForm";
 import { isOver } from "@/lib/business/collections";
-import { itemName, parseDefinition } from "@/lib/business/definition";
+import { itemName, parseDefinition, typesOf } from "@/lib/business/definition";
 import { listRequests, peopleOf } from "@/lib/business/inbox";
 import { read, requireCollectionPage } from "@/lib/business/staff";
 
@@ -40,7 +40,7 @@ export default async function MorePage({ params }: { params: Promise<{ id: strin
         {isOver(c) || d.cadence !== "ongoing" || people.length === 0 ? (
           <p className="biz-msg">{isOver(c) ? "This collection is closed." : people.length === 0 ? "Nobody is connected yet, so there is nobody to ask." : "People sent this collection one copy. Create a new collection to ask for more."}</p>
         ) : (
-          <MoreForm collection={c.publicId} shared={[...d.types, ...d.daily]} people={people.length} />
+          <MoreForm collection={c.publicId} shared={typesOf(d)} people={people.length} />
         )}
       </div>
     </Console>

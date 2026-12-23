@@ -401,6 +401,17 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect((await c()).definition.types).not.toContain(HEART);
     expect((await rosa.call("GET", "/connection")).selection).toContain(SLEEP);
     expect(await refusal(theo.call("POST", "/connection/request", { id: randomUUID(), accept: false }))).toBe("410 closed");
+
+    // Another value than one a day is an item of its own, reported under its own key.
+    const weekly = `${HEART}:min:week`;
+    const key = `aggregate:${weekly}`;
+    await db.inOrg(b.org.id, async (q) => inbox.askForMore(q, b.org, await c(), { types: [], daily: [], aggregates: [weekly], workouts: [], routes: "off" }, ""));
+    const second = (await rosa.inbox()).request;
+    expect(second).toMatchObject({ types: [], daily: [], aggregates: [weekly], items: [{ key, detail: "The lowest of each week", optional: true }] });
+    expect((await rosa.call("POST", "/connection/request", { id: second.id, accept: true, selection: [key] })).agreed).toContain(key);
+    const report = { id: randomUUID(), types: [{ type: key, records: 3, bytes: 90, lastSent: Date.now() }] };
+    expect((await rosa.call("POST", "/connection", report)).selection).toContain(key);
+    expect(await refusal(theo.call("POST", "/connection", { ...report, id: randomUUID() }))).toBe("400 invalid");
   });
 
   it("shows a privacy notice given as text, and asks people to read a changed one", async () => {

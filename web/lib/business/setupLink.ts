@@ -2,13 +2,13 @@
 // involved. Everything after the # stays in the browser that opens it.
 
 import { isUuid } from "../uuid";
-import type { Definition } from "./definition";
+import { type Definition, typesOf } from "./definition";
 
 export type SetupLink = { ok: true; url: string } | { ok: false; missing: string };
 
-export function setupLink({ url, token, user, asked }: { url: string; token: string; user: string; asked: Pick<Definition, "types" | "daily" | "workouts" | "routes"> }): SetupLink {
+export function setupLink({ url, token, user, asked }: { url: string; token: string; user: string; asked: Pick<Definition, "types" | "daily" | "aggregates" | "workouts" | "routes"> }): SetupLink {
   const missing = (text: string): SetupLink => ({ ok: false, missing: text });
-  if (asked.types.length + asked.daily.length === 0) return missing("Choose at least one data type.");
+  if (typesOf(asked).length === 0) return missing("Choose at least one data type.");
   let server: URL;
   try {
     server = new URL(url.trim());
@@ -25,6 +25,7 @@ export function setupLink({ url, token, user, asked }: { url: string; token: str
     ["user", user.trim().toLowerCase()],
     ["types", asked.types.join(",")],
     ["daily", asked.daily.join(",")],
+    ["aggregates", (asked.aggregates ?? []).join(",")],
     ["workouts", workouts.join(",")],
   ];
   return { ok: true, url: `https://pulshealth.com/setup/#${parts.filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}` };

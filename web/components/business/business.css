@@ -93,6 +93,9 @@ textarea.biz-input { resize: vertical; }
 .biz-item:first-child { border-top: 0; }
 .biz-item > .grow { flex: 1 1 200px; min-width: 0; }
 .biz-item.sub { padding-left: 24px; }
+.biz-amount { display: flex; gap: 8px; }
+.biz-amount .biz-input { width: auto; min-height: 38px; padding: 6px 10px; font-size: 14px; }
+@media (max-width: 640px) { .biz-amount { order: 1; width: 100%; } }
 .biz-group { border-top: 1px solid var(--border); }
 .biz-fold { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .biz-fold > span:first-child { width: 12px; color: var(--faint); }
