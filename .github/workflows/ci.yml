@@ -135,7 +135,7 @@ jobs:
           docker compose -f server/docker-compose.yml -f server/compose.build.yml config --quiet
           docker compose -f server/docker-compose.yml --profile backup config --quiet
           docker compose -f server/docker-compose.yml --profile tunnel config --quiet
-          scripts=(server/db/*.sh server/db/migrations/*.sh server/backup/*.sh server/ops/*.sh scripts/*.sh)
+          scripts=(server/db/*.sh server/db/migrations/*.sh server/backup/*.sh server/ops/*.sh scripts/*.sh tools/simulator-seeder/*.sh)
           for script in "${scripts[@]}"; do
             bash -n "$script"
           done
