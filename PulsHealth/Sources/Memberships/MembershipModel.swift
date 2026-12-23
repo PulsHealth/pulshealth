@@ -280,14 +280,14 @@ final class MembershipModel {
 
     /// The last Continue: iOS asks about Health access, PulsHealth and the
     /// business learn who joined, and the first copy is on its way.
-    func join(as knownAs: String, authorize: Authorize) async -> Bool {
+    func join(as knownAs: String, email: String? = nil, authorize: Authorize) async -> Bool {
         guard !isJoining, let offer, case .open(let review) = offer.state else { return false }
         isJoining = true
         defer { isJoining = false }
         joiningProblem = nil
         guard review.canContinue(await accessPolicy()) else { return false }
         await authorize(review.setup.exportSelection)
-        var application = MemberApplication(host: offer.host, code: offer.code, review: review, knownAs: knownAs)
+        var application = MemberApplication(host: offer.host, code: offer.code, review: review, knownAs: knownAs, email: email)
         if let id = unanswered(offer)?.id { application.id = id }
         do {
             try application.save(to: unansweredFile)
@@ -385,6 +385,7 @@ extension MemberRecord {
     func status(isSyncing: Bool, policy: SyncAccessPolicy) -> String {
         if isOver { return invitation.isOnce && hasCaughtUp ? "Sent" : "Ended" }
         if isPausedByPerson || isPausedByBusiness { return "Paused" }
+        if isWaiting { return "Not approved yet" }
         if isOverPlan(policy) { return "Paused by plan" }
         if serverError != nil { return "Needs attention" }
         if !silent.isEmpty { return "Check Health access" }

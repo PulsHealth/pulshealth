@@ -36,6 +36,11 @@ final class ShareScreensTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
         name.typeText("Rosa Klein")
+        let email = app.textFields["invitation.email"]
+        email.tap()
+        email.typeText("rosa@example")
+        XCTAssertFalse(app.buttons["invitation.identity.continue"].isEnabled, "Not an address yet")
+        email.typeText(".com")
         if capturing { capture(app, "03 Who you are") }
         app.buttons["invitation.identity.continue"].tap()
         XCTAssertTrue(app.buttons["reminders.decline"].waitForExistence(timeout: 5))

@@ -18,7 +18,6 @@ enum MemberPlan {
     static let showsDestination = true
     static let ownPlan: String? = nil
 
-    static func cost(_ business: String) -> String { "Free for you" }
     static func tooMany(limit: Int, excess: Int) -> String {
         "You can share up to \(limit) types here. Switch \(excess) off to continue."
     }

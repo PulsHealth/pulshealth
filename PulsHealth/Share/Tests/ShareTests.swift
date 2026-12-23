@@ -140,7 +140,7 @@ final class ShareTests: XCTestCase {
 
     func testThisAppNeverMentionsAPlan() {
         for text in [
-            MemberPlan.cost("Northside"), MemberPlan.tooMany(limit: 5, excess: 2), MemberPlan.uncovered("Northside", limit: 5),
+            MemberPlan.tooMany(limit: 5, excess: 2), MemberPlan.uncovered("Northside", limit: 5),
         ] {
             XCTAssertFalse(text.localizedCaseInsensitiveContains("plan") || text.contains("Pro"), text)
         }

@@ -55,6 +55,10 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
     public var collection: Collection
     /// `name`, or `code` when the business knows people by a code it gave them.
     public var known: String
+    /// What the business wants to know people by, besides a code: a name, an
+    /// email address or both. Nil from a server that leaves it to the person.
+    public var asksName: Bool?
+    public var asksEmail: Bool?
     /// The code, when the link already holds it.
     public var code: String?
     /// Whether the business's plan has a place for this person.
@@ -67,6 +71,8 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
 
     public var isOnce: Bool { collection.cadence == "once" }
     public var asksForCode: Bool { known == "code" }
+    public var asksForEmail: Bool { !asksForCode && asksEmail == true }
+    public var asksForName: Bool { !asksForCode && (asksName ?? true || !asksForEmail) }
 
     /// The consent form, line by line and word for word. A study sends plain
     /// text, so a heading is what looks like one: a short line that starts a
@@ -111,6 +117,9 @@ public struct MemberConnection: Codable, Sendable, Equatable {
 
     public var status: String
     public var sending: Bool
+    /// The business approves each person first, and has not yet. Nothing is
+    /// sent, and unlike a pause nothing is left out later.
+    public var waiting: Bool?
     /// `person` or `business`.
     public var pausedBy: String?
     public var covered: Bool

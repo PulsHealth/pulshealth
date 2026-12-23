@@ -131,7 +131,7 @@ extension ReminderSource {
 
     /// A business, study or team, or nil when it is not to get anything now.
     static func membership(_ record: MemberRecord, isOverPlan: Bool) -> ReminderSource? {
-        guard !record.isOver, !record.isPausedByPerson, !record.isPausedByBusiness, !isOverPlan,
+        guard !record.isOver, !record.isPausedByPerson, !record.isPausedByBusiness, !record.isWaiting, !isOverPlan,
               !record.invitation.isOnce else { return nil }
         let sent = record.sent.values.max()
         var source = ReminderSource(

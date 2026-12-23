@@ -91,8 +91,8 @@ final class AppModel {
     }
 
     /// The last Continue of an invitation (`MembershipModel.join`).
-    func joinBusiness(as knownAs: String) async {
-        let joined = await memberships.join(as: knownAs) { [weak self] in await self?.requestHealthAccess($0) }
+    func joinBusiness(as knownAs: String, email: String?) async {
+        let joined = await memberships.join(as: knownAs, email: email) { [weak self] in await self?.requestHealthAccess($0) }
         guard joined else { return }
         await ensureBackgroundCatchUp()
     }

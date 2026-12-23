@@ -176,7 +176,7 @@ final class PreviewBusiness: URLProtocol {
                 "workouts": ["enhanced"], "cadence": "ongoing", "historyStart": yearAgo, "endsAt": NSNull(),
                 "ethicsRef": NSNull(), "server": "sync.example.test", "reminders": reminders,
             ],
-            "known": "name", "code": NSNull(), "covered": true, "consentText": NSNull(), "consentVersion": "v1",
+            "known": "name", "asksName": true, "asksEmail": true, "code": NSNull(), "covered": true, "consentText": NSNull(), "consentVersion": "v1",
         ]
     }
 

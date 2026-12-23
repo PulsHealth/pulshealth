@@ -48,6 +48,7 @@ private final class Business: @unchecked Sendable {
     private var goodToken = "pcm_1"
     private var refusal: (status: Int, code: String, hasConnection: Bool)?
     private var pausedBy: String?
+    private var isWaiting = false
     private var selection = [weight, dailySteps]
     private var calls: [(path: String, body: [String: Any], token: String?)] = []
     private var uploadCount = 0
@@ -66,6 +67,8 @@ private final class Business: @unchecked Sendable {
     func set(reachable: Bool) { lock.withLock { isReachable = reachable } }
     func whileAnswering(_ action: @escaping @Sendable () -> Void) { lock.withLock { whileAnswering = action } }
     func set(token: String) { lock.withLock { goodToken = token } }
+    func approveEachPersonFirst() { lock.withLock { isWaiting = true } }
+    func approve() { lock.withLock { isWaiting = false } }
     func pauseForEveryone() { lock.withLock { pausedBy = "business" } }
     func refuse(_ status: Int, _ code: String, connection: Bool = false) {
         lock.withLock { refusal = (status, code, connection) }
@@ -84,9 +87,10 @@ private final class Business: @unchecked Sendable {
 
     private func connection() -> [String: Any] {
         [
-            "status": "active", "sending": pausedBy == nil, "pausedBy": pausedBy as Any? ?? NSNull(), "covered": true,
+            "status": isWaiting ? "asked" : "active", "sending": pausedBy == nil && !isWaiting, "waiting": isWaiting,
+            "pausedBy": pausedBy as Any? ?? NSNull(), "covered": !isWaiting,
             "selection": selection, "agreed": [weight, dailySteps] + more, "inboxAt": inboxAt as Any? ?? NSNull(), "historyStart": NSNull(), "endsAt": NSNull(),
-            "server": ["url": "https://\(sync)", "user": user, "token": goodToken],
+            "server": ["url": "https://\(sync)", "user": user, "token": isWaiting ? "" : goodToken],
         ]
     }
 
@@ -151,11 +155,11 @@ private struct Phone {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
     init(
-        _ business: Business, _ invitation: MemberInvitation, joinedAt: Date? = nil, receivesInbox: Bool = false,
+        _ business: Business, _ invitation: MemberInvitation, knownAs: String = "Rosa Klein", email: String? = nil, joinedAt: Date? = nil, receivesInbox: Bool = false,
         facts: @escaping @Sendable () async -> Void = {}, onChange: @escaping @Sendable (MemberRecord) -> Void = { _ in }
     ) async throws {
         let application = MemberApplication(
-            host: business.host, code: "7KQ2M4XY", review: MemberReview(invitation), knownAs: "Rosa Klein")
+            host: business.host, code: "7KQ2M4XY", review: MemberReview(invitation), knownAs: knownAs, email: email)
         var record = try await MemberSync.join(
             application, client: business.client, memberToken: member, serverToken: server, in: directory)
         if let joinedAt { record.joinedAt = joinedAt }
@@ -447,6 +451,48 @@ private struct Phone {
         #expect(later.map { ($0["types"] as? [[String: Any]])?.first?["records"] as? Int } == [1, nil])
         #expect(await phone.sync.record.counts.isEmpty)
         #expect(await phone.sync.record.outbox == nil)
+    }
+
+    /// The business chose what it knows people by, and only that is sent.
+    @Test(arguments: [
+        (nil, nil, "your name or email", ["name": "Rosa Klein"]),
+        (true, false, "your name", ["name": "Rosa Klein"]),
+        (true, true, "your name and email", ["name": "Rosa Klein", "email": "rosa@example.com"]),
+        (false, true, "your email", ["email": "rosa@example.com"]),
+    ] as [(Bool?, Bool?, String, [String: String])])
+    func onlyWhatWasAskedIsSaid(name: Bool?, email: Bool?, sentence: String, sent: [String: String]) async throws {
+        var invitation = asked
+        invitation.asksName = name
+        invitation.asksEmail = email
+        #expect(MemberReview(invitation).agreement.contains("PulsHealth sees \(sentence) and when"))
+        let business = Business()
+        let address = "rosa@example.com"
+        let phone = try await Phone(
+            business, invitation, knownAs: invitation.asksForName ? "Rosa Klein" : address, email: address)
+        let body = try #require(business.bodies("/v1/join/7KQ2M4XY").first)
+        #expect(body.filter { ["name", "email", "code"].contains($0.key) } as? [String: String] == sent)
+        #expect(await phone.sync.record.email == (email == true ? address : nil))
+    }
+
+    @Test func nothingGoesOutBeforeTheBusinessApproves() async throws {
+        let business = Business()
+        business.approveEachPersonFirst()
+        let phone = try await Phone(business, asked)
+        #expect(try phone.server.token() == nil)
+        #expect(await phone.sync.record.isWaiting)
+        #expect(await !phone.sync.record.isSending())
+        await phone.sync.checkIn()
+        #expect(await phone.sync.record.isWaiting)
+        #expect(business.uploads == 0)
+
+        business.approve()
+        await phone.sync.checkIn()
+        #expect(await phone.sync.record.isSending())
+        #expect(await phone.sync.record.isCovered)
+        #expect(try phone.server.token() == "pcm_1")
+        _ = try await phone.sync.upload(batch([sample(weight)]))
+        #expect(business.uploads == 1)
+        #expect(await phone.sync.record.change.isEmpty, "Waiting is no pause: nothing of that time is left out")
     }
 
     @Test func nothingOutsideTheSelectionIsUploaded() async throws {

@@ -92,7 +92,7 @@ Declare the same eleven data types as [PulsHealth](listing.md#app-privacy--data-
 all linked, for App Functionality only, never for tracking. The manifest
 (`PulsHealth/Share/PrivacyInfo.xcprivacy`) lists them too.
 
-What reaches PulsHealth is less: the name, email or code the person types, an ID,
+What reaches PulsHealth is less: the name and email, or the code, that the person types, an ID,
 which types they share, and when and how much was sent. Readings and survey
 answers go to the business's own server. They are declared all the same, because
 the business can be seen as a partner that collects through the app, and a label
@@ -119,7 +119,7 @@ It differs from our app PulsHealth, which is a tool for exploring, exporting and
 HOW TO TRY IT (about 3 minutes, no account)
 
 1. Open the app and enter the code <<<REVIEW_CODE>>>. The business and its data are made up.
-2. The app shows who asks, for what, and where it goes. Tap Continue and type any name.
+2. The app shows who asks, for what, and where it goes. Tap Continue and type any name and email address.
 3. Answer the notification question and the Health sheet. Any answer works.
 4. The home screen shows the connection, a message, a survey and a request for more data. Answer the survey and tap Send.
 5. "What you share" has Pause, the optional types, and Leave.
@@ -129,7 +129,7 @@ On a device with no Health data, add a Weight entry in Apple Health and pull dow
 WHERE DATA GOES (5.1.1, 5.1.3)
 
 - Readings and survey answers go from the iPhone straight to the server of the business or study, over HTTPS. We never receive them.
-- We receive the name or code the person types, which types they share, and when and how much was sent, to show the business that the connection works.
+- We receive the name and email, or the code, the person types, which types they share, and when and how much was sent, to show the business that the connection works.
 - Nothing is sent before the person has seen the full list and tapped Continue. They can pause, switch types off and leave at any time.
 - HealthKit is read only. Data is not used for advertising, marketing or data mining, and is not sold.
 - We approve every business and study by hand. A study must state its ethics approval and show its consent form before anyone can join.

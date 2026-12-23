@@ -30,6 +30,7 @@ public struct MemberClient: Sendable {
         var consentVersion: String
         var adult: Bool
         var name: String?
+        var email: String?
         var code: String?
         var selection: [String]
         /// Asked for, and not on this iPhone.

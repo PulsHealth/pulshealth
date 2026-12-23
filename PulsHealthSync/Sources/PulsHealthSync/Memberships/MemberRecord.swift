@@ -26,6 +26,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     public var invitation: MemberInvitation
     /// The name, email or code the business knows this person by.
     public var knownAs: String
+    public var email: String?
     public var joinedAt: Date
     public internal(set) var connection: MemberConnection
     public internal(set) var phase = Phase.active
@@ -73,6 +74,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
         code = application.code
         invitation = application.invitation
         knownAs = application.knownAs
+        email = application.email
         self.joinedAt = joinedAt
         self.connection = connection
         self.connection.server.token = ""
@@ -84,6 +86,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     public var isOver: Bool { phase == .ended || phase == .left }
 
     public var isPausedByPerson: Bool { pausedAt != nil || connection.pausedBy == "person" }
+    public var isWaiting: Bool { !isOver && connection.waiting == true }
     public var isPausedByBusiness: Bool { connection.pausedBy == "business" }
 
     /// The item's switch: nil for one that has none.
@@ -102,7 +105,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
         // A day longer than the end date, for what was recorded just before it.
         guard change == nil, pausedAt == nil, connection.endsAt.map({ now < $0.addingTimeInterval(86_400) }) ?? true
         else { return false }
-        return phase == .planEnded || (phase == .active && connection.sending)
+        return phase == .planEnded || (phase == .active && connection.sending && !isWaiting)
     }
 
     /// Whether the business's plan covers it, past the person's own limits.

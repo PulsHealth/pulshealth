@@ -86,8 +86,8 @@ public actor MemberSync {
         let missing = invitation.collection.items.filter { !$0.isAvailable }.map(\.key)
         let answer = try await client.join(application.code, MemberClient.JoinRequest(
             installId: application.id, consentVersion: invitation.consentVersion, adult: true,
-            name: invitation.asksForCode ? nil : application.knownAs,
-            code: invitation.asksForCode ? application.knownAs : nil,
+            name: invitation.asksForName ? application.knownAs : nil,
+            email: application.email, code: invitation.asksForCode ? application.knownAs : nil,
             selection: application.selection, unavailable: missing.isEmpty ? nil : missing))
         // An earlier try may have got through with something that has been
         // switched off since, and the server keeps the first one's choice.
@@ -97,7 +97,8 @@ public actor MemberSync {
             connection = try await client.select(selection, token: answer.token)
         }
         try memberToken.setToken(answer.token)
-        try serverToken.setToken(connection.server.token)
+        // Empty until the business has approved this person.
+        try serverToken.setToken(connection.server.token.isEmpty ? nil : connection.server.token)
         let record = MemberRecord(application, connection: connection)
         try save(record, in: directory)
         return record

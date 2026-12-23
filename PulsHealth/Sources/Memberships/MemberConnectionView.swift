@@ -32,9 +32,7 @@ struct MemberConnectionView: View {
             Section {
                 if MemberPlan.showsDestination { LabeledContent("Goes to", value: record.server) }
                 LabeledContent("Known to them as", value: record.knownAs)
-                if record.isCovered {
-                    LabeledContent("Cost", value: MemberPlan.cost(record.business))
-                }
+                if let email = record.email, email != record.knownAs { LabeledContent("Email", value: email) }
                 if let end = record.connection.endsAt { LabeledContent("Ends", value: end.longDay) }
                 if !record.isOver, !record.invitation.isOnce, record.connection.reminders != .off {
                     Toggle("Remind me if it stops", isOn: Binding(
@@ -78,12 +76,13 @@ struct MemberConnectionView: View {
     private func summary(_ record: MemberRecord) -> String {
         if isSendingFirstCopy(record) { return "Sending. Keep \(AppName.current) open." }
         if !record.isOver, record.isPausedByBusiness { return "Paused by \(record.business)" }
+        if !record.isPausedByPerson, record.isWaiting { return "Waiting for \(record.business) to approve you" }
         let status = record.status(isSyncing: false, policy: policy)
         return record.lastSent.map { "\(status), last sent \($0.ago)" } ?? "\(status), nothing sent yet"
     }
 
     @ViewBuilder private func attention(_ record: MemberRecord) -> some View {
-        if record.isOver || record.isPausedByPerson || record.isPausedByBusiness {
+        if record.isOver || record.isPausedByPerson || record.isPausedByBusiness || record.isWaiting {
         } else if record.isOverPlan(policy) {
             Section {
                 MemberPlanLink(limit: .types)

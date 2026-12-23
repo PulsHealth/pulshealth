@@ -91,13 +91,14 @@ struct StatusCard: View {
     let hasTried: Bool
 
     enum Status: Equatable {
-        case arriving, sending, paused, pausedByBusiness, overLimit, serverDown, silent, nothing, stuck, waiting, sent, ended
+        case arriving, sending, unapproved, paused, pausedByBusiness, overLimit, serverDown, silent, nothing, stuck, waiting, sent, ended
     }
 
     static func status(_ record: MemberRecord, isSyncing: Bool, hasTried: Bool, policy: SyncAccessPolicy) -> Status {
         if record.isOver { return record.invitation.isOnce && record.hasCaughtUp ? .sent : .ended }
         if record.isPausedByPerson { return .paused }
         if record.isPausedByBusiness { return .pausedByBusiness }
+        if record.isWaiting { return .unapproved }
         if record.isOverPlan(policy) { return .overLimit }
         if record.serverError != nil { return .serverDown }
         if !record.silent.isEmpty { return .silent }
@@ -151,6 +152,7 @@ struct StatusCard: View {
         switch status {
         case .arriving, .sent: ("checkmark", .green)
         case .paused, .pausedByBusiness: ("pause.fill", .secondary)
+        case .unapproved: ("clock.fill", .secondary)
         case .ended: ("stop.fill", .secondary)
         default: ("exclamationmark", .orange)
         }
@@ -160,6 +162,7 @@ struct StatusCard: View {
         switch status {
         case .arriving: "Your data is arriving"
         case .sending, .waiting: "Sending your data"
+        case .unapproved: "Waiting for \(record.business)"
         case .paused: "You paused sharing"
         case .pausedByBusiness: "\(record.business) paused this"
         case .overLimit: "Nothing is being sent"
@@ -178,6 +181,7 @@ struct StatusCard: View {
         case .overLimit: MemberPlan.uncovered(record.business, limit: model.sharingPolicy.maximumTypes ?? 0)
         case .serverDown: "Nothing is lost. It goes when their server is back."
         case .silent, .nothing: "Health access is probably off."
+        case .unapproved: "Nothing is sent until they approve you."
         case .stuck: "Check your internet and Health access."
         case .pausedByBusiness, .ended: "Nothing more is sent."
         case .paused, .sent: nil

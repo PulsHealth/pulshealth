@@ -10,13 +10,17 @@ public struct MemberApplication: Codable, Sendable, Equatable {
     public var invitation: MemberInvitation
     /// A name, an email address or the code the business gave this person.
     public var knownAs: String
+    /// Only for an invitation that asks for it. The same as `knownAs` for one
+    /// that asks for nothing else.
+    public var email: String?
     public var selection: [String]
 
-    public init(host: String, code: String, review: MemberReview, knownAs: String) {
+    public init(host: String, code: String, review: MemberReview, knownAs: String, email: String? = nil) {
         self.host = host
         self.code = code
         invitation = review.invitation
         self.knownAs = knownAs
+        self.email = review.invitation.asksForEmail ? email : nil
         selection = review.selection
     }
 
@@ -104,7 +108,11 @@ public struct MemberReview: Sendable, Equatable {
             + "\(invitation.isOnce ? "" : "You can leave at any time. ")You must be 18 or older."
     }
 
-    private var knownBy: String { invitation.asksForCode ? "your code" : "your name or email" }
+    private var knownBy: String {
+        if invitation.asksForCode { return "your code" }
+        guard invitation.asksForEmail else { return invitation.asksName == true ? "your name" : "your name or email" }
+        return invitation.asksForName ? "your name and email" : "your email"
+    }
 
     public var privacyNotes: [String] {
         [
