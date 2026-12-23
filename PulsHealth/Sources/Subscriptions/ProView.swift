@@ -7,6 +7,7 @@ struct ProView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedID = SubscriptionStore.annualID
     @State private var redeemingCode = false
     @State private var managingSubscriptions = false
@@ -76,48 +77,90 @@ struct ProView: View {
 
     // MARK: - Paywall (not yet Pro)
 
+    /// The roomiest layout that shows every plan with Continue pinned below
+    /// them. When none fits, the page scrolls and Continue scrolls with it, so
+    /// the bar never covers a plan.
     private var paywall: some View {
-        ScrollView {
-            VStack(spacing: 22) {
-                hero
+        ViewThatFits(in: .vertical) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                pinnedPaywall { stackedPage(showsLogo: true) }
+                if horizontalSizeClass == .regular {
+                    pinnedPaywall { sideBySidePage(showsLogo: true) }
+                } else {
+                    pinnedPaywall { stackedPage(showsLogo: false) }
+                }
+            }
+            ScrollView {
+                VStack(spacing: 22) {
+                    if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
+                        sideBySidePage(showsLogo: false)
+                    } else {
+                        stackedPage(showsLogo: dynamicTypeSize.isAccessibilitySize)
+                    }
+                    purchaseBar.frame(maxWidth: 520)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground))
+    }
+
+    private func pinnedPaywall(@ViewBuilder page: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            page()
+            Spacer(minLength: 12)
+            purchaseBar.frame(maxWidth: 520)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func stackedPage(showsLogo: Bool) -> some View {
+        VStack(spacing: 22) {
+            hero(showsLogo: showsLogo)
+            benefits
+            planPicker
+            purchaseMessage
+        }
+        .frame(maxWidth: 480)
+    }
+
+    private func sideBySidePage(showsLogo: Bool) -> some View {
+        VStack(spacing: 22) {
+            hero(showsLogo: showsLogo)
+            HStack(alignment: .top, spacing: 28) {
                 benefits
                 planPicker
-                if let message = store.message {
-                    Text(message)
-                        .font(.footnote).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .accessibilityIdentifier("pro.purchaseMessage")
-                }
-                // At accessibility sizes a pinned bar would cover the plans.
-                if dynamicTypeSize.isAccessibilitySize { purchaseBar }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
-            .frame(maxWidth: 520)
-            .frame(maxWidth: .infinity)
+            purchaseMessage
         }
-        .background(Color(.systemGroupedBackground))
-        .safeAreaInset(edge: .bottom) {
-            if !dynamicTypeSize.isAccessibilitySize {
-                purchaseBar
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
-                    .frame(maxWidth: 560)
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.systemGroupedBackground))
-            }
+        .frame(maxWidth: 760)
+    }
+
+    @ViewBuilder private var purchaseMessage: some View {
+        if let message = store.message {
+            Text(message)
+                .font(.footnote).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("pro.purchaseMessage")
         }
     }
 
-    private var hero: some View {
+    private func hero(showsLogo: Bool) -> some View {
         VStack(spacing: 10) {
-            // The app's own mark, as on the first-run Welcome page.
-            Image("Logo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 64, height: 64)
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
+            if showsLogo {
+                // The app's own mark, as on the first-run Welcome page.
+                Image("Logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 64, height: 64)
+                    .foregroundStyle(.tint)
+                    .accessibilityHidden(true)
+            }
             Text(context.title)
                 .font(.title.weight(.heavy))
                 .multilineTextAlignment(.center)
@@ -239,11 +282,17 @@ struct ProView: View {
                 .controlSize(.large)
                 .disabled(store.isBusy)
                 .accessibilityIdentifier(isLifetime(selected) ? "pro.buyLifetime" : "pro.subscribe")
-                Text(isLifetime(selected)
-                     ? "\(selected.displayPrice) once. No subscription."
-                     : "\(selected.displayPrice)/\(isAnnual(selected) ? "year" : "month"), renews automatically. Cancel anytime in the App Store.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                // Room for the longest terms, so choosing a plan never changes
+                // the bar's height and with it the layout under the finger.
+                ZStack(alignment: .top) {
+                    ForEach(choices) { product in
+                        Text(purchaseTerms(product)).hidden().accessibilityHidden(true)
+                    }
+                    Text(purchaseTerms(selected))
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { legalLinks }
@@ -254,6 +303,12 @@ struct ProView: View {
             .tint(.secondary)
             .padding(.bottom, 4)
         }
+    }
+
+    private func purchaseTerms(_ product: Product) -> String {
+        isLifetime(product)
+            ? "\(product.displayPrice) once. No subscription."
+            : "\(product.displayPrice)/\(isAnnual(product) ? "year" : "month"), renews automatically. Cancel anytime in the App Store."
     }
 
     @ViewBuilder private var legalLinks: some View {
@@ -424,5 +479,14 @@ struct ProView: View {
             Image(systemName: symbol).foregroundStyle(Color.accentColor)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension View {
+    /// For a sheet that shows, or can push, `ProView`. iOS 18 gives iPad sheets
+    /// a short form size, where the pinned Continue bar covers two of the three
+    /// plans. Page size is what iOS 17 already used, and changes nothing on iPhone.
+    @ViewBuilder func paywallSheetSize() -> some View {
+        if #available(iOS 18.0, *) { presentationSizing(.page) } else { self }
     }
 }

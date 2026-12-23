@@ -9,9 +9,9 @@ to a survey go to the business's server, like readings.
 
 It is part of the web viewer, off unless the operator turns it on
 (`WEB_BUSINESS=true`, accounts mode only). Off, every page and call below is a
-404. **Businesses are approved by hand from a waitlist, and no released iPhone app
-joins a collection yet.** The section [For the iPhone app](#for-the-iphone-app) is what
-one has to do.
+404. **Businesses are approved by hand from a waitlist.** The PulsHealth iPhone app
+joins a collection from version 2.7. The section
+[For the iPhone app](#for-the-iphone-app) is what an app has to do.
 
 A business without a page for its privacy notice can give the text instead.
 The viewer then shows it at `/business/notice/<id>` and `privacyUrl` is that
