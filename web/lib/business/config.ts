@@ -13,6 +13,7 @@
 //
 //   WEB_SHARE_APP_URL          its App Store address
 //   WEB_SHARE_APP_ID           TEAMID.bundle.id, so that iOS opens /join/ links in it
+//   WEB_APP_INVITES            codes, with commas, that go on opening PulsHealth
 //
 // WEB_APP_ID is the same for PulsHealth itself: data requests (/collect/) open in
 // it, and so do invitations until PulsHealth Share is there.
@@ -21,6 +22,7 @@
 
 import { APP_STORE_URL, publicBase } from "../accounts/mail";
 import { type Env, isTrue, viewerMode } from "../mode";
+import { normalizeCode } from "./tokens";
 
 export interface BusinessConfig {
   secret: string;
@@ -50,23 +52,38 @@ export function businessConfig(env: Env = process.env): BusinessConfig | null {
   };
 }
 
-/** The app an invitation opens. */
-export function clientApp(env: Env = process.env): { name: string; scheme: string; store: string } {
+export interface ClientApp { name: string; scheme: string; store: string }
+const PULS: ClientApp = { name: "PulsHealth", scheme: "puls", store: APP_STORE_URL };
+const share = (store: string): ClientApp => ({ name: "PulsHealth Share", scheme: "pulsshare", store });
+/** Invitations that stay with PulsHealth after PulsHealth Share takes the others. */
+const kept = (env: Env): string[] => (env.WEB_APP_INVITES ?? "").split(",").map(normalizeCode).filter(Boolean);
+
+/** The app an invitation opens: PulsHealth until PulsHealth Share is on the App Store. */
+export function clientApp(code = "", env: Env = process.env): ClientApp {
   const store = env.WEB_SHARE_APP_URL ?? "";
-  return store.startsWith("https://apps.apple.com/") ? { name: "PulsHealth Share", scheme: "pulsshare", store } : { name: "PulsHealth", scheme: "puls", store: APP_STORE_URL };
+  return store.startsWith("https://apps.apple.com/") && !kept(env).includes(normalizeCode(code)) ? share(store) : PULS;
+}
+/**
+ * The app someone who joined uses, which the links they get later must open:
+ * PulsHealth Share checks in as "Share 1.0", PulsHealth as "2.7".
+ */
+export function memberApp(appVersion: string | null, env: Env = process.env): ClientApp {
+  if (appVersion === null) return clientApp("", env);
+  return appVersion.startsWith("Share ") ? share(env.WEB_SHARE_APP_URL ?? "") : PULS;
 }
 export const APP_LINKS_PATH = "/.well-known/apple-app-site-association";
 const appId = (id = "") => (/^[A-Z0-9]{10}\.[A-Za-z0-9.-]{3,150}$/.test(id) ? id : null);
-export function shareAppId(env: Env = process.env): string | null {
-  return clientApp(env).scheme === "pulsshare" ? appId(env.WEB_SHARE_APP_ID) : null;
-}
+interface Component { "/": string; exclude?: true }
 /** Which links iOS opens in which app instead of the browser. Requests need no business feature. */
-export function appLinks(env: Env = process.env): { appIDs: string[]; components: { "/": string }[] }[] {
+export function appLinks(env: Env = process.env): { appIDs: string[]; components: Component[] }[] {
   if (viewerMode(env) !== "accounts") return [];
-  const puls = appId(env.WEB_APP_ID), share = shareAppId(env), business = businessConfig(env) !== null;
-  const links: { appIDs: string[]; components: { "/": string }[] }[] = [];
-  if (puls) links.push({ appIDs: [puls], components: [{ "/": "/collect/*" }, ...(business && clientApp(env).scheme === "puls" ? [{ "/": "/join/*" }] : [])] });
-  if (share && business) links.push({ appIDs: [share], components: [{ "/": "/join/*" }, { "/": "/fix/*" }] });
+  const puls = appId(env.WEB_APP_ID), business = businessConfig(env) !== null;
+  const shares = clientApp("", env).scheme === "pulsshare", shareId = shares && appId(env.WEB_SHARE_APP_ID);
+  const invites = kept(env).map((code) => `/join/${code}`);
+  const links: { appIDs: string[]; components: Component[] }[] = [];
+  if (puls) links.push({ appIDs: [puls], components: ["/collect/*", ...(business ? (shares ? invites : ["/join/*"]) : [])].map((path) => ({ "/": path })) });
+  // The first match counts, so what stays with PulsHealth is left out first.
+  if (shareId && business) links.push({ appIDs: [shareId], components: [...invites.map((path) => ({ "/": path, exclude: true as const })), { "/": "/join/*" }, { "/": "/fix/*" }] });
   return links;
 }
 

@@ -418,6 +418,12 @@ invitation and help pages name and open that app instead of PulsHealth.
 links in it. `WEB_APP_ID` does the same for PulsHealth: data requests
 (`/collect/`) open in it, and invitations too until PulsHealth Share is set.
 
+The switch changes only where new invitations lead. Whoever joined stays
+connected, and a help link opens the app that person uses: PulsHealth Share
+checks in with `"appVersion": "Share 1.0"`, PulsHealth with its number alone.
+`WEB_APP_INVITES` names invitation codes, with commas, that go on opening
+PulsHealth, such as the one an App Review of PulsHealth uses.
+
 - **The secret matters as much as the database.** Every link, member token,
   collection key and webhook secret is derived from `WEB_BUSINESS_SECRET` and a
   row's id; the database holds only hashes. Changing it cuts off everyone who

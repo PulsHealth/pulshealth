@@ -353,6 +353,7 @@ services:
       WEB_APP_ID: ${WEB_APP_ID:-}
       WEB_SHARE_APP_URL: ${WEB_SHARE_APP_URL:-}
       WEB_SHARE_APP_ID: ${WEB_SHARE_APP_ID:-}
+      WEB_APP_INVITES: ${WEB_APP_INVITES:-}
       # Accounts mode only: the viewer is the OAuth authorization server for
       # the MCP server's hosted connectors, signing access tokens for
       # PULS_MCP_URL with PULS_MCP_OAUTH_SECRET (the same two values the mcp

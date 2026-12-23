@@ -29,7 +29,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
   if (found instanceof Refusal) {
     return <main className="auth-shell"><RequestGone title={found.code === "used" ? "This link was used" : "This link does not work"}>{found.message}</RequestGone></main>;
   }
-  const app = clientApp();
+  const app = clientApp(code);
   const { business, collection } = found;
   const orgId = business.logoUrl?.split("/").pop() ?? "";
   // The reader's own day is the app's to say: here it is the server's, in UTC.

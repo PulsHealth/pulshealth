@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { appLinks } from "./config";
+import { appLinks, clientApp, memberApp } from "./config";
 
 const accounts = { WEB_ACCOUNTS: "true", WEB_DATABASE_URL: "postgres://x", DATABASE_URL: "postgres://x", WEB_PUBLIC_URL: "https://viewer.example.test" };
 const business = { ...accounts, WEB_BUSINESS: "true", WEB_BUSINESS_DATABASE_URL: "postgres://x", WEB_BUSINESS_SECRET: "s".repeat(32) };
@@ -20,5 +20,18 @@ describe("links iOS opens in an app", () => {
     expect(paths({ ...business, WEB_APP_ID: puls })).toEqual([[puls, "/collect/*", "/join/*"]]);
     const both = { ...business, WEB_APP_ID: puls, WEB_SHARE_APP_ID: share, WEB_SHARE_APP_URL: "https://apps.apple.com/app/id1" };
     expect(paths(both)).toEqual([[puls, "/collect/*"], [share, "/join/*", "/fix/*"]]);
+  });
+  it("keeps the named invitations and everyone who joined with PulsHealth there after the switch", () => {
+    const env = { ...business, WEB_APP_ID: puls, WEB_SHARE_APP_ID: share, WEB_SHARE_APP_URL: "https://apps.apple.com/app/id1", WEB_APP_INVITES: "2FK1-R1FF, " };
+    expect(appLinks(env)).toEqual([
+      { appIDs: [puls], components: [{ "/": "/collect/*" }, { "/": "/join/2FK1R1FF" }] },
+      { appIDs: [share], components: [{ "/": "/join/2FK1R1FF", exclude: true }, { "/": "/join/*" }, { "/": "/fix/*" }] },
+    ]);
+    expect(clientApp("2FK1R1FF", env).name).toBe("PulsHealth");
+    expect(clientApp("5AFA8XXH", env).name).toBe("PulsHealth Share");
+    expect(memberApp("2.7", env).name).toBe("PulsHealth");
+    expect(memberApp("Share 1.0", env).name).toBe("PulsHealth Share");
+    expect(memberApp("Share 1.0", business).name).toBe("PulsHealth Share");
+    expect(memberApp(null, business).name).toBe("PulsHealth");
   });
 });
