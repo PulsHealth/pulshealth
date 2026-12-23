@@ -548,7 +548,12 @@ struct ExportView: View {
                 Button {
                     sharing = true
                 } label: {
-                    Label("Share or Save to Files", systemImage: "square.and.arrow.up")
+                    Label {
+                        Text("Share or Save to Files")
+                    } icon: {
+                        // A list tints label icons blue, unseen on this button.
+                        Image(systemName: "square.and.arrow.up").foregroundStyle(.white)
+                    }
                         .frame(maxWidth: .infinity)
                 }
                 .filledButtonStyle()
