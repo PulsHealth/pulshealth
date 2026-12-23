@@ -45,6 +45,8 @@ Pause or leave anytime. Your health data and answers never pass through PulsHeal
 
 No ads, no tracking.
 
+Want to export your own data? Try PulsHealth.
+
 Collect data from others: pulshealth.com/collect-data
 Privacy: pulshealth.com/privacy
 ```
