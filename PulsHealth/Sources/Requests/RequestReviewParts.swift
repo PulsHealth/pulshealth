@@ -44,30 +44,3 @@ struct RequestedDataSection: View {
         }
     }
 }
-
-/// How a request ended, or why it has not yet: an icon, a line in large type
-/// and at most one more.
-struct RequestOutcomeHeader: View {
-    let symbol: String
-    let color: Color
-    let title: String
-    var detail: String? = nil
-
-    var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: symbol)
-                    .font(.system(size: 44))
-                    .foregroundStyle(color)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .font(.title2.weight(.bold))
-                    .accessibilityAddTraits(.isHeader)
-                if let detail { Text(detail).foregroundStyle(.secondary) }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
-        }
-    }
-}

@@ -117,7 +117,7 @@ public struct MemberReview: Sendable, Equatable {
                 + "such as the name you gave your Apple Watch.",
             invitation.isOnce
                 ? "This is one copy. PulsHealth can’t take it back, so ask \(business) to delete it."
-                : "You can leave at any time in Connections, which stops new data. "
+                : "You can leave at any time, which stops new data. "
                     + "PulsHealth can’t take back what was sent, so ask \(business) to delete it.",
         ]
     }

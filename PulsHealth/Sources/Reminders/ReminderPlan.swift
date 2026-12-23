@@ -78,19 +78,19 @@ enum ReminderPlan {
         guard sources.count == 1, let source = sources.first else {
             return ReminderNotice(
                 date: date, title: "\(sources.count) connections stopped getting data",
-                body: "Open PulsHealth to catch up.")
+                body: "Open \(AppName.current) to catch up.")
         }
         let day = source.since.formatted(.dateTime.month(.wide).day())
         let title: String, body: String
         if source.isMembership {
             title = "\(source.name ?? "A study") isn’t getting your data"
-            body = source.reason == .healthAccess ? "Open PulsHealth to check Health access." : "Open PulsHealth to send it."
+            body = source.reason == .healthAccess ? "Open \(AppName.current) to check Health access." : "Open \(AppName.current) to send it."
         } else if source.reason == .refused {
             title = "\(source.name ?? "Your server") needs a look"
-            body = "Some data hasn’t arrived since \(day). Open PulsHealth to see why."
+            body = "Some data hasn’t arrived since \(day). Open \(AppName.current) to see why."
         } else {
             title = "\(source.name ?? "Your server") stopped getting data"
-            body = "Nothing since \(day). Open PulsHealth to catch up."
+            body = "Nothing since \(day). Open \(AppName.current) to catch up."
         }
         return ReminderNotice(
             date: date, title: title, body: body, connection: source.id, isMembership: source.isMembership)

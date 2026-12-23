@@ -15,6 +15,13 @@ final class PreviewBusiness: URLProtocol {
     nonisolated(unsafe) private static var selection: [String] = []
     nonisolated(unsafe) private static var agreed: [String] = []
     nonisolated(unsafe) private static var pausedBy: String?
+    /// The rounds that were answered, and whether the request for more was.
+    nonisolated(unsafe) private static var answered: [String: Int] = [:]
+    nonisolated(unsafe) private static var hasRequest = true
+    /// Moves with every change to the inbox.
+    nonisolated(unsafe) private static var inboxAt = 1
+    /// The answers its own server got.
+    nonisolated(unsafe) private(set) static var surveyAnswers: [[String: Any]] = []
     /// The paths asked for, for a test to look at.
     nonisolated(unsafe) private(set) static var requests: [String] = []
     /// In place of the Keychain, which an unsigned build may not use.
@@ -39,7 +46,10 @@ final class PreviewBusiness: URLProtocol {
     static var tokenCount: Int { lock.withLock { stores.values.filter { (try? $0.token()) != nil }.count } }
 
     static func reset() {
-        lock.withLock { (selection, agreed, pausedBy, requests, stores) = ([], [], nil, [], [:]) }
+        lock.withLock {
+            (selection, agreed, pausedBy, requests, stores) = ([], [], nil, [], [:])
+            (answered, hasRequest, inboxAt, surveyAnswers) = ([:], true, 1, [])
+        }
     }
 
     private static func answer(_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any]) {
@@ -59,7 +69,20 @@ final class PreviewBusiness: URLProtocol {
                 invitation["memberToken"] = "pmt_preview"
                 return (201, invitation)
             }
+            if parts.count == 5, parts[2] == "surveys", let round = body["round"] as? String {
+                answered[round] = body["answeredAt"] as? Int ?? 0
+                inboxAt += 1
+            }
             switch path {
+            case "/v1/connection/inbox": return (200, inbox)
+            case "/v1/connection/request":
+                let more = body["selection"] as? [String] ?? []
+                (selection, agreed) = (selection + more, agreed + more)
+                hasRequest = false
+                inboxAt += 1
+            case "/v1/surveys": // The business's own server.
+                surveyAnswers.append(body)
+                return (200, ["stored": true])
             case "/v1/connection/pause": pausedBy = "person"
             case "/v1/connection/resume": pausedBy = nil
             case "/v1/connection/selection": selection = body["selection"] as? [String] ?? selection
@@ -73,10 +96,61 @@ final class PreviewBusiness: URLProtocol {
         [
             "status": "active", "sending": pausedBy == nil, "pausedBy": pausedBy ?? NSNull(), "covered": true,
             "selection": selection, "agreed": agreed, "historyStart": yearAgo, "endsAt": NSNull(),
-            "reminders": reminders,
+            "reminders": reminders, "inboxAt": inboxAt,
             "server": [
                 "url": "https://sync.example.test", "user": "5ea4d000-0000-4000-8000-000000000001", "token": "pcm_preview",
             ],
+        ]
+    }
+
+    /// Only PulsHealth Share asks for it.
+    private static var inbox: [String: Any] {
+        let now = Date()
+        func ago(_ hours: Double) -> Int { Int(now.addingTimeInterval(-hours * 3_600).timeIntervalSince1970) * 1_000 }
+        func day(_ days: Double) -> String {
+            let format = DateFormatter()
+            format.locale = Locale(identifier: "en_US_POSIX")
+            format.dateFormat = "yyyy-MM-dd"
+            return format.string(from: now.addingTimeInterval(days * 86_400))
+        }
+        func round(_ days: Double) -> [String: Any] {
+            [
+                "round": day(days), "opens": day(days) + "T00:00", "due": day(days + 2),
+                "answeredAt": answered[day(days)] ?? NSNull(),
+            ]
+        }
+        return [
+            "inboxAt": inboxAt,
+            "messages": [
+                [
+                    "id": "m2", "sentAt": ago(1),
+                    "text": "New plan from Monday: three short runs and one long one. Please weigh in before breakfast this week.",
+                ],
+                ["id": "m1", "sentAt": ago(75), "text": "Welcome! I can see your workouts now."],
+            ],
+            "request": hasRequest ? [
+                "id": "r1", "note": "Your sleep helps me plan your rest days.",
+                "items": [item("HKCategoryTypeIdentifierSleepAnalysis", "Sleep", "Stages and time in bed", optional: true)],
+            ] as [String: Any] : NSNull(),
+            "surveys": [[
+                "id": "s1", "title": "Weekly reflection", "repeats": "Every week",
+                "questions": [
+                    [
+                        "id": "q1", "kind": "scale", "text": "How hard did training feel this week?", "required": true,
+                        "min": 1, "max": 10, "minLabel": "very easy", "maxLabel": "all I had",
+                    ],
+                    ["id": "q2", "kind": "text", "text": "Anything sore or painful?", "required": false],
+                    [
+                        "id": "q3", "kind": "number", "text": "What is your waist measurement?", "unit": "cm",
+                        "help": "Around your belly button, breathing out.", "required": false,
+                    ],
+                    [
+                        "id": "q4", "kind": "choice", "text": "How did you sleep?", "options": ["Well", "OK", "Badly"],
+                        "multiple": false, "required": true,
+                    ],
+                ],
+                "rounds": [round(0), round(7)], "remindedAt": NSNull(),
+            ] as [String: Any]],
         ]
     }
 

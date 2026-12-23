@@ -9,6 +9,9 @@ import Foundation
 /// puls://fix?code=…
 /// ```
 ///
+/// PulsHealth Share has a scheme of its own, `pulsshare`: with one scheme for
+/// two apps, iOS would choose between them. Both apps read both.
+///
 /// The host has to be one the app trusts: the name, the logo and "Verified" on
 /// the invitation are that host's word. Anyone can make a link that names their
 /// own, so such a link is turned down rather than shown with a warning.
@@ -16,6 +19,8 @@ public enum MemberLink: Sendable, Equatable {
     case join(host: String, code: String)
     /// Leads to the connection that needs attention. The code is the page's own.
     case fix
+
+    public static let shareScheme = "pulsshare"
 
     public enum Failure: LocalizedError, Equatable {
         case incomplete
@@ -35,7 +40,7 @@ public enum MemberLink: Sendable, Equatable {
         guard let parts = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
               let host = parts.host?.lowercased() else { return nil }
         switch parts.scheme?.lowercased() {
-        case PairingPayload.scheme:
+        case PairingPayload.scheme, shareScheme:
             if host == "fix" { return .fix }
             guard host == "join" else { return nil }
             func value(_ name: String) -> String? { parts.queryItems?.first { $0.name == name }?.value }
@@ -57,6 +62,11 @@ public enum MemberLink: Sendable, Equatable {
         default:
             return nil
         }
+    }
+
+    /// An invite code someone typed. Nil while it can't be one yet.
+    public static func typed(_ code: String, host: String) -> MemberLink? {
+        normalized(code).map { .join(host: host, code: $0) }
     }
 
     /// As the server reads a code someone typed from a poster: `7kq2-m4xy`.

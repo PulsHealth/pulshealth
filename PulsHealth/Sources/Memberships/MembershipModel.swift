@@ -47,6 +47,7 @@ final class MembershipModel {
     @ObservationIgnored private var syncs: [UUID: MemberSync] = [:]
     @ObservationIgnored private var startup: Task<Void, Never>?
     @ObservationIgnored private var isKeepingAwake = false
+    @ObservationIgnored private let receivesInbox: Bool
     /// Runs after any change to a connection, once all of them have been read.
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
     @ObservationIgnored private var hasReadAll = false
@@ -54,11 +55,13 @@ final class MembershipModel {
     init(
         directory: URL = .applicationSupportDirectory.appending(path: "Memberships", directoryHint: .isDirectory),
         tokens: @escaping @Sendable (String) -> any TokenStore = MembershipModel.makeTokenStore,
-        client: @escaping @Sendable (String) -> MemberClient = MembershipModel.makeClient
+        client: @escaping @Sendable (String) -> MemberClient = MembershipModel.makeClient,
+        receivesInbox: Bool = false
     ) {
         self.directory = directory
         self.tokens = tokens
         self.client = client
+        self.receivesInbox = receivesInbox
     }
 
     /// `scripts/business-demo.sh`, on the Mac that runs the simulator.
@@ -82,9 +85,15 @@ final class MembershipModel {
         return KeychainTokenStore(account: account)
     }
 
+    /// Under which every PulsHealth server is.
+    nonisolated static let domain = "pulshealth.com"
+
     /// Whose invitations this app opens (`MemberLink`).
     nonisolated static func trusts(_ host: String) -> Bool {
-        host == demoHost || PulsHealthDatabase.isUnderDomain(URL(string: "https://\(host)"))
+        guard host != demoHost else { return true }
+        // Read as an address first, so that a port or an odd spelling can't hide the name.
+        guard let name = URL(string: "https://\(host)")?.host()?.lowercased() else { return false }
+        return name == domain || name.hasSuffix(".\(domain)")
     }
 
     // MARK: - Launch, and catching up
@@ -129,7 +138,7 @@ final class MembershipModel {
             if await sync.record.phase == .left {
                 if await sync.finishLeaving() { forget(id) }
             } else {
-                await BackgroundExecution.run("PulsHealth sharing") { await sync.sync() }
+                await BackgroundExecution.run("\(AppName.current) sharing") { await sync.sync() }
             }
             syncing.remove(id)
             keepAwakeForFirstCopy()
@@ -168,6 +177,7 @@ final class MembershipModel {
             record: record, directory: folder(id), memberToken: memberToken(id), serverToken: serverToken(id),
             client: client(record.host), facts: Self.facts,
             accessPolicy: { [weak self] in await self?.accessPolicy() ?? .free },
+            receivesInbox: receivesInbox,
             onChange: { [weak self] _ in Task { @MainActor [weak self] in await self?.refresh(id) } })
         show(record)
     }
@@ -338,6 +348,18 @@ final class MembershipModel {
         forget(id)
     }
 
+    // MARK: - Messages, surveys and requests
+
+    func markMessagesRead(_ id: UUID) async { await syncs[id]?.markMessagesRead() }
+
+    /// - Parameter selection: the items the person says yes to. None is a no.
+    func answer(_ request: MemberInbox.Request, selection: [String], in id: UUID) async {
+        await attempt { try await self.syncs[id]?.answer(request, selection: selection) }
+        if problem == nil, !selection.isEmpty { sync(id) }
+    }
+
+    func send(_ answers: SurveyAnswers, in id: UUID) async { await syncs[id]?.send(answers) }
+
     private func attempt(_ change: () async throws -> Void) async {
         problem = nil
         do { try await change() } catch { problem = error.localizedDescription }
@@ -364,6 +386,19 @@ extension MemberRecord {
         if serverError != nil { return "Needs attention" }
         if !silent.isEmpty { return "Check Health access" }
         return isSyncing && !hasCaughtUp ? "Syncing" : "Active"
+    }
+
+    /// The host of the business's own server, where the readings go.
+    var server: String { connection.server.url.host() ?? invitation.collection.server }
+
+    /// Everything was read, and there was nothing: Health access was probably
+    /// turned down when iOS asked.
+    var foundNothing: Bool { !isOver && lastSent == nil && hasCaughtUp && serverError == nil }
+
+    /// What to turn on in the Health settings.
+    var itemsToCheck: [MemberInvitation.Item] {
+        guard silent.isEmpty, foundNothing else { return silentItems }
+        return invitation.collection.items.filter { connection.selection.contains($0.key) && !$0.isRoutes }
     }
 
     /// The items Health access is probably off for.

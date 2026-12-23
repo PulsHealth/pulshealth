@@ -58,6 +58,14 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     /// A check-in whose answer never came. It goes again before the next one.
     var outbox: MemberCheckIn?
     var readableSince: Date?
+    /// What the business sent, in an app that shows it. Optional, like all that
+    /// follows: a connection saved by an earlier build has none of it.
+    public internal(set) var inbox: MemberInbox?
+    var inboxReadAt: Date?
+    /// Up to which message the person has read.
+    var readThrough: Date?
+    var outgoing: [OutgoingAnswers]?
+    var answeredRounds: [AnsweredRound]?
 
     init(_ application: MemberApplication, joinedAt: Date = Date(), connection: MemberConnection) {
         id = application.id
@@ -104,6 +112,11 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     var readEnd: Date? { invitation.isOnce ? joinedAt : connection.endsAt }
 
     public var selection: SetupSelection { invitation.setup(for: connection.selection) }
+
+    /// The same with more items, to ask for Health access before saying yes.
+    public func setup(adding keys: [String]) -> SetupSelection {
+        invitation.setup(for: connection.selection + keys.filter { !connection.selection.contains($0) })
+    }
 
     /// Only what was agreed to goes out: no profile, no type that is not in the
     /// selection, no route without its switch, and none of the skipped pauses.

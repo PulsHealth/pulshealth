@@ -14,7 +14,7 @@ struct MemberConnectionView: View {
     @State private var turningOn: Set<String> = []
 
     private var memberships: MembershipModel { model.memberships }
-    private var policy: SyncAccessPolicy { model.subscriptions.hasPro ? .unrestricted : .free }
+    private var policy: SyncAccessPolicy { model.sharingPolicy }
 
     var body: some View {
         if let record = memberships.connections.first(where: { $0.id == id }) {
@@ -30,9 +30,10 @@ struct MemberConnectionView: View {
             attention(record)
             items(record)
             Section {
+                if MemberPlan.showsDestination { LabeledContent("Goes to", value: record.server) }
                 LabeledContent("Known to them as", value: record.knownAs)
                 if record.isCovered {
-                    LabeledContent("Cost", value: "Covered by \(record.business)")
+                    LabeledContent("Cost", value: MemberPlan.cost(record.business))
                 }
                 if let end = record.connection.endsAt { LabeledContent("Ends", value: end.longDay) }
                 if !record.isOver, !record.invitation.isOnce, record.connection.reminders != .off {
@@ -41,7 +42,7 @@ struct MemberConnectionView: View {
                 }
                 NavigationLink("Privacy details") {
                     LinkPrivacyDetails(
-                        notes: MemberReview(record.invitation).privacyNotes,
+                        notes: MemberReview(record.invitation).privacyNotes + MemberPlan.privacyNotes(record.business),
                         notice: record.invitation.business.noticeLink)
                 }
             }
@@ -75,7 +76,7 @@ struct MemberConnectionView: View {
     }
 
     private func summary(_ record: MemberRecord) -> String {
-        if isSendingFirstCopy(record) { return "Sending. Keep PulsHealth open." }
+        if isSendingFirstCopy(record) { return "Sending. Keep \(AppName.current) open." }
         if !record.isOver, record.isPausedByBusiness { return "Paused by \(record.business)" }
         let status = record.status(isSyncing: false, policy: policy)
         return record.lastSent.map { "\(status), last sent \($0.ago)" } ?? "\(status), nothing sent yet"
@@ -85,15 +86,13 @@ struct MemberConnectionView: View {
         if record.isOver || record.isPausedByPerson || record.isPausedByBusiness {
         } else if record.isOverPlan(policy) {
             Section {
-                NavigationLink("See PulsHealth Pro") {
-                    ProView(context: .syncTypes)
-                }
+                MemberPlanLink(limit: .types)
             } footer: {
-                Text("\(record.business) no longer covers this, and the Free plan sends up to \(policy.maximumTypes ?? 0) types. Switch some off, or see Pro.")
+                Text(MemberPlan.uncovered(record.business, limit: policy.maximumTypes ?? 0))
             }
         } else if record.serverError != nil {
             Section {
-                Label("\(record.business)’s server isn’t taking data right now. Nothing is lost: PulsHealth keeps trying.", systemImage: "exclamationmark.triangle")
+                Label("\(record.business)’s server isn’t taking data right now. Nothing is lost: \(AppName.current) keeps trying.", systemImage: "exclamationmark.triangle")
                     .font(.subheadline)
             }
         } else if !record.silent.isEmpty {
@@ -199,11 +198,11 @@ struct MemberAccessGuide: View {
 
     var body: some View {
         List {
-            if let record, !record.silent.isEmpty {
-                let names = record.silentItems.map(\.name).formatted(.list(type: .and))
+            if let record, !record.itemsToCheck.isEmpty {
+                let names = record.itemsToCheck.map(\.name).formatted(.list(type: .and))
                 Section {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("\(names) stopped arriving").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                        Text(record.silent.isEmpty ? "Nothing has arrived yet" : "\(names) stopped arriving").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
                         Text("Health access is probably off. Apple doesn’t let apps check.").foregroundStyle(.secondary)
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -213,18 +212,18 @@ struct MemberAccessGuide: View {
                 Section("Turn it back on") {
                     step(1, "Open the Settings app")
                     step(2, "Tap Privacy & Security, then Health")
-                    step(3, "Tap PulsHealth")
+                    step(3, "Tap \(AppName.current)")
                     step(4, "Turn on \(names)")
                 }
             } else {
-                RequestOutcomeHeader(symbol: "checkmark.circle.fill", color: .green, title: "It’s arriving again")
+                RequestOutcomeHeader(symbol: "checkmark.circle.fill", color: .green, title: "It’s arriving")
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
         .navigationTitle("Health access")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            if record?.silent.isEmpty == false {
+            if record?.itemsToCheck.isEmpty == false {
                 LinkContinueBar(
                     problem: nil, agreement: nil, isBusy: model.memberships.syncing.contains(id), canContinue: true,
                     identifier: "healthAccess", title: "Check now"

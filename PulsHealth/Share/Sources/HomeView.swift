@@ -1,0 +1,311 @@
+import PulsHealthSync
+import SwiftUI
+
+/// Everything there is to know at a glance: whether the data arrives, and what
+/// the business sent.
+struct HomeView: View {
+    @Environment(AppModel.self) private var model
+    let record: MemberRecord
+    @State private var answering: SurveyRound?
+    @State private var isAddingAnother = false
+
+    private var isSyncing: Bool { model.memberships.syncing.contains(record.id) }
+
+    var body: some View {
+        List {
+            header
+            ForEach(record.openRounds()) { round in
+                Section { SurveyCard(round: round) { answering = round } }
+            }
+            if let request = record.openRequest {
+                Section { NavigationLink { RequestView(record: record, request: request) } label: { RequestLabel(request: request) } }
+            }
+            Section { StatusCard(record: record, isSyncing: isSyncing) }
+            if let message = record.messages.first {
+                Section("Latest message") {
+                    NavigationLink { MessagesView(id: record.id) } label: {
+                        MessageRow(message: message, isNew: record.unreadMessages.contains(message)).lineLimit(6)
+                    }
+                    .accessibilityIdentifier("home.latest")
+                }
+            }
+            Section {
+                if record.messages.count > 1 {
+                    NavigationLink { MessagesView(id: record.id) } label: { Label("All messages", systemImage: "bubble.left") }
+                }
+                if !record.doneRounds.isEmpty {
+                    NavigationLink { AnsweredSurveysView(record: record) } label: { Label("Surveys", systemImage: "checklist") }
+                }
+                NavigationLink { MemberConnectionView(id: record.id) } label: {
+                    Label("What you share", systemImage: "heart.text.square")
+                }
+                .accessibilityIdentifier("home.share")
+            }
+        }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .primaryAction) { more } }
+        .refreshable { model.memberships.sync(record.id) }
+        .sheet(item: $answering) { SurveyView(record: record, round: $0) }
+        .sheet(isPresented: $isAddingAnother) { AnotherCodeView() }
+    }
+
+    private var header: some View {
+        Section {
+            HStack(spacing: 12) {
+                MemberLogo(business: record.invitation.business)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: record.business).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                    if record.invitation.business.verified {
+                        Text("\(Image(systemName: "checkmark.seal.fill")) Verified").font(.footnote).foregroundStyle(.tint)
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 4, trailing: 4))
+        }
+    }
+
+    /// Out of the way: hardly anyone shares with two.
+    private var more: some View {
+        Menu {
+            if model.memberships.connections.count > 1 {
+                Picker("Show", selection: Binding(get: { record.id }, set: { model.selectedID = $0 })) {
+                    ForEach(model.memberships.connections) { Text(verbatim: $0.business).tag($0.id) }
+                }
+            }
+            Button("Enter Another Code", systemImage: "plus") { isAddingAnother = true }
+            Link(destination: URL(string: "https://pulshealth.com/privacy")!) { Label("Privacy Policy", systemImage: "hand.raised") }
+        } label: {
+            Image(systemName: "ellipsis.circle").accessibilityLabel("More")
+        }
+    }
+}
+
+/// Whether the data arrives, in one sentence and one color.
+struct StatusCard: View {
+    @Environment(AppModel.self) private var model
+    let record: MemberRecord
+    let isSyncing: Bool
+
+    enum Status: Equatable {
+        case arriving, sending, paused, pausedByBusiness, overLimit, serverDown, silent, nothing, waiting, sent, ended
+    }
+
+    static func status(_ record: MemberRecord, isSyncing: Bool, policy: SyncAccessPolicy) -> Status {
+        if record.isOver { return record.invitation.isOnce && record.hasCaughtUp ? .sent : .ended }
+        if record.isPausedByPerson { return .paused }
+        if record.isPausedByBusiness { return .pausedByBusiness }
+        if record.isOverPlan(policy) { return .overLimit }
+        if record.serverError != nil { return .serverDown }
+        if !record.silent.isEmpty { return .silent }
+        if isSyncing, !record.hasCaughtUp { return .sending }
+        if record.foundNothing { return .nothing }
+        return record.lastSent == nil ? .waiting : .arriving
+    }
+
+    private var status: Status { Self.status(record, isSyncing: isSyncing, policy: model.sharingPolicy) }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            icon
+            VStack(spacing: 4) {
+                Text(title).font(.title3.weight(.bold))
+                if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("home.status")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .listRowSeparator(.hidden)
+        if status == .silent || status == .nothing {
+            NavigationLink("How to fix it") { MemberAccessGuide(id: record.id) }.accessibilityIdentifier("home.fix")
+        } else if status == .paused || status == .overLimit {
+            NavigationLink(status == .paused ? "Resume" : "Choose what to share") { MemberConnectionView(id: record.id) }
+        } else if status == .ended || status == .sent {
+            Button("Remove", role: .destructive) { model.memberships.remove(record.id) }
+        }
+    }
+
+    @ViewBuilder private var icon: some View {
+        if status == .sending || status == .waiting {
+            ProgressView().controlSize(.large).frame(width: 64, height: 64)
+        } else {
+            Image(systemName: symbol.name)
+                .font(.system(size: 26, weight: .bold))
+                .foregroundStyle(symbol.color)
+                .frame(width: 64, height: 64)
+                .background(symbol.color.opacity(0.16), in: .circle)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var symbol: (name: String, color: Color) {
+        switch status {
+        case .arriving, .sent: ("checkmark", .green)
+        case .paused, .pausedByBusiness: ("pause.fill", .secondary)
+        case .ended: ("stop.fill", .secondary)
+        default: ("exclamationmark", .orange)
+        }
+    }
+
+    private var title: String {
+        switch status {
+        case .arriving: "Your data is arriving"
+        case .sending, .waiting: "Sending your data"
+        case .paused: "You paused sharing"
+        case .pausedByBusiness: "\(record.business) paused this"
+        case .overLimit: "Nothing is being sent"
+        case .serverDown: "\(record.business) can’t receive data right now"
+        case .silent: "\(record.silentItems.map(\.name).formatted(.list(type: .and))) stopped arriving"
+        case .nothing: "Nothing has arrived yet"
+        case .sent: "Your data was sent"
+        case .ended: "This has ended"
+        }
+    }
+
+    private var detail: String? {
+        switch status {
+        case .arriving: record.lastSent.map { "Last sent \($0.ago)" }
+        case .sending, .waiting: "Keep \(AppName.current) open."
+        case .overLimit: MemberPlan.uncovered(record.business, limit: model.sharingPolicy.maximumTypes ?? 0)
+        case .serverDown: "Nothing is lost. It goes when their server is back."
+        case .silent, .nothing: "Health access is probably off."
+        case .pausedByBusiness, .ended: "Nothing more is sent."
+        case .paused, .sent: nil
+        }
+    }
+}
+
+// MARK: - Messages
+
+struct MessageRow: View {
+    let message: MemberInbox.Message
+    let isNew: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                if isNew { Text("\(Image(systemName: "circle.fill")) New").foregroundStyle(.tint).fontWeight(.semibold) }
+                Text(message.sentAt.formatted(.relative(presentation: .named))).foregroundStyle(.secondary)
+            }
+            .font(.footnote)
+            .imageScale(.small)
+            // Verbatim: the business's own words, never read as formatting.
+            Text(verbatim: message.text)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct MessagesView: View {
+    @Environment(AppModel.self) private var model
+    let id: UUID
+    /// New when the page opened. Opening it is what marks them read.
+    @State private var new: Set<String> = []
+
+    private var record: MemberRecord? { model.memberships.connections.first { $0.id == id } }
+
+    var body: some View {
+        List(record?.messages ?? []) { message in
+            Section { MessageRow(message: message, isNew: new.contains(message.id)).textSelection(.enabled) }
+        }
+        .listSectionSpacing(.compact)
+        .navigationTitle("Messages")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: record?.messages.first?.id) {
+            new.formUnion(record?.unreadMessages.map(\.id) ?? [])
+            await model.memberships.markMessagesRead(id)
+        }
+    }
+}
+
+// MARK: - A request for more data
+
+struct RequestLabel: View {
+    let request: MemberInbox.Request
+
+    var body: some View {
+        HStack(spacing: 12) {
+            TypeIcon(symbol: "plus.circle.fill", color: .accentColor)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Self.title(request)).font(.headline)
+                Text("You decide.").font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.request")
+    }
+
+    static func title(_ request: MemberInbox.Request) -> String {
+        request.items.count == 1 ? "Share your \(request.items[0].name.lowercased()) too?" : "Share more?"
+    }
+}
+
+struct RequestView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let record: MemberRecord
+    let request: MemberInbox.Request
+    @State private var declined: Set<String> = []
+    @State private var isBusy = false
+    @State private var problem: String?
+
+    private var selection: [String] { request.items.map(\.key).filter { !declined.contains($0) } }
+
+    var body: some View {
+        List {
+            MemberHeader(invitation: record.invitation, title: RequestLabel.title(request))
+            if let note = request.note, !note.isEmpty { Section { Text(verbatim: "“\(note)”") } }
+            Section("What they would get") {
+                ForEach(request.items) { item in
+                    if request.items.count == 1 {
+                        MemberItemRow(item: item, detail: item.detail)
+                    } else {
+                        Toggle(isOn: Binding(
+                            get: { !declined.contains(item.key) },
+                            set: { on in if on { declined.remove(item.key) } else { declined.insert(item.key) } }
+                        )) { MemberItemRow(item: item, detail: item.detail) }
+                    }
+                }
+            }
+            Section { LabeledContent("Goes to", value: record.server) }
+        }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .navigationBarTitleDisplayMode(.inline)
+        .disabled(isBusy)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 4) {
+                if let problem { Text(problem).font(.footnote).foregroundStyle(.red) }
+                Button { answer(selection) } label: {
+                    ZStack {
+                        Text("Share").opacity(isBusy ? 0 : 1)
+                        if isBusy { ProgressView() }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .filledButtonStyle()
+                .controlSize(.large)
+                .disabled(selection.isEmpty)
+                .accessibilityIdentifier("request.accept")
+                Button("No, Thanks") { answer([]) }.frame(minHeight: 44).accessibilityIdentifier("request.decline")
+            }
+            .disabled(isBusy)
+            .linkBar()
+        }
+    }
+
+    private func answer(_ selection: [String]) {
+        isBusy = true
+        Task {
+            let isDone = await model.answer(request, selection: selection, for: record)
+            isBusy = false
+            if isDone { dismiss() } else { problem = model.memberships.problem }
+        }
+    }
+}

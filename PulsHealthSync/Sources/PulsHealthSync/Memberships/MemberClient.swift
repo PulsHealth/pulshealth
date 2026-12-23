@@ -77,6 +77,24 @@ public struct MemberClient: Sendable {
             "POST", "connection/selection", token: token, body: JSONEncoder.puls.encode(["selection": selection]))
     }
 
+    func inbox(token: String) async throws -> MemberInbox {
+        try await call("GET", "connection/inbox", token: token)
+    }
+
+    /// - Parameter selection: the items the person says yes to. None is a no.
+    func answer(request id: String, selection: [String], token: String) async throws -> MemberConnection {
+        struct Reply: Encodable { var id: String; var accept: Bool; var selection: [String] }
+        return try await call("POST", "connection/request", token: token, body: JSONEncoder.puls.encode(
+            Reply(id: id, accept: !selection.isEmpty, selection: selection)))
+    }
+
+    /// That a round was answered, and never what with.
+    func answered(_ answers: SurveyAnswers, token: String) async throws -> MemberConnection {
+        struct Note: Encodable { var round: String; var answeredAt: Date }
+        return try await call("POST", "connection/surveys/\(answers.survey)/done", token: token, body: JSONEncoder.puls.encode(
+            Note(round: answers.round, answeredAt: answers.answeredAt)))
+    }
+
     private func call<Answer: Decodable>(
         _ method: String, _ path: String, token: String? = nil, body: Data? = nil, timeout: TimeInterval? = nil
     ) async throws -> Answer {

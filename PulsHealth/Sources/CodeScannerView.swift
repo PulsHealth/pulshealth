@@ -82,7 +82,7 @@ private struct CodeScannerView: View {
         ContentUnavailableView {
             Label("Camera Access", systemImage: "qrcode.viewfinder")
         } description: {
-            Text("PulsHealth needs the camera to read the code. The camera is used for nothing else and no images are saved.")
+            Text("\(AppName.current) needs the camera to read the code. The camera is used for nothing else and no images are saved.")
         } actions: {
             VStack(spacing: 16) {
                 Button {
@@ -109,7 +109,7 @@ private struct CodeScannerView: View {
         ContentUnavailableView {
             Label("Camera Access Is Off", systemImage: "video.slash")
         } description: {
-            Text("Turn the camera on for PulsHealth in Settings → Privacy & Security → Camera, or go back and paste the link instead.")
+            Text("Turn the camera on for \(AppName.current) in Settings → Privacy & Security → Camera, or go back and paste the link instead.")
         } actions: {
             VStack(spacing: 16) {
                 Button {

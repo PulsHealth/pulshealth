@@ -24,7 +24,7 @@ struct MemberInvitationView: View {
     private var memberships: MembershipModel { model.memberships }
     private var offer: MembershipModel.Offer { memberships.offer ?? latest ?? opened }
     /// `join` asks for the current one again before it does anything.
-    private var policy: SyncAccessPolicy { model.subscriptions.hasPro ? .unrestricted : .free }
+    private var policy: SyncAccessPolicy { model.sharingPolicy }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -50,7 +50,8 @@ struct MemberInvitationView: View {
                     case .identity: identity(review)
                     case .reminders: reminders(review)
                     case .privacy:
-                        LinkPrivacyDetails(notes: review.privacyNotes, notice: review.invitation.business.noticeLink)
+                        LinkPrivacyDetails(
+                            notes: review.privacyNotes + MemberPlan.privacyNotes(review.business), notice: review.invitation.business.noticeLink)
                     }
                 }
             }
@@ -147,17 +148,18 @@ struct MemberInvitationView: View {
     private func howItWorks(_ review: MemberReview) -> some View {
         Section {
             if review.invitation.isOnce { LabeledContent("How often", value: "Once, nothing after that") }
+            if MemberPlan.showsDestination { LabeledContent("Goes to", value: review.invitation.collection.server) }
             LabeledContent("Starts from", value: review.start(policy).map(\.longDay) ?? "Your first reading")
             if !review.invitation.isOnce {
                 LabeledContent("Ends", value: review.invitation.collection.endsAt.map(\.longDay) ?? "When you leave")
             }
             if review.invitation.covered {
-                LabeledContent("Cost", value: "Covered by \(review.business)")
+                LabeledContent("Cost", value: MemberPlan.cost(review.business))
             } else if review.typesOverLimit(policy) > 0 {
-                NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
-            } else if let days = policy.historyDays, review.isShortened(policy) {
-                LabeledContent("Your plan", value: "Free, last \(days) days")
-                NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
+                MemberPlanLink(limit: .types)
+            } else if let plan = MemberPlan.ownPlan, let days = policy.historyDays, review.isShortened(policy) {
+                LabeledContent("Your plan", value: "\(plan), last \(days) days")
+                MemberPlanLink(limit: .history)
             }
             if !review.invitation.isOnce, let days = review.invitation.collection.reminders.afterDays {
                 LabeledContent("Reminder", value: "After \(days) \(days == 1 ? "day" : "days") without data")
@@ -170,7 +172,7 @@ struct MemberInvitationView: View {
         } footer: {
             let excess = review.typesOverLimit(policy)
             if excess > 0, let limit = policy.maximumTypes {
-                Text("The Free plan sends up to \(limit) types. This needs \(excess) more.")
+                Text(MemberPlan.tooMany(limit: limit, excess: excess))
             }
         }
     }
@@ -268,7 +270,7 @@ struct MemberInvitationView: View {
     /// The last step, for an iPhone that would not show this business's
     /// reminders. Either answer joins.
     private func proceed(_ review: MemberReview, as name: String) {
-        guard !review.invitation.isOnce, model.reminders.shouldAsk(for: review.invitation.collection.reminders) else {
+        guard model.shouldAskAboutNotifications(for: review.invitation) else {
             return join(as: name)
         }
         isTyping = false
@@ -278,10 +280,10 @@ struct MemberInvitationView: View {
 
     private func reminders(_ review: MemberReview) -> some View {
         let isDenied = model.reminders.status == .denied
+        let question = MemberPlan.notificationQuestion(review.business)
         return ReminderQuestion(
-            title: "Keep your data flowing",
-            detail: "Get a reminder if \(review.business) stops getting your data.",
-            accept: isDenied ? "Open iPhone Settings" : "Turn On Reminders", decline: isDenied ? "Continue" : "Not Now",
+            title: question.title, detail: question.detail,
+            accept: isDenied ? "Open iPhone Settings" : question.accept, decline: isDenied ? "Continue" : "Not Now",
             problem: memberships.joiningProblem, isBusy: memberships.isJoining
         ) { accepted in
             if accepted, isDenied {

@@ -147,7 +147,120 @@ targets:
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: true
         TEST_TARGET_NAME: PulsHealth
+  # PulsHealth Share: the app for the clients of a coach, a team or a study.
+  # It only joins with an invitation and sends what was agreed to. The screens
+  # and the model of a membership are PulsHealth's own files, listed one by one
+  # so that nothing else of PulsHealth gets in by accident.
+  PulsHealthShare:
+    type: application
+    platform: iOS
+    sources:
+      - path: Share/Sources
+      - path: Sources/Memberships
+        excludes: [MemberPlan.swift]
+      - path: Sources/Reminders
+      - path: Sources/AppName.swift
+      - path: Sources/CodeScannerView.swift
+      - path: Sources/LinkReviewParts.swift
+      - path: Sources/TypeStyle.swift
+      - path: Sources/Design/FilledButton.swift
+      - path: Sources/Design/Formatting.swift
+      - path: Sources/Design/TypeIcon.swift
+      - path: Share/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: PulsHealthSync
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Local.xcconfig
+    entitlements:
+      path: Share/PulsHealthShare.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.background-delivery: true
+    info:
+      path: Share/Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleDisplayName: PulsHealth Share
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSHealthShareUsageDescription: PulsHealth Share reads the health data you agree to share and sends it to the business, team or study that invited you.
+        NSHealthUpdateUsageDescription: PulsHealth Share does not write health data.
+        NSCameraUsageDescription: PulsHealth Share uses the camera to scan an invitation’s QR code.
+        # A scheme of its own: two apps with `puls` would leave it to iOS which
+        # of them opens.
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER).invitation
+            CFBundleTypeRole: Editor
+            CFBundleURLSchemes:
+              - pulsshare
+        BGTaskSchedulerPermittedIdentifiers:
+          - $(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup
+        UIBackgroundModes:
+          - processing
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        # iPhone only: that is where the health data is. An iPad runs it too.
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: false
+        ENABLE_USER_SCRIPT_SANDBOXING: true
+  PulsHealthShareTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Share/Tests
+    dependencies:
+      - target: PulsHealthShare
+      - package: PulsHealthSync
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Local.xcconfig
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/PulsHealthShare.app/PulsHealthShare
+        BUNDLE_LOADER: $(TEST_HOST)
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: true
+  PulsHealthShareUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Share/UITests
+    dependencies:
+      - target: PulsHealthShare
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Local.xcconfig
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: true
+        TEST_TARGET_NAME: PulsHealthShare
 schemes:
+  PulsHealthShare:
+    build:
+      targets:
+        PulsHealthShare: all
+        PulsHealthShareTests: [test]
+        PulsHealthShareUITests: [test]
+    test:
+      targets:
+        - PulsHealthShareTests
+        - PulsHealthShareUITests
   PulsHealth:
     build:
       targets:

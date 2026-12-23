@@ -122,6 +122,8 @@ public struct MemberConnection: Codable, Sendable, Equatable {
     public var server: Server
     /// The business's own, and it may change it after people joined.
     public var reminders = ReminderPolicy.standard
+    /// Changes whenever the inbox does. Nil while there is nothing in it.
+    public var inboxAt: Date?
 }
 
 /// What the phone tells PulsHealth after it sent something: how much and when,
