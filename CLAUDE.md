@@ -416,7 +416,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   are never asked for unless the owner switches them on. The app keeps the
   link nowhere, and there is no list of people on purpose: `make devices` revokes.
   The PulsHealth server as a destination makes a collection instead, and "A file"
-  a `puls://request` link.
+  a `puls://request` link. The app lists none of them: a request someone made, who
+  joined and what arrived are on the website only (`CollectionList`).
 - **A one-time link is never a pairing.** `puls://once` (`OneTimeLink`; page
   `pulshealth.com/once/`) has a host of its own because older apps ignore unknown
   items and would sync for good; `PairingPayload.parse` must keep refusing it.
@@ -508,9 +509,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   fields as the person's own database, with a warning naming it, and the
   PulsHealth label always shows the host beside it.
   The screen's decisions live in `DatabaseSetup` (it starts from the
-  *applied* configuration). Delete Account (App Review 5.1.1(v),
+  *applied* configuration). Delete account (App Review 5.1.1(v),
   `/account#delete-account`, whose `id` lives in `web/app/account/page.tsx`)
-  stays in Settings → Profile whether or not the iPhone is
+  stays in Settings → Profile → Advanced whether or not the iPhone is
   connected: an iPhone paired through the account page's link in Safari is
   not marked. Changing any of this means changing
   `docs/privacy-policy.md` ("Where it goes", "If you use the developer's

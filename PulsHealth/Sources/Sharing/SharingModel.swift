@@ -5,10 +5,8 @@ import PulsHealthSync
 @MainActor @Observable
 final class SharingModel {
     let account = UserAccount()
-    var requests: [CollectionRequest] = []
     var enrollments: [CollectionEnrollment] = []
     var invitation: CollectionInvitation?
-    var organizerToOpen: UUID?
     /// Set to a new ID to show the Connections tab's own page.
     var returnToConnections: UUID?
     var requestDraft = RequestDraft()
@@ -44,9 +42,7 @@ final class SharingModel {
            let hidden = try? JSONDecoder().decode(Set<UUID>.self, from: data) { hiddenConnections = hidden }
         account.onSessionEnding = { [weak self] in await self?.stopLocallyForSignOut() }
     }
-    var hasRememberedConnections: Bool {
-        !requests.isEmpty || !enrollments.isEmpty
-    }
+    var hasRememberedConnections: Bool { !enrollments.isEmpty }
     /// Account/group errors do not describe the health of a personal database.
     var connectionListProblem: String? {
         guard hasRememberedConnections || !writable else { return nil }
@@ -112,7 +108,7 @@ final class SharingModel {
         }
         for item in local { await disable(item.enrollment.id) }
         try? persist()
-        enrollments = []; requests = []; serviceUnavailable = false
+        enrollments = []; serviceUnavailable = false
     }
     private func checkSession(_ generation: Int) throws {
         guard generation == sessionGeneration else { throw CancellationError() }
@@ -160,7 +156,7 @@ final class SharingModel {
             let response: CollectionResponse<CollectionList> = try await account.collectionCommand(CollectionCommand(action: "list"))
             try checkSession(generation)
             serviceUnavailable = false
-            requests = response.result.requests; enrollments = response.result.enrollments
+            enrollments = response.result.enrollments
             guard let owner = account.savedProfile?.userID else { throw CollectionError("Sign in to load sharing.") }
             // Server-side pause/stop and credential rotation take effect on this device too.
             for item in local {

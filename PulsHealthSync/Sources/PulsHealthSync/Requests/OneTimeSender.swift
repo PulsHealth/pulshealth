@@ -21,9 +21,12 @@ public actor OneTimeSender {
         public var records = 0
         /// Days that had a daily value.
         public var days = 0
-        public init(records: Int = 0, days: Int = 0) {
+        /// Values of the other periods: hours, weeks and months.
+        public var values = 0
+        public init(records: Int = 0, days: Int = 0, values: Int = 0) {
             self.records = records
             self.days = days
+            self.values = values
         }
     }
 
@@ -183,7 +186,7 @@ extension SetupSelection {
     public var exportSelection: ExportSelection {
         ExportSelection(
             types: rawTypes,
-            aggregates: dailyTypes.sorted().compactMap(AggregateConfig.dailyDefault(for:)),
+            aggregates: series,
             includeWorkoutRoutes: includesRoutes,
             includeWorkoutEnhancedData: includesEnhancedWorkouts)
     }
@@ -200,6 +203,7 @@ actor OneTimeTransport: SyncTransport {
     private var records: [String: Int] = [:]
     /// Sets, because a resumed run computes some days again.
     private var days: [String: Set<Date>] = [:]
+    private var values: [String: Set<String>] = [:]
     private var ringDays: Set<Date> = []
 
     init(_ base: any SyncTransport) { self.base = base }
@@ -213,6 +217,7 @@ actor OneTimeTransport: SyncTransport {
         var counts: [String: OneTimeSender.Count] = [:]
         for (type, count) in records { counts[type, default: .init()].records = count }
         for (type, dates) in days { counts[type, default: .init()].days = dates.count }
+        for (type, keys) in values { counts[type, default: .init()].values = keys.count }
         if !ringDays.isEmpty {
             counts[HealthTypeCatalog.activitySummaryIdentifier, default: .init()].records = ringDays.count
         }
@@ -236,9 +241,16 @@ actor OneTimeTransport: SyncTransport {
             throw error
         }
         for sample in batch.samples { records[sample.type, default: 0] += 1 }
-        for row in batch.aggregates where row.value != nil { days[row.type, default: []].insert(row.bucketStart) }
+        for row in batch.aggregates where row.value != nil {
+            if row.intervalUnit == .day {
+                days[row.type, default: []].insert(row.bucketStart)
+            } else {
+                values[row.type, default: []].insert(
+                    "\(row.function)|\(row.intervalUnit)|\(row.deviceFilter)|\(row.bucketStart.timeIntervalSince1970)")
+            }
+        }
         for row in batch.activitySummaries { ringDays.insert(row.date) }
-        progress?(counts.values.reduce(0) { $0 + $1.records + $1.days })
+        progress?(counts.values.reduce(0) { $0 + $1.records + $1.days + $1.values })
         return result
     }
 }

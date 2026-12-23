@@ -151,7 +151,8 @@ public struct PairingPayload: Sendable, Equatable {
         let payload = PairingPayload(
             serverURL: url, token: rawToken, userID: uuid.uuidString.lowercased(),
             selection: SetupSelection(
-                types: values["types"], daily: values["daily"], workouts: values["workouts"]),
+                types: values["types"], daily: values["daily"], aggregates: values["aggregates"],
+                workouts: values["workouts"]),
             name: values["name"], message: values["message"])
         return .success((payload, values))
     }

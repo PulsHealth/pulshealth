@@ -89,8 +89,18 @@ final class CollectionTests: XCTestCase {
         let sharing = SharingModel(directory: folder)
         sharing.problem = "Unexpected account response"
         XCTAssertNil(sharing.connectionListProblem)
-        sharing.requests = [CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "group", purpose: "Test", contact: "contact@example.org", consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 30, retentionDays: 30, metrics: [], version: 1, status: "open", listing: "private")]
+        let request = CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "group", purpose: "Test", contact: "contact@example.org", consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 30, retentionDays: 30, metrics: [], version: 1, status: "open", listing: "private")
+        sharing.enrollments = [CollectionEnrollment(
+            id: UUID(), request: request, status: "active", metrics: [], start: Date(), end: Date(), generation: 1,
+            consentedAt: Date())]
         XCTAssertEqual(sharing.connectionListProblem, "Unexpected account response")
+    }
+    /// Making a link ends with the link: the app never lists one's own requests.
+    func testRequestsOnesOwnAccountMadeAreLeftOut() throws {
+        let list = try JSONDecoder().decode(CollectionList.self, from: Data(#"""
+        {"requests":[{"id":"70000000-0000-4000-8000-000000000001","title":"Mine","participantCount":0}],"enrollments":[]}
+        """#.utf8))
+        XCTAssertTrue(list.enrollments.isEmpty)
     }
     func testConnectionStatesKeepHistoryPauseAndScheduleDistinct() {
         let now = Date()
@@ -119,7 +129,7 @@ final class CollectionTests: XCTestCase {
         var draft = RequestDraft()
         draft.isOnce = true
         draft.raw = ["HKQuantityTypeIdentifierHeartRate"]
-        draft.daily = ["HKQuantityTypeIdentifierStepCount"]
+        draft.aggregates = [try XCTUnwrap(AggregateConfig.dailyDefault(for: "HKQuantityTypeIdentifierStepCount"))]
         draft.name = String(repeating: "é", count: 60)
         draft.message = "For our running challenge"
         let request = try DataRequest.parse(draft.fileLink().absoluteString)
@@ -127,7 +137,8 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(request.purpose, "For our running challenge")
         XCTAssertEqual(request.startDay, DataRequest.day(draft.firstDay))
         XCTAssertEqual(request.endDay, DataRequest.day(draft.lastDay))
-        XCTAssertEqual(Set(request.metrics.map(\.type)), draft.raw.union(draft.daily))
+        XCTAssertEqual(Set(request.metrics.map(\.type)), draft.raw.union(["HKQuantityTypeIdentifierStepCount"]))
+        XCTAssertEqual(request.version, 1, "an older app can answer it")
         XCTAssertNil(request.destination)
 
         draft.uploads = true
@@ -135,8 +146,30 @@ final class CollectionTests: XCTestCase {
         draft.endpoint = "https://example.org/receive"
         XCTAssertEqual(try DataRequest.parse(draft.fileLink().absoluteString).destination?.url.host(), "example.org")
         XCTAssertNil(draft.fileProblem)
-        draft.daily.formUnion(draft.raw)
-        XCTAssertNotNil(draft.fileProblem)
+
+        let highest = AggregateConfig(
+            typeIdentifier: "HKQuantityTypeIdentifierHeartRate", function: .max, intervalUnit: .hour)
+        draft.aggregates.append(highest)
+        XCTAssertNil(draft.fileProblem)
+        let both = try DataRequest.parse(draft.fileLink().absoluteString)
+        XCTAssertEqual(both.version, 2, "an older app would send daily values instead")
+        XCTAssertEqual(both.detail(for: "HKQuantityTypeIdentifierHeartRate"), "Every reading, and the highest of each hour")
+        XCTAssertTrue(both.selection().aggregates.contains { $0.seriesIdentity == highest.seriesIdentity })
+    }
+    func testACopyNeedsDaysForItsLongestPeriod() throws {
+        var draft = RequestDraft()
+        draft.isOnce = true
+        let calendar = Calendar.gregorianCurrent
+        draft.firstDay = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 1, hour: 15)))
+        draft.lastDay = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 30, hour: 9)))
+        draft.aggregates = [AggregateConfig(
+            typeIdentifier: "HKQuantityTypeIdentifierStepCount", function: .sum, intervalUnit: .month)]
+        XCTAssertEqual(draft.daysProblem, "A monthly value needs a whole month. Choose more days.")
+        draft.lastDay = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 31, hour: 9)))
+        XCTAssertNil(draft.daysProblem)
+        draft.lastDay = draft.firstDay
+        draft.isOnce = false
+        XCTAssertNil(draft.daysProblem, "a sync goes on")
     }
     func testPeriodReadsAsDaysAndNamesNoEnd() {
         var calendar = Calendar(identifier: .gregorian)
@@ -154,9 +187,6 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(text(date(2026, 12, 1), nil), "From Dec 1, 2026, until you stop")
         XCTAssertEqual(text(date(2026, 12, 1), date(2026, 12, 2)), "Dec 1, 2026")
         XCTAssertTrue(text(date(2026, 12, 21, 15), date(2027, 3, 21, 9)).contains("9:00"), "a time that is not midnight shows")
-        XCTAssertEqual(
-            SharingPeriod(start: date(2026, 12, 21), end: nil).text(openEnd: "no end date", now: now, calendar: calendar),
-            "From today, no end date")
     }
     func testRequestWithNoEndKeepsGoingAndOlderOnesKeepTheirs() throws {
         let start = Date(timeIntervalSince1970: 1_800_000_000)
@@ -183,15 +213,15 @@ final class CollectionTests: XCTestCase {
     }
     func testRequestThatNamesNoOneReadsWell() {
         var request = CollectionRequest(id: UUID(), title: DataRequest.title(from: DataRequest.noName), organizer: DataRequest.noName, kind: "general", purpose: DataRequest.notGiven, contact: DataRequest.notGiven, consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
-        XCTAssertTrue(request.agreement.contains("whoever made this request can download it. Continue only if you know who sent it to you."))
+        XCTAssertTrue(request.agreement.contains("whoever made this request, who is responsible for your data."))
+        XCTAssertTrue(request.privacyNotes.contains { $0.contains("PulsHealth stores what you send, and whoever made this request can download it.") })
         for text in request.privacyNotes + [request.agreement, request.withdrawalNote] {
             XCTAssertFalse(text.contains(DataRequest.noName) || text.contains(DataRequest.notGiven), text)
         }
         XCTAssertFalse(request.withdrawalNote.contains("Ask "), "they left no way to reach them")
         request.organizer = "Example"; request.contact = "contact@example.org"
         XCTAssertTrue(request.withdrawalNote.hasSuffix("Ask Example about copies they downloaded."))
-        XCTAssertTrue(request.agreement.contains("Example can download it."))
-        XCTAssertFalse(request.agreement.contains("Continue only if"))
+        XCTAssertTrue(request.agreement.contains("share this with Example, who"))
         let kept = "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted."
         XCTAssertEqual(CollectionRequest.consentText(purpose: nil), kept)
         XCTAssertEqual(CollectionRequest.consentText(purpose: "A walk together"), "What it’s for: A walk together\n" + kept)

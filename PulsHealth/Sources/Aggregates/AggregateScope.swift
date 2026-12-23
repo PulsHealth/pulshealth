@@ -2,13 +2,15 @@ import SwiftUI
 import PulsHealthSync
 
 /// Which list of aggregates a screen edits: the Connections tab's staged
-/// configuration (`AppModel.config`, applied by the Apply bar) or the Export
-/// tab's draft (`ExportModel.draft`, this export's alone). The Aggregates
+/// configuration (`AppModel.config`, applied by the Apply bar), the Export
+/// tab's draft (`ExportModel.draft`, this export's alone) or what Request data
+/// asks someone for (`SharingModel.requestDraft`). The Aggregates
 /// picker, a type's aggregate page and the Custom… sheet are built once and
 /// take one of these; status rows and Options… are Sync's only.
 enum AggregateScope: Hashable {
     case sync
     case export
+    case request
 }
 
 extension AppModel {
@@ -17,6 +19,7 @@ extension AppModel {
         switch scope {
         case .sync: AggregateList(config.aggregates)
         case .export: AggregateList(export.draft.aggregates)
+        case .request: AggregateList(sharing.requestDraft.aggregates)
         }
     }
 
@@ -34,15 +37,18 @@ extension AppModel {
             }
         case .export:
             if export.draft.aggregates != list.configs { export.draft.aggregates = list.configs }
+        case .request:
+            if sharing.requestDraft.aggregates != list.configs { sharing.requestDraft.aggregates = list.configs }
         }
     }
 
     /// The raw types Match Raw Samples matches in `scope`: the Sync
-    /// selection, or the export's data types.
+    /// selection, or the data types of the export or the request.
     func rawTypes(_ scope: AggregateScope) -> Set<String> {
         switch scope {
         case .sync: config.enabledTypes
         case .export: export.draft.types
+        case .request: sharing.requestDraft.raw
         }
     }
 

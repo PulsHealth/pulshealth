@@ -33,8 +33,8 @@ export type LinkKind = "setup" | "once";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The items after the first three, in the order they are written. */
 const DATA_ITEMS: Record<LinkKind, readonly string[]> = {
-  setup: ["types", "daily", "workouts", "name", "message"],
-  once: ["types", "daily", "workouts", "from", "to", "name", "message"],
+  setup: ["types", "daily", "aggregates", "workouts", "name", "message"],
+  once: ["types", "daily", "aggregates", "workouts", "from", "to", "name", "message"],
 };
 const APP_HOST: Record<LinkKind, string> = { setup: "pair", once: "once" };
 
@@ -79,7 +79,7 @@ export function readSetupLink(hash: string, kind: LinkKind = "setup"): SetupLink
 /** One copy has to say what it is a copy of, and its dates have to be dates. */
 function isWholeOneTimeLink(values: Map<string, string>): boolean {
   const names = (item: string) => (values.get(item) ?? "").split(",").some((entry) => entry.trim());
-  if (!names("types") && !names("daily")) return false;
+  if (!names("types") && !names("daily") && !names("aggregates")) return false;
   const [from, to] = [values.get("from"), values.get("to")];
   if ((from !== undefined && !isDay(from)) || (to !== undefined && !isDay(to))) return false;
   return !from || !to || from <= to;
