@@ -129,10 +129,19 @@ private struct DeveloperSettingsView: View {
     @AppStorage("settings.developerMode") private var developerMode = false
     @State private var validatingAggregates = false
     @State private var aggregateValidationFailures: Int?
+    #if DEBUG
+    @AppStorage(SubscriptionStore.testProKey) private var testsPro = false
+    #endif
 
     var body: some View {
         Form {
             if developerMode { developerSection }
+            #if DEBUG
+            Section {
+                Toggle("Pro in this test build", isOn: $testsPro)
+                    .onChange(of: testsPro) { Task { await model.subscriptions.refreshEntitlements() } }
+            }
+            #endif
         }
         .navigationTitle("Developer tools")
     }

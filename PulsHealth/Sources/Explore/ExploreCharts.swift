@@ -406,11 +406,22 @@ struct AggregatePreviewChart: View {
     let unit: String?
     /// False when the card already says the unit beside its title.
     var showsUnit = true
+    /// Where the window the person picked begins. The buckets can start later
+    /// (limited Health history), and the chart still shows the whole window.
+    var windowStart: Date?
     let color: Color
     @State private var selection: Date?
     @Binding var readout: String?
 
     private var isColumn: Bool { function == .sum || function == .duration }
+
+    /// Whether to put a dot on every value of a line. A line needs two values,
+    /// so one on its own (a month with a single weigh-in) would leave the chart
+    /// empty, and across long gaps only the dots say which days were measured.
+    static func marksEachValue(in buckets: [HealthExplorer.AggregateBucket]) -> Bool {
+        let count = buckets.filter { $0.value != nil }.count
+        return count == 1 || (1...60).contains(count) && count * 2 <= buckets.count
+    }
 
     private var selected: HealthExplorer.AggregateBucket? {
         guard let selection else { return nil }
@@ -427,6 +438,7 @@ struct AggregatePreviewChart: View {
     }
 
     var body: some View {
+        let marksEachValue = !isColumn && Self.marksEachValue(in: buckets)
         Chart {
             ForEach(Array(buckets.enumerated()), id: \.offset) { _, bucket in
                 if let value = bucket.value {
@@ -434,6 +446,11 @@ struct AggregatePreviewChart: View {
                         column(bucket, value: value)
                     } else {
                         line(bucket, value: value)
+                    }
+                    if marksEachValue {
+                        PointMark(x: .value("Time", bucket.start), y: .value(function.displayName, value))
+                            .foregroundStyle(color)
+                            .symbolSize(36)
                     }
                 }
             }
@@ -452,6 +469,7 @@ struct AggregatePreviewChart: View {
         }
         .chartXSelection(value: $selection)
         .onChange(of: selection) { readout = computedReadout }
+        .chartXScale(domain: timeDomain)
         .chartYScale(domain: valueDomain)
         .chartYAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { value in
@@ -479,6 +497,12 @@ struct AggregatePreviewChart: View {
         func body(content: Content) -> some View {
             if let unit { content.chartYAxisLabel(unit) } else { content }
         }
+    }
+
+    /// The whole window, not only the part between its first and last value.
+    private var timeDomain: ClosedRange<Date> {
+        let first = buckets.first?.start ?? .now
+        return min(windowStart ?? first, first)...max(buckets.last?.end ?? first, first)
     }
 
     /// A level (average, min, max) reads better on a scale that fits it; an

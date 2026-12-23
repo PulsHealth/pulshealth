@@ -94,6 +94,13 @@ establish that native purchase sheets or real sandbox-account restore work. Thos
 physical-device release gates below. No sandbox account credentials are needed
 for these automated tests.
 
+A Debug build, such as one installed from Xcode, does not see purchases made in
+the App Store version. To try Pro in one, tap the version at the bottom of
+Settings seven times and turn on **Pro in this test build** under Developer
+tools. The switch and its check are compiled only into Debug builds
+(`SubscriptionStore.testProKey`), so an archive has neither. It says nothing
+about purchases, which still need the checks below.
+
 The iOS 26.5 runtime cannot save StoreKitTest configuration
 ([Apple DTS, FB22237318](https://developer.apple.com/forums/thread/826971)).
 This was reproduced both in unsigned CI and a signed local host. Its

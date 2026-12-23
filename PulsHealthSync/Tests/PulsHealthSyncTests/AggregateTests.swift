@@ -221,6 +221,45 @@ import Testing
         #expect(b.chunks(from: anchor, to: anchor.addingTimeInterval(3_600)).count == 1)
     }
 
+    /// Explore shows a year although the sync started a month ago. The days
+    /// before the start date are the sync's own days, continued backwards.
+    @Test func aPreviewReachesBeforeTheSyncsStartDate() throws {
+        var denver = Calendar(identifier: .gregorian)
+        denver.timeZone = TimeZone(identifier: "America/Denver")!
+        func day(_ year: Int, _ month: Int, _ day: Int, hour: Int = 0) -> Date {
+            denver.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+        }
+        let days = AggregateBucketing(
+            anchor: day(2026, 11, 22), intervalValue: 1, intervalUnit: .day, calendar: denver)
+        let from = day(2025, 12, 23, hour: 9), to = day(2026, 12, 23, hour: 9)
+
+        let year = HealthExplorer.previewChunks(from: from, to: to, readableSince: nil, bucketing: days)
+        #expect(year == [DateInterval(start: day(2025, 12, 23), end: day(2026, 12, 24))])
+        #expect(days.index(of: day(2026, 12, 24)) - days.index(of: day(2025, 12, 23)) == 366)
+
+        // What the app may not read is still left out.
+        let limited = HealthExplorer.previewChunks(
+            from: from, to: to, readableSince: day(2026, 10, 1, hour: 15), bucketing: days)
+        #expect(limited == [DateInterval(start: day(2026, 10, 2), end: day(2026, 12, 24))])
+
+        // A window that ends before the sync's start is shown too.
+        let earlier = HealthExplorer.previewChunks(
+            from: day(2026, 3, 1), to: day(2026, 4, 1), readableSince: nil, bucketing: days)
+        #expect(earlier == [DateInterval(start: day(2026, 3, 1), end: day(2026, 4, 1))])
+
+        // Two-week buckets keep the sync's Sundays.
+        let weeks = AggregateBucketing(
+            anchor: day(2026, 11, 22), intervalValue: 2, intervalUnit: .week, calendar: denver)
+        let first = try #require(HealthExplorer.previewChunks(
+            from: from, to: to, readableSince: nil, bucketing: weeks).first)
+        #expect(first.start <= from)
+        #expect(weeks.start(ofBucket: weeks.index(of: first.start)) == first.start)
+
+        // The sync itself still starts at its start date.
+        #expect(days.chunks(from: from, to: day(2026, 12, 23))
+            == [DateInterval(start: day(2026, 11, 22), end: day(2026, 12, 23))])
+    }
+
     @Test func windowRespectsSettleDelayAndWatermark() {
         let anchor = Date(timeIntervalSince1970: 1_700_000_000)
         let b = AggregateBucketing(anchor: anchor, intervalValue: 1, intervalUnit: .hour, calendar: utc)
