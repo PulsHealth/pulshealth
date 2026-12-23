@@ -43,6 +43,7 @@ extension HealthTypeDescriptor {
         case "count/min": identifier.contains("HeartRate") ? "bpm" : "per min"
         case "degC": "°C"
         case "dBASPL": "dB"
+        case "mcS": "µS"
         case "ml/kg*min": "mL/kg·min"
         // One MET is 1 kcal per kilogram per hour.
         case "kcal/hr*kg": "MET"
@@ -64,6 +65,26 @@ extension HealthTypeDescriptor {
         case "HKCategoryTypeIdentifierLowCardioFitnessEvent": "Low Cardio Fitness"
         case "HKCategoryTypeIdentifierAudioExposureEvent": "Loud Environment"
         case "HKCategoryTypeIdentifierHeadphoneAudioExposureEvent": "Loud Headphones"
+        case "HKCategoryTypeIdentifierAppleWalkingSteadinessEvent": "Unsteady Walking"
+        case "HKCategoryTypeIdentifierBleedingAfterMenopause": "Menopause Bleeding"
+        case "HKCategoryTypeIdentifierBleedingAfterPregnancy": "Postpartum Bleeding"
+        case "HKCategoryTypeIdentifierBleedingDuringPregnancy": "Pregnancy Bleeding"
+        case "HKCategoryTypeIdentifierCervicalMucusQuality": "Cervical Mucus"
+        case "HKCategoryTypeIdentifierChestTightnessOrPain": "Chest Pain"
+        case "HKCategoryTypeIdentifierIrregularHeartRhythmEvent": "Irregular Rhythm"
+        case "HKCategoryTypeIdentifierProgesteroneTestResult": "Progesterone Test"
+        case "HKCategoryTypeIdentifierRapidPoundingOrFlutteringHeartbeat": "Rapid Heartbeat"
+        case "HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances": "Breathing in Sleep"
+        case "HKQuantityTypeIdentifierCrossCountrySkiingSpeed": "Skiing Speed"
+        case "HKQuantityTypeIdentifierCyclingFunctionalThresholdPower": "Threshold Power"
+        case "HKQuantityTypeIdentifierDietaryPantothenicAcid": "Vitamin B5"
+        case "HKQuantityTypeIdentifierDietaryRiboflavin": "Vitamin B2"
+        case "HKQuantityTypeIdentifierDistanceCrossCountrySkiing": "Skiing Distance"
+        case "HKQuantityTypeIdentifierDistanceDownhillSnowSports": "Downhill Distance"
+        case "HKQuantityTypeIdentifierDistancePaddleSports": "Paddle Distance"
+        case "HKQuantityTypeIdentifierElectrodermalActivity": "Skin Conductance"
+        case "HKQuantityTypeIdentifierForcedExpiratoryVolume1": "Expiratory Volume"
+        case "HKQuantityTypeIdentifierSixMinuteWalkTestDistance": "Six-Minute Walk"
         default: displayName
         }
     }
@@ -77,13 +98,15 @@ extension HealthTypeDescriptor {
         let miles = us || system == .uk
         let name = identifier.replacingOccurrences(of: "HKQuantityTypeIdentifier", with: "")
         switch (unitString, name) {
-        case ("m", "DistanceWalkingRunning"), ("m", "DistanceCycling"):
+        case ("m", "DistanceWalkingRunning"), ("m", "DistanceCycling"), ("m", "DistanceWheelchair"),
+             ("m", "DistanceRowing"), ("m", "DistancePaddleSports"), ("m", "DistanceSkatingSports"),
+             ("m", "DistanceCrossCountrySkiing"), ("m", "DistanceDownhillSnowSports"):
             return miles ? DisplayUnit(label: "mi", factor: 1 / 1_609.344) : DisplayUnit(label: "km", factor: 0.001)
         case ("m", "DistanceSwimming"):
             return us ? DisplayUnit(label: "yd", factor: 1 / 0.9144) : DisplayUnit(label: "m")
-        case ("m", "Height"), ("m", "WaistCircumference"), ("m", "WalkingStepLength"):
+        case ("m", "Height"), ("m", "WaistCircumference"), ("m", "HipCircumference"), ("m", "WalkingStepLength"):
             return us ? DisplayUnit(label: "in", factor: 1 / 0.0254) : DisplayUnit(label: "cm", factor: 100)
-        case ("m", "RunningStrideLength"):
+        case ("m", "RunningStrideLength"), ("m", "UnderwaterDepth"), ("m", "SixMinuteWalkTestDistance"):
             return us ? DisplayUnit(label: "ft", factor: 1 / 0.3048) : DisplayUnit(label: "m")
         case ("m/s", _):
             return miles ? DisplayUnit(label: "mph", factor: 3_600 / 1_609.344) : DisplayUnit(label: "km/h", factor: 3.6)

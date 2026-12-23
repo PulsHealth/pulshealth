@@ -20,6 +20,8 @@ const GROUP_BLURB: Record<Group, string> = {
   sleep: "Time asleep, stages, and overnight recovery signals.",
   nutrition: "Energy, macros, hydration, and what you consume.",
   vitals: "Blood pressure, glucose, temperature, and key vitals.",
+  symptoms: "Symptoms you logged, and how strong they were.",
+  cycle: "Periods, cycle signs, tests, pregnancy and sexual health.",
   workouts: "Logged training sessions with energy and distance.",
   other: "State of mind, audio exposure, mindfulness, and more.",
 };
@@ -44,12 +46,14 @@ export default async function CategoryPage({ params }: { params: Promise<{ group
   const otherTypes = types.filter((t) => t.kind !== "quantity");
 
   const user = await viewerUser();
-  const [sparks, todays, latest, stats, otherSeries] = await Promise.all([
+  const stats = await getStats(user);
+  // Most of these are symptoms and events nobody has: read only what holds data.
+  const recorded = otherTypes.filter((t) => (stats.get(t.identifier)?.rows ?? 0) > 0);
+  const [sparks, todays, latest, otherSeries] = await Promise.all([
     getDailySparklines(user, quantityIds),
     getTodayTotals(user, cumIds),
     getLatestMany(user, discIds),
-    getStats(user),
-    Promise.all(otherTypes.map((t) => getSeries(user, t.identifier, "30D"))),
+    Promise.all(recorded.map((t) => getSeries(user, t.identifier, "30D"))),
   ]);
   const otherById = new Map(otherSeries.map((s) => [s.identifier, s]));
 
