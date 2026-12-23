@@ -4,13 +4,14 @@
 import type { Group } from "@/components/business/WhoPicker";
 import type { QueryFn } from "../db";
 import { type Collection, isOver, listCollections } from "./collections";
+import { items, parseDefinition } from "./definition";
 import { peopleOf } from "./inbox";
 
 export async function readGroups(q: QueryFn): Promise<{ collections: Collection[]; groups: Group[]; hosts: Record<string, string> }> {
   const collections = await listCollections(q);
   const open = collections.filter((c) => !isOver(c));
   const groups: Group[] = [];
-  for (const c of open) groups.push({ id: c.publicId, title: c.title, people: (await peopleOf(q, c.id)).map((p) => ({ id: p.publicId, label: p.label })) });
+  for (const c of open) groups.push({ id: c.publicId, title: c.title, shares: items(parseDefinition(c.definition)).map(({ key, name }) => ({ key, name })), people: (await peopleOf(q, c.id)).map((p) => ({ id: p.publicId, label: p.label })) });
   return { collections, groups, hosts: Object.fromEntries(open.map((c) => [c.publicId, new URL(c.serverUrl).host])) };
 }
 

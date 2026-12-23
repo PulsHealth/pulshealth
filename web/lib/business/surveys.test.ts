@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { InvalidInput } from "./definition";
-import { answerLabel, askedRounds, parseQuestions, parseSchedule, type Schedule, roundsBetween, roundsFor, scheduleLabel, TEMPLATES } from "./surveys";
+import { answerLabel, askedRounds, canNotice, isOneTap, parseQuestions, parseSchedule, type Schedule, roundsBetween, roundsFor, scheduleLabel, TEMPLATES } from "./surveys";
 
 const at = (s: string) => Date.parse(`${s}Z`);
 const NOW = at("2026-12-23T16:00:00");
@@ -27,6 +27,24 @@ describe("a survey's rounds", () => {
     expect(roundsFor(s, person("2026-12-20T03:00:00"), NOW)).toEqual([{ round: "joined", opens: "2026-12-19T00:00", due: "2027-01-03", answeredAt: null }]);
     expect(roundsFor(s, person("2026-12-02T03:00:00"), NOW)).toEqual([]);
   });
+  it("is every day", () => {
+    const daily = parseSchedule({ ...friday, repeat: "daily", dueDays: 0 }, NOW);
+    expect(askedRounds(daily, NOW).slice(0, 2).map((r) => r.round)).toEqual(["2026-12-22", "2026-12-21"]);
+    expect(roundsFor(daily, person("2026-12-23T00:00:00"), NOW).slice(0, 2).map((r) => r.round)).toEqual(["2026-12-22", "2026-12-23"]);
+    expect(scheduleLabel(daily)).toBe("Every day");
+  });
+  it("has no rounds of ours when the phone notices the moment", () => {
+    const after = (when: unknown) => parseSchedule({ repeat: "event", when, start: "2026-12-01", lockScreen: true }, NOW);
+    const s = after({ kind: "shortSleep", hours: 6, name: "x" });
+    expect(s).toEqual({ repeat: "event", when: { kind: "shortSleep", hours: 6 }, lockScreen: true, start: null, time: "00:00", dueDays: 1 });
+    expect([askedRounds(s, NOW), roundsFor(s, person("2026-12-02T00:00:00"), NOW)]).toEqual([[], []]);
+    const all = [{ kind: "workout" }, { kind: "noWorkout", days: 5 }, { kind: "reading", type: "HKQuantityTypeIdentifierBodyMass" }, { kind: "anytime" }].map(after);
+    expect(all.map((x) => scheduleLabel(x))).toEqual(["After each workout", "After 5 days without a workout", "After a new reading: Body Weight", "Whenever they like"]);
+    const runs = after({ kind: "workout", minutes: 10, activities: ["cycling", "running"] });
+    expect([runs.when, scheduleLabel(runs)]).toEqual([{ kind: "workout", minutes: 10, activities: ["running", "cycling"] }, "After each workout of at least 10 minutes: running, cycling"]);
+    const shares = [{ key: "HKQuantityTypeIdentifierBodyMass", name: "Body Weight" }, { key: "daily:HKQuantityTypeIdentifierStepCount", name: "Steps" }];
+    expect([s, ...all].map((x) => canNotice(x.when!, shares))).toEqual([false, false, false, true, true]);
+  });
   it("shows the business the latest first", () => {
     expect(askedRounds(friday, NOW).map((r) => r.round)).toEqual(["2026-12-18", "2026-12-11", "2026-12-04"]);
   });
@@ -34,7 +52,7 @@ describe("a survey's rounds", () => {
     expect([friday, { ...friday, repeat: "monthly" as const, start: "2026-12-02" }, { ...friday, repeat: "once" as const }].map((s) => scheduleLabel(s))).toEqual(["Every Friday", "Every month on the 2nd", "Once, Dec 4"]);
   });
   it("refuses a schedule that cannot be", () => {
-    for (const bad of [{ ...friday, start: "2026-02-30" }, { ...friday, time: "25:00" }, { ...friday, dueDays: 7 }, { ...friday, repeat: "daily" }, null]) expect(() => parseSchedule(bad, NOW)).toThrow(InvalidInput);
+    for (const bad of [{ ...friday, start: "2026-02-30" }, { ...friday, time: "25:00" }, { ...friday, dueDays: 7 }, { ...friday, repeat: "hourly" }, { ...friday, repeat: "daily" }, { repeat: "event", when: { kind: "birthday" } }, { repeat: "event", when: { kind: "shortSleep", hours: 1 } }, { repeat: "event", when: { kind: "workout", minutes: 1 } }, { repeat: "event", when: { kind: "workout", activities: ["chess"] } }, null]) expect(() => parseSchedule(bad, NOW)).toThrow(InvalidInput);
     expect(parseSchedule(friday, NOW)).toEqual(friday);
   });
 });
@@ -49,6 +67,10 @@ describe("a survey's questions", () => {
   it("refuses one nobody could answer", () => {
     const q = { id: "q1", kind: "text", text: "Hi?", required: true };
     for (const bad of [[], [q, q], [{ ...q, text: " " }], [{ ...q, kind: "photo" }], [{ ...q, kind: "choice", options: ["one", ""] }], [{ ...q, kind: "choice", options: ["a", "a"] }], [{ ...q, kind: "scale", min: 1, max: 100 }]]) expect(() => parseQuestions(bad)).toThrow(InvalidInput);
+  });
+  it("is one tap when the first question is and the rest can wait", () => {
+    const [ask, more] = [{ id: "a", kind: "choice" as const, text: "", options: ["1", "2", "3", "4"], multiple: false, required: true }, { id: "b", kind: "text" as const, text: "", required: false }];
+    expect([[ask, more], [{ ...ask, kind: "yesno" as const }], [ask, { ...more, required: true }], [{ ...ask, multiple: true }], [{ ...ask, options: [..."12345"] }], [more], []].map(isOneTap)).toEqual([true, true, false, false, false, false, false]);
   });
   it("says what kind of answer it takes", () => {
     expect(answerLabel({ id: "a", kind: "scale", text: "", min: 1, max: 10, required: true })).toBe("1 to 10");

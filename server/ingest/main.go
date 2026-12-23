@@ -62,7 +62,7 @@ func serverVersion() string {
 // uploads. Names are protocol vocabulary: keep them stable and append only.
 var capabilityFeatures = []string{
 	"batches", "stats", "digest", "uuids", "aggregates",
-	"activitySummaries", "routes", "series", "profile", "surveys",
+	"activitySummaries", "routes", "series", "profile", "surveys", "surveyEvents",
 }
 
 // capabilities is the GET /v1/capabilities body (PROTO-6).

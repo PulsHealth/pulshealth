@@ -773,7 +773,8 @@ business's collection needs version 2.7 of the app or later.
   bytes of each data type, which types stopped arriving, were turned off or are
   not on your iPhone, and your iOS and app
   versions. The business sees all of this. We also store the messages it
-  sends you, the questions of its surveys, that you answered one and when, and
+  sends you, the questions of its surveys, that you answered one and when (not for a question your iPhone
+  asks after something happens, such as a workout, or one you log yourself), and
   whether you agreed when it asked for more data. Your answers to a survey go
   straight to the business's server, like your readings, and never to us. It is responsible for your data and
   for its server, and its own privacy notice applies there.

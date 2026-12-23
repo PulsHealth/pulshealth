@@ -275,14 +275,15 @@ export async function removeMessage(_: Result, form: FormData): Promise<Result> 
 
 export async function createSurvey(publicId: string, input: SurveyInput): Promise<Result> {
   let c: Collection | undefined;
+  let event = false;
   const survey = { title: String(input.title), questions: input.questions, schedule: input.schedule };
   const checked = await act(async (q, { org }) => {
     c = await byId(q, publicId);
-    parseSurvey(org, c, { ...survey, people: peopleIn(input.people) });
+    event = parseSurvey(org, c, { ...survey, people: peopleIn(input.people) }).schedule.repeat === "event";
   });
   if (!checked?.ok || !c) return checked;
   // Outside the transaction, and before anyone is asked: answers need somewhere to go.
-  const tested = await testServer(requireBusiness(), c, "surveys");
+  const tested = await testServer(requireBusiness(), c, event ? "surveyEvents" : "surveys");
   if (!tested.ok) return { ok: false, error: `Your server cannot take answers yet. ${tested.message}` };
   let id = "";
   const result = await act(async (q, { org }) => void (id = await startSurvey(q, org, await byId(q, publicId), { ...survey, people: input.people })));

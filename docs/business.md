@@ -89,6 +89,13 @@ collection. People, collections, developers and settings sit beside it.
   text, a choice, or yes or no. A survey is asked once, every day, week or
   month, or when someone joins. The page shows who answered and when, never what they
   answered, and can remind those who have not.
+- **After something happens.** A survey can also be asked after a workout, a
+  short night, days without a workout or a new reading, or be a card people fill
+  in whenever they like. The iPhone notices it, so only data the collection asks
+  for can set one off, and not a type that arrives all day. When the first
+  question takes one tap (yes or no, or one of at most 4 choices) and the others
+  are optional, the business may allow answering on the lock screen. PulsHealth
+  does not learn that one was asked or answered, so its page shows no names.
 - **Ask for more data.** On an open, ongoing collection, one request at a time.
 - **Contact.** `/business/contact` emails the operator and stores nothing.
 
@@ -146,6 +153,17 @@ readings: `POST /v1/surveys`
 `{"stored": true}`. The same user, survey and round sent again replaces the
 earlier answers. A server that takes them names `surveys` in the `features` of
 `GET /v1/capabilities`; the website checks that before it lets a survey start.
+
+A survey asked after something happened has a `round` of `event-<UUID>`, one the
+person logged `log-<UUID>`, and both may say what it is about. All but `kind` may
+be missing; `id` is the workout's, as this server has it:
+
+```json
+{ "round": "event-5b0c…", "about": { "kind": "workout", "start": 1797850000000, "end": 1797853600000, "id": "<UUID>", "name": "running" } }
+```
+
+`kind` is `workout`, `shortSleep`, `noWorkout`, `reading` or `anytime`. A server
+that takes these also names `surveyEvents`, which is checked in the same way.
 
 The PulsHealth server keeps them in `survey_answers`. The view `survey_results`
 has one row for each answer, and Grafana's **Survey answers** dashboard shows it.
@@ -306,6 +324,14 @@ nothing. When it differs from the last one seen, ask
   of the next 60. `opens` and `due` are wall-clock times for the phone's own
   zone; a round is open until the end of the day `due`. The phone can set its
   notifications ahead from this list. Fetch it at least once a week.
+- A survey with `when` has no `rounds`: the phone notices the moment itself, asks
+  until the end of the next day, and names the round. `when` is
+  `{"kind": "workout"}`, `{"kind": "shortSleep", "hours": 6}`,
+  `{"kind": "noWorkout", "days": 5}`, `{"kind": "reading", "type": "HK…"}` or
+  `{"kind": "anytime"}`. `workout` and `noWorkout` may also have `minutes` (only
+  workouts at least this long) and `activities` (only these, by the names workouts
+  are sent with). `lockScreen` says whether its first question may be shown
+  and answered on the lock screen.
 - A `remindedAt` newer than the last one shown means: remind the person once.
 
 **Answer a request:** `POST /v1/connection/request` with
@@ -316,7 +342,8 @@ at `historyStart`. 410 `closed` means the business withdrew it.
 **After answering a survey** on the business's server:
 `POST /v1/connection/surveys/<survey id>/done` with
 `{"round": "2026-12-18", "answeredAt": 1797857280000}`. Any other field is refused,
-so an answer can never be stored here.
+so an answer can never be stored here. Not for a survey with `when`: that would say
+what happened to the person.
 
 `POST /v1/connection/pause`, `/resume` and `/leave` do what the person taps.
 Leaving works even after the plan ended. Whoever paused resumes: neither the business nor the person can undo the other's

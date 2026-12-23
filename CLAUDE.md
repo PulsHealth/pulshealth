@@ -638,7 +638,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `asked`) gets no server token and counts as nobody.
   `GET /v1/open` is public: it lists only what a business chose to list (`046`), and never the code of one that needs a code. Messages and survey questions
   are kept here, survey answers never: they go to the business's server
-  (`server/ingest/surveys.go`, `044`), and here only that someone answered (`043`). Requests to an address a business typed go through
+  (`server/ingest/surveys.go`, `044`), and here only that someone answered (`043`), or not even that for one with `when`. Requests to an address a business typed go through
   `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
   before it, and an account made for a business can pair no iPhone. Teammates are
   accounts too, made and removed only through the owner-checked functions in `038`. The privacy

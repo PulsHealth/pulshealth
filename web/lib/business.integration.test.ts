@@ -333,6 +333,31 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect((await rosa.inbox()).surveys).toEqual([]);
   });
 
+  it("lets the phone ask after a workout, and never hears that it did", async () => {
+    const inbox = await import("./business/inbox");
+    const b = await business("Events", "team");
+    const rosa = phone((await invite(b, "Rosa")).url);
+    await rosa.join({ name: "Rosa" });
+    const one = { id: "q1", kind: "yesno", text: "Did it go well?", required: true };
+    const start = (title: string, when: object, questions: object[] = [one]) => db.inOrg(b.org.id, (q) => inbox.startSurvey(q, b.org, b.c, { title, questions, schedule: { repeat: "event", when, lockScreen: true }, people: null }));
+    const id = await start("Felt", { kind: "workout" });
+    await start("Two taps", { kind: "noWorkout", days: 5 }, [one, { ...one, id: "q2" }]);
+    await start("Log", { kind: "anytime" });
+    // Nobody here shares sleep, and steps go as a total a day.
+    for (const when of [{ kind: "shortSleep", hours: 6 }, { kind: "reading", type: STEPS }]) await expect(start("No", when)).rejects.toThrow("do not share");
+
+    const { surveys } = await rosa.inbox();
+    expect(surveys.map((s: Record<string, unknown>) => [s.title, s.when, s.lockScreen, s.rounds])).toEqual([["Felt", { kind: "workout" }, true, []], ["Two taps", { kind: "noWorkout", days: 5 }, false, []], ["Log", { kind: "anytime" }, false, []]]);
+    await rosa.answerSurvey(surveys[0]);
+    const { body } = surveyed.at(-1)! as unknown as { body: { survey: string; round: string; about: object } };
+    expect(body).toMatchObject({ survey: id, about: { kind: "workout", name: "running" } });
+    expect(body.round).toMatch(/^event-/);
+
+    expect(await refusal(rosa.call("POST", `/connection/surveys/${id}/done`, { round: body.round }))).toBe("400 invalid");
+    expect((await sql.query("SELECT count(*)::int AS n FROM business.survey_done WHERE survey_id = $1", [id])).rows[0].n).toBe(0);
+    await expect(db.inOrg(b.org.id, (q) => inbox.remindSurvey(q, id))).rejects.toThrow("Nobody here knows");
+  });
+
   it("asks people who joined for more, and only those who say yes share it", async () => {
     const inbox = await import("./business/inbox");
     const b = await business("More", "team");

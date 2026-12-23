@@ -219,7 +219,7 @@ function features(body: string): unknown[] {
 }
 
 /** Asks the business's server whether it accepts this collection's key: the call a phone makes, for nobody. */
-export async function testServer(config: BusinessConfig, c: Collection, needs?: "surveys"): Promise<{ ok: boolean; message: string }> {
+export async function testServer(config: BusinessConfig, c: Collection, needs?: "surveys" | "surveyEvents"): Promise<{ ok: boolean; message: string }> {
   const nobody = randomUUID();
   try {
     const { status, body } = await send(`${c.serverUrl}/v1/capabilities`, {
