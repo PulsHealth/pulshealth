@@ -37,9 +37,9 @@ leave. The website's side is in [`docs/business.md`](../docs/business.md), the
 App Store record in [`docs/appstore/share.md`](../docs/appstore/share.md).
 
 <p>
-  <img src="../docs/images/share/01-invitation.jpg" width="200" alt="The invitation: who asks, for what, and where it goes">
-  <img src="../docs/images/share/02-home.jpg" width="200" alt="Home: a survey to answer, and whether data arrives">
-  <img src="../docs/images/share/03-survey.jpg" width="200" alt="A survey question from 1 to 10">
+  <img src="../docs/images/share/01-invitation.jpg" width="200" alt="The invitation: who asks, what they get, and what Continue agrees to">
+  <img src="../docs/images/share/02-home.jpg" width="200" alt="Inbox: a question after a workout, a survey to answer, and things to log anytime">
+  <img src="../docs/images/share/03-survey.jpg" width="200" alt="A survey question with answers from 1 to 10">
 </p>
 
 It compiles the membership, reminder, scanner and design files of `Sources/`
