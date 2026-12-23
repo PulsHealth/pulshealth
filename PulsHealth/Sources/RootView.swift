@@ -92,6 +92,12 @@ struct RootView: View {
         .sheet(isPresented: $model.showsPro) {
             NavigationStack { ProView(context: model.proContext) }.environment(model)
         }
+        .sheet(isPresented: Binding(
+            get: { model.reminders.offersMore && !model.showsOnboarding && !model.showsPro },
+            set: { if !$0 { model.reminders.offersMore = false } }
+        )) {
+            MoreRemindersView().environment(model)
+        }
         .sheet(isPresented: $requests.presented, onDismiss: { model.dataRequests.close() }) {
             NavigationStack { FulfillDataRequestView() }.environment(model)
         }
@@ -139,13 +145,16 @@ struct RootView: View {
             syncPath = [.organizer(id)]; selection = .sync
             model.sharing.organizerToOpen = nil
         }
-        .onChange(of: model.memberships.pageToOpen) { _, id in
+        // Initial too: a tap on a reminder that starts the app comes before this view.
+        .onChange(of: model.memberships.pageToOpen, initial: true) { _, id in
             guard let id else { return }
             syncPath = [.member(id)]; selection = .sync
             model.memberships.connectionToOpen = nil
         }
-        .onChange(of: model.sharing.returnToConnections) {
+        .onChange(of: model.sharing.returnToConnections, initial: true) { _, id in
+            guard id != nil else { return }
             syncPath = []; connectionsNavigationID = UUID(); selection = .sync
+            model.sharing.returnToConnections = nil
         }
         // Chosen in Settings or Explore: a page left open here was about another.
         .onChange(of: model.server.id) { if selection != .sync { syncPath = [] } }
