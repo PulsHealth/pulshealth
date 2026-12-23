@@ -496,7 +496,7 @@ own, marked `invited`; the app puts both in a
   device token of the default user. Others are not told that they exist.
 - An invited token belongs to the first phone that uploads with it
   (`bound_device_id`). Another gets 403, so a forwarded link is of no use once
-  the person has joined. "Send a new link" replaces it.
+  the person has joined. "Send a New Link" replaces it.
 - It writes and compares its own user's data, and reads nothing else: not the
   workout routes (`/v1/routes`), not the invitations.
 - Stopping someone revokes their token. Their user and data stay until you

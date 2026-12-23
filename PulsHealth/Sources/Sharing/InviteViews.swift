@@ -259,11 +259,11 @@ struct InvitedPersonView: View {
                     if let stopped = person.stoppedAt { LabeledContent("Stopped", value: day(stopped)) }
                 }
                 Section {
-                    Button("Send a new link", systemImage: "link") { isRenewing = true }
+                    Button("Send a New Link", systemImage: "link") { isRenewing = true }
                 }
                 if person.stoppedAt == nil {
                     Section {
-                        Button(person.joinedAt == nil ? "Cancel invitation" : "Stop getting their data", role: .destructive) {
+                        Button(person.joinedAt == nil ? "Cancel Invitation" : "Stop Getting Their Data", role: .destructive) {
                             asksToStop = true
                         }
                     }
