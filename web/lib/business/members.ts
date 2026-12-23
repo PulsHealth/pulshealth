@@ -353,6 +353,8 @@ export const EVENT_LABELS: Record<string, string> = {
   "member.resumed": "Resumed",
   "member.item_off": "Turned off",
   "member.item_on": "Turned on",
+  "member.item_added": "Also shares",
+  "member.survey_answered": "Answered",
   "member.done": "Sent their one copy",
   "member.left": "Left",
   "member.removed": "Removed",
@@ -362,6 +364,8 @@ export function eventLabel(e: HistoryEvent): string {
   const label = EVENT_LABELS[e.type] ?? e.type;
   if (e.type === "member.check_access" && e.detail) return `${itemName(e.detail)} stopped arriving`;
   if (e.type === "member.item_off" || e.type === "member.item_on") return `${itemName(e.detail)} turned ${e.type === "member.item_on" ? "back on" : "off"} by them`;
+  if (e.type === "member.item_added") return `Also shares ${itemName(e.detail)}`;
+  if (e.type === "member.survey_answered") return `Answered “${e.detail}”`;
   if ((e.type === "member.paused" || e.type === "member.resumed") && e.detail) return `${label} by ${e.detail === "person" ? "them" : "you"}`;
   return label;
 }

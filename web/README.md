@@ -493,7 +493,7 @@ longer view-only, until their two hours end.
 
 `WEB_BUSINESS=true` (accounts mode only) adds PulsHealth for businesses: a
 public page with a waitlist at `/business`, approval at `/admin/businesses`,
-and for each approved business its collections, invitations, people, API
+and for each approved business its collections, invitations, people, messages, surveys, API
 (`/v1/`) and webhooks. It has its own database role, secret and phone contract:
 [`docs/business.md`](../docs/business.md). `scripts/business-demo.sh` runs it
 with made-up people. `lib/business.integration.test.ts` also needs

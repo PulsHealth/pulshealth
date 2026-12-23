@@ -7,6 +7,7 @@
 //     [--code HS-4471] [--days 14] [--no-routes] [--id <uuid>]
 //     [--silent <type>]    sends nothing of that type and reports it empty
 //     [--then pause|resume|leave]
+//     [--answer]           answers every open survey and says yes to more data
 //
 // The same --id is the same iPhone, so running it again sends the next data.
 
@@ -71,6 +72,31 @@ export class PretendIphone {
     this.token = joined.memberToken;
     this.connection = joined;
     return joined;
+  }
+  /** Messages, surveys, and a request for more data. */
+  inbox() {
+    return this.call("GET", "/connection/inbox");
+  }
+  /** Yes to everything asked for, or no. */
+  async answerRequest(request, accept = true) {
+    this.connection = await this.call("POST", "/connection/request", { id: request.id, accept, selection: accept ? request.items.map((i) => i.key) : [] });
+    return this.connection;
+  }
+  /**
+   * Answers one round of a survey: to the business's server, and once that
+   * has it, to PulsHealth only that it was answered.
+   */
+  async answerSurvey(survey, round, { answeredAt = Date.now(), person = "Pretend Person" } = {}) {
+    const { server } = this.connection;
+    const value = { scale: (q) => q.max - 2, number: () => 82, text: () => "All good.", yesno: () => true, choice: (q) => [q.options[0]] };
+    const response = await this.send(`${server.url}/v1/surveys`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${server.token}`, "X-User-ID": server.user },
+      body: JSON.stringify({ id: randomUUID(), survey: survey.id, title: survey.title, round: round.round, person, answeredAt, answers: survey.questions.map((q) => ({ id: q.id, text: q.text, kind: q.kind, value: value[q.kind](q) })) }),
+    });
+    if (!response.ok) throw new Error(`${server.url} did not take the answers: ${response.status}`);
+    this.connection = await this.call("POST", `/connection/surveys/${survey.id}/done`, { round: round.round, answeredAt });
+    return this.connection;
   }
   async change(what) {
     this.connection = await this.call("POST", `/connection/${what}`);
@@ -157,10 +183,10 @@ if (import.meta.main) {
   const { values: o, positionals } = parseArgs({
     allowPositionals: true,
     allowNegative: true,
-    options: { name: { type: "string", default: "Pretend Person" }, code: { type: "string" }, days: { type: "string", default: "14" }, routes: { type: "boolean", default: true }, id: { type: "string" }, silent: { type: "string", multiple: true }, then: { type: "string" } },
+    options: { name: { type: "string", default: "Pretend Person" }, code: { type: "string" }, days: { type: "string", default: "14" }, routes: { type: "boolean", default: true }, id: { type: "string" }, silent: { type: "string", multiple: true }, then: { type: "string" }, answer: { type: "boolean", default: false } },
   });
   if (positionals.length !== 1) {
-    console.error('usage: node scripts/pretend-iphone.mjs <invitation link> [--name "Rosa Klein"] [--days 14] [--silent <type>] [--then pause|resume|leave] [--id <uuid>]');
+    console.error('usage: node scripts/pretend-iphone.mjs <invitation link> [--name "Rosa Klein"] [--days 14] [--silent <type>] [--then pause|resume|leave] [--answer] [--id <uuid>]');
     process.exit(2);
   }
   try {
@@ -170,6 +196,16 @@ if (import.meta.main) {
     const { report, serverError, connection } = await phone.sync({ days: Number(o.days), silent: o.silent });
     for (const r of report) console.log(`  ${r.type}: ${r.empty ? "nothing (silent)" : `${r.records} records`}`);
     if (serverError) console.log(`  ${connection.server.url} did not take the readings: ${serverError}`);
+    const inbox = await phone.inbox();
+    for (const m of inbox.messages) console.log(`  Message: ${m.text}`);
+    if (inbox.request) console.log(`  Asked for more: ${inbox.request.items.map((i) => i.name).join(", ")}`);
+    if (inbox.request && o.answer) await phone.answerRequest(inbox.request);
+    const today = new Date().toISOString().slice(0, 16);
+    for (const s of inbox.surveys) {
+      const open = s.rounds.filter((r) => r.answeredAt === null && r.opens <= today).pop();
+      console.log(`  Survey: ${s.title}, ${open ? "open" : "nothing to answer now"}`);
+      if (open && o.answer) await phone.answerSurvey(s, open, { person: o.name });
+    }
     if (o.then) await phone.change(o.then);
     console.log(`Status: ${phone.connection.status}`);
   } catch (e) {

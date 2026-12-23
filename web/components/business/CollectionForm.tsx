@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 
 import { saveCollection } from "@/app/business/actions";
 import { USUAL } from "@/lib/business/choose";
-import { type Definition, HISTORY_LABELS, items, ROUTES } from "@/lib/business/definition";
+import { type Definition, HISTORY_LABELS, items } from "@/lib/business/definition";
 import { AskAi } from "./AskAi";
 import { Segments, TypePicker } from "./TypePicker";
 
@@ -40,7 +41,7 @@ export function Preview({ business, tile, value }: { business: string; tile: Rea
       <div className="card">
         {items(d).slice(0, items(d).length > PREVIEW_ITEMS + 1 ? PREVIEW_ITEMS : undefined).map((i) => (
           <div className="line" key={i.key}>
-            <span>{i.name}{i.key === ROUTES && i.optional ? <span style={{ color: "#98989f" }}> · optional</span> : null}</span>
+            <span>{i.name}{i.optional ? <span style={{ color: "#98989f" }}> · optional</span> : null}</span>
             <span>{i.detail}</span>
           </div>
         ))}
@@ -93,7 +94,8 @@ export function CollectionForm({ publicId, initial, business, tile, organization
           <div className="biz-panel biz-stack">
             <h2>What is collected</h2>
             <div>{items(d).map((i) => <div className="biz-item" key={i.key}><h3 className="grow">{i.name}</h3><span className="biz-muted">{i.detail}{i.optional ? " (optional)" : ""}</span></div>)}</div>
-            <p className="biz-muted biz-small">People agreed to this list, so it cannot change. Create a new collection to ask for more.</p>
+            <p className="biz-muted biz-small">People agreed to this list, so it only grows by what each of them says yes to.</p>
+            {publicId && d.cadence === "ongoing" && <div><Link className="biz-btn small" href={`/business/c/${publicId}/more`}>Ask for more data</Link></div>}
           </div>
         ) : (
           <>

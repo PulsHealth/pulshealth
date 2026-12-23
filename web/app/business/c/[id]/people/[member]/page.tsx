@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { memberAction, newLinkForMember } from "@/app/business/actions";
@@ -7,7 +8,8 @@ import { Console } from "@/components/business/Frame";
 import { Avatar, Spark, StatusMark } from "@/components/business/parts";
 import { remindersFor } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
-import { items } from "@/lib/business/definition";
+import { items, parseDefinition } from "@/lib/business/definition";
+import { requestFor } from "@/lib/business/inbox";
 import { helpFor, helpMessage } from "@/lib/business/help";
 import { eventLabel, fixUrl, memberByRef, memberEvents, memberTypeDays } from "@/lib/business/members";
 import { reminderDue } from "@/lib/business/reminders";
@@ -23,10 +25,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const { org, collection: c, collections } = page;
   const found = await read(page, async (q) => {
     const m = await memberByRef(q, c.id, decodeURIComponent(member));
-    return m && { m, days: await memberTypeDays(q, m.id), events: await memberEvents(q, m.id) };
+    return m && { m, days: await memberTypeDays(q, m.id), events: await memberEvents(q, m.id), asked: await requestFor(q, { id: m.id, collectionId: c.id, joinedAt: new Date(m.joinedAt) }, parseDefinition(c.definition)) };
   });
   if (!found) notFound();
-  const { m, days, events } = found;
+  const { m, days, events, asked } = found;
   const gone = m.status === "left" || m.status === "removed";
   const help = needsHelp(m.status) ? helpFor(m) : null;
   const message = help?.forPerson ? helpMessage(m, org.name, fixUrl(requireBusiness(), m.id)) : null;
@@ -56,6 +58,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         {!gone && (
           <div className="biz-row">
             {m.status === "paused" ? m.pausedBy === "business" && <ActionButton action={memberAction} hidden={{ ...hidden, change: "resume" }} label="Resume" /> : m.status !== "done" && <ActionButton action={memberAction} hidden={{ ...hidden, change: "pause" }} label="Pause" />}
+            <Link className="biz-btn small" href={`/business/messages?to=${m.publicId}`}>Message</Link>
             <ActionButton action={newLinkForMember} hidden={hidden} label="Link for a new phone" confirm="Their current phone keeps working until the new one joins. Make the link?" />
             <ActionButton action={memberAction} hidden={{ ...hidden, change: "remove" }} label="Remove" confirm="Their phone stops sending. What your server has stays. Remove?" className="biz-btn small danger" />
           </div>
@@ -89,7 +92,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                     <td className="nowrap">{t ? <When at={t.lastSent} /> : ""}</td>
                     <td>{t ? (days[i.key]?.weekRecords ?? 0).toLocaleString("en-US") : ""}</td>
                     <td>{t && <Spark values={days[i.key]?.days ?? Array.from({ length: 30 }, () => 0)} label={`${i.name}, records each day for 30 days`} />}</td>
-                    <td className="nowrap">{!t ? <span className="biz-muted">{m.unavailable.includes(i.key) ? "Not available on this iPhone" : m.turnedOff.includes(i.key) ? "They turned it off" : "They chose not to share it"}</span> : t.access === "probably_off" ? <span className="biz-status help"><i aria-hidden="true" />Probably off</span> : t.access === "ok" ? <span className="biz-status good"><i aria-hidden="true" />Arriving</span> : <span className="biz-status"><i aria-hidden="true" />Nothing yet</span>}</td>
+                    <td className="nowrap">{!t ? <span className="biz-muted">{m.unavailable.includes(i.key) ? "Not available on this iPhone" : m.turnedOff.includes(i.key) ? "They turned it off" : asked?.items.some((x) => x.key === i.key) ? "Asked, no answer yet" : "They chose not to share it"}</span> : t.access === "probably_off" ? <span className="biz-status help"><i aria-hidden="true" />Probably off</span> : t.access === "ok" ? <span className="biz-status good"><i aria-hidden="true" />Arriving</span> : <span className="biz-status"><i aria-hidden="true" />Nothing yet</span>}</td>
                   </tr>
                 );
               })}

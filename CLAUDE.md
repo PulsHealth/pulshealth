@@ -623,7 +623,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   and never log an address.
 
 - **PulsHealth for businesses never holds a reading** (`docs/business.md`,
-  `web/lib/business/`, `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`, `039_business_reminders.sql`; off unless `WEB_BUSINESS`). Phones
+  `web/lib/business/`, `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`, `039_business_reminders.sql`, `043_business_inbox.sql`; off unless `WEB_BUSINESS`). Phones
   send to the business's own server; here they only check in, and `phone.ts`
   refuses any field it does not name. Every business read or write goes through
   `inOrg(orgId, q => …)` as `business_app`, whose row-level security depends on
@@ -632,8 +632,11 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   Links, member tokens, collection keys and webhook secrets are derived from
   `WEB_BUSINESS_SECRET` and a row id (`tokens.ts`), so changing a derivation
   cuts off everyone who joined; `personToken` is pinned to the same vector in
-  `server/ingest/collection_keys_test.go`. A definition cannot change once
-  someone joined. Requests to an address a business typed go through
+  `server/ingest/collection_keys_test.go`. What a person agreed
+  to cannot change once someone joined; it only grows by optional items each person
+  accepts (`requests`, `widen` in `definition.ts`). Messages and survey questions
+  are kept here, survey answers never: they go to the business's server
+  (`server/ingest/surveys.go`, `044`), and here only that someone answered (`043`). Requests to an address a business typed go through
   `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
   before it, and an account made for a business can pair no iPhone. Teammates are
   accounts too, made and removed only through the owner-checked functions in `038`. The privacy

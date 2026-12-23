@@ -63,7 +63,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
           <div className="biz-stack" style={{ padding: "18px 20px" }}>
             <div>
               <h2>Personal links</h2>
-              <p className="biz-muted">{codes ? "One link for each participant code. Each works once." : "Each link works once."}</p>
+              <p className="biz-muted">{codes ? "One link for each participant code. Each works once." : "Each works once. They tap the link, or type the invite code in the app."}</p>
             </div>
             <ActionForm action={invitePerson} hidden={hidden} submit="Create link" copyValue="Copy link">
               <div className="biz-row">
@@ -84,12 +84,13 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
             <>
               <div className="biz-scroll">
                 <table className="biz-table" style={{ minWidth: 560 }}>
-                  <thead><tr>{!codes && <th scope="col">Person</th>}<th scope="col">{codes ? "Code" : "Your ID"}</th><th scope="col">Link</th><th scope="col"><span className="biz-trap">Actions</span></th></tr></thead>
+                  <thead><tr>{!codes && <th scope="col">Person</th>}<th scope="col">{codes ? "Participant code" : "Your ID"}</th><th scope="col">Invite code</th><th scope="col">State</th><th scope="col"><span className="biz-trap">Actions</span></th></tr></thead>
                   <tbody>
                     {personal.invites.map((i) => (
                       <tr key={i.id}>
                         {!codes && <th scope="row">{i.label || "No name"}</th>}
                         <td className="biz-mono">{i.ref}</td>
+                        <td className="biz-mono nowrap">{i.usedAt ? "" : i.code.length <= 12 && displayCode(i.code)}</td>
                         <td className="nowrap">{i.usedAt ? (i.sending ? <>Joined <When at={i.usedAt} day /></> : "Joined, no data yet") : i.openedAt ? <>Opened <When at={i.openedAt} day /></> : "Not opened"}</td>
                         <td className="right">
                           {i.usedAt ? (

@@ -84,7 +84,7 @@ http
     const token = String(q.headers.authorization ?? "").replace("Bearer ", "");
     const { rows } = await sql.query("SELECT id::text, key_version FROM business.collections");
     const ok = rows.some((c) => token === personToken(collectionKey(SECRET, c.id, c.key_version), user));
-    q.resume().on("end", () => r.writeHead(ok ? 200 : 401, { "Content-Type": "application/json" }).end(JSON.stringify(ok ? { ok: true } : { error: "unauthorized" })));
+    q.resume().on("end", () => r.writeHead(ok ? 200 : 401, { "Content-Type": "application/json" }).end(JSON.stringify(ok ? { ok: true, stored: true, features: ["batches", "surveys"] } : { error: "unauthorized" })));
   })
   .listen(SERVER_PORT);
 const serverUrl = `http://localhost:${SERVER_PORT}`;
@@ -110,7 +110,7 @@ async function business({ name, email, plan, title, definition, ethicsRef = "", 
   await sql.query("INSERT INTO business.invites (id, org_id, collection_id, kind, code_hash) VALUES ($1, $2, $3, 'group', $4)", [group, org, collection, sha256(inviteCode(SECRET, group, "group"))]);
   const link = async (label, ref) => {
     const id = randomUUID();
-    await sql.query("INSERT INTO business.invites (id, org_id, collection_id, kind, code_hash, label, ref, person_id) VALUES ($1, $2, $3, 'personal', $4, $5, $6, gen_random_uuid())", [id, org, collection, sha256(inviteCode(SECRET, id, "personal")), label, ref]);
+    await sql.query("INSERT INTO business.invites (id, org_id, collection_id, kind, short, code_hash, label, ref, person_id) VALUES ($1, $2, $3, 'personal', true, $4, $5, $6, gen_random_uuid())", [id, org, collection, sha256(inviteCode(SECRET, id, "personal")), label, ref]);
     return `${ORIGIN}/join/${inviteCode(SECRET, id, "personal")}`;
   };
   return { org, collection, publicId, link };
@@ -167,6 +167,39 @@ await by.jun.change("leave");
 await sql.query("UPDATE business.members SET last_checkin_at = now() - interval '6 days', last_sent_at = now() - interval '6 days' WHERE id = $1", [by.lena.memberId]);
 await gym.link("Elio Greco", "c-1074");
 await gym.link("Hana Sato", "c-1075");
+
+// What the gym sent: messages, surveys, and a request for sleep.
+const inbox = (statement, params) => sql.query(statement, params);
+const DAY = 86_400_000;
+const number = (text, help) => ({ kind: "number", text, unit: "cm", required: false, ...(help && { help }) });
+const SURVEYS = [
+  ["Weekly reflection", { repeat: "weekly", start: -29, dueDays: 2 }, 30, [
+    { kind: "scale", text: "How hard did training feel this week?", min: 1, max: 10, minLabel: "very easy", maxLabel: "all I had", required: true },
+    { kind: "choice", text: "How did you sleep?", options: ["Well", "OK", "Badly"], multiple: false, required: true },
+    { kind: "text", text: "Anything sore or painful?", required: false },
+  ]],
+  ["Measurements", { repeat: "monthly", start: -3, dueDays: 5 }, 20, [number("Waist", "Around your belly button."), number("Hips", "At the widest point."), number("Chest")]],
+  ["About you", { repeat: "joining", start: null, dueDays: 14 }, 25, [{ kind: "text", text: "What do you want to achieve?", required: true }, { kind: "yesno", text: "Any injuries to work around?", required: true }]],
+];
+const day = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
+for (const [words, days, to] of [["The gym is closed on January 1. Your plan moves to the 2nd.", 1, null], ["Great week! I moved your long run to Sunday.", 3, [people[8].memberId]], ["New plan from Monday: three strength days, two easy runs.", 9, null]]) {
+  await inbox("INSERT INTO business.messages (org_id, collection_id, text, people, sent_at) VALUES ($1, $2, $3, $4, now() - make_interval(days => $5))", [gym.org, gym.collection, words, to, days]);
+}
+for (const [title, when, from, questions] of SURVEYS) {
+  const schedule = { ...when, start: when.start && day(when.start), time: when.start ? "07:00" : "00:00" };
+  await inbox("INSERT INTO business.surveys (org_id, collection_id, title, questions, schedule, created_at) VALUES ($1, $2, $3, $4, $5, now() - make_interval(days => $6))", [
+    gym.org, gym.collection, title, JSON.stringify(questions.map((q, i) => ({ ...q, id: `q${i + 1}` }))), JSON.stringify(schedule), from,
+  ]);
+}
+const SLEEP = "HKCategoryTypeIdentifierSleepAnalysis";
+await inbox("UPDATE business.collections SET inbox_at = now(), definition = jsonb_set(jsonb_set(definition, '{types}', definition -> 'types' || $2::jsonb), '{optional}', $2::jsonb) WHERE id = $1", [gym.collection, JSON.stringify([SLEEP])]);
+await inbox("INSERT INTO business.requests (org_id, collection_id, note, keys, created_at) VALUES ($1, $2, 'Your sleep helps me plan your rest days.', $3, now() - interval '1 day')", [gym.org, gym.collection, JSON.stringify([SLEEP])]);
+for (const [i, p] of people.entries()) {
+  const found = await p.inbox().catch(() => null);
+  if (!found) continue;
+  if (found.request && i % 4 !== 1) await p.answerRequest(found.request, i % 5 !== 2);
+  for (const s of found.surveys) for (const r of s.rounds) if (r.opens.slice(0, 10) <= day(0) && (i + s.title.length) % 3 !== 0) await p.answerSurvey(s, r, { answeredAt: Date.now() - (i + 1) * 5_000_000 });
+}
 
 const study = await business({
   name: "Harbor Sleep Study", email: "study@example.com", plan: "organization", title: "How sleep changes with age", ethicsRef: "ERB 2026-114", endsAt: new Date(Date.now() + 200 * 86_400_000),
