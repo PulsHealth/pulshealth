@@ -17,6 +17,7 @@ struct TypePageView: View {
     @State private var showsExportChoices = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     private var descriptor: HealthTypeDescriptor? { HealthTypeCatalog.descriptor(for: identifier) }
     private var knowledge: TypeKnowledge? { TypeKnowledge.article(for: identifier) }
@@ -89,10 +90,12 @@ struct TypePageView: View {
                 configuration: SyncConfiguration(enabledTypes: model.export.draft.types, aggregates: model.export.draft.aggregates),
                 scope: .export)
         }
-        .task {
+        .task(id: scenePhase) {
             // Browsing never starts analysis or presents Health permissions.
             // Analyze requests access when needed; existing profiles stay put
-            // until the user chooses Refresh or Rescan.
+            // until the user chooses Refresh or Rescan. Read again on the way
+            // back from Settings, where Health access may have changed.
+            guard scenePhase == .active else { return }
             await explore.refreshQuickFacts(for: [identifier])
         }
     }
