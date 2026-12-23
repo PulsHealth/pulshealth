@@ -114,6 +114,63 @@ final class LiveTryTests: XCTestCase {
         answerWhatCame()
     }
 
+    /// A made-up workout while the app is in the background: the question comes as
+    /// a notification, and a long press on it gives the answers.
+    func testAnsweringAfterAWorkout() throws {
+        guard ProcessInfo.processInfo.environment["PULS_LIVE_WORKOUT"] != nil else { throw XCTSkip("Set TEST_RUNNER_PULS_LIVE_WORKOUT after joining: allow switches banners on first") }
+        app = XCUIApplication()
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCTAssertTrue(app.tabBars.buttons["Sharing"].waitForExistence(timeout: 20))
+        // Who said Not Now when joining gets it quietly, without a banner.
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        for name in ["Apps", "PulsHealth Share", "Notifications"] {
+            let row = settings.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            _ = row.waitForExistence(timeout: 5)
+            for _ in 0..<8 where !(row.exists && row.isHittable) { settings.swipeUp() }
+            guard row.exists else { keep("settings"); return XCTFail("No \(name) in \(settings.debugDescription)") }
+            row.tap()
+        }
+        Thread.sleep(forTimeInterval: 2)
+        keep("settings before")
+        // The circles: a tap on their labels does nothing.
+        if ProcessInfo.processInfo.environment["PULS_LIVE_WORKOUT"] == "allow" {
+            for x in [0.2, 0.8] { settings.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.45)).tap() }
+        }
+        Thread.sleep(forTimeInterval: 1)
+        keep("settings after")
+
+        let seeder = XCUIApplication(bundleIdentifier: "test.puls.Seeder")
+        XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "pulsseed://run")))
+        if springboard.buttons["Open"].waitForExistence(timeout: 3) { springboard.buttons["Open"].tap() }
+        XCTAssertTrue(seeder.staticTexts["done run"].waitForExistence(timeout: 20))
+        let question = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'How did it feel?'")).firstMatch
+        let came = question.waitForExistence(timeout: 30)
+        keep("notification")
+        if came {
+            // Pulling a banner down opens it, with its answers.
+            question.press(forDuration: 0.2, thenDragTo: springboard.windows.firstMatch)
+            let good = springboard.buttons["Good"]
+            let hasAnswers = good.waitForExistence(timeout: 5)
+            keep("answers")
+            XCTAssertTrue(hasAnswers)
+            if hasAnswers { good.tap() }
+            Thread.sleep(forTimeInterval: 8)
+        }
+        app.activate()
+        Thread.sleep(forTimeInterval: 2)
+        app.tabBars.buttons["Inbox"].tap()
+        Thread.sleep(forTimeInterval: 3)
+        capture("inbox after the workout")
+        XCTAssertTrue(came, "The question came as a notification")
+    }
+
+    private func keep(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = "live \(name)"; picture.lifetime = .keepAlways; add(picture)
+    }
+
     private func answerWhatCame() {
         app.tabBars.buttons["Inbox"].tap()
         app.swipeDown()
