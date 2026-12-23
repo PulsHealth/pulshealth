@@ -20,7 +20,7 @@ extension TypeSyncStatus.Activity {
     var label: String {
         switch self {
         case .idle: "Idle"
-        case .backfilling: "Backfilling"
+        case .backfilling: "Sending your history"
         case .syncing: "Syncing"
         case .failed: "Failed"
         }
@@ -109,11 +109,11 @@ struct TypeSyncDetailsSections: View {
             Button("Sync Now") {
                 Task { await model.syncOne(status.id) }
             }
-            .disabled(status.activity != .idle)
+            .disabled(status.activity.isRunning)
             Button("Send Everything Again", role: .destructive) { confirmReset = true }
                 // A reset under a running sync is undone by that run's next
                 // state write; the engine refuses it, and the button says so.
-                .disabled(status.activity != .idle)
+                .disabled(status.activity.isRunning)
                 // On the button, not the sections: a modifier on the whole
                 // builder would attach one dialog per section.
                 .confirmationDialog(
@@ -150,7 +150,7 @@ struct TypeSyncDetailsSections: View {
 
     private func errorSection(_ error: String) -> some View {
         Section("Last error") {
-            Text(error).font(.subheadline).foregroundStyle(.red)
+            Text(TransportError.readable(error)).font(.subheadline).foregroundStyle(.red)
             if let at = state.lastErrorAt {
                 LabeledContent("At", value: at.formatted(date: .abbreviated, time: .shortened))
             }

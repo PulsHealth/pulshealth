@@ -66,6 +66,17 @@ private func makeDir() -> URL {
         #expect(!"\(rejected)".contains("supportedVersions"))
     }
 
+    @Test func onlyA401ReadsAsARejectedToken() {
+        for error: TransportError in [
+            .serverError(status: 403, body: "X-User-ID does not match the token's user"),
+            .serverError(status: 500, body: "Server returned 401: quoted"),
+            .network(URLError(.timedOut)), .notConfigured,
+        ] {
+            #expect(!TransportError.isRejectedToken(error.description))
+            #expect(TransportError.readable(error.description) == error.description)
+        }
+    }
+
     @Test func persistedLastErrorIsScrubbedAndRedactsTheConfiguredToken() async throws {
         let store = SyncStateStore(directory: makeDir(), tokenStore: InMemoryTokenStore())
         var config = await store.configuration
@@ -80,6 +91,9 @@ private func makeDir() -> URL {
         #expect(!text.contains("\n"))
         #expect(text.count <= ErrorScrubber.persistedLimit)
         #expect(text.hasPrefix("Server returned 401: denied for [redacted]"))
+        // On screen it is one plain sentence; the stored text keeps the answer.
+        #expect(TransportError.isRejectedToken(text))
+        #expect(TransportError.readable(text) == "The server rejected the token.")
 
         struct Plain: Error {}
         await store.recordAggregateError(configID: UUID(), error: Plain())
