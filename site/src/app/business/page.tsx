@@ -23,9 +23,10 @@ const steps = [
 
 const plans = [
   {
-    name: "Team", people: "Up to 50 people", price: "$49", query: "up_to_50",
+    name: "Solo", people: "Up to 15 people", price: "$10", query: "up_to_15",
     points: ["See who joined and who needs help", "Your verified name and logo", "Teammates and email alerts", "API and webhooks"],
   },
+  { name: "Team", people: "Up to 50 people", price: "$49", query: "up_to_50", points: ["Everything in Solo"] },
   {
     name: "Organization", people: "Any number of people", price: "$199", query: "51_to_1000",
     points: ["Everything in Team", "Consent form", "Participant codes", "An end date"],
@@ -63,17 +64,17 @@ export default function BusinessPage() {
 
       <section aria-labelledby="prices" className="container mx-auto max-w-5xl px-5 pb-20">
         <h2 id="prices" className="text-3xl font-semibold tracking-tight">Flat prices</h2>
-        <p className="mt-2 text-muted-foreground">No fee per person. Opens in 2027.</p>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <p className="mt-2 text-muted-foreground">No fee per person. Pay yearly and get two months free. Opens in 2027.</p>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
           {plans.map((plan) => (
-            <section key={plan.name} className="rounded-2xl border bg-card p-6">
+            <section key={plan.name} className="flex flex-col rounded-2xl border bg-card p-6">
               <h3 className="text-xl font-semibold">{plan.name}</h3>
               <p className="mt-1 text-muted-foreground">{plan.people}</p>
               <p className="mt-5"><span className="text-4xl font-semibold tracking-tight">{plan.price}</span> <span className="text-muted-foreground">a month</span></p>
-              <ul className="mt-5 space-y-2">
+              <ul className="mb-6 mt-5 space-y-2">
                 {plan.points.map((point) => <li key={point} className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-brand" aria-hidden />{point}</li>)}
               </ul>
-              <Button asChild className="mt-6 w-full"><a href={`${APP}/waitlist?people=${plan.query}`}>Join the waitlist</a></Button>
+              <Button asChild className="mt-auto w-full"><a href={`${APP}/waitlist?people=${plan.query}`}>Join the waitlist</a></Button>
             </section>
           ))}
         </div>

@@ -108,7 +108,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
   });
 
   /** An approved business that signed, with one collection. */
-  async function business(name: string, plan: "team" | "organization", part: Record<string, unknown> = {}): Promise<{ org: Org; c: Collection; key: string; userId: string }> {
+  async function business(name: string, plan: "solo" | "team" | "organization", part: Record<string, unknown> = {}): Promise<{ org: Org; c: Collection; key: string; userId: string }> {
     const email = `${name.toLowerCase()}-${tag}@example.com`;
     await admin.joinWaitlist({ email, name, people: "up_to_50", note: "" });
     const entry = (await admin.waitlist(adminSession)).find((w) => w.email === email)!;
@@ -276,6 +276,19 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect(await covered()).toBe(50);
     await admin.updateOrganization(adminSession, b.org.id, "Fifty", "organization", null);
     expect(await covered()).toBe(51);
+  }, 60_000);
+
+  it("covers 15 on Solo, and the next ones once the plan grows", async () => {
+    const b = await business("Fifteen", "solo");
+    const link = await groupLink(b);
+    await Promise.all(Array.from({ length: 17 }, (_, i) => phone(link).join({ name: `Client ${i}` })));
+    const covered = () => db.inOrg(b.org.id, async (q) => collections.coverage(q, (await collections.readOrg(q))!.plan));
+    expect(await covered()).toEqual({ people: 17, covered: 15, limit: 15 });
+    await expect(db.inOrg(b.org.id, (q) => collections.createCollection(q, b.org, { title: "Study", serverUrl: receiverUrl, definition: { ...definition, known: "code" }, ethicsRef: "", endsAt: null } as never))).rejects.toThrow("part of Organization");
+    await admin.updateOrganization(adminSession, b.org.id, "Fifteen", "team", null);
+    expect(await covered()).toEqual({ people: 17, covered: 17, limit: 50 });
+    await admin.updateOrganization(adminSession, b.org.id, "Fifteen", "solo", null);
+    expect(await covered()).toEqual({ people: 17, covered: 15, limit: 15 });
   }, 60_000);
 
   it("knows people in a study by code only", async () => {

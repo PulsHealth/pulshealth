@@ -4,8 +4,8 @@ import Link from "next/link";
 import { When } from "@/components/business/client";
 import { CoverPerson } from "@/components/business/CoverPerson";
 import { Settings } from "@/components/business/Frame";
-import { coverage, hasEnded, TEAM_PEOPLE } from "@/lib/business/collections";
-import { ORGANIZATION_POINTS, TEAM_POINTS } from "@/lib/business/plans";
+import { coverage, hasEnded } from "@/lib/business/collections";
+import { type Plan, PLANS, toolsOf } from "@/lib/business/plans";
 import { read, requireSettings } from "@/lib/business/staff";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +26,8 @@ export default async function PlanPage() {
     return { cover, waiting, covered };
   });
   const { cover } = data;
+  const plan = PLANS[org.plan];
+  const bigger = (Object.keys(PLANS) as Plan[]).slice(Object.keys(PLANS).indexOf(org.plan) + 1);
   const uncovered = cover.people - cover.covered;
   return (
     <Settings org={org} collections={staff.collections} page="plan">
@@ -36,19 +38,18 @@ export default async function PlanPage() {
       )}
       <div className="biz-cols">
         <section className="biz-panel biz-stack" style={{ flex: "1 1 340px" }}>
-          <div className="biz-row" style={{ justifyContent: "space-between" }}><h2>{org.plan === "team" ? "Team" : "Organization"}</h2><span className="biz-badge good">Free</span></div>
+          <div className="biz-row" style={{ justifyContent: "space-between" }}><h2>{plan.name}</h2><span className="biz-badge good">Free</span></div>
           <div><strong style={{ fontSize: 32, lineHeight: "40px" }}>{n(cover.covered)}</strong> <span className="biz-muted">{cover.limit === null ? (cover.covered === 1 ? "person" : "people") : `of ${cover.limit} people`}</span></div>
           {cover.limit !== null && <div className="biz-meter"><i style={{ width: `${(cover.covered / cover.limit) * 100}%` }} /></div>}
-          <ul className="biz-ticks">{(org.plan === "team" ? TEAM_POINTS : ORGANIZATION_POINTS).map((x) => <li key={x}>{x}</li>)}</ul>
+          <ul className="biz-ticks">{toolsOf(org.plan).map((x) => <li key={x}>{x}</li>)}</ul>
         </section>
-        {cover.limit !== null && (
-          <section className="biz-panel biz-stack" style={{ flex: "1 1 340px" }}>
-            <h2>Organization</h2>
-            <p className="biz-muted">For more than {TEAM_PEOPLE} people, or a study.</p>
-            <ul className="biz-ticks">{ORGANIZATION_POINTS.map((x) => <li key={x}>{x}</li>)}</ul>
-            <div><Link className="biz-btn" href="/business/contact?about=organization">Ask for Organization</Link></div>
+        {bigger.map((key) => (
+          <section className="biz-panel biz-stack" style={{ flex: "1 1 260px" }} key={key}>
+            <h2>{PLANS[key].name}</h2>
+            <ul className="biz-ticks">{PLANS[key].points.map((x) => <li key={x}>{x}</li>)}</ul>
+            <div><Link className="biz-btn" href={`/business/contact?about=${key}`}>Ask for {PLANS[key].name}</Link></div>
           </section>
-        )}
+        ))}
       </div>
       {!ended && uncovered > 0 && (
         <section className="biz-panel flush">
