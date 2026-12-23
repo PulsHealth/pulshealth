@@ -42,6 +42,8 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     /// Items that used to have readings and now come back empty. Health access
     /// is probably off; iOS does not say.
     public internal(set) var silent: [String] = []
+    /// Since when `silent` has had anything in it.
+    public internal(set) var silentSince: Date?
     /// Why the business's server turned the last upload down.
     public internal(set) var serverError: String?
     public internal(set) var lastCheckIn: Date?

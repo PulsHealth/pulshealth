@@ -225,17 +225,30 @@ Sources/
 │   │                       opened; kept until Refresh), and
 │   │                       deleteAll — what Settings → Advanced → Delete
 │   │                       Analysis calls. Profiles persist in TypeProfileStore.
-│   ├── TypePageView.swift  The Type page, once analyzed: the values over
+│   ├── TypePageView.swift  The Type page. Before an analysis: what the type
+│   │                       is, its values over time when there is a reading
+│   │                       from the past year, its latest and first reading, and
+│   │                       Analyze. Once analyzed: the values over
 │   │                       time (quantity types; its menu picks value,
 │   │                       interval and device, and has Add to Export), four
 │   │                       facts with Update, the range, readings per day,
 │   │                       and How it's recorded (cadence, sources, devices).
+│   │                       Values are in the units of the phone's region (miles
+│   │                       or kilometers), on this page only: `DisplayUnit`.
+│   │                       An analysis that found nothing says so in one card.
 │   │                       Limits and errors show only when there are any.
 │   │                       Connection settings stay in Connections.
 │   ├── ExploreCharts.swift The page's Swift Charts: the values, the
 │   │                       histogram (over the middle of the data), daily
 │   │                       counts, share bars. A touched value is read out
 │   │                       in the card's title.
+│   ├── ActivityRingsView.swift  The Activity Rings page's own cards: a
+│   │                       day's rings with the week around it, then Move,
+│   │                       Exercise or Stand against its goal over 30 days or
+│   │                       a year. Read live, never stored
+│   │                       (`HealthExplorer.activityRings`).
+│   ├── TypeDescriptions.swift  The sentence under each type's title, one
+│   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page
 │                           uses (category value names and descriptions),
 │                           decoded from the
@@ -431,6 +444,10 @@ Sources/
 ├── Requests/OneTimeModel.swift, OneTimeViews.swift
 │                         A one-time link: its review, the copy on its way, what
 │                         the server confirmed, and the list of copies sent.
+├── Reminders/            Notifications for a connection that stopped getting
+│                         data. ReminderPlan decides, ReminderModel sets them
+│                         with iOS, ReminderViews has Settings → Reminders and
+│                         the two questions about notifications
 ├── Memberships/          Sharing with a business or a study: MembershipModel
 │                         (the invitation being looked at and every connection),
 │                         MemberInvitationView (the sheet up to joining),
@@ -687,6 +704,26 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   `X-Wake-ID`/`X-Wake-Trigger` headers, so the server's `batches` rows join
   back to the device records. **Connections → Activity → Log or Background → Export** shares
   the wakes (CSV and JSON) and the event log (JSON).
+
+## Reminders when data stops
+
+There is no push server. Whenever a connection's data moves on, `ReminderPlan`
+sets local notifications for days later, replacing the earlier ones, so one is
+seen only if nothing has worked for that long. It still arrives when iOS no
+longer starts the app (force quit, or not opened for weeks), but not once the
+app is deleted.
+
+- The person's own servers follow Settings → Reminders: once after 7 days by
+  default, set with provisional authorization, so iOS asks nothing and delivers
+  to Notification Center only. After one came due, the app asks once, ever,
+  whether to remind sooner and weekly.
+- A business sets its own (`ReminderPolicy`, the invitation's `reminders`) and
+  the personal settings do not touch it. Joining asks for notifications first if
+  they are not allowed; either answer joins. The connection's page has a switch.
+- Only what the person can fix: nothing while the PulsHealth server or a
+  business's server is failing, and nothing for a connection that is paused,
+  over, one-time or past the plan's limits.
+- No notification names a data type, and a study is not named.
 
 ## App Store reviews
 

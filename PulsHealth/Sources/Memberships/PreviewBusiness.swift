@@ -73,6 +73,7 @@ final class PreviewBusiness: URLProtocol {
         [
             "status": "active", "sending": pausedBy == nil, "pausedBy": pausedBy ?? NSNull(), "covered": true,
             "selection": selection, "agreed": agreed, "historyStart": yearAgo, "endsAt": NSNull(),
+            "reminders": reminders,
             "server": [
                 "url": "https://sync.example.test", "user": "5ea4d000-0000-4000-8000-000000000001", "token": "pcm_preview",
             ],
@@ -84,6 +85,8 @@ final class PreviewBusiness: URLProtocol {
     private static func item(_ key: String, _ name: String, _ detail: String, optional: Bool = false) -> [String: Any] {
         ["key": key, "name": name, "detail": detail, "optional": optional]
     }
+
+    private static let reminders = ["afterDays": 3, "repeatDays": 7]
 
     private static var gymInvitation: [String: Any] {
         [
@@ -97,7 +100,7 @@ final class PreviewBusiness: URLProtocol {
                     item("daily:HKQuantityTypeIdentifierStepCount", "Steps", "One total a day"),
                 ],
                 "workouts": ["enhanced"], "cadence": "ongoing", "historyStart": yearAgo, "endsAt": NSNull(),
-                "ethicsRef": NSNull(), "server": "sync.example.test",
+                "ethicsRef": NSNull(), "server": "sync.example.test", "reminders": reminders,
             ],
             "known": "name", "code": NSNull(), "covered": true, "consentText": NSNull(), "consentVersion": "v1",
         ]

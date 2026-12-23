@@ -160,8 +160,8 @@ struct AggregatePreviewPane: View {
     let days: Int
     let color: Color
     @Binding var readout: String?
-    /// The unit as the host says it; the aggregate's own when nil.
-    var unit: String?
+    /// The unit the host shows values in; the aggregate's own when nil.
+    var display: DisplayUnit?
     /// False when the host already shows the unit beside the title.
     var showsUnit = true
     @State private var buckets: [HealthExplorer.AggregateBucket] = []
@@ -172,16 +172,18 @@ struct AggregatePreviewPane: View {
         Group {
             if let error {
                 PreviewState(title: "Could not compute", symbol: "exclamationmark.triangle", message: error, tint: .orange)
-            } else if buckets.isEmpty, !isComputing {
+            } else if !isComputing, !buckets.contains(where: { $0.value != nil }) {
+                // Buckets without a value are no data either: say so rather
+                // than draw a grid with nothing on it.
                 PreviewState(title: "No values", symbol: "chart.bar", message: "Nothing in this window.")
-            } else if buckets.isEmpty {
+            } else if !buckets.contains(where: { $0.value != nil }) {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 200)
             } else {
                 // The spinner sits top-leading: the chart's top-trailing
                 // corner is where its unit label is.
                 AggregatePreviewChart(
                     buckets: buckets, function: config.function,
-                    unit: unit ?? config.unitString,
+                    unit: shownUnit.label,
                     showsUnit: showsUnit, color: color, readout: $readout)
                 .opacity(isComputing ? 0.6 : 1)
                 .overlay(alignment: .topLeading) {
@@ -204,7 +206,7 @@ struct AggregatePreviewPane: View {
         let from = Calendar.current.date(byAdding: .day, value: -days, to: to) ?? to
         #if DEBUG
         if ExploreFixtures.isEnabled {
-            buckets = ExploreFixtures.buckets(for: config, days: days)
+            buckets = shown(ExploreFixtures.buckets(for: config, days: days))
             isComputing = false
             return
         }
@@ -214,7 +216,7 @@ struct AggregatePreviewPane: View {
             let result = try await model.explore.explorer.aggregatePreview(
                 config, from: from, to: to, gridAnchor: anchor)
             guard !Task.isCancelled else { return }
-            buckets = result
+            buckets = shown(result)
         } catch is CancellationError {
             return
         } catch {
@@ -223,6 +225,19 @@ struct AggregatePreviewPane: View {
             buckets = []
         }
         isComputing = false
+    }
+
+    private var shownUnit: DisplayUnit {
+        display ?? DisplayUnit(canonical: config.unitString, label: config.unitString)
+    }
+
+    /// The buckets in the unit the chart names.
+    private func shown(_ buckets: [HealthExplorer.AggregateBucket]) -> [HealthExplorer.AggregateBucket] {
+        buckets.map { bucket in
+            var bucket = bucket
+            bucket.value = bucket.value.map(shownUnit.value)
+            return bucket
+        }
     }
 
     /// The chart slot's empty and error states, the chart's own height so the
