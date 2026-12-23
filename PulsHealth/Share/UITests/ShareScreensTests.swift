@@ -7,8 +7,21 @@ final class ShareScreensTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-PulsPreviewBusiness", "YES"] + more
         app.launch()
-        XCTAssertTrue(app.textFields["code.field"].waitForExistence(timeout: 20))
+        let field = app.textFields["code.field"], sharing = app.tabBars.buttons["Sharing"]
+        for _ in 0..<40 where !field.exists && !sharing.exists { Thread.sleep(forTimeInterval: 0.5) }
+        // Still in the gym that an earlier test joined.
+        if sharing.exists { sharing.tap(); leave(app) }
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
         return app
+    }
+
+    private func leave(_ app: XCUIApplication, capturing: Bool = false) {
+        scroll(to: app.buttons["Leave"], in: app)
+        if capturing { capture(app, "16 Pause and leave") }
+        app.buttons["Leave"].tap()
+        if capturing { capture(app, "17 Leave") }
+        app.sheets.buttons["Leave"].firstMatch.exists
+            ? app.sheets.buttons["Leave"].firstMatch.tap() : app.buttons.matching(identifier: "Leave").element(boundBy: 1).tap()
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {
@@ -59,7 +72,68 @@ final class ShareScreensTests: XCTestCase {
         XCUIDevice.shared.appearance = .light
     }
 
-    private func join(_ app: XCUIApplication, capturing: Bool = false) {
+    /// The inbox with its cards, to look at in dark and with large text.
+    func testTheInboxInDark() {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        let app = launch()
+        join(app)
+        captureTheInbox(app, "dark")
+        app.tabBars.buttons["Sharing"].tap()
+        capture(app, "34 Sharing dark")
+    }
+
+    func testTheInboxInLargeText() {
+        let app = launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        join(app, isLarge: true)
+        captureTheInbox(app, "large")
+        app.tabBars.buttons["Sharing"].tap()
+        capture(app, "34 Sharing large")
+    }
+
+    /// The question after a workout, while the iPhone is locked. Its buttons take a
+    /// long press that a test does not manage; `ShareTests` covers their answers.
+    func testTheLockScreenHasTheQuestion() {
+        // Long enough to be in the background when the questions arrive.
+        let app = launch(["-PulsPreviewInboxDelay", "12"])
+        join(app, notifications: true)
+        XCUIDevice.shared.press(.home)
+        // Locked before they come, or they are only in Notification Center.
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func notification(_ text: String) -> XCUIElement {
+            springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        }
+        let question = notification("How did it feel?"), stack = notification("Northside Strength")
+        XCTAssertTrue(stack.waitForExistence(timeout: 25), "Announced while the app is not open")
+        Thread.sleep(forTimeInterval: 2)
+        // iOS puts those of one app on top of each other.
+        if !question.isHittable { stack.tap() }
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        capture(springboard, "35 Lock screen")
+    }
+
+    private func captureTheInbox(_ app: XCUIApplication, _ style: String) {
+        let good = app.buttons["quick.Good"], energy = app.buttons["log.s4"]
+        XCTAssertTrue(good.waitForExistence(timeout: 10))
+        capture(app, "30 Inbox \(style)")
+        scroll(to: good, in: app)
+        good.tap()
+        capture(app, "31 One tap \(style)")
+        scroll(to: app.buttons["quick.details"], in: app)
+        app.buttons["quick.details"].tap()
+        XCTAssertTrue(app.buttons["No"].waitForExistence(timeout: 5))
+        capture(app, "32 Add Details \(style)")
+        app.buttons["Cancel"].tap()
+        for _ in 0..<8 where !energy.isHittable { app.swipeUp(velocity: .slow) }
+        capture(app, "33 Log anytime \(style)")
+        energy.tap()
+        XCTAssertTrue(app.buttons["Normal"].waitForExistence(timeout: 5))
+        capture(app, "33 A log \(style)")
+        app.buttons["Cancel"].tap()
+    }
+
+    private func join(_ app: XCUIApplication, capturing: Bool = false, isLarge: Bool = false, notifications: Bool = false) {
         let field = app.textFields["code.field"]
         if capturing { capture(app, "01 Welcome") }
         XCTAssertFalse(app.buttons["code.continue"].isEnabled)
@@ -73,21 +147,32 @@ final class ShareScreensTests: XCTestCase {
         let name = app.textFields["invitation.knownAs"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         let email = app.textFields["invitation.email"]
-        XCTAssertLessThan(
-            email.frame.maxY, app.buttons["invitation.identity.continue"].frame.minY, "Both fields show above the keyboard")
+        if !isLarge {
+            XCTAssertLessThan(
+                email.frame.maxY, app.buttons["invitation.identity.continue"].frame.minY, "Both fields show above the keyboard")
+        }
         name.tap()
         name.typeText("Rosa Klein")
+        scroll(to: email, in: app)
         email.tap()
         email.typeText("rosa@example")
         XCTAssertFalse(app.buttons["invitation.identity.continue"].isEnabled, "Not an address yet")
         email.typeText(".com")
         if capturing { capture(app, "03 Who you are") }
         app.buttons["invitation.identity.continue"].tap()
-        XCTAssertTrue(app.buttons["reminders.decline"].waitForExistence(timeout: 5))
-        if capturing { capture(app, "04 Notifications") }
-        app.buttons["reminders.decline"].tap()
+        // Not asked again once another test said yes.
+        let isAsked = app.buttons["reminders.decline"].waitForExistence(timeout: 5)
+        if capturing { XCTAssertTrue(isAsked); capture(app, "04 Notifications") }
+        if isAsked, notifications {
+            app.buttons["reminders.accept"].tap()
+            let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+            if allow.waitForExistence(timeout: 10) { allow.tap() }
+        } else if isAsked {
+            app.buttons["reminders.decline"].tap()
+        }
         XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 20), "Whoever just joined sees the status")
         if capturing { capture(app, "05 Sharing") }
+        if notifications { return }
         app.tabBars.buttons["Inbox"].tap()
         XCTAssertTrue(app.staticTexts["Weekly reflection"].waitForExistence(timeout: 20))
     }
@@ -147,12 +232,7 @@ final class ShareScreensTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Sleep"].waitForExistence(timeout: 5), "What was added is listed")
         capture(app, "15 What you share")
-        scroll(to: app.buttons["Leave"], in: app)
-        capture(app, "16 Pause and leave")
-        app.buttons["Leave"].tap()
-        capture(app, "17 Leave")
-        app.sheets.buttons["Leave"].firstMatch.exists
-            ? app.sheets.buttons["Leave"].firstMatch.tap() : app.buttons.matching(identifier: "Leave").element(boundBy: 1).tap()
+        leave(app, capturing: true)
         XCTAssertTrue(app.textFields["code.field"].waitForExistence(timeout: 10), "Back at the start")
     }
 

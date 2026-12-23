@@ -292,6 +292,10 @@ final class PreviewBusiness: URLProtocol {
             while case let count = stream.read(&bytes, maxLength: bytes.count), count > 0 { body.append(contentsOf: bytes[..<count]) }
             stream.close()
         }
+        // A test leaves the app meanwhile, to see what is announced.
+        if url.path == "/v1/connection/inbox" {
+            Thread.sleep(forTimeInterval: UserDefaults.standard.double(forKey: "PulsPreviewInboxDelay"))
+        }
         let (status, value) = Self.answer(
             request.httpMethod ?? "GET", url.path, (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:])
         let response = HTTPURLResponse(
