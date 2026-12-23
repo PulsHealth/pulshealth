@@ -200,9 +200,9 @@ final class AppModel {
         self.defaults = defaults
         self.storage = storage
         self.reviews = ReviewRequests(defaults: defaults)
+        self.export = ExportModel(defaults: defaults)
         self.healthAccess = healthAccess
         self.capabilitiesReader = capabilitiesReader
-        self.export = ExportModel(defaults: defaults)
         self.explore = ExploreModel(engine: engine)
         servers = [ServerModel(
             id: ServerModel.firstID, engine: engine, folder: nil, app: self,

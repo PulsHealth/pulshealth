@@ -52,8 +52,21 @@ struct DataRequestTests {
         r.metrics = [.init(type: "HKQuantityTypeIdentifierStepCount")]
         #expect(r.completionIssues(now: instant, timeZone: losAngeles).isEmpty)
     }
-    @Test func rejectsExpiredFutureUnsupportedAndOversizedRequests() throws {
-        var r = request(); r.expiresAt = now
+    @Test func anOldLinkSaysThatItHasExpired() throws {
+        let original = request(), link = try original.link(now: now).absoluteString
+        for (days, works) in [(29.0, true), (30, false), (400, false)] {
+            let later = now.addingTimeInterval(days * 86_400)
+            if works {
+                #expect(try DataRequest.parse(link, now: later) == original)
+            } else {
+                let error = #expect(throws: DataRequest.Invalid.self) { try DataRequest.parse(link, now: later) }
+                #expect(error?.message == "This request has expired. Ask for a new link.")
+            }
+        }
+    }
+    @Test func rejectsFutureUnsupportedAndOversizedRequests() throws {
+        var r = request()
+        r.expiresAt = now.addingTimeInterval(400 * 86_400)
         #expect(throws: (any Error).self) { try r.validate(now: now) }
         r = request(); r.version = 2
         #expect(throws: (any Error).self) { try r.validate(now: now) }
