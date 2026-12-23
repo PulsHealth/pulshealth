@@ -4,6 +4,8 @@ Types are HealthKit quantity names without the prefix: BodyMass,StepCount"""
 import sys
 from urllib.parse import quote
 
+if len(sys.argv) != 3 or sys.argv[1] not in list("123456789"):
+    sys.exit(__doc__)
 n = int(sys.argv[1])
 user = f"{str(n)*8}-{str(n)*4}-4{str(n)*3}-8{str(n)*3}-{str(n)*12}"
 types = ",".join("HKQuantityTypeIdentifier" + t for t in sys.argv[2].split(",") if t)

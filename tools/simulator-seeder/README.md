@@ -9,8 +9,15 @@ something else works better.
 
 Needs Xcode with an iOS simulator, `xcodegen`, Docker, Go and Python 3. `SIM`
 below is the simulator's name. Use one of your own, not one another test uses.
+If `xcrun simctl` is not found, run this first:
+
+```bash
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+```
 
 ## 1. Servers
+
+Docker must be running.
 
 ```bash
 ./servers.sh up 3      # three empty databases, about 4 s each
@@ -18,6 +25,9 @@ below is the simulator's name. Use one of your own, not one another test uses.
 ./servers.sh rows 3    # what each was sent and holds
 ./servers.sh down 3    # deletes the databases with their rows
 ```
+
+`FIRST=4 ./servers.sh up 1` starts at server 4, beside others already running;
+give the other three commands the same `FIRST`.
 
 The schema and server code are this checkout's; set `REPO` to use another one.
 It never downloads the database image, so pull it once first if it is missing
@@ -27,13 +37,17 @@ times.
 
 ## 2. The app
 
-Build PulsHealth for the simulator with ad-hoc signing given on the command line
-only (`CODE_SIGN_IDENTITY=-`). Never empty the team in the project's own
-settings. Then:
+Build PulsHealth for the simulator. It needs a signature for Health and the
+Keychain, but no Apple account. Give the signing settings on the command line
+only, and never empty the team in the project's own settings.
 
 ```bash
+(cd ../../PulsHealth && xcodegen generate &&
+  xcodebuild build -scheme PulsHealth -destination 'generic/platform=iOS Simulator' \
+    -derivedDataPath build ARCHS=arm64 -quiet \
+    CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=)
 xcrun simctl boot SIM
-xcrun simctl install SIM path/to/PulsHealth.app
+xcrun simctl install SIM ../../PulsHealth/build/Build/Products/Debug-iphonesimulator/PulsHealth.app
 xcrun simctl openurl SIM "$(./link.py 2 BodyMass,RestingHeartRate)"
 ```
 
