@@ -102,8 +102,8 @@ final class ConnectionsNavigationTests: XCTestCase {
         let details = XCTAttachment(screenshot: app.screenshot())
         details.name = name + ", privacy details"; details.lifetime = .keepAlways; add(details)
         app.navigationBars["Privacy details"].buttons.firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Setup link"].waitForExistence(timeout: 5))
-        app.navigationBars["Setup link"].buttons["Cancel"].tap()
+        XCTAssertTrue(app.navigationBars["Request"].waitForExistence(timeout: 5))
+        app.navigationBars["Request"].buttons["Cancel"].tap()
     }
     func testASetupLinkIsReviewedOverTheConnectionsTab() {
         let app = launchConnections()
@@ -123,7 +123,7 @@ final class ConnectionsNavigationTests: XCTestCase {
             + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass")
         app.buttons["Open"].tap()
         XCTAssertTrue(app.staticTexts["Send your data to this server?"].waitForExistence(timeout: 5))
-        app.navigationBars["Setup link"].buttons["Cancel"].tap()
+        app.navigationBars["Request"].buttons["Cancel"].tap()
         XCTAssertTrue(app.navigationBars["Paste a link"].waitForExistence(timeout: 5))
     }
     /// One place takes every link, and each leads to its own review.
@@ -141,7 +141,7 @@ final class ConnectionsNavigationTests: XCTestCase {
         app.buttons["Open"].tap()
         let title = app.staticTexts["Send a copy of your data to this server?"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        app.navigationBars["One-time link"].buttons["Cancel"].tap()
+        app.navigationBars["Request"].buttons["Cancel"].tap()
         XCTAssertTrue(app.navigationBars["Paste a link"].waitForExistence(timeout: 5))
     }
     func testASetupLinkIsReviewedOverTheFirstRun() {
@@ -168,7 +168,7 @@ final class ConnectionsNavigationTests: XCTestCase {
         // The sentence covers the list. A tap on it stays there.
         app.staticTexts["oneTimeLink.agreement"].tap()
         XCTAssertFalse(app.navigationBars["Privacy details"].waitForExistence(timeout: 1))
-        app.navigationBars["One-time link"].buttons["Cancel"].tap()
+        app.navigationBars["Request"].buttons["Cancel"].tap()
         XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 5))
     }
     func testManualSetupAndSharingChoicesUseTheRootRouteRegistration() {
@@ -185,7 +185,6 @@ final class ConnectionsNavigationTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Share with someone"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Scan a code"].exists)
         XCTAssertTrue(app.buttons["Paste a link"].exists)
-        XCTAssertTrue(app.buttons["Ask someone for their data"].exists)
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = "Share with someone"; capture.lifetime = .keepAlways; add(capture)
 

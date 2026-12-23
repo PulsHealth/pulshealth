@@ -225,12 +225,11 @@ struct CollectionReviewFixtureView: View {
             version: 1, status: "open", listing: "private", startAt: milliseconds(today),
             endAt: hasNoEnd ? CollectionRequest.noEnd : milliseconds(end))
         if leavesOutTheRest {
-            var draft = ConnectionDraft()
-            draft.retention = CollectionRequest.openRetention
             request.kind = "general"; request.organizer = DataRequest.noName
             request.title = DataRequest.title(from: request.organizer)
             request.purpose = DataRequest.notGiven; request.contact = DataRequest.notGiven
-            request.consentText = draft.consentText; request.retentionDays = draft.retention
+            request.consentText = CollectionRequest.consentText(purpose: nil)
+            request.retentionDays = CollectionRequest.openRetention
         }
         let model = AppModel()
         model.sharing.requests = [request]

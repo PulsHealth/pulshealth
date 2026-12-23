@@ -19,11 +19,6 @@ struct ConnectionsView: View {
         ConnectionPage {
             if model.stateFileUnreadable { ConnectionNotice(title: "Settings unavailable", message: StateUnreadableNotice.message) }
             if !history {
-                if model.sharing.hasSavedDraft {
-                    NavigationLink(value: SyncRoute.createRequest) {
-                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.name, status: "Not created", symbol: "square.and.pencil")
-                    }
-                }
                 // Its page shows the server on screen, so opening one selects it.
                 ForEach(model.servers.filter { $0.isConnected || $0.isSettingUpInitialSync }) { server in
                     Button {
@@ -127,6 +122,7 @@ private extension ServerModel {
         if isPaused { return "Paused" }
         if syncPausedByPlan { return "Paused by plan" }
         if backfillActive || isSyncingAll { return "Syncing" }
+        if isRefused { return "No longer accepted" }
         if typesFailed > 0 { return "Needs attention" }
         return lastSync == nil ? "Active" : "Synced"
     }
@@ -163,7 +159,7 @@ struct ConnectionRow: View {
     var symbol: String
     private var statusColor: Color {
         if status == "Syncing" { return .blue }
-        if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup"].contains(status) { return .orange }
+        if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup", "No longer accepted"].contains(status) { return .orange }
         if ["Open", "Awaiting participants"].contains(status) { return .purple }
         if ["Synced", "Active"].contains(status) { return .green }
         return .secondary
@@ -230,8 +226,6 @@ struct ShareWithSomeoneView: View {
             Button { scanning = true } label: { ConnectionChoice(title: "Scan a code", symbol: "qrcode.viewfinder") }.accessibilityLabel("Scan a code")
             NavigationLink(value: SyncRoute.pasteLink) { ConnectionChoice(title: "Paste a link", symbol: "link") }.accessibilityLabel("Paste a link")
             if let problem { Text(problem).font(.subheadline).foregroundStyle(.red) }
-            NavigationLink("Ask someone for their data", value: SyncRoute.createRequest)
-                .foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain)
         .navigationTitle("Share with someone")
@@ -257,7 +251,6 @@ struct ConnectionRouteView: View {
         case .managedDatabase: PulsHealthConnectionSetupView()
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
-        case .createRequest: AskForDataView()
         case .history: ConnectionsView(path: $path, history: true)
         case .organizer(let id): OrganizerConnectionView(requestID: id)
         case .contribution(let id): SharingDetailView(enrollmentID: id)

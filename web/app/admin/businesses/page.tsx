@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { currentAdmin } from "@/lib/accounts/admin";
 import { organizations, PEOPLE_LABELS, waitlist } from "@/lib/business/admin";
 import { businessConfig } from "@/lib/business/config";
+import { PLANS } from "@/lib/business/plans";
 import { mailConfig } from "@/lib/email";
 
 import { approveBusiness, changeBusiness, declineBusiness, reinviteBusiness } from "./actions";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Businesses — Admin — PulsHealth"
 const Plan = ({ plan }: { plan: string }) => (
   <label className="biz-field" style={{ flex: "0 1 220px" }}>
     <span>Plan</span>
-    <select className="biz-input" name="plan" defaultValue={plan}><option value="team">Team, up to 50 people</option><option value="organization">Organization, any number</option></select>
+    <select className="biz-input" name="plan" defaultValue={plan}>{Object.entries(PLANS).map(([key, p]) => <option key={key} value={key}>{p.name}, {p.people === null ? "any number" : `up to ${p.people} people`}</option>)}</select>
   </label>
 );
 const Name = ({ name }: { name: string }) => <label className="biz-field"><span>Name people see as verified</span><input className="biz-input" name="name" required maxLength={80} defaultValue={name} /></label>;
@@ -47,7 +48,7 @@ export default async function BusinessesPage() {
                 {w.note && <p style={{ marginTop: 8, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{w.note}</p>}
               </div>
               <ActionForm action={approveBusiness} hidden={{ id: w.id }} submit="Approve" copyValue="Copy link">
-                <div className="biz-row"><Name name={w.name} /><Plan plan={w.people === "up_to_50" ? "team" : "organization"} /></div>
+                <div className="biz-row"><Name name={w.name} /><Plan plan={w.people === "up_to_15" ? "solo" : w.people === "up_to_50" ? "team" : "organization"} /></div>
               </ActionForm>
               <ActionButton action={declineBusiness} hidden={{ id: w.id }} label="Decline" confirm="They are removed from the list and told nothing. Decline?" className="biz-btn small quiet" />
             </div>
@@ -60,7 +61,7 @@ export default async function BusinessesPage() {
               <div className="biz-between">
                 <div>
                   <h3>{b.name}</h3>
-                  <p className="biz-soft">{b.email} · {b.plan === "team" ? "Team" : "Organization"} · {b.people.toLocaleString("en-US")} {b.people === 1 ? "person" : "people"}</p>
+                  <p className="biz-soft">{b.email} · {PLANS[b.plan].name} · {b.people.toLocaleString("en-US")} {b.people === 1 ? "person" : "people"}</p>
                   <p className="biz-small biz-muted">
                     {b.waitingUser ? "Has not used the invite yet" : b.signed ? <>Signed. Last data <When at={b.lastSentAt} none="not yet" /></> : "Has not signed the agreement yet"}
                     {b.endsAt !== null && <> · access ends <When at={b.endsAt} day /></>}

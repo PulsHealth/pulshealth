@@ -26,10 +26,21 @@ test("tokens survive unchanged, plus signs and all", () => {
 });
 
 test("only known values reach the app, and the first of each counts", () => {
-  const read = readSetupLink(link("https://sync.example.test", "&url=https%3A%2F%2Fother.example.test&name=Trusted%20Clinic"));
+  const read = readSetupLink(link("https://sync.example.test", "&url=https%3A%2F%2Fother.example.test&title=Trusted%20Clinic"));
   assert.ok(read.state === "ready");
   assert.equal(read.server, "sync.example.test");
   assert.ok(!read.appLink.includes("other") && !read.appLink.includes("Trusted"));
+});
+
+test("a name and a message reach the app, and are not what this page shows", () => {
+  for (const [kind, data] of [["setup", ""], ["once", "&types=HKQuantityTypeIdentifierBodyMass"]] as const) {
+    const read = readSetupLink(link("https://sync.example.test", `${data}&name=Sam%20%26%20Co&message=Hi%3F`), kind);
+    assert.ok(read.state === "ready");
+    const items = new URLSearchParams(read.appLink.split("?").slice(1).join("?"));
+    assert.equal(items.get("name"), "Sam & Co");
+    assert.equal(items.get("message"), "Hi?");
+    assert.equal(read.server, "sync.example.test");
+  }
 });
 
 test("the server shown is the server the app is sent to", () => {

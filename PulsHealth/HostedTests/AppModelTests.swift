@@ -113,6 +113,7 @@ final class AppModelTests: XCTestCase {
         pro: Bool = true,
         subscriptions: SubscriptionStore? = nil,
         sender: FakeCopySender? = nil,
+        capabilities: any ServerCapabilitiesReading = NoCapabilities(),
         reminders: RecordingReminderCenter = RecordingReminderCenter()
     ) async throws -> Harness {
         let dir = previousLaunch?.directory ?? FileManager.default.temporaryDirectory
@@ -158,7 +159,7 @@ final class AppModelTests: XCTestCase {
             storage: ServerStorage(directory: dir.appendingPathComponent("servers", isDirectory: true), tokenStore: tokens),
             defaults: defaults,
             healthAccess: access,
-            capabilitiesReader: NoCapabilities(),
+            capabilitiesReader: capabilities,
             subscriptions: subscriptions ?? SubscriptionStore(entitlementReader: { pro }, productReader: { [] }),
             oneTime: OneTimeModel(
                 history: SentCopies(directory: dir.appendingPathComponent("copies", isDirectory: true)),
@@ -1894,16 +1895,20 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(requests.isEmpty)
     }
 
-    /// The Free limit holds here as everywhere: the person switches types off
-    /// or upgrades. The server hears nothing until the selection fits.
-    func testAnOverLimitSetupLinkDoesNotContinueOnFree() async throws {
+    /// The Free limit holds here as everywhere: five are chosen to start with,
+    /// and the server hears nothing while more are switched on.
+    func testAnOverLimitSetupLinkStartsWithFiveAndDoesNotContinueWithMore() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true], pro: false)
         await h.model.start()
-        let types = HealthTypeCatalog.all.prefix(6).map(\.identifier).joined(separator: ",")
+        let six = HealthTypeCatalog.all.prefix(6).map(\.identifier)
         h.model.handleIncomingURL(try XCTUnwrap(URL(
-            string: pairingLink(host: "sync.example.test").absoluteString + "&types=\(types)")))
+            string: pairingLink(host: "sync.example.test").absoluteString + "&types=\(six.joined(separator: ","))")))
         let opened = await eventually { h.model.setupReview != nil }
         XCTAssertTrue(opened)
+        let review = try XCTUnwrap(h.model.setupReview)
+        XCTAssertEqual(review.selection.typeIdentifiers.count, 5)
+        XCTAssertTrue(review.canContinue(.free))
+        h.model.editSetup { review in six.forEach { review.set($0, included: true) } }
 
         await h.model.acceptSetup(session: session(CapabilityTestProtocol.self))
 
@@ -1911,6 +1916,76 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(h.model.lastConnectionTest)
         XCTAssertNil(h.model.appliedConfig.serverURL)
         XCTAssertFalse(h.model.showsPro, "the review explains it itself")
+    }
+
+    // MARK: - Asking for data
+
+    private struct Inviting: ServerCapabilitiesReading {
+        func serverCapabilities() async throws -> ServerCapabilities {
+            ServerCapabilities(protocolVersions: [1], features: ["batches", "invitations"])
+        }
+    }
+
+    /// The link asks for what was chosen and holds the key the server made for
+    /// that person, never the phone's own.
+    func testARequestLinkHoldsAKeyOfItsOwn() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"),
+            capabilities: Inviting())
+        await h.model.start()
+        let server = h.model.server
+        server.invitationSession = PreviewInvitations.session()
+        await server.refreshServerCapabilities()
+        XCTAssertNil(server.requestProblem)
+        XCTAssertEqual(h.model.requestServers.map(\.id), [server.id])
+
+        var draft = RequestDraft()
+        draft.raw = [heartRate, HealthTypeCatalog.workoutIdentifier]
+        draft.daily = ["HKQuantityTypeIdentifierStepCount"]
+        draft.name = " Sam\n"
+        let link = try await server.requestLink(for: draft)
+        XCTAssertFalse(link.absoluteString.contains("token=own"))
+        let payload = try PairingPayload.parse(link.absoluteString).get()
+        XCTAssertEqual(payload.serverURL, mine)
+        XCTAssertEqual(payload.token, PreviewInvitations.token)
+        XCTAssertEqual(payload.userID, PreviewInvitations.userID)
+        XCTAssertEqual(payload.selection, draft.selection)
+        XCTAssertEqual(payload.name, "Sam")
+        XCTAssertNil(payload.message)
+        XCTAssertFalse(draft.selection.includesRoutes, "nobody is asked for routes by default")
+
+        // A paused server is not contacted at all.
+        await server.pause()
+        XCTAssertEqual(server.requestProblem, "Paused")
+    }
+
+    /// PulsHealth's own server keeps readings and daily values only.
+    func testAPulsHealthRequestSaysWhatItCannotTake() {
+        var draft = RequestDraft()
+        draft.raw = [heartRate]
+        draft.daily = ["HKQuantityTypeIdentifierStepCount"]
+        XCTAssertNil(draft.pulsHealthProblem)
+        XCTAssertEqual(draft.metrics.map(\.function), ["raw", "sum"])
+        draft.raw.insert(HealthTypeCatalog.workoutIdentifier)
+        XCTAssertEqual(draft.pulsHealthProblem?.contains("Workouts"), true)
+        draft.raw = Set(HealthTypeCatalog.all.filter { $0.kind == .quantity }.prefix(31).map(\.identifier))
+        XCTAssertEqual(draft.pulsHealthProblem?.contains("30"), true)
+    }
+
+    /// Only a server someone's link set up says it: on the person's own, a
+    /// refused key is something to repair.
+    func testAStoppedLinkSaysSoOnTheFriendsPhone() async throws {
+        let refusal = TransportError.serverError(status: 401, body: #"{"error":"unauthorized"}"#).localizedDescription
+        for isTheirs in [true, false] {
+            var stored = SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own")
+            stored.isSetUpByLink = isTheirs
+            let h = try await makeModel(flags: ["onboardingCompleted": true], stored: stored)
+            await h.engine.store.update(heartRate) { $0.lastError = refusal }
+            await h.model.server.load()
+            await h.model.server.refresh()
+            XCTAssertEqual(h.model.server.isRefused, isTheirs)
+        }
     }
 
     /// A code read on a screen for another kind goes where its link would. As

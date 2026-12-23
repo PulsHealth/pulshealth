@@ -134,4 +134,24 @@ final class ExportOptionsTests: XCTestCase {
             }
         }
     }
+
+    /// A server that is down keeps its backfill running for as long as it is
+    /// tried again. That must not keep someone from making a file.
+    func testOnlyABackfillThatIsGettingThroughHoldsUpAnExport() throws {
+        let steps = try XCTUnwrap(HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierStepCount"))
+        let heartRate = try XCTUnwrap(HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierHeartRate"))
+        let sending = TypeSyncStatus(
+            descriptor: steps, state: TypeSyncState(identifier: steps.id), activity: .backfilling)
+        var failedState = TypeSyncState(identifier: heartRate.id)
+        failedState.lastError = "Network error"
+        let failed = TypeSyncStatus(descriptor: heartRate, state: failedState, activity: .failed)
+        let computed = AggregateSyncState(configID: UUID())
+        var failedAggregate = computed
+        failedAggregate.lastError = "Network error"
+
+        XCTAssertFalse(ServerModel.isFailing(statuses: [], aggregates: []))
+        XCTAssertFalse(ServerModel.isFailing(statuses: [sending], aggregates: [computed]))
+        XCTAssertTrue(ServerModel.isFailing(statuses: [sending, failed], aggregates: [computed]))
+        XCTAssertTrue(ServerModel.isFailing(statuses: [sending], aggregates: [computed, failedAggregate]))
+    }
 }
