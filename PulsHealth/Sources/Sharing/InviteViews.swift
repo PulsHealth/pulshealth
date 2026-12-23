@@ -76,7 +76,7 @@ struct InviteView: View {
                     Text("What they send")
                 } footer: {
                     if let person, person.stoppedAt == nil, credential == nil {
-                        Text("The link \(person.name.isEmpty ? "they have" : "\(person.name) has") now stops working.")
+                        Text("\(person.name.isEmpty ? "Their" : "\(person.name)’s") current link will stop working.")
                     }
                 }
                 if let host = localHost {
@@ -141,15 +141,14 @@ struct InviteView: View {
         }
     }
 
-    @ViewBuilder private var shareSheet: some View {
-        if let link {
-            let code = Self.code(for: link)
-            ActivitySheet(
-                isPresented: $isSharing, items: [link],
-                activities: code == nil ? [] : [ShowCodeActivity { showsCode = true }], allowsCopy: true
-            ) { completed in
-                if completed, !showsCode { dismiss() }
-            }
+    /// There from the start, not only once there is a link: the anchor cannot
+    /// present until it is on screen, and nothing would ask it again.
+    private var shareSheet: some View {
+        ActivitySheet(
+            isPresented: $isSharing, items: link.map { [$0] } ?? [],
+            activities: link.flatMap(Self.code) == nil ? [] : [ShowCodeActivity { showsCode = true }], allowsCopy: true
+        ) { completed in
+            if completed, !showsCode { dismiss() }
         }
     }
 

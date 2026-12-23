@@ -106,6 +106,7 @@ struct InvitationsPreview: View {
             engine: engine, storage: ServerStorage(directory: directory.appendingPathComponent("servers"), tokenStore: tokens),
             capabilitiesReader: Capabilities(), subscriptions: SubscriptionStore(entitlementReader: { true }, productReader: { [] }))
         // Never started, so nothing is synced and no permission is asked for.
+        _ = await model.subscriptions.currentPolicy()
         await model.server.load()
         await model.server.refresh()
         model.server.invitationSession = PreviewInvitations.session()
