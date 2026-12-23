@@ -29,34 +29,32 @@ Share your Apple Health data automatically with a coach, study, team or business
 **Description**
 
 ```
-PulsHealth Share is for people who were invited by a coach, a team or a study to share data from Apple Health.
+Share your Apple Health data automatically with the coach, study, team or business that invited you.
 
-Enter the code you were given, scan it, or tap the link. Some businesses and studies can also be found in the app.
+JOIN WITH A CODE
+Type it, scan the QR code or tap the link. You see who is asking and exactly what you share before anything is sent. Switch off what’s optional.
 
-SEE IT BEFORE YOU SHARE IT
-Every invitation shows who is asking, what they ask for, from which date, and where it goes. Switch off what is optional. Nothing is sent before you agree.
+IT SENDS BY ITSELF
+New data goes straight from your iPhone to their server. The app shows that it arrives, and reminds you if it stops.
 
-THEN FORGET ABOUT IT
-New readings are sent by themselves, from your iPhone straight to the server of the coach, team or study. One look tells you if everything is arriving. If it stops, you get a reminder and help to fix it.
+MESSAGES AND SURVEYS
+Read their messages and answer their questions in one inbox: how a workout felt, a weekly check-in, a measurement.
 
-HEAR FROM THEM
-Read their messages and answer their questions: how a workout felt, a weekly reflection, a measurement. Some take one tap, even on your Lock Screen. Log things yourself when they matter.
-
-STAY IN CHARGE
-Pause, change what you share, or leave at any time. Your readings and answers never pass through PulsHealth.
+ALWAYS YOUR CHOICE
+Pause or leave anytime. Your health data and answers never pass through PulsHealth.
 
 No account. No ads. No tracking. Open source.
 
 PulsHealth Share gives no medical advice. In an emergency, call your local emergency number.
 
-Do you coach a team or run a study? pulshealth.com/business
+Collect data from others: pulshealth.com/collect-data
 Privacy: pulshealth.com/privacy
 ```
 
-**Keywords** `[87/100]`
+**Keywords** `[96/100]`
 
 ```
-coach,client,trainer,healthkit,sync,team,training,survey,research,study,invite,wellness
+coach,client,trainer,healthkit,sync,team,training,survey,research,study,workout,wellness,fitness
 ```
 
 **What's New**: not asked for a first version.
@@ -136,7 +134,7 @@ WHERE DATA GOES (5.1.1, 5.1.3)
 
 COST
 
-The app is free and has no purchases. It mentions no plan or price.
+The app is free and has no purchases. It mentions no plan or price. "Collect data from others" on the first screen opens a page for coaches and studies that names no price and sells nothing.
 
 NOTIFICATIONS
 
@@ -167,7 +165,10 @@ HealthKit background delivery and "processing" send new readings.
 ## Before a submission
 
 1. The website's side is live: short codes, messages, surveys, requests
-   (`docs/business.md`), and the privacy policy with "PulsHealth Share".
+   (`docs/business.md`), the privacy policy with "PulsHealth Share", and
+   `pulshealth.com/collect-data/`, which the app and the description link to. That
+   page must never show a price: outside the United States an app and its listing
+   may not lead to other ways to pay (3.1.1).
 2. Make the sample business, and join it once with the build that goes to Apple.
 3. Create the App ID with HealthKit, background delivery and associated domains,
    and the record.

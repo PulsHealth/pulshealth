@@ -50,9 +50,15 @@ struct WelcomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 CodeEntry()
                 OpenInvitationList()
-                Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
-                    .font(.footnote)
-                    .frame(minHeight: 44)
+                VStack(spacing: 0) {
+                    // For a coach or a study that found the app. The page names no
+                    // price and sells nothing (App Review 3.1.1).
+                    Link("Collect data from others", destination: URL(string: "https://pulshealth.com/collect-data/")!)
+                        .frame(minHeight: 44)
+                    Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
+                        .frame(minHeight: 44)
+                }
+                .font(.footnote)
             }
             .padding(.horizontal, 24)
             .padding(.top, 48)
