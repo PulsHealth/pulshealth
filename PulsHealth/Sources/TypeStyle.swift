@@ -24,6 +24,8 @@ extension HealthTypeDescriptor.Group {
         case .sleep: .mint
         case .nutrition: .green
         case .vitals: .pink
+        case .symptoms: .blue
+        case .cycle: Color(red: 0.80, green: 0.36, blue: 0.66)
         case .workouts: .teal
         case .other: .indigo
         }
@@ -38,6 +40,8 @@ extension HealthTypeDescriptor.Group {
         case .sleep: "bed.double.fill"
         case .nutrition: "carrot.fill"
         case .vitals: "waveform.path.ecg"
+        case .symptoms: "list.bullet.clipboard.fill"
+        case .cycle: "calendar"
         case .workouts: "figure.run"
         case .other: "square.grid.2x2.fill"
         }
@@ -121,5 +125,58 @@ extension HealthTypeDescriptor {
         "HKCategoryTypeIdentifierHandwashingEvent": "hands.and.sparkles.fill",
         "HKCategoryTypeIdentifierToothbrushingEvent": "mouth.fill",
         "HKDataTypeIdentifierStateOfMind": "face.smiling",
+
+        // Movement, sport and medical measurements; vitamins and minerals
+        "HKQuantityTypeIdentifierCyclingFunctionalThresholdPower": "bolt.fill",
+        "HKQuantityTypeIdentifierDistanceDownhillSnowSports": "figure.skiing.downhill",
+        "HKQuantityTypeIdentifierDistanceCrossCountrySkiing": "figure.skiing.crosscountry",
+        "HKQuantityTypeIdentifierCrossCountrySkiingSpeed": "figure.skiing.crosscountry",
+        "HKQuantityTypeIdentifierDistanceRowing": "figure.rower",
+        "HKQuantityTypeIdentifierRowingSpeed": "figure.rower",
+        "HKQuantityTypeIdentifierDistancePaddleSports": "oar.2.crossed",
+        "HKQuantityTypeIdentifierPaddleSportsSpeed": "oar.2.crossed",
+        "HKQuantityTypeIdentifierDistanceSkatingSports": "figure.skating",
+        "HKQuantityTypeIdentifierDistanceWheelchair": "figure.roll",
+        "HKQuantityTypeIdentifierPushCount": "figure.roll",
+        "HKQuantityTypeIdentifierUnderwaterDepth": "water.waves.and.arrow.down",
+        "HKQuantityTypeIdentifierWaterTemperature": "thermometer.medium",
+        "HKQuantityTypeIdentifierAppleWalkingSteadiness": "figure.walk.motion",
+        "HKQuantityTypeIdentifierSixMinuteWalkTestDistance": "figure.walk",
+        "HKQuantityTypeIdentifierStairAscentSpeed": "figure.stairs",
+        "HKQuantityTypeIdentifierStairDescentSpeed": "figure.stairs",
+        "HKQuantityTypeIdentifierHipCircumference": "ruler",
+        "HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances": "lungs.fill",
+        "HKQuantityTypeIdentifierInhalerUsage": "inhaler.fill",
+        "HKQuantityTypeIdentifierInsulinDelivery": "syringe.fill",
+        "HKQuantityTypeIdentifierElectrodermalActivity": "hand.raised.fill",
+        "HKQuantityTypeIdentifierNumberOfAlcoholicBeverages": "wineglass.fill",
+        "HKQuantityTypeIdentifierDietaryVitaminA": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryThiamin": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryRiboflavin": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryNiacin": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryPantothenicAcid": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryVitaminB6": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryBiotin": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryFolate": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryVitaminB12": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryVitaminC": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryVitaminD": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryVitaminE": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryVitaminK": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryCalcium": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryChloride": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryChromium": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryCopper": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryIodine": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryIron": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryMagnesium": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryManganese": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryMolybdenum": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryPhosphorus": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryPotassium": "pills.fill",
+        "HKQuantityTypeIdentifierDietarySelenium": "pills.fill",
+        "HKQuantityTypeIdentifierDietaryZinc": "pills.fill",
+        "HKCategoryTypeIdentifierHypertensionEvent": "heart.text.square.fill",
+        "HKCategoryTypeIdentifierAppleWalkingSteadinessEvent": "figure.walk.motion",
     ]
 }

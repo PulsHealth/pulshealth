@@ -136,6 +136,18 @@ const Vitals = (p: P) => (
     <path d="M12 3.5c3.5 4 5.5 6.4 5.5 9.3A5.5 5.5 0 0 1 6.5 12.8c0-2.9 2-5.3 5.5-9.3Z" />
   </Svg>
 );
+const Clipboard = (p: P) => (
+  <Svg {...p}>
+    <rect x="5" y="4.5" width="14" height="16.5" rx="2" />
+    <path d="M9 4.5V3h6v1.5M9 10h6M9 14h6" />
+  </Svg>
+);
+const Calendar = (p: P) => (
+  <Svg {...p}>
+    <rect x="4" y="5" width="16" height="16" rx="2" />
+    <path d="M4 10h16M8.5 3v4M15.5 3v4" />
+  </Svg>
+);
 const Dumbbell = (p: P) => (
   <Svg {...p}>
     <path d="M6.5 6.5 17.5 17.5" />
@@ -157,6 +169,8 @@ const GROUP_ICONS: Record<Group, (p: P) => React.ReactNode> = {
   sleep: Moon,
   nutrition: Nutrition,
   vitals: Vitals,
+  symptoms: Clipboard,
+  cycle: Calendar,
   workouts: Dumbbell,
   other: Sparkle,
 };

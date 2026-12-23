@@ -10,6 +10,8 @@ export const GROUP_COLOR: Record<Group, string> = {
   sleep: "#5e5ce6", // indigo
   nutrition: "#ff9f0a", // amber
   vitals: "#ff6482", // rose
+  symptoms: "#0a84ff", // blue
+  cycle: "#cc5ca8", // magenta
   workouts: "#30d158", // green
   other: "#98989f", // gray
 };
@@ -23,6 +25,8 @@ export const GROUP_COLOR_SOFT: Record<Group, string> = {
   sleep: "#8a89ee",
   nutrition: "#ffc15c",
   vitals: "#ff97aa",
+  symptoms: "#6bb3ff",
+  cycle: "#e094c8",
   workouts: "#6fe08f",
   other: "#bcbcc2",
 };

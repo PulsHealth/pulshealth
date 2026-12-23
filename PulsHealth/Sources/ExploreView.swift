@@ -148,8 +148,10 @@ struct ExploreView: View {
 
     // MARK: - Catalog
 
-    private static let groups: [HealthTypeDescriptor.Group] = [
-        .activity, .body, .heart, .respiratory, .sleep, .workouts, .vitals, .nutrition, .other,
+    /// Every group, in this screen's own order; one left out hides its types.
+    static let groups: [HealthTypeDescriptor.Group] = [
+        .activity, .body, .heart, .respiratory, .sleep, .workouts, .vitals, .nutrition,
+        .symptoms, .cycle, .other,
     ]
 
     @ViewBuilder private var catalog: some View {

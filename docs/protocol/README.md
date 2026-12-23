@@ -498,32 +498,38 @@ unit; `catalog.json` is the copy to trust.
 
 | Type identifier (`HKQuantityTypeIdentifier…`) | Unit |
 |---|---|
-| `StepCount`, `FlightsClimbed`, `SwimmingStrokeCount`, `NumberOfTimesFallen`, `UVExposure`, `BodyMassIndex` | `count` |
-| `DistanceWalkingRunning`, `DistanceCycling`, `DistanceSwimming`, `WalkingStepLength`, `RunningStrideLength`, `Height`, `WaistCircumference` | `m` |
+| `StepCount`, `FlightsClimbed`, `SwimmingStrokeCount`, `NumberOfTimesFallen`, `UVExposure`, `BodyMassIndex`, `PushCount`, `AppleSleepingBreathingDisturbances`, `InhalerUsage`, `NumberOfAlcoholicBeverages` | `count` |
+| `DistanceWalkingRunning`, `DistanceCycling`, `DistanceSwimming`, `WalkingStepLength`, `RunningStrideLength`, `Height`, `WaistCircumference`, `DistanceDownhillSnowSports`, `DistanceCrossCountrySkiing`, `DistanceRowing`, `DistancePaddleSports`, `DistanceSkatingSports`, `DistanceWheelchair`, `UnderwaterDepth`, `SixMinuteWalkTestDistance`, `HipCircumference` | `m` |
 | `ActiveEnergyBurned`, `BasalEnergyBurned`, `DietaryEnergyConsumed` | `kcal` |
 | `AppleExerciseTime`, `AppleStandTime`, `AppleMoveTime`, `TimeInDaylight` | `min` |
-| `WalkingSpeed`, `RunningSpeed`, `CyclingSpeed` | `m/s` |
-| `WalkingDoubleSupportPercentage`, `WalkingAsymmetryPercentage`, `AtrialFibrillationBurden`, `PeripheralPerfusionIndex`, `BodyFatPercentage`, `OxygenSaturation`, `BloodAlcoholContent` | `%` (fraction) |
-| `RunningPower`, `CyclingPower` | `W` |
+| `WalkingSpeed`, `RunningSpeed`, `CyclingSpeed`, `CrossCountrySkiingSpeed`, `RowingSpeed`, `PaddleSportsSpeed`, `StairAscentSpeed`, `StairDescentSpeed` | `m/s` |
+| `WalkingDoubleSupportPercentage`, `WalkingAsymmetryPercentage`, `AtrialFibrillationBurden`, `PeripheralPerfusionIndex`, `BodyFatPercentage`, `OxygenSaturation`, `BloodAlcoholContent`, `AppleWalkingSteadiness` | `%` (fraction) |
+| `RunningPower`, `CyclingPower`, `CyclingFunctionalThresholdPower` | `W` |
 | `RunningGroundContactTime`, `HeartRateVariabilitySDNN`, `HeartRateVariabilityRMSSD` | `ms` |
 | `RunningVerticalOscillation` | `cm` |
 | `CyclingCadence`, `HeartRate`, `RestingHeartRate`, `WalkingHeartRateAverage`, `HeartRateRecoveryOneMinute`, `RespiratoryRate` | `count/min` |
 | `VO2Max` | `ml/kg*min` |
 | `PhysicalEffort` | `kcal/hr*kg` |
 | `BodyMass`, `LeanBodyMass` | `kg` |
-| `BodyTemperature`, `BasalBodyTemperature`, `AppleSleepingWristTemperature` | `degC` |
+| `BodyTemperature`, `BasalBodyTemperature`, `AppleSleepingWristTemperature`, `WaterTemperature` | `degC` |
 | `BloodPressureSystolic`, `BloodPressureDiastolic` | `mmHg` |
 | `BloodGlucose` | `mg/dL` |
 | `EnvironmentalAudioExposure`, `HeadphoneAudioExposure`, `EnvironmentalSoundReduction` | `dBASPL` |
-| `DietaryProtein`, `DietaryCarbohydrates`, `DietaryFatTotal`, `DietaryFiber`, `DietarySugar` | `g` |
-| `DietarySodium`, `DietaryCaffeine` | `mg` |
+| `DietaryProtein`, `DietaryCarbohydrates`, `DietaryFatTotal`, `DietaryFiber`, `DietarySugar`, `DietaryFatSaturated`, `DietaryFatMonounsaturated`, `DietaryFatPolyunsaturated` | `g` |
+| `DietarySodium`, `DietaryCaffeine`, `DietaryCholesterol`, `DietaryThiamin`, `DietaryRiboflavin`, `DietaryNiacin`, `DietaryPantothenicAcid`, `DietaryVitaminB6`, `DietaryVitaminC`, `DietaryVitaminE`, `DietaryCalcium`, `DietaryChloride`, `DietaryIron`, `DietaryMagnesium`, `DietaryManganese`, `DietaryPhosphorus`, `DietaryPotassium`, `DietaryZinc` | `mg` |
 | `DietaryWater` | `mL` |
+| `ForcedVitalCapacity`, `ForcedExpiratoryVolume1` | `L` |
+| `PeakExpiratoryFlowRate` | `L/min` |
+| `InsulinDelivery` | `IU` |
+| `ElectrodermalActivity` | `mcS` |
+| `DietaryVitaminA`, `DietaryBiotin`, `DietaryFolate`, `DietaryVitaminB12`, `DietaryVitaminD`, `DietaryVitaminK`, `DietaryChromium`, `DietaryCopper`, `DietaryIodine`, `DietaryMolybdenum`, `DietarySelenium` | `mcg` |
 
 Category types (`HKCategoryTypeIdentifier…`: `SleepAnalysis`,
 `AppleStandHour`, `MindfulSession`, `HighHeartRateEvent`, `LowHeartRateEvent`,
 `IrregularHeartRhythmEvent`, `LowCardioFitnessEvent`, `HandwashingEvent`,
-`ToothbrushingEvent`, `AudioExposureEvent`, `HeadphoneAudioExposureEvent`, and
-`SleepApneaEvent` on iOS 18) have no unit; their `category` integer is
+`ToothbrushingEvent`, `AudioExposureEvent`, `HeadphoneAudioExposureEvent`,
+`SleepApneaEvent` on iOS 18, the 39 symptoms, the cycle-tracking types and the
+rest that `catalog.json` lists) have no unit; their `category` integer is
 HealthKit's per-type enumeration. `AudioExposureEvent` is loud-environment
 events: HealthKit renamed the *constant* to
 `HKCategoryTypeIdentifierEnvironmentalAudioExposureEvent` in iOS 14 but kept

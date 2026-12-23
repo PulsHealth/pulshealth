@@ -1,41 +1,13 @@
+import { GENERATED_CATALOG } from "./catalog.generated";
 import type { RangeKey } from "./types";
 
-// HealthKit aggregationStyle isn't ported to the web catalog, so we classify
-// cumulative ("how much over the period" → sum) vs discrete ("what was the
-// reading" → avg) by identifier. Substring match keeps this robust as the
-// catalog grows.
-const CUMULATIVE_HINTS = [
-  "StepCount",
-  "DistanceWalkingRunning",
-  "DistanceCycling",
-  "DistanceSwimming",
-  "DistanceWheelchair",
-  "DistanceDownhillSnowSports",
-  "DistanceCrossCountrySkiing",
-  "DistancePaddleSports",
-  "DistanceRowing",
-  "DistanceSkatingSports",
-  "FlightsClimbed",
-  "ActiveEnergyBurned",
-  "BasalEnergyBurned",
-  "AppleExerciseTime",
-  "AppleStandTime",
-  "AppleMoveTime",
-  "SwimmingStrokeCount",
-  "PushCount",
-  "NikeFuel",
-  "NumberOfTimesFallen",
-  "NumberOfAlcoholicBeverages",
-  "Dietary",
-  "InhalerUsage",
-  // Not UVExposure: HealthKit's aggregation style for it is discrete (a UV
-  // index reading), so summing readings per day is meaningless.
-  "TimeInDaylight",
-  "AppleSleepingBreathingDisturbances",
-];
+const CUMULATIVE = new Set(
+  GENERATED_CATALOG.filter((t) => t.aggregationStyle === "cumulative").map((t) => t.identifier),
+);
 
+/** True for a type that adds up over a period (a sum), false for readings (an average). */
 export function isCumulative(identifier: string): boolean {
-  return CUMULATIVE_HINTS.some((h) => identifier.includes(h));
+  return CUMULATIVE.has(identifier);
 }
 
 export function defaultAgg(identifier: string): "sum" | "avg" {

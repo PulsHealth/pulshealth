@@ -334,7 +334,7 @@ Sources/
 │                         gap, expired/interrupted count, per-trigger rollups, a
 │                         recent-wakes list. ActivityView exports wakes
 │                         (CSV+JSON) + the event log (JSON) for offline analysis.
-├── RawSamplesPickerView.swift  Connections → Raw Samples → Edit: ~80 types grouped
+├── RawSamplesPickerView.swift  Connections → Raw Samples → Edit: every type, grouped
 │                         by category, every one a switch (raw samples only;
 │                         workout routes and enhanced data under Workouts);
 │                         All Types / Common Set / None. Also TypePresets and
@@ -465,7 +465,7 @@ Sources/
                           real sync state.
 
 HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
-                          required to execute statistics queries): probes all 378
+                          required to execute statistics queries): probes all 714
                           aggregate type×function combos behind an ObjC exception
                           catcher and fails on any mismatch with the library's
                           allowedAggregateFunctions — run on every new iOS runtime.
