@@ -406,7 +406,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   same rules in TypeScript) reads the link after the `#` in the browser and must
   stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
 - **An invitation is a user and a token of its own, and never the owner's.**
-  Settings → Request data (`RequestDataView.swift`, `server/ingest/invitations.go`,
+  Settings → Request data, also reached from Share with someone (`RequestDataView.swift`, `server/ingest/invitations.go`,
   `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
   setup link, or a one-time link. `PULS_TOKEN` can write as anyone, so the phone's own token never
   goes into a link. `mayInvite` decides both who is told of the feature and who

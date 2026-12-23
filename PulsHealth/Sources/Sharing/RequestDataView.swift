@@ -1,7 +1,7 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Asking someone for their data, from Settings: as it comes or one copy, which,
+/// Asking someone for their data, from Settings and from Share with someone: as it comes or one copy, which,
 /// to where, and what they see. It ends in a link, reviewed on the other iPhone
 /// like any other (`SetupLinkReviewView`, `CollectionReviewView`).
 struct RequestDataView: View {

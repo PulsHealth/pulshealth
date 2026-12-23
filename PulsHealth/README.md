@@ -537,7 +537,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   access and starts the backfill; a failure leaves every connection and any
   edits as they were, with the reason on the screen. During first run it also
   ends the flow. A link and a pairing prompt share one "first link wins" rule.
-- **Requesting data.** Settings → Request data (`RequestDataView`) makes a link
+- **Requesting data.** Settings → Request data, or Connections → + → Share with
+  someone → Ask someone for their data (both `RequestDataView`), makes a link
   for someone else: **Sync** or **One time**, the data, the destination, and
   optionally a name and a message. The draft (`RequestDraft`) lives in memory
   until there is a link, and the app keeps nothing after that: no list, no

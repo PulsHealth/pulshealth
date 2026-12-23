@@ -8,7 +8,7 @@ import PulsHealthSync
 /// accepted while another of them is on top.
 enum SyncRoute: Hashable {
     case personal, account
-    case addConnection, ownDatabase, share, pasteLink, history, managedDatabase
+    case addConnection, ownDatabase, share, pasteLink, requestData, history, managedDatabase
     case connectionSettings
     case contribution(UUID), deletion(UUID)
     case member(UUID)
