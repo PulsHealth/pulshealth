@@ -63,7 +63,7 @@ struct AggregatesPickerView: View {
             }
         } message: {
             Text(scope == .sync
-                ? "Including the ones you added. What is already in your database stays."
+                ? "Including the ones you added. What is already on your server stays."
                 : "Including the ones you added.")
         }
     }
@@ -207,7 +207,7 @@ private struct AggregateTypeRow: View {
             }
         } message: {
             Text(scope == .sync
-                ? "Its aggregates stop syncing. What is already in your database stays."
+                ? "Its aggregates stop syncing. What is already on your server stays."
                 : "Its aggregates leave this export.")
         }
     }

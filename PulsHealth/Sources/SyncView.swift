@@ -406,8 +406,8 @@ struct SyncView: View {
                     HStack(spacing: 12) { TypeIcon(descriptor); Text(descriptor.displayName) }
                 }
                 if model.config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) {
-                    LabeledContent("Workout Routes", value: model.config.includeWorkoutRoutes ? "On" : "Off")
-                    LabeledContent("Enhanced Workout Data", value: model.config.includeWorkoutEnhancedData ? "On" : "Off")
+                    LabeledContent("Workout route", value: model.config.includeWorkoutRoutes ? "On" : "Off")
+                    LabeledContent("Heart rate, speed and laps", value: model.config.includeWorkoutEnhancedData ? "On" : "Off")
                 }
                 showAllButton(count: draft.count, expanded: $showsAllRaw)
             } else {

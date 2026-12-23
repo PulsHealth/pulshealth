@@ -187,7 +187,7 @@ private struct HealthDataList: View {
         ) { types in
             Button("Remove", role: .destructive) { model.removeData(types, from: scope) }
         } message: { _ in
-            if scope == .sync { Text("What is already in your database stays.") }
+            if scope == .sync { Text("What is already on your server stays.") }
         }
     }
 

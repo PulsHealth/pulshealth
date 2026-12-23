@@ -199,7 +199,7 @@ private struct PerformanceSettingsView: View {
             // Save & Apply commits them.
             if model.isSettingUpInitialSync {
                 Section {
-                    Text("Finish setting up your database on the Connections tab. Apply there starts the first sync with your selected types and history.")
+                    Text("Finish setting up your server on the Connections tab. Apply there starts the first sync with your selected types and history.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -304,7 +304,7 @@ struct ConnectionSyncSettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Re-sends everything from the start date for every synced type. Your database skips what it already has.")
+            Text("Re-sends everything from the start date for every synced type. Your server skips what it already has.")
         }
         .alert("Start initial backfill?", isPresented: $confirmBackfill) {
             Button("Start Backfill") {
@@ -442,8 +442,8 @@ struct ServerChangePrompt: ViewModifier {
     static func message(for change: ServerIdentityChange?) -> String {
         guard let change else { return "" }
         let what = change.serverChanged && change.userChanged
-            ? "The database and user ID changed"
-            : change.serverChanged ? "The database changed" : "The user ID changed"
+            ? "The server and user ID changed"
+            : change.serverChanged ? "The server changed" : "The user ID changed"
         return "\(what) (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is."
             + (change.serverChanged ? "" : " " + PairingConfirmation.storedOnce)
     }

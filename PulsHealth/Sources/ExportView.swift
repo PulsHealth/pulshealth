@@ -436,8 +436,8 @@ struct ExportView: View {
                     detailRow("Aggregates", "\(selection.aggregates.count)")
                 }
                 if selection.types.contains(HealthTypeCatalog.workoutIdentifier) {
-                    if selection.includeWorkoutRoutes { detailRow("Workout routes", "Included") }
-                    if selection.includeWorkoutEnhancedData { detailRow("Enhanced workout data", "Included") }
+                    if selection.includeWorkoutRoutes { detailRow("Workout route", "Included") }
+                    if selection.includeWorkoutEnhancedData { detailRow("Heart rate, speed and laps", "Included") }
                 }
             }
         }

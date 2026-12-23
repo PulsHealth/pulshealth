@@ -254,7 +254,7 @@ final class ServerModel: Identifiable {
         // Other screens share this draft. Their plain Save must not silently
         // commit a new database without the Sync screen's first-backfill Apply.
         guard !isSettingUpInitialSync || wholeHistory else {
-            app.lastErrorMessage = "Finish setting up your database on the Connections tab and tap Apply to start its first sync."
+            app.lastErrorMessage = "Finish setting up your server on the Connections tab and tap Apply to start its first sync."
             return false
         }
         guard connectionEditCanStart() else { return false }
@@ -951,7 +951,7 @@ final class ServerModel: Identifiable {
     /// (`ServerFieldsDraft.connectionTestUserID`).
     func testConnection(url: URL, token: String, userID: String? = nil, session: URLSession? = nil) async -> ConnectionTestResult {
         guard !isUpdatingConnection else {
-            return .unreachable("The database connection is changing. Wait for it to finish, then test again.")
+            return .unreachable("The server connection is changing. Wait for it to finish, then test again.")
         }
         activeConnectionTests += 1
         defer { activeConnectionTests -= 1 }
