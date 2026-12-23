@@ -26,6 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PROTOCOL_VERSIONS = [1]
 DEFAULT_USER = "5ea4d000-0000-4000-8000-000000000001"
 MAX_BODY = 256 << 20  # compressed bytes, as the reference server
+MAX_SKIPPED = 8 << 20  # of a request refused by its headers alone; well past what the app sends at once
 MAX_DECODED = 128 << 20  # decompressed NDJSON bytes, as the reference server
 COUNTS = ("sampleCount", "deletionCount", "routeCount", "seriesCount",
           "aggregateCount", "activitySummaryCount", "profileCount")
@@ -292,12 +293,23 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
 
     def authorized(self):
         got = self.headers.get("Authorization", "")
         return got.startswith("Bearer ") and hmac.compare_digest(got[7:], self.server.token)
+
+    def skip_body(self):
+        """The connection stays open, so an unread body would be taken for the next request.
+        A very long one is not worth reading: the connection ends instead."""
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > MAX_SKIPPED:
+            self.close_connection = True
+        else:
+            self.rfile.read(length)
 
     def unsupported_version(self):
         self.send_json(400, {"error": "unsupported protocol version", "supportedVersions": PROTOCOL_VERSIONS})
@@ -314,18 +326,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self.authorized():
+            self.skip_body()
             return self.send_json(401, {"error": "unauthorized"})
         if self.path != "/v1/batches":
+            self.skip_body()
             return self.send_json(404, {"error": "not found"})
         proto = self.headers.get("X-Puls-Protocol", "").strip()  # absent = legacy client
         if proto and (not proto.isdigit() or int(proto) not in PROTOCOL_VERSIONS):
+            self.skip_body()
             return self.unsupported_version()
         user_id = self.headers.get("X-User-ID") or DEFAULT_USER
         if not is_uuid(user_id):
+            self.skip_body()
             return self.send_json(400, {"error": "X-User-ID is not a UUID"})
         user_id = norm_uuid(user_id)
         length = int(self.headers.get("Content-Length") or 0)
         if length > MAX_BODY:
+            self.skip_body()
             return self.send_json(413, {"error": "body too large"})
         raw = self.rfile.read(length)
         encoding = self.headers.get("Content-Encoding", "identity")

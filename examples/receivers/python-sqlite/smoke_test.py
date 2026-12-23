@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
 import json
 import os
 import socket
@@ -28,6 +29,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zlib
 
@@ -73,6 +75,26 @@ def post_batch(base, token, ndjson_text, batch_id=None, headers=None):
         h["X-Batch-ID"] = batch_id
     h.update(headers or {})
     return request(base + "/v1/batches", token, "POST", gzip.compress(ndjson_text.encode()), h)
+
+
+def on_one_connection(base, ndjson_text, tokens):
+    """Posts the batch once per token over a single connection; returns the statuses, ending at a broken answer."""
+    url = urllib.parse.urlsplit(base)
+    kind = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
+    conn, statuses = kind(url.netloc, timeout=60), []
+    try:
+        for token in tokens:
+            conn.request("POST", url.path + "/v1/batches", gzip.compress(ndjson_text.encode()), {
+                "Authorization": f"Bearer {token}", "X-Puls-Protocol": "1", "X-User-ID": USER,
+                "Content-Type": "application/x-ndjson", "Content-Encoding": "gzip"})
+            resp = conn.getresponse()
+            resp.read()
+            statuses.append(resp.status)
+    except (http.client.HTTPException, OSError) as e:
+        statuses.append(type(e).__name__)
+    finally:
+        conn.close()
+    return statuses
 
 
 def check_state(name, state, db_path):
@@ -143,6 +165,9 @@ def run(base, token, db_path=None):
              '"reason":"manual","exportedAt":1718000000000,"sampleCount":%d,"deletionCount":0}\n')
     status, _ = post_batch(base, "not-the-token", probe % ("b0000000-0000-4000-8000-000000000001", 0))
     check(status == 401, f"POST with a wrong token -> {status} (want 401)")
+    # iOS sends the next batch over the same connection, so a refused one must not leave its body behind.
+    statuses = on_one_connection(base, probe % ("b0000000-0000-4000-8000-000000000004", 0), ["not-the-token", token])
+    check(statuses == [401, 200], f"POST with a wrong token, then the right one on the same connection -> {statuses} (want [401, 200])")
     status, body = post_batch(base, token, probe % ("b0000000-0000-4000-8000-000000000002", 0), headers={"X-Puls-Protocol": "2"})
     check(status == 400 and isinstance(body, dict) and 1 in body.get("supportedVersions", []),
           f"POST with X-Puls-Protocol: 2 -> {status} {body} (want 400 + supportedVersions)")
