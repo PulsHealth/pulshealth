@@ -321,7 +321,8 @@ nothing. When it differs from the last one seen, ask
 - A question's `kind` is `scale`, `number`, `text`, `choice` or `yesno`. Skip a
   survey with a kind the app does not know, and say that it needs an update.
 - `rounds` holds the answered ones of the last 90 days, the open ones and those
-  of the next 60. `opens` and `due` are wall-clock times for the phone's own
+  of the next 60. A repeating survey starts with the day the person joined.
+  `opens` and `due` are wall-clock times for the phone's own
   zone; a round is open until the end of the day `due`. The phone can set its
   notifications ahead from this list. Fetch it at least once a week.
 - A survey with `when` has no `rounds`: the phone notices the moment itself, asks
@@ -364,8 +365,9 @@ pause.
 For trying the apps against a real viewer, and for App Review:
 `web/scripts/sample-business.mjs` makes "Sample Studio", with one collection for
 PulsHealth (it asks for a name) and one for PulsHealth Share (a name and an
-email, a survey, a daily check-in, a request for sleep, and a message that each
-new person gets seconds after joining). Both links work for any number of
+email, a survey, a daily check-in, a question after each workout that the lock
+screen can answer, a card to log pain, and seconds after joining a message and a
+request for sleep, which the invitation leaves out). Both links work for any number of
 people, without approval. Its server is a second, small copy of the stack, so
 nothing a stranger sends lands beside real data:
 
@@ -384,7 +386,8 @@ make -C .. web-invite ARGS='--user 5a3b1e00-0000-4000-8000-000000000001 --email 
 ```
 
 Open each collection's Setup page and test the connection. After a change of the
-terms, run step 2 again: it signs the new version, and keeps the links and
+terms or of the script, run step 2 again: it signs the current version, updates
+what is asked, and keeps the links and
 everyone who joined. When done:
 
 ```bash

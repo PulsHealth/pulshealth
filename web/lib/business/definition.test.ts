@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type Definition, historyStart, InvalidInput, items, parseDefinition, parseSelection, WORKOUT } from "./definition";
+import { atJoining, type Definition, historyStart, InvalidInput, items, parseDefinition, parseSelection, WORKOUT } from "./definition";
 import { setupLink } from "./setupLink";
 
 const WEIGHT = "HKQuantityTypeIdentifierBodyMass";
@@ -22,6 +22,13 @@ describe("what a collection asks for", () => {
     ["no object", null],
   ])("refuses %s", (_, value) => expect(() => parseDefinition(value)).toThrow(InvalidInput));
 
+  it("keeps what a request asks later out of the invitation", () => {
+    const later = parseDefinition({ ...asked, optional: [WEIGHT], later: [WEIGHT, WORKOUT] });
+    // Only something nobody has to share can wait.
+    expect(later.later).toEqual([WEIGHT]);
+    expect(atJoining(later).types).toEqual([WORKOUT]);
+    expect(atJoining(asked)).toBe(asked);
+  });
   it("lets a person leave out only what is optional", () => {
     const keys = items(asked).map((i) => i.key);
     expect(keys).toEqual([WORKOUT, "routes", WEIGHT, `daily:${STEPS}`]);

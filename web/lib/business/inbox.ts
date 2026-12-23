@@ -7,7 +7,7 @@ import type { QueryFn } from "../db";
 import { isUuid } from "../uuid";
 import { type Collection, collectionById, isOver, type Org } from "./collections";
 import { type Definition, InvalidInput, items, type More, narrow, parseDefinition, widen, WORKOUT } from "./definition";
-import { askedRounds, canNotice, hasSurveys, isOneTap, joinedRound, parseQuestions, parseSchedule, type Question, type Round, roundsFor, type Schedule, scheduleLabel } from "./surveys";
+import { askedRounds, canNotice, dayOver, hasSurveys, isOneTap, joinedRound, parseQuestions, parseSchedule, type Question, type Round, roundsFor, type Schedule, scheduleLabel } from "./surveys";
 
 const HERE = "('joined', 'paused', 'done')";
 const ms = (v: unknown): number | null => (v instanceof Date ? v.getTime() : null);
@@ -178,8 +178,8 @@ export interface Asked {
 export async function askedPeople(q: QueryFn, s: Survey, round: Round | null): Promise<Asked[]> {
   const joining = s.schedule.repeat === "joining";
   if (!joining && round === null) return [];
-  // Until the end of its last day, wherever that ends last.
-  const before = joining ? null : new Date(Date.parse(round!.due) + 36 * 3_600_000);
+  // As roundsFor has it, so nobody counts as asked who never was.
+  const before = joining ? null : new Date(dayOver(s.schedule.repeat === "once" ? round!.due : round!.round));
   const rows = await q<{ public_id: string; label: string; answered_at: Date | null }>(
     `SELECT m.public_id, coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id) AS label, d.answered_at
        FROM members m LEFT JOIN survey_done d ON d.member_id = m.id AND d.survey_id = $1 AND d.round = $2
