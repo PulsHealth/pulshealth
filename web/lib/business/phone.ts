@@ -10,7 +10,7 @@ import { isUuid } from "../uuid";
 import { type Collection, collectionById, consentVersion, coverage, hasEnded, isOver, isReady, type Org, readOrg, remindersFor, serverKey } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
-import { asksEmail, asksName, type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
+import { asksEmail, asksName, atJoining, type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
 import { findSurvey, inboxFor, requestFor, wasAsked } from "./inbox";
 import { changeMember, emit, refreshStatus } from "./members";
 import { fixCode, memberToken, newPublicId, normalizeCode, personToken, sha256 } from "./tokens";
@@ -60,7 +60,8 @@ export function describeBusiness(org: Org) {
   return { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.noticeHash ? `${base}/business/notice/${org.id}` : org.privacyUrl };
 }
 
-function describe({ org, collection, definition, invite }: Found, covered: boolean) {
+function describe({ org, collection, invite, ...found }: Found, covered: boolean) {
+  const definition = atJoining(found.definition);
   return {
     business: describeBusiness(org),
     collection: {

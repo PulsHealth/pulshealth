@@ -247,12 +247,17 @@ export const AHEAD_DAYS = 60;
 export interface PersonRound extends Round {
   answeredAt: number | null;
 }
+/**
+ * When `day` is over everywhere, in ms. Whoever joins later is not asked a round
+ * of that day: the next one is theirs. One sent once is for them until it is due.
+ */
+export const dayOver = (day: string): number => Date.parse(day) + 36 * 3_600_000;
 /** What one person's phone is told: what they answered lately, what is open, and what is coming. */
 export function roundsFor(s: Schedule, person: { joinedAt: number; sentAt: number; done: Record<string, number> }, now = Date.now()): PersonRound[] {
   const today = toDay(now);
   const joined = plus(toDay(person.joinedAt), -1);
   if (s.repeat === "joining" && person.joinedAt < person.sentAt) return [];
-  const all = s.repeat === "joining" ? [joinedRound(s, person.joinedAt)] : roundsBetween(s, plus(today, -PAST_DAYS), plus(today, AHEAD_DAYS)).filter((r) => r.due >= joined);
+  const all = s.repeat === "joining" ? [joinedRound(s, person.joinedAt)] : roundsBetween(s, plus(today, -PAST_DAYS), plus(today, AHEAD_DAYS)).filter((r) => (s.repeat === "once" ? r.due >= joined : person.joinedAt < dayOver(r.round)));
   return all
     .map((r) => ({ ...r, answeredAt: person.done[r.round] ?? null }))
     .filter((r) => (r.answeredAt === null ? r.due >= plus(today, -1) : r.answeredAt > now - PAST_DAYS * DAY));

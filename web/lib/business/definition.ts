@@ -22,6 +22,8 @@ export interface Definition {
   known: Known;
   /** Items asked for after people had joined, which nobody has to share; absent when there are none. */
   optional?: string[];
+  /** Of those, the ones the invitation leaves out, because a request asks for them after joining (only the made-up business does this). */
+  later?: string[];
 }
 
 export const KNOWN = ["name_email", "name", "email", "code"] as const;
@@ -69,6 +71,7 @@ export function parseDefinition(value: unknown): Definition {
   if (types.some((t) => daily.includes(t))) throw new InvalidInput("Choose each reading or one value a day, not both.");
   const workouts = types.includes(WORKOUT);
   const optional = Array.isArray(v.optional) ? v.optional.filter((k): k is string => typeof k === "string" && (types.includes(k) || daily.includes(k.replace(DAILY, "")))) : [];
+  const later = Array.isArray(v.later) ? optional.filter((k) => (v.later as unknown[]).includes(k)) : [];
   return {
     types,
     daily,
@@ -79,6 +82,7 @@ export function parseDefinition(value: unknown): Definition {
     known: oneOf(v.known, KNOWN, "known"),
     // Left out when empty: consentVersion hashes this, and must not change for a collection that did not.
     ...(optional.length > 0 && { optional }),
+    ...(later.length > 0 && { later }),
   };
 }
 
@@ -164,6 +168,9 @@ export function narrow(d: Definition, keys: readonly string[]): Definition {
     optional: (d.optional ?? []).filter((key) => !keys.includes(key)),
   });
 }
+
+/** What the invitation asks for. */
+export const atJoining = (d: Definition): Definition => (d.later ? narrow(d, d.later) : d);
 
 /** First moment the collection asks for, in ms; null for everything. */
 export function historyStart(history: Definition["history"], joined: number): number | null {

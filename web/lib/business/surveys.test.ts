@@ -18,6 +18,16 @@ describe("a survey's rounds", () => {
   it("asks nobody about a time before they joined", () => {
     expect(roundsFor({ ...friday, repeat: "once", start: "2026-12-22" }, person("2026-12-26T00:00:00"), at("2026-12-24T12:00:00"))).toEqual([]);
   });
+  it("starts a repeating one with the first asked after they joined", () => {
+    const daily: Schedule = { repeat: "daily", start: "2026-12-01", time: "00:00", dueDays: 0 };
+    const first = (s: Schedule, joined: string) => roundsFor(s, person(joined), at(joined))[0].round;
+    expect(first(daily, "2026-12-23T19:54:00")).toBe("2026-12-23");
+    // Five in the afternoon in Los Angeles, where it is still the 23rd.
+    expect(first(daily, "2026-12-24T01:00:00")).toBe("2026-12-23");
+    // Friday's is open until Sunday, but not for someone who joins on Saturday evening.
+    expect(first(friday, "2026-12-19T18:00:00")).toBe("2026-12-25");
+    expect(first({ ...friday, repeat: "once", start: "2026-12-18" }, "2026-12-19T18:00:00")).toBe("2026-12-18");
+  });
   it("is a shorter month's last day", () => {
     expect(roundsBetween({ repeat: "monthly", start: "2026-12-31", time: "08:00", dueDays: 0 }, "2027-01-01", "2027-04-30").map((r) => r.round)).toEqual(["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"]);
   });
