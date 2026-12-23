@@ -1,7 +1,8 @@
 import XCTest
 
 /// Joins a real test business as a made-up person. Only by hand:
-/// `TEST_RUNNER_PULS_LIVE_CODE=<code> xcodebuild test …`, on a simulator that
+/// `TEST_RUNNER_PULS_LIVE_CODE=<code> TEST_RUNNER_PULS_LIVE_BUSINESS=<its name>
+/// xcodebuild test …`, on a simulator that
 /// holds made-up readings (`tools/simulator-seeder`). `PREVIEWGYM` rehearses it
 /// without a server.
 final class LiveTryTests: XCTestCase {
@@ -48,6 +49,22 @@ final class LiveTryTests: XCTestCase {
         return false
     }
 
+    /// Made-up readings from Seeder, which must be installed. Its own test, so
+    /// that they can be added before joining and again after.
+    func testAddingReadings() throws {
+        guard let what = ProcessInfo.processInfo.environment["PULS_LIVE_READINGS"], let link = URL(string: "pulsseed://\(what)") else {
+            throw XCTSkip("Set TEST_RUNNER_PULS_LIVE_READINGS, for example to first")
+        }
+        app = XCUIApplication(bundleIdentifier: "test.puls.Seeder")
+        XCUIDevice.shared.system.open(link)
+        let open = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
+        if open.waitForExistence(timeout: 5) { open.tap() }
+        allowHealth(waiting: 10)
+        let isDone = app.staticTexts["done \(what)"].waitForExistence(timeout: 60)
+        capture("readings")
+        XCTAssertTrue(isDone)
+    }
+
     func testJoiningATestBusiness() throws {
         guard let code = ProcessInfo.processInfo.environment["PULS_LIVE_CODE"], !code.isEmpty else {
             throw XCTSkip("Set TEST_RUNNER_PULS_LIVE_CODE to try a test business")
@@ -63,6 +80,10 @@ final class LiveTryTests: XCTestCase {
         let next = app.buttons["invitation.continue"]
         guard next.waitForExistence(timeout: 20) else { capture("no invitation"); return XCTFail("No invitation") }
         capture("invitation")
+        // Never joins another business than the one that was meant.
+        if let business = ProcessInfo.processInfo.environment["PULS_LIVE_BUSINESS"] {
+            guard app.staticTexts[business].exists else { return XCTFail("Not an invitation from \(business)") }
+        }
         next.tap()
         let name = app.textFields["invitation.knownAs"], email = app.textFields["invitation.email"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
@@ -80,6 +101,20 @@ final class LiveTryTests: XCTestCase {
         for seconds in [15, 45] { Thread.sleep(forTimeInterval: TimeInterval(seconds)); capture("sharing after \(seconds) more seconds") }
         XCTAssertTrue(status.exists)
 
+        answerWhatCame()
+    }
+
+    /// The same member again, after `testJoiningATestBusiness`.
+    func testComingBack() throws {
+        guard ProcessInfo.processInfo.environment["PULS_LIVE_BACK"] != nil else { throw XCTSkip("Set TEST_RUNNER_PULS_LIVE_BACK after joining") }
+        app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Inbox"].waitForExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 10)
+        answerWhatCame()
+    }
+
+    private func answerWhatCame() {
         app.tabBars.buttons["Inbox"].tap()
         app.swipeDown()
         capture("inbox")
@@ -91,7 +126,7 @@ final class LiveTryTests: XCTestCase {
             allowHealth(waiting: 30)
             Thread.sleep(forTimeInterval: 5)
             capture("request answered")
-        } else { XCTFail("No request") }
+        } // None is right too: the invitation may already have asked for it all.
         answerASurvey()
         app.tabBars.buttons["Sharing"].tap()
         capture("sharing at the end")
@@ -106,7 +141,7 @@ final class LiveTryTests: XCTestCase {
             capture("one tap")
         }
         let start = app.buttons["survey.start"].firstMatch
-        guard start.exists else { if !quick.exists { XCTFail("No survey") }; return }
+        guard start.exists else { XCTAssertTrue(quick.exists || app.staticTexts["Answered surveys"].exists, "No survey"); return }
         scroll(to: start)
         start.tap()
         for _ in 0..<12 {
@@ -114,6 +149,8 @@ final class LiveTryTests: XCTestCase {
             if app.buttons["survey.send.continue"].exists { app.buttons["survey.send.continue"].tap() }
             if app.buttons["survey.done"].waitForExistence(timeout: 2) { capture("survey sent"); return app.buttons["survey.done"].tap() }
             if app.buttons["survey.skip"].exists { app.buttons["survey.skip"].tap(); continue }
+            let text = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+            if text.exists { text.tap(); text.typeText(text.identifier == "survey.number" ? "7" : "A test answer") }
             for answer in ["5", "Yes", "Well", "Good"] where app.buttons[answer].exists { app.buttons[answer].tap(); break }
             if app.buttons["survey.next"].isEnabled { app.buttons["survey.next"].tap() } else { capture("a question it can't answer") }
         }

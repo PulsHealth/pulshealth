@@ -535,7 +535,7 @@ public actor MemberSync {
 
     /// True once the business's own server confirmed them.
     private func deliver(_ answers: SurveyAnswers) async -> Bool {
-        guard let body = try? JSONEncoder.puls.encode(answers) else { return false }
+        guard let body = try? JSONEncoder.wholeMilliseconds.encode(answers) else { return false }
         for isRetry in [false, true] {
             guard let token = try? serverToken.token(), !token.isEmpty else { return false }
             let server = record.connection.server

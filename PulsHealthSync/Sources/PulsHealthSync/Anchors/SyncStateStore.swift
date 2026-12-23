@@ -1578,6 +1578,17 @@ extension JSONEncoder {
         e.dateEncodingStrategy = .millisecondsSince1970
         return e
     }
+
+    /// Whole milliseconds, for servers that read a time as an integer: `puls`
+    /// also writes the parts of one.
+    static var wholeMilliseconds: JSONEncoder {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .custom { date, encoder in
+            var value = encoder.singleValueContainer()
+            try value.encode(Int64((date.timeIntervalSince1970 * 1_000).rounded(.down)))
+        }
+        return e
+    }
 }
 
 extension JSONDecoder {

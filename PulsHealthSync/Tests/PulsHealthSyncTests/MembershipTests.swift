@@ -743,7 +743,8 @@ private struct Phone {
         await phone.sync.checkIn()
         let open = try #require(await phone.sync.record.openRounds().first)
         let answers = SurveyAnswers(
-            open, person: "Rosa Klein", answers: [.init(open.survey.questions[0], .number(7))])
+            open, person: "Rosa Klein", answers: [.init(open.survey.questions[0], .number(7))],
+            answeredAt: Date(timeIntervalSince1970: 1_798_055_973.593_638))
 
         // A server that is too old for surveys: they wait, and count as answered.
         business.answerSurveys(with: 404)
@@ -760,6 +761,9 @@ private struct Phone {
         #expect((sent["answers"] as? [[String: Any]])?.first?["value"] as? Int == 7)
         let note = try #require(business.bodies("/v1/connection/surveys/s1/done").first)
         #expect(Set(note.keys) == ["round", "answeredAt"], "never an answer")
+        // The server refuses a part of a millisecond, and with it the answers.
+        #expect(sent["answeredAt"] as? Double == 1_798_055_973_593)
+        #expect(note["answeredAt"] as? Double == 1_798_055_973_593)
         let record = await phone.sync.record
         #expect(record.outgoing?.isEmpty == true, "the answers are not kept")
         #expect(record.doneRounds.map(\.round) == ["r1"])

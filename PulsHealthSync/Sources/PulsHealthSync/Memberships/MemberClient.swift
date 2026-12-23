@@ -102,7 +102,7 @@ public struct MemberClient: Sendable {
     /// That a round was answered, and never what with.
     func answered(_ answers: SurveyAnswers, token: String) async throws -> MemberConnection {
         struct Note: Encodable { var round: String; var answeredAt: Date }
-        return try await call("POST", "connection/surveys/\(answers.survey)/done", token: token, body: JSONEncoder.puls.encode(
+        return try await call("POST", "connection/surveys/\(answers.survey)/done", token: token, body: JSONEncoder.wholeMilliseconds.encode(
             Note(round: answers.round, answeredAt: answers.answeredAt)))
     }
 
