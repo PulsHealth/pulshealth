@@ -20,7 +20,7 @@ extension TypeSyncStatus.Activity {
     var label: String {
         switch self {
         case .idle: "Idle"
-        case .backfilling: "Backfilling"
+        case .backfilling: "Sending your history"
         case .syncing: "Syncing"
         case .failed: "Failed"
         }

@@ -295,7 +295,7 @@ final class ServerModel: Identifiable {
         let previousProfile = await engine.store.configuration.userProfilePayload
         guard await engine.configure(submitted, confirmServerIdentity: confirmed, clearAuthToken: clearAuthToken) else {
             app.lastErrorMessage = "The connection could not be saved. Wait for any sync or connection request to finish, then try again."
-            await engine.eventLog.log(.warn, "Database connection change was not applied")
+            await engine.eventLog.log(.warn, "Server change was not applied")
             return false
         }
         if appliedConfig.serverURL != submitted.serverURL || appliedConfig.authToken != submitted.authToken
@@ -308,7 +308,7 @@ final class ServerModel: Identifiable {
         config = appliedConfig
         isSettingUpInitialSync = false
         app.lastErrorMessage = nil
-        await engine.eventLog.log(.info, "Database configuration applied")
+        await engine.eventLog.log(.info, "Server settings applied")
         Task { await refreshServerCapabilities() }
         // User identity is independent of workout availability. Send it as its
         // own tiny batch so Save & Apply updates the server immediately even when
@@ -377,7 +377,7 @@ final class ServerModel: Identifiable {
         // between this and `isSyncingAll = true` below; and only once there is
         // new work, so an Apply that enabled nothing new says nothing.
         guard !isSyncingAll, !continuedBackfillPending else {
-            app.lastErrorMessage = "A sync is running; new types will be backfilled on the next Sync Now."
+            app.lastErrorMessage = "A sync is running. The history of the new types is sent on the next Sync Now."
             return true
         }
 
@@ -535,11 +535,11 @@ final class ServerModel: Identifiable {
             await healthAccess.startObserving()
             await refresh()
             app.lastErrorMessage = nil
-            await engine.eventLog.log(.info, "Saved database unpaired locally; uploaded data unchanged")
+            await engine.eventLog.log(.info, "Server removed from this iPhone; uploaded data unchanged")
             return true
         } catch {
             app.lastErrorMessage = error.localizedDescription
-            await engine.eventLog.log(.warn, "Saved database change was not applied")
+            await engine.eventLog.log(.warn, "The server could not be removed")
             return false
         }
     }
@@ -727,7 +727,7 @@ final class ServerModel: Identifiable {
         // a second one would run alongside it (the button is disabled on
         // `backfillActive` too — this is the model's own guard).
         guard !continuedBackfillPending, typesBackfilling == 0 else {
-            app.lastErrorMessage = "A backfill is already running. It continues in the background; its progress is on the Connections tab."
+            app.lastErrorMessage = "Your history is already being sent. It continues in the background."
             return
         }
         // iOS 26: run as a continued-processing task so the backfill keeps going

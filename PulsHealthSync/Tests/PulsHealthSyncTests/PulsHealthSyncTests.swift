@@ -1198,12 +1198,12 @@ import Testing
         report.windowsChecked = 12
         report.windowsUnverified = 1
         report.orphanDeletionsWithheld = 120
-        #expect(report.summary == "12 windows in sync; 1 window left alone: Health returned nothing where the database has 120 rows")
+        #expect(report.summary == "12 windows in sync; 1 window left alone: Health returned nothing where the server has 120 rows")
         report.windowsMismatched = 1
         report.samplesReuploaded = 3
         report.windowsUnverified = 2
         report.orphanDeletionsWithheld = 250
-        #expect(report.summary == "1/12 windows repaired: +3 samples, -0 orphans; 2 windows left alone: Health returned nothing where the database has 250 rows")
+        #expect(report.summary == "1/12 windows repaired: +3 samples, -0 orphans; 2 windows left alone: Health returned nothing where the server has 250 rows")
     }
 
     @Test func theUnreadableErrorSaysNothingWasDeleted() {
