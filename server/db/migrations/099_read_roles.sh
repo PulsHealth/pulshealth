@@ -539,6 +539,8 @@ FROM (VALUES
   ('batches',                ARRAY['SELECT', 'INSERT', 'UPDATE']),
   -- RecordRejection: a plain INSERT, never read back.
   ('ingest_rejections',      ARRAY['INSERT']),
+  -- StoreSurvey: answered again, the same round is replaced.
+  ('survey_answers',         ARRAY['SELECT', 'INSERT', 'UPDATE']),
   -- ResolveDeviceToken (lookup, last_seen_at), and the CLI's issue, revoke,
   -- rename and list.
   ('device_tokens',          ARRAY['SELECT', 'INSERT', 'UPDATE'])

@@ -25,9 +25,12 @@ export function normalizeCode(input: string): string {
   return input.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
 }
 
-/** Personal links are never typed, so theirs is long; a group's goes on a poster. */
-export function inviteCode(secret: string, inviteId: string, kind: "personal" | "group"): string {
-  return code(derive(secret, "invite", inviteId), kind === "personal" ? 24 : 8);
+/** `long`: a personal link from before their codes could be typed (043_business_inbox.sql). */
+export type CodeKind = "group" | "personal" | "long";
+const CODE_LENGTH: Record<CodeKind, number> = { group: 8, personal: 12, long: 24 };
+/** All are typed as well as tapped, and guessing is throttled (http.ts). */
+export function inviteCode(secret: string, inviteId: string, kind: CodeKind): string {
+  return code(derive(secret, "invite", inviteId), CODE_LENGTH[kind]);
 }
 export const fixCode = (secret: string, memberId: string): string => code(derive(secret, "fix", memberId), 16);
 

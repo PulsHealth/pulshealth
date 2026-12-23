@@ -6,7 +6,7 @@
 // hand to people the operator knows, until the company that will sell them
 // exists. Review it before that changes.
 
-export const TERMS_VERSION = "2026-12-22.3";
+export const TERMS_VERSION = "2026-12-23.1";
 
 export interface Clause {
   title: string;
@@ -42,7 +42,7 @@ export const TERMS: Clause[] = [
   },
   {
     title: "What we hold for you",
-    text: "We keep each person’s name or email, or the code you gave them, your ID for them, which data types arrive, and when their phone last sent and how much. We use this only to run the service for you, on your instructions, which are these terms and the data processing agreement. We delete it within 30 days after you close the collection or your plan ends, and a person’s details sooner if you ask us to.",
+    text: "We keep each person’s name or email, or the code you gave them, your ID for them, which data types arrive, and when their phone last sent and how much. We also keep the messages, surveys and requests you send them, and who answered. Their answers go straight to your server. We use this only to run the service for you, on your instructions, which are these terms and the data processing agreement. We delete it within 30 days after you close the collection or your plan ends, and a person’s details sooner if you ask us to.",
   },
   {
     title: "Do not rely on it in an emergency",
@@ -66,9 +66,9 @@ export const DATA_AGREEMENT: [string, string][] = [
   ["Roles", "The business is the controller, PulsHealth the processor"],
   ["Service", "Showing the business who has joined and whose phone is sending"],
   ["People", "Those who join the business’s collections"],
-  ["Data", "Name or email, or a code; the business’s ID; data types arriving; time and size of each phone’s last delivery"],
+  ["Data", "Name or email, or a code; the business’s ID; data types arriving; time and size of each phone’s last delivery; your messages and survey questions, and who answered"],
   ["Special category data", "Yes. The list of data types can hint at someone’s health"],
-  ["Not included", "Health readings, workouts and routes, which PulsHealth never receives"],
+  ["Not included", "Health readings, workouts, routes and survey answers, which PulsHealth never receives"],
   ["Duration", "While the plan is active, then deleted within 30 days. Backups expire 7 days later"],
   ["Where", "A server PulsHealth runs in the United States"],
   ["Other companies involved", "Cloudflare, which carries the web traffic, and Amazon Web Services, which sends email"],

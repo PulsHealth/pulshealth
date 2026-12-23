@@ -33,6 +33,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
   let receiver: Server;
   let receiverUrl: string;
   const hooks: { signature: string; body: string }[] = [];
+  const surveyed: { user: string; body: Record<string, unknown> }[] = [];
   let hookStatus = 200;
   let collections: typeof import("./business/collections");
   let admin: typeof import("./business/admin");
@@ -78,6 +79,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     receiver = createServer((request, response) => {
       let body = "";
       request.on("data", (d) => (body += d)).on("end", () => {
+        if (request.url === "/v1/surveys") surveyed.push({ user: String(request.headers["x-user-id"]), body: JSON.parse(body) });
         if (request.url === "/hook") hooks.push({ signature: String(request.headers["puls-signature"]), body });
         response.writeHead(request.url === "/hook" ? hookStatus : 200).end("{}");
       });
@@ -85,11 +87,12 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     await new Promise<void>((done) => receiver.listen(0, "127.0.0.1", done));
     receiverUrl = `http://127.0.0.1:${(receiver.address() as AddressInfo).port}`;
 
-    const at = { join: await import("@/app/v1/join/[code]/route"), connection: await import("@/app/v1/connection/route"), own: await import("@/app/v1/connection/[action]/route"), people: await import("@/app/v1/collections/[id]/members/route"), person: await import("@/app/v1/collections/[id]/members/[ref]/route"), act: await import("@/app/v1/collections/[id]/members/[ref]/[action]/route"), invites: await import("@/app/v1/collections/[id]/invites/route"), list: await import("@/app/v1/collections/route") };
+    const at = { join: await import("@/app/v1/join/[code]/route"), connection: await import("@/app/v1/connection/route"), own: await import("@/app/v1/connection/[action]/route"), done: await import("@/app/v1/connection/surveys/[survey]/done/route"), people: await import("@/app/v1/collections/[id]/members/route"), person: await import("@/app/v1/collections/[id]/members/[ref]/route"), act: await import("@/app/v1/collections/[id]/members/[ref]/[action]/route"), invites: await import("@/app/v1/collections/[id]/invites/route"), list: await import("@/app/v1/collections/route") };
     route = async (method, path) => {
       const p = path.split("/").slice(2);
       const [module, params] =
         p[0] === "join" ? [at.join, { code: p[1] }]
+        : p[0] === "connection" && p[1] === "surveys" ? [at.done, { survey: p[2] }]
         : p[0] === "connection" ? (p[1] ? [at.own, { action: p[1] }] : [at.connection, {}])
         : p.length === 1 ? [at.list, {}]
         : p[2] === "invites" ? [at.invites, { id: p[1] }]
@@ -124,6 +127,119 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
       return { org, c, key, userId };
     });
   }
+  it("sends messages to those who had joined, and to one person", async () => {
+    const inbox = await import("./business/inbox");
+    const b = await business("Messages", "solo");
+    const [rosa, theo] = [phone((await invite(b, "Rosa")).url), phone((await invite(b, "Theo")).url)];
+    // A code short enough to type.
+    expect(rosa.code).toMatch(/^[0-9A-Z]{12}$/);
+    expect((await rosa.join({ name: "Rosa" })).inboxAt).toBeNull();
+    const send = (text: string, people: string[] | null) => db.inOrg(b.org.id, (q) => inbox.sendMessage(q, b.org, b.c, text, people));
+    await send("Closed on January 1.\nSee you on the 2nd.", null);
+    await theo.join({ name: "Theo" });
+    const [{ public_id: theoId }] = (await sql.query("SELECT public_id FROM business.members WHERE install_id = $1", [theo.installId])).rows;
+    await send("Only for you", [theoId]);
+    const [forRosa, forTheo] = [await rosa.inbox(), await theo.inbox()];
+    expect(forRosa.messages.map((m: { text: string }) => m.text)).toEqual(["Closed on January 1.\nSee you on the 2nd."]);
+    expect(forTheo.messages.map((m: { text: string }) => m.text)).toEqual(["Only for you"]);
+    expect(forRosa.inboxAt).toBeGreaterThan(0);
+    await expect(send("  ", null)).rejects.toThrow("Write a message");
+    await expect(send("x", ["mem_AAAAAAAAAAAA"])).rejects.toThrow("has left");
+    // Deleted here, gone from the phone.
+    const { messages } = await db.inOrg(b.org.id, (q) => inbox.listMessages(q, 10, 0));
+    expect(messages.map((m) => m.to)).toEqual(["Theo", 1]);
+    await db.inOrg(b.org.id, (q) => inbox.deleteMessage(q, messages[1].id));
+    const after = await rosa.inbox();
+    expect(after.messages).toEqual([]);
+    expect(after.inboxAt).toBeGreaterThan(forRosa.inboxAt);
+    // Solo has no surveys.
+    await expect(db.inOrg(b.org.id, (q) => inbox.startSurvey(q, b.org, b.c, { title: "x", questions: [], schedule: {}, people: null }))).rejects.toThrow("Team and Organization");
+  });
+
+  it("knows who answered a survey, and never what", async () => {
+    const inbox = await import("./business/inbox");
+    const b = await business("Surveys", "team");
+    const other = await business("Nosy", "team");
+    const [rosa, theo, stranger] = [phone((await invite(b, "Rosa")).url), phone((await invite(b, "Theo")).url), phone((await invite(other, "Eve")).url)];
+    await rosa.join({ name: "Rosa" });
+    await theo.join({ name: "Theo" });
+    await stranger.join({ name: "Eve" });
+    const start = new Date().toISOString().slice(0, 10);
+    const questions = [{ id: "q1", kind: "scale", text: "How hard?", min: 1, max: 10, required: true }];
+    const id = await db.inOrg(b.org.id, (q) => inbox.startSurvey(q, b.org, b.c, { title: "Weekly", questions, schedule: { repeat: "weekly", start, time: "00:00", dueDays: 2 }, people: null }));
+    const { surveys: [survey] } = await rosa.inbox();
+    expect(survey).toMatchObject({ id, title: "Weekly", questions, remindedAt: null });
+    expect(survey.rounds[0]).toMatchObject({ round: start, answeredAt: null });
+
+    await rosa.answerSurvey(survey, survey.rounds[0], { person: "Rosa" });
+    await rosa.answerSurvey(survey, survey.rounds[0], { person: "Rosa" });
+    expect(surveyed.at(-1)).toMatchObject({ user: rosa.connection.server.user, body: { survey: id, round: start, answers: [{ id: "q1", value: 8 }] } });
+    expect((await rosa.inbox()).surveys[0].rounds[0].answeredAt).toBeGreaterThan(0);
+    expect(await refusal(rosa.call("POST", `/connection/surveys/${id}/done`, { round: start, answers: [8] }))).toBe("400 invalid");
+    expect(await refusal(rosa.call("POST", `/connection/surveys/${id}/done`, { round: "2020-01-01" }))).toBe("400 invalid");
+    expect(await refusal(stranger.call("POST", `/connection/surveys/${id}/done`, { round: start }))).toBe("404 no_survey");
+    expect((await sql.query("SELECT count(*)::int AS n FROM business.events WHERE type = 'member.survey_answered' AND org_id = $1", [b.org.id])).rows[0].n).toBe(1);
+
+    const [row] = await db.inOrg(b.org.id, (q) => inbox.listSurveys(q));
+    expect(row).toMatchObject({ asked: 2, answered: 1, round: { round: start } });
+    expect((await db.inOrg(b.org.id, (q) => inbox.askedPeople(q, row, row.round))).map((p) => [p.label, p.answeredAt !== null])).toEqual([["Theo", false], ["Rosa", true]]);
+    await db.inOrg(b.org.id, (q) => inbox.remindSurvey(q, id));
+    await expect(db.inOrg(b.org.id, (q) => inbox.remindSurvey(q, id))).rejects.toThrow("tomorrow");
+    expect((await theo.inbox()).surveys[0].remindedAt).toBeGreaterThan(0);
+    // Another business cannot see or stop it.
+    await db.inOrg(other.org.id, (q) => inbox.stopSurvey(q, id));
+    expect(await db.inOrg(other.org.id, (q) => inbox.listSurveys(q))).toEqual([]);
+    await theo.change("pause");
+    expect((await theo.inbox()).surveys).toEqual([]);
+    await db.inOrg(b.org.id, (q) => inbox.stopSurvey(q, id));
+    expect((await rosa.inbox()).surveys).toEqual([]);
+  });
+
+  it("asks people who joined for more, and only those who say yes share it", async () => {
+    const inbox = await import("./business/inbox");
+    const b = await business("More", "team");
+    const HEART = "HKQuantityTypeIdentifierRestingHeartRate";
+    const SLEEP = "HKCategoryTypeIdentifierSleepAnalysis";
+    const [rosa, theo, late] = [phone((await invite(b, "Rosa")).url), phone((await invite(b, "Theo")).url), phone((await invite(b, "Late")).url)];
+    await rosa.join({ name: "Rosa" });
+    await theo.join({ name: "Theo" });
+    const c = async () => (await db.inOrg(b.org.id, (q) => collections.collectionById(q, b.c.id)))!;
+    const ask = async (types: string[]) => db.inOrg(b.org.id, async (q) => inbox.askForMore(q, b.org, await c(), { types, daily: [], workouts: [], routes: "off" }, "For your rest days."));
+    await ask([HEART, SLEEP]);
+    await expect(ask([SLEEP])).rejects.toThrow("already");
+
+    const { request } = await rosa.inbox();
+    expect(request).toMatchObject({ note: "For your rest days.", types: [HEART, SLEEP], daily: [], items: [{ key: HEART, optional: true }, { key: SLEEP, optional: true }] });
+    expect(await refusal(rosa.call("POST", "/connection/request", { id: request.id, accept: true, selection: [WEIGHT] }))).toBe("400 invalid");
+    const grown = await rosa.call("POST", "/connection/request", { id: request.id, accept: true, selection: [SLEEP] });
+    expect(grown.selection).toContain(SLEEP);
+    expect(grown.agreed).not.toContain(HEART);
+    expect((await rosa.inbox()).request).toBeNull();
+    // It can be turned off again, and what they never agreed to cannot be turned on.
+    await rosa.select(grown.selection.filter((k: string) => k !== SLEEP));
+    expect(await refusal(rosa.select([...grown.selection, HEART]))).toBe("409 not_agreed");
+    await rosa.select(grown.selection);
+
+    const before = theo.connection.selection;
+    expect((await theo.answerRequest(request, false)).selection).toEqual(before);
+    // Someone new is asked when they join, and may leave it out.
+    const invitation = await late.invitation();
+    expect(invitation.collection.items.filter((i: { optional: boolean }) => i.optional).map((i: { key: string }) => i.key)).toEqual(["routes", HEART, SLEEP]);
+    await late.join({ name: "Late", unavailable: [] });
+    expect((await late.inbox()).request).toBeNull();
+    await late.change("leave");
+    await sql.query("DELETE FROM business.members WHERE install_id = $1", [late.installId]);
+
+    const [r] = await db.inOrg(b.org.id, (q) => inbox.listRequests(q, b.c.id));
+    expect(r).toMatchObject({ yes: 1, no: 1, waiting: 0 });
+    await db.inOrg(b.org.id, (q) => inbox.withdrawRequest(q, r.id));
+    // What nobody shares leaves the collection; what Rosa shares stays.
+    expect((await c()).definition).toMatchObject({ types: expect.arrayContaining([SLEEP]), optional: [SLEEP] });
+    expect((await c()).definition.types).not.toContain(HEART);
+    expect((await rosa.call("GET", "/connection")).selection).toContain(SLEEP);
+    expect(await refusal(theo.call("POST", "/connection/request", { id: randomUUID(), accept: false }))).toBe("410 closed");
+  });
+
   it("shows a privacy notice given as text, and asks people to read a changed one", async () => {
     const b = await business("Textual", "team");
     const before = collections.consentVersion(b.org, b.c);

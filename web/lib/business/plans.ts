@@ -24,6 +24,8 @@ export function toolsOf(plan: Plan): string[] {
 export const HOLDS: [string, string, string][] = [
   ["Health readings", "Yes", "Never"],
   ["Workout routes", "Yes", "Never"],
+  ["Survey answers", "Yes", "Never"],
+  ["Messages you send, and who answered a survey", "No", "Yes"],
   ["Names, emails and your IDs", "Yes", "Yes"],
   ["Time and size of the last delivery", "Yes", "Yes"],
   ["Which data types arrive", "Yes", "Yes"],

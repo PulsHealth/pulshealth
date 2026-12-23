@@ -8,9 +8,15 @@
 //                              so changing it cuts off everyone who joined
 //   WEB_PUBLIC_URL             the address links are made on
 //
+// Once PulsHealth Share, the app for people a business invites, is on the App
+// Store, invitations open it instead of PulsHealth:
+//
+//   WEB_SHARE_APP_URL          its App Store address
+//   WEB_SHARE_APP_ID           TEAMID.bundle.id, so that iOS opens /join/ links in it
+//
 // Anything missing leaves it off and says so at startup (instrumentation.ts).
 
-import { publicBase } from "../accounts/mail";
+import { APP_STORE_URL, publicBase } from "../accounts/mail";
 import { type Env, isTrue, viewerMode } from "../mode";
 
 export interface BusinessConfig {
@@ -41,6 +47,17 @@ export function businessConfig(env: Env = process.env): BusinessConfig | null {
   };
 }
 
+/** The app an invitation opens. */
+export function clientApp(env: Env = process.env): { name: string; scheme: string; store: string } {
+  const store = env.WEB_SHARE_APP_URL ?? "";
+  return store.startsWith("https://apps.apple.com/") ? { name: "PulsHealth Share", scheme: "pulsshare", store } : { name: "PulsHealth", scheme: "puls", store: APP_STORE_URL };
+}
+export const APP_LINKS_PATH = "/.well-known/apple-app-site-association";
+export function shareAppId(env: Env = process.env): string | null {
+  const id = env.WEB_SHARE_APP_ID ?? "";
+  return /^[A-Z0-9]{10}\.[A-Za-z0-9.-]{3,150}$/.test(id) && clientApp(env).scheme === "pulsshare" ? id : null;
+}
+
 /** The configuration, for code only reachable while the feature is on. */
 export function requireBusiness(): BusinessConfig {
   const config = businessConfig();
@@ -52,6 +69,7 @@ export function requireBusiness(): BusinessConfig {
 export function isPublicBusinessPath(pathname: string): boolean {
   return (
     ["/business", "/business/waitlist", "/business/terms", "/business/data-agreement", "/business/docs", "/business/link", "/business/contact", "/api/business/waitlist", "/api/business/contact"].includes(pathname) ||
+    pathname === APP_LINKS_PATH ||
     /^\/(join|fix)\/[A-Za-z0-9-]{4,40}$/.test(pathname) ||
     /^\/business\/notice\/[0-9a-f-]{36}$/.test(pathname)
   );

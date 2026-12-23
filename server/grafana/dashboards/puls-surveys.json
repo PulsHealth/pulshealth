@@ -1,0 +1,206 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "${question}",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT answered_at AS time, coalesce(nullif(person, ''), user_id::text) AS metric, number AS value FROM survey_results WHERE survey::text = '${survey}' AND $__timeFilter(answered_at) AND question = ${question:sqlstring} AND number IS NOT NULL ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "description": "One line per person. Yes counts as 1 and No as 0.",
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.metric}",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "pointSize": 7,
+            "showPoints": "always",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Every answer",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT answered_at AS \"Answered\", coalesce(nullif(person, ''), user_id::text) AS \"Person\", CASE round WHEN 'joined' THEN 'After joining' ELSE round END AS \"Round\", question AS \"Question\", answer AS \"Answer\" FROM survey_results WHERE survey::text = '${survey}' AND $__timeFilter(answered_at) ORDER BY answered_at DESC, user_id, position",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            },
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Answered"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Person"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Round"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      }
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": [
+    "puls",
+    "surveys"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": {
+          "type": "postgres",
+          "uid": "puls-tsdb"
+        },
+        "definition": "SELECT title AS __text, survey::text AS __value FROM (SELECT DISTINCT ON (survey) survey, title, answered_at FROM survey_answers ORDER BY survey, answered_at DESC) s ORDER BY answered_at DESC",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Survey",
+        "multi": false,
+        "name": "survey",
+        "options": [],
+        "query": "SELECT title AS __text, survey::text AS __value FROM (SELECT DISTINCT ON (survey) survey, title, answered_at FROM survey_answers ORDER BY survey, answered_at DESC) s ORDER BY answered_at DESC",
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "postgres",
+          "uid": "puls-tsdb"
+        },
+        "definition": "SELECT question FROM survey_results WHERE survey::text = '${survey}' AND number IS NOT NULL GROUP BY question ORDER BY min(position)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Question to chart",
+        "multi": false,
+        "name": "question",
+        "options": [],
+        "query": "SELECT question FROM survey_results WHERE survey::text = '${survey}' AND number IS NOT NULL GROUP BY question ORDER BY min(position)",
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Survey answers",
+  "uid": "puls-surveys",
+  "version": 1,
+  "weekStart": "",
+  "description": "Answers people in your collections gave to your surveys."
+}

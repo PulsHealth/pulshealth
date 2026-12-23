@@ -37,6 +37,7 @@ var ingestGrants = map[string]string{
 	"deleted_samples":        "INSERT SELECT",
 	"batches":                "INSERT UPDATE SELECT",
 	"ingest_rejections":      "INSERT",
+	"survey_answers":         "INSERT UPDATE SELECT",
 	"device_tokens":          "INSERT UPDATE SELECT",
 }
 

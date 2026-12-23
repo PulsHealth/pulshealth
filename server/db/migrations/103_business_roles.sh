@@ -77,7 +77,8 @@ GRANT SELECT ON business.organizations TO business_app;
 GRANT SELECT, INSERT ON business.agreements TO business_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
   business.sign_codes, business.collections, business.invites, business.members, business.member_types,
-  business.member_days, business.events, business.api_keys, business.webhooks, business.deliveries
+  business.member_days, business.events, business.api_keys, business.webhooks, business.deliveries,
+  business.messages, business.surveys, business.survey_done, business.requests, business.request_answers
 TO business_app;
 GRANT EXECUTE ON FUNCTION
   business.current_org(), business.rebalance(uuid), business.find_key(bytea), business.find_invite(bytea),
