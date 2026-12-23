@@ -454,9 +454,13 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `MembershipModel`: messages, surveys and requests (`MemberInbox.swift`).
   Answers go to the business's server and leave the phone's file once delivered;
   PulsHealth's server hears only of the round and the time. Notifications name
-  neither a study, a survey nor a message. No plan, price, export or own server
-  belongs in Share. Its links are `pulsshare://`, because two apps cannot share
-  `puls://`.
+  neither a study, a survey nor a message, except a one-tap question whose survey
+  has `lockScreen`. A survey with a `when` (`SurveyWhen.swift`) is asked after an
+  event that the phone notices itself, only in types the person shares, or is a
+  card to log with anytime; PulsHealth must never hear of those answers
+  (no `/done`), since that would tell it of a short night. No plan, price, export
+  or own server belongs in Share. Its links are `pulsshare://`, because two apps
+  cannot share `puls://`.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before

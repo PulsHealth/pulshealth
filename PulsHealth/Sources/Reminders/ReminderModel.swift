@@ -182,14 +182,29 @@ final class SystemReminderCenter: ReminderCenter {
 @MainActor
 final class ReminderTaps: NSObject, @preconcurrency UNUserNotificationCenterDelegate {
     private let open: (UUID?) -> Void
+    /// Takes the answer tapped on a notification, and what the notification keeps.
+    private let answer: ((String, [String: String]) async -> Void)?
 
-    init(open: @escaping (UUID?) -> Void) { self.open = open }
+    init(open: @escaping (UUID?) -> Void, answer: ((String, [String: String]) async -> Void)? = nil) {
+        self.open = open
+        self.answer = answer
+    }
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        open((response.notification.request.content.userInfo["membership"] as? String).flatMap(UUID.init(uuidString:)))
+        let info = response.notification.request.content.userInfo as? [String: String] ?? [:]
+        let action = response.actionIdentifier
+        if let answer, action != UNNotificationDefaultActionIdentifier {
+            // iOS may stop the app once it hears that this is done.
+            Task {
+                await answer(action, info)
+                completionHandler()
+            }
+            return
+        }
+        open(info["membership"].flatMap(UUID.init(uuidString:)))
         completionHandler()
     }
 

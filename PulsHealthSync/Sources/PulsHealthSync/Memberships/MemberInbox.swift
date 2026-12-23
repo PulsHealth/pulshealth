@@ -72,6 +72,10 @@ public struct MemberSurvey: Codable, Sendable, Equatable, Identifiable {
     public var rounds: [Round]
     /// When the business last asked again.
     public var remindedAt: Date?
+    /// Set for one that has no dates of its own, and then no rounds.
+    public var when: When?
+    /// The business lets a locked iPhone show the question and take the answer.
+    public var lockScreen: Bool?
 
     /// False when a question is of a kind that this version can't ask.
     public var isSupported: Bool {
@@ -90,6 +94,8 @@ public struct SurveyRound: Sendable, Equatable, Identifiable {
     /// The end of its last day.
     public let closesAt: Date
     public let answeredAt: Date?
+    /// What happened, when that is why it is asked.
+    public let about: SurveyOccasion?
 
     public var id: String { "\(survey.id) \(name)" }
 
@@ -112,6 +118,26 @@ public struct SurveyRound: Sendable, Equatable, Identifiable {
         opensAt = opens
         closesAt = closes
         answeredAt = round.answeredAt
+        about = nil
+    }
+
+    init(_ survey: MemberSurvey, _ event: SurveyEvent) {
+        self.survey = survey
+        name = event.round
+        opensAt = event.opensAt
+        closesAt = event.closesAt
+        answeredAt = nil
+        about = event.about
+    }
+
+    /// A new entry on a card that can be filled in at any time.
+    public init(logging survey: MemberSurvey, at now: Date = Date()) {
+        self.survey = survey
+        name = "log-\(UUID().uuidString)"
+        opensAt = now
+        closesAt = .distantFuture
+        answeredAt = nil
+        about = SurveyOccasion(.anytime)
     }
 }
 
@@ -165,6 +191,8 @@ public struct SurveyAnswers: Codable, Sendable, Equatable, Identifiable {
     public var person: String
     public var answeredAt: Date
     public var answers: [Answer]
+    /// Only for a survey without dates of its own.
+    public var about: SurveyOccasion?
 
     public init(_ round: SurveyRound, person: String, answers: [Answer], answeredAt: Date = Date()) {
         survey = round.survey.id
@@ -173,11 +201,27 @@ public struct SurveyAnswers: Codable, Sendable, Equatable, Identifiable {
         self.person = person
         self.answeredAt = answeredAt
         self.answers = answers
+        about = round.about
+    }
+
+    /// From what a notification kept, when an answer is tapped on it.
+    public init(
+        _ survey: MemberSurvey, round: String, about: SurveyOccasion?, person: String, answers: [Answer],
+        answeredAt: Date = Date()
+    ) {
+        self.survey = survey.id
+        title = survey.title
+        self.round = round
+        self.person = person
+        self.answeredAt = answeredAt
+        self.answers = answers
+        self.about = about
     }
 }
 
 /// Answers on their way: first to the business's server, then PulsHealth hears
-/// that there are some. Kept until both are done.
+/// that there are some. Not of those about something that happened: that would
+/// tell it of a short night. Kept until all is done.
 struct OutgoingAnswers: Codable, Sendable, Equatable {
     var answers: SurveyAnswers
     var isDelivered = false
@@ -209,14 +253,20 @@ extension MemberRecord {
     private func rounds(_ timeZone: TimeZone) -> [[SurveyRound]] {
         guard !isOver else { return [] }
         return (inbox?.surveys ?? []).map { survey in
-            survey.rounds.compactMap { SurveyRound(survey, $0, timeZone: timeZone) }
+            guard survey.when == nil else {
+                return (events ?? []).filter { $0.survey == survey.id }.map { SurveyRound(survey, $0) }
+            }
+            return survey.rounds.compactMap { SurveyRound(survey, $0, timeZone: timeZone) }
         }
     }
 
     private func isAnswered(_ round: SurveyRound) -> Bool {
-        round.answeredAt != nil
-            || answeredRounds?.contains { $0.survey == round.survey.id && $0.round == round.name } == true
-            || outgoing?.contains { $0.answers.survey == round.survey.id && $0.answers.round == round.name } == true
+        round.answeredAt != nil || hasAnswered(round.survey.id, round: round.name)
+    }
+
+    public func hasAnswered(_ survey: String, round: String) -> Bool {
+        answeredRounds?.contains { $0.survey == survey && $0.round == round } == true
+            || outgoing?.contains { $0.answers.survey == survey && $0.answers.round == round } == true
     }
 
     /// What there is to answer, soonest due first. Of one survey only the

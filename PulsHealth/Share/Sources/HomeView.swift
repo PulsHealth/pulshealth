@@ -47,15 +47,30 @@ struct InboxView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     let record: MemberRecord
-    @State private var answering: SurveyRound?
+    @State private var answering: Answering?
+    /// Answered with one tap since the page opened. They stay in place, for
+    /// whoever wants to add something.
+    @State private var tapped: [Tapped] = []
     /// New when the page opened. Seeing them is what marks them read.
     @State private var new: Set<String> = []
 
+    private struct Tapped { var round: SurveyRound; var option: String }
+    private struct Answering: Identifiable {
+        var round: SurveyRound
+        var chosen: String?
+        var id: String { round.id }
+    }
+
+    private var rounds: [SurveyRound] {
+        let open = record.openRounds()
+        return tapped.map(\.round).filter { round in !open.contains { $0.id == round.id } } + open
+    }
+
     var body: some View {
-        let rounds = record.openRounds(), request = record.openRequest
+        let rounds = rounds, logs = record.logCards, request = record.openRequest
         List {
             ForEach(rounds) { round in
-                Section { SurveyCard(round: round) { answering = round } } header: {
+                Section { card(round) } header: {
                     if round.id == rounds.first?.id { Text("To do") }
                 }
             }
@@ -64,6 +79,20 @@ struct InboxView: View {
                     NavigationLink { RequestView(record: record, request: request) } label: { RequestLabel(request: request) }
                 } header: {
                     if rounds.isEmpty { Text("To do") }
+                }
+            }
+            if !logs.isEmpty {
+                Section("Log anytime") {
+                    ForEach(logs) { survey in
+                        Button { answering = Answering(round: SurveyRound(logging: survey)) } label: {
+                            HStack {
+                                Text(verbatim: survey.title).foregroundStyle(Color.primary)
+                                Spacer()
+                                Image(systemName: "plus.circle.fill").font(.title3)
+                            }
+                        }
+                        .accessibilityIdentifier("log.\(survey.id)")
+                    }
                 }
             }
             ForEach(record.messages) { message in
@@ -83,7 +112,7 @@ struct InboxView: View {
         }
         .listSectionSpacing(.compact)
         .overlay {
-            if rounds.isEmpty, request == nil, record.messages.isEmpty, record.doneRounds.isEmpty {
+            if rounds.isEmpty, logs.isEmpty, request == nil, record.messages.isEmpty, record.doneRounds.isEmpty {
                 ContentUnavailableView(
                     "Nothing here yet", systemImage: "tray",
                     description: Text("Messages and surveys from \(record.business) show up here."))
@@ -92,12 +121,32 @@ struct InboxView: View {
         .navigationTitle("Inbox")
         .toolbar { ToolbarItem(placement: .primaryAction) { MoreMenu(record: record) } }
         .refreshable { model.memberships.sync(record.id) }
-        .sheet(item: $answering) { SurveyView(record: record, round: $0) }
+        .sheet(item: $answering) { answering in
+            SurveyView(record: record, round: answering.round, chosen: answering.chosen) {
+                tapped.removeAll { $0.round.id == answering.round.id }
+            }
+        }
         // Not in the background, where nobody sees what arrives.
         .task(id: scenePhase == .active ? record.messages.first?.id : nil) {
             guard scenePhase == .active, !record.unreadMessages.isEmpty else { return }
             new.formUnion(record.unreadMessages.map(\.id))
             await model.memberships.markMessagesRead(record.id)
+        }
+    }
+
+    @ViewBuilder private func card(_ round: SurveyRound) -> some View {
+        if let options = round.survey.quickOptions {
+            let chosen = tapped.first { $0.round.id == round.id }?.option
+            QuickSurveyCard(round: round, options: options, chosen: chosen) { option in
+                guard let answers = round.survey.quickAnswer(option) else { return }
+                tapped.append(Tapped(round: round, option: option))
+                Task {
+                    await model.memberships.send(
+                        SurveyAnswers(round, person: record.knownAs, answers: answers), in: record.id)
+                }
+            } addDetails: { answering = Answering(round: round, chosen: chosen) }
+        } else {
+            SurveyCard(round: round) { answering = Answering(round: round) }
         }
     }
 }

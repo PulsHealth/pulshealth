@@ -521,12 +521,24 @@ own.
 - **Your readings and your answers to surveys** go from your iPhone straight to
   the server of the business or study. We never receive them. We learn that you
   answered a survey and when, not what you answered.
+- **Questions after something happens.** A business can have the app ask you
+  something after a workout, a short night, some days without a workout or a new
+  reading, or give you a card to fill in at any time. Your iPhone notices these
+  itself, only from data that you share with that business. Your answer goes to
+  the business's server with the time and kind of what it is about, such as a run
+  this morning. We are not told that you were asked, or that you answered.
 - **Messages.** We store what a business writes to you, so that the app can fetch
   it. You can't reply in the app, and nobody is told whether you read a message.
 - **On your iPhone**, the app keeps the messages and the questions. It keeps an
   answer only until the business's server has it. That file is protected and
   excluded from backups like the rest, and goes when you remove the connection.
-- **Notifications** say that something new is there, never what. The iPhone makes
+  For a question about a workout, a night or a reading, it also keeps when that
+  was and the kind of workout, until you answer or the question closes, a day or
+  two later.
+- **Notifications** say that something new is there, not what. The exception is a
+  question that the business lets your iPhone show and take an answer to on the
+  lock screen. In iOS's notification settings, Show Previews hides that text while
+  the iPhone is locked. The iPhone makes
   them itself when it checks in, or ahead of time for a survey. They are not push
   notifications.
 

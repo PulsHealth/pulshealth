@@ -43,6 +43,8 @@ public actor MemberSync {
     /// Whether Health has any reading of a type since a date; nil when it
     /// could not be asked.
     private let hasReadings: @Sendable (String, Date?) async -> Bool?
+    /// What happened lately, for the surveys that wait for something.
+    private let recentHealth: @Sendable ([MemberSurvey.When]) async -> RecentHealth?
 
     private var engine: HealthSyncEngine?
     private var isStarting = false
@@ -51,13 +53,16 @@ public actor MemberSync {
     private var isDelivering = false
     private var lastAsked: Date
 
-    /// - Parameter hasReadings: a test's stand-in for asking HealthKit.
+    /// - Parameters:
+    ///   - hasReadings: a test's stand-in for asking HealthKit.
+    ///   - recentHealth: the same.
     public init(
         record: MemberRecord, directory: URL, memberToken: any TokenStore, serverToken: any TokenStore,
         client: MemberClient, facts: @escaping @Sendable () async -> Facts,
         accessPolicy: @escaping @Sendable () async -> SyncAccessPolicy,
         receivesInbox: Bool = false,
         hasReadings: (@Sendable (String, Date?) async -> Bool?)? = nil,
+        recentHealth: (@Sendable ([MemberSurvey.When]) async -> RecentHealth?)? = nil,
         onChange: @escaping @Sendable (MemberRecord) -> Void
     ) {
         self.record = record
@@ -72,6 +77,7 @@ public actor MemberSync {
         self.facts = facts
         self.accessPolicy = accessPolicy
         self.hasReadings = hasReadings ?? Self.healthHasReadings
+        self.recentHealth = recentHealth ?? { await RecentHealth.read(for: $0) }
         self.onChange = onChange
         self.receivesInbox = receivesInbox
     }
@@ -200,6 +206,7 @@ public actor MemberSync {
             await ask()
             // Whoever joined just now is not asked about, and has an inbox too.
             if let token = try? memberToken.token() { await refreshInbox(token: token) }
+            await noticeEvents()
             await deliverAnswers()
         }
         if record.isSending() { await start() } else { await stop() }
@@ -246,6 +253,9 @@ public actor MemberSync {
             $0.serverError = nil
             $0.count(batch, bytes: result.bytesSent)
         }
+        // HealthKit started the app for a workout: this may be the only chance
+        // to ask how it was. The first copy is about the past.
+        if record.hasCaughtUp, !batch.samples.isEmpty { await noticeEvents() }
         // In the background this may be all the time there is. Not after the end
         // date, when the answer would stop the last readings on their way.
         if record.lastCheckIn.map({ Date().timeIntervalSince($0) > Self.checkInInterval }) ?? true,
@@ -444,6 +454,16 @@ public actor MemberSync {
         }
     }
 
+    /// Looks for what a survey waits for. Only here: neither the business nor
+    /// PulsHealth is told before the person answers.
+    func noticeEvents() async {
+        guard receivesInbox, record.isSending() else { return }
+        let awaited = record.awaited
+        guard !awaited.isEmpty else { return update { $0.events = nil } }
+        guard let recent = await recentHealth(awaited), record.isSending() else { return }
+        update { $0.notice(recent) }
+    }
+
     public func markMessagesRead() {
         update { $0.readThrough = $0.messages.map(\.sentAt).max() ?? $0.readThrough }
     }
@@ -479,29 +499,36 @@ public actor MemberSync {
     }
 
     private func deliverAnswers() async {
-        guard !isDelivering, record.phase == .active, let waiting = record.outgoing, !waiting.isEmpty else { return }
+        guard !isDelivering, record.phase == .active else { return }
         isDelivering = true
         defer { isDelivering = false }
-        for next in waiting {
+        // Also what the person answers meanwhile.
+        var tried: Set<UUID> = []
+        while let next = record.outgoing?.first(where: { !tried.contains($0.answers.id) }) {
             let id = next.answers.id
+            tried.insert(id)
             if !next.isDelivered {
-                guard await deliver(next.answers), record.phase == .active else { return }
+                let arrived = await deliver(next.answers)
+                guard record.phase == .active else { return }
+                guard arrived else { continue } // The others may still arrive.
                 update { record in
                     if let index = record.outgoing?.firstIndex(where: { $0.answers.id == id }) {
                         record.outgoing?[index].isDelivered = true
                     }
                 }
             }
-            guard let token = try? memberToken.token() else { return }
-            do { _ = try await client.answered(next.answers, token: token) }
-            catch MemberClient.Failure.refused(status: 400..<410, code: _, message: _) {} // Withdrawn meanwhile. It arrived.
-            catch { return }
+            if next.answers.about == nil {
+                guard let token = try? memberToken.token() else { return }
+                do { _ = try await client.answered(next.answers, token: token) }
+                catch MemberClient.Failure.refused(status: 400..<410, code: _, message: _) {} // Withdrawn meanwhile. It arrived.
+                catch { return }
+            }
             update {
                 $0.outgoing?.removeAll { $0.answers.id == id }
                 let round = AnsweredRound(
                     survey: next.answers.survey, title: next.answers.title, round: next.answers.round,
                     answeredAt: next.answers.answeredAt)
-                $0.answeredRounds = ($0.answeredRounds ?? []).filter { $0.id != round.id } + [round]
+                $0.answeredRounds = (($0.answeredRounds ?? []).filter { $0.id != round.id } + [round]).suffix(200)
             }
         }
     }

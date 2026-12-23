@@ -12,7 +12,9 @@ struct PulsHealthShareApp: App {
     init() {
         let model = AppModel()
         _model = State(initialValue: model)
-        taps = ReminderTaps { id in if let id { model.selectedID = id } }
+        taps = ReminderTaps(
+            open: { id in if let id { model.selectedID = id } },
+            answer: { option, info in await model.answer(option, info: info) })
         UNUserNotificationCenter.current().delegate = taps
         // Before launch ends, or iOS can't start the app for it.
         model.scheduler.register()

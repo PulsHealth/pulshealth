@@ -93,6 +93,7 @@ final class ShareScreensTests: XCTestCase {
         join(app, capturing: true)
         capture(app, "05 Inbox")
 
+        scroll(to: app.buttons["survey.start"], in: app)
         app.buttons["survey.start"].tap()
         XCTAssertTrue(app.buttons["survey.next"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["survey.next"].isEnabled)
@@ -123,12 +124,14 @@ final class ShareScreensTests: XCTestCase {
 
         let request = app.descendants(matching: .any)["home.request"].firstMatch
         XCTAssertTrue(request.waitForExistence(timeout: 5))
+        scroll(to: request, in: app)
         request.tap()
         XCTAssertTrue(app.buttons["request.accept"].waitForExistence(timeout: 5))
         capture(app, "12 Share your sleep too")
         app.buttons["request.accept"].tap()
 
-        XCTAssertTrue(app.staticTexts["Messages"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Log anytime"].waitForExistence(timeout: 10))
+        scroll(to: app.staticTexts["Messages"], in: app)
         capture(app, "13 Inbox with nothing to do")
         app.tabBars.buttons["Sharing"].tap()
         XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 5))
@@ -141,6 +144,40 @@ final class ShareScreensTests: XCTestCase {
         app.sheets.buttons["Leave"].firstMatch.exists
             ? app.sheets.buttons["Leave"].firstMatch.tap() : app.buttons.matching(identifier: "Leave").element(boundBy: 1).tap()
         XCTAssertTrue(app.textFields["code.field"].waitForExistence(timeout: 10), "Back at the start")
+    }
+
+    func testOneTapDetailsAndALog() {
+        let app = launch()
+        join(app)
+        let good = app.buttons["quick.Good"]
+        XCTAssertTrue(good.waitForExistence(timeout: 10))
+        good.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["quick.chosen"].firstMatch.waitForExistence(timeout: 5))
+        capture(app, "26 One tap")
+        app.buttons["quick.details"].tap()
+        XCTAssertTrue(app.staticTexts["Did anything hurt?"].waitForExistence(timeout: 5), "Not the first question again")
+        app.buttons["No"].tap()
+        capture(app, "27 A detail")
+        app.buttons["survey.next"].tap()
+        app.buttons["survey.skip"].tap()
+        XCTAssertTrue(app.staticTexts["Good"].waitForExistence(timeout: 5))
+        app.buttons["survey.send.continue"].tap()
+        XCTAssertTrue(app.buttons["survey.done"].waitForExistence(timeout: 10))
+        app.buttons["survey.done"].tap()
+        XCTAssertTrue(good.waitForNonExistence(timeout: 5))
+
+        let energy = app.buttons["log.s4"]
+        XCTAssertTrue(energy.waitForExistence(timeout: 5))
+        scroll(to: energy, in: app)
+        capture(app, "28 Log anytime")
+        energy.tap()
+        XCTAssertTrue(app.buttons["Normal"].waitForExistence(timeout: 5))
+        app.buttons["Normal"].tap()
+        capture(app, "29 A log")
+        app.buttons["survey.next"].tap()
+        XCTAssertTrue(app.buttons["survey.done"].waitForExistence(timeout: 10), "One question goes at once")
+        app.buttons["survey.done"].tap()
+        XCTAssertTrue(energy.waitForExistence(timeout: 5), "It is there for the next time")
     }
 
     func testAWrongCodeSaysSo() {

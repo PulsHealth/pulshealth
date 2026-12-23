@@ -121,7 +121,7 @@ HOW TO TRY IT (about 3 minutes, no account)
 1. Open the app and enter the code <<<REVIEW_CODE>>>. The business and its data are made up.
 2. The app shows who asks, for what, and where it goes. Tap Continue and type any name and email address.
 3. Answer the notification question and the Health sheet. Any answer works.
-4. The Sharing tab shows the connection. The Inbox tab shows a message, a survey and a request for more data. Answer the survey and tap Send.
+4. The Sharing tab shows the connection. The Inbox tab shows a message, a survey and a request for more data. Answer the survey and tap Send. "Log anytime", if the business has one, opens a short form; a question can also come after a workout.
 5. "What you share" has Pause, the optional types, and Leave.
 
 On a device with no Health data, add a Weight entry in Apple Health and pull down on the Sharing tab.
@@ -140,7 +140,7 @@ The app is free and has no purchases. It mentions no plan or price.
 
 NOTIFICATIONS
 
-Local only: when the business sent something, or when data stopped arriving. Joining works without them.
+Local only: when the business sent something, when there is a question to answer, or when data stopped arriving. A question that takes one tap can be answered on the notification itself, if the business allows that. Joining works without them.
 
 CAMERA
 

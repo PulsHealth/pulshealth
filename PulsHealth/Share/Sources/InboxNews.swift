@@ -3,8 +3,17 @@ import PulsHealthSync
 @preconcurrency import UserNotifications
 
 /// A notification about something a business sent. It never says what: a locked
-/// screen is for everyone, and a survey's title can give a condition away.
+/// screen is for everyone, and a survey's title can give a condition away. Only
+/// a question that the business allows there is shown, with its answers.
 struct News: Equatable {
+    /// What a tapped answer belongs to (`AppModel.answer`).
+    struct Question: Equatable {
+        var survey: String
+        var round: String
+        var about: SurveyOccasion?
+        var options: [String]
+    }
+
     /// The same for the same thing, so that nothing is announced twice.
     var id: String
     var connection: UUID
@@ -12,6 +21,7 @@ struct News: Equatable {
     var body: String
     /// Nil for now.
     var date: Date?
+    var question: Question?
 }
 
 /// Which notifications there should be, from what the connections hold.
@@ -27,6 +37,14 @@ enum InboxNewsPlan {
             func news(_ id: String, _ body: String, _ date: Date? = nil) -> News {
                 News(id: "\(record.id) \(id)", connection: record.id, title: title, body: body, date: date)
             }
+            func asking(_ round: SurveyRound, _ date: Date? = nil) -> News {
+                var item = news("round \(round.id)", "You have questions to answer.", date)
+                if round.survey.lockScreen == true, let options = round.survey.quickOptions {
+                    item.body = round.survey.questions[0].text
+                    item.question = .init(survey: round.survey.id, round: round.name, about: round.about, options: options)
+                }
+                return item
+            }
             if let message = record.unreadMessages.first {
                 due.append(news("message \(message.id)", "You have a new message."))
             }
@@ -34,14 +52,14 @@ enum InboxNewsPlan {
                 due.append(news("request \(request.id)", "You’re asked to share something more."))
             }
             for round in record.openRounds(at: now, timeZone: timeZone) where round.survey.isSupported {
-                due.append(news("round \(round.id)", "You have questions to answer."))
+                due.append(asking(round))
                 if let again = round.survey.remindedAt, again > round.opensAt {
                     due.append(news(
                         "again \(round.id) \(Int(again.timeIntervalSince1970))", "Your answers are still missing."))
                 }
             }
             for round in record.comingRounds(after: now, timeZone: timeZone) where round.survey.isSupported {
-                coming.append(news("round \(round.id)", "You have questions to answer.", round.opensAt))
+                coming.append(asking(round, round.opensAt))
             }
         }
         return due + coming.sorted { $0.date! < $1.date! }.prefix(limit)
@@ -116,7 +134,29 @@ final class SystemNewsCenter: NewsCenter {
         content.body = item.body
         content.sound = .default
         // What a tap opens (`ReminderTaps`).
-        content.userInfo = ["membership": item.connection.uuidString]
+        var info = ["membership": item.connection.uuidString]
+        if let question = item.question {
+            info["survey"] = question.survey
+            info["round"] = question.round
+            info["about"] = question.about.flatMap { try? JSONEncoder().encode($0) }.map { String(decoding: $0, as: UTF8.self) }
+            content.categoryIdentifier = await category(for: question.options)
+        }
+        content.userInfo = info
         try? await center.add(UNNotificationRequest(identifier: Self.prefix + item.id, content: content, trigger: trigger))
+    }
+
+    /// The answers as buttons, which work while the iPhone is locked. One
+    /// category for each set of answers, so that a notification that is already
+    /// there keeps its own.
+    private func category(for options: [String]) async -> String {
+        let id = "answers " + options.joined(separator: "|")
+        var categories = await center.notificationCategories()
+        guard !categories.contains(where: { $0.identifier == id }) else { return id }
+        categories.insert(UNNotificationCategory(
+            identifier: id, actions: options.map { UNNotificationAction(identifier: $0, title: $0) }, intentIdentifiers: []))
+        center.setNotificationCategories(categories)
+        // iOS has them once it answers.
+        _ = await center.notificationCategories()
+        return id
     }
 }

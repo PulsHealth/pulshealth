@@ -122,4 +122,18 @@ final class AppModel {
         await memberships.answer(request, selection: selection, in: record.id)
         return memberships.problem == nil
     }
+
+    /// An answer tapped on a notification, which may have started the app.
+    func answer(_ option: String, info: [String: String]) async {
+        await start()
+        guard let record = memberships.connections.first(where: { $0.id.uuidString == info["membership"] }), !record.isOver,
+              let survey = record.inbox?.surveys.first(where: { $0.id == info["survey"] }), let round = info["round"],
+              // Not over an answer given in the app meanwhile, which may say more.
+              !record.hasAnswered(survey.id, round: round), let answers = survey.quickAnswer(option) else { return }
+        let about = info["about"].flatMap { try? JSONDecoder().decode(SurveyOccasion.self, from: Data($0.utf8)) }
+        await BackgroundExecution.run("\(AppName.current) answer") {
+            await self.memberships.send(
+                SurveyAnswers(survey, round: round, about: about, person: record.knownAs, answers: answers), in: record.id)
+        }
+    }
 }

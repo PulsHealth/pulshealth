@@ -67,6 +67,8 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     var readThrough: Date?
     var outgoing: [OutgoingAnswers]?
     var answeredRounds: [AnsweredRound]?
+    /// What happened that a survey asks about, until it is answered or closes.
+    var events: [SurveyEvent]?
 
     init(_ application: MemberApplication, joinedAt: Date = Date(), connection: MemberConnection) {
         id = application.id
@@ -202,20 +204,28 @@ extension SyncBatch {
     /// one of the two places. It also keeps two businesses from finding out that
     /// they have the same person, by comparing HealthKit's IDs.
     func withIDs(for user: String) -> SyncBatch {
-        let prefix = Data(user.lowercased().utf8)
-        func id(_ uuid: UUID) -> UUID {
-            let hash = SHA256.hash(data: prefix + withUnsafeBytes(of: uuid.uuid) { Data($0) })
-            var id = hash.withUnsafeBytes { $0.loadUnaligned(as: uuid_t.self) }
-            // Version 8 and the usual variant: a well-formed UUID of one's own making.
-            id.6 = id.6 & 0x0F | 0x80
-            id.8 = id.8 & 0x3F | 0x80
-            return UUID(uuid: id)
-        }
+        func id(_ uuid: UUID) -> UUID { UUID(for: user, uuid) }
         var batch = self
         for i in batch.samples.indices { batch.samples[i].uuid = id(batch.samples[i].uuid) }
         for i in batch.deletions.indices { batch.deletions[i].uuid = id(batch.deletions[i].uuid) }
         for i in batch.routes.indices { batch.routes[i].workoutUUID = id(batch.routes[i].workoutUUID) }
         for i in batch.series.indices { batch.series[i].workoutUUID = id(batch.series[i].workoutUUID) }
         return batch
+    }
+}
+
+extension UUID {
+    /// The ID that one member of one collection has `id` under.
+    init(for user: String, _ id: UUID) {
+        self.init(for: user, withUnsafeBytes(of: id.uuid) { Data($0) })
+    }
+
+    init(for user: String, _ data: Data) {
+        let hash = SHA256.hash(data: Data(user.lowercased().utf8) + data)
+        var id = hash.withUnsafeBytes { $0.loadUnaligned(as: uuid_t.self) }
+        // Version 8 and the usual variant: a well-formed UUID of one's own making.
+        id.6 = id.6 & 0x0F | 0x80
+        id.8 = id.8 & 0x3F | 0x80
+        self.init(uuid: id)
     }
 }

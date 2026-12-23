@@ -42,26 +42,157 @@ struct SurveyCard: View {
     }
 }
 
-/// One question on a page, then all answers once more before they go.
+/// A survey whose first question takes one tap, answered right in the inbox.
+/// Its other questions are for whoever wants to say more.
+struct QuickSurveyCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let round: SurveyRound
+    let options: [String]
+    /// What was just tapped.
+    let chosen: String?
+    let choose: (String) -> Void
+    let addDetails: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                TypeIcon(symbol: icon.symbol, color: icon.color)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: round.survey.questions[0].text).font(.headline)
+                    Text(verbatim: round.about?.words ?? round.survey.title).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            if let chosen {
+                Label { Text(verbatim: chosen).fontWeight(.semibold) } icon: {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                }
+                .accessibilityIdentifier("quick.chosen")
+            } else {
+                // Long words, or large text, go below each other.
+                let fits = !typeSize.isAccessibilitySize && options.allSatisfy { $0.count <= 28 / options.count }
+                let layout = fits ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 8))
+                layout {
+                    ForEach(options, id: \.self) { option in
+                        Button { choose(option) } label: {
+                            Text(verbatim: option).fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 32)
+                        }
+                        // Each a button of its own, not the whole row.
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("quick.\(option)")
+                    }
+                }
+            }
+            if round.survey.questions.count > 1 {
+                Button("Add Details", action: addDetails)
+                    .buttonStyle(.borderless)
+                    .frame(minHeight: 32)
+                    .accessibilityIdentifier("quick.details")
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var icon: (symbol: String, color: Color) {
+        let type = switch round.about?.kind {
+        case "workout", "noWorkout": HealthTypeCatalog.workoutIdentifier
+        case "shortSleep": "HKCategoryTypeIdentifierSleepAnalysis"
+        default: round.survey.when?.type ?? ""
+        }
+        return HealthTypeCatalog.descriptor(for: type).map { ($0.symbol, $0.group.color) } ?? ("checklist", Color.accentColor)
+    }
+}
+
+extension MemberSurvey {
+    /// The answers to the first question, when one tap is all it takes.
+    var quickOptions: [String]? {
+        guard isSupported, let first = questions.first, !questions.dropFirst().contains(where: \.required) else { return nil }
+        switch Question.Kind(rawValue: first.kind) {
+        case .yesno: return [SurveyDraft.yes, SurveyDraft.no]
+        case .choice:
+            guard let options = first.options, (1...4).contains(options.count), first.multiple != true else { return nil }
+            return options
+        default: return nil
+        }
+    }
+
+    /// The answer that one tap gives. Nil for an option that is none.
+    func quickAnswer(_ option: String) -> [SurveyAnswers.Answer]? {
+        guard quickOptions?.contains(option) == true else { return nil }
+        var draft = SurveyDraft(questions: questions)
+        draft.choose(option, questions[0])
+        return draft.answers
+    }
+}
+
+extension SurveyOccasion {
+    /// "Running, today at 8:12 AM, 31 min"
+    var words: String? {
+        func time(_ date: Date) -> String {
+            date.formatted(.dateTime.hour().minute())
+        }
+        switch kind {
+        case "workout":
+            guard let start, let end else { return nil }
+            let minutes = Int(end.timeIntervalSince(start) / 60)
+            return "\(Self.activity(name)), \(Self.day(start)) at \(time(start)), \(minutes) min"
+        case "shortSleep":
+            guard let end else { return nil }
+            return Calendar.current.isDateInToday(end) ? "Last night" : "The night to \(end.formatted(.dateTime.weekday(.wide)))"
+        case "noWorkout": return start.map { "Last workout \(Self.day($0))" }
+        case "reading": return end.map { "\(Self.day($0).capitalized(with: .current)) at \(time($0))" }
+        default: return nil
+        }
+    }
+
+    /// "traditionalStrengthTraining" as people write it.
+    static func activity(_ name: String?) -> String {
+        guard let name, !name.isEmpty, name != "other" else { return "Workout" }
+        let words = name.reduce(into: "") { $0 += $1.isUppercase ? " \($1.lowercased())" : String($1) }
+        return words.prefix(1).uppercased() + words.dropFirst()
+    }
+
+    private static func day(_ date: Date, calendar: Calendar = .current) -> String {
+        if calendar.isDateInToday(date) { return "today" }
+        if calendar.isDateInYesterday(date) { return "yesterday" }
+        let style: Date.FormatStyle = date.timeIntervalSinceNow > -6 * 86_400 ? .dateTime.weekday(.wide) : .dateTime.month().day()
+        return "on " + date.formatted(style)
+    }
+}
+
+/// One question on a page, then all answers once more before they go. A single
+/// question goes at once.
 struct SurveyView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let record: MemberRecord
     let round: SurveyRound
+    private let onSent: () -> Void
+    /// What was answered before this opened.
+    private let given: SurveyDraft
+    private let firstPage: Int
     @State private var draft: SurveyDraft
-    @State private var page = 0
+    @State private var page: Int
     @State private var step = Step.answering
     @State private var asksToClose = false
 
     private enum Step { case answering, sending, sent }
 
-    init(record: MemberRecord, round: SurveyRound) {
+    /// - Parameter chosen: the one tap that was already given.
+    init(record: MemberRecord, round: SurveyRound, chosen: String? = nil, onSent: @escaping () -> Void = {}) {
         self.record = record
         self.round = round
-        _draft = State(initialValue: SurveyDraft(questions: round.survey.questions))
+        self.onSent = onSent
+        var draft = SurveyDraft(questions: round.survey.questions)
+        if let chosen, let first = round.survey.questions.first { draft.choose(chosen, first) }
+        _draft = State(initialValue: draft)
+        given = draft
+        firstPage = chosen == nil ? 0 : 1
+        _page = State(initialValue: firstPage)
     }
 
     private var questions: [MemberSurvey.Question] { round.survey.questions }
+    private var isOnly: Bool { questions.count == 1 }
 
     var body: some View {
         NavigationStack {
@@ -75,8 +206,8 @@ struct SurveyView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if step == .answering {
-                        if page == 0 {
-                            Button("Cancel") { if draft.isEmpty { dismiss() } else { asksToClose = true } }
+                        if page <= firstPage {
+                            Button("Cancel") { if draft == given { dismiss() } else { asksToClose = true } }
                         } else {
                             Button("Back", systemImage: "chevron.backward") { page -= 1 }.labelStyle(.iconOnly)
                         }
@@ -87,7 +218,7 @@ struct SurveyView: View {
                 Button("Discard", role: .destructive) { dismiss() }
             }
         }
-        .interactiveDismissDisabled(step == .sending || (step == .answering && !draft.isEmpty))
+        .interactiveDismissDisabled(step == .sending || (step == .answering && draft != given))
     }
 
     // MARK: - A question
@@ -113,12 +244,14 @@ struct SurveyView: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 4) {
-                Button { page += 1 } label: { Text("Next").frame(maxWidth: .infinity) }
+                Button { isOnly ? send() : (page += 1) } label: {
+                    Text(isOnly ? "Send" : "Next").frame(maxWidth: .infinity)
+                }
                     .filledButtonStyle()
                     .controlSize(.large)
-                    .disabled(draft.value(for: question) == nil)
+                    .disabled(draft.value(for: question) == nil || step == .sending)
                     .accessibilityIdentifier("survey.next")
-                if !question.required {
+                if !question.required, !isOnly {
                     Button("Skip This Question") {
                         draft.clear(question)
                         page += 1
@@ -175,6 +308,7 @@ struct SurveyView: View {
             await model.memberships.send(
                 SurveyAnswers(round, person: record.knownAs, answers: draft.answers), in: record.id)
             step = .sent
+            onSent()
         }
     }
 

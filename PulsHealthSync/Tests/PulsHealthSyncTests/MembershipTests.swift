@@ -161,6 +161,7 @@ private struct Phone {
 
     init(
         _ business: Business, _ invitation: MemberInvitation, knownAs: String = "Rosa Klein", email: String? = nil, joinedAt: Date? = nil, receivesInbox: Bool = false,
+        recentHealth: @escaping @Sendable () -> RecentHealth? = { nil },
         facts: @escaping @Sendable () async -> Void = {}, onChange: @escaping @Sendable (MemberRecord) -> Void = { _ in }
     ) async throws {
         let application = MemberApplication(
@@ -174,7 +175,8 @@ private struct Phone {
                 await facts()
                 return .init(appVersion: "2.8", iosVersion: "27.0", backgroundRefresh: true)
             },
-            accessPolicy: { .free }, receivesInbox: receivesInbox, hasReadings: { _, _ in nil }, onChange: onChange)
+            accessPolicy: { .free }, receivesInbox: receivesInbox, hasReadings: { _, _ in nil },
+            recentHealth: { _ in recentHealth() }, onChange: onChange)
     }
 }
 
@@ -820,6 +822,126 @@ private struct Phone {
         #expect(try open("2027-01-03T23:00:00Z") == [])
         #expect(record.comingRounds(after: try at("2026-12-20T00:00:00Z"), timeZone: rome).map(\.name) == ["w2", "w3"])
         #expect(record.doneRounds.map(\.round) == ["w1"])
+    }
+
+    // MARK: Questions after something happened
+
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Rome")!
+        return calendar
+    }()
+
+    private func at(_ text: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: text)) }
+
+    private func waiting(_ id: String, _ when: [String: Any]) -> [String: Any] {
+        survey([], kind: "yesno").merging(["id": id, "when": when, "lockScreen": true]) { $1 }
+    }
+
+    /// Someone who shares weight, workouts and sleep, with these surveys.
+    private func record(_ surveys: [[String: Any]], items: [MemberInvitation.Item]? = nil) async throws -> MemberRecord {
+        let business = Business()
+        let invited = invitation(items ?? [item(weight), item(workouts), item(sleep)])
+        let phone = try await Phone(business, invited, joinedAt: try at("2026-12-01T08:00:00Z"), receivesInbox: true)
+        business.send(["surveys": surveys], at: 1)
+        await phone.sync.checkIn()
+        var record = await phone.sync.record
+        record.connection.selection = invited.collection.items.map(\.key)
+        record.connection.agreed = record.connection.selection
+        return record
+    }
+
+    @Test func aWorkoutIsAskedAboutOnceUntilTheNextDayEnds() async throws {
+        var record = try await record([
+            waiting("s1", ["kind": "workout"]), waiting("s2", ["kind": "workout", "activities": ["yoga"], "minutes": 20]),
+        ])
+        let end = try at("2026-12-18T07:00:00Z")
+        let run = RecentHealth.Reading(start: end.addingTimeInterval(-1_800), end: end, name: "running")
+        let yoga = RecentHealth.Reading(start: end.addingTimeInterval(-9_000), end: end.addingTimeInterval(-8_400), name: "yoga")
+        var recent = RecentHealth()
+        recent.workouts = [run, yoga]
+        let now = end.addingTimeInterval(60)
+        record.notice(recent, at: now, calendar: calendar)
+        let open = record.openRounds(at: now)
+        #expect(open.map(\.survey.id) == ["s1"], "ten minutes of yoga are not twenty")
+        let round = try #require(open.first)
+        #expect(round.about?.name == "running")
+        #expect(round.about?.id == UUID(for: user, run.id), "the ID its server knows")
+        #expect(round.name == "event-\(UUID(for: user, run.id).uuidString)")
+        #expect(record.openRounds(at: try at("2026-12-19T22:59:00Z")).count == 1)
+        #expect(record.openRounds(at: try at("2026-12-19T23:00:00Z")).isEmpty)
+
+        record.outgoing = [OutgoingAnswers(answers: SurveyAnswers(round, person: "Rosa Klein", answers: []))]
+        record.notice(recent, at: now, calendar: calendar)
+        #expect(record.openRounds(at: now).isEmpty)
+        #expect(record.events?.isEmpty == true, "nothing of it is kept")
+    }
+
+    @Test func onlyWhatThePersonSharesIsLookedAt() async throws {
+        let record = try await record(
+            [waiting("s1", ["kind": "workout"]), waiting("s2", ["kind": "shortSleep", "hours": 6]),
+             waiting("s3", ["kind": "reading", "type": weight]), waiting("s4", ["kind": "anytime"]),
+             waiting("s5", ["kind": "fullMoon"])],
+            items: [item(weight), item(dailySteps)])
+        #expect(record.awaited.map(\.kind) == ["reading"])
+        #expect(record.logCards.map(\.id) == ["s4"])
+        #expect(record.openRounds().isEmpty)
+    }
+
+    @Test func aShortNightAndDaysWithoutAWorkout() async throws {
+        var record = try await record([
+            waiting("s1", ["kind": "shortSleep", "hours": 6]), waiting("s2", ["kind": "noWorkout", "days": 5]),
+        ])
+        let wake = try at("2026-12-18T06:00:00Z")
+        func night(_ hours: Double) -> SleepNight {
+            SleepNight(
+                day: calendar.startOfDay(for: wake), start: wake.addingTimeInterval(-hours * 3_600), end: wake, inBed: 0,
+                stages: [.core: hours * 3_600])
+        }
+        var recent = RecentHealth()
+        for (hours, asked) in [(5.0, true), (6.5, false), (1.0, false)] {
+            recent.night = night(hours)
+            record.notice(recent, at: wake, calendar: calendar)
+            #expect(record.openRounds(at: wake).isEmpty, "they may fall asleep again")
+            #expect(record.openRounds(at: wake.addingTimeInterval(3_600)).isEmpty != asked, "\(hours) hours")
+        }
+        #expect(record.comingRounds(after: wake).isEmpty, "without any workout nothing is known")
+
+        recent.workouts = [.init(start: wake, end: wake)]
+        record.notice(recent, at: wake, calendar: calendar)
+        #expect(record.comingRounds(after: wake).map(\.opensAt) == [try at("2026-12-23T09:00:00Z")], "10 AM in Rome")
+        // Another workout moves it.
+        recent.workouts.insert(.init(start: wake, end: wake.addingTimeInterval(86_400)), at: 0)
+        record.notice(recent, at: wake, calendar: calendar)
+        #expect(record.comingRounds(after: wake).map(\.opensAt) == [try at("2026-12-24T09:00:00Z")])
+    }
+
+    @Test func onlyTheBusinessHearsOfAnEvent() async throws {
+        let business = Business()
+        var recent = RecentHealth()
+        recent.readings[weight] = .init(start: Date(), end: Date())
+        let seen = recent
+        let phone = try await Phone(
+            business, asked, joinedAt: Date(timeIntervalSinceNow: -7_200), receivesInbox: true, recentHealth: { seen })
+        business.send(["surveys": [waiting("s1", ["kind": "reading", "type": weight]), waiting("s2", ["kind": "anytime"])]], at: 1)
+        await phone.sync.checkIn()
+        await phone.sync.noticeEvents()
+        let record = await phone.sync.record
+        let round = try #require(record.openRounds().first)
+        let log = SurveyRound(logging: try #require(record.logCards.first))
+        business.answerSurveys(with: 503)
+        for round in [round, log] {
+            await phone.sync.send(SurveyAnswers(round, person: "Rosa Klein", answers: [.init(round.survey.questions[0], .yes(true))]))
+        }
+        #expect(await phone.sync.record.hasUnsentAnswers)
+        business.answerSurveys(with: 200)
+        await phone.sync.send(SurveyAnswers(round, person: "Rosa Klein", answers: [.init(round.survey.questions[0], .yes(false))]))
+        #expect(await phone.sync.record.hasUnsentAnswers == false)
+        let abouts = business.bodies("/v1/surveys").suffix(2).compactMap { ($0["about"] as? [String: Any])?["kind"] as? String }
+        #expect(Set(abouts) == ["reading", "anytime"])
+        #expect(!business.paths.contains { $0.hasSuffix("/done") })
+        #expect(await phone.sync.record.openRounds().isEmpty)
+        #expect(await phone.sync.record.logCards.count == 1)
     }
 
     @Test func aQuestionOfALaterVersionIsNotAsked() async throws {

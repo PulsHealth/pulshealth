@@ -41,6 +41,7 @@ final class MembershipModel {
     /// is still closing can come up without its title.
     var pageToOpen: UUID? { isInvitationOnScreen ? nil : connectionToOpen }
 
+    typealias RecentHealthReader = @Sendable ([MemberSurvey.When]) async -> RecentHealth?
     typealias Authorize = @MainActor (ExportSelection) async -> Void
     @ObservationIgnored var accessPolicy: @MainActor @Sendable () async -> SyncAccessPolicy = { .free }
     @ObservationIgnored private let directory: URL
@@ -50,6 +51,7 @@ final class MembershipModel {
     @ObservationIgnored private var startup: Task<Void, Never>?
     @ObservationIgnored private var isKeepingAwake = false
     @ObservationIgnored private let receivesInbox: Bool
+    @ObservationIgnored private let recentHealth: RecentHealthReader?
     /// Runs after any change to a connection, once all of them have been read.
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
     @ObservationIgnored private var hasReadAll = false
@@ -58,12 +60,14 @@ final class MembershipModel {
         directory: URL = .applicationSupportDirectory.appending(path: "Memberships", directoryHint: .isDirectory),
         tokens: @escaping @Sendable (String) -> any TokenStore = MembershipModel.makeTokenStore,
         client: @escaping @Sendable (String) -> MemberClient = MembershipModel.makeClient,
-        receivesInbox: Bool = false
+        receivesInbox: Bool = false,
+        recentHealth: RecentHealthReader? = MembershipModel.makeRecentHealth()
     ) {
         self.directory = directory
         self.tokens = tokens
         self.client = client
         self.receivesInbox = receivesInbox
+        self.recentHealth = recentHealth
     }
 
     /// `scripts/business-demo.sh`, on the Mac that runs the simulator.
@@ -78,6 +82,14 @@ final class MembershipModel {
         if PreviewBusiness.isInUse { return PreviewBusiness.client(host) }
         #endif
         return MemberClient(host: host, scheme: host == demoHost ? "http" : "https")
+    }
+
+    /// Nil for what HealthKit has.
+    nonisolated static func makeRecentHealth() -> RecentHealthReader? {
+        #if DEBUG && targetEnvironment(simulator)
+        if PreviewBusiness.isInUse { return PreviewBusiness.recentHealth }
+        #endif
+        return nil
     }
 
     nonisolated static func makeTokenStore(_ account: String) -> any TokenStore {
@@ -180,7 +192,7 @@ final class MembershipModel {
             record: record, directory: folder(id), memberToken: memberToken(id), serverToken: serverToken(id),
             client: client(record.host), facts: Self.facts,
             accessPolicy: { [weak self] in await self?.accessPolicy() ?? .free },
-            receivesInbox: receivesInbox,
+            receivesInbox: receivesInbox, recentHealth: recentHealth,
             onChange: { [weak self] _ in Task { @MainActor [weak self] in await self?.refresh(id) } })
         show(record)
     }

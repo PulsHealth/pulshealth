@@ -43,6 +43,15 @@ final class PreviewBusiness: URLProtocol {
         }
     }
 
+    /// A run this morning, for the question that waits for a workout.
+    static let recentHealth: @Sendable ([MemberSurvey.When]) async -> RecentHealth? = { _ in
+        // Of today, or nothing is asked about it.
+        let end = max(Date().addingTimeInterval(-40 * 60), Calendar.current.startOfDay(for: Date()))
+        var recent = RecentHealth()
+        recent.workouts = [.init(id: UUID(uuidString: "5EA4D000-0000-4000-8000-000000000002")!, start: end.addingTimeInterval(-31 * 60), end: end, name: "running")]
+        return recent
+    }
+
     static var tokenCount: Int { lock.withLock { stores.values.filter { (try? $0.token()) != nil }.count } }
 
     static func reset() {
@@ -160,7 +169,47 @@ final class PreviewBusiness: URLProtocol {
                     ],
                 ],
                 "rounds": [round(0), round(7)], "remindedAt": NSNull(),
-            ] as [String: Any]],
+            ] as [String: Any], afterWorkout, painLog, energyLog],
+        ]
+    }
+
+    private static var afterWorkout: [String: Any] {
+        [
+            "id": "s2", "title": "After a workout", "rounds": [Any](), "when": ["kind": "workout", "minutes": 10], "lockScreen": true,
+            "questions": [
+                [
+                    "id": "q1", "kind": "choice", "text": "How did it feel?", "options": ["Easy", "Good", "Hard"],
+                    "multiple": false, "required": true,
+                ],
+                ["id": "q2", "kind": "yesno", "text": "Did anything hurt?", "required": false],
+                ["id": "q3", "kind": "text", "text": "Anything to add?", "required": false],
+            ],
+        ]
+    }
+
+    private static var painLog: [String: Any] {
+        [
+            "id": "s3", "title": "Pain or injury", "rounds": [Any](), "when": ["kind": "anytime"],
+            "questions": [
+                [
+                    "id": "q1", "kind": "choice", "text": "Where does it hurt?", "options": ["Foot", "Knee", "Hip", "Back", "Shoulder"],
+                    "multiple": true, "required": true,
+                ],
+                [
+                    "id": "q2", "kind": "scale", "text": "How bad is it?", "required": true, "min": 1, "max": 10,
+                    "minLabel": "hardly there", "maxLabel": "can’t train",
+                ],
+            ],
+        ]
+    }
+
+    private static var energyLog: [String: Any] {
+        [
+            "id": "s4", "title": "Energy today", "rounds": [Any](), "when": ["kind": "anytime"],
+            "questions": [[
+                "id": "q1", "kind": "choice", "text": "How much energy do you have?", "options": ["Low", "Normal", "High"],
+                "multiple": false, "required": true,
+            ]],
         ]
     }
 
