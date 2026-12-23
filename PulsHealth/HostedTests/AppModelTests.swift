@@ -412,7 +412,7 @@ final class AppModelTests: XCTestCase {
         new.includeWorkoutRoutes = !old.includeWorkoutRoutes
         let copy = SyncSettingsChanges(from: old, to: new).lines.joined(separator: " ")
         XCTAssertTrue(copy.contains("Batch size"))
-        XCTAssertTrue(copy.contains("Workout routes"))
+        XCTAssertTrue(copy.contains("Workout route"))
         XCTAssertTrue(copy.contains("credentials updated"))
         XCTAssertFalse(copy.contains("private-test-token"))
     }

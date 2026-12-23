@@ -264,12 +264,15 @@ Sources/
 │                         "incomplete" section, what CSV left out) → a
 │                         UIActivityViewController share sheet, whose
 │                         completion is what deletes the staged copy.
-├── Export/
-│   └── ExportTypePickerView.swift  Export → Raw Samples: the Raw Samples
-│                           picker's shape (categories, per-category lists,
-│                           search) with checkmarks rather than toggles, over
-│                           the export's own draft — nothing chosen here
-│                           touches the sync selection.
+├── Design/DataPicker.swift  Choosing types, the same everywhere: categories
+│                         open in place, a tap chooses, search and quick
+│                         choices on top. RawSamplesPicker and
+│                         AggregatesPicker are it over a server's staged
+│                         config or the export's draft (AggregateScope); a
+│                         chosen type in Aggregates has a menu of what
+│                         HealthKit allows for it (several may be ticked;
+│                         More Options… opens its page). Ask for data uses it
+│                         with one amount per type.
 ├── ExportModel.swift     @MainActor @Observable, owned by AppModel: the draft
 │                         (types, aggregates, workout switches, range, format,
 │                         zip — with an initially empty selection), the run
@@ -293,7 +296,7 @@ Sources/
 │                         empty, Match Raw Samples), each showing five rows
 │                         until Show All; pull-to-refresh and the error alert;
 │                         then rows to Connection settings and Activity, and
-│                         Pause and Remove connection at the end. The
+│                         Pause and Remove Connection at the end. The
 │                         PendingChangesBar sits on this tab.
 ├── ServerSettingsView.swift  Connections → Database: Your Own Server first, then
 │                         PulsHealth Managed Server (none checked until
@@ -334,11 +337,8 @@ Sources/
 │                         gap, expired/interrupted count, per-trigger rollups, a
 │                         recent-wakes list. ActivityView exports wakes
 │                         (CSV+JSON) + the event log (JSON) for offline analysis.
-├── RawSamplesPickerView.swift  Connections → Raw Samples → Edit: ~80 types grouped
-│                         by category, every one a switch (raw samples only;
-│                         workout routes and enhanced data under Workouts);
-│                         All Types / Common Set / None. Also TypePresets and
-│                         the PendingChangesBar ("2 raw types · 1 aggregated
+├── RawSamplesPickerView.swift  TypePresets (the Common Set) and the
+│                         PendingChangesBar ("2 raw types · 1 aggregated
 │                         type").
 ├── Aggregates/           Built once, over an AggregateScope: Sync's staged
 │   │                     config or the export's draft (AppModel.editAggregates).
@@ -347,12 +347,6 @@ Sources/
 │   ├── AggregateScope.swift  The scope, the edit helper, and Sync's status
 │   │                       line per aggregate (Waiting for Apply, Up to date,
 │   │                       Catching up, an error).
-│   ├── AggregatesPickerView.swift  The measurements by category, searchable;
-│   │                       Calendar-style rows: tap adds the type with its
-│   │                       daily default (sum for cumulative, average for
-│   │                       discrete, 1 day, all devices) or removes it (asking
-│   │                       first when it has more), ⓘ opens its page. •••:
-│   │                       Match Raw Samples, All Measurements, None.
 │   ├── AggregateTypeView.swift  A type's aggregates: one row each, its menu
 │   │                       Value / Every / Devices (checkmarks; only legal
 │   │                       functions; choices that would duplicate another
@@ -467,7 +461,7 @@ Sources/
                           real sync state.
 
 HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
-                          required to execute statistics queries): probes all 378
+                          required to execute statistics queries): probes all 714
                           aggregate type×function combos behind an ObjC exception
                           catcher and fails on any mismatch with the library's
                           allowedAggregateFunctions — run on every new iOS runtime.
@@ -631,12 +625,15 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   A partial export (`isComplete == false`) is shown as
   **Export incomplete** with the types that failed, and says so when the app
   left the foreground during the run, since a locked phone is the usual cause.
-  Export is refused while a backfill runs, and Start Initial Backfill while an
+  The finished screen has Share, New Export (after a partial export Try Again,
+  which keeps the selection) and a Details page with the numbers. A complete
+  export empties the selection, so the next one starts fresh.
+  Export is refused while a backfill runs, and Send History Now while an
   export does: they are the same sweep over the same store.
   **The staged files are short-lived by construction**, which the privacy
   policy relies on: they live under `HealthExporter.stagingRoot` in the
   temporary directory, and are deleted at every launch (`AppModel.init`), when
-  another export starts, on Delete Export, and when the share sheet's
+  another export starts, on New Export, and when the share sheet's
   completion handler reports `completed` — which is why the screen uses
   `UIActivityViewController` rather than `ShareLink`, which has no callback.
   A dismissed sheet deletes nothing. Copy is excluded from the sheet: it would
@@ -665,12 +662,12 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   bucket inside its settle delay uploads on the next trigger after it settles;
   recent buckets are recomputed each run, so late Watch data self-corrects.
 - Backfill on iOS 26 runs as a `BGContinuedProcessingTask` (system progress UI,
-  survives backgrounding): Start Initial Backfill, and a whole-history Apply
+  survives backgrounding): Send History Now, and a whole-history Apply
   (the first one for a server).
   Adding a type in either picker backfills inline; earlier iOS keeps backfill
   foreground-resumable. From submission until the task shows up (a type
   backfilling, or its wake ending) `AppModel.continuedBackfillPending` counts
-  as `backfillActive`, so Sync Now and a second Start Initial Backfill wait.
+  as `backfillActive`, so Sync Now and a second Send History Now wait.
   The task checks for a locked device first, like the catch-up task, and
   stops once HealthKit reports its database locked mid-run; either way the
   wake is `skippedLocked` and the task still completes successfully. Every sync the app starts itself holds a

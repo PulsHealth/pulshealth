@@ -221,7 +221,7 @@ it shares one `puls-export-<yyyyMMdd-HHmmss>.zip` holding a folder of that
 name with the same files, unchanged. iOS's own archiver (`NSFileCoordinator`)
 builds the zip after the files are written, so the manifest's byte counts are
 the uncompressed sizes. The app deletes its staged copy once the share sheet
-reports the files were handed over, when you tap Delete Export, when you
+reports the files were handed over, when you tap New Export, when you
 start another export, and at every launch — so save the files somewhere
 before moving on.
 

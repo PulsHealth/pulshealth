@@ -73,7 +73,7 @@ struct ConnectionsView: View {
                         Label("Sharing unavailable", systemImage: "exclamationmark.circle").font(.headline)
                         Text(problem).font(.subheadline).foregroundStyle(.secondary)
                         HStack {
-                            Button("Try again") { Task { await model.sharing.refresh() } }
+                            Button("Try Again") { Task { await model.sharing.refresh() } }
                             NavigationLink("Account", value: SyncRoute.account)
                         }.buttonStyle(.bordered)
                     }
@@ -268,8 +268,8 @@ struct ConnectionRouteView: View {
             if let enrollment = model.sharing.enrollments.first(where: { $0.id == id }) { ConnectionDeletionView(enrollment: enrollment) }
         case .server(let scan, let choice): ServerSettingsView(scanOnArrival: scan, preferred: choice)
         case .person(let id): InvitedPersonView(userID: id)
-        case .rawSamples: RawSamplesPickerView()
-        case .aggregates: AggregatesPickerView(scope: .sync)
+        case .rawSamples: RawSamplesPicker(scope: .sync)
+        case .aggregates: AggregatesPicker(scope: .sync)
         case .activity: ActivityView()
         case .type(let id): if let status = model.statuses.first(where: { $0.id == id }) { TypeDetailView(status: status) }
         case .aggregateType(let id): if let descriptor = HealthTypeCatalog.descriptor(for: id) { AggregateTypeView(descriptor: descriptor, scope: .sync) }

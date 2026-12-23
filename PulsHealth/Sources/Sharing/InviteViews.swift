@@ -199,40 +199,40 @@ private struct InvitedDataPicker: View {
     @Binding var selection: SetupSelection
     /// How the person sends each type, which is how it is asked for.
     let usual: SetupSelection
-    @State private var search = ""
-    /// Fixed while the page is open, so that no row moves under a finger.
-    @State private var first: Set<String> = []
-
-    private var types: [HealthTypeDescriptor] {
-        let matches = HealthTypeCatalog.all.filter { search.isEmpty || $0.matchesSearch(search) }
-        return matches.filter { first.contains($0.identifier) } + matches.filter { !first.contains($0.identifier) }
-    }
 
     var body: some View {
-        List(types) { type in
-            let isIncluded = selection.typeIdentifiers.contains(type.identifier)
-            Toggle(isOn: Binding(
-                get: { isIncluded },
-                set: { selection = selection.setting(type.identifier, included: $0, usual: usual) }
-            )) {
-                LinkDataRow(
-                    icon: TypeIcon(type), name: type.displayName,
-                    detail: isIncluded ? selection.detail(for: type.identifier) : nil)
-            }
-            if type.identifier == HealthTypeCatalog.workoutIdentifier, isIncluded {
-                Toggle(isOn: Binding(
-                    get: { selection.includesRoutes }, set: { selection = selection.setting(routes: $0) }
-                )) {
-                    LinkDataRow(
-                        icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
-                        name: "GPS routes", detail: nil)
+        DataPicker(
+            title: "What they send",
+            types: HealthTypeCatalog.all,
+            isChosen: { selection.typeIdentifiers.contains($0) },
+            choose: choose,
+            summary: { selection.detail(for: $0) },
+            trailing: { _ in EmptyView() },
+            extras: { type in
+                if type.identifier == HealthTypeCatalog.workoutIdentifier {
+                    Toggle("GPS routes", isOn: Binding(
+                        get: { selection.includesRoutes }, set: { selection = selection.setting(routes: $0) }))
                 }
-            }
+            },
+            choices: {
+                Button("Same as Mine", systemImage: "person") { selection = usual }
+                    .disabled(selection == usual || usual.typeIdentifiers.isEmpty)
+                Button("Common Set", systemImage: "star") { choose(Array(TypePresets.common), true) }
+                Button("All Types", systemImage: "checkmark.circle") {
+                    choose(HealthTypeCatalog.all.map(\.identifier), true)
+                }
+                Button("None", systemImage: "xmark.circle", role: .destructive) {
+                    choose(Array(selection.typeIdentifiers), false)
+                }
+                .disabled(selection.typeIdentifiers.isEmpty)
+            })
+    }
+
+    private func choose(_ types: [String], _ on: Bool) {
+        // One already chosen stays as it is: workouts would lose their routes.
+        for type in types where selection.typeIdentifiers.contains(type) != on {
+            selection = selection.setting(type, included: on, usual: usual)
         }
-        .navigationTitle("What they send")
-        .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
-        .onAppear { if first.isEmpty { first = selection.typeIdentifiers } }
     }
 }
 

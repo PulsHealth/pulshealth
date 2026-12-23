@@ -11,6 +11,8 @@ public struct HealthTypeDescriptor: Identifiable, Sendable, Hashable {
         case sleep = "Sleep"
         case nutrition = "Nutrition"
         case vitals = "Vitals"
+        case symptoms = "Symptoms"
+        case cycle = "Cycle Tracking"
         case workouts = "Workouts"
         case other = "Other"
 
@@ -26,6 +28,8 @@ public struct HealthTypeDescriptor: Identifiable, Sendable, Hashable {
             case .sleep: "sleep"
             case .nutrition: "nutrition"
             case .vitals: "vitals"
+            case .symptoms: "symptoms"
+            case .cycle: "cycle"
             case .workouts: "workouts"
             case .other: "other"
             }
@@ -343,6 +347,30 @@ public enum HealthTypeCatalog {
         q(.swimmingStrokeCount, "Swimming Strokes", "count", .activity, perDay: 5),
         q(.vo2Max, "VO₂ Max", "ml/kg*min", .activity, perDay: 1),
         q(.physicalEffort, "Physical Effort", "kcal/hr*kg", .activity, perDay: 100),
+        q(.cyclingFunctionalThresholdPower, "Cycling Threshold Power", "W", .activity, perDay: 1),
+        q(.distanceDownhillSnowSports, "Downhill Snow Sports Distance", "m", .activity, perDay: 20),
+        q("HKQuantityTypeIdentifierDistanceCrossCountrySkiing", "Cross-Country Skiing Distance", "m", .activity, perDay: 20,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        q("HKQuantityTypeIdentifierCrossCountrySkiingSpeed", "Cross-Country Skiing Speed", "m/s", .activity, perDay: 20,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        q("HKQuantityTypeIdentifierDistanceRowing", "Rowing Distance", "m", .activity, perDay: 20,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        q("HKQuantityTypeIdentifierRowingSpeed", "Rowing Speed", "m/s", .activity, perDay: 20,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        q("HKQuantityTypeIdentifierDistancePaddleSports", "Paddle Sports Distance", "m", .activity, perDay: 20,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        q("HKQuantityTypeIdentifierPaddleSportsSpeed", "Paddle Sports Speed", "m/s", .activity, perDay: 20,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        q("HKQuantityTypeIdentifierDistanceSkatingSports", "Skating Distance", "m", .activity, perDay: 20,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        q(.distanceWheelchair, "Wheelchair Distance", "m", .activity, perDay: 100),
+        q(.pushCount, "Wheelchair Pushes", "count", .activity, perDay: 100),
+        q(.underwaterDepth, "Underwater Depth", "m", .activity, perDay: 50),
+        q(.waterTemperature, "Water Temperature", "degC", .activity, perDay: 20),
+        q(.appleWalkingSteadiness, "Walking Steadiness", "%", .activity, perDay: 1),
+        q(.sixMinuteWalkTestDistance, "Six-Minute Walk Distance", "m", .activity, perDay: 1),
+        q(.stairAscentSpeed, "Stair Climbing Speed", "m/s", .activity, perDay: 5),
+        q(.stairDescentSpeed, "Stair Descent Speed", "m/s", .activity, perDay: 5),
 
         // Heart
         q(.heartRate, "Heart Rate", "count/min", .heart, perDay: 3500),
@@ -362,17 +390,27 @@ public enum HealthTypeCatalog {
         q(.leanBodyMass, "Lean Body Mass", "kg", .body, perDay: 1),
         q(.height, "Height", "m", .body, perDay: 1),
         q(.waistCircumference, "Waist Circumference", "m", .body, perDay: 1),
+        q("HKQuantityTypeIdentifierHipCircumference", "Hip Circumference", "m", .body, perDay: 1,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(27, 3)),
         q(.bodyTemperature, "Body Temperature", "degC", .body, perDay: 1),
         q(.basalBodyTemperature, "Basal Body Temperature", "degC", .body, perDay: 1),
         q(.appleSleepingWristTemperature, "Wrist Temperature (Sleep)", "degC", .sleep, perDay: 1),
+        q("HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances", "Breathing Disturbances (Sleep)", "count", .sleep, perDay: 1,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
 
         // Respiratory / vitals
         q(.respiratoryRate, "Respiratory Rate", "count/min", .respiratory, perDay: 120),
         q(.oxygenSaturation, "Blood Oxygen", "%", .respiratory, perDay: 30),
+        q(.forcedVitalCapacity, "Forced Vital Capacity", "L", .respiratory, perDay: 1),
+        q(.forcedExpiratoryVolume1, "Forced Expiratory Volume (1 sec)", "L", .respiratory, perDay: 1),
+        q(.peakExpiratoryFlowRate, "Peak Expiratory Flow", "L/min", .respiratory, perDay: 2),
+        q(.inhalerUsage, "Inhaler Usage", "count", .respiratory, perDay: 2),
         q(.bloodPressureSystolic, "Blood Pressure (Systolic)", "mmHg", .vitals, perDay: 2),
         q(.bloodPressureDiastolic, "Blood Pressure (Diastolic)", "mmHg", .vitals, perDay: 2),
         q(.bloodGlucose, "Blood Glucose", "mg/dL", .vitals, perDay: 10),
         q(.bloodAlcoholContent, "Blood Alcohol Content", "%", .vitals, perDay: 1),
+        q(.insulinDelivery, "Insulin Delivery", "IU", .vitals, perDay: 20),
+        q(.electrodermalActivity, "Electrodermal Activity", "mcS", .vitals, perDay: 20),
         q(.numberOfTimesFallen, "Falls", "count", .vitals, perDay: 1),
         q(.environmentalAudioExposure, "Environmental Sound", "dBASPL", .other, perDay: 50),
         q(.headphoneAudioExposure, "Headphone Audio", "dBASPL", .other, perDay: 30),
@@ -390,7 +428,40 @@ public enum HealthTypeCatalog {
         q(.dietarySodium, "Sodium", "mg", .nutrition, perDay: 5),
         q(.dietaryCaffeine, "Caffeine", "mg", .nutrition, perDay: 3),
         q(.dietaryWater, "Water", "mL", .nutrition, perDay: 8),
+        q(.numberOfAlcoholicBeverages, "Alcoholic Drinks", "count", .nutrition, perDay: 1),
+        q(.dietaryFatSaturated, "Saturated Fat", "g", .nutrition, perDay: 5),
+        q(.dietaryFatMonounsaturated, "Monounsaturated Fat", "g", .nutrition, perDay: 5),
+        q(.dietaryFatPolyunsaturated, "Polyunsaturated Fat", "g", .nutrition, perDay: 5),
+        q(.dietaryCholesterol, "Dietary Cholesterol", "mg", .nutrition, perDay: 5),
+        q(.dietaryVitaminA, "Vitamin A", "mcg", .nutrition, perDay: 5),
+        q(.dietaryThiamin, "Thiamin (Vitamin B1)", "mg", .nutrition, perDay: 5),
+        q(.dietaryRiboflavin, "Riboflavin (Vitamin B2)", "mg", .nutrition, perDay: 5),
+        q(.dietaryNiacin, "Niacin (Vitamin B3)", "mg", .nutrition, perDay: 5),
+        q(.dietaryPantothenicAcid, "Pantothenic Acid (Vitamin B5)", "mg", .nutrition, perDay: 5),
+        q(.dietaryVitaminB6, "Vitamin B6", "mg", .nutrition, perDay: 5),
+        q(.dietaryBiotin, "Biotin (Vitamin B7)", "mcg", .nutrition, perDay: 5),
+        q(.dietaryFolate, "Folate (Vitamin B9)", "mcg", .nutrition, perDay: 5),
+        q(.dietaryVitaminB12, "Vitamin B12", "mcg", .nutrition, perDay: 5),
+        q(.dietaryVitaminC, "Vitamin C", "mg", .nutrition, perDay: 5),
+        q(.dietaryVitaminD, "Vitamin D", "mcg", .nutrition, perDay: 5),
+        q(.dietaryVitaminE, "Vitamin E", "mg", .nutrition, perDay: 5),
+        q(.dietaryVitaminK, "Vitamin K", "mcg", .nutrition, perDay: 5),
+        q(.dietaryCalcium, "Calcium", "mg", .nutrition, perDay: 5),
+        q(.dietaryChloride, "Chloride", "mg", .nutrition, perDay: 5),
+        q(.dietaryChromium, "Chromium", "mcg", .nutrition, perDay: 5),
+        q(.dietaryCopper, "Copper", "mcg", .nutrition, perDay: 5),
+        q(.dietaryIodine, "Iodine", "mcg", .nutrition, perDay: 5),
+        q(.dietaryIron, "Iron", "mg", .nutrition, perDay: 5),
+        q(.dietaryMagnesium, "Magnesium", "mg", .nutrition, perDay: 5),
+        q(.dietaryManganese, "Manganese", "mg", .nutrition, perDay: 5),
+        q(.dietaryMolybdenum, "Molybdenum", "mcg", .nutrition, perDay: 5),
+        q(.dietaryPhosphorus, "Phosphorus", "mg", .nutrition, perDay: 5),
+        q(.dietaryPotassium, "Potassium", "mg", .nutrition, perDay: 5),
+        q(.dietarySelenium, "Selenium", "mcg", .nutrition, perDay: 5),
+        q(.dietaryZinc, "Zinc", "mg", .nutrition, perDay: 5),
     ]
+    // nikeFuel is deliberately absent: the product it counts for is discontinued.
+    //
     // workoutEffortScore / estimatedWorkoutEffortScore are deliberately absent:
     // iOS never lists them in the read-authorization sheet (FB15315876), so any
     // request containing them leaves statusForAuthorizationRequest stuck at
@@ -439,5 +510,73 @@ public enum HealthTypeCatalog {
         c(.headphoneAudioExposureEvent, "Loud Headphone Events", .other, perDay: 1),
         c(sleepApneaEventIdentifier, "Sleep Apnea Events", .sleep, perDay: 1,
           minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        c(.appleWalkingSteadinessEvent, "Walking Steadiness Events", .activity, perDay: 1),
+        c("HKCategoryTypeIdentifierHypertensionEvent", "Hypertension Events", .heart, perDay: 1,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(26, 2)),
+
+        // Symptoms: what a person logs, with a severity for most of them.
+        c(.abdominalCramps, "Abdominal Cramps", .symptoms, perDay: 1),
+        c(.acne, "Acne", .symptoms, perDay: 1),
+        c(.appetiteChanges, "Appetite Changes", .symptoms, perDay: 1),
+        c(.bladderIncontinence, "Bladder Incontinence", .symptoms, perDay: 1),
+        c(.bloating, "Bloating", .symptoms, perDay: 1),
+        c(.breastPain, "Breast Pain", .symptoms, perDay: 1),
+        c(.chestTightnessOrPain, "Chest Tightness or Pain", .symptoms, perDay: 1),
+        c(.chills, "Chills", .symptoms, perDay: 1),
+        c(.constipation, "Constipation", .symptoms, perDay: 1),
+        c(.coughing, "Coughing", .symptoms, perDay: 1),
+        c(.diarrhea, "Diarrhea", .symptoms, perDay: 1),
+        c(.dizziness, "Dizziness", .symptoms, perDay: 1),
+        c(.drySkin, "Dry Skin", .symptoms, perDay: 1),
+        c(.fainting, "Fainting", .symptoms, perDay: 1),
+        c(.fatigue, "Fatigue", .symptoms, perDay: 1),
+        c(.fever, "Fever", .symptoms, perDay: 1),
+        c(.generalizedBodyAche, "Body and Muscle Ache", .symptoms, perDay: 1),
+        c(.hairLoss, "Hair Loss", .symptoms, perDay: 1),
+        c(.headache, "Headache", .symptoms, perDay: 1),
+        c(.heartburn, "Heartburn", .symptoms, perDay: 1),
+        c(.hotFlashes, "Hot Flashes", .symptoms, perDay: 1),
+        c(.lossOfSmell, "Loss of Smell", .symptoms, perDay: 1),
+        c(.lossOfTaste, "Loss of Taste", .symptoms, perDay: 1),
+        c(.lowerBackPain, "Lower Back Pain", .symptoms, perDay: 1),
+        c(.memoryLapse, "Memory Lapse", .symptoms, perDay: 1),
+        c(.moodChanges, "Mood Changes", .symptoms, perDay: 1),
+        c(.nausea, "Nausea", .symptoms, perDay: 1),
+        c(.nightSweats, "Night Sweats", .symptoms, perDay: 1),
+        c(.pelvicPain, "Pelvic Pain", .symptoms, perDay: 1),
+        c(.rapidPoundingOrFlutteringHeartbeat, "Rapid or Fluttering Heartbeat", .symptoms, perDay: 1),
+        c(.runnyNose, "Runny Nose", .symptoms, perDay: 1),
+        c(.shortnessOfBreath, "Shortness of Breath", .symptoms, perDay: 1),
+        c(.sinusCongestion, "Sinus Congestion", .symptoms, perDay: 1),
+        c(.skippedHeartbeat, "Skipped Heartbeat", .symptoms, perDay: 1),
+        c(.sleepChanges, "Sleep Changes", .symptoms, perDay: 1),
+        c(.soreThroat, "Sore Throat", .symptoms, perDay: 1),
+        c(.vaginalDryness, "Vaginal Dryness", .symptoms, perDay: 1),
+        c(.vomiting, "Vomiting", .symptoms, perDay: 1),
+        c(.wheezing, "Wheezing", .symptoms, perDay: 1),
+
+        // Cycle, pregnancy and sexual health.
+        c(.menstrualFlow, "Menstrual Flow", .cycle, perDay: 1),
+        c(.intermenstrualBleeding, "Spotting", .cycle, perDay: 1),
+        c(.cervicalMucusQuality, "Cervical Mucus Quality", .cycle, perDay: 1),
+        c(.ovulationTestResult, "Ovulation Test Result", .cycle, perDay: 1),
+        c(.progesteroneTestResult, "Progesterone Test Result", .cycle, perDay: 1),
+        c(.pregnancyTestResult, "Pregnancy Test Result", .cycle, perDay: 1),
+        c(.sexualActivity, "Sexual Activity", .cycle, perDay: 1),
+        c(.contraceptive, "Contraceptive Use", .cycle, perDay: 1),
+        c(.pregnancy, "Pregnancy", .cycle, perDay: 1),
+        c(.lactation, "Lactation", .cycle, perDay: 1),
+        c("HKCategoryTypeIdentifierBleedingDuringPregnancy", "Bleeding During Pregnancy", .cycle, perDay: 1,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        c("HKCategoryTypeIdentifierBleedingAfterPregnancy", "Bleeding After Pregnancy", .cycle, perDay: 1,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(18)),
+        c(.irregularMenstrualCycles, "Irregular Cycles", .cycle, perDay: 1),
+        c(.infrequentMenstrualCycles, "Infrequent Periods", .cycle, perDay: 1),
+        c(.prolongedMenstrualPeriods, "Prolonged Periods", .cycle, perDay: 1),
+        c(.persistentIntermenstrualBleeding, "Persistent Spotting", .cycle, perDay: 1),
+        c("HKCategoryTypeIdentifierMenopausalState", "Menopausal State", .cycle, perDay: 1,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(27)),
+        c("HKCategoryTypeIdentifierBleedingAfterMenopause", "Bleeding After Menopause", .cycle, perDay: 1,
+          minimumIOS: HealthTypeDescriptor.IOSVersion(27)),
     ]
 }

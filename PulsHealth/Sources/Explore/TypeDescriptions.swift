@@ -186,5 +186,243 @@ enum TypeDescriptions {
             "The times you wash your hands, and for how long, detected by Apple Watch.",
         "HKCategoryTypeIdentifierToothbrushingEvent":
             "The times you brush your teeth, and for how long, usually sent by a connected toothbrush.",
+
+        // Movement, sport and medical measurements
+        "HKQuantityTypeIdentifierCyclingFunctionalThresholdPower":
+            "The highest power you could hold for about an hour of cycling, estimated by a device or app, in watts.",
+        "HKQuantityTypeIdentifierDistanceDownhillSnowSports":
+            "How far you go downhill while skiing or snowboarding.",
+        "HKQuantityTypeIdentifierDistanceCrossCountrySkiing":
+            "How far you go while cross-country skiing.",
+        "HKQuantityTypeIdentifierCrossCountrySkiingSpeed":
+            "How fast you go while cross-country skiing.",
+        "HKQuantityTypeIdentifierDistanceRowing":
+            "How far you row, usually recorded during rowing workouts.",
+        "HKQuantityTypeIdentifierRowingSpeed":
+            "How fast you row, usually recorded during rowing workouts.",
+        "HKQuantityTypeIdentifierDistancePaddleSports":
+            "How far you paddle, such as in a kayak, in a canoe or on a paddleboard.",
+        "HKQuantityTypeIdentifierPaddleSportsSpeed":
+            "How fast you go while paddling, such as in a kayak, in a canoe or on a paddleboard.",
+        "HKQuantityTypeIdentifierDistanceSkatingSports":
+            "How far you skate, on ice or on wheels.",
+        "HKQuantityTypeIdentifierDistanceWheelchair":
+            "How far you travel by pushing a wheelchair, estimated by Apple Watch when it is set for wheelchair use.",
+        "HKQuantityTypeIdentifierPushCount":
+            "The wheelchair pushes you make, counted by Apple Watch when it is set for wheelchair use.",
+        "HKQuantityTypeIdentifierUnderwaterDepth":
+            "How deep you are under water, recorded by an Apple Watch with a depth sensor or by a dive computer.",
+        "HKQuantityTypeIdentifierWaterTemperature":
+            "The temperature of the water around you while you swim or dive.",
+        "HKQuantityTypeIdentifierAppleWalkingSteadiness":
+            "An estimate of how steady you are when you walk, from the way your iPhone moves with you.",
+        "HKQuantityTypeIdentifierSixMinuteWalkTestDistance":
+            "An estimate of how far you could walk in six minutes on flat ground.",
+        "HKQuantityTypeIdentifierStairAscentSpeed":
+            "How fast you gain height when you walk up stairs.",
+        "HKQuantityTypeIdentifierStairDescentSpeed":
+            "How fast you lose height when you walk down stairs.",
+        "HKQuantityTypeIdentifierHipCircumference":
+            "The distance around your hips, usually measured with a tape and added by hand.",
+        "HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances":
+            "An estimate of how often your breathing was interrupted while you slept, from the movement of Apple Watch.",
+        "HKQuantityTypeIdentifierForcedVitalCapacity":
+            "All the air you can breathe out with force after one deep breath, measured with a spirometer.",
+        "HKQuantityTypeIdentifierForcedExpiratoryVolume1":
+            "The air you can breathe out with force in the first second after a deep breath, measured with a spirometer.",
+        "HKQuantityTypeIdentifierPeakExpiratoryFlowRate":
+            "The fastest you can blow air out after a deep breath, measured with a peak flow meter.",
+        "HKQuantityTypeIdentifierInhalerUsage":
+            "The puffs you take from an inhaler, from a connected inhaler or added by hand.",
+        "HKQuantityTypeIdentifierInsulinDelivery":
+            "The insulin you take, from a pump, a connected pen or added by hand.",
+        "HKQuantityTypeIdentifierElectrodermalActivity":
+            "How well your skin conducts electricity. It rises as you sweat, even a little.",
+        "HKCategoryTypeIdentifierHypertensionEvent":
+            "Notifications that Apple Watch saw signs of high blood pressure over several weeks. It does not measure your blood pressure.",
+        "HKCategoryTypeIdentifierAppleWalkingSteadinessEvent":
+            "Notifications that your walking steadiness was low or very low.",
+
+        // Vitamins, minerals and other nutrition
+        "HKQuantityTypeIdentifierNumberOfAlcoholicBeverages":
+            "The alcoholic drinks you have, counted as standard drinks and logged by you or an app.",
+        "HKQuantityTypeIdentifierDietaryFatSaturated":
+            "The saturated fat in what you eat and drink, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryFatMonounsaturated":
+            "The monounsaturated fat in what you eat, found in foods such as olive oil, nuts and avocado.",
+        "HKQuantityTypeIdentifierDietaryFatPolyunsaturated":
+            "The polyunsaturated fat in what you eat, found in foods such as fish, seeds and walnuts.",
+        "HKQuantityTypeIdentifierDietaryCholesterol":
+            "The cholesterol in what you eat. It is not the cholesterol measured in a blood test.",
+        "HKQuantityTypeIdentifierDietaryVitaminA":
+            "The vitamin A in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryThiamin":
+            "The thiamin, or vitamin B1, in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryRiboflavin":
+            "The riboflavin, or vitamin B2, in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryNiacin":
+            "The niacin, or vitamin B3, in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryPantothenicAcid":
+            "The pantothenic acid, or vitamin B5, in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryVitaminB6":
+            "The vitamin B6 in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryBiotin":
+            "The biotin, or vitamin B7, in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryFolate":
+            "The folate, or vitamin B9, in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryVitaminB12":
+            "The vitamin B12 in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryVitaminC":
+            "The vitamin C in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryVitaminD":
+            "The vitamin D in what you eat and in supplements. It does not count what your skin makes in sunlight.",
+        "HKQuantityTypeIdentifierDietaryVitaminE":
+            "The vitamin E in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryVitaminK":
+            "The vitamin K in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryCalcium":
+            "The calcium in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryChloride":
+            "The chloride in what you eat and drink. Most of it comes from salt.",
+        "HKQuantityTypeIdentifierDietaryChromium":
+            "The chromium in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryCopper":
+            "The copper in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryIodine":
+            "The iodine in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryIron":
+            "The iron in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryMagnesium":
+            "The magnesium in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryManganese":
+            "The manganese in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryMolybdenum":
+            "The molybdenum in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryPhosphorus":
+            "The phosphorus in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryPotassium":
+            "The potassium in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietarySelenium":
+            "The selenium in what you eat and in supplements, as logged by you or your food app.",
+        "HKQuantityTypeIdentifierDietaryZinc":
+            "The zinc in what you eat and in supplements, as logged by you or your food app.",
+
+        // Symptoms
+        "HKCategoryTypeIdentifierAbdominalCramps":
+            "Cramps in your belly that you logged, and how strong they were.",
+        "HKCategoryTypeIdentifierAcne":
+            "Acne that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierAppetiteChanges":
+            "Changes in your appetite that you logged, and whether it went up or down.",
+        "HKCategoryTypeIdentifierBladderIncontinence":
+            "Times you logged leaking urine without meaning to, and how strong it was.",
+        "HKCategoryTypeIdentifierBloating":
+            "Bloating that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierBreastPain":
+            "Breast pain that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierChestTightnessOrPain":
+            "Tightness or pain in your chest that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierChills":
+            "Chills that you logged, and how strong they were.",
+        "HKCategoryTypeIdentifierConstipation":
+            "Constipation that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierCoughing":
+            "Coughing that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierDiarrhea":
+            "Diarrhea that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierDizziness":
+            "Dizziness that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierDrySkin":
+            "Dry skin that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierFainting":
+            "Times you logged that you fainted, and how strong it was.",
+        "HKCategoryTypeIdentifierFatigue":
+            "Tiredness that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierFever":
+            "Fevers that you logged, and how strong they were. The temperature itself is under Body Temperature.",
+        "HKCategoryTypeIdentifierGeneralizedBodyAche":
+            "Aches across your body that you logged, and how strong they were.",
+        "HKCategoryTypeIdentifierHairLoss":
+            "Hair loss that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierHeadache":
+            "Headaches that you logged, and how strong they were.",
+        "HKCategoryTypeIdentifierHeartburn":
+            "Heartburn that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierHotFlashes":
+            "Hot flashes that you logged, and how strong they were.",
+        "HKCategoryTypeIdentifierLossOfSmell":
+            "Times you logged that you could not smell as usual, and how strong it was.",
+        "HKCategoryTypeIdentifierLossOfTaste":
+            "Times you logged that you could not taste as usual, and how strong it was.",
+        "HKCategoryTypeIdentifierLowerBackPain":
+            "Pain in your lower back that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierMemoryLapse":
+            "Lapses of memory that you logged, and how strong they were.",
+        "HKCategoryTypeIdentifierMoodChanges":
+            "Changes in your mood that you logged. State of Mind holds the moods themselves.",
+        "HKCategoryTypeIdentifierNausea":
+            "Nausea that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierNightSweats":
+            "Sweating at night that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierPelvicPain":
+            "Pain in your pelvis that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierRapidPoundingOrFlutteringHeartbeat":
+            "Times you logged a heartbeat that felt fast, pounding or fluttering, and how strong it was.",
+        "HKCategoryTypeIdentifierRunnyNose":
+            "A runny nose that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierShortnessOfBreath":
+            "Times you logged being short of breath, and how strong it was.",
+        "HKCategoryTypeIdentifierSinusCongestion":
+            "Blocked sinuses that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierSkippedHeartbeat":
+            "Times you logged that your heart seemed to skip a beat, and how strong it was.",
+        "HKCategoryTypeIdentifierSleepChanges":
+            "Changes in how you sleep that you logged. Your nights themselves are under Sleep Stages.",
+        "HKCategoryTypeIdentifierSoreThroat":
+            "Sore throats that you logged, and how strong they were.",
+        "HKCategoryTypeIdentifierVaginalDryness":
+            "Vaginal dryness that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierVomiting":
+            "Vomiting that you logged, and how strong it was.",
+        "HKCategoryTypeIdentifierWheezing":
+            "Wheezing that you logged, and how strong it was.",
+
+        // Cycle tracking
+        "HKCategoryTypeIdentifierMenstrualFlow":
+            "The days of your period that you logged, and how heavy the bleeding was.",
+        "HKCategoryTypeIdentifierIntermenstrualBleeding":
+            "Bleeding between periods that you logged.",
+        "HKCategoryTypeIdentifierCervicalMucusQuality":
+            "What your cervical mucus was like on the days you logged it. It changes through a menstrual cycle.",
+        "HKCategoryTypeIdentifierOvulationTestResult":
+            "The results of ovulation tests that you logged or a connected test sent.",
+        "HKCategoryTypeIdentifierProgesteroneTestResult":
+            "The results of progesterone tests that you logged or a connected test sent.",
+        "HKCategoryTypeIdentifierPregnancyTestResult":
+            "The results of pregnancy tests that you logged or a connected test sent.",
+        "HKCategoryTypeIdentifierSexualActivity":
+            "Sexual activity that you logged, and whether protection was used if you noted it.",
+        "HKCategoryTypeIdentifierContraceptive":
+            "The contraception you logged, its kind and the dates you used it.",
+        "HKCategoryTypeIdentifierPregnancy":
+            "The dates of a pregnancy that you logged.",
+        "HKCategoryTypeIdentifierLactation":
+            "The dates you logged for producing breast milk.",
+        "HKCategoryTypeIdentifierBleedingDuringPregnancy":
+            "Bleeding during a pregnancy that you logged, and how heavy it was.",
+        "HKCategoryTypeIdentifierBleedingAfterPregnancy":
+            "Bleeding after a pregnancy that you logged, and how heavy it was.",
+        "HKCategoryTypeIdentifierIrregularMenstrualCycles":
+            "Notices that the cycles you logged varied more in length than expected.",
+        "HKCategoryTypeIdentifierInfrequentMenstrualCycles":
+            "Notices that the periods you logged were further apart than expected.",
+        "HKCategoryTypeIdentifierProlongedMenstrualPeriods":
+            "Notices that the periods you logged lasted longer than expected.",
+        "HKCategoryTypeIdentifierPersistentIntermenstrualBleeding":
+            "Notices that you logged spotting in several of your recent cycles.",
+        "HKCategoryTypeIdentifierMenopausalState":
+            "The stage of menopause that you logged, and since when.",
+        "HKCategoryTypeIdentifierBleedingAfterMenopause":
+            "Bleeding after menopause that you logged, and how heavy it was.",
     ]
 }

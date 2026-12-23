@@ -96,7 +96,7 @@ final class PreviewBusiness: URLProtocol {
                 "items": [
                     item("HKWorkoutTypeIdentifier", "Workouts", "With heart rate and splits"),
                     item("routes", "Workout routes", "Maps, including near your home", optional: true),
-                    item("HKQuantityTypeIdentifierBodyMass", "Weight", "Each time you weigh in"),
+                    item("HKQuantityTypeIdentifierBodyMass", "Body Weight", "Each time you weigh in"),
                     item("daily:HKQuantityTypeIdentifierStepCount", "Steps", "One total a day"),
                 ],
                 "workouts": ["enhanced"], "cadence": "ongoing", "historyStart": yearAgo, "endsAt": NSNull(),

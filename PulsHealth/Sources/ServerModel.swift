@@ -41,7 +41,7 @@ final class ServerModel: Identifiable {
     /// wake ends (completed, expired, skipped while locked), or it never ran at
     /// all (`continuedBackfillLaunchTimeout`). The task runs outside this model,
     /// and until its sweep claims anything nothing else said a backfill was
-    /// coming — so Sync Now or a second Start Initial Backfill could run
+    /// coming — so Sync Now or a second Send History Now could run
     /// alongside it. Part of `backfillActive`, which gates both.
     private(set) var continuedBackfillPending = false
     /// When the pending continued backfill was submitted: its wake record
@@ -259,7 +259,7 @@ final class ServerModel: Identifiable {
         // Other screens share this draft. Their plain Save must not silently
         // commit a new database without the Sync screen's first-backfill Apply.
         guard !isSettingUpInitialSync || wholeHistory else {
-            app.lastErrorMessage = "Finish setting up your database on the Connections tab and tap Apply to start its first sync."
+            app.lastErrorMessage = "Finish setting up your server on the Connections tab and tap Apply to start its first sync."
             return false
         }
         guard connectionEditCanStart() else { return false }
@@ -399,7 +399,7 @@ final class ServerModel: Identifiable {
         // This is usually the largest data movement of an install, so it runs
         // inside a wake like every other entry point (X-Wake-ID on its batches,
         // a Background Activity record) and under the same isSyncingAll gate as
-        // Start Initial Backfill, so the two cannot run 4-wide on top of each
+        // Send History Now, so the two cannot run 4-wide on top of each
         // other.
         isSyncingAll = true
         Task {
@@ -957,7 +957,7 @@ final class ServerModel: Identifiable {
     /// (`ServerFieldsDraft.connectionTestUserID`).
     func testConnection(url: URL, token: String, userID: String? = nil, session: URLSession? = nil) async -> ConnectionTestResult {
         guard !isUpdatingConnection else {
-            return .unreachable("The database connection is changing. Wait for it to finish, then test again.")
+            return .unreachable("The server connection is changing. Wait for it to finish, then test again.")
         }
         activeConnectionTests += 1
         defer { activeConnectionTests -= 1 }

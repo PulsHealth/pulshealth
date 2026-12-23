@@ -623,7 +623,7 @@ final class AppModel {
         // must never commit a database still waiting for Sync's review.
         if isSettingUpInitialSync {
             completeOnboarding()
-            lastErrorMessage = "Finish setting up your database on the Connections tab and tap Apply to start its first sync."
+            lastErrorMessage = "Finish setting up your server on the Connections tab and tap Apply to start its first sync."
             return
         }
         defaults.set(true, forKey: Self.onboardingCompletedKey)

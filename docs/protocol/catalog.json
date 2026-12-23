@@ -31,6 +31,14 @@
       "label": "Vitals"
     },
     {
+      "key": "symptoms",
+      "label": "Symptoms"
+    },
+    {
+      "key": "cycle",
+      "label": "Cycle Tracking"
+    },
+    {
       "key": "workouts",
       "label": "Workouts"
     },
@@ -52,6 +60,39 @@
       "estimatedSamplesPerDay": 1
     },
     {
+      "identifier": "HKCategoryTypeIdentifierAbdominalCramps",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Abdominal Cramps",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierAcne",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Acne",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierAppetiteChanges",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Appetite Changes",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
       "identifier": "HKCategoryTypeIdentifierAppleStandHour",
       "kind": "category",
       "unit": null,
@@ -63,6 +104,17 @@
       "estimatedSamplesPerDay": 16
     },
     {
+      "identifier": "HKCategoryTypeIdentifierAppleWalkingSteadinessEvent",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Walking Steadiness Events",
+      "group": "activity",
+      "estimatedSamplesPerDay": 1
+    },
+    {
       "identifier": "HKCategoryTypeIdentifierAudioExposureEvent",
       "kind": "category",
       "unit": null,
@@ -71,6 +123,226 @@
       "minimumIOS": "17.0",
       "displayName": "Loud Environment Events",
       "group": "other",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierBladderIncontinence",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Bladder Incontinence",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierBleedingAfterMenopause",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "27.0",
+      "displayName": "Bleeding After Menopause",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierBleedingAfterPregnancy",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "18.0",
+      "displayName": "Bleeding After Pregnancy",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierBleedingDuringPregnancy",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "18.0",
+      "displayName": "Bleeding During Pregnancy",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierBloating",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Bloating",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierBreastPain",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Breast Pain",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierCervicalMucusQuality",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Cervical Mucus Quality",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierChestTightnessOrPain",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Chest Tightness or Pain",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierChills",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Chills",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierConstipation",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Constipation",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierContraceptive",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Contraceptive Use",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierCoughing",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Coughing",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierDiarrhea",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Diarrhea",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierDizziness",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Dizziness",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierDrySkin",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Dry Skin",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierFainting",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Fainting",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierFatigue",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Fatigue",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierFever",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Fever",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierGeneralizedBodyAche",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Body and Muscle Ache",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierHairLoss",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Hair Loss",
+      "group": "symptoms",
       "estimatedSamplesPerDay": 1
     },
     {
@@ -85,6 +357,17 @@
       "estimatedSamplesPerDay": 5
     },
     {
+      "identifier": "HKCategoryTypeIdentifierHeadache",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Headache",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
       "identifier": "HKCategoryTypeIdentifierHeadphoneAudioExposureEvent",
       "kind": "category",
       "unit": null,
@@ -93,6 +376,17 @@
       "minimumIOS": "17.0",
       "displayName": "Loud Headphone Events",
       "group": "other",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierHeartburn",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Heartburn",
+      "group": "symptoms",
       "estimatedSamplesPerDay": 1
     },
     {
@@ -107,6 +401,50 @@
       "estimatedSamplesPerDay": 1
     },
     {
+      "identifier": "HKCategoryTypeIdentifierHotFlashes",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Hot Flashes",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierHypertensionEvent",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "26.2",
+      "displayName": "Hypertension Events",
+      "group": "heart",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierInfrequentMenstrualCycles",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Infrequent Periods",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierIntermenstrualBleeding",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Spotting",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
       "identifier": "HKCategoryTypeIdentifierIrregularHeartRhythmEvent",
       "kind": "category",
       "unit": null,
@@ -115,6 +453,50 @@
       "minimumIOS": "17.0",
       "displayName": "Irregular Rhythm Events",
       "group": "heart",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierIrregularMenstrualCycles",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Irregular Cycles",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierLactation",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Lactation",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierLossOfSmell",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Loss of Smell",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierLossOfTaste",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Loss of Taste",
+      "group": "symptoms",
       "estimatedSamplesPerDay": 1
     },
     {
@@ -140,6 +522,50 @@
       "estimatedSamplesPerDay": 1
     },
     {
+      "identifier": "HKCategoryTypeIdentifierLowerBackPain",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Lower Back Pain",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierMemoryLapse",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Memory Lapse",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierMenopausalState",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "27.0",
+      "displayName": "Menopausal State",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierMenstrualFlow",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Menstrual Flow",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
       "identifier": "HKCategoryTypeIdentifierMindfulSession",
       "kind": "category",
       "unit": null,
@@ -149,6 +575,182 @@
       "displayName": "Mindful Minutes",
       "group": "other",
       "estimatedSamplesPerDay": 2
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierMoodChanges",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Mood Changes",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierNausea",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Nausea",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierNightSweats",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Night Sweats",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierOvulationTestResult",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Ovulation Test Result",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierPelvicPain",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Pelvic Pain",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierPersistentIntermenstrualBleeding",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Persistent Spotting",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierPregnancy",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Pregnancy",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierPregnancyTestResult",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Pregnancy Test Result",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierProgesteroneTestResult",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Progesterone Test Result",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierProlongedMenstrualPeriods",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Prolonged Periods",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierRapidPoundingOrFlutteringHeartbeat",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Rapid or Fluttering Heartbeat",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierRunnyNose",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Runny Nose",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierSexualActivity",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Sexual Activity",
+      "group": "cycle",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierShortnessOfBreath",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Shortness of Breath",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierSinusCongestion",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Sinus Congestion",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierSkippedHeartbeat",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Skipped Heartbeat",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
     },
     {
       "identifier": "HKCategoryTypeIdentifierSleepAnalysis",
@@ -173,6 +775,28 @@
       "estimatedSamplesPerDay": 1
     },
     {
+      "identifier": "HKCategoryTypeIdentifierSleepChanges",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Sleep Changes",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierSoreThroat",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Sore Throat",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
       "identifier": "HKCategoryTypeIdentifierToothbrushingEvent",
       "kind": "category",
       "unit": null,
@@ -182,6 +806,39 @@
       "displayName": "Toothbrushing Events",
       "group": "other",
       "estimatedSamplesPerDay": 2
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierVaginalDryness",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Vaginal Dryness",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierVomiting",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Vomiting",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKCategoryTypeIdentifierWheezing",
+      "kind": "category",
+      "unit": null,
+      "aggregationStyle": null,
+      "allowedAggregateFunctions": [],
+      "minimumIOS": "17.0",
+      "displayName": "Wheezing",
+      "group": "symptoms",
+      "estimatedSamplesPerDay": 1
     },
     {
       "identifier": "HKDataTypeIdentifierElectrocardiogram",
@@ -262,6 +919,23 @@
       "estimatedSamplesPerDay": 60
     },
     {
+      "identifier": "HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances",
+      "kind": "quantity",
+      "unit": "count",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Breathing Disturbances (Sleep)",
+      "group": "sleep",
+      "estimatedSamplesPerDay": 1
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierAppleSleepingWristTemperature",
       "kind": "quantity",
       "unit": "degC",
@@ -292,6 +966,23 @@
       "displayName": "Stand Minutes",
       "group": "activity",
       "estimatedSamplesPerDay": 60
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierAppleWalkingSteadiness",
+      "kind": "quantity",
+      "unit": "%",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Walking Steadiness",
+      "group": "activity",
+      "estimatedSamplesPerDay": 1
     },
     {
       "identifier": "HKQuantityTypeIdentifierAtrialFibrillationBurden",
@@ -479,6 +1170,23 @@
       "estimatedSamplesPerDay": 1
     },
     {
+      "identifier": "HKQuantityTypeIdentifierCrossCountrySkiingSpeed",
+      "kind": "quantity",
+      "unit": "m/s",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Cross-Country Skiing Speed",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierCyclingCadence",
       "kind": "quantity",
       "unit": "count/min",
@@ -494,6 +1202,23 @@
       "displayName": "Cycling Cadence",
       "group": "activity",
       "estimatedSamplesPerDay": 50
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierCyclingFunctionalThresholdPower",
+      "kind": "quantity",
+      "unit": "W",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Cycling Threshold Power",
+      "group": "activity",
+      "estimatedSamplesPerDay": 1
     },
     {
       "identifier": "HKQuantityTypeIdentifierCyclingPower",
@@ -530,6 +1255,21 @@
       "estimatedSamplesPerDay": 50
     },
     {
+      "identifier": "HKQuantityTypeIdentifierDietaryBiotin",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Biotin (Vitamin B7)",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierDietaryCaffeine",
       "kind": "quantity",
       "unit": "mg",
@@ -543,6 +1283,21 @@
       "displayName": "Caffeine",
       "group": "nutrition",
       "estimatedSamplesPerDay": 3
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryCalcium",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Calcium",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
     },
     {
       "identifier": "HKQuantityTypeIdentifierDietaryCarbohydrates",
@@ -560,6 +1315,66 @@
       "estimatedSamplesPerDay": 5
     },
     {
+      "identifier": "HKQuantityTypeIdentifierDietaryChloride",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Chloride",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryCholesterol",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Dietary Cholesterol",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryChromium",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Chromium",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryCopper",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Copper",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierDietaryEnergyConsumed",
       "kind": "quantity",
       "unit": "kcal",
@@ -571,6 +1386,51 @@
       ],
       "minimumIOS": "17.0",
       "displayName": "Dietary Energy",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryFatMonounsaturated",
+      "kind": "quantity",
+      "unit": "g",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Monounsaturated Fat",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryFatPolyunsaturated",
+      "kind": "quantity",
+      "unit": "g",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Polyunsaturated Fat",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryFatSaturated",
+      "kind": "quantity",
+      "unit": "g",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Saturated Fat",
       "group": "nutrition",
       "estimatedSamplesPerDay": 5
     },
@@ -605,6 +1465,156 @@
       "estimatedSamplesPerDay": 5
     },
     {
+      "identifier": "HKQuantityTypeIdentifierDietaryFolate",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Folate (Vitamin B9)",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryIodine",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Iodine",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryIron",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Iron",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryMagnesium",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Magnesium",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryManganese",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Manganese",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryMolybdenum",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Molybdenum",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryNiacin",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Niacin (Vitamin B3)",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryPantothenicAcid",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Pantothenic Acid (Vitamin B5)",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryPhosphorus",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Phosphorus",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryPotassium",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Potassium",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierDietaryProtein",
       "kind": "quantity",
       "unit": "g",
@@ -616,6 +1626,36 @@
       ],
       "minimumIOS": "17.0",
       "displayName": "Protein",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryRiboflavin",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Riboflavin (Vitamin B2)",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietarySelenium",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Selenium",
       "group": "nutrition",
       "estimatedSamplesPerDay": 5
     },
@@ -650,6 +1690,126 @@
       "estimatedSamplesPerDay": 5
     },
     {
+      "identifier": "HKQuantityTypeIdentifierDietaryThiamin",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Thiamin (Vitamin B1)",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryVitaminA",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Vitamin A",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryVitaminB12",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Vitamin B12",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryVitaminB6",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Vitamin B6",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryVitaminC",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Vitamin C",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryVitaminD",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Vitamin D",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryVitaminE",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Vitamin E",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDietaryVitaminK",
+      "kind": "quantity",
+      "unit": "mcg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Vitamin K",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierDietaryWater",
       "kind": "quantity",
       "unit": "mL",
@@ -665,6 +1825,36 @@
       "estimatedSamplesPerDay": 8
     },
     {
+      "identifier": "HKQuantityTypeIdentifierDietaryZinc",
+      "kind": "quantity",
+      "unit": "mg",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Zinc",
+      "group": "nutrition",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDistanceCrossCountrySkiing",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Cross-Country Skiing Distance",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierDistanceCycling",
       "kind": "quantity",
       "unit": "m",
@@ -676,6 +1866,66 @@
       ],
       "minimumIOS": "17.0",
       "displayName": "Cycling Distance",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDistanceDownhillSnowSports",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Downhill Snow Sports Distance",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDistancePaddleSports",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Paddle Sports Distance",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDistanceRowing",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Rowing Distance",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDistanceSkatingSports",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Skating Distance",
       "group": "activity",
       "estimatedSamplesPerDay": 20
     },
@@ -708,6 +1958,38 @@
       "displayName": "Walking + Running Distance",
       "group": "activity",
       "estimatedSamplesPerDay": 250
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierDistanceWheelchair",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Wheelchair Distance",
+      "group": "activity",
+      "estimatedSamplesPerDay": 100
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierElectrodermalActivity",
+      "kind": "quantity",
+      "unit": "mcS",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Electrodermal Activity",
+      "group": "vitals",
+      "estimatedSamplesPerDay": 20
     },
     {
       "identifier": "HKQuantityTypeIdentifierEnvironmentalAudioExposure",
@@ -757,6 +2039,40 @@
       "displayName": "Flights Climbed",
       "group": "activity",
       "estimatedSamplesPerDay": 30
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierForcedExpiratoryVolume1",
+      "kind": "quantity",
+      "unit": "L",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Forced Expiratory Volume (1 sec)",
+      "group": "respiratory",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierForcedVitalCapacity",
+      "kind": "quantity",
+      "unit": "L",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Forced Vital Capacity",
+      "group": "respiratory",
+      "estimatedSamplesPerDay": 1
     },
     {
       "identifier": "HKQuantityTypeIdentifierHeadphoneAudioExposure",
@@ -861,6 +2177,53 @@
       "estimatedSamplesPerDay": 1
     },
     {
+      "identifier": "HKQuantityTypeIdentifierHipCircumference",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "27.3",
+      "displayName": "Hip Circumference",
+      "group": "body",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierInhalerUsage",
+      "kind": "quantity",
+      "unit": "count",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Inhaler Usage",
+      "group": "respiratory",
+      "estimatedSamplesPerDay": 2
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierInsulinDelivery",
+      "kind": "quantity",
+      "unit": "IU",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Insulin Delivery",
+      "group": "vitals",
+      "estimatedSamplesPerDay": 20
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierLeanBodyMass",
       "kind": "quantity",
       "unit": "kg",
@@ -875,6 +2238,21 @@
       "minimumIOS": "17.0",
       "displayName": "Lean Body Mass",
       "group": "body",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierNumberOfAlcoholicBeverages",
+      "kind": "quantity",
+      "unit": "count",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Alcoholic Drinks",
+      "group": "nutrition",
       "estimatedSamplesPerDay": 1
     },
     {
@@ -908,6 +2286,40 @@
       "displayName": "Blood Oxygen",
       "group": "respiratory",
       "estimatedSamplesPerDay": 30
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierPaddleSportsSpeed",
+      "kind": "quantity",
+      "unit": "m/s",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Paddle Sports Speed",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierPeakExpiratoryFlowRate",
+      "kind": "quantity",
+      "unit": "L/min",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Peak Expiratory Flow",
+      "group": "respiratory",
+      "estimatedSamplesPerDay": 2
     },
     {
       "identifier": "HKQuantityTypeIdentifierPeripheralPerfusionIndex",
@@ -944,6 +2356,21 @@
       "estimatedSamplesPerDay": 100
     },
     {
+      "identifier": "HKQuantityTypeIdentifierPushCount",
+      "kind": "quantity",
+      "unit": "count",
+      "aggregationStyle": "cumulative",
+      "allowedAggregateFunctions": [
+        "sum",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Wheelchair Pushes",
+      "group": "activity",
+      "estimatedSamplesPerDay": 100
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierRespiratoryRate",
       "kind": "quantity",
       "unit": "count/min",
@@ -976,6 +2403,23 @@
       "displayName": "Resting Heart Rate",
       "group": "heart",
       "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierRowingSpeed",
+      "kind": "quantity",
+      "unit": "m/s",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "18.0",
+      "displayName": "Rowing Speed",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
     },
     {
       "identifier": "HKQuantityTypeIdentifierRunningGroundContactTime",
@@ -1063,6 +2507,57 @@
       "estimatedSamplesPerDay": 50
     },
     {
+      "identifier": "HKQuantityTypeIdentifierSixMinuteWalkTestDistance",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Six-Minute Walk Distance",
+      "group": "activity",
+      "estimatedSamplesPerDay": 1
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierStairAscentSpeed",
+      "kind": "quantity",
+      "unit": "m/s",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Stair Climbing Speed",
+      "group": "activity",
+      "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierStairDescentSpeed",
+      "kind": "quantity",
+      "unit": "m/s",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Stair Descent Speed",
+      "group": "activity",
+      "estimatedSamplesPerDay": 5
+    },
+    {
       "identifier": "HKQuantityTypeIdentifierStepCount",
       "kind": "quantity",
       "unit": "count",
@@ -1123,6 +2618,23 @@
       "displayName": "UV Exposure",
       "group": "other",
       "estimatedSamplesPerDay": 5
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierUnderwaterDepth",
+      "kind": "quantity",
+      "unit": "m",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Underwater Depth",
+      "group": "activity",
+      "estimatedSamplesPerDay": 50
     },
     {
       "identifier": "HKQuantityTypeIdentifierVO2Max",
@@ -1242,6 +2754,23 @@
       "displayName": "Step Length",
       "group": "activity",
       "estimatedSamplesPerDay": 60
+    },
+    {
+      "identifier": "HKQuantityTypeIdentifierWaterTemperature",
+      "kind": "quantity",
+      "unit": "degC",
+      "aggregationStyle": "discreteArithmetic",
+      "allowedAggregateFunctions": [
+        "average",
+        "min",
+        "max",
+        "mostRecent",
+        "duration"
+      ],
+      "minimumIOS": "17.0",
+      "displayName": "Water Temperature",
+      "group": "activity",
+      "estimatedSamplesPerDay": 20
     },
     {
       "identifier": "HKWorkoutTypeIdentifier",

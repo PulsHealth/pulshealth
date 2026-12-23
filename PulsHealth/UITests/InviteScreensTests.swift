@@ -25,6 +25,9 @@ final class InviteScreensTests: XCTestCase {
         capture(app, "Invite someone")
         app.buttons["invite.data"].tap()
         XCTAssertTrue(app.navigationBars["What they send"].waitForExistence(timeout: 5))
+        app.buttons["Workouts"].firstMatch.tap()
+        XCTAssertTrue(app.switches["GPS routes"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["GPS routes"].value as? String, "0")
         capture(app, "What they send")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 

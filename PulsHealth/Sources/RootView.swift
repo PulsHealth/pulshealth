@@ -64,7 +64,7 @@ struct RootView: View {
                     Text("Thanks for being an early PulsHealth user. No subscription required, and no automatic charge.")
                         .font(.subheadline)
                     HStack {
-                        Button("View gift") {
+                        Button("View Gift") {
                             model.subscriptions.dismissGiftWelcome()
                             model.showPro()
                         }
