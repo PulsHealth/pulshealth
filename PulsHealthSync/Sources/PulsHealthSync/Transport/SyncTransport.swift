@@ -83,10 +83,16 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
     /// How a stored `lastError` begins when the server was never reached.
     public static let networkPrefix = "Network error: "
 
+    /// Whether a stored `lastError` says that the server knows this phone's
+    /// token no longer, or not for this phone.
+    public static func isRefusal(_ message: String) -> Bool {
+        [401, 403].contains { message.hasPrefix(serverPrefix($0)) }
+    }
+
     /// Whether a stored `lastError` says that the server refused the token: a
     /// 401, which every type gets until someone changes the token.
     public static func isRejectedToken(_ storedError: String) -> Bool {
-        storedError.hasPrefix("Server returned 401:")
+        storedError.hasPrefix(serverPrefix(401))
     }
 
     /// A stored `lastError` for a person to read. The event log keeps the
@@ -94,6 +100,8 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
     public static func readable(_ storedError: String) -> String {
         isRejectedToken(storedError) ? ConnectionTestResult.tokenRejected.message : storedError
     }
+
+    private static func serverPrefix(_ status: Int) -> String { "Server returned \(status): " }
 
     /// The response body is kept only in scrubbed, capped form: it is shown
     /// on screen, but it is also what ends up in `lastError` and the event log,
@@ -105,7 +113,7 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
             return "Server URL or auth token not configured"
         case .serverError(let status, let body):
             let summary = ServerErrorSummary.summarize(body)
-            return "Server returned \(status): \(ErrorScrubber.scrub(summary, limit: ErrorScrubber.displayLimit))"
+            return Self.serverPrefix(status) + "\(ErrorScrubber.scrub(summary, limit: ErrorScrubber.displayLimit))"
         case .network(let error):
             return Self.networkPrefix + "\(ErrorScrubber.scrub(error.localizedDescription, limit: ErrorScrubber.displayLimit))"
         case .unsupportedProtocol(let versions):

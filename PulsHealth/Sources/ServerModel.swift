@@ -58,6 +58,8 @@ final class ServerModel: Identifiable {
     /// and unknown hides the feature-gated UI: reconciliation needs `digest`
     /// + `uuids`, the per-type server rows need `stats`.
     private(set) var serverCapabilities: ServerCapabilities?
+    /// Tests and previews answer in place of the network.
+    @ObservationIgnored var invitationSession = URLSession.shared
     /// The last Test Connection this session and the URL it ran against, so
     /// the server's page can say what is known about it without testing again.
     /// Not persisted: a fresh launch knows nothing.
@@ -980,6 +982,28 @@ final class ServerModel: Identifiable {
             lastConnectionTest = ConnectionTestRecord(url: url, result: result, at: Date())
         }
         return result
+    }
+
+    // MARK: - Asking others for their data
+
+    /// Whether Request data can send here: the server says that this key may
+    /// invite, and it is one the person runs. A paused server is not contacted at all.
+    var canInvite: Bool {
+        isConnected && !isPaused && !usesPulsHealthDatabase
+            && serverCapabilities?.supports(ServerCapabilities.Feature.invitations) == true
+    }
+
+    /// The server takes nothing from this phone any more: whoever runs it
+    /// stopped it.
+    var isRefused: Bool {
+        guard appliedConfig.isSetUpByLink else { return false }
+        return (statuses.compactMap(\.state.lastError) + aggregateStates.values.compactMap(\.lastError))
+            .contains(where: TransportError.isRefusal)
+    }
+
+    /// The server's host, when only a phone on the same network can reach it.
+    var localHost: String? {
+        appliedConfig.serverURL?.host().flatMap { ServerURLValidation.isLocalNetworkHost($0) ? $0 : nil }
     }
 
     // MARK: - Derived totals

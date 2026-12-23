@@ -12,6 +12,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @AppStorage("settings.developerMode") private var developerMode = false
     @State private var historyPath: [SyncRoute] = []
+    @State private var requestsData = false
     private var account: UserAccount { model.sharing.account }
 
     var body: some View {
@@ -24,6 +25,7 @@ struct SettingsView: View {
         .navigationDestination(for: SyncRoute.self) { route in
             ConnectionRouteView(route: route, path: $historyPath)
         }
+        .navigationDestination(isPresented: $requestsData) { RequestDataView { requestsData = false } }
         .navigationDestination(for: SettingsRoute.self) { route in
             switch route {
             case .user: UserView(account: account)
@@ -49,6 +51,13 @@ struct SettingsView: View {
             .buttonStyle(.plain)
         }
         Section {
+            Button { requestsData = true } label: {
+                TileRow(
+                    title: "Request data", symbol: "person.crop.circle.badge.plus", color: .green,
+                    trailing: "chevron.right")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.requestData")
             NavigationLink { ConnectionsView(path: $historyPath, history: true) } label: {
                 TileRow(title: "Connection history", symbol: "clock.arrow.circlepath", color: .purple)
             }

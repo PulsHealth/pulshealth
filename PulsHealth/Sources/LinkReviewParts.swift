@@ -56,6 +56,15 @@ struct LinkHeader: View {
     }
 }
 
+/// What whoever made the link wrote, in quotation marks: anyone can write one.
+struct LinkMessage: View {
+    let message: String?
+
+    var body: some View {
+        if let message { Section { Text(verbatim: "“\(message)”") } }
+    }
+}
+
 struct LinkNotices: View {
     let notices: [String]
 

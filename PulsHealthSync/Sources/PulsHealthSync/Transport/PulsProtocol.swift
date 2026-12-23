@@ -63,6 +63,8 @@ public struct ServerCapabilities: Codable, Sendable, Equatable {
         public static let routes = "routes"
         public static let series = "series"
         public static let profile = "profile"
+        /// Told only to whoever may invite people to the server.
+        public static let invitations = "invitations"
     }
 
     /// Protocol versions the server accepts (`PulsProtocol.version` must be among them).
