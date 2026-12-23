@@ -44,5 +44,8 @@ docker create --init --name "$name" --network "$name" -p "127.0.0.1:$port:$port"
   -e ADMIN_DATABASE_URL="postgres://postgres:demo@$name-db:5432/postgres" -e NPM_CONFIG_UPDATE_NOTIFIER=false -e WEB_DB_PASSWORD=demo -e BUSINESS_DB_PASSWORD=demo -e DEMO_PORT="$port" \
   ${ca[@]+"${ca[@]}"} \
   "$node_image" sh -c 'npm ci --no-audit --no-fund --loglevel=error && exec node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/business-demo.mjs' >/dev/null
-tar -C "$root/web" --exclude=./node_modules --exclude=./.next -cf - . | docker cp - "$name:/app"
+# A Mac's tar adds file attributes that Docker refuses; GNU tar has no such option.
+mac_tar=()
+[ "$(uname)" = Darwin ] && mac_tar=(--no-xattrs --no-mac-metadata)
+tar ${mac_tar[@]+"${mac_tar[@]}"} -C "$root/web" --exclude=./node_modules --exclude=./.next -cf - . | docker cp - "$name:/app"
 docker start -a "$name"
