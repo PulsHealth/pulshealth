@@ -36,9 +36,9 @@ export const HomeIcon = (p: P) => (
 );
 export const WorkoutIcon = (p: P) => (
   <Svg {...p}>
-    <path d="M6.5 6.5 17.5 17.5" />
-    <rect x="2.2" y="8.4" width="3.2" height="7.2" rx="1" transform="rotate(-45 3.8 12)" />
-    <rect x="18.6" y="8.4" width="3.2" height="7.2" rx="1" transform="rotate(-45 20.2 12)" />
+    <path d="M9 12h6M2.5 9.8v4.4M21.5 9.8v4.4" />
+    <rect x="5.2" y="6.5" width="3.8" height="11" rx="1.2" />
+    <rect x="15" y="6.5" width="3.8" height="11" rx="1.2" />
   </Svg>
 );
 export const GridIcon = (p: P) => (
@@ -150,9 +150,9 @@ const Calendar = (p: P) => (
 );
 const Dumbbell = (p: P) => (
   <Svg {...p}>
-    <path d="M6.5 6.5 17.5 17.5" />
-    <rect x="2.2" y="8.4" width="3.2" height="7.2" rx="1" transform="rotate(-45 3.8 12)" />
-    <rect x="18.6" y="8.4" width="3.2" height="7.2" rx="1" transform="rotate(-45 20.2 12)" />
+    <path d="M9 12h6M2.5 9.8v4.4M21.5 9.8v4.4" />
+    <rect x="5.2" y="6.5" width="3.8" height="11" rx="1.2" />
+    <rect x="15" y="6.5" width="3.8" height="11" rx="1.2" />
   </Svg>
 );
 const Sparkle = (p: P) => (

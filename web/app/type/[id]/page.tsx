@@ -125,7 +125,7 @@ export default async function TypePage({
           <div>
             <div className="eyebrow" style={{ marginBottom: 8 }}>{headlineLabel}</div>
             <div className="metric-num" style={{ fontSize: "clamp(40px, 8vw, 64px)", fontWeight: 600 }}>
-              <MetricValue identifier={id} value={headlineValue} unit={unit} compact unitStyle={{ fontSize: 20, color: "var(--muted)", fontWeight: 400, marginLeft: 8 }} />
+              <MetricValue identifier={id} value={headlineValue} unit={unit} unitStyle={{ fontSize: 20, color: "var(--muted)", fontWeight: 400, marginLeft: 8 }} />
             </div>
           </div>
           {latest && (
@@ -146,11 +146,7 @@ export default async function TypePage({
         <Stat label={`Average · ${RANGES[range].label}`} value={<MetricValue identifier={id} value={avg} unit={unit} />} />
         <Stat label="Minimum" value={<MetricValue identifier={id} value={min} unit={unit} />} />
         <Stat label="Maximum" value={<MetricValue identifier={id} value={max} unit={unit} />} />
-        {cumulative ? (
-          <Stat label={`Total · ${RANGES[range].label}`} value={<MetricValue identifier={id} value={sum} unit={unit} compact />} />
-        ) : (
-          <Stat label="Buckets" value={`${series.points.length}`} />
-        )}
+        {cumulative && <Stat label={`Total · ${RANGES[range].label}`} value={<MetricValue identifier={id} value={sum} unit={unit} compact />} />}
         <Suspense fallback={<Stat label="All-time samples" value="…" />}>
           <AllTimeSamples user={user} id={id} />
         </Suspense>
