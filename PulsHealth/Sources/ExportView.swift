@@ -247,6 +247,7 @@ struct ExportView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
+                if model.exportBlockedByBackfill { Text("You can export once your history has been sent.") }
             }
         }
     }
