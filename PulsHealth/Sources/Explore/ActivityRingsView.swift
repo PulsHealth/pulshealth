@@ -209,7 +209,8 @@ private struct RingDaySection: View {
             VStack(spacing: 6) {
                 Text(day.formatted(.dateTime.weekday(.narrow)))
                     .font(.caption.weight(isShown ? .bold : .regular))
-                    .foregroundStyle(isShown ? .primary : .secondary)
+                    // Colours, not `.primary`: in a button that is the tint.
+                    .foregroundStyle(isShown ? Color.primary : Color(uiColor: .secondaryLabel))
                 if let row {
                     Rings(row: row).frame(width: 36, height: 36)
                 } else {
@@ -299,6 +300,7 @@ private func ringNumber(_ value: Double) -> String {
 // MARK: - Over time
 
 private struct RingHistorySection: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let rows: [ActivitySummaryRow]
     let metrics: [RingMetric]
     let readableSince: Date?
@@ -385,7 +387,11 @@ private struct RingHistorySection: View {
             } else {
                 chart(bars, selected: selected)
                 Divider()
-                HStack(alignment: .top, spacing: 8) {
+                // Side by side, the largest text would break inside a number.
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                layout {
                     if stats.days > 0 {
                         StatTile(label: "Goal met", value: "\(stats.met)", unit: "of \(stats.days) days")
                     }
@@ -419,7 +425,8 @@ private struct RingHistorySection: View {
                     RuleMark(
                         xStart: .value("From", bar.start), xEnd: .value("To", bar.end),
                         y: .value("Goal", goal))
-                    .foregroundStyle(.primary.opacity(0.6))
+                    // The colour, not `.primary`: in a chart that is the tint.
+                    .foregroundStyle(Color.primary.opacity(0.6))
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
                 }
             }

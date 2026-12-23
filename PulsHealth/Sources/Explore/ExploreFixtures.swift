@@ -21,6 +21,10 @@ enum ExploreFixtures {
     static var coversAllTypes: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureAllTypes") }
     static var isEmpty: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureEmpty") }
 
+    /// `-PulsFixtureNoRecentValues 1` empties the values chart's windows under a
+    /// year, as HealthKit does: every bucket is there and none holds a value.
+    static var hasNoRecentValues: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureNoRecentValues") }
+
     /// The types that hold data.
     private static var populated: [TypeProfile] {
         if isEmpty { return [] }
@@ -75,6 +79,10 @@ enum ExploreFixtures {
         let end = calendar.startOfDay(for: now).addingTimeInterval(86_400)
         return (0..<count).map { index in
             let start = end.addingTimeInterval(-Double(count - index) * step)
+            if hasNoRecentValues, days < 365 {
+                return HealthExplorer.AggregateBucket(
+                    start: start, end: start.addingTimeInterval(step), value: nil, unit: config.unitString)
+            }
             let wave = sin(Double(index) * 0.9) + 0.6 * sin(Double(index) * 2.3)
             let value: Double
             if coversAllTypes, let range = ranges[shortName(config.typeIdentifier)] {
