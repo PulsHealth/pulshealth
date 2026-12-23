@@ -66,6 +66,7 @@ private final class Business: @unchecked Sendable {
     func set(reachable: Bool) { lock.withLock { isReachable = reachable } }
     func whileAnswering(_ action: @escaping @Sendable () -> Void) { lock.withLock { whileAnswering = action } }
     func set(token: String) { lock.withLock { goodToken = token } }
+    func pauseForEveryone() { lock.withLock { pausedBy = "business" } }
     func refuse(_ status: Int, _ code: String, connection: Bool = false) {
         lock.withLock { refusal = (status, code, connection) }
     }
@@ -649,6 +650,18 @@ private struct Phone {
         let saved = try #require(try MemberSync.load(from: phone.directory))
         #expect(saved.unreadMessages.isEmpty)
         #expect(saved.messages.count == 1)
+    }
+
+    /// The first readings can take minutes, and a survey may be due today.
+    @Test func whoeverJustJoinedGetsTheInboxBeforeAnythingElse() async throws {
+        let business = Business()
+        business.send(["messages": [["id": "m1", "text": "Welcome", "sentAt": 1_797_900_000_000]]], at: 1)
+        business.pauseForEveryone() // Or the engine would start, and ask HealthKit.
+        let phone = try await Phone(business, asked, receivesInbox: true)
+        await phone.sync.sync()
+        #expect(business.paths.dropFirst().first == "/v1/connection/inbox", "\(business.paths)")
+        #expect(business.paths.filter { $0 == "/v1/connection/inbox" }.count == 1)
+        #expect(await phone.sync.record.messages.map(\.text) == ["Welcome"])
     }
 
     @Test func anAppWithoutAnInboxLeavesItOnTheServer() async throws {

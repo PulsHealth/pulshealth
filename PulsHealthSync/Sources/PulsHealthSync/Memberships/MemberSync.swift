@@ -197,6 +197,8 @@ public actor MemberSync {
         if receivesInbox {
             // Before the readings, which can take minutes the first time.
             await ask()
+            // Whoever joined just now is not asked about, and has an inbox too.
+            if let token = try? memberToken.token() { await refreshInbox(token: token) }
             await deliverAnswers()
         }
         if record.isSending() { await start() } else { await stop() }
