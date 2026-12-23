@@ -144,6 +144,19 @@ final class ScreenTests: XCTestCase {
         capture("heart rate, a year with values")
     }
 
+    func testAnOccasionalReadingShowsAsADot() {
+        launch("explore", extra: [
+            "-PulsFixtureAllTypes", "YES", "-PulsFixtureFewValues", "YES",
+            "-PulsInitialType", "HKQuantityTypeIdentifierBodyMass",
+        ])
+        XCTAssertTrue(app.staticTexts["Daily average"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["1 y"].firstMatch.isSelected, "The month has one day in it, so the page opens on the year")
+        capture("body weight, a year of occasional readings")
+        app.buttons["30 d"].firstMatch.tap()
+        XCTAssertFalse(app.staticTexts["No values"].waitForExistence(timeout: 2))
+        capture("body weight, one reading in the month")
+    }
+
     func testPagesThatDrawTheirReadings() {
         let pages = [
             ("HKCategoryTypeIdentifierSleepAnalysis", "Average asleep"),

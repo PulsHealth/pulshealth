@@ -81,7 +81,17 @@ final class SubscriptionStore {
         self.observesTransactions = entitlementReader == nil && accessReader == nil
     }
 
+    #if DEBUG
+    /// Tries Pro in a build from Xcode, where the App Store's purchases do not
+    /// count: Settings → Developer tools. An archive is a release build and has
+    /// neither the switch nor this check.
+    nonisolated static let testProKey = "PulsTestPro"
+    #endif
+
     nonisolated static func readAccess() async -> ProAccessSnapshot {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: testProKey) { return ProAccessSnapshot(hasPro: true) }
+        #endif
         var lifetimePlan: ProPlanDetails?
         var currentEntitlement = false
         var fallbackPlan: ProPlanDetails?

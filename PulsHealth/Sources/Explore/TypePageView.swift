@@ -714,6 +714,20 @@ private struct ValuesOverTimeSection: View {
         AggregateFunction.choices(for: descriptor.identifier)
     }
 
+    /// Whether the page should open on the year: the month before has nothing
+    /// in it, or a single day, which leaves nothing to compare it with.
+    private var opensOnTheYear: Bool {
+        let explore = model.explore
+        let profile = explore.profiles[descriptor.identifier]
+        if let latest = explore.quickFacts[descriptor.identifier]?.latestStart ?? profile?.latestStart,
+           latest < windowStart {
+            return true
+        }
+        // An analysis older than the newest reading can't tell about the month.
+        guard let profile, !explore.isStale(descriptor.identifier), profile.dailyCounts.count > 1 else { return false }
+        return profile.dailyCounts.filter { $0.day >= windowStart }.count < 2
+    }
+
     /// Where the selected window begins, as the preview computes it.
     private var windowStart: Date {
         Calendar.current.date(byAdding: .day, value: -window.days, to: Date()) ?? Date()
@@ -785,11 +799,7 @@ private struct ValuesOverTimeSection: View {
         .onAppear {
             guard function == nil else { return }
             function = functions.first
-            // Open on a window that has something in it: a type last recorded
-            // months ago would otherwise start as an empty chart.
-            if let latest = model.explore.quickFacts[descriptor.identifier]?.latestStart, latest < windowStart {
-                window = .year
-            }
+            if opensOnTheYear { window = .year }
         }
     }
 

@@ -25,6 +25,14 @@ enum ExploreFixtures {
     /// year, as HealthKit does: every bucket is there and none holds a value.
     static var hasNoRecentValues: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureNoRecentValues") }
 
+    /// `-PulsFixtureFewValues 1` is someone who steps on the scale now and then:
+    /// one day in the past month, and a few in a row before that.
+    static var hasFewValues: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureFewValues") }
+
+    private static func isMeasured(daysAgo offset: Int) -> Bool {
+        !hasFewValues || offset == 28 || (offset > 45 && offset % 17 < 2)
+    }
+
     /// The types that hold data.
     private static var populated: [TypeProfile] {
         if isEmpty { return [] }
@@ -80,6 +88,10 @@ enum ExploreFixtures {
         return (0..<count).map { index in
             let start = end.addingTimeInterval(-Double(count - index) * step)
             if hasNoRecentValues, days < 365 {
+                return HealthExplorer.AggregateBucket(
+                    start: start, end: start.addingTimeInterval(step), value: nil, unit: config.unitString)
+            }
+            if unit == .day, !isMeasured(daysAgo: count - 1 - index) {
                 return HealthExplorer.AggregateBucket(
                     start: start, end: start.addingTimeInterval(step), value: nil, unit: config.unitString)
             }
@@ -304,7 +316,7 @@ enum ExploreFixtures {
         let days = ExploreModel.lookbackDays
         let perDay = max(descriptor.estimatedSamplesPerDay, 1)
         let daily = dailyCounts(days: days) { offset in
-            offset % 6 == 2 ? 0 : max(perDay * (70 + (offset * 37) % 60) / 100, 1)
+            offset % 6 == 2 || !isMeasured(daysAgo: offset) ? 0 : max(perDay * (70 + (offset * 37) % 60) / 100, 1)
         }
         let total = daily.reduce(0) { $0 + $1.count }
         var profile = base(
