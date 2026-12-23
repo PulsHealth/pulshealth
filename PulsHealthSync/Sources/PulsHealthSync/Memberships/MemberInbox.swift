@@ -14,6 +14,8 @@ public struct MemberInbox: Codable, Sendable, Equatable {
         public var id: String
         public var note: String?
         public var items: [MemberInvitation.Item]
+        /// `enhanced` when workouts are asked for with their details.
+        public var workouts: [String]?
     }
 
     public var inboxAt: Date?

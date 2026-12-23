@@ -377,6 +377,9 @@ public actor MemberSync {
             for item in $0.inbox?.request?.items ?? [] where connection.agreed.contains(item.key)
                 && !$0.invitation.collection.items.contains(where: { $0.key == item.key }) {
                 $0.invitation.collection.items.append(item)
+                if item.key == HealthTypeCatalog.workoutIdentifier {
+                    $0.invitation.collection.workouts = $0.inbox?.request?.workouts ?? []
+                }
                 $0.hasCaughtUp = false // Its history goes as the first copy did.
             }
         }

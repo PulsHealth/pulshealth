@@ -709,6 +709,20 @@ private struct Phone {
         #expect(record.isOn(added) == true)
     }
 
+    @Test func workoutsAskedForLaterKeepTheirDetails() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        let key = HealthTypeCatalog.workoutIdentifier
+        let wanted: [String: Any] = ["key": key, "name": "Workouts", "detail": "With heart rate", "optional": true]
+        business.send(["request": ["id": "r1", "note": NSNull(), "items": [wanted], "workouts": ["enhanced"]]], at: 1)
+        await phone.sync.pause()
+        await phone.sync.checkIn()
+        #expect(await phone.sync.record.setup(adding: [key]).includesEnhancedWorkouts)
+        let request = try #require(await phone.sync.record.openRequest)
+        try await phone.sync.answer(request, selection: [key])
+        #expect(await phone.sync.record.selection.includesEnhancedWorkouts)
+    }
+
     @Test func roundsOpenAtThePhonesOwnTime() async throws {
         let business = Business()
         let phone = try await phone(business)

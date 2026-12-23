@@ -115,7 +115,11 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
 
     /// The same with more items, to ask for Health access before saying yes.
     public func setup(adding keys: [String]) -> SetupSelection {
-        invitation.setup(for: connection.selection + keys.filter { !connection.selection.contains($0) })
+        var invitation = invitation
+        if keys.contains(HealthTypeCatalog.workoutIdentifier), let workouts = inbox?.request?.workouts {
+            invitation.collection.workouts = workouts
+        }
+        return invitation.setup(for: connection.selection + keys.filter { !connection.selection.contains($0) })
     }
 
     /// Only what was agreed to goes out: no profile, no type that is not in the
