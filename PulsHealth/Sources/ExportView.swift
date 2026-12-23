@@ -17,7 +17,6 @@ struct ExportView: View {
     @State private var confirmClearSelection = false
     #if DEBUG
     @AppStorage(ExportTrial.key) private var trial = ExportTrial.oneList
-    @State private var pickerStart: DataPart?
     #endif
 
     var body: some View {
@@ -37,11 +36,9 @@ struct ExportView: View {
         .navigationTitle("Export")
         #if DEBUG
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if trial.hasBar, model.export.showsDraft, !model.export.isRunning { ExportTrialBar(trial: trial) }
+            if trial == .oneList, model.export.showsDraft, !model.export.isRunning { ExportTrialBar() }
         }
         .toolbar { ToolbarItem(placement: .topBarLeading) { ExportTrialMenu() } }
-        .environment(\.openExportPicker) { pickerStart = $0 }
-        .navigationDestination(item: $pickerStart) { HealthDataPicker(scope: .export, adds: $0) }
         #endif
         .toolbar {
             if case .finished = model.export.state {
@@ -79,7 +76,7 @@ struct ExportView: View {
             noticeSection(notice)
         }
         #if DEBUG
-        if trial == .current { builderSections } else { ExportTrialSections(trial: trial) }
+        if trial == .current { builderSections } else { OneListExport() }
         #else
         builderSections
         #endif
