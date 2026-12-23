@@ -36,6 +36,12 @@ requests for more data, and lets the person pause, change what they share or
 leave. The website's side is in [`docs/business.md`](../docs/business.md), the
 App Store record in [`docs/appstore/share.md`](../docs/appstore/share.md).
 
+<p>
+  <img src="../docs/images/share/01-invitation.jpg" width="200" alt="The invitation: who asks, for what, and where it goes">
+  <img src="../docs/images/share/02-home.jpg" width="200" alt="Home: a survey to answer, and whether data arrives">
+  <img src="../docs/images/share/03-survey.jpg" width="200" alt="A survey question from 1 to 10">
+</p>
+
 It compiles the membership, reminder, scanner and design files of `Sources/`
 rather than copies. Where the two differ, each app has its own `AppModel`,
 `MemberPlan`, `MemberPlanLink` and `IncomingCode`.
