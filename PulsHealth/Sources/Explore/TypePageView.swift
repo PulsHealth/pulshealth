@@ -17,6 +17,7 @@ struct TypePageView: View {
     @State private var showsExportChoices = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     private var descriptor: HealthTypeDescriptor? { HealthTypeCatalog.descriptor(for: identifier) }
     private var knowledge: TypeKnowledge? { TypeKnowledge.article(for: identifier) }
@@ -89,10 +90,12 @@ struct TypePageView: View {
                 configuration: SyncConfiguration(enabledTypes: model.export.draft.types, aggregates: model.export.draft.aggregates),
                 scope: .export)
         }
-        .task {
+        .task(id: scenePhase) {
             // Browsing never starts analysis or presents Health permissions.
             // Analyze requests access when needed; existing profiles stay put
-            // until the user chooses Refresh or Rescan.
+            // until the user chooses Refresh or Rescan. Read again on the way
+            // back from Settings, where Health access may have changed.
+            guard scenePhase == .active else { return }
             await explore.refreshQuickFacts(for: [identifier])
         }
     }
@@ -221,14 +224,7 @@ struct TypePageView: View {
         if let since = profile.readableSince {
             // iOS 27 limited history access: the scan started here, not at
             // the lookback, and every number covers only this part.
-            HStack(alignment: .firstTextBaseline) {
-                note("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
-                Spacer(minLength: 0)
-                DetailsButton(label: "About limited Health access") {
-                    Text("iOS lets PulsHealth read only recent \(descriptor.displayName) data.")
-                    Text("To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth.")
-                }
-            }
+            HealthAccessNote(since: since, typeName: descriptor.displayName)
         }
         if profile.unmappableCount > 0 {
             note("\(profile.unmappableCount.formatted()) readings are not in \(descriptor.plainUnit ?? profile.unitString ?? "this unit")")
@@ -432,6 +428,27 @@ func gapString(_ seconds: TimeInterval) -> String {
     // not "1000 ms".
     if (seconds * 1_000).rounded() >= 1_000 { return String(format: "%.0f s", seconds) }
     return String(format: "%.0f ms", seconds * 1_000)
+}
+
+/// iOS 27's limited history: the date the readable part starts, and behind the
+/// ⓘ how to share the rest.
+private struct HealthAccessNote: View {
+    let since: Date
+    let typeName: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            DetailsButton(label: "About limited Health access") {
+                Text("iOS lets PulsHealth read only recent \(typeName) data.")
+                Text("To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth.")
+            }
+        }
+    }
 }
 
 // MARK: - Sections
@@ -714,6 +731,20 @@ private struct ValuesOverTimeSection: View {
         AggregateFunction.choices(for: descriptor.identifier)
     }
 
+    /// Whether the page should open on the year: the month before has nothing
+    /// in it, or a single day, which leaves nothing to compare it with.
+    private var opensOnTheYear: Bool {
+        let explore = model.explore
+        let profile = explore.profiles[descriptor.identifier]
+        if let latest = explore.quickFacts[descriptor.identifier]?.latestStart ?? profile?.latestStart,
+           latest < windowStart {
+            return true
+        }
+        // An analysis older than the newest reading can't tell about the month.
+        guard let profile, !explore.isStale(descriptor.identifier), profile.dailyCounts.count > 1 else { return false }
+        return profile.dailyCounts.filter { $0.day >= windowStart }.count < 2
+    }
+
     /// Where the selected window begins, as the preview computes it.
     private var windowStart: Date {
         Calendar.current.date(byAdding: .day, value: -window.days, to: Date()) ?? Date()
@@ -778,18 +809,13 @@ private struct ValuesOverTimeSection: View {
                since > windowStart {
                 // The series starts at the first whole bucket the explorer
                 // may read; say so rather than let it look like missing data.
-                Text("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
-                    .font(.footnote).foregroundStyle(.secondary)
+                HealthAccessNote(since: since, typeName: descriptor.displayName)
             }
         }
         .onAppear {
             guard function == nil else { return }
             function = functions.first
-            // Open on a window that has something in it: a type last recorded
-            // months ago would otherwise start as an empty chart.
-            if let latest = model.explore.quickFacts[descriptor.identifier]?.latestStart, latest < windowStart {
-                window = .year
-            }
+            if opensOnTheYear { window = .year }
         }
     }
 

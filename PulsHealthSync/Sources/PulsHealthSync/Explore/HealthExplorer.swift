@@ -267,7 +267,8 @@ public final class HealthExplorer: Sendable {
     /// `gridAnchor` is the bucket grid's origin, which decides where day and
     /// week boundaries fall; the default is the start of the config's start
     /// date (or `from`) in `calendar`, which is what the engine uses, so the
-    /// preview's buckets line up with the ones already on the server.
+    /// preview's buckets line up with the ones already on the server. It is
+    /// not where the preview starts: `from` may be years before it.
     /// Bounds are widened to whole buckets: the bucket containing `to` is
     /// included in full. Under iOS 27's limited history access the series
     /// starts at the first whole bucket the app may read, as the sync's does
@@ -301,11 +302,9 @@ public final class HealthExplorer: Sendable {
         let bucketing = AggregateBucketing(
             anchor: anchor, intervalValue: config.intervalValue,
             intervalUnit: config.intervalUnit, calendar: calendar)
-        let window = ReadableHistory.clampAggregateWindow(
-            (from, Self.ceilBoundary(to, bucketing: bucketing)),
+        let chunks = Self.previewChunks(
+            from: from, to: to,
             readableSince: await readableSince(for: config.typeIdentifier), bucketing: bucketing)
-        guard let window else { return [] }
-        let chunks = bucketing.chunks(from: window.from, to: window.to)
         let sink = OSAllocatedUnfairLock(initialState: [AggregateBucket]())
 
         for (index, chunk) in chunks.enumerated() {
@@ -332,6 +331,18 @@ public final class HealthExplorer: Sendable {
                 samplesScanned: count, pagesScanned: index + 1, scannedThrough: chunk.end))
         }
         return sink.withLock { $0 }
+    }
+
+    /// The whole buckets of `[from, to]` a preview computes. The anchor, a
+    /// sync's start date, places their boundaries and cuts nothing off.
+    static func previewChunks(
+        from: Date, to: Date, readableSince: Date?, bucketing: AggregateBucketing
+    ) -> [DateInterval] {
+        guard let window = ReadableHistory.clampAggregateWindow(
+            (from, ceilBoundary(to, bucketing: bucketing)),
+            readableSince: readableSince, bucketing: bucketing)
+        else { return [] }
+        return bucketing.chunks(from: window.from, to: window.to, beforeAnchor: true)
     }
 
     /// `to` itself when it is a boundary, else the next boundary after it —

@@ -43,6 +43,8 @@ final class OneTimeModel {
     @ObservationIgnored private let makeSender: MakeSender
     @ObservationIgnored private let history: SentCopies
     @ObservationIgnored private var task: Task<Void, Never>?
+    /// Counts the sends: one that is ending may meet the next.
+    @ObservationIgnored private var run = 0
     /// The copy under way. Kept after a stop, because it knows how far it got.
     @ObservationIgnored private var copy: Copy?
 
@@ -117,11 +119,16 @@ final class OneTimeModel {
         guard !isSending, review != nil else { return }
         phase = .sending(0)
         problem = nil
+        run += 1
+        let run = self.run
         task = Task { [weak self] in
             UIApplication.shared.isIdleTimerDisabled = true
             let inTime = await BackgroundExecution.run("One-time copy") { [weak self] in
                 await self?.perform(authorize)
             }
+            // Continue was tapped again while this one was ending: the new one
+            // goes on, and must not be ended here.
+            guard self?.run == run else { return }
             UIApplication.shared.isIdleTimerDisabled = false
             self?.finish(inTime: inTime)
         }
