@@ -9,7 +9,7 @@ import type { QueryFn } from "@/lib/db";
 import { isUuid } from "@/lib/uuid";
 import {
   cleanLabel, cleanRef, closeCollection, collectionById, createCollection, createGroupLink, createInvites, findCollection, hasEnded, hasNotice, linkFor,
-  replaceInvite, revokeInvite, setApprove, setReminders, testServer, updateCollection, type CollectionInput, type Collection,
+  replaceInvite, revokeInvite, setApprove, setListed, setReminders, testServer, updateCollection, type CollectionInput, type Collection, type Listed,
 } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { inOrg } from "@/lib/business/db";
@@ -242,6 +242,9 @@ export async function turnOffLink(_: Result, form: FormData): Promise<Result> {
 export async function saveApprove(publicId: string, approve: boolean): Promise<Result> {
   return act(async (q) => setApprove(q, await byId(q, publicId), approve === true));
 }
+export async function saveListed(publicId: string, listed: Listed | null): Promise<Result> {
+  return act(async (q, { org }) => setListed(q, org, await byId(q, publicId), listed));
+}
 export async function makeGroupLink(_: Result, form: FormData): Promise<Result> {
   return act(async (q, { org }) => createGroupLink(q, org, await collectionOf(q, form)));
 }
@@ -272,14 +275,15 @@ export async function removeMessage(_: Result, form: FormData): Promise<Result> 
 
 export async function createSurvey(publicId: string, input: SurveyInput): Promise<Result> {
   let c: Collection | undefined;
+  let event = false;
   const survey = { title: String(input.title), questions: input.questions, schedule: input.schedule };
   const checked = await act(async (q, { org }) => {
     c = await byId(q, publicId);
-    parseSurvey(org, c, { ...survey, people: peopleIn(input.people) });
+    event = parseSurvey(org, c, { ...survey, people: peopleIn(input.people) }).schedule.repeat === "event";
   });
   if (!checked?.ok || !c) return checked;
   // Outside the transaction, and before anyone is asked: answers need somewhere to go.
-  const tested = await testServer(requireBusiness(), c, "surveys");
+  const tested = await testServer(requireBusiness(), c, event ? "surveyEvents" : "surveys");
   if (!tested.ok) return { ok: false, error: `Your server cannot take answers yet. ${tested.message}` };
   let id = "";
   const result = await act(async (q, { org }) => void (id = await startSurvey(q, org, await byId(q, publicId), { ...survey, people: input.people })));

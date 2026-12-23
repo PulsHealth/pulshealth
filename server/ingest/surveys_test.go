@@ -49,6 +49,16 @@ func TestSurveyAnswers(t *testing.T) {
 	if fs.gotUserID != surveyPerson || len(fs.gotSurvey.Answers) != 4 {
 		t.Fatalf("stored for %q: %+v", fs.gotUserID, fs.gotSurvey)
 	}
+	workout := `{"kind":"workout","start":1797850000000,"end":1797857000000,"id":"0B7F4C1E-0000-4000-8000-000000000009","name":"running"}`
+	about := func(round, about string) string {
+		return strings.Replace(surveyBody(good, round), `"person"`, `"about":`+about+`,"person"`, 1)
+	}
+	const event = "event-0b7f4c1e-0000-4000-8000-000000000003"
+	for _, body := range []string{about(event, workout), about("log-0b7f4c1e-0000-4000-8000-000000000003", `{"kind":"anytime"}`), surveyBody(good, event)} {
+		if rec := postSurvey(s, token, surveyPerson, body); rec.Code != http.StatusOK {
+			t.Fatalf("after an event: %d %s", rec.Code, rec.Body)
+		}
+	}
 	// Another person's token is not this person's.
 	if rec := postSurvey(s, token, "5ea4d000-0000-4000-8000-000000000002", surveyBody(good, "joined")); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("someone else's: %d", rec.Code)
@@ -62,6 +72,11 @@ func TestSurveyAnswers(t *testing.T) {
 		"round":    surveyBody(`[]`, "last week"),
 		"answers":  surveyBody(`null`, "joined"),
 		"zero":     surveyBody(`[{"id":"q1","text":"x","kind":"text","value":"a\u0000b"}]`, "joined"),
+		"event":    surveyBody(good, "event-1"),
+		"about":    about("2026-12-18", workout),
+		"no kind":  about(event, `{"start":1}`),
+		"about id": about(event, `{"kind":"workout","id":"1"}`),
+		"seconds":  about(event, `{"kind":"workout","start":-1}`),
 		"json":     `[`,
 	} {
 		if rec := postSurvey(s, token, surveyPerson, body); rec.Code != http.StatusBadRequest {
@@ -105,5 +120,20 @@ func TestIntegration_SurveyAnswers(t *testing.T) {
 	}
 	if n != 1 || value != "8" {
 		t.Fatalf("%d rows, value %s; want one row with 8", n, value)
+	}
+	start := at - 3_600_000
+	if err := st.StoreSurvey(ctx, user, &SurveyAnswers{ID: survey, Survey: survey, Title: "How did it feel?", Round: "event-" + survey, AnsweredAt: at,
+		About:   &SurveyAbout{Kind: "workout", Start: &start, ID: survey, Name: "running"},
+		Answers: []SurveyAnswer{{ID: "q1", Text: "How did it feel?", Kind: "choice", Value: json.RawMessage(`["Great"]`)}}}); err != nil {
+		t.Fatal(err)
+	}
+	var name, id string
+	var started time.Time
+	// As postgres: ingest writes the answers and never reads the view.
+	if err := adminPool(t, ctx).QueryRow(ctx, `SELECT about_name, about_id::text, about_start FROM survey_results WHERE survey = $1 AND about_kind = 'workout' AND about_end IS NULL AND answer = 'Great'`, survey).Scan(&name, &id, &started); err != nil {
+		t.Fatal(err)
+	}
+	if name != "running" || id != survey || started.UnixMilli() != start {
+		t.Fatalf("about %s %s %v", name, id, started)
 	}
 }

@@ -28,7 +28,7 @@ export default async function SurveysPage() {
               {surveys.map((s) => (
                 <tr key={s.id}>
                   <th scope="row"><Link href={`/business/surveys/${s.id}`}>{s.title}</Link>{collections.length > 1 && <div className="biz-small biz-muted" style={{ fontWeight: 400 }}>{collections.find((c) => c.id === s.collectionId)?.title}</div>}</th>
-                  <td className="nowrap">{s.schedule.repeat === "joining" && s.asked === 0 ? "Nobody new yet" : s.round === null && s.schedule.repeat !== "joining" ? "Not sent yet" : `${s.answered.toLocaleString("en-US")} of ${s.asked.toLocaleString("en-US")}`}</td>
+                  <td className="nowrap">{s.schedule.repeat === "event" ? "On your server" : s.schedule.repeat === "joining" && s.asked === 0 ? "Nobody new yet" : s.round === null && s.schedule.repeat !== "joining" ? "Not sent yet" : `${s.answered.toLocaleString("en-US")} of ${s.asked.toLocaleString("en-US")}`}</td>
                   <td className="nowrap">{s.stoppedAt !== null ? "Stopped" : scheduleLabel(s.schedule)}</td>
                 </tr>
               ))}
@@ -47,7 +47,11 @@ export default async function SurveysPage() {
         <section className="biz-stack">
           <h2>Start a new one</h2>
           <div className="biz-tiles">
-            {TEMPLATES.map((t) => <Link key={t.key} className="biz-panel" href={`/business/surveys/new?start=${t.key}`}><h3>{t.title || "Blank"}</h3><p className="biz-small biz-muted">{t.about}</p></Link>)}
+            {TEMPLATES.filter((t) => t.schedule.repeat !== "event").map((t) => <Link key={t.key} className="biz-panel" href={`/business/surveys/new?start=${t.key}`}><h3>{t.title || "Blank"}</h3><p className="biz-small biz-muted">{t.about}</p></Link>)}
+          </div>
+          <h2 style={{ marginTop: 12 }}>After something happens</h2>
+          <div className="biz-tiles">
+            {TEMPLATES.filter((t) => t.schedule.repeat === "event").map((t) => <Link key={t.key} className="biz-panel" href={`/business/surveys/new?start=${t.key}`}><h3>{t.title}</h3><p className="biz-small biz-muted">{t.about}</p></Link>)}
           </div>
         </section>
       )}

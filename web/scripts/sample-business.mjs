@@ -52,7 +52,7 @@ const SURVEYS = [
     { id: "q2", kind: "yesno", text: "Any injuries to work around?", required: true },
     { id: "q3", kind: "scale", text: "How active are you?", min: 1, max: 10, minLabel: "not at all", maxLabel: "very", required: false },
   ]],
-  ["Daily check-in", { repeat: "daily", start: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), time: "00:00", dueDays: 1 }, [
+  ["Daily check-in", { repeat: "daily", start: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), time: "00:00", dueDays: 0 }, [
     { id: "q1", kind: "choice", text: "How did you sleep?", options: ["Well", "OK", "Badly"], multiple: false, required: true },
     { id: "q2", kind: "number", text: "How many glasses of water yesterday?", unit: "glasses", required: false },
   ]],

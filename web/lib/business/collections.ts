@@ -66,6 +66,7 @@ export async function coverage(q: QueryFn, plan: Org["plan"]): Promise<Coverage>
   return { people: Number(r.people), covered: Number(r.covered), limit: PLANS[plan].people };
 }
 
+export type Listed = "anyone" | "code";
 export interface Collection {
   id: string;
   publicId: string;
@@ -80,6 +81,8 @@ export interface Collection {
   reminders: Reminders | null;
   /** People who join by the link for everyone wait until the business approves them. Not part of what they agreed to. */
   approve: boolean;
+  /** On PulsHealth Share's first screen (open.ts): for anyone to join, or for people with a code; null when not. */
+  listed: Listed | null;
   /** When a message, survey or request last changed (inbox.ts). */
   inboxAt: number | null;
   status: "open" | "closed";
@@ -101,6 +104,7 @@ function toCollection(r: Record<string, unknown>): Collection {
     ethicsRef: r.ethics_ref as string,
     reminders: r.remind_after === null ? null : { afterDays: r.remind_after as number, repeatDays: r.remind_every as number | null },
     approve: r.approve as boolean,
+    listed: r.listed as Listed | null,
     inboxAt: (r.inbox_at as Date | null)?.getTime() ?? null,
     status: r.status as Collection["status"],
     endsAt: (r.ends_at as Date | null)?.getTime() ?? null,
@@ -166,10 +170,10 @@ export async function updateCollection(q: QueryFn, org: Org, publicId: string, i
     throw new InvalidInput("People have joined, so what they share cannot change here. Ask them for more data instead.");
   }
   await q(
-    `UPDATE collections SET title = $2, definition = $3, ethics_ref = $4, ends_at = $5, server_url = $6,
+    `UPDATE collections SET title = $2, definition = $3, ethics_ref = $4, ends_at = $5, server_url = $6, listed = CASE WHEN listed = 'anyone' AND NOT $7 THEN NULL ELSE listed END,
             server_checked_at = CASE WHEN server_url = $6 THEN server_checked_at END, server_result = CASE WHEN server_url = $6 THEN server_result END
       WHERE id = $1`,
-    [before.id, c.title, JSON.stringify(c.definition), c.ethicsRef, c.endsAt === null ? null : new Date(c.endsAt), c.serverUrl],
+    [before.id, c.title, JSON.stringify(c.definition), c.ethicsRef, c.endsAt === null ? null : new Date(c.endsAt), c.serverUrl, isOpenToAll(c.definition)],
   );
 }
 
@@ -184,6 +188,17 @@ export async function setApprove(q: QueryFn, c: Collection, approve: boolean): P
   if (approve && parseDefinition(c.definition).known === "code") throw new InvalidInput("Only people with a code from you can join, so there is nobody to approve.");
   await q("UPDATE collections SET approve = $2 WHERE id = $1", [c.id, approve]);
 }
+/** On PulsHealth Share's first screen within a minute, and off it. */
+export async function setListed(q: QueryFn, org: Org, c: Collection, listed: Listed | null): Promise<void> {
+  if (isOver(c)) throw new InvalidInput("That collection is closed.");
+  if (listed !== null && listed !== "anyone" && listed !== "code") throw new InvalidInput("Choose who can join.");
+  if (listed === "anyone" && !isOpenToAll(parseDefinition(c.definition))) throw new InvalidInput("People need a code from you to join this one.");
+  // What the app opens is the link for everyone.
+  if (listed === "anyone" && (await q("SELECT 1 FROM invites WHERE collection_id = $1 AND kind = 'group' AND revoked_at IS NULL", [c.id])).length === 0) await createGroupLink(q, org, c);
+  await q("UPDATE collections SET listed = $2 WHERE id = $1", [c.id, listed]);
+}
+/** Whether strangers could join it at all: no participant codes, and not one delivery. */
+export const isOpenToAll = (d: Definition): boolean => d.known !== "code" && d.cadence === "ongoing";
 /** What a phone is told: a collection that ends after one delivery reminds nobody. */
 export const remindersFor = (c: Collection): Reminders | null => (parseDefinition(c.definition).cadence === "ongoing" ? c.reminders : null);
 
@@ -204,7 +219,7 @@ function features(body: string): unknown[] {
 }
 
 /** Asks the business's server whether it accepts this collection's key: the call a phone makes, for nobody. */
-export async function testServer(config: BusinessConfig, c: Collection, needs?: "surveys"): Promise<{ ok: boolean; message: string }> {
+export async function testServer(config: BusinessConfig, c: Collection, needs?: "surveys" | "surveyEvents"): Promise<{ ok: boolean; message: string }> {
   const nobody = randomUUID();
   try {
     const { status, body } = await send(`${c.serverUrl}/v1/capabilities`, {
@@ -339,7 +354,9 @@ export async function linkFor(q: QueryFn, org: Org, c: Collection, person: { per
 }
 
 export async function revokeInvite(q: QueryFn, collectionId: string, inviteId: string): Promise<void> {
-  await q("UPDATE invites SET revoked_at = now() WHERE id = $1 AND collection_id = $2 AND revoked_at IS NULL", [inviteId, collectionId]);
+  const [off] = await q<{ kind: string }>("UPDATE invites SET revoked_at = now() WHERE id = $1 AND collection_id = $2 AND revoked_at IS NULL RETURNING kind", [inviteId, collectionId]);
+  // Without it nobody could join from the app's list either.
+  if (off?.kind === "group") await q("UPDATE collections SET listed = NULL WHERE id = $1 AND listed = 'anyone'", [collectionId]);
 }
 
 /** The one link for everyone; making another turns the last one off. */
