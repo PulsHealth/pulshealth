@@ -445,7 +445,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   no answer from the server may undo them. Being covered by a business lifts the
   plan's limits for that connection only, never the app's. Check-ins carry
   counts and dates, never values, and iOS hides read denial, so a silent type is
-  a hint. The app never shows a business's plan or price.
+  a hint. The app never shows a business's plan or price, or that one pays.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before
