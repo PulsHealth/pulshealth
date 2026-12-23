@@ -42,34 +42,39 @@ struct TypePageView: View {
                !HealthTypeCatalog.allowedAggregateFunctions(for: identifier).isEmpty {
                 ValuesOverTimeSection(descriptor: descriptor)
             }
-            if let progress = explore.running[identifier] {
-                progressSection(descriptor, progress: progress)
-            }
-            if let profile {
-                if profile.sampleCount > 0 {
-                    summaryCard(descriptor, profile: profile, facts: facts)
+            if descriptor.kind == .activitySummary, showsValues(profile: profile, facts: facts) {
+                // A value and a goal a day: there is nothing left to analyze.
+                ActivityRingsSections()
+            } else {
+                if let progress = explore.running[identifier] {
+                    progressSection(descriptor, progress: progress)
+                }
+                if let profile {
+                    if profile.sampleCount > 0 {
+                        summaryCard(descriptor, profile: profile, facts: facts)
+                    } else if explore.running[identifier] == nil {
+                        emptyCard(descriptor, profile: profile, facts: facts)
+                    }
                 } else if explore.running[identifier] == nil {
-                    emptyCard(descriptor, profile: profile, facts: facts)
+                    analyzeCard(descriptor, facts: facts)
                 }
-            } else if explore.running[identifier] == nil {
-                analyzeCard(descriptor, facts: facts)
-            }
-            if descriptor.kind == .category {
-                // Static reference from the knowledge base, so it is worth
-                // showing before (or without) an analysis; the counts join
-                // it once there is a profile.
-                CategoryValuesSection(
-                    profile: (profile?.sampleCount ?? 0) > 0 ? profile : nil, knowledge: knowledge, color: color)
-            }
-            if let profile {
-                distributionSection(descriptor, profile: profile, color: color)
-                if !profile.dailyCounts.isEmpty {
-                    ReadingCountsSection(profile: profile, color: color)
+                if descriptor.kind == .category {
+                    // Static reference from the knowledge base, so it is worth
+                    // showing before (or without) an analysis; the counts join
+                    // it once there is a profile.
+                    CategoryValuesSection(
+                        profile: (profile?.sampleCount ?? 0) > 0 ? profile : nil, knowledge: knowledge, color: color)
                 }
-                RecordingSection(profile: profile, color: color)
+                if let profile {
+                    distributionSection(descriptor, profile: profile, color: color)
+                    if !profile.dailyCounts.isEmpty {
+                        ReadingCountsSection(profile: profile, color: color)
+                    }
+                    RecordingSection(profile: profile, color: color)
+                }
             }
         }
-        .navigationTitle(descriptor.displayName)
+        .navigationTitle(descriptor.pageTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { actions(descriptor) } }
         .sheet(isPresented: $showsExportChoices) {
@@ -94,18 +99,21 @@ struct TypePageView: View {
         return latest > Date().addingTimeInterval(-365 * 86_400)
     }
 
-    /// Plain text under the title, in line with it, rather than a card. A
-    /// header, because a row is cut by the rounded corner of its section.
+    /// Plain text under the title, in line with it, rather than a card.
     private func descriptionSection(_ text: String) -> some View {
         Section {
         } header: {
+            // A header, not a row: a row's rounded corners cut into text that
+            // starts at its edge.
             Text(text)
                 .font(.body)
-                .fontWeight(.regular)
+                // The colour, not `.secondary`: a header is secondary already,
+                // and twice over it is too faint to read.
+                .foregroundStyle(Color(uiColor: .secondaryLabel))
                 .textCase(nil)
-                .foregroundStyle(Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .listRowInsets(EdgeInsets())
+                .accessibilityRemoveTraits(.isHeader)
         }
         .listSectionSpacing(.compact)
     }
@@ -251,11 +259,15 @@ struct TypePageView: View {
                 }
             }
         } content: {
-            if let first = facts?.earliestStart, let last = facts?.latestStart {
-                factTiles(first: first, last: last)
+            // The spacing of the card this stands in for.
+            VStack(alignment: .leading, spacing: 16) {
+                if let first = facts?.earliestStart, let last = facts?.latestStart {
+                    factTiles(first: first, last: last)
+                }
+                summaryNotes(descriptor, profile: profile)
+                analyzeButton("Check Again")
             }
-            summaryNotes(descriptor, profile: profile)
-            analyzeButton("Check Again")
+            .padding(.top, 6)
         }
     }
 
@@ -301,7 +313,7 @@ struct TypePageView: View {
         case .quantity:
             if let values = profile.values, values.count > 0 {
                 ValueRangeSection(
-                    values: values, unit: descriptor.plainUnit, factor: descriptor.displayFactor, color: color)
+                    values: values, display: descriptor.displayUnit(), color: color)
             }
         case .category:
             EmptyView()  // the values card sits above
@@ -372,7 +384,7 @@ func profileScope(_ profile: TypeProfile) -> String? {
 /// A gap between samples: seconds for the short ones, days for the long.
 func gapString(_ seconds: TimeInterval) -> String {
     if seconds >= 2 * 86_400 { return String(format: "%.0f d", seconds / 86_400) }
-    if seconds >= 5_400 { return String(format: "%.1f h", seconds / 3_600) }
+    if seconds >= 5_400 { return "\((seconds / 3_600).formatted(.number.precision(.fractionLength(0...1)))) h" }
     if seconds >= 90 { return String(format: "%.0f min", seconds / 60) }
     // Decided on the rounded milliseconds: a Watch's 0.9999 s gap is "1 s",
     // not "1000 ms".
@@ -385,16 +397,14 @@ func gapString(_ seconds: TimeInterval) -> String {
 /// Three numbers a person can read, and the shape of the data under them.
 private struct ValueRangeSection: View {
     let values: TypeProfile.ValueDistribution
-    let unit: String?
-    /// What turns the stored values into `unit` (`displayFactor`).
-    let factor: Double
+    let display: DisplayUnit
     let color: Color
     @State private var readout: String?
 
     private var histogram: TypeProfile.Histogram {
         var histogram = values.histogram
-        histogram.lowerBound *= factor
-        histogram.upperBound *= factor
+        histogram.lowerBound = display.value(histogram.lowerBound)
+        histogram.upperBound = display.value(histogram.upperBound)
         return histogram
     }
 
@@ -411,7 +421,7 @@ private struct ValueRangeSection: View {
                 VStack(alignment: .leading, spacing: 12) { tiles }
             }
             .padding(.vertical, 4)
-            HistogramChart(histogram: histogram, unit: unit, color: color, readout: $readout)
+            HistogramChart(histogram: histogram, unit: display.label, color: color, readout: $readout)
             if outside >= 0.05 {
                 Text("\(outside.formatted(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
                     .font(.footnote)
@@ -421,9 +431,9 @@ private struct ValueRangeSection: View {
     }
 
     @ViewBuilder private var tiles: some View {
-        StatTile(label: "Lowest", value: formatValue(values.min * factor), unit: unit)
-        StatTile(label: "Median", value: formatValue(values.median * factor), unit: unit)
-        StatTile(label: "Highest", value: formatValue(values.max * factor), unit: unit)
+        StatTile(label: "Lowest", value: formatValue(display.value(values.min)), unit: display.label)
+        StatTile(label: "Median", value: formatValue(display.value(values.median)), unit: display.label)
+        StatTile(label: "Highest", value: formatValue(display.value(values.max)), unit: display.label)
     }
 }
 
@@ -530,8 +540,15 @@ private struct CategoryValuesSection: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                ShareBars(rows: rows, color: color)
-                    .padding(.top, 4)
+                if profile == nil {
+                    // Names only: an empty bar would read as a zero.
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(entries) { Text($0.name).font(.subheadline) }
+                    }
+                } else {
+                    ShareBars(rows: rows, color: color)
+                        .padding(.top, 4)
+                }
             }
             .onAppear { if hasDuration { measure = .time } }
         }
@@ -672,7 +689,7 @@ private struct ValuesOverTimeSection: View {
     }
 
     var body: some View {
-        CardSection(readout ?? title, subtitle: descriptor.plainUnit) {
+        CardSection(readout ?? title, subtitle: descriptor.displayUnit().label) {
             Menu {
                 Picker("Value", selection: $function) {
                     ForEach(functions) { Text($0.plainName).tag(Optional($0)) }
@@ -712,7 +729,7 @@ private struct ValuesOverTimeSection: View {
             if let config {
                 AggregatePreviewPane(
                     config: config, days: window.days, color: descriptor.group.color, readout: $readout,
-                    unit: descriptor.plainUnit, showsUnit: false)
+                    display: descriptor.displayUnit(), showsUnit: false)
             }
             if let since = model.explore.quickFacts[descriptor.identifier]?.readableSince,
                since > windowStart {

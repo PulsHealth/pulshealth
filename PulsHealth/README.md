@@ -233,6 +233,8 @@ Sources/
 │   │                       interval and device, and has Add to Export), four
 │   │                       facts with Update, the range, readings per day,
 │   │                       and How it's recorded (cadence, sources, devices).
+│   │                       Values are in the units of the phone's region (miles
+│   │                       or kilometers), on this page only: `DisplayUnit`.
 │   │                       An analysis that found nothing says so in one card.
 │   │                       Limits and errors show only when there are any.
 │   │                       Connection settings stay in Connections.
@@ -240,6 +242,11 @@ Sources/
 │   │                       histogram (over the middle of the data), daily
 │   │                       counts, share bars. A touched value is read out
 │   │                       in the card's title.
+│   ├── ActivityRingsView.swift  The Activity Rings page's own cards: a
+│   │                       day's rings with the week around it, then Move,
+│   │                       Exercise or Stand against its goal over 30 days or
+│   │                       a year. Read live, never stored
+│   │                       (`HealthExplorer.activityRings`).
 │   ├── TypeDescriptions.swift  The sentence under each type's title, one
 │   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page

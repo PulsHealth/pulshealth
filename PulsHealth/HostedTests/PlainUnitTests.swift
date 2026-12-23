@@ -15,13 +15,28 @@ final class PlainUnitTests: XCTestCase {
         XCTAssertEqual(try plainUnit("HKQuantityTypeIdentifierPhysicalEffort"), "MET")
     }
 
+    private func shown(_ name: String, _ value: Double, _ system: Locale.MeasurementSystem) throws -> String {
+        let unit = try XCTUnwrap(HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifier" + name))
+            .displayUnit(for: system)
+        return formatValue(unit.value(value)) + " " + (unit.label ?? "")
+    }
+
     /// HealthKit stores 97% as 0.97; the page must not say "0.97 %".
     func testPercentagesAreShownOutOfAHundred() throws {
-        func factor(_ id: String) throws -> Double {
-            try XCTUnwrap(HealthTypeCatalog.descriptor(for: id)).displayFactor
-        }
-        XCTAssertEqual(try factor("HKQuantityTypeIdentifierOxygenSaturation"), 100)
-        XCTAssertEqual(try factor("HKQuantityTypeIdentifierHeartRate"), 1)
+        XCTAssertEqual(try shown("OxygenSaturation", 0.97, .metric), "97 %")
+        XCTAssertEqual(try shown("OxygenSaturation", 0.97, .us), "97 %")
+    }
+
+    func testMeasurementsFollowTheRegion() throws {
+        XCTAssertEqual(try shown("DistanceWalkingRunning", 1_609.344, .us), "1 mi")
+        XCTAssertEqual(try shown("DistanceWalkingRunning", 1_609.344, .uk), "1 mi")
+        XCTAssertEqual(try shown("DistanceWalkingRunning", 5_000, .metric), "5 km")
+        XCTAssertEqual(try shown("WalkingSpeed", 1, .metric), "3.6 km/h")
+        XCTAssertEqual(try shown("BodyMass", 45.359237, .us), "100 lb")
+        XCTAssertEqual(try shown("BodyMass", 80, .uk), "80 kg")
+        XCTAssertEqual(try shown("BodyTemperature", 37, .us), "98.6 °F")
+        XCTAssertEqual(try shown("WaistCircumference", 0.83, .metric), "83 cm")
+        XCTAssertEqual(try shown("HeartRate", 60, .us), "60 bpm")
     }
 
     /// The display name never changes what is sent.
