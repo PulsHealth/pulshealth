@@ -6,8 +6,12 @@ import PulsHealthSync
 /// A seam so the hosted tests can walk onboarding and Apply without iOS's
 /// sheets, observer delivery or data queries reaching the test host.
 protocol HealthAccessRequesting: Sendable {
-    func authorizationNeeded(for identifiers: [String]) async -> Bool
-    func requestAuthorization(for identifiers: [String]) async throws -> HealthAccessRequestOutcome
+    /// `includeRoutes`: whether workouts bring their routes; nil follows the
+    /// server's own configuration.
+    func authorizationNeeded(for identifiers: [String], includeRoutes: Bool?) async -> Bool
+    func requestAuthorization(
+        for identifiers: [String], includeRoutes: Bool?
+    ) async throws -> HealthAccessRequestOutcome
     func startObserving() async
     func refreshReadableHistory(force: Bool) async -> [String: Date]
     func syncTypes(_ identifiers: [String], reason: SyncReason) async
@@ -17,6 +21,16 @@ protocol HealthAccessRequesting: Sendable {
 
 protocol ServerCapabilitiesReading: Sendable {
     func serverCapabilities() async throws -> ServerCapabilities
+}
+
+extension HealthAccessRequesting {
+    func authorizationNeeded(for identifiers: [String]) async -> Bool {
+        await authorizationNeeded(for: identifiers, includeRoutes: nil)
+    }
+
+    func requestAuthorization(for identifiers: [String]) async throws -> HealthAccessRequestOutcome {
+        try await requestAuthorization(for: identifiers, includeRoutes: nil)
+    }
 }
 
 extension HealthSyncEngine: HealthAccessRequesting, ServerCapabilitiesReading {}
@@ -737,14 +751,20 @@ final class AppModel {
     func requestHealthAccessForExport(selection requested: ExportSelection? = nil) async {
         let selection = requested ?? export.draft.selection()
         let selected = selection.readAuthorizationIdentifiers.sorted()
-        guard !selected.isEmpty, await servers[0].healthAccess.authorizationNeeded(for: selected) else { return }
+        // What was chosen decides about routes, never what the first server
+        // syncs: iOS's sheet lists what this screen listed.
+        let routes = selection.includeWorkoutRoutes
         let access = servers[0].healthAccess
-        let pending = await pendingTypes(among: selected, for: servers[0])
+        guard !selected.isEmpty,
+              await access.authorizationNeeded(for: selected, includeRoutes: routes) else { return }
+        let pending = await pendingTypes(among: selected, for: servers[0], includeRoutes: routes)
         guard !Set(pending).isSubset(of: undeterminableTypes.union(declinedTypes)) else { return }
         do {
-            switch try await access.requestAuthorization(for: selected.filter { !declinedTypes.contains($0) }) {
+            let asking = selected.filter { !declinedTypes.contains($0) }
+            switch try await access.requestAuthorization(for: asking, includeRoutes: routes) {
             case .answered:
-                undeterminableTypes.formUnion(await pendingTypes(among: selected, for: servers[0]))
+                undeterminableTypes.formUnion(
+                    await pendingTypes(among: selected, for: servers[0], includeRoutes: routes))
             case .declined:
                 // The export runs anyway and reports these as unread.
                 declinedTypes.formUnion(pending)
@@ -792,10 +812,14 @@ final class AppModel {
         await pendingTypes(among: server.readIdentifiers.subtracting(declinedTypes).sorted(), for: server)
     }
 
-    private func pendingTypes(among identifiers: [String], for server: ServerModel) async -> [String] {
+    private func pendingTypes(
+        among identifiers: [String], for server: ServerModel, includeRoutes: Bool? = nil
+    ) async -> [String] {
         var pending: [String] = []
         for id in identifiers {
-            if await server.healthAccess.authorizationNeeded(for: [id]) { pending.append(id) }
+            if await server.healthAccess.authorizationNeeded(for: [id], includeRoutes: includeRoutes) {
+                pending.append(id)
+            }
         }
         return pending
     }

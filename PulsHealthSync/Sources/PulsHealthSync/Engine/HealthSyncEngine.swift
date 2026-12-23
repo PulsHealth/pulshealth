@@ -425,10 +425,23 @@ public actor HealthSyncEngine {
     /// undetermined; it is an answer, not an error.
     @discardableResult
     public func requestAuthorization(for identifiers: [String]) async throws -> HealthAccessRequestOutcome {
+        try await requestAuthorization(for: identifiers, includeRoutes: nil)
+    }
+
+    /// `includeRoutes` says whether workout routes are asked for along with
+    /// workouts; nil follows this engine's configuration. Whoever reads for
+    /// something else than this engine's sync (an export, a request, an
+    /// invitation) passes its own answer, so the sheet never lists routes that
+    /// nobody chose.
+    @discardableResult
+    public func requestAuthorization(
+        for identifiers: [String], includeRoutes: Bool?
+    ) async throws -> HealthAccessRequestOutcome {
         guard HKHealthStore.isHealthDataAvailable() else {
             throw SyncError.healthDataUnavailable
         }
-        let includeRoutes = await store.configuration.includeWorkoutRoutes
+        let configured = await store.configuration.includeWorkoutRoutes
+        let includeRoutes = includeRoutes ?? configured
         let types = readAuthorizationTypes(for: identifiers, includeRoutes: includeRoutes)
         guard !types.isEmpty else { return .answered }
         return try await presentAuthorization(read: types, describing: "\(types.count) enabled types")
@@ -451,8 +464,14 @@ public actor HealthSyncEngine {
     /// Like `authorizationNeeded()`, but scoped to the given catalog types (plus
     /// workout routes when workouts are included).
     public func authorizationNeeded(for identifiers: [String]) async -> Bool {
+        await authorizationNeeded(for: identifiers, includeRoutes: nil)
+    }
+
+    /// `includeRoutes` as in `requestAuthorization(for:includeRoutes:)`.
+    public func authorizationNeeded(for identifiers: [String], includeRoutes: Bool?) async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
-        let includeRoutes = await store.configuration.includeWorkoutRoutes
+        let configured = await store.configuration.includeWorkoutRoutes
+        let includeRoutes = includeRoutes ?? configured
         let types = readAuthorizationTypes(for: identifiers, includeRoutes: includeRoutes)
         guard !types.isEmpty else { return false }
         let status = try? await healthStore.statusForAuthorizationRequest(toShare: [], read: types)
