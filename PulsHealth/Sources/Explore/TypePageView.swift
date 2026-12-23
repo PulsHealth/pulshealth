@@ -537,8 +537,15 @@ private struct CategoryValuesSection: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                ShareBars(rows: rows, color: color)
-                    .padding(.top, 4)
+                if profile == nil {
+                    // Names only: an empty bar would read as a zero.
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(entries) { Text($0.name).font(.subheadline) }
+                    }
+                } else {
+                    ShareBars(rows: rows, color: color)
+                        .padding(.top, 4)
+                }
             }
             .onAppear { if hasDuration { measure = .time } }
         }
