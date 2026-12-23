@@ -5,7 +5,7 @@
 // claimed before it is sent. Server-only.
 
 import { sendMail } from "../email";
-import { closeCollection, coverage, hasEnded, readOrg, TEAM_PEOPLE } from "./collections";
+import { closeCollection, coverage, hasEnded, readOrg } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
 import { sendHelpAlert } from "./mail";
@@ -102,16 +102,18 @@ async function deliver(orgId: string): Promise<void> {
   );
 }
 
-/** Tells a Team business when it nears its 50 people, and again when it is full. Once each. */
+/** Tells a business when it nears the people its plan covers, and again when it is full. Once each. */
 export async function noticePeople(orgId: string): Promise<void> {
   const config = requireBusiness();
   const notice = await inOrg(orgId, async (q) => {
     const org = await readOrg(q);
-    if (!org || org.plan !== "team" || hasEnded(org)) return null;
-    const { people } = await coverage(q, org.plan);
-    const mark = people >= TEAM_PEOPLE ? TEAM_PEOPLE : people >= TEAM_PEOPLE - 10 ? TEAM_PEOPLE - 10 : 0;
+    if (!org || hasEnded(org)) return null;
+    const { people, limit } = await coverage(q, org.plan);
+    if (limit === null) return null;
+    const near = Math.floor(limit * 0.8);
+    const mark = people >= limit ? limit : people >= near ? near : 0;
     const changed = mark > 0 && (await q("UPDATE organizations SET notified_at_people = $1 WHERE notified_at_people < $1 RETURNING id", [mark])).length > 0;
-    return changed ? { to: org.contactEmail, people, full: mark === TEAM_PEOPLE } : null;
+    return changed ? { to: org.contactEmail, people, limit, full: mark === limit } : null;
   });
   if (!notice) return;
   await sendMail({
@@ -119,8 +121,8 @@ export async function noticePeople(orgId: string): Promise<void> {
     subject: `PulsHealth: ${notice.people} people have joined`,
     text: [
       notice.full
-        ? `${notice.people} people have joined, and your plan covers ${TEAM_PEOPLE}. Anyone else can still join, within their own plan's limits.`
-        : `${notice.people} people have joined. Your plan covers ${TEAM_PEOPLE}; after that people can still join, within their own plan's limits.`,
+        ? `${notice.people} people have joined, and your plan covers ${notice.limit}. Anyone else can still join, within their own plan's limits.`
+        : `${notice.people} people have joined. Your plan covers ${notice.limit}; after that people can still join, within their own plan's limits.`,
       "",
       `${config.base}/business/settings/plan`,
     ].join("\n"),

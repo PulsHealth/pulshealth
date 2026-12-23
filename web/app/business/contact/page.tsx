@@ -15,6 +15,7 @@ const ERRORS: Record<string, string> = {
   unavailable: "Your message could not be sent. Write to support@pulshealth.com instead.",
 };
 const STARTS: Record<string, string> = {
+  team: "We would like the Team plan.",
   organization: "We would like the Organization plan.",
   details: "Please change our name or email to: ",
 };
