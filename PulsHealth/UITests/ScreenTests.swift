@@ -136,6 +136,7 @@ final class ScreenTests: XCTestCase {
     func testPagesThatDrawTheirReadings() {
         let pages = [
             ("HKCategoryTypeIdentifierSleepAnalysis", "Average asleep"),
+            ("HKWorkoutTypeIdentifier", "Weekly average"),
         ]
         for (type, text) in pages {
             launch("explore", extra: ["-PulsFixtureAllTypes", "YES", "-PulsInitialType", type])

@@ -109,6 +109,7 @@ struct TypePageView: View {
     /// many there were each day.
     private func drawsItsReadings(_ descriptor: HealthTypeDescriptor) -> Bool {
         identifier == "HKCategoryTypeIdentifierSleepAnalysis"
+            || [.workout].contains(descriptor.kind)
     }
 
     /// The cards of a type that a chart of values or counts does not suit.
@@ -118,6 +119,10 @@ struct TypePageView: View {
             LiveReadings(title: "Each night", fixture: { DebugReadings.nights }) {
                 try await $0.sleepNights(from: $1)
             } content: { SleepNightsSection(nights: $0) }
+        } else if descriptor.kind == .workout {
+            LiveReadings(title: "Time per week", fixture: { DebugReadings.workoutReadings }) {
+                try await $0.workoutReadings(from: $1)
+            } content: { WorkoutsSections(workouts: $0, color: color) }
         }
     }
 

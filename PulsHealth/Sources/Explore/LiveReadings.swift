@@ -176,7 +176,9 @@ extension Date {
 enum DebugReadings {
     #if DEBUG
     static var nights: [SleepNight] { ExploreFixtures.nights }
+    static var workoutReadings: [WorkoutReading] { ExploreFixtures.workoutReadings }
     #else
     static var nights: [SleepNight] { [] }
+    static var workoutReadings: [WorkoutReading] { [] }
     #endif
 }
