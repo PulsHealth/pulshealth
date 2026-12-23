@@ -94,14 +94,18 @@ struct TypePageView: View {
         return latest > Date().addingTimeInterval(-365 * 86_400)
     }
 
-    /// Plain text under the title, in line with it, rather than a card.
+    /// Plain text under the title, in line with it, rather than a card. A
+    /// header, because a row is cut by the rounded corner of its section.
     private func descriptionSection(_ text: String) -> some View {
         Section {
+        } header: {
             Text(text)
-                .foregroundStyle(.secondary)
+                .font(.body)
+                .fontWeight(.regular)
+                .textCase(nil)
+                .foregroundStyle(Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
         }
         .listSectionSpacing(.compact)
     }

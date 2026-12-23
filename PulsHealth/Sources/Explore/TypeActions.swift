@@ -240,16 +240,19 @@ struct TypeDataSelectionSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    Button(scope == .export ? (wasSelected ? "Update Export Selection" : "Add to Export")
-                           : (wasSelected ? "Update Sync Selection" : "Add to Sync")) {
+                    Button {
                         if scope == .export { save(); return }
                         let existing = model.appliedConfig.aggregates.filter { $0.typeIdentifier == descriptor.identifier }
                         let next = draft.includesAggregates ? draft.aggregates : []
                         if !existing.isEmpty && existing != next { confirmsChanges = true }
                         else { save() }
+                    } label: {
+                        Text(scope == .export ? (wasSelected ? "Update Export Selection" : "Add to Export")
+                             : (wasSelected ? "Update Sync Selection" : "Add to Sync"))
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
                     .filledButtonStyle()
+                    .controlSize(.large)
                     .disabled(!canSave)
                     .accessibilityIdentifier(scope == .export ? "typeActions.selectExport" : "typeActions.stageSync")
                     if scope == .sync {

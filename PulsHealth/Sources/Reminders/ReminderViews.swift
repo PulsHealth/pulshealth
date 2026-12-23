@@ -104,7 +104,7 @@ struct ReminderQuestion: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButtonStyle()
                 .controlSize(.large)
                 .accessibilityLabel(accept)
                 .accessibilityIdentifier("reminders.accept")
