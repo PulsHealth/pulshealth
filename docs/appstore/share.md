@@ -14,10 +14,10 @@ submitted. Counts in brackets are the text's length and Apple's limit.
 PulsHealth Share
 ```
 
-**Subtitle** `[30/30]`
+**Subtitle** `[29/30]`
 
 ```
-Share with your coach or study
+Automatic health data sharing
 ```
 
 **Promotional text** `[147/170]`
@@ -53,10 +53,10 @@ Do you coach a team or run a study? pulshealth.com/business
 Privacy: pulshealth.com/privacy
 ```
 
-**Keywords** `[93/100]`
+**Keywords** `[87/100]`
 
 ```
-coach,client,trainer,health,data,healthkit,sync,team,training,survey,research,invite,wellness
+coach,client,trainer,healthkit,sync,team,training,survey,research,study,invite,wellness
 ```
 
 **What's New**: not asked for a first version.
