@@ -10,7 +10,7 @@ The notes walk the reviewer through a sync to the **PulsHealth database**
 with a demo account, the app's account-based path, which App Review signs
 in to. A second, optional block covers the your-own-database path against
 the throwaway review backend of [`review-backend.md`](review-backend.md).
-(The first run and the export path in WITHOUT A DATABASE need neither.)
+(The first run and the export path in WITHOUT A SERVER need neither.)
 
 **The demo account** (maintainer only, at submission time):
 
@@ -34,8 +34,8 @@ the throwaway review backend of [`review-backend.md`](review-backend.md).
 | `<<<REVIEW_SERVER_URL>>>` | Optional block only: the HTTPS URL of the review instance, e.g. `https://review.example.net`. Must be HTTPS and reachable from anywhere. |
 | `<<<REVIEW_TOKEN>>>` | Optional block only: its `PULS_TOKEN`. Never reuse it after review. |
 
-Not standing up the review instance? Delete the YOUR OWN DATABASE block
-before pasting; nothing else refers to it.
+For 2.7, delete the YOUR OWN SERVER block before pasting: with it the text is
+over the limit. Nothing else refers to it.
 
 The field's limit is 4,000 characters. Measure the filled copy, including
 line breaks. The optional backend block can be removed to leave more room.
@@ -53,9 +53,9 @@ use; the QR scanner is offered for completeness.
 ```
 WHAT THIS APP IS
 
-PulsHealth explores and exports Apple Health and syncs it to the user's database or the developer-hosted PulsHealth database. New accounts need approval; use the approved account below. Explore, Export and one-time file requests need no account. Hosted data requests require sign-in.
+PulsHealth explores and exports Apple Health and syncs it to the user's server or the developer-hosted PulsHealth server. New accounts need approval; use the approved account below. Explore, Export and one-time file requests need no account. Hosted data requests require sign-in.
 
-DEMO ACCOUNT (PulsHealth database)
+DEMO ACCOUNT (PulsHealth server)
 
   Email:    <<<DEMO_ACCOUNT_EMAIL>>>
   Password: <<<DEMO_ACCOUNT_PASSWORD>>>
@@ -68,7 +68,7 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 2. On the final Health access page, tap Continue. Answer the Health permissions sheet (iOS 27 also asks which history to share; any choice works), then continue into the app.
 3. Open Connections > + > PulsHealth server > Sign in & continue.
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
-5. Choose types and history, then tap Apply to start syncing. The connection shows its database address and status.
+5. Choose types and history, then tap Apply to start syncing. The connection shows its server address and status.
 
 ACCOUNT DELETION: Settings > Profile > "Delete Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion.
 
@@ -76,11 +76,11 @@ WHAT YOU SHOULD SEE
 
 On an empty device, add a Weight entry in Apple Health, then open its connection and pull down. Samples sent rises.
 
-YOUR OWN DATABASE (optional)
+YOUR OWN SERVER (optional)
 
 Connections > + > Your server > Enter details manually: enter Server URL <<<REVIEW_SERVER_URL>>> and Token <<<REVIEW_TOKEN>>>, then Continue. Review types and history, then Apply.
 
-WITHOUT A DATABASE
+WITHOUT A SERVER
 
 Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch.
 
@@ -90,17 +90,17 @@ Plans: Yearly (preselected), Lifetime, Monthly at US $12/year, $24 once, $2/mont
 
 WHY WE DECLARE NSAllowsLocalNetworking
 
-HTTP is allowed only for local-network databases (localhost, *.local, unqualified names, private IPs), enforced in app validation. All others require HTTPS.
+HTTP is allowed only for local-network servers (localhost, *.local, unqualified names, private IPs), enforced in app validation. All others require HTTPS.
 
 HEALTHKIT (Guideline 5.1.3)
 
 - Read-only. The app never calls a HealthKit write API.
-- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the configured database, exports the user shares, or one-time request delivery explicitly approved by the user.
+- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the servers the user sets up, exports the user shares, or one-time request delivery explicitly approved by the user.
 - Health samples are staged only for requested exports, in temporary storage excluded from backup. Analysis summaries stay on-device and are also backup-excluded.
 
 CAMERA
 
-Reads QR codes for databases, requests and invitations. No frame is stored or sent.
+Reads QR codes for servers, requests and invitations. No frame is stored or sent.
 
 URL SCHEME (puls://)
 
@@ -113,6 +113,10 @@ Settings > Request data. Choose One time, a type, and A file as the destination,
 INVITATIONS
 
 Businesses and studies can invite people to share with their own server. On the iPhone, open <<<REVIEW_INVITATION_URL>>> and tap Open in PulsHealth. The app shows who asks for what; Continue joins. Connections lists it, with Pause and Leave. It can include more types and dates than Free, for that connection only. The app sells nothing for this.
+
+REMINDERS
+
+If data stops arriving, the app can show a local notification (Settings > Reminders). By default it uses provisional, quiet delivery; no push server is used.
 
 BACKGROUND MODES
 

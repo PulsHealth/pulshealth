@@ -276,6 +276,7 @@ struct TypeDataSelectionSheet: View {
                 NavigationStack {
                     ProView(context: .syncTypes)
                 }
+                .paywallSheetSize()
             }
             .confirmationDialog("Change this type’s aggregates?", isPresented: $confirmsChanges, titleVisibility: .visible) {
                 Button("Update Sync Selection") { save() }
