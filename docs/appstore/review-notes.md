@@ -34,7 +34,7 @@ the throwaway review backend of [`review-backend.md`](review-backend.md).
 | `<<<REVIEW_SERVER_URL>>>` | Optional block only: the HTTPS URL of the review instance, e.g. `https://review.example.net`. Must be HTTPS and reachable from anywhere. |
 | `<<<REVIEW_TOKEN>>>` | Optional block only: its `PULS_TOKEN`. Never reuse it after review. |
 
-For 2.7, delete the YOUR OWN DATABASE block before pasting: with it the text is
+For 2.7, delete the YOUR OWN SERVER block before pasting: with it the text is
 over the limit. Nothing else refers to it.
 
 The field's limit is 4,000 characters. Measure the filled copy, including

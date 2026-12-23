@@ -150,7 +150,7 @@ account, the signing team, a real device or personal contact details.
       its email and password in App Store Connect's sign-in fields
       ([`review-notes.md`](review-notes.md) § Before you submit).
 - [x] Optional backend omitted from the saved reviewer notes; no throwaway
-      instance is required. If adding the YOUR OWN DATABASE block: stand up the
+      instance is required. If adding the YOUR OWN SERVER block: stand up the
       throwaway instance following [`review-backend.md`](review-backend.md),
       and verify it from off-network (`/healthz` and `/v1/capabilities`).
       Without it, delete that block from the notes.
