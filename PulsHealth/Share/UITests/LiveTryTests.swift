@@ -12,7 +12,7 @@ final class LiveTryTests: XCTestCase {
         let picture = XCTAttachment(screenshot: app.screenshot())
         picture.name = "live \(name)"; picture.lifetime = .keepAlways; add(picture)
         // What the screen says, for a refusal's text.
-        let words = XCTAttachment(string: app.staticTexts.allElementsBoundByIndex.map { $0.label }.joined(separator: "\n"))
+        let words = XCTAttachment(string: app.debugDescription)
         words.name = "live \(name) text"; words.lifetime = .keepAlways; add(words)
     }
 
@@ -27,11 +27,15 @@ final class LiveTryTests: XCTestCase {
         guard all.waitForExistence(timeout: waiting) else { return false }
         capture("Health")
         all.tap()
-        for _ in 0..<6 {
-            let next = ["Allow", "Continue", "Next"].map { app.buttons[$0].firstMatch }.first { $0.exists && $0.isEnabled && $0.isHittable }
+        for _ in 0..<15 {
+            // The first page's by identifier, since the app's own Continue is still
+            // there underneath. The page about history has only the label.
+            let next = [app.buttons["UIA.Health.Allow.Button"], app.buttons["Allow"]].map { $0.firstMatch }
+                .first { $0.exists && $0.isEnabled && $0.isHittable }
             guard let next else {
                 let recorded = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'All Recorded'")).firstMatch
-                if recorded.exists, recorded.isHittable { recorded.tap() }
+                // The buttons come after a long list.
+                if recorded.exists, recorded.isHittable { recorded.tap() } else { app.swipeUp(velocity: .fast) }
                 Thread.sleep(forTimeInterval: 1)
                 continue
             }
@@ -40,7 +44,8 @@ final class LiveTryTests: XCTestCase {
             if isLast { return true }
             Thread.sleep(forTimeInterval: 1)
         }
-        return true
+        capture("Health not answered")
+        return false
     }
 
     func testJoiningATestBusiness() throws {
