@@ -14,6 +14,9 @@
 //   WEB_SHARE_APP_URL          its App Store address
 //   WEB_SHARE_APP_ID           TEAMID.bundle.id, so that iOS opens /join/ links in it
 //
+// WEB_APP_ID is the same for PulsHealth itself: data requests (/collect/) open in
+// it, and so do invitations until PulsHealth Share is there.
+//
 // Anything missing leaves it off and says so at startup (instrumentation.ts).
 
 import { APP_STORE_URL, publicBase } from "../accounts/mail";
@@ -53,9 +56,18 @@ export function clientApp(env: Env = process.env): { name: string; scheme: strin
   return store.startsWith("https://apps.apple.com/") ? { name: "PulsHealth Share", scheme: "pulsshare", store } : { name: "PulsHealth", scheme: "puls", store: APP_STORE_URL };
 }
 export const APP_LINKS_PATH = "/.well-known/apple-app-site-association";
+const appId = (id = "") => (/^[A-Z0-9]{10}\.[A-Za-z0-9.-]{3,150}$/.test(id) ? id : null);
 export function shareAppId(env: Env = process.env): string | null {
-  const id = env.WEB_SHARE_APP_ID ?? "";
-  return /^[A-Z0-9]{10}\.[A-Za-z0-9.-]{3,150}$/.test(id) && clientApp(env).scheme === "pulsshare" ? id : null;
+  return clientApp(env).scheme === "pulsshare" ? appId(env.WEB_SHARE_APP_ID) : null;
+}
+/** Which links iOS opens in which app instead of the browser. Requests need no business feature. */
+export function appLinks(env: Env = process.env): { appIDs: string[]; components: { "/": string }[] }[] {
+  if (viewerMode(env) !== "accounts") return [];
+  const puls = appId(env.WEB_APP_ID), share = shareAppId(env), business = businessConfig(env) !== null;
+  const links: { appIDs: string[]; components: { "/": string }[] }[] = [];
+  if (puls) links.push({ appIDs: [puls], components: [{ "/": "/collect/*" }, ...(business && clientApp(env).scheme === "puls" ? [{ "/": "/join/*" }] : [])] });
+  if (share && business) links.push({ appIDs: [share], components: [{ "/": "/join/*" }, { "/": "/fix/*" }] });
+  return links;
 }
 
 /** The configuration, for code only reachable while the feature is on. */

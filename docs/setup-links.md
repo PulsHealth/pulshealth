@@ -22,8 +22,9 @@ collected through PulsHealth's own server, see
 
 ## The link
 
-Send people this address. It opens a page that helps them install the app first
-if they need to, then opens the link in it:
+Send people this address. It opens in PulsHealth where the app is installed
+(after 2.7; earlier versions show the page), and otherwise on a page that leads
+to the App Store and then opens the link in the app:
 
 ```
 https://pulshealth.com/setup/#url=…&token=…&user=…&types=…&daily=…&workouts=…

@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+
+import { appLinks } from "./config";
+
+const accounts = { WEB_ACCOUNTS: "true", WEB_DATABASE_URL: "postgres://x", DATABASE_URL: "postgres://x", WEB_PUBLIC_URL: "https://viewer.example.test" };
+const business = { ...accounts, WEB_BUSINESS: "true", WEB_BUSINESS_DATABASE_URL: "postgres://x", WEB_BUSINESS_SECRET: "s".repeat(32) };
+const puls = "ABCDE12345.com.example.Puls", share = "ABCDE12345.com.example.Share";
+const paths = (env: Record<string, string>) => appLinks(env).map((l) => [l.appIDs[0], ...l.components.map((c) => c["/"])]);
+
+describe("links iOS opens in an app", () => {
+  it("needs accounts mode and a whole app ID", () => {
+    expect(appLinks({ WEB_APP_ID: puls })).toEqual([]);
+    expect(appLinks(accounts)).toEqual([]);
+    expect(appLinks({ ...accounts, WEB_APP_ID: "com.example.Puls" })).toEqual([]);
+  });
+  it("opens requests in PulsHealth without the business feature", () => {
+    expect(paths({ ...accounts, WEB_APP_ID: puls })).toEqual([[puls, "/collect/*"]]);
+  });
+  it("opens invitations in PulsHealth until PulsHealth Share is there, and never in both", () => {
+    expect(paths({ ...business, WEB_APP_ID: puls })).toEqual([[puls, "/collect/*", "/join/*"]]);
+    const both = { ...business, WEB_APP_ID: puls, WEB_SHARE_APP_ID: share, WEB_SHARE_APP_URL: "https://apps.apple.com/app/id1" };
+    expect(paths(both)).toEqual([[puls, "/collect/*"], [share, "/join/*", "/fix/*"]]);
+  });
+});

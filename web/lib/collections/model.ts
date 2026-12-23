@@ -111,3 +111,27 @@ export function batch(value: unknown) {
   });
   return { batchID, records, deletions: v.deletions.map(d => uuid(d).toLowerCase()) };
 }
+
+/** What the app writes where whoever asks gave no name (`DataRequest.noName`). */
+export const NO_NAME = "No name given";
+const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+/** A request as the page for someone without the app says it. */
+export function requestWords(r: CollectionRequest): { heading: string; message: string | null; facts: [string, string][] } {
+  const name = r.organizer === NO_NAME ? null : r.organizer;
+  const facts: [string, string][] = [];
+  // A title of its own, unlike the ones the app writes (`DataRequest.ownTitle`).
+  if (r.title !== "Request for health data" && !r.title.toLowerCase().includes(r.organizer.toLowerCase())) facts.push(["Request", r.title]);
+  facts.push(["How often", r.mode === "once" ? "Once" : "Keeps sending"]);
+  if (r.startAt != null && r.endAt != null) {
+    facts.push(["Dates", r.endAt === NO_END ? `${day(r.startAt)}, until you stop` : `${day(r.startAt)} to ${day(r.endAt)}`]);
+  } else {
+    facts.push(["Dates", r.mode === "once" ? `Last ${r.historyDays} days` : `Last ${r.historyDays} days, and the next ${r.durationDays}`]);
+  }
+  facts.push(["Kept for", r.retentionDays === OPEN_RETENTION ? "Not specified" : `${r.retentionDays} days`]);
+  if (r.contact !== NOT_GIVEN) facts.push(["Contact", r.contact]);
+  return {
+    heading: name ? `${name} is asking for your health data` : "You’re asked to share health data",
+    message: r.purpose === NOT_GIVEN ? null : r.purpose,
+    facts,
+  };
+}

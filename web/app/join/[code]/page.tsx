@@ -8,11 +8,12 @@ import { businessConfig, clientApp } from "@/lib/business/config";
 import { Refusal, readInvitation } from "@/lib/business/phone";
 import { displayCode, normalizeCode } from "@/lib/business/tokens";
 import { qrSvg } from "@/lib/qr";
+import { requestPreview } from "@/lib/requestPreview";
 
 // An invitation, for someone who opens the link in a browser. The app opens
 // the same link itself once it is installed.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Invitation — PulsHealth" };
+export const generateMetadata = (): Metadata => requestPreview("You’re invited to share health data");
 
 export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
   const config = businessConfig();
