@@ -110,11 +110,13 @@ struct CodeEntry: View {
                 .disabled(!IncomingCode.isWhole(code))
                 .accessibilityIdentifier("code.continue")
             Button { isScanning = true } label: {
-                Label("Scan QR Code", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity)
+                Label("Scan QR Code", systemImage: "qrcode.viewfinder")
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    // Gray, as a bordered button is, looks like Continue while it is off.
+                    .background(Color.accentColor.opacity(0.14), in: .capsule)
+                    .contentShape(.capsule)
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
+            .buttonStyle(.borderless)
         }
         .codeScanner(isPresented: $isScanning) { code in
             guard case .member(let link) = code else { return }
