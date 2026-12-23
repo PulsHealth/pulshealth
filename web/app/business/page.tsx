@@ -8,12 +8,12 @@ import { OrgTile } from "@/components/business/OrgTile";
 import { Avatar, Spark, StatusMark } from "@/components/business/parts";
 import { USUAL } from "@/lib/business/choose";
 import { REQUESTABLE } from "@/lib/business/definition";
-import { HOLDS, ORGANIZATION_POINTS, TEAM_POINTS } from "@/lib/business/plans";
+import { HOLDS, type Plan, PLANS } from "@/lib/business/plans";
 import { currentStaff } from "@/lib/business/staff";
 import type { Status } from "@/lib/business/status";
 
 // The offer, for someone who is not signed in to a business. Nothing is sold
-// yet: both plans lead to the waitlist, and an administrator approves
+// yet: every plan leads to the waitlist, and an administrator approves
 // businesses by hand on /admin/businesses.
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -21,17 +21,12 @@ export const metadata: Metadata = {
   description: "Collect Apple Health data from the people you work with, on your own server. See who is connected and who needs help.",
 };
 
-const PLANS = [
-  { name: "Free links", badge: null, for: "Send people to your own server.", price: "Free", href: "/business/link", action: "Build a link", points: ["Any number of people", "You choose the data types", "Each person’s own plan sets the limits", "Use your own server"] },
-  { name: "Team", badge: "Opens in 2027", for: "For coaches and gyms.", price: "$49", href: "/business/waitlist?people=up_to_50", action: "Join the waitlist", points: TEAM_POINTS },
-  { name: "Organization", badge: "Opens in 2027", for: "For studies and large programs.", price: "$199", href: "/business/waitlist?people=51_to_1000", action: "Join the waitlist", points: ORGANIZATION_POINTS },
-];
+const PEOPLE_QUERY = { solo: "up_to_15", team: "up_to_50", organization: "51_to_1000" };
 const COMPARE = [
-  ["People", "Any number", "Up to 50 covered", "Any number"],
-  ["What they can share", "What their own plan allows", "Everything you ask for", "Everything you ask for"],
-  ["Who joined and who is connected", "Only what your server receives", "Yes", "Yes"],
-  ["API and webhooks", "No", "Yes", "Yes"],
-  ["People see", "Your server’s address", "Your verified name and logo", "Your verified name and logo"],
+  ["What people can share", "What their own plan allows", "Everything you ask for"],
+  ["Who joined and who is connected", "Only what your server receives", "Yes"],
+  ["API and webhooks", "No", "Yes"],
+  ["People see", "Your server’s address", "Your verified name and logo"],
 ];
 const STEPS: [string, string][] = [
   ["Choose the data", "Pick data types, how far back to go and where it is sent. The invitation shows people exactly that."],
@@ -108,24 +103,28 @@ export default async function BusinessPage() {
         </section>
 
         <section id="plans" className="biz-stack" style={{ gap: 24 }}>
-          <div><h2 className="big">Flat prices</h2><p className="biz-lead">No fee per person.</p></div>
+          <div><h2 className="big">Flat prices</h2><p className="biz-lead">No fee per person. Pay yearly and get two months free. Opens in 2027.</p></div>
           <div className="biz-plans">
-            {PLANS.map((p, i) => (
-              <section key={p.name} className={`biz-panel biz-plan ${i === 1 ? "lead" : ""}`}>
-                <div>
-                  <h3 className="name">{p.name}{p.badge && <span className="biz-badge">{p.badge}</span>}</h3>
-                  <p className="biz-soft">{p.for}</p>
-                </div>
-                <div className="price">{p.price}{i > 0 && <span>a month</span>}</div>
-                <Link className={`biz-btn block ${i === 1 ? "primary" : ""}`} href={p.href}>{p.action}</Link>
-                <ul className="biz-ticks">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
-              </section>
-            ))}
+            {(Object.keys(PLANS) as Plan[]).map((key) => {
+              const p = PLANS[key];
+              return (
+                <section key={key} className={`biz-panel biz-plan ${key === "team" ? "lead" : ""}`}>
+                  <div>
+                    <h3 className="name">{p.name}</h3>
+                    <p className="biz-soft">{p.for}</p>
+                  </div>
+                  <div className="price">{p.price}<span>a month</span></div>
+                  <Link className={`biz-btn block ${key === "team" ? "primary" : ""}`} href={`/business/waitlist?people=${PEOPLE_QUERY[key]}`}>Join the waitlist</Link>
+                  <ul className="biz-ticks">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
+                </section>
+              );
+            })}
           </div>
+          <p className="biz-soft" style={{ textAlign: "center" }}>Need only the data, without a dashboard? <Link className="biz-link" href="/business/link">Free links</Link> send it to your own server.</p>
           <details>
-            <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>Compare plans</summary>
-            <div className="biz-panel flush biz-scroll" style={{ marginTop: 16 }}><table className="biz-table" style={{ minWidth: 720 }}>
-              <thead><tr>{["Compare", "Free links", "Team", "Organization"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+            <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>Compare with free links</summary>
+            <div className="biz-panel flush biz-scroll" style={{ marginTop: 16 }}><table className="biz-table" style={{ minWidth: 620 }}>
+              <thead><tr>{["Compare", "Free links", "Every plan"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
               <tbody>{COMPARE.map(([head, ...cells]) => <tr key={head}><th scope="row">{head}</th>{cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
             </table></div>
           </details>

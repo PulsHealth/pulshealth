@@ -33,7 +33,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
     <PublicFrame>
       <div className="biz-page narrow">
         <h1>Join the waitlist</h1>
-        <p className="biz-soft">Team and Organization open in 2027. We will email you when you can start.</p>
+        <p className="biz-soft">Plans open in 2027. We will email you when you can start.</p>
         {error && <p className="biz-msg error" role="alert">{error}</p>}
         <form method="post" action="/api/business/waitlist" className="biz-panel biz-stack">
           <label className="biz-field"><span>Business or study name</span><input className="biz-input" name="name" required maxLength={80} autoComplete="organization" /></label>

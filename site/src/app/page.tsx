@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { appJsonLd } from "@/lib/product-schema";
 import { AnimatedWord } from "@/components/animated-word";
 import Link from "next/link";
-import { ArrowRight, Check, Code2, Database, GitBranch, LockKeyhole, Smartphone } from "lucide-react";
+import { ArrowRight, Check, Code2, Database, GitBranch, LockKeyhole, Smartphone, Users } from "lucide-react";
 import { AppStoreBadge } from "@/components/app-store-badge";
 import { HealthDataFlow } from "@/components/health-data-flow";
 import { WebAppPreview } from "@/components/web-app-preview";
@@ -100,8 +100,14 @@ export default function HomePage() {
 
       <section id="iphone" className={`${styles.section} ${styles.appDetails}`}>
         <div className={styles.appDetailsIcon}><Smartphone size={32} strokeWidth={1.5} aria-hidden /></div>
-        <div><h2>There’s more in the app.</h2><p>Make one-time exports with individual readings or custom summaries. Share export requests with multiple people for programs, studies, and other groups.</p></div>
+        <div><h2>There’s more in the app.</h2><p>Make one-time exports with individual readings or custom summaries, or ask someone for a copy of their data.</p></div>
         <Link href="/features/" className={styles.secondaryButton}>Explore app features <ArrowRight size={16} aria-hidden /></Link>
+      </section>
+
+      <section id="business" className={`${styles.section} ${styles.appDetails}`}>
+        <div className={styles.appDetailsIcon}><Users size={32} strokeWidth={1.5} aria-hidden /></div>
+        <div><h2>Working with clients?</h2><p>For coaches, gyms and research teams. Ask people for their Apple Health data with a link, keep it on your own server, and see who is connected.</p></div>
+        <Link href="/business/" className={styles.secondaryButton}>For businesses <ArrowRight size={16} aria-hidden /></Link>
       </section>
 
       <section className={`${styles.section} ${styles.faq}`}>

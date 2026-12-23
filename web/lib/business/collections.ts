@@ -7,16 +7,15 @@ import type { QueryFn } from "../db";
 import { type BusinessConfig, requireBusiness } from "./config";
 import { type Definition, InvalidInput, items, parseDefinition } from "./definition";
 import { failureReason, parseServerUrl, send } from "./outbound";
+import { type Plan, PLANS } from "./plans";
 import type { Reminders } from "./reminders";
 import { TERMS_VERSION } from "./terms";
 import { collectionKey, inviteCode, newPublicId, personToken, sha256 } from "./tokens";
 
-export const TEAM_PEOPLE = 50;
-
 export interface Org {
   id: string;
   name: string;
-  plan: "team" | "organization";
+  plan: Plan;
   contactEmail: string;
   privacyUrl: string | null;
   /** Set when the notice is text we show (privacyUrl is then null): changes when the text does. */
@@ -64,7 +63,7 @@ export interface Coverage {
 }
 export async function coverage(q: QueryFn, plan: Org["plan"]): Promise<Coverage> {
   const [r] = await q<{ people: string; covered: string }>("SELECT count(*) AS people, count(*) FILTER (WHERE covered) AS covered FROM members WHERE state IN ('joined', 'paused', 'done')");
-  return { people: Number(r.people), covered: Number(r.covered), limit: plan === "team" ? TEAM_PEOPLE : null };
+  return { people: Number(r.people), covered: Number(r.covered), limit: PLANS[plan].people };
 }
 
 export interface Collection {
@@ -131,7 +130,7 @@ function checkInput(org: Org, input: CollectionInput) {
   const endsAt = input.endsAt ?? null;
   const ethicsRef = (input.ethicsRef ?? "").trim().slice(0, 200);
   if (endsAt !== null && endsAt <= Date.now()) throw new InvalidInput("The end date has to be in the future.");
-  if (org.plan === "team" && (definition.known === "code" || endsAt !== null || ethicsRef)) {
+  if (org.plan !== "organization" && (definition.known === "code" || endsAt !== null || ethicsRef)) {
     throw new InvalidInput("Participant codes, an end date and ethics approval are part of Organization.");
   }
   return { title, definition, endsAt, ethicsRef, serverUrl: parseServerUrl(input.serverUrl, requireBusiness().allowPrivate) };
