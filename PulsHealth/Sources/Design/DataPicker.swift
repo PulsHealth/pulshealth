@@ -261,17 +261,25 @@ private struct AggregatesList: View {
         }
     }
 
-    /// What the type has, ticked, then what else is common for it. Anything
-    /// rarer, such as every two hours, is on its page.
+    /// What is common for the type, ticked where it has it, then its rarer
+    /// ones. In an order that ticking never changes, since the menu stays
+    /// open: a row that moved would be under the next tap.
     @ViewBuilder private func amounts(_ type: String) -> some View {
-        let list = model.aggregateList(scope)
-        ForEach(list.configs(for: type)) { config in
+        let mine = model.aggregateList(scope).configs(for: type)
+        let common = AggregateList([]).suggestions(for: type)
+        ForEach(common, id: \.seriesIdentity) { config in
+            let ticked = mine.first { $0.seriesIdentity == config.seriesIdentity }
+            Toggle(config.label, isOn: Binding(
+                get: { ticked != nil },
+                set: { _ in
+                    model.editAggregates(scope) { list in
+                        if let ticked { list.remove(id: ticked.id) } else { list.add(config) }
+                    }
+                }))
+        }
+        ForEach(mine.filter { own in !common.contains { $0.seriesIdentity == own.seriesIdentity } }) { config in
             Toggle(config.label, isOn: Binding(
                 get: { true }, set: { _ in model.editAggregates(scope) { $0.remove(id: config.id) } }))
-        }
-        ForEach(list.suggestions(for: type), id: \.label) { config in
-            Toggle(config.label, isOn: Binding(
-                get: { false }, set: { _ in model.editAggregates(scope) { $0.add(config) } }))
         }
         Divider()
         Button("More Options…", systemImage: "slider.horizontal.3") { openType(type) }

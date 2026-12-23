@@ -79,9 +79,8 @@ struct ExportView: View {
         let types = HealthTypeCatalog.all
             .filter { draft.types.contains($0.identifier) && $0.identifier != HealthTypeCatalog.workoutIdentifier }
             .map(\.displayName)
-        let aggregates = AggregateList(draft.aggregates).typeIdentifiers
-            .compactMap { HealthTypeCatalog.descriptor(for: $0)?.displayName }
-            .sorted()
+        let aggregated = AggregateList(draft.aggregates).typeIdentifiers
+        let aggregates = HealthTypeCatalog.all.filter { aggregated.contains($0.identifier) }.map(\.displayName)
         return Section("Data") {
             NavigationLink { RawSamplesPicker(scope: .export) } label: {
                 dataRow("Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
