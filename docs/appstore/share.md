@@ -74,9 +74,9 @@ coach,client,trainer,healthkit,sync,team,training,survey,research,study,workout,
 
 ## Age rating
 
-None or No to every question, and an override to **18+**: joining asks for
-confirmation of being 18 or older, and Apple wants the rating to match an age
-minimum. Two answers are worth a word:
+None or No to every question, no override: Apple calculates **4+**. Joining asks
+for confirmation of being 18 or older, but that is the business's condition, not an
+age minimum in the app's license, which is Apple's standard one. Two answers are worth a word:
 
 - **Messaging and Chat: No.** Apple means users who "directly communicate with
   one another". Here an approved business writes to the people it invited, and
@@ -149,11 +149,12 @@ Notifications are local. The camera only reads an invitation's QR code.
 ## The record
 
 Created in App Store Connect on 2026-12-23, Apple ID 6851406038, SKU
-`pulshealth-share`: texts, review notes, age rating, price and availability are
-saved. Left: the pictures (the third shows the app icon), publishing the App
-Privacy answers, the regulated medical device declaration (App Compliance; it is
-not one), and a build. China mainland asks new apps for a security assessment and
-an AI content declaration.
+`pulshealth-share`: texts, the five pictures, review notes, age rating, price and
+availability are saved, the App Privacy answers are published, and the app is
+declared not to be a regulated medical device. Left: a build, and for China
+mainland two answers under App Compliance (security assessment, AI content; the
+app has neither encrypted messaging nor AI content, so No to both). Without them
+it is released everywhere else.
 
 ## Before a submission
 
