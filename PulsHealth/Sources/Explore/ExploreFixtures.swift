@@ -29,8 +29,14 @@ enum ExploreFixtures {
     /// one day in the past month, and a few in a row before that.
     static var hasFewValues: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureFewValues") }
 
+    /// `-PulsFixtureLimitedHistory 1` is iOS 27's "Past 30 Days": nothing before
+    /// that is readable, and the facts say since when.
+    static var hasLimitedHistory: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureLimitedHistory") }
+    private static var readableSince: Date? { hasLimitedHistory ? daysAgo(30) : nil }
+
     private static func isMeasured(daysAgo offset: Int) -> Bool {
-        !hasFewValues || offset == 28 || (offset > 45 && offset % 17 < 2)
+        if hasLimitedHistory, offset > 30 { return false }
+        return !hasFewValues || offset == 28 || (offset > 45 && offset % 17 < 2)
     }
 
     /// The types that hold data.
@@ -68,7 +74,8 @@ enum ExploreFixtures {
             let profile = population[id]
             return (id, TypeQuickFacts(
                 typeIdentifier: id, earliestStart: profile?.earliestStart,
-                latestStart: profile?.latestStart, sourceNames: profile?.sources.map(\.name) ?? []))
+                latestStart: profile?.latestStart, sourceNames: profile?.sources.map(\.name) ?? [],
+                readableSince: readableSince))
         })
     }
 
@@ -85,8 +92,9 @@ enum ExploreFixtures {
         }
         let count = min(max(Int(Double(days) * 86_400 / step), 1), 400)
         let end = calendar.startOfDay(for: now).addingTimeInterval(86_400)
-        return (0..<count).map { index in
+        return (0..<count).compactMap { index in
             let start = end.addingTimeInterval(-Double(count - index) * step)
+            if let readableSince, start < readableSince { return nil }
             if hasNoRecentValues, days < 365 {
                 return HealthExplorer.AggregateBucket(
                     start: start, end: start.addingTimeInterval(step), value: nil, unit: config.unitString)

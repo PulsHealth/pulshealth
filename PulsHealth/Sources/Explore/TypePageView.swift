@@ -221,14 +221,7 @@ struct TypePageView: View {
         if let since = profile.readableSince {
             // iOS 27 limited history access: the scan started here, not at
             // the lookback, and every number covers only this part.
-            HStack(alignment: .firstTextBaseline) {
-                note("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
-                Spacer(minLength: 0)
-                DetailsButton(label: "About limited Health access") {
-                    Text("iOS lets PulsHealth read only recent \(descriptor.displayName) data.")
-                    Text("To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth.")
-                }
-            }
+            HealthAccessNote(since: since, typeName: descriptor.displayName)
         }
         if profile.unmappableCount > 0 {
             note("\(profile.unmappableCount.formatted()) readings are not in \(descriptor.plainUnit ?? profile.unitString ?? "this unit")")
@@ -432,6 +425,27 @@ func gapString(_ seconds: TimeInterval) -> String {
     // not "1000 ms".
     if (seconds * 1_000).rounded() >= 1_000 { return String(format: "%.0f s", seconds) }
     return String(format: "%.0f ms", seconds * 1_000)
+}
+
+/// iOS 27's limited history: the date the readable part starts, and behind the
+/// ⓘ how to share the rest.
+private struct HealthAccessNote: View {
+    let since: Date
+    let typeName: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            DetailsButton(label: "About limited Health access") {
+                Text("iOS lets PulsHealth read only recent \(typeName) data.")
+                Text("To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth.")
+            }
+        }
+    }
 }
 
 // MARK: - Sections
@@ -792,8 +806,7 @@ private struct ValuesOverTimeSection: View {
                since > windowStart {
                 // The series starts at the first whole bucket the explorer
                 // may read; say so rather than let it look like missing data.
-                Text("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
-                    .font(.footnote).foregroundStyle(.secondary)
+                HealthAccessNote(since: since, typeName: descriptor.displayName)
             }
         }
         .onAppear {

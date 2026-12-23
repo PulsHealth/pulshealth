@@ -406,6 +406,9 @@ struct AggregatePreviewChart: View {
     let unit: String?
     /// False when the card already says the unit beside its title.
     var showsUnit = true
+    /// Where the window the person picked begins. The buckets can start later
+    /// (limited Health history), and the chart still shows the whole window.
+    var windowStart: Date?
     let color: Color
     @State private var selection: Date?
     @Binding var readout: String?
@@ -466,8 +469,7 @@ struct AggregatePreviewChart: View {
         }
         .chartXSelection(value: $selection)
         .onChange(of: selection) { readout = computedReadout }
-        // The whole window, not only the part between its first and last value.
-        .chartXScale(domain: (buckets.first?.start ?? .now)...(buckets.last?.end ?? .now))
+        .chartXScale(domain: timeDomain)
         .chartYScale(domain: valueDomain)
         .chartYAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { value in
@@ -495,6 +497,12 @@ struct AggregatePreviewChart: View {
         func body(content: Content) -> some View {
             if let unit { content.chartYAxisLabel(unit) } else { content }
         }
+    }
+
+    /// The whole window, not only the part between its first and last value.
+    private var timeDomain: ClosedRange<Date> {
+        let first = buckets.first?.start ?? .now
+        return min(windowStart ?? first, first)...max(buckets.last?.end ?? first, first)
     }
 
     /// A level (average, min, max) reads better on a scale that fits it; an

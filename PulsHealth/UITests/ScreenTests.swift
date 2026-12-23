@@ -157,6 +157,22 @@ final class ScreenTests: XCTestCase {
         capture("body weight, one reading in the month")
     }
 
+    func testTheYearSaysWhenHealthAccessIsLimited() {
+        launch("explore", extra: [
+            "-PulsFixtureAllTypes", "YES", "-PulsFixtureFewValues", "YES", "-PulsFixtureLimitedHistory", "YES",
+            "-PulsInitialType", "HKQuantityTypeIdentifierBodyMass",
+        ])
+        XCTAssertTrue(app.staticTexts["Daily average"].waitForExistence(timeout: 10))
+        app.buttons["1 y"].firstMatch.tap()
+        let details = app.buttons["About limited Health access"].firstMatch
+        XCTAssertTrue(details.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["No values"].exists)
+        capture("body weight, limited Health access")
+        details.tap()
+        XCTAssertTrue(app.staticTexts["About limited Health access"].waitForExistence(timeout: 5))
+        capture("body weight, limited Health access explained")
+    }
+
     func testPagesThatDrawTheirReadings() {
         let pages = [
             ("HKCategoryTypeIdentifierSleepAnalysis", "Average asleep"),

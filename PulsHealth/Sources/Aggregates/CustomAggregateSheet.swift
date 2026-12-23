@@ -165,6 +165,8 @@ struct AggregatePreviewPane: View {
     /// False when the host already shows the unit beside the title.
     var showsUnit = true
     @State private var buckets: [HealthExplorer.AggregateBucket] = []
+    /// Of the buckets on screen, which are the last window's until the new are in.
+    @State private var windowStart: Date?
     @State private var isComputing = true
     @State private var error: String?
 
@@ -184,7 +186,9 @@ struct AggregatePreviewPane: View {
                 AggregatePreviewChart(
                     buckets: buckets, function: config.function,
                     unit: shownUnit.label,
-                    showsUnit: showsUnit, color: color, readout: $readout)
+                    showsUnit: showsUnit,
+                    windowStart: windowStart,
+                    color: color, readout: $readout)
                 .opacity(isComputing ? 0.6 : 1)
                 .overlay(alignment: .topLeading) {
                     if isComputing { ProgressView().controlSize(.small).padding(6) }
@@ -207,6 +211,7 @@ struct AggregatePreviewPane: View {
         #if DEBUG
         if ExploreFixtures.isEnabled {
             buckets = shown(ExploreFixtures.buckets(for: config, days: days))
+            windowStart = from
             isComputing = false
             return
         }
@@ -217,6 +222,7 @@ struct AggregatePreviewPane: View {
                 config, from: from, to: to, gridAnchor: anchor)
             guard !Task.isCancelled else { return }
             buckets = shown(result)
+            windowStart = from
         } catch is CancellationError {
             return
         } catch {
