@@ -108,6 +108,20 @@ final class ScreenTests: XCTestCase {
         capture("type sync, technical details")
     }
 
+    func testActivityRingsPageShowsTheRings() {
+        launch("explore", extra: ["-PulsFixtureAllTypes", "YES"])
+        open("Activity Rings")
+        XCTAssertTrue(app.staticTexts["Today"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Readings per day"].exists)
+        capture("activity rings")
+        scroll(to: "Each day")
+        app.buttons["Stand"].tap()
+        XCTAssertTrue(app.staticTexts["Goal met"].exists)
+        capture("activity rings, stand")
+        app.buttons["1 y"].tap()
+        capture("activity rings, year")
+    }
+
     // MARK: - Helpers
 
     private func launch(_ tab: String, extra: [String] = []) {
