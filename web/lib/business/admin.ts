@@ -7,7 +7,8 @@ import { APPROVAL_INVITE_DAYS } from "../accounts/signups";
 import { query, transaction } from "../db";
 import type { Plan } from "./plans";
 
-export const PEOPLE_LABELS = { up_to_15: "Up to 15", up_to_50: "Up to 50", "51_to_1000": "51 to 1,000", more: "More", not_sure: "Not sure" } as const;
+/** The form no longer offers `up_to_15`; earlier entries have it. */
+export const PEOPLE_LABELS = { up_to_10: "Up to 10", up_to_15: "Up to 15", up_to_50: "Up to 50", "51_to_1000": "51 to 1,000", more: "More", not_sure: "Not sure" } as const;
 export type People = keyof typeof PEOPLE_LABELS;
 
 export interface WaitlistEntry {

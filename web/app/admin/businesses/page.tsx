@@ -48,7 +48,7 @@ export default async function BusinessesPage() {
                 {w.note && <p style={{ marginTop: 8, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{w.note}</p>}
               </div>
               <ActionForm action={approveBusiness} hidden={{ id: w.id }} submit="Approve" copyValue="Copy link">
-                <div className="biz-row"><Name name={w.name} /><Plan plan={w.people === "up_to_15" ? "solo" : w.people === "up_to_50" ? "team" : "organization"} /></div>
+                <div className="biz-row"><Name name={w.name} /><Plan plan={w.people === "up_to_10" ? "solo" : w.people === "up_to_50" ? "team" : "organization"} /></div>
               </ActionForm>
               <ActionButton action={declineBusiness} hidden={{ id: w.id }} label="Decline" confirm="They are removed from the list and told nothing. Decline?" className="biz-btn small quiet" />
             </div>

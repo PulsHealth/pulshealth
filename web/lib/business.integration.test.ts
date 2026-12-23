@@ -568,17 +568,17 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect(await covered()).toBe(51);
   }, 60_000);
 
-  it("covers 15 on Solo, and the next ones once the plan grows", async () => {
-    const b = await business("Fifteen", "solo");
+  it("covers 10 on Solo, and the next ones once the plan grows", async () => {
+    const b = await business("Ten", "solo");
     const link = await groupLink(b);
-    await Promise.all(Array.from({ length: 17 }, (_, i) => phone(link).join({ name: `Client ${i}` })));
+    await Promise.all(Array.from({ length: 12 }, (_, i) => phone(link).join({ name: `Client ${i}` })));
     const covered = () => db.inOrg(b.org.id, async (q) => collections.coverage(q, (await collections.readOrg(q))!.plan));
-    expect(await covered()).toEqual({ people: 17, covered: 15, limit: 15 });
+    expect(await covered()).toEqual({ people: 12, covered: 10, limit: 10 });
     await expect(db.inOrg(b.org.id, (q) => collections.createCollection(q, b.org, { title: "Study", serverUrl: receiverUrl, definition: { ...definition, known: "code" }, ethicsRef: "", endsAt: null } as never))).rejects.toThrow("part of Organization");
-    await admin.updateOrganization(adminSession, b.org.id, "Fifteen", "team", null);
-    expect(await covered()).toEqual({ people: 17, covered: 17, limit: 50 });
-    await admin.updateOrganization(adminSession, b.org.id, "Fifteen", "solo", null);
-    expect(await covered()).toEqual({ people: 17, covered: 15, limit: 15 });
+    await admin.updateOrganization(adminSession, b.org.id, "Ten", "team", null);
+    expect(await covered()).toEqual({ people: 12, covered: 12, limit: 50 });
+    await admin.updateOrganization(adminSession, b.org.id, "Ten", "solo", null);
+    expect(await covered()).toEqual({ people: 12, covered: 10, limit: 10 });
   }, 60_000);
 
   it("knows people in a study by code only", async () => {

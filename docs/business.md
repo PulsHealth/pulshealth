@@ -32,7 +32,7 @@ everything on Ctrl+C.
 1. Someone joins the waitlist at `/business/waitlist`. That stores an email
    address, a name, a rough number of people and a note, and creates nothing.
 2. An administrator approves on `/admin/businesses`, choosing the verified name
-   and the plan: **Solo** covers 15 people,
+   and the plan: **Solo** covers 10 people,
    **Team** 50, **Organization** any number. The
    business gets an invitation to set a password. There is no payment.
 3. The business accepts the terms with a code sent to its email address, then

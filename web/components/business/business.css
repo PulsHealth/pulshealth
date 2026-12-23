@@ -160,6 +160,12 @@ button.biz-pill { background: none; cursor: pointer; font-family: inherit; }
 .biz-plan .price { font-size: 44px; line-height: 52px; font-weight: 600; letter-spacing: -0.03em; }
 .biz-plan .price span { font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
 .biz-plan .price { min-height: 58px; }
+.biz-custom { padding: 26px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.biz-custom > div:first-child { flex: 1 1 300px; }
+.biz-custom .name { font-size: 20px; font-weight: 600; }
+.biz-custom ul { list-style: disc; margin-top: 8px; padding-left: 20px; }
+.biz-custom .price { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
+.biz-custom .price span { font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 .biz-ticks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .biz-ticks li { display: flex; gap: 10px; }
 .biz-ticks li::before { content: "✓"; color: var(--accent); }
