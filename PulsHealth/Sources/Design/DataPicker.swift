@@ -180,12 +180,14 @@ private struct HealthDataList: View {
             details: { details($0.identifier) },
             extras: { if $0.identifier == HealthTypeCatalog.workoutIdentifier { WorkoutExtraRows(scope: scope) } },
             choices: { choices })
-        .confirmationDialog(
+        // An alert: a dialog would point at the list rather than at what was tapped.
+        .alert(
             "Remove the Aggregates you added too?",
             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-            titleVisibility: .visible, presenting: removing
+            presenting: removing
         ) { types in
             Button("Remove", role: .destructive) { model.removeData(types, from: scope) }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
             if scope == .sync { Text("What is already on your server stays.") }
         }
@@ -265,7 +267,8 @@ extension AppModel {
 
     /// What is chosen in `scope`, in catalog order.
     func chosenData(_ scope: AggregateScope) -> [HealthTypeDescriptor] {
-        HealthTypeCatalog.all.filter { isChosen($0.identifier, in: scope) }
+        let chosen = HealthTypeCatalog.all.filter { isChosen($0.identifier, in: scope) }
+        return HealthTypeDescriptor.Group.inOrder.flatMap { group in chosen.filter { $0.group == group } }
     }
 
     /// "Raw Samples", "Daily average", "Raw Samples, daily average".
