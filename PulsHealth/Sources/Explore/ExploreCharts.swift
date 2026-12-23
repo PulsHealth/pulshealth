@@ -420,7 +420,7 @@ struct AggregatePreviewChart: View {
     /// empty, and across long gaps only the dots say which days were measured.
     static func marksEachValue(in buckets: [HealthExplorer.AggregateBucket]) -> Bool {
         let count = buckets.filter { $0.value != nil }.count
-        return count == 1 || (count <= 60 && count * 2 <= buckets.count)
+        return count == 1 || (1...60).contains(count) && count * 2 <= buckets.count
     }
 
     private var selected: HealthExplorer.AggregateBucket? {
