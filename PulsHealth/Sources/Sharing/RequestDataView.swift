@@ -244,8 +244,9 @@ private struct RequestDestinationView: View {
                 // PulsHealth's own server collects for as long as it goes on.
                 if model.sharing.requestDraft.isOnce { row(.file, .file) } else { row(.pulsHealth, .pulsHealth) }
                 // The same page as Add a connection. The server is in this list
-                // once it is connected.
-                NavigationLink(value: SyncRoute.server(scan: false, choice: .own)) {
+                // once it is connected. Opened directly, like this page itself: a
+                // route would go into the Connections tab's path, below it.
+                NavigationLink { ServerSettingsView(scanOnArrival: false, preferred: .own) } label: {
                     TileRow(title: "Another server", symbol: "plus", color: .gray)
                 }
             }
