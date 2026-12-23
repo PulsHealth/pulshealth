@@ -14,14 +14,15 @@ import os
 /// delivered. So exploring uses date-sorted sample queries and statistics
 /// queries, which have no cursor to persist, and shares with the engine only
 /// pure code: the catalog, the bucket math and `AggregateQuery`. What it
-/// returns are numbers (`TypeProfile`, `TypeQuickFacts`, `AggregateBucket`),
+/// returns are numbers (`TypeProfile`, `TypeQuickFacts`, `AggregateBucket`,
+/// and the few fields a special type's page draws, such as `SleepNight`),
 /// never samples.
 ///
 /// Every entry point first checks that HealthKit exists on the device and
 /// that the device is unlocked — the HealthKit store is unreadable while
 /// locked, and every query would fail with `errorDatabaseInaccessible`.
 public final class HealthExplorer: Sendable {
-    private let healthStore = HKHealthStore()
+    let healthStore = HKHealthStore()
     private let logger = Logger(subsystem: PulsLog.subsystem, category: "explore")
 
     public init() {}
@@ -343,7 +344,25 @@ public final class HealthExplorer: Sendable {
 
     // MARK: - Helpers
 
-    private func checkAvailability() async throws {
+    /// Every sample of `type` that starts in `[from, to)`, oldest first, for a
+    /// page that draws the readings themselves. The caller keeps them in
+    /// memory only.
+    func readings<Sample: HKSample>(
+        _ type: HKSampleType, as _: Sample.Type, from: Date, to: Date
+    ) async throws -> [Sample] {
+        try await checkAvailability()
+        let predicate = HKQuery.predicateForSamples(withStart: from, end: to, options: .strictStartDate)
+        do {
+            return try await HKSampleQueryDescriptor(
+                predicates: [.sample(type: type, predicate: predicate)],
+                sortDescriptors: [SortDescriptor(\.startDate, order: .forward)])
+                .result(for: healthStore).compactMap { $0 as? Sample }
+        } catch {
+            throw Self.wrap(error)
+        }
+    }
+
+    func checkAvailability() async throws {
         guard HKHealthStore.isHealthDataAvailable() else {
             throw HealthExploreError.healthDataUnavailable
         }
@@ -361,7 +380,7 @@ public final class HealthExplorer: Sendable {
 
     /// Everything HealthKit throws becomes `queryFailed` with scrubbed text;
     /// the explorer's own errors pass through unchanged.
-    private static func wrap(_ error: Error) -> Error {
+    static func wrap(_ error: Error) -> Error {
         if let error = error as? HealthExploreError { return error }
         if let error = error as? HKError, error.code == .errorDatabaseInaccessible {
             return HealthExploreError.deviceLocked

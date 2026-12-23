@@ -25,9 +25,14 @@ struct TypeKnowledge: Decodable, Sendable {
 
     /// The enum name as words: `asleepCore` → "Asleep core", `asleepREM` →
     /// "Asleep REM", `notPresent` → "Not present". The names are the
-    /// `HKCategoryValue…` cases minus their prefix, so this is the only
-    /// transformation they need.
+    /// `HKCategoryValue…` cases minus their prefix.
+    /// A workout's name has underscores instead: `core_training` → "Core
+    /// Training", in the capitals Apple gives an activity.
     static func humanize(_ name: String) -> String {
+        if name == "hiit" { return "HIIT" }
+        if name.contains("_") {
+            return name.split(separator: "_").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+        }
         var words: [String] = []
         var current = ""
         let characters = Array(name)
