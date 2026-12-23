@@ -271,7 +271,7 @@ struct ConnectionSyncSettingsView: View {
                     confirmBackfill = true
                 } label: {
                     HStack {
-                        Text("Start Initial Backfill")
+                        Text("Send History Now")
                         // Progress and ETA are the server page's status card;
                         // this only says why the button is disabled.
                         if model.backfillActive {
@@ -284,7 +284,7 @@ struct ConnectionSyncSettingsView: View {
                 // over the same HealthKit store (AppModel.exportBlockedByBackfill
                 // is this rule from the other side).
                 .disabled(!model.configured || model.backfillActive || model.export.isRunning)
-                Button("Reset All Anchors", role: .destructive) { confirmResetAll = true }
+                Button("Send Everything Again", role: .destructive) { confirmResetAll = true }
                     .disabled(model.anySyncActive)
             }
             if model.hasPendingSettingsChanges {
@@ -298,16 +298,16 @@ struct ConnectionSyncSettingsView: View {
             }
         }
         .navigationTitle("Sync settings")
-        .alert("Reset all anchors?", isPresented: $confirmResetAll) {
-            Button("Reset All", role: .destructive) {
+        .alert("Send everything again?", isPresented: $confirmResetAll) {
+            Button("Send Again", role: .destructive) {
                 Task { await model.resetAll() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Re-sends everything from the start date for every synced type. Your server skips what it already has.")
+            Text("Sends every synced type again from the start date. Your server skips what it already has.")
         }
-        .alert("Start initial backfill?", isPresented: $confirmBackfill) {
-            Button("Start Backfill") {
+        .alert("Send your history now?", isPresented: $confirmBackfill) {
+            Button("Send Now") {
                 Task {
                     // A changed user ID is asked about first, and is then a
                     // connection of its own with its own first sync.
@@ -317,7 +317,7 @@ struct ConnectionSyncSettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Syncs \(model.config.enabledTypes.count) data types from \(model.config.startDate.formatted(date: .abbreviated, time: .omitted)) onward.")
+            Text("Sends \(model.config.enabledTypes.count) data types from \(model.config.startDate.formatted(date: .abbreviated, time: .omitted)) onward.")
         }
     }
 }

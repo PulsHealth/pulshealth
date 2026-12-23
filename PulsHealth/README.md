@@ -617,7 +617,7 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   The finished screen has Share, New Export (after a partial export Try Again,
   which keeps the selection) and a Details page with the numbers. A complete
   export empties the selection, so the next one starts fresh.
-  Export is refused while a backfill runs, and Start Initial Backfill while an
+  Export is refused while a backfill runs, and Send History Now while an
   export does: they are the same sweep over the same store.
   **The staged files are short-lived by construction**, which the privacy
   policy relies on: they live under `HealthExporter.stagingRoot` in the
@@ -651,12 +651,12 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   bucket inside its settle delay uploads on the next trigger after it settles;
   recent buckets are recomputed each run, so late Watch data self-corrects.
 - Backfill on iOS 26 runs as a `BGContinuedProcessingTask` (system progress UI,
-  survives backgrounding): Start Initial Backfill, and a whole-history Apply
+  survives backgrounding): Send History Now, and a whole-history Apply
   (the first one for a server).
   Adding a type in either picker backfills inline; earlier iOS keeps backfill
   foreground-resumable. From submission until the task shows up (a type
   backfilling, or its wake ending) `AppModel.continuedBackfillPending` counts
-  as `backfillActive`, so Sync Now and a second Start Initial Backfill wait.
+  as `backfillActive`, so Sync Now and a second Send History Now wait.
   The task checks for a locked device first, like the catch-up task, and
   stops once HealthKit reports its database locked mid-run; either way the
   wake is `skippedLocked` and the task still completes successfully. Every sync the app starts itself holds a
