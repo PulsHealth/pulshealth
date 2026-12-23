@@ -15,24 +15,24 @@ h3{font-size:11.6cqw;letter-spacing:-.6cqw;line-height:1.035;font-weight:770;mar
 .phone:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 .45cqw #ffffff28;border-radius:8.4cqw}
 svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .box{position:absolute;z-index:7;background:#fff;border-radius:6.5cqw;box-shadow:0 3cqw 8cqw #123a6233}
-/* 1 */
+/* Invitation code */
 .code{left:8%;top:41%;width:76%;padding:4.6cqw 5.6cqw 5cqw;transform:rotate(-4deg)}
 .code span{display:block;font-size:4cqw;font-weight:550;color:#5b7690}.code b{display:block;font-size:9.4cqw;font-weight:750;letter-spacing:.2cqw;margin-top:1cqw;white-space:nowrap}
-/* 2 */
+/* What you share */
 .pick{left:9%;top:42%;width:82%;padding:2.4cqw 5.4cqw;transform:rotate(-3deg)}
 .pick div{display:flex;align-items:center;gap:3.6cqw;padding:3.3cqw 0;font-size:5.2cqw;font-weight:650}.pick div+div{border-top:.25cqw solid #e6eef3}
 .pick i{width:10cqw;height:10cqw;border-radius:3cqw;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,white)}.pick i svg{width:6cqw;height:6cqw}
 .pick u{margin-left:auto;width:13.4cqw;height:8cqw;border-radius:4cqw;background:#34c759;position:relative}.pick u:after{content:"";position:absolute;width:6.8cqw;height:6.8cqw;border-radius:50%;background:#fff;top:.6cqw;right:.6cqw;box-shadow:0 .4cqw 1cqw #0003}
 .pick .off u{background:#d9dfe5}.pick .off u:after{right:auto;left:.6cqw}
-/* 3 */
+/* Readings that arrive */
 .mini{position:absolute;z-index:7;display:flex;align-items:center;gap:1.8cqw;background:#fff;border-radius:20cqw;padding:2.3cqw 4.2cqw 2.3cqw 2.5cqw;font-size:4.4cqw;font-weight:550;color:#5b7690;white-space:nowrap;box-shadow:0 2cqw 5cqw #123a6233}
 .mini b{color:#133651;font-weight:750}.mini i{width:7.6cqw;height:7.6cqw;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center}.mini svg{width:4.5cqw;height:4.5cqw}
-/* 4 */
+/* Message */
 .note{left:7%;top:36.5%;width:86%;padding:4.6cqw 5cqw 5cqw}
 .note .t{display:flex;align-items:center;gap:3.4cqw}.note .t img{width:12cqw;height:12cqw;border-radius:2.9cqw}
 .note .t div{font-size:4.2cqw;color:#5b7690;line-height:1.3}.note .t b{display:block;font-size:5cqw;color:#133651;font-weight:700}.note .t em{margin-left:auto;align-self:flex-start;font-style:normal;font-size:3.6cqw;color:#8396a8}
 .note p{font-size:4.8cqw;line-height:1.35;font-weight:500;margin:3.4cqw 0 0}
-/* 5 */
+/* Pause or leave */
 .act{right:5%;top:74.6%;width:56%;padding:1.4cqw 6cqw;transform:rotate(3deg);color:#0070d1;font-size:6.4cqw;font-weight:650}.act div{padding:5.2cqw 0}.act div+div{border-top:.25cqw solid #e6eef3}
 </style></head><body><script>
 const P={heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z',moon:'M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z',run:'m13 4 2 1m-4 3 4 3 4-1M5 12l5-5 3 5-5 8m5-8 3 4-1 5',steps:'M4 20V13m5.300 7V8m5.400 12v-9M20 20V4',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'};
@@ -41,16 +41,16 @@ const phone=(f,s)=>`<div class="phone" style="${s}"><img src="captures/${f}.png"
 const mini=(c,i,v,u,s)=>`<span class="mini" style="--c:${c};${s}"><i>${icon(i)}</i><b>${v}</b> ${u}</span>`;
 const row=(c,i,t,on)=>`<div class="${on?'':'off'}"><i style="--c:${c}">${icon(i)}</i>${t}<u></u></div>`;
 const C=[
- ['#e5f1ff','#c9e1ff','Share with<br>your coach<br>or study.','Enter your code. That’s it.',
+ ['#e5f1ff','#c9e1ff','Share data with<br>your coach<br>or study.','Enter your code. That’s it.',
   phone('invitation','width:74%;left:20%;top:50%;transform:rotate(5deg)')+`<div class="box code"><span>Invitation code</span><b>7KQ2-M4XY</b></div>`],
  ['#f4eeff','#e2d5fb','You see<br>exactly what<br>you share.','Switch off what’s optional.',
   phone('sharing-items','width:78%;left:12%;top:49.6%;transform:rotate(4deg)')+`<div class="box pick">${row('#12a5a0','run','Workouts',1)}${row('#5a62e0','moon','Sleep',1)}${row('#e8455f','heart','Heart rate',1)}${row('#8b97a5','map','Workout routes',0)}</div>`],
- ['#effaf6','#cdeee2','Know that<br>it arrives.','It sends by itself, and tells you<br>if it stops.',
-  phone('sharing','width:76%;left:-3%;top:40%;transform:rotate(-6deg)')+mini('#f05470','heart','62','bpm','right:5%;top:72%')+mini('#f08a24','steps','8,214','steps','right:9%;top:82.3%')+mini('#14b5a4','moon','7h 42m','asleep','right:4%;top:89.8%')],
  ['#fff5ec','#ffdfc4','Get messages.<br>Answer surveys.','All in one inbox.',
   phone('inbox','width:78%;left:11%;top:55%')+`<div class="box note"><div class="t"><img src="captures/icon.png" alt=""><div><b>Northside Strength</b>New message</div></div><p>New plan from Monday: three short runs and one long one.</p></div>`],
  ['#e4f7f9','#c3eaf0','Pause or leave<br>anytime.','No account. No ads.',
   phone('leave','width:78%;left:3%;top:39.5%;transform:rotate(-5deg)')+`<div class="box act"><div>Pause</div><div style="color:#e5342b">Leave</div></div>`],
+ ['#effaf6','#cdeee2','Know that<br>it arrives.','It sends by itself, and tells you<br>if it stops.',
+  phone('sharing','width:76%;left:-3%;top:40%;transform:rotate(-6deg)')+mini('#f05470','heart','62','bpm','right:5%;top:72%')+mini('#f08a24','steps','8,214','steps','right:9%;top:82.3%')+mini('#14b5a4','moon','7h 42m','asleep','right:4%;top:89.8%')],
 ];
 const card=([bg,halo,t,s,v])=>`<div class="card" style="--bg:${bg};--halo:${halo}"><div class="halo"></div><div class="copy"><h3>${t}</h3><p class="sub">${s}</p></div>${v}</div>`;
 const n=+new URLSearchParams(location.search).get('card');
