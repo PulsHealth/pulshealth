@@ -83,7 +83,10 @@ struct DataPicker<Details: View, Extras: View, Choices: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+            // The name stays the label, so the count changing never renames the row.
+            .accessibilityLabel(group.rawValue)
+            .accessibilityValue(
+                (chosen > 0 ? "\(chosen) of \(members.count) chosen, " : "") + (isOpen ? "Expanded" : "Collapsed"))
             if isOpen {
                 ForEach(members) { rows($0, showsCategory: false) }
                 Button(chosen == members.count ? "Choose None" : "Choose All") {
