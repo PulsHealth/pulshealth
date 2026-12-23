@@ -80,7 +80,7 @@ struct SyncChangesReviewView: View {
                                 ForEach(aggregateTypes, id: \.self) { identifier in
                                     DisclosureGroup(name(identifier)) {
                                         aggregateChanges(for: identifier)
-                                        Button("Undo aggregate changes") {
+                                        Button("Undo Aggregate Changes") {
                                             model.discardTypeAggregateChanges(identifier)
                                         }.buttonStyle(.borderless)
                                     }
@@ -174,12 +174,12 @@ struct SyncSettingsChanges {
             if before != after { changes.append("\(name): \(render(before)) → \(render(after))") }
         }
         func onOff(_ value: Bool) -> String { value ? "On" : "Off" }
-        value("Database", old.serverURL, new.serverURL) { DatabaseSetup.databaseLabel($0) ?? "Not connected" }
-        if old.authToken != new.authToken { changes.append("Database credentials updated") }
-        if old.signedInDatabaseURL != new.signedInDatabaseURL { changes.append("Database sign-in updated") }
+        value("Server", old.serverURL, new.serverURL) { DatabaseSetup.databaseLabel($0) ?? "Not connected" }
+        if old.authToken != new.authToken { changes.append("Server credentials updated") }
+        if old.signedInDatabaseURL != new.signedInDatabaseURL { changes.append("Server sign-in updated") }
         value("History", old.startDate, new.startDate) { $0.formatted(date: .abbreviated, time: .omitted) }
-        value("Workout routes", old.includeWorkoutRoutes, new.includeWorkoutRoutes, render: onOff)
-        value("Enhanced workouts", old.includeWorkoutEnhancedData, new.includeWorkoutEnhancedData, render: onOff)
+        value("Workout route", old.includeWorkoutRoutes, new.includeWorkoutRoutes, render: onOff)
+        value("Heart rate, speed and laps", old.includeWorkoutEnhancedData, new.includeWorkoutEnhancedData, render: onOff)
         value("Concurrent types", old.maxConcurrentTypes, new.maxConcurrentTypes, render: String.init)
         value("Batch size", old.batchSize, new.batchSize, render: String.init)
         value("Observer delay", old.observerCoalesceWindow, new.observerCoalesceWindow) { "\($0) seconds" }

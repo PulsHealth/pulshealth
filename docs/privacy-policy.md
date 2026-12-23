@@ -362,10 +362,10 @@ background.
   (unreadable until the first unlock after a restart) and no other encryption.
 - **How long they stay.** Until you have shared them: the app deletes its copy
   when the share sheet reports that the files were handed over. It also deletes
-  it when you tap Delete Export, when you start another export, and every time
-  the app launches — so an export you never shared, or one interrupted by a
-  crash, does not outlive the next launch. A cancelled or failed export keeps
-  nothing.
+  it when you tap New Export (Delete Export before version 2.7), when you start
+  another export, and every time the app launches — so an export you never
+  shared, or one interrupted by a crash, does not outlive the next launch. A
+  cancelled or failed export keeps nothing.
 - **What is in them.** The health data you selected, as Apple Health holds it —
   which includes the name of the app or device that recorded each sample (for
   example the name you gave your Apple Watch). CSV can include source/device

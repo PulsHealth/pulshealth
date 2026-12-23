@@ -42,12 +42,12 @@ struct SharingDetailView: View {
                     Section {
                         if e.status == "active", model.sharing.isEnabled(e.id) {
                             Button(model.sharing.running.contains(e.id) ? "Sending…" : "Send available data") { model.sharing.send(e.id) }.disabled(model.sharing.running.contains(e.id))
-                            if e.request.mode == "ongoing" { Button("Pause sharing") { Task { await model.sharing.change("pause", enrollment: e) } } }
-                            else { Button("Finish this contribution") { confirmFinish = true }.disabled(model.sharing.running.contains(e.id)) }
+                            if e.request.mode == "ongoing" { Button("Pause Sharing") { Task { await model.sharing.change("pause", enrollment: e) } } }
+                            else { Button("Finish This Contribution") { confirmFinish = true }.disabled(model.sharing.running.contains(e.id)) }
                         } else if e.status == "paused", e.request.mode == "ongoing" {
-                            Button("Resume from now") { Task { await model.sharing.change("resume", enrollment: e) } }
+                            Button("Resume from Now") { Task { await model.sharing.change("resume", enrollment: e) } }
                         } else if e.status == "active" {
-                            Button("Share from this iPhone instead") { Task { await model.sharing.change("credential", enrollment: e) } }
+                            Button("Share from This iPhone Instead") { Task { await model.sharing.change("credential", enrollment: e) } }
                         }
                         Button("Withdraw", role: .destructive) { confirmStop = true }
                     }.disabled(model.sharing.busy)
@@ -55,17 +55,17 @@ struct SharingDetailView: View {
                         Button("Withdraw", role: .destructive) { Task { await model.sharing.change("stop", enrollment: e) } }
                     } message: { Text(e.request.withdrawalNote) }
                     .confirmationDialog("Finish this contribution?", isPresented: $confirmFinish, titleVisibility: .visible) {
-                        Button("Finish contribution") { Task { await model.sharing.change("finish", enrollment: e) } }
+                        Button("Finish Contribution") { Task { await model.sharing.change("finish", enrollment: e) } }
                     } message: { Text("Anything not sent yet stays on this iPhone.") }
                 }
                 Section {
                     NavigationLink(e.deletionStatus == "requested" ? "Deletion requested" : e.deletionStatus == "confirmed" ? "Deletion confirmed" : "Request deletion of shared data") { ConnectionDeletionView(enrollment: e) }
                     if ["stopped", "complete"].contains(e.status), e.deletionStatus != "requested" {
-                        Button("Remove from this iPhone", role: .destructive) { confirmRemove = true }
+                        Button("Remove from This iPhone", role: .destructive) { confirmRemove = true }
                     }
                 }
                 .confirmationDialog("Remove this connection from your iPhone?", isPresented: $confirmRemove, titleVisibility: .visible) {
-                    Button("Remove connection", role: .destructive) { Task { await model.sharing.removeConnection(e); if model.sharing.hiddenConnections.contains(e.id) { dismiss() } } }
+                    Button("Remove Connection", role: .destructive) { Task { await model.sharing.removeConnection(e); if model.sharing.hiddenConnections.contains(e.id) { dismiss() } } }
                 } message: { Text("Copies that were sent stay where they are.") }
             }
         }.navigationTitle("Connection").navigationBarTitleDisplayMode(.inline)

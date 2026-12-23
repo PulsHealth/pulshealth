@@ -17,7 +17,7 @@ import UIKit
 ///   can exist, which also sweeps up whatever a crash or force-quit left;
 /// - starting an export deletes the previous one first;
 /// - the share sheet reporting `completed` deletes the files it just handed
-///   over (`shareFinished`), and Delete Export does it on request.
+///   over (`shareFinished`), and New Export does it on request.
 ///
 /// None of those can run during an export (`removeAllExports()` must not): the
 /// launch one precedes any run, and the rest are refused while `isRunning`.
@@ -30,7 +30,7 @@ import UIKit
 @MainActor
 @Observable
 final class ExportModel {
-    /// A finished export. `result.files` exist on disk until `filesRemoved`.
+    /// A finished export. `result.files` exist on disk for as long as it does.
     struct Finished {
         let result: ExportResult
         /// The draft the run was started from, as it was then.
@@ -42,9 +42,6 @@ final class ExportModel {
         /// of failed types, and the screen says so instead of leaving a column
         /// of "database inaccessible" to be decoded.
         let wasBackgrounded: Bool
-        /// True once the share sheet completed and the staged copy was deleted.
-        /// The summary stays on screen; the Share button does not.
-        var filesRemoved = false
     }
 
     enum State {
@@ -175,10 +172,11 @@ final class ExportModel {
         task?.cancel()
     }
 
-    /// Delete Export, and New Export after a share.
+    /// New Export, and Try Again after an incomplete one: delete the files and
+    /// return to the controls.
     func discard() {
         guard case .finished(let finished) = state else { return }
-        if !finished.filesRemoved { HealthExporter.remove(finished.result) }
+        HealthExporter.remove(finished.result)
         state = .idle
         showsDraft = true
     }
@@ -186,10 +184,25 @@ final class ExportModel {
     /// The share sheet closed. Only `completed` deletes: a sheet the user
     /// swiped away handed the files to nobody, and they may open it again.
     func shareFinished(completed: Bool) {
-        guard completed, case .finished(let finished) = state, !finished.filesRemoved else { return }
+        guard completed, case .finished(let finished) = state else { return }
         HealthExporter.remove(finished.result)
         state = .idle
         clearSelection()
+    }
+
+    /// The run ended with files. A complete export is done with, so the next
+    /// one starts from nothing; an incomplete one keeps its selection for
+    /// another try.
+    func finish(_ finished: Finished) {
+        state = .finished(finished)
+        guard finished.result.isComplete else { return }
+        var next = ExportDraft()
+        next.format = draft.format
+        next.zipped = draft.zipped
+        next.csvOptions = draft.csvOptions
+        // Needs daily aggregates, and none are selected now.
+        if next.csvOptions.layout == .dailySummary { next.csvOptions.layout = .datasets }
+        draft = next
     }
 
     // MARK: - The run
@@ -272,7 +285,7 @@ final class ExportModel {
 
         switch outcome {
         case .success(let result):
-            state = .finished(Finished(
+            finish(Finished(
                 result: result, draft: draft, rangeLabel: rangeLabel,
                 wasBackgrounded: backgrounded.didEnterBackground))
             let missing = result.failures.count + result.unmappableSamples.count

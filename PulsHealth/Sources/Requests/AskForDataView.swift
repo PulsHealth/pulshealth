@@ -251,18 +251,12 @@ private struct RequestedMetricRow: View {
     @Binding var metric: CollectionMetric
     let isOngoing: Bool
 
-    /// A draft may hold one the menu no longer offers.
-    private var functions: [AggregateFunction] {
-        let choices = AggregateFunction.choices(for: metric.type)
-        return choices + [AggregateFunction(rawValue: metric.function)].compactMap { $0 }.filter { !choices.contains($0) }
-    }
-
     var body: some View {
-        if functions.isEmpty, !isOngoing {
+        if metric.functions.isEmpty, !isOngoing {
             row
         } else {
             NavigationLink {
-                RequestedMetricView(metric: $metric, functions: functions, isOngoing: isOngoing)
+                RequestedMetricView(metric: $metric, isOngoing: isOngoing)
             } label: { row }
         }
     }
@@ -271,15 +265,98 @@ private struct RequestedMetricRow: View {
         if let descriptor = HealthTypeCatalog.descriptor(for: metric.type) {
             LinkDataRow(
                 icon: TypeIcon(descriptor), name: metric.name,
-                detail: isOngoing && !metric.required ? "\(metric.detail), optional" : metric.detail)
+                detail: isOngoing && !metric.required ? "\(metric.choice), optional" : metric.choice)
         }
     }
 }
 
 private struct RequestedMetricView: View {
     @Binding var metric: CollectionMetric
-    let functions: [AggregateFunction]
     let isOngoing: Bool
+
+    var body: some View {
+        Form {
+            Section { RequestedAmountPicker(metric: $metric) }
+            if isOngoing { Section { Toggle("Needed to join", isOn: $metric.required) } }
+        }
+        .navigationTitle(metric.name).navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The same picker as a server's and an export's. A request takes a type one
+/// way only, so its menu is a choice of one.
+private struct RequestedTypesPicker: View {
+    @Binding var metrics: [CollectionMetric]
+    let isOngoing: Bool
+
+    /// The most either kind of request can hold.
+    private static let limit = 30
+    /// Set when something was left out because the request is full.
+    @State private var isFull = false
+
+    /// PulsHealth's own storage takes quantities and categories.
+    static func canCollect(_ type: String) -> Bool {
+        HealthTypeCatalog.descriptor(for: type).map { [.quantity, .category].contains($0.kind) } ?? false
+    }
+
+    private var types: [HealthTypeDescriptor] {
+        HealthTypeCatalog.all.filter { !isOngoing || Self.canCollect($0.identifier) || isChosen($0.identifier) }
+    }
+
+    private func isChosen(_ type: String) -> Bool { metrics.contains { $0.type == type } }
+
+    private func metric(_ type: String) -> CollectionMetric? { metrics.first { $0.type == type } }
+
+    private func choose(_ types: [String], _ chosen: Bool) {
+        guard chosen else { return metrics.removeAll { types.contains($0.type) } }
+        let new = types.filter { !isChosen($0) }
+        let room = max(0, Self.limit - metrics.count)
+        metrics += new.prefix(room).map { CollectionMetric(type: $0, function: usual($0)) }
+        isFull = new.count > room
+    }
+
+    var body: some View {
+        DataPicker(
+            title: "Choose data",
+            types: types,
+            isChosen: isChosen,
+            choose: choose,
+            summary: { metric($0)?.choice },
+            isLocked: { _ in metrics.count >= Self.limit },
+            unlock: { isFull = true },
+            // A request is one list, so each type says how much is asked for.
+            trailing: { type in
+                if let index = metrics.firstIndex(where: { $0.type == type.identifier }), !metrics[index].functions.isEmpty {
+                    Menu { RequestedAmountPicker(metric: $metrics[index]) } label: {
+                        PickerRowSymbol(name: "chevron.up.chevron.down")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("How much of \(type.displayName)")
+                }
+            },
+            extras: { _ in EmptyView() },
+            choices: {
+                Button("Common Set", systemImage: "star") {
+                    choose(types.map(\.identifier).filter(TypePresets.common.contains), true)
+                }
+                Button("None", systemImage: "xmark.circle", role: .destructive) { metrics = [] }
+                    .disabled(metrics.isEmpty)
+            })
+        .alert("A request can ask for up to \(Self.limit) types", isPresented: $isFull) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Remove one to choose another.")
+        }
+    }
+
+    /// A day's total for what adds up over a day, every reading for the rest.
+    private func usual(_ type: String) -> AggregateFunction? {
+        HealthTypeCatalog.allowedAggregateFunctions(for: type).contains(.sum) ? .sum : nil
+    }
+}
+
+private struct RequestedAmountPicker: View {
+    @Binding var metric: CollectionMetric
 
     /// The unit follows from the choice, so both change together.
     private var function: Binding<AggregateFunction?> {
@@ -293,65 +370,31 @@ private struct RequestedMetricView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Picker("How much", selection: function) {
-                    Text(DataRequest.detail(type: metric.type, function: nil)).tag(AggregateFunction?.none)
-                    ForEach(functions) {
-                        Text(DataRequest.detail(type: metric.type, function: $0)).tag(AggregateFunction?.some($0))
-                    }
-                }
-                .pickerStyle(.inline).labelsHidden()
+        Picker("How much", selection: function) {
+            Text(CollectionMetric.choice(metric.type, nil)).tag(AggregateFunction?.none)
+            ForEach(metric.functions) {
+                Text(CollectionMetric.choice(metric.type, $0)).tag(AggregateFunction?.some($0))
             }
-            if isOngoing { Section { Toggle("Needed to join", isOn: $metric.required) } }
         }
-        .navigationTitle(metric.name).navigationBarTitleDisplayMode(.inline)
+        .pickerStyle(.inline).labelsHidden()
     }
 }
 
-private struct RequestedTypesPicker: View {
-    @Binding var metrics: [CollectionMetric]
-    let isOngoing: Bool
-    @State private var search = ""
+/// What whoever asks picks from, in the words of every other picker. The
+/// person answering reads `detail`, which needs no knowledge of the app.
+private extension CollectionMetric {
+    var choice: String { Self.choice(type, AggregateFunction(rawValue: function)) }
 
-    /// PulsHealth's own storage takes quantities and categories.
-    static func canCollect(_ type: String) -> Bool {
-        HealthTypeCatalog.descriptor(for: type).map { [.quantity, .category].contains($0.kind) } ?? false
+    static func choice(_ type: String, _ function: AggregateFunction?) -> String {
+        guard let function else { return "Raw Samples" }
+        return AggregateConfig(
+            typeIdentifier: type, function: function, intervalValue: 1, intervalUnit: .day, deviceFilter: .all).label
     }
 
-    private var types: [HealthTypeDescriptor] {
-        HealthTypeCatalog.all.filter {
-            (!isOngoing || Self.canCollect($0.identifier) || isChosen($0.identifier))
-                && (search.isEmpty || $0.displayName.localizedCaseInsensitiveContains(search))
-        }
-    }
-
-    private func isChosen(_ type: String) -> Bool { metrics.contains { $0.type == type } }
-
-    var body: some View {
-        List(types, id: \.identifier) { type in
-            Toggle(isOn: Binding(
-                get: { isChosen(type.identifier) },
-                set: { selected in
-                    metrics.removeAll { $0.type == type.identifier }
-                    if selected { metrics.append(CollectionMetric(type: type.identifier, function: usual(type.identifier))) }
-                }
-            )) {
-                HStack(spacing: 12) {
-                    TypeIcon(type, size: .small)
-                    Text(type.displayName)
-                }
-            }
-            // The most either kind of request can hold.
-            .disabled(metrics.count >= 30 && !isChosen(type.identifier))
-        }
-        .navigationTitle("Data").navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
-    }
-
-    /// A day's total for what adds up over a day, every reading for the rest.
-    private func usual(_ type: String) -> AggregateFunction? {
-        HealthTypeCatalog.allowedAggregateFunctions(for: type).contains(.sum) ? .sum : nil
+    /// A draft may hold one the menu no longer offers.
+    var functions: [AggregateFunction] {
+        let choices = AggregateFunction.choices(for: type)
+        return choices + [AggregateFunction(rawValue: function)].compactMap { $0 }.filter { !choices.contains($0) }
     }
 }
 

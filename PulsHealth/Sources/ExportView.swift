@@ -13,12 +13,12 @@ struct ExportView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var sharing = false
-    @State private var confirmDelete = false
+    @State private var confirmNewExport = false
     @State private var confirmClearSelection = false
 
     var body: some View {
         List {
-            if model.export.showsDraft && !model.export.isRunning {
+            if showsBuilder {
                 idleSections
             } else {
                 switch model.export.state {
@@ -32,20 +32,10 @@ struct ExportView: View {
         .listSectionSpacing(.compact)
         .navigationTitle("Export")
         .toolbar {
-            if case .finished = model.export.state {
+            // Only while choosing: a finished export is not edited.
+            if showsBuilder, !model.exportSelection.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if model.export.showsDraft {
-                        Button("Previous Export", systemImage: "doc.zipper") { model.export.showsDraft = false }
-                    } else {
-                        Button("Edit Export Draft", systemImage: "square.and.pencil") { model.export.prepareDraft() }
-                    }
-                }
-            }
-            if !model.export.isRunning {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if !model.exportSelection.isEmpty {
-                        Button("Clear") { confirmClearSelection = true }
-                    }
+                    Button("Clear") { confirmClearSelection = true }
                 }
             }
         }
@@ -55,14 +45,29 @@ struct ExportView: View {
         } message: {
             Text("Remove all selected data types and aggregates from this export?")
         }
-        .deleteExportAlert(isPresented: $confirmDelete, export: model.export)
-        .reviewRequestOpportunity(.export, blocked: sharing || confirmDelete || confirmClearSelection
+        .alert("Start a new export?", isPresented: $confirmNewExport) {
+            Button("New Export", role: .destructive) { model.export.discard() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This one is deleted from your iPhone. Copies you saved or sent are kept.")
+        }
+        .reviewRequestOpportunity(.export, blocked: sharing || confirmNewExport || confirmClearSelection
             || (model.export.showsDraft && !model.exportSelection.isEmpty))
+    }
+
+    /// The controls, rather than a running or finished export.
+    private var showsBuilder: Bool {
+        switch model.export.state {
+        case .idle: true
+        case .running: false
+        case .finished: model.export.showsDraft
+        }
     }
 
     // MARK: - Idle
 
     @ViewBuilder private var idleSections: some View {
+        if case .finished = model.export.state { lastExportSection }
         if let notice = model.export.notice {
             noticeSection(notice)
         }
@@ -72,6 +77,22 @@ struct ExportView: View {
         exportButtonSection
     }
 
+    /// The way back to files that wait to be shared, after something was added
+    /// for the next export from Explore.
+    private var lastExportSection: some View {
+        Section {
+            Button { model.export.showsDraft = false } label: {
+                HStack(spacing: 14) {
+                    TypeIcon(symbol: "checkmark", color: .green, size: .small)
+                    Text("Last export").foregroundStyle(Color.primary)
+                    Spacer()
+                    Text("Ready to share").foregroundStyle(Color.secondary)
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
     /// What goes in the file: raw samples, aggregates, workouts. Each row
     /// names what is chosen, so there is no second list under it.
     private var dataSection: some View {
@@ -79,14 +100,13 @@ struct ExportView: View {
         let types = HealthTypeCatalog.all
             .filter { draft.types.contains($0.identifier) && $0.identifier != HealthTypeCatalog.workoutIdentifier }
             .map(\.displayName)
-        let aggregates = AggregateList(draft.aggregates).typeIdentifiers
-            .compactMap { HealthTypeCatalog.descriptor(for: $0)?.displayName }
-            .sorted()
+        let aggregated = AggregateList(draft.aggregates).typeIdentifiers
+        let aggregates = HealthTypeCatalog.all.filter { aggregated.contains($0.identifier) }.map(\.displayName)
         return Section("Data") {
-            NavigationLink { ExportTypePickerView() } label: {
+            NavigationLink { RawSamplesPicker(scope: .export) } label: {
                 dataRow("Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
             }
-            NavigationLink { AggregatesPickerView(scope: .export) } label: {
+            NavigationLink { AggregatesPicker(scope: .export) } label: {
                 dataRow("Aggregates", names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
             NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
@@ -227,6 +247,7 @@ struct ExportView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
+                if model.exportBlockedByBackfill { Text("You can export once your history has been sent.") }
             }
         }
     }
@@ -377,65 +398,36 @@ struct ExportView: View {
 
     // MARK: - Finished
 
+    /// What happened, Share, then what went wrong if anything did. The numbers
+    /// have a page of their own.
     @ViewBuilder private func finishedSections(_ finished: ExportModel.Finished) -> some View {
         let result = finished.result
-        let selection = finished.draft.selection()
+        let clean = result.isComplete && result.notRepresented.isEmpty && result.warnings.isEmpty
 
-        CardSection(
-            result.isComplete
-                ? (result.notRepresented.isEmpty && result.warnings.isEmpty ? "Export complete" : "Exported with omissions")
-                : "Export incomplete",
-            subtitle: result.isComplete
-                ? nil
-                : "Some of the selection could not be read, so these files are not all of your data. What is missing is listed below and recorded in the manifest file."
-        ) {
-            Image(systemName: result.isComplete && result.notRepresented.isEmpty && result.warnings.isEmpty
-                  ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .font(.title2)
-                .foregroundStyle(result.isComplete && result.notRepresented.isEmpty && result.warnings.isEmpty ? Color.green : .orange)
-                .accessibilityHidden(true)
-        } content: {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                StatTile(label: "Rows", value: result.writtenRows.formatted())
-                StatTile(
-                    label: "Size", value: Int(result.totalBytes).byteString,
-                    footnote: result.archive.map { "\(Int($0.contentBytes).byteString) unzipped" })
-                StatTile(label: "Took", value: result.duration.shortDuration)
-                // For a zip, the files inside it: the archive is one file of
-                // the format, not a new format.
-                StatTile(
-                    label: "Files", value: "\(result.archive?.entries.count ?? result.files.count)",
-                    unit: result.format.title,
-                    footnote: result.archive == nil ? nil : "in one ZIP")
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                detailRow("Range", finished.rangeLabel)
-                if result.format == .csv { detailRow("Layout", finished.draft.csvOptions.layout.title) }
-                detailRow("Data types", "\(selection.types.count)")
-                if !selection.aggregates.isEmpty {
-                    detailRow("Aggregates", "\(selection.aggregates.count)")
-                }
-                if selection.types.contains(HealthTypeCatalog.workoutIdentifier) {
-                    if selection.includeWorkoutRoutes { detailRow("Workout routes", "Included") }
-                    if selection.includeWorkoutEnhancedData { detailRow("Enhanced workout data", "Included") }
+        Section {
+            VStack(spacing: 6) {
+                Image(systemName: clean ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .font(.system(size: 56))
+                    .foregroundStyle(clean ? Color.green : .orange)
+                    .padding(.bottom, 6)
+                    .accessibilityHidden(true)
+                Text(clean ? "Export complete" : result.isComplete ? "Exported with omissions" : "Export incomplete")
+                    .font(.title2.bold())
+                Text(summary(result)).foregroundStyle(.secondary)
+                if !result.isComplete {
+                    Text("Some of your data could not be read. What is missing is listed below.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .padding(.top, 6)
                 }
             }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
+            .listRowBackground(Color.clear)
         }
 
         shareSection(finished)
-
-        // Written rows, not `rowCounts`: what CSV has no file for is listed
-        // below as left out, and must not also be listed here as exported.
-        let written = ExportDataset.allCases.filter { result.writtenRowCounts[$0, default: 0] > 0 }
-        if !written.isEmpty {
-            CardSection("What's in it") {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(written, id: \.self) { dataset in
-                        detailRow(dataset.displayName, result.writtenRowCounts[dataset, default: 0].formatted())
-                    }
-                }
-            }
-        }
 
         if !result.isComplete {
             Section {
@@ -485,7 +477,9 @@ struct ExportView: View {
             ) {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(left, id: \.self) { dataset in
-                        detailRow(dataset.displayName, result.notRepresented[dataset, default: 0].formatted())
+                        LabeledContent(
+                            dataset.displayName, value: result.notRepresented[dataset, default: 0].formatted())
+                            .font(.subheadline)
                     }
                 }
             }
@@ -502,58 +496,59 @@ struct ExportView: View {
                 Text("Exported, with a caveat. For example a workout whose route could not be read.")
             }
         }
-    }
 
-    private func detailRow(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label)
-                .font(.subheadline)
-            Spacer()
-            Text(value)
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.secondary)
+        Section {
+            NavigationLink("Details") { ExportDetailsView(finished: finished) }
         }
     }
 
-    @ViewBuilder private func shareSection(_ finished: ExportModel.Finished) -> some View {
-        if finished.filesRemoved {
-            Section {
-                Label("Shared. The staged copy was removed from this iPhone.", systemImage: "checkmark.circle")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Button("New Export") { model.export.discard() }
-            }
-        } else {
-            Section {
-                Button {
-                    sharing = true
-                } label: {
-                    Label("Share or Save to Files", systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity)
+    /// "23 rows · 3 files · 5 KB"
+    private func summary(_ result: ExportResult) -> String {
+        let files = result.files.count
+        return [
+            "\(result.writtenRows.formatted()) row\(result.writtenRows == 1 ? "" : "s")",
+            result.archive == nil ? "\(files) file\(files == 1 ? "" : "s")" : "1 ZIP file",
+            Int(result.totalBytes).byteString,
+        ].joined(separator: " · ")
+    }
+
+    private func shareSection(_ finished: ExportModel.Finished) -> some View {
+        Section {
+            Button {
+                sharing = true
+            } label: {
+                // Not a Label: a list tints its icon blue, unseen on this
+                // button, and cuts its text at the largest sizes.
+                HStack(spacing: 10) {
+                    Image(systemName: "square.and.arrow.up").accessibilityHidden(true)
+                    Text("Share or Save to Files")
                 }
-                .filledButtonStyle()
-                .controlSize(.large)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                .listRowSeparator(.hidden)
-                // Not `ShareLink`: it has no completion callback, and the
-                // promise that the staged files go once they have been shared
-                // needs one (`ActivitySheet`).
-                .background(
-                    ActivitySheet(isPresented: $sharing, items: finished.result.files) { completed in
-                        let qualifies = completed && finished.result.isComplete
-                            && finished.result.writtenRows > 0 && !finished.filesRemoved
-                        model.export.shareFinished(completed: completed)
-                        if qualifies { model.reviews.offer(.export) }
-                    })
+                .frame(maxWidth: .infinity)
             }
-            // Its own section: under the clear row above, a second row would
-            // draw as a card with its top corners cut off.
-            Section {
-                Button("Delete Export", role: .destructive) { confirmDelete = true }
-                    .frame(maxWidth: .infinity)
+            .filledButtonStyle()
+            // Not `ShareLink`: it has no completion callback, and the
+            // promise that the staged files go once they have been shared
+            // needs one (`ActivitySheet`).
+            .background(
+                ActivitySheet(isPresented: $sharing, items: finished.result.files) { completed in
+                    let qualifies = completed && finished.result.isComplete
+                        && finished.result.writtenRows > 0
+                    model.export.shareFinished(completed: completed)
+                    if qualifies { model.reviews.offer(.export) }
+                })
+            // Deletes the files, so it asks first. After an incomplete export
+            // the selection is still there to run again.
+            Button {
+                confirmNewExport = true
+            } label: {
+                Text(finished.result.isComplete ? "New Export" : "Try Again").frame(maxWidth: .infinity)
             }
+            .buttonStyle(.bordered)
         }
+        .controlSize(.large)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+        .listRowSeparator(.hidden)
     }
 
     /// Rows shown before "and N more". A selection of eighty types that all
@@ -561,18 +556,55 @@ struct ExportView: View {
     private static let issueLimit = 8
 }
 
-extension View {
-    /// The confirmation before a staged export's files are deleted: the
-    /// Export deletion actions ask the same
-    /// question and do the same thing (`ExportModel.discard`).
-    @MainActor
-    func deleteExportAlert(isPresented: Binding<Bool>, export: ExportModel) -> some View {
-        alert("Delete this export?", isPresented: isPresented) {
-            Button("Delete", role: .destructive) { export.discard() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Removes the exported files from this iPhone. Copies you already saved or sent elsewhere are not affected.")
+/// Export → Details: the numbers of a finished export.
+private struct ExportDetailsView: View {
+    let finished: ExportModel.Finished
+
+    var body: some View {
+        let result = finished.result
+        let selection = finished.draft.selection()
+        // Written rows, not `rowCounts`: what CSV has no file for is listed on
+        // the page before as left out, and must not be listed here as exported.
+        let written = ExportDataset.allCases.filter { result.writtenRowCounts[$0, default: 0] > 0 }
+        List {
+            Section("Chosen") {
+                LabeledContent("Range", value: finished.rangeLabel)
+                LabeledContent("Data types", value: "\(selection.types.count)")
+                if !selection.aggregates.isEmpty {
+                    LabeledContent("Aggregates", value: "\(selection.aggregates.count)")
+                }
+                if selection.types.contains(HealthTypeCatalog.workoutIdentifier) {
+                    if selection.includeWorkoutRoutes { LabeledContent("Workout route", value: "Included") }
+                    if selection.includeWorkoutEnhancedData {
+                        LabeledContent("Heart rate, speed and laps", value: "Included")
+                    }
+                }
+            }
+            if !written.isEmpty {
+                Section("Rows") {
+                    ForEach(written, id: \.self) { dataset in
+                        LabeledContent(
+                            dataset.displayName, value: result.writtenRowCounts[dataset, default: 0].formatted())
+                    }
+                }
+            }
+            Section("Files") {
+                LabeledContent("Format", value: result.format.title)
+                if result.format == .csv {
+                    LabeledContent("Layout", value: finished.draft.csvOptions.layout.title)
+                }
+                if let archive = result.archive {
+                    LabeledContent("Files in the ZIP", value: "\(archive.entries.count)")
+                    LabeledContent("Unzipped", value: Int(archive.contentBytes).byteString)
+                } else {
+                    LabeledContent("Files", value: "\(result.files.count)")
+                }
+                LabeledContent("Size", value: Int(result.totalBytes).byteString)
+                LabeledContent("Time taken", value: result.duration.shortDuration)
+            }
         }
+        .navigationTitle("Details")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
