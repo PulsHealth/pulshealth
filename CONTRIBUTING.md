@@ -241,6 +241,12 @@ StoreKit fixtures explicitly skip. The pure entitlement race test and all
 other app tests still run on both runtimes. See `docs/appstore/subscriptions.md`.
 Signed simulator evidence does not establish physical HealthKit/background behavior.
 
+To try a change by hand, `tools/simulator-seeder/` adds made-up Health readings
+in a simulator and runs local servers that show what arrived; see its README.
+After changing a screen, look at it there, and put pictures from before and
+after in the pull request. None of this is required, and nothing depends on that
+folder: change, replace or delete it when something else works better.
+
 
 ### Go: `server/ingest`, `server/api`, `server/mcp`, `tools/`
 
