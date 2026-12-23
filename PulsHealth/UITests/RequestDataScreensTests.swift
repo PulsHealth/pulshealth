@@ -66,6 +66,7 @@ final class RequestDataScreensTests: XCTestCase {
         app.navigationBars["Steps"].buttons["BackButton"].tap()
         XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
         app.navigationBars["Aggregates"].buttons["BackButton"].tap()
+        XCTAssertTrue(says("one total a day and one total an hour", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(create.isEnabled, "the rest is optional")
 
         app.buttons["requestData.destination"].tap()

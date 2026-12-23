@@ -141,11 +141,14 @@ struct RequestDataView: View {
         HealthTypeCatalog.all.filter { types.contains($0.identifier) }.map(\.displayName)
     }
 
-    /// "one total a day", when that is what every one of them is.
+    /// "one total a day", or how many there are when they differ too much to say.
     private var aggregatesNote: String? {
-        let amounts = Set(draft.aggregates.map(\.amount))
-        if amounts.count == 1 { return amounts.first }
-        return !amounts.isEmpty && draft.aggregates.allSatisfy(\.isDailyDefault) ? "one value a day" : nil
+        let chosen = draft.aggregates
+        var amounts: [String] = []
+        for amount in chosen.map(\.amount) where !amounts.contains(amount) { amounts.append(amount) }
+        if amounts.count < 2 { return amounts.first }
+        if amounts.count == 2, Set(chosen.map(\.typeIdentifier)).count == 1 { return amounts.joined(separator: " and ") }
+        return chosen.allSatisfy(\.isDailyDefault) ? "one value a day" : "\(chosen.count) aggregates"
     }
 
     private func create() async {
