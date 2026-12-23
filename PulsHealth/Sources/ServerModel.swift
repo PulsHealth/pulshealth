@@ -808,6 +808,21 @@ final class ServerModel: Identifiable {
         isSyncingAll || continuedBackfillPending || typesBackfilling > 0
     }
 
+    /// Whether an export should wait for this server's backfill
+    /// (`AppModel.exportBlockedByBackfill`).
+    var holdsUpExport: Bool {
+        backfillActive && !Self.isFailing(statuses: statuses, aggregates: aggregateStates.values)
+    }
+
+    /// Whether anything sent here has failed and not gone through since.
+    /// `lastError` stays until that type's or aggregate's next success, so this
+    /// does not flicker while a server that is down is tried again and again.
+    static func isFailing(
+        statuses: [TypeSyncStatus], aggregates: some Sequence<AggregateSyncState>
+    ) -> Bool {
+        statuses.contains { $0.state.lastError != nil } || aggregates.contains { $0.lastError != nil }
+    }
+
     /// Whether asking for an App Store review now would interrupt something, or
     /// come while this server needs the person.
     var blocksReviewRequests: Bool {

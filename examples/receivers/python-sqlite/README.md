@@ -104,10 +104,11 @@ phone serialise, which is fine for a personal server.
 `smoke_test.py` posts every fixture from `docs/protocol/fixtures` in order,
 checks the returned counts against the `.expected.json` files, replays each
 batch (must be a 2xx no-op), checks any `state` rows against the SQLite file,
-and checks the negative cases (wrong token, unsupported version, garbage,
-count mismatch, unknown line type, bad user ID, bad gzip, a gzip body that
-inflates past 128 MiB). With no arguments it starts `receiver.py` itself on a free
-loopback port with a throwaway database:
+and checks the negative cases (wrong token, also followed by the right one on
+the same connection, unsupported version, garbage, count mismatch, unknown
+line type, bad user ID, bad gzip, a gzip body that inflates past 128 MiB). With
+no arguments it starts `receiver.py` itself on a free loopback port with a
+throwaway database:
 
 ```bash
 python3 smoke_test.py
