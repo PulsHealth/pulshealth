@@ -96,7 +96,7 @@ struct DataRequestTests {
         var r = request()
         r.expiresAt = now.addingTimeInterval(400 * 86_400)
         #expect(throws: (any Error).self) { try r.validate(now: now) }
-        r = request(); r.version = 2
+        r = request(); r.version = 3
         #expect(throws: (any Error).self) { try r.validate(now: now) }
         r = request(); r.endDay = "2099-01-01"
         #expect(throws: (any Error).self) { try r.validate(now: now) }
