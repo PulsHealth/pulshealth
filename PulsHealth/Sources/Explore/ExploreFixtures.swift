@@ -330,6 +330,7 @@ enum ExploreFixtures {
         var profile = base(
             descriptor.identifier, kind: descriptor.kind, unit: descriptor.unitString, sampleCount: total,
             days: days, daily: daily)
+        profile.readableSince = readableSince
         profile.cadence = TypeProfile.Cadence(
             gapCount: total - 1, medianGapSeconds: 57_600 / Double(perDay), p90GapSeconds: 172_800 / Double(perDay),
             minGapSeconds: 0, maxGapSeconds: 3 * 86_400, zeroGapCount: 0, isEstimated: true)
