@@ -200,6 +200,11 @@ the package does with it.
   `apply(to:)` never writes the selection. `parse` also takes the address of
   the page that carries a setup link, `https://pulshealth.com/setup/#url=…`,
   because that is what people are sent.
+  `fit(to:)` starts a link that asks for more than the plan allows with what it
+  does allow, and brings the rest back when the plan changes.
+- **Invitations.** `ServerAPIClient` asks a server that advertises
+  `invitations` to make, list, renew and stop them (protocol, 9.5), and
+  `PairingPayload.setupLink` writes the link that `parse` reads.
 - **One-time links.** `OneTimeLink` reads `puls://once?…` and its page
   `https://pulshealth.com/once/#…`: a setup link's items plus `from=` and `to=`.
   The host is its own because an older app ignores unknown items, so a flag on

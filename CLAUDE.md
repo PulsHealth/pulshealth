@@ -403,6 +403,16 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   additive. `https://pulshealth.com/setup/` (`site/src/lib/setup-link.ts`, the
   same rules in TypeScript) reads the link after the `#` in the browser and must
   stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
+- **An invitation is a user and a token of its own, and never the owner's.**
+  Invite someone (`InviteViews.swift`, `server/ingest/invitations.go`,
+  `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
+  setup link. `PULS_TOKEN` can write as anyone, so the phone's own token never
+  goes into a link. `mayInvite` decides both who is told of the feature and who
+  may use it: the shared token or a non-invited device token of the default user.
+  An invited token is bound to the first `deviceID` that uploads
+  (`bindInvitation`, in the batch's transaction) and reads no routes. GPS routes
+  are never asked for unless the owner switches them on. The app offers it on no
+  PulsHealth server and keeps neither the link nor the list on disk.
 - **A one-time link is never a pairing.** `puls://once` (`OneTimeLink`; page
   `pulshealth.com/once/`) has a host of its own because older apps ignore unknown
   items and would sync for good; `PairingPayload.parse` must keep refusing it.

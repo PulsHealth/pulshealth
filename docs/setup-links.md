@@ -75,6 +75,12 @@ their own, you can stop one phone without touching the others.
   [sync protocol](protocol/README.md) works. Create the UUID and the token when
   you invite someone, and answer 403 when a token arrives with another
   `X-User-ID`.
+- **From the app.** On your server's page in Connections, tap **Invite
+  someone**. The app has the server make the user and the token, and shares the
+  finished link. The link works for the first iPhone that sends data with it,
+  and you can stop it, or send a new one, on that person's page. It needs a
+  server that offers it ([server README](../server/README.md#tokens),
+  "Invitations").
 - **The PulsHealth server stack.** Issue a
   [device token](../server/README.md#tokens) for a new UUID and add the data to
   the link it prints:
@@ -130,8 +136,8 @@ Allow for four things:
   access was refused, so the data is simply missing.
 - **The Free plan sends up to five types** to all of a person's servers together,
   counting a type once however and wherever it is sent, and the last 30 days. A
-  link that goes past that shows them how many to switch off, or they can
-  upgrade.
+  link that goes past that opens with five types switched on. They can choose
+  others, or upgrade to send them all.
 - **Sending a link again changes the selection.** For a server and user they
   already have, Continue replaces the token and the chosen data, and keeps the
   progress so far. A link with another user ID is a connection of its own, even

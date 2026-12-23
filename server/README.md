@@ -110,6 +110,8 @@ comments. Beyond the passwords and tokens:
 - `PULS_ALLOW_SHARED_TOKEN` — whether ingest accepts the shared `PULS_TOKEN`;
   default `true`. `false` (or an empty `PULS_TOKEN`) leaves only per-device
   tokens. See "Tokens".
+- `PULS_INVITATIONS` — whether the owner can invite people from the app
+  (default `true`). See "Invitations".
 - `PULS_COLLECTION_KEYS` — optional: keys of PulsHealth collections this server
   receives, separated by commas. Each person who joined sends a token that works
   for their own `X-User-ID` only (`ingest/collection_keys.go`,
@@ -484,6 +486,25 @@ or the request is refused with 403 before the body is read. The app sends
 the user ID set on it (by the pairing code, or under Settings → Profile), so
 that must match the token's.
 
+**Invitations.** The app's page for this server has **Invite someone**, which
+makes a link for a person to send their data here (`PULS_INVITATIONS=false`
+turns it off). Each invitation creates a new user and a device token of their
+own, marked `invited`; the app puts both in a
+[setup link](../docs/setup-links.md), never the token of the phone it runs on.
+
+- Only the owner can use them: a request with the shared token, or with a
+  device token of the default user. Others are not told that they exist.
+- An invited token belongs to the first phone that uploads with it
+  (`bound_device_id`). Another gets 403, so a forwarded link is of no use once
+  the person has joined. "Send a new link" replaces it.
+- It writes and compares its own user's data, and reads nothing else: not the
+  workout routes (`/v1/routes`), not the invitations.
+- Stopping someone revokes their token. Their user and data stay until you
+  delete them. `make devices ARGS='list --all'` shows these tokens too.
+
+Turn it off on a server for people who are not your guests: whoever holds the
+default user's phone could otherwise add users to it.
+
 **Order and failure modes.** The shared token is checked first, in memory;
 only then is the presented value hashed and looked up in `device_tokens`
 (one indexed probe, which also advances `last_seen_at` at most once a minute
@@ -734,6 +755,9 @@ as or read for, defaulting to the seeded default user.
 - `GET /v1/routes/{uuid}` — one route-backed workout with its ordered GPS
   points; `GET /v1/routes/{uuid}/metrics` — its intra-workout metric
   streams.
+- `GET /v1/invitations`, `POST /v1/invitations`, `POST
+  /v1/invitations/{user}/link`, `DELETE /v1/invitations/{user}` — the people
+  the owner invited: list, invite, new link, stop. See "Invitations".
 - `GET /v1/capabilities` — what this receiver speaks. The app's Test
   Connection calls it, so URL and token are checked together before the
   first upload. `version` is the image's `BUILD_COMMIT` build arg (Compose

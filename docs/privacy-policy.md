@@ -203,6 +203,14 @@ pulshealth.com, which reads it in your browser: the part with the server, token
 and user ID follows a `#`, which browsers do not send, and that page loads no
 analytics.
 
+**Inviting someone.** On a server you run, the app can make such a link for
+someone else. It asks your server, and no one else, for a new user and a token
+for that person, and sends it the name you type for them, if any. The link holds
+your server's address, that token and user ID, and the types you ask for. You
+choose how to share it. The app stores neither the link nor the list of people;
+it asks your server for the list when you open its page. What people send you is
+on your server, and you are responsible for it.
+
 **One-time links.** A link can also ask for one copy of some of your Health data
 for fixed dates. The app shows the server's address, each type and the dates, and
 you can switch off any type. Nothing is read or sent until you tap Continue.

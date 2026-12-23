@@ -76,6 +76,12 @@ pauses (nothing is lost) until the server is updated.
   deploy it with the viewer before an app that offers the choice. Requests
   people already accepted don't change.
 
+- **The owner can invite people to send data to their server.** Ingest gains
+  `/v1/invitations` (list, invite, new link, stop) and advertises `invitations`
+  to the owner only. Each person gets a user and a token of their own, which
+  works from the first phone that uploads with it. Migration
+  `041_invitations.sql`; `PULS_INVITATIONS=false` turns it off. The app's
+  **Invite someone** button needs app version 2.8.
 - **Product API documentation on pulshealth.com**: a guide
   ([`docs/api.md`](docs/api.md), at `/docs/api/`) and an endpoint-by-endpoint
   reference with examples (`/docs/api-reference/`), rendered from the

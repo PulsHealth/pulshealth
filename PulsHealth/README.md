@@ -421,6 +421,8 @@ Sources/
 │                         Pairing Code" row built on the system PasteButton.
 ├── LinkReviewParts.swift  What the reviews of a setup link, a one-time link and
 │                         a data request share: who asks, the rows, Continue.
+├── Sharing/InviteViews.swift  Inviting someone to a server you run, and the
+│                         page of someone who was invited.
 ├── Requests/FileRequestReview.swift, RequestReviewParts.swift
 │                         A request for a file: its review, the file being made,
 │                         and what became of it.
@@ -512,6 +514,15 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   access and starts the backfill; a failure leaves every connection and any
   edits as they were, with the reason on the screen. During first run it also
   ends the flow. A link and a pairing prompt share one "first link wins" rule.
+- **Inviting someone.** On a server that advertises `invitations`
+  (`ServerModel.canInvite`; never the PulsHealth server) the page has a People
+  section. `InviteView` has the server make a user and a token, puts them in an
+  ordinary setup link with `SetupSelection(configuration:)` ("Same as mine",
+  never with routes) and opens the share sheet. The link and the list are kept in
+  memory only. `InvitedPersonView` sends a new link or stops someone, and the
+  friend's page then reads "No longer accepted" (`ServerModel.isRefused`). Launch
+  with `-PulsPreviewInvitations YES` in a debug simulator build to see the
+  screens over a made-up server.
 - **One-time links.** `puls://once?…` ([`docs/setup-links.md`](../docs/setup-links.md#one-time-links))
   asks for one copy for fixed dates. `OneTimeModel` holds it from the review to
   the end and knows neither the app's engine nor its configuration, so the
