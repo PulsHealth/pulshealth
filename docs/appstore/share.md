@@ -151,10 +151,9 @@ Notifications are local. The camera only reads an invitation's QR code.
 Created in App Store Connect on 2026-12-23, Apple ID 6851406038, SKU
 `pulshealth-share`: texts, the five pictures, review notes, age rating, price and
 availability are saved, the App Privacy answers are published, and the app is
-declared not to be a regulated medical device. Left: a build, and for China
-mainland two answers under App Compliance (security assessment, AI content; the
-app has neither encrypted messaging nor AI content, so No to both). Without them
-it is released everywhere else.
+declared not to be a regulated medical device. For China mainland both App
+Compliance answers are No (the app has neither encrypted messaging nor AI content)
+and show as Active; no ICP filing number is given. Left: a build.
 
 ## Before a submission
 
