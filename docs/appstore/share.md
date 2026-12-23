@@ -74,7 +74,9 @@ coach,client,trainer,healthkit,sync,team,training,survey,research,study,workout,
 
 ## Age rating
 
-None or No to every question, with these two worth a word:
+None or No to every question, and an override to **18+**: joining asks for
+confirmation of being 18 or older, and Apple wants the rating to match an age
+minimum. Two answers are worth a word:
 
 - **Messaging and Chat: No.** Apple means users who "directly communicate with
   one another". Here an approved business writes to the people it invited, and
@@ -143,6 +145,15 @@ Notifications are local. The camera only reads an invitation's QR code.
   account to the company, not to argue.
 - **Only for certain businesses.** Apple sends apps made for one company to Apple
   Business Manager. This one is open to any business and to the public.
+
+## The record
+
+Created in App Store Connect on 2026-12-23, Apple ID 6851406038, SKU
+`pulshealth-share`: texts, review notes, age rating, price and availability are
+saved. Left: the pictures (the third shows the app icon), publishing the App
+Privacy answers, the regulated medical device declaration (App Compliance; it is
+not one), and a build. China mainland asks new apps for a security assessment and
+an AI content declaration.
 
 ## Before a submission
 
