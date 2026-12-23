@@ -392,6 +392,7 @@ final class RequestRecorder: @unchecked Sendable {
         #expect(requests.first?.request.value(forHTTPHeaderField: "X-Puls-Protocol") == "1")
         #expect(requests.first?.request.value(forHTTPHeaderField: "Authorization") == "Bearer secret")
         #expect(requests.first?.request.value(forHTTPHeaderField: "X-User-ID") == "user-1")
+        #expect(requests.first?.request.value(forHTTPHeaderField: "X-Device-ID") == "device-1")
     }
 
     @Test func missingCapabilitiesFallsBackToHeaderOnlyProbe() async throws {

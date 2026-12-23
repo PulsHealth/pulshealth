@@ -6,18 +6,15 @@ quantity or category data. They share the Data requests tools with one-time
 
 ## Flows
 
-- **Organizer:** Connections → + → Share with someone → Ask someone for their data, or
-  the viewer's Data requests page. In the app, **Once** makes a
-  [request for a file](requests.md), which needs no PulsHealth account, and
-  **Ongoing** makes one that PulsHealth collects, which does: Create Link asks
-  for a sign-in when there is none. Ongoing asks for the data, how long it runs
-  and how long PulsHealth keeps it. Who is asking and why, a contact and who can
-  see the data are optional in the app, and the person asked reads "No name given"
-  where there is none ([what is stored](requests.md#link-format)). Each type can be every reading or one number a day, and needed to
-  join or optional. The agreement text is made of those answers
-  (`ConnectionDraft.consentText`). The website also collects once, takes its own
-  agreement text, and offers General request, Group program and Research study;
-  the app makes general requests. Share the link.
+- **Organizer:** Settings → Request data, or the viewer's Data requests page. In
+  the app, **Sync** to the **PulsHealth server** makes one that PulsHealth
+  collects, from today until the person stops, and Create Link asks for a sign-in
+  when there is none. Your name and a message are optional, and the person asked
+  reads "No name given" where there is none
+  ([what is stored](requests.md#link-format)). The app asks for raw samples or one
+  number a day, up to 30 types, and sets no time for how long the data is kept. The website also collects
+  once, sets an end date and retention, takes its own agreement text, and offers
+  General request, Group program and Research study. Share the link.
 - **Participant:** use Connections → + → Share with someone → Scan a code or Paste a link for either
   file-export links or hosted invitations. Hosted requests require sign-in:
   review the recipient, data use, period and retention, turn on any optional

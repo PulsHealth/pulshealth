@@ -194,7 +194,8 @@ like any other.)
 **Setup links.** Someone who runs a server can send you a link that connects
 the app to it and lists the Health data it asks for. The app shows you the
 server's address and each type before anything happens, and you can switch off
-any of them. Until you tap Continue nothing is applied and the app does not
+any of them. A name or message in the link is what its sender typed, and
+PulsHealth does not check it. Until you tap Continue nothing is applied and the app does not
 contact that server. Continue tests the connection, asks iOS for access to the
 types you left on, and starts sending them. PulsHealth does not check who runs
 the server. What it receives is held by whoever runs it, under their own
@@ -204,13 +205,22 @@ pulshealth.com, which reads it in your browser: the part with the server, token
 and user ID follows a `#`, which browsers do not send, and that page loads no
 analytics.
 
+**Requesting data.** The app can make such a link for you to send to someone
+else. For a server you run, it asks that server, and no one else, for a new user
+and a token for that person. The link holds your server's address, that token and
+user ID, the types you ask for, and the name and message you type, if any. You
+choose how to share it. The app does not store the link. What people send you is
+on your server, and you are responsible for it. If you choose the PulsHealth
+server or a file instead, [Data Requests](#data-requests) describes it.
+
 **One-time links.** A link can also ask for one copy of some of your Health data
 for fixed dates. The app shows the server's address, each type and the dates, and
 you can switch off any type. Nothing is read or sent until you tap Continue.
 Continue tests the connection, asks iOS for access to the types you left on, and
 sends that copy to that server. Nothing is sent after it, no connection is saved,
-and your own sync and its database do not change. The copy goes under a random
-device ID made for it, without the name, email address, date of birth and sex you
+and your own sync and its database do not change. The copy goes under a
+device ID made for that link, which does not tell the server which other links or
+servers this iPhone has used, without the name, email address, date of birth and sex you
 may have entered in the app. Readings include the name of the app or device that
 recorded them. As with setup links, PulsHealth does not check who runs the
 server, and what it receives is held by whoever runs it, under their own policies.

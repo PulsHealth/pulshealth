@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Sends one copy of the chosen Health data to a Puls Sync server, and keeps
@@ -8,8 +9,8 @@ import Foundation
 /// for the same reason. Anchors and watermarks advance on every acknowledged
 /// upload, so sending through the app's engine would record these samples as
 /// delivered to the person's own database. This engine has its own state, log
-/// and wake log in a directory of its own, an in-memory token store, a random
-/// device ID, no profile and no observers. No sample is written to disk.
+/// and wake log in a directory of its own, an in-memory token store, a device
+/// ID of its own, no profile and no observers. No sample is written to disk.
 ///
 /// `send` may be called again after it stopped: the engine kept its place, so
 /// it goes on from the last page the server acknowledged. `discard` ends it.
@@ -65,23 +66,36 @@ public actor OneTimeSender {
     private var config: SyncConfiguration?
     private var alignmentIssues: [ExportIssue] = []
 
-    /// - Parameter dates: whole local days, `[start, end)`.
+    /// - Parameters:
+    ///   - dates: whole local days, `[start, end)`.
+    ///   - phoneID: something only this phone knows. With it, a link opened
+    ///     again is the same device to its server, which may keep a link to the
+    ///     first device that used it. Without it, each copy is a new one.
     public init(
         to server: PairingPayload, selection: SetupSelection, dates: Range<Date>,
-        session: URLSession? = nil
+        phoneID: String? = nil, session: URLSession? = nil
     ) {
         self.server = server
         self.session = session
         request = Self.exportRequest(server: server, selection: selection, dates: dates)
         directory = Self.root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         engine = HealthSyncEngine(
-            store: SyncStateStore(directory: directory, tokenStore: InMemoryTokenStore()),
+            store: SyncStateStore(
+                directory: directory, tokenStore: InMemoryTokenStore(),
+                deviceID: phoneID.map { Self.deviceID(phoneID: $0, token: server.token) }),
             eventLog: SyncEventLog(directory: directory),
             wakeLog: WakeLog(directory: directory),
             recentWindowFirst: false,
             readEnd: dates.upperBound)
         transport = OneTimeTransport(HTTPSyncTransport(
             baseURL: server.serverURL, authToken: server.token, userID: server.userID, session: session))
+    }
+
+    /// Another one for every link, so that two servers can't tell from it that
+    /// they hear from the same phone.
+    static func deviceID(phoneID: String, token: String) -> String {
+        let hash = SHA256.hash(data: Data("\(phoneID)\n\(token)".utf8))
+        return hash.prefix(16).map { String(format: "%02x", $0) }.joined()
     }
 
     static func exportRequest(

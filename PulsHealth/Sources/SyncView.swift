@@ -8,7 +8,7 @@ import PulsHealthSync
 /// accepted while another of them is on top.
 enum SyncRoute: Hashable {
     case personal, account
-    case addConnection, ownDatabase, share, pasteLink, createRequest, history, managedDatabase
+    case addConnection, ownDatabase, share, pasteLink, history, managedDatabase
     case connectionSettings
     case organizer(UUID), contribution(UUID), participants(UUID), deletion(UUID)
     case member(UUID)
@@ -106,7 +106,9 @@ struct SyncView: View {
                 return removed
             }
         }
-        .refreshable { await model.syncNow(trigger: "pull-to-refresh") }
+        .refreshable {
+            await model.syncNow(trigger: "pull-to-refresh")
+        }
         .alert(
             "Error",
             isPresented: Binding(
@@ -208,7 +210,7 @@ struct SyncView: View {
                 if let message = status.message {
                     Text(message).font(.caption).foregroundStyle(.secondary).lineLimit(3)
                 }
-                if !model.server.isPaused, !model.syncPausedByPlan, let pausedSummary {
+                if !model.server.isPaused, !model.syncPausedByPlan, !model.server.isRefused, let pausedSummary {
                     Text(pausedSummary).font(.caption).foregroundStyle(.orange)
                 }
             }
@@ -268,6 +270,9 @@ struct SyncView: View {
                 detail: model.backfillRemaining.map { "\(types), about \($0.shortDuration) left" } ?? types)
         }
         if model.isSyncingAll { return SyncStatus(title: "Syncing", detail: lastSync) }
+        if model.server.isRefused {
+            return SyncStatus(symbol: "exclamationmark", color: .orange, title: "No longer accepted", detail: lastSync)
+        }
         if let problem {
             return SyncStatus(
                 symbol: "exclamationmark", color: problem.color, title: problem.title,
@@ -316,7 +321,9 @@ struct SyncView: View {
     /// Whether `error` is only what the status card already says about the
     /// whole server, so the type it stopped is waiting rather than failing.
     private func isWaiting(_ error: String?) -> Bool {
-        guard let error, problem?.isWholeServer == true else { return false }
+        guard let error else { return false }
+        if model.server.isRefused { return TransportError.isRefusal(error) }
+        guard problem?.isWholeServer == true else { return false }
         return error.hasPrefix(TransportError.networkPrefix) || TransportError.isRejectedToken(error)
     }
 

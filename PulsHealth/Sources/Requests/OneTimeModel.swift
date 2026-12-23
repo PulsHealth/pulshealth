@@ -56,7 +56,9 @@ final class OneTimeModel {
 
     init(
         history: SentCopies = SentCopies(),
-        makeSender: @escaping MakeSender = { OneTimeSender(to: $0, selection: $1, dates: $2) }
+        makeSender: @escaping MakeSender = {
+            OneTimeSender(to: $0, selection: $1, dates: $2, phoneID: OneTimeModel.phoneID())
+        }
     ) {
         self.history = history
         self.makeSender = makeSender
@@ -64,6 +66,15 @@ final class OneTimeModel {
         // health data. No copy survives a launch, so nothing needs it.
         OneTimeSender.removeAll()
         copies = history.load() ?? []
+    }
+
+    /// Made up on the first copy, and sent nowhere as it is (`OneTimeSender`).
+    nonisolated private static func phoneID() -> String {
+        let key = "oneTimePhoneID"
+        if let id = UserDefaults.standard.string(forKey: key) { return id }
+        let id = UUID().uuidString
+        UserDefaults.standard.set(id, forKey: key)
+        return id
     }
 
     // MARK: - The review

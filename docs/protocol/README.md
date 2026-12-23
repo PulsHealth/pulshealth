@@ -778,7 +778,7 @@ signal, and `features` in the capabilities body is the explicit one).
 | Field | Meaning |
 |---|---|
 | `protocolVersions` | integers the receiver accepts in `X-Puls-Protocol` / `schemaVersion`. |
-| `features` | what the receiver implements beyond accepting a batch. Names are protocol vocabulary and append-only: `batches` (`POST /v1/batches`; always present), `stats`, `digest`, `uuids` (the endpoints below exist), `aggregates`, `activitySummaries`, `routes`, `series`, `profile` (that line type is **stored**, not merely accepted). A receiver MUST accept every v1 line type regardless of what it advertises; `features` lets the app hide options whose data would be discarded. |
+| `features` | what the receiver implements beyond accepting a batch. Names are protocol vocabulary and append-only: `batches` (`POST /v1/batches`; always present), `stats`, `digest`, `uuids` (the endpoints below exist), `aggregates`, `activitySummaries`, `routes`, `series`, `profile` (that line type is **stored**, not merely accepted), `invitations` ([9.5](#95-v1invitations)). A receiver MUST accept every v1 line type regardless of what it advertises; `features` lets the app hide options whose data would be discarded. |
 | `server`, `version` | free text naming the implementation and its build. |
 
 The endpoint sits behind bearer auth on purpose: the app's "Test connection"
@@ -831,7 +831,25 @@ The app uploads the samples HealthKit has that the receiver lacks (as a
 HealthKit lacks. Reconciliation covers quantity, category and workout kinds
 only.
 
-### 9.5 `GET /healthz`
+### 9.5 `/v1/invitations`
+
+Lets the owner of a receiver ask someone for their data from the app. A
+receiver that offers it adds `invitations` to `features`, and SHOULD do so only
+for a caller who may use it: the app offers the receiver as a destination in
+**Settings → Request data** on that alone.
+
+`POST /v1/invitations`, without a body, answers 201 with
+`{"userID":"…","token":"…"}`: a new user, and a token bound to them. A caller who
+may not ask gets 403. The app puts the answer into a
+[setup link](../setup-links.md) or a one-time link; the receiver never sees the
+link.
+
+A token made this way SHOULD belong to the first `deviceID` that uploads with
+it, and answer 403 to another. The app names its device in an `X-Device-ID`
+header when it tests a connection, so that a second phone can be told before
+anything is set up. The header is optional; a batch carries `deviceID` itself.
+
+### 9.6 `GET /healthz`
 
 Not part of the protocol, but every receiver in this repository answers
 `{"ok":true}` without authentication for load balancers and the smoke test.

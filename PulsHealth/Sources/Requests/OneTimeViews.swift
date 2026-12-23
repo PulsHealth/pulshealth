@@ -28,7 +28,7 @@ struct OneTimeLinkView: View {
                     request
                 }
             }
-            .navigationTitle("One-time link")
+            .navigationTitle("Request")
             .navigationBarTitleDisplayMode(.inline)
         }
         .interactiveDismissDisabled(oneTime.isSending)
@@ -41,7 +41,8 @@ struct OneTimeLinkView: View {
     private var request: some View {
         List {
             Group {
-                LinkHeader(server: review.request.serverLabel, title: OneTimeReview.title)
+                LinkHeader(server: review.request.serverLabel, title: review.title)
+                LinkMessage(message: review.link.payload.message)
                 LinkNotices(notices: review.notices)
                 LinkDataSection(review: review.request, edit: oneTime.edit)
                 detailsSection

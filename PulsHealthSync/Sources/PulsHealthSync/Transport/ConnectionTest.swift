@@ -86,7 +86,7 @@ public struct ConnectionTester: Sendable {
 
     public func run() async -> ConnectionTestResult {
         let client = ServerAPIClient(
-            baseURL: baseURL, authToken: authToken, userID: userID, session: session)
+            baseURL: baseURL, authToken: authToken, userID: userID, deviceID: deviceID, session: session)
         do {
             let capabilities = try await client.capabilities()
             guard capabilities.acceptsClientProtocol else {
