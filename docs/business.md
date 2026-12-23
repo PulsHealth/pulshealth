@@ -210,7 +210,10 @@ listed for anyone to join.
 }
 ```
 
-`types`, `daily` and `workouts` mean what they do in a setup link. `cadence` is
+`types`, `daily`, `aggregates` and `workouts` mean what they do in a setup link. An
+item's `key` is a type for its readings as recorded, `daily:<type>` for its usual
+value a day, `aggregate:<type>:<function>:<period>` for any other one, or `routes`.
+An app that does not know a key reports it as `unavailable`. `cadence` is
 `ongoing` or `once`. `known` is `name` or `code` (ask for the participant code,
 unless `code` is filled in). With `name`, `asksName` and `asksEmail` say which
 fields to show, and every one shown must be filled in; an app that does not know

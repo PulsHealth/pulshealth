@@ -321,8 +321,7 @@ public actor MemberSync {
             var silent: [String] = []
             let items = record.connection.selection.filter { $0 != MemberInvitation.routes && record.counts[$0] == nil }
             for key in items {
-                let type = key.hasPrefix(MemberInvitation.daily) ? String(key.dropFirst(MemberInvitation.daily.count)) : key
-                guard let some = await hasReadings(type, record.connection.historyStart) else { continue }
+                guard let some = await hasReadings(MemberInvitation.type(of: key), record.connection.historyStart) else { continue }
                 next.types.append(MemberCheckIn.Entry(type: key, empty: some ? nil : true))
                 if !some, record.sent[key] != nil { silent.append(key) }
             }
