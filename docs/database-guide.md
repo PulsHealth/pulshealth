@@ -398,6 +398,7 @@ nor category samples.
 | `ecg_samples` | One row per ECG | Classification, average HR, sampling rate, symptoms status, voltage trace |
 | `state_of_mind` | One row per state-of-mind entry | Momentary emotion or daily mood, valence, labels, associations |
 | `medication_dose_events` | One row per medication dose event | Medication name, optional device-local `medication_id`, status, scheduled time, dose quantity and unit |
+| `survey_answers` | One row per person, survey and round | Not HealthKit: answers to a business's survey as JSON. The view `survey_results` has one row per answer |
 
 These tables follow the same general pattern: HealthKit UUID, start/end time,
 optional source, metadata, user, and optional temporal context.

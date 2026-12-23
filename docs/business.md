@@ -3,7 +3,9 @@
 A business, study or team invites people to share Apple Health data with **the
 business's own server**. Readings go from each iPhone straight there. The
 viewer (`web/`) holds only the connection: who joined, what they agreed to,
-which data types arrive, and when a phone last sent and how much.
+which data types arrive, and when a phone last sent and how much. It also
+passes on the business's messages, surveys and requests for more data. Answers
+to a survey go to the business's server, like readings.
 
 It is part of the web viewer, off unless the operator turns it on
 (`WEB_BUSINESS=true`, accounts mode only). Off, every page and call below is a
@@ -40,8 +42,9 @@ everything on Ctrl+C.
 5. People join in the app. The business sees who is connected and who needs
    help, on its pages, through the API and by webhook.
 
-What a collection asks for cannot change once someone has joined, because it is
-what they agreed to. Ending a plan closes the pages and the API; each phone is
+What a collection asks for cannot be changed once someone has joined, because it
+is what they agreed to. It can only grow: the business asks for more, each person
+says yes or no, and what is added is always optional. Ending a plan closes the pages and the API; each phone is
 told, and goes on within its person's own limits.
 
 ## The pages
@@ -61,6 +64,17 @@ collection. People, collections, developers and settings sit beside it.
   person that their data stopped: after 7 days and once, unless changed, or
   never. It can change at any time. The iPhone does it, so the business sees
   when one is due, not whether it was shown.
+- **Invite codes.** Every link ends in a code that can also be typed: 8
+  characters for the link for everyone, 12 for a personal one. Case and dashes
+  do not matter, O reads as 0, and I and L as 1. Wrong codes are limited per
+  address.
+- **Messages.** Text to everyone in a collection or to some people. No replies.
+  A message can be removed, and is deleted after a year.
+- **Surveys.** Team and Organization only. Questions are a scale, a number, a
+  text, a choice, or yes or no. A survey is asked once, every day, week or
+  month, or when someone joins. The page shows who answered and when, never what they
+  answered, and can remind those who have not.
+- **Ask for more data.** On an open, ongoing collection, one request at a time.
 - **Contact.** `/business/contact` emails the operator and stores nothing.
 
 ## The business's server
@@ -98,6 +112,28 @@ keeps both, and two businesses cannot compare IDs to find the same person.
 A token works for one person only, and the server keeps no list. Replacing the
 key on the collection's page cuts off the old one: phones get their new token
 at their next check-in, so keep both keys until they have.
+
+### Answers to a survey
+
+A phone sends them to the business's server with the same two headers as
+readings: `POST /v1/surveys`
+
+```json
+{ "id": "<UUID made once for this round's answers>", "survey": "<survey id>", "title": "Weekly reflection",
+  "round": "2026-12-18", "person": "Rosa Klein", "answeredAt": 1797857280000,
+  "answers": [{ "id": "q1", "text": "How hard did training feel this week?", "kind": "scale", "value": 7 },
+              { "id": "q4", "text": "How did you sleep?", "kind": "choice", "value": ["Well"] }] }
+```
+
+`value` is a number for `scale` and `number`, text for `text`, true or false for
+`yesno`, and a list of texts for `choice`. A skipped question is left out.
+`person` is the name or code the person joined with. Answer 200 with
+`{"stored": true}`. The same user, survey and round sent again replaces the
+earlier answers. A server that takes them names `surveys` in the `features` of
+`GET /v1/capabilities`; the website checks that before it lets a survey start.
+
+The PulsHealth server keeps them in `survey_answers`. The view `survey_results`
+has one row for each answer, and Grafana's **Survey answers** dashboard shows it.
 
 The API and webhooks are documented on the viewer at `/business/docs`
 (`web/app/business/docs/page.tsx`).
@@ -156,6 +192,7 @@ person. Keep the `memberToken` in the Keychain.
 ```json
 { "status": "active", "sending": true, "pausedBy": null, "covered": true, "selection": ["…"], "agreed": ["…"],
   "historyStart": 1766361600000, "endsAt": null, "reminders": { "afterDays": 7, "repeatDays": null },
+  "inboxAt": 1797857280000,
   "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
 ```
 
@@ -176,8 +213,8 @@ nothing here turns them back on.
 **Turn an optional item off or on:** `POST /v1/connection/selection` with the full
 list, `{"selection": ["…"]}`. The answer is the connection. It must keep every
 required item, and stay within `agreed`, which is what the person chose when they
-joined. Anything else needs a new invitation: one left off at first, or an
-unavailable one after an iOS update.
+joined or accepted since. Anything else needs a new invitation: one left off at
+first, or an unavailable one after an iOS update.
 
 **Check in:** `POST /v1/connection` after a sync, and about once a day when
 there was nothing to send. The answer is the connection, which may have changed.
@@ -198,6 +235,44 @@ there was nothing to send. The answer is the connection, which may have changed.
 - `finished: true` ends a `once` collection.
 - Report no `empty` for an item that is turned off.
 - An unknown field is refused, so a reading can never be stored here by mistake.
+
+**The inbox:** `inboxAt` in the connection changes whenever a message, a survey or
+a request for more data is added, changed or withdrawn; null means there is
+nothing. When it differs from the last one seen, ask
+`GET /v1/connection/inbox`:
+
+```json
+{ "inboxAt": 1797857280000,
+  "messages": [{ "id": "<uuid>", "text": "New plan from Monday.", "sentAt": 1797857280000 }],
+  "request": { "id": "<uuid>", "note": "Your sleep helps me plan your rest days.",
+    "items": [{ "key": "HKCategoryTypeIdentifierSleepAnalysis", "name": "Sleep", "detail": "Each reading", "optional": true }],
+    "types": ["HKCategoryTypeIdentifierSleepAnalysis"], "daily": [], "workouts": [] },
+  "surveys": [{ "id": "<uuid>", "title": "Weekly reflection", "repeats": "Every Friday", "remindedAt": null,
+    "questions": [{ "id": "q1", "kind": "scale", "text": "How hard did training feel this week?", "required": true,
+                    "min": 1, "max": 10, "minLabel": "very easy", "maxLabel": "all I had" }],
+    "rounds": [{ "round": "2026-12-18", "opens": "2026-12-18T17:00", "due": "2026-12-20", "answeredAt": null }] }] }
+```
+
+- `messages` are newest first, at most 100, from after the person joined.
+- `request` is null when nothing is asked. `workouts` is `["enhanced"]` when
+  workouts are asked for with their details.
+- A question's `kind` is `scale`, `number`, `text`, `choice` or `yesno`. Skip a
+  survey with a kind the app does not know, and say that it needs an update.
+- `rounds` holds the answered ones of the last 90 days, the open ones and those
+  of the next 60. `opens` and `due` are wall-clock times for the phone's own
+  zone; a round is open until the end of the day `due`. The phone can set its
+  notifications ahead from this list. Fetch it at least once a week.
+- A `remindedAt` newer than the last one shown means: remind the person once.
+
+**Answer a request:** `POST /v1/connection/request` with
+`{"id": "<request id>", "accept": true, "selection": ["<key>"]}`. The answer is the
+connection, with `selection` and `agreed` grown. History for the new types starts
+at `historyStart`. 410 `closed` means the business withdrew it.
+
+**After answering a survey** on the business's server:
+`POST /v1/connection/surveys/<survey id>/done` with
+`{"round": "2026-12-18", "answeredAt": 1797857280000}`. Any other field is refused,
+so an answer can never be stored here.
 
 `POST /v1/connection/pause`, `/resume` and `/leave` do what the person taps.
 Leaving works even after the plan ended. Whoever paused resumes: neither the business nor the person can undo the other's
@@ -228,6 +303,11 @@ WEB_BUSINESS_SECRET=…            # openssl rand -hex 32
 `WEB_PUBLIC_URL` and email (`WEB_SES_*`) must be set too: the agreement is
 signed with an emailed code.
 
+`WEB_SHARE_APP_URL` (the App Store address of PulsHealth Share) makes the
+invitation and help pages name and open that app instead of PulsHealth.
+`WEB_SHARE_APP_ID` (`TEAMID.bundle.id`) serves the file that lets iOS open those
+links in it.
+
 - **The secret matters as much as the database.** Every link, member token,
   collection key and webhook secret is derived from `WEB_BUSINESS_SECRET` and a
   row's id; the database holds only hashes. Changing it cuts off everyone who
@@ -242,4 +322,6 @@ signed with an emailed code.
   (`web/lib/business/outbound.ts`).
 - **Deletion.** `business.prune` runs hourly. People's details go 30 days after
   they leave, the collection closes or the plan ends; daily counts after 60
-  days; events after 180.
+  days; events after 180. `business.prune_inbox` deletes messages after a year, a
+survey a year after it was stopped, the note that someone answered after a year, and all of
+it 30 days after the collection closes or the plan ends.

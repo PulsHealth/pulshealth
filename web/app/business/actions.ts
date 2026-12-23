@@ -13,7 +13,8 @@ import {
 } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { inOrg } from "@/lib/business/db";
-import { InvalidInput, NOTICE_MAX } from "@/lib/business/definition";
+import { InvalidInput, type More, NOTICE_MAX } from "@/lib/business/definition";
+import { askForMore, deleteMessage, parseSurvey, remindSurvey, sendMessage, startSurvey, stopSurvey, type SurveyInput, withdrawRequest } from "@/lib/business/inbox";
 import { sendSignCode, sendSignedCopy } from "@/lib/business/mail";
 import { changeMember, memberById } from "@/lib/business/members";
 import { failureReason, parseServerUrl, send } from "@/lib/business/outbound";
@@ -243,6 +244,65 @@ export async function makeGroupLink(_: Result, form: FormData): Promise<Result> 
 }
 
 // ── people ─────────────────────────────────────────────────────────────────
+
+/** `mem_` ids, or null for everyone. */
+const peopleIn = (value: unknown): string[] | null => {
+  if (value === null) return null;
+  if (!Array.isArray(value) || value.length > 1000 || value.some((v) => typeof v !== "string")) throw new InvalidInput("Choose who it is for.");
+  return value as string[];
+};
+async function byId(q: QueryFn, publicId: string): Promise<Collection> {
+  const c = await findCollection(q, String(publicId));
+  if (!c) throw new InvalidInput("That collection no longer exists.");
+  return c;
+}
+
+export async function writeMessage(publicId: string, words: string, people: string[] | null): Promise<Result> {
+  return act(async (q, { org }) => {
+    await sendMessage(q, org, await byId(q, publicId), String(words), peopleIn(people));
+    return { message: "Sent" };
+  });
+}
+export async function removeMessage(_: Result, form: FormData): Promise<Result> {
+  return act((q) => deleteMessage(q, text(form, "message")));
+}
+
+export async function createSurvey(publicId: string, input: SurveyInput): Promise<Result> {
+  let c: Collection | undefined;
+  const survey = { title: String(input.title), questions: input.questions, schedule: input.schedule };
+  const checked = await act(async (q, { org }) => {
+    c = await byId(q, publicId);
+    parseSurvey(org, c, { ...survey, people: peopleIn(input.people) });
+  });
+  if (!checked?.ok || !c) return checked;
+  // Outside the transaction, and before anyone is asked: answers need somewhere to go.
+  const tested = await testServer(requireBusiness(), c, "surveys");
+  if (!tested.ok) return { ok: false, error: `Your server cannot take answers yet. ${tested.message}` };
+  let id = "";
+  const result = await act(async (q, { org }) => void (id = await startSurvey(q, org, await byId(q, publicId), { ...survey, people: input.people })));
+  if (result?.ok) redirect(`/business/surveys/${id}`);
+  return result;
+}
+export async function endSurvey(_: Result, form: FormData): Promise<Result> {
+  return act((q) => stopSurvey(q, text(form, "survey")));
+}
+export async function remind(_: Result, form: FormData): Promise<Result> {
+  return act(async (q) => {
+    await remindSurvey(q, text(form, "survey"));
+    return { message: "They are reminded when their iPhone next checks in." };
+  });
+}
+
+export async function askMore(publicId: string, more: More, note: string): Promise<Result> {
+  return act(async (q, { org }) => {
+    if (!more || !Array.isArray(more.types) || !Array.isArray(more.daily)) throw new InvalidInput("Choose at least one data type.");
+    await askForMore(q, org, await byId(q, publicId), more, String(note));
+    return { message: "Asked" };
+  });
+}
+export async function withdrawMore(_: Result, form: FormData): Promise<Result> {
+  return act((q) => withdrawRequest(q, text(form, "request")));
+}
 
 export async function memberAction(_: Result, form: FormData): Promise<Result> {
   const change = text(form, "change");

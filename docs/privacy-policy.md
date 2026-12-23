@@ -760,11 +760,16 @@ version of the app joins a business's collection yet.
   agreed to, when your iPhone last connected and sent, how many records and
   bytes of each data type, which types stopped arriving, were turned off or are
   not on your iPhone, and your iOS and app
-  versions. The business sees all of this. It is responsible for your data and
+  versions. The business sees all of this. We also store the messages it
+  sends you, the questions of its surveys, that you answered one and when, and
+  whether you agreed when it asked for more data. Your answers to a survey go
+  straight to the business's server, like your readings, and never to us. It is responsible for your data and
   for its server, and its own privacy notice applies there.
 - **How long.** Those details are deleted 30 days after you leave, the business
   closes the collection or its plan ends. Counts for each day are deleted after
-  60 days, and the history of events after 180.
+  60 days, and the history of events after 180. Messages, and the note that you
+  answered a survey, are deleted after a year; a survey, a year after the
+  business stops it.
 - **Leaving.** You can leave at any time, and your iPhone stops sending. What
   the business already has stays with it: ask the business to delete it.
 

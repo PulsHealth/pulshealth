@@ -772,13 +772,13 @@ signal, and `features` in the capabilities body is the explicit one).
 ### 9.1 `GET /v1/capabilities`
 
 ```json
-{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile"],"server":"puls-ingest","version":"3f9c2a1"}
+{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys"],"server":"puls-ingest","version":"3f9c2a1"}
 ```
 
 | Field | Meaning |
 |---|---|
 | `protocolVersions` | integers the receiver accepts in `X-Puls-Protocol` / `schemaVersion`. |
-| `features` | what the receiver implements beyond accepting a batch. Names are protocol vocabulary and append-only: `batches` (`POST /v1/batches`; always present), `stats`, `digest`, `uuids` (the endpoints below exist), `aggregates`, `activitySummaries`, `routes`, `series`, `profile` (that line type is **stored**, not merely accepted). A receiver MUST accept every v1 line type regardless of what it advertises; `features` lets the app hide options whose data would be discarded. |
+| `features` | what the receiver implements beyond accepting a batch. Names are protocol vocabulary and append-only: `batches` (`POST /v1/batches`; always present), `stats`, `digest`, `uuids` (the endpoints below exist), `aggregates`, `activitySummaries`, `routes`, `series`, `profile` (that line type is **stored**, not merely accepted), `surveys` (`POST /v1/surveys` exists: answers to a business's survey, described in `docs/business.md` and not part of this protocol). A receiver MUST accept every v1 line type regardless of what it advertises; `features` lets the app hide options whose data would be discarded. |
 | `server`, `version` | free text naming the implementation and its build. |
 
 The endpoint sits behind bearer auth on purpose: the app's "Test connection"

@@ -734,6 +734,9 @@ as or read for, defaulting to the seeded default user.
 - `GET /v1/routes/{uuid}` — one route-backed workout with its ordered GPS
   points; `GET /v1/routes/{uuid}/metrics` — its intra-workout metric
   streams.
+- `POST /v1/surveys` — one person's answers to one round of a business's survey
+  (`docs/business.md`, "Answers to a survey"). Upserted on user, survey and
+  round into `survey_answers`; read them through the view `survey_results`.
 - `GET /v1/capabilities` — what this receiver speaks. The app's Test
   Connection calls it, so URL and token are checked together before the
   first upload. `version` is the image's `BUILD_COMMIT` build arg (Compose
@@ -828,7 +831,7 @@ gzip -c /tmp/puls-fixture.ndjson | curl -sS \
 #   → HTTP 400 {"error":"unsupported protocol version","supportedVersions":[1]}
 
 curl -s -H "Authorization: Bearer $PULS_TOKEN" http://localhost:8080/v1/capabilities
-# → {"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile"],"server":"puls-ingest","version":"…"}
+# → {"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys"],"server":"puls-ingest","version":"…"}
 
 # The app's connection probe for a receiver without /v1/capabilities: a
 # header-only batch (fresh batchID each time, every count 0, reason "manual").
@@ -880,7 +883,7 @@ docker compose exec db psql -U postgres -d postgres -c "
 Open `http://localhost:3000` on the host, or through your TLS proxy (e.g.
 `https://<machine>.<tailnet>.ts.net:8443`), and log in as `$GRAFANA_USER`
 (default `admin`) / `$GRAFANA_PASSWORD`. The TimescaleDB datasource
-(read-only `grafana` role) and two cross-linked dashboards are provisioned
+(read-only `grafana` role) and three dashboards are provisioned
 automatically:
 
 - **PulsHealth** (`puls-health`, 15 min refresh) — heart rate with workout
@@ -894,6 +897,11 @@ automatically:
   age (yellow > 2 h, red > 6 h), batches per hour, ingest latency,
   samples/aggregates/deletions per day, and per-type row counts (quantity
   counts from the `quantity_rollups` rollup, not hypertable scans).
+
+- **Survey answers** (`puls-surveys`) — answers from people in a business's
+  collection, from the `survey_results` view: one row per answer, and a chart
+  of the numbers for one question. It covers everyone, not one user. Empty on a
+  server that no collection sends to.
 
 The route map's basemap is OpenStreetMap, named explicitly in the panel, and
 Compose sets `GF_GEOMAP_DEFAULT_BASELAYER_CONFIG` to the same so a geomap

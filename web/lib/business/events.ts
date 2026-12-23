@@ -14,4 +14,6 @@ export const EVENTS: [string, string][] = [
   ["member.removed", "Removed by you"],
   ["member.item_off", "Stopped sharing an optional data type"],
   ["member.item_on", "Shares it again"],
+  ["member.item_added", "Said yes to sharing more"],
+  ["member.survey_answered", "Answered a survey"],
 ];

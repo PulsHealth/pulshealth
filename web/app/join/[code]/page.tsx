@@ -4,8 +4,7 @@ import { notFound } from "next/navigation";
 import { OrgTile } from "@/components/business/OrgTile";
 import { Opened } from "@/components/business/client";
 import { BrandMark } from "@/components/BrandMark";
-import { APP_STORE_URL } from "@/lib/accounts/mail";
-import { businessConfig } from "@/lib/business/config";
+import { businessConfig, clientApp } from "@/lib/business/config";
 import { Refusal, readInvitation } from "@/lib/business/phone";
 import { displayCode, normalizeCode } from "@/lib/business/tokens";
 import { qrSvg } from "@/lib/qr";
@@ -32,6 +31,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
       </main></div>
     );
   }
+  const app = clientApp();
   const url = `${config.base}/join/${code}`;
   const orgId = found.business.logoUrl?.split("/").pop() ?? "";
   return (
@@ -47,14 +47,14 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
         {/* The business typed this itself, so it stays apart from "Verified". */}
         {found.collection.ethicsRef ? <div className="biz-item"><h3 className="grow">Ethics approval</h3><span className="biz-muted" style={{ overflowWrap: "anywhere" }}>{found.collection.ethicsRef}</span></div> : null}
       </div>
-      <a className="biz-btn primary block" href={`puls://join?code=${code}&host=${encodeURIComponent(new URL(config.base).host)}`}>Open in PulsHealth</a>
-      <a className="biz-btn block" href={APP_STORE_URL}>Get PulsHealth first</a>
+      <a className="biz-btn primary block" href={`${app.scheme}://join?code=${code}&host=${encodeURIComponent(new URL(config.base).host)}`}>Open in {app.name}</a>
+      <a className="biz-btn block" href={app.store}>Get {app.name} first</a>
       <details>
         <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>On a computer?</summary>
         <div className="biz-stack" style={{ alignItems: "center", paddingTop: 16 }}>
           {/* Our own SVG of our own URL (lib/qr.ts). */}
           <div style={{ width: 180, background: "#fff", borderRadius: 12, padding: 10 }} dangerouslySetInnerHTML={{ __html: qrSvg(url) }} />
-          <p className="biz-muted biz-small">Scan it with your iPhone{code.length <= 8 ? <>, or type <span className="biz-mono">{displayCode(code)}</span> in the app</> : null}.</p>
+          <p className="biz-muted biz-small">Scan it with your iPhone{code.length <= 12 ? <>, or type <span className="biz-mono">{displayCode(code)}</span> in the app</> : null}.</p>
         </div>
       </details>
       <p className="biz-small biz-muted" style={{ textAlign: "center" }}>Nothing is shared until you review it in the app and tap Continue.</p>

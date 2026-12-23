@@ -61,7 +61,7 @@ func serverVersion() string {
 // uploads. Names are protocol vocabulary: keep them stable and append only.
 var capabilityFeatures = []string{
 	"batches", "stats", "digest", "uuids", "aggregates",
-	"activitySummaries", "routes", "series", "profile",
+	"activitySummaries", "routes", "series", "profile", "surveys",
 }
 
 // capabilities is the GET /v1/capabilities body (PROTO-6).
@@ -280,6 +280,7 @@ type ingester interface {
 	Routes(ctx context.Context, userID string, filters RouteFilters) ([]RouteSummary, error)
 	Route(ctx context.Context, userID, uuid string) (*RouteDetail, error)
 	RouteMetrics(ctx context.Context, userID, uuid string) ([]RouteMetricSeries, error)
+	StoreSurvey(ctx context.Context, userID string, answers *SurveyAnswers) error
 	Ping(ctx context.Context) error
 }
 
@@ -332,6 +333,7 @@ func newServer(store ingester, tokens tokenResolver, sharedToken string, allowSh
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/batches", s.auth(s.handleBatch))
+	mux.HandleFunc("POST /v1/surveys", s.auth(s.handleSurvey))
 	mux.HandleFunc("GET /v1/stats", s.auth(s.handleStats))
 	mux.HandleFunc("GET /v1/digest", s.auth(s.handleDigest))
 	mux.HandleFunc("GET /v1/uuids", s.auth(s.handleUUIDs))

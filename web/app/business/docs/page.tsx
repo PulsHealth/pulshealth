@@ -35,6 +35,7 @@ const invite = (base: string) => `curl ${base}/v1/collections/col_…/invites \\
   "id": "0b7f4c1e-…",
   "ref": "c-1074",
   "label": "Elio G.",
+  "code": "7KQ2-M4XY-9TRB",
   "url": "${base}/join/…",
   "userId": "5ea4d000-0000-4000-8000-000000000001",
   "createdAt": 1797857280000,
@@ -69,7 +70,7 @@ const START: [string, string][] = [
   ["Make a link for each person", "Do it when they sign up in your app, and pass your own ID for them. The same ID finds them later."],
   ["Listen for changes", "Add a webhook, or ask for one person’s status when you show their page."],
 ];
-const CONTENTS: [string, string][] = [["start", "Start here"], ["server", "Your server"], ["api", "API"], ["status", "Status"], ["webhooks", "Webhooks"], ["errors", "Errors"]];
+const CONTENTS: [string, string][] = [["start", "Start here"], ["server", "Your server"], ["api", "API"], ["status", "Status"], ["surveys", "Surveys"], ["webhooks", "Webhooks"], ["errors", "Errors"]];
 
 function Rows({ rows }: { rows: [string, string][] }) {
   return <div className="biz-panel flush biz-scroll"><table className="biz-table"><tbody>{rows.map(([k, v]) => <tr key={k}><td className="biz-mono" style={{ color: "var(--fg)", minWidth: 240 }}>{k}</td><td>{v}</td></tr>)}</tbody></table></div>;
@@ -119,7 +120,7 @@ const ok = sent.length === token.length && timingSafeEqual(sent, Buffer.from(tok
           <Rows rows={CALLS} />
           <h3>Make a link</h3>
           <pre className="biz-code">{invite(base)}</pre>
-          <p className="biz-soft">Show url to the person as a link or a QR code. It works once. userId is the X-User-ID their iPhone will send to your server.</p>
+          <p className="biz-soft">Show url to the person as a link or a QR code, or code to type in the app. It works once. userId is the X-User-ID their iPhone will send to your server.</p>
           <h3>Look someone up</h3>
           <pre className="biz-code">{member(base)}</pre>
         </section>
@@ -130,6 +131,20 @@ const ok = sent.length === token.length && timingSafeEqual(sent, Buffer.from(tok
           <Rows rows={Object.entries(STATUS_MEANINGS)} />
           <p className="biz-soft">iPhones never tell an app that someone turned a Health permission off. The app sees a data type go empty, so check_access and probably_off are a strong hint, not a fact.</p>
           <p className="biz-soft">Each person also has two lists. unavailable: data types their iPhone is too old to have. turnedOff: optional ones they stopped sharing, sent as member.item_off, or member.item_on when back. Neither counts as missing.</p>
+        </section>
+
+        <section className="biz-stack" id="surveys">
+          <h2>Survey answers</h2>
+          <p className="biz-soft">Answers go from the phone to your server, with the same two headers as readings. The current PulsHealth server stores them and shows them in Grafana, on the dashboard “Survey answers”. With your own server, take this:</p>
+          <pre className="biz-code">{`POST /v1/surveys
+
+{ "id": "8c1d6a52-…", "survey": "3f0a7e19-…", "title": "Weekly reflection",
+  "round": "2026-12-18", "person": "Elio Garnier", "answeredAt": 1797857280000,
+  "answers": [
+    { "id": "q1", "text": "How hard did training feel?", "kind": "scale", "value": 7 },
+    { "id": "q2", "text": "How did you sleep?", "kind": "choice", "value": ["Well"] }
+  ] }`}</pre>
+          <p className="biz-soft">Keep one set for each person, survey and round, and let a later one replace it. Answer 200 with {"{"}&quot;stored&quot;: true{"}"}, and add &quot;surveys&quot; to the features list that GET /v1/capabilities returns.</p>
         </section>
 
         <section className="biz-stack" id="webhooks">
