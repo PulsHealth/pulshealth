@@ -1242,7 +1242,7 @@ final class AppModel {
         let label = pairingConfirmation(for: payload).serverLabel
         Task {
             await engine.eventLog.log(
-                .info, "Signed in to the PulsHealth database (\(label)) — details filled in, nothing applied")
+                .info, "Signed in to the PulsHealth server (\(label)) — details filled in, nothing applied")
         }
     }
 

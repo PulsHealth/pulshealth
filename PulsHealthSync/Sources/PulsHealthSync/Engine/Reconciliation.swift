@@ -29,7 +29,7 @@ public struct ReconciliationReport: Sendable, Equatable {
             ? "\(windowsChecked) windows in sync"
             : "\(windowsMismatched)/\(windowsChecked) windows repaired: +\(samplesReuploaded) samples, -\(orphanDeletionsSent) orphans"
         if windowsUnverified > 0 {
-            counts += "; \(windowsUnverified) \(windowsUnverified == 1 ? "window" : "windows") left alone: Health returned nothing where the database has \(orphanDeletionsWithheld) rows"
+            counts += "; \(windowsUnverified) \(windowsUnverified == 1 ? "window" : "windows") left alone: Health returned nothing where the server has \(orphanDeletionsWithheld) rows"
         }
         guard let readableSince else { return counts }
         return counts + " (from \(readableSince.formatted(date: .abbreviated, time: .omitted)); Health access is limited to recent history)"

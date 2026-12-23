@@ -94,7 +94,7 @@ import Testing
         #expect(message.hasPrefix("It is not a PulsHealth pairing link."))
         #expect(message.contains("Nothing was changed."))
         // The scanner's advice makes no sense for a link.
-        #expect(!message.contains("Scan the one your database"))
+        #expect(!message.contains("Scan the one your server"))
     }
 
     @Test func aBrokenPairingLinkSaysWhatIsWrongWithIt() {
@@ -104,7 +104,7 @@ import Testing
         #expect(message.contains("Nothing was changed."))
         let incomplete = PairingConfirmation.rejectionMessage(for: .missingField("token"))
         #expect(incomplete.hasPrefix("This isn’t a complete PulsHealth pairing code."))
-        #expect(incomplete.contains("on Connections → Database"))
+        #expect(incomplete.contains("Connections → Add a connection → Your server"))
         // Whoever opens the link may never have seen the server's scripts.
         #expect(!incomplete.contains("scripts/"))
     }

@@ -35,19 +35,19 @@ public enum ConnectionTestResult: Sendable, Equatable {
             let name = capabilities.displayName
             return name.isEmpty ? "Connected." : "Connected to \(name)."
         case .okNoCapabilities:
-            return "Connected. This database does not advertise capabilities, so reconciliation and database statistics are unavailable."
+            return "Connected. This server does not offer statistics or a check for missing data."
         case .tokenRejected:
-            return "The database rejected the token."
+            return "The server rejected the token."
         case .userMismatch(let userID):
             return "The token is bound to a different user ID than this app's (\(userID)). "
                 + "Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile."
         case .unsupportedProtocol(let versions):
             let list = versions.isEmpty ? "none" : versions.map(String.init).joined(separator: ", ")
-            return "This database does not support this app version (it speaks protocol \(list); this app speaks \(PulsProtocol.version))."
+            return "This server does not support this app version (it speaks protocol \(list); this app speaks \(PulsProtocol.version))."
         case .unreachable(let detail):
-            return "Could not reach the database: \(detail)"
+            return "Could not reach the server: \(detail)"
         case .serverError(let status):
-            return "The database returned HTTP \(status)."
+            return "The server returned HTTP \(status)."
         }
     }
 }
@@ -153,7 +153,7 @@ public struct ConnectionTester: Sendable {
     /// refused connections, an ATS block, no network.
     static func describe(_ error: Error) -> String {
         guard let urlError = error as? URLError else { return error.localizedDescription }
-        let host = urlError.failingURL?.host ?? "the database"
+        let host = urlError.failingURL?.host ?? "the server"
         switch urlError.code {
         case .appTransportSecurityRequiresSecureConnection:
             return "App Transport Security blocks plain http:// to \(host). Use https://, or a local-network host."
@@ -166,7 +166,7 @@ public struct ConnectionTester: Sendable {
         case .timedOut:
             return "Timed out waiting for \(host)."
         case .cannotConnectToHost:
-            return "\(host) refused the connection (is your database running on that port?)."
+            return "\(host) refused the connection (is it running on that port?)."
         case .notConnectedToInternet, .networkConnectionLost, .internationalRoamingOff, .dataNotAllowed:
             return "No network connection."
         case .badServerResponse:

@@ -89,6 +89,18 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
         [401, 403].contains { message.hasPrefix(serverPrefix($0)) }
     }
 
+    /// Whether a stored `lastError` says that the server refused the token: a
+    /// 401, which every type gets until someone changes the token.
+    public static func isRejectedToken(_ storedError: String) -> Bool {
+        storedError.hasPrefix(serverPrefix(401))
+    }
+
+    /// A stored `lastError` for a person to read. The event log keeps the
+    /// server's own answer.
+    public static func readable(_ storedError: String) -> String {
+        isRejectedToken(storedError) ? ConnectionTestResult.tokenRejected.message : storedError
+    }
+
     private static func serverPrefix(_ status: Int) -> String { "Server returned \(status): " }
 
     /// The response body is kept only in scrubbed, capped form: it is shown
