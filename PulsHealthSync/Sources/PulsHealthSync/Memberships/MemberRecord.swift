@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Everything this iPhone keeps about one connection to a business, except the
@@ -167,5 +168,32 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
             sent[key] = now
             silent.removeAll { $0 == key }
         }
+    }
+}
+
+extension SyncBatch {
+    /// The same readings under IDs that belong to one member of one collection.
+    ///
+    /// A server stores an ID once, for whoever sent it first. Without this,
+    /// someone who joins a collection that sends to a server they already use,
+    /// such as the business owner trying it out, would have each reading in only
+    /// one of the two places. It also keeps two businesses from finding out that
+    /// they have the same person, by comparing HealthKit's IDs.
+    func withIDs(for user: String) -> SyncBatch {
+        let prefix = Data(user.lowercased().utf8)
+        func id(_ uuid: UUID) -> UUID {
+            let hash = SHA256.hash(data: prefix + withUnsafeBytes(of: uuid.uuid) { Data($0) })
+            var id = hash.withUnsafeBytes { $0.loadUnaligned(as: uuid_t.self) }
+            // Version 8 and the usual variant: a well-formed UUID of one's own making.
+            id.6 = id.6 & 0x0F | 0x80
+            id.8 = id.8 & 0x3F | 0x80
+            return UUID(uuid: id)
+        }
+        var batch = self
+        for i in batch.samples.indices { batch.samples[i].uuid = id(batch.samples[i].uuid) }
+        for i in batch.deletions.indices { batch.deletions[i].uuid = id(batch.deletions[i].uuid) }
+        for i in batch.routes.indices { batch.routes[i].workoutUUID = id(batch.routes[i].workoutUUID) }
+        for i in batch.series.indices { batch.series[i].workoutUUID = id(batch.series[i].workoutUUID) }
+        return batch
     }
 }

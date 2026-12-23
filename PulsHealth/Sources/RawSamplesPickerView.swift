@@ -168,7 +168,7 @@ private struct TypeToggleRow: View {
         .overlay {
             if model.syncTypeRequiresPro(descriptor.identifier) {
                 Color.clear.contentShape(Rectangle())
-                    .onTapGesture { model.showPro(.syncTypes(model.config.observedTypeIdentifiers.count + 1)) }
+                    .onTapGesture { model.showPro(.syncTypes) }
                     .accessibilityElement()
                     .accessibilityLabel("Unlock \(descriptor.displayName) with Pro")
                     .accessibilityAddTraits(.isButton)
@@ -261,38 +261,59 @@ private struct WorkoutEnhancedDataToggleRow: View {
     }
 }
 
-/// Floating Apply/Discard bar shown on the Connections tab while the staged
+/// The bar with unapplied changes, shown on the Connections tab while the staged
 /// configuration draft differs from what's applied to the engine, or while a
-/// newly added database awaits its first Apply. Nothing
+/// newly added server awaits its first Apply. It is the server's on screen; on
+/// the list, that of any server that has something to apply. Nothing
 /// chosen in the Raw Samples or Aggregates pickers, or on a type's aggregate
 /// page — raw types, aggregates, workout routes — reaches the sync engine or
 /// starts backfilling until they tap Apply.
 struct PendingChangesBar: View {
     @Environment(AppModel.self) private var model
+    let isAtList: Bool
     @State private var applying = false
     @State private var confirmsFirstSync = false
     @State private var showsReview = false
     @State private var appliesAfterReview = false
 
+    private var server: ServerModel? {
+        (isAtList ? [model.server] + model.servers : [model.server]).first(where: \.needsApply)
+    }
+
+    /// The server's name and what changed: on one line when they fit, else the
+    /// name on a line of its own, so that a long one never cuts off the rest.
+    @ViewBuilder private func summary(_ server: ServerModel) -> some View {
+        let selected = server.config.observedTypeIdentifiers.count
+        let changes = server.isSettingUpInitialSync
+            ? "\(selected) type\(selected == 1 ? "" : "s") selected" : server.pendingChangesSummary
+        if model.connections.isEmpty || model.connections.first === server && model.connections.count == 1 {
+            Text(changes)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                Text("\(server.name) · \(changes)").lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(server.name).lineLimit(1).truncationMode(.middle)
+                    Text(changes).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     var body: some View {
         Group {
-            if model.hasPendingChanges || model.isSettingUpInitialSync {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(model.isSettingUpInitialSync ? "First sync" : "Unapplied changes")
-                            .font(.subheadline.weight(.semibold))
-                        Text(model.isSettingUpInitialSync ? "\(model.config.observedTypeIdentifiers.count) types selected" : model.pendingChangesSummary)
-                            .font(.caption)
+            if let server {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(server.isSettingUpInitialSync ? "First sync" : "Unapplied changes")
+                            .font(.headline)
+                        summary(server)
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
                     }
-                    Spacer(minLength: 8)
-                    Button("Discard", role: .destructive) {
-                        model.discardChanges()
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(applying)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // One button: discarding is on the page it opens.
                     Button {
+                        model.select(server)
                         showsReview = true
                     } label: {
                         if applying {
@@ -302,16 +323,18 @@ struct PendingChangesBar: View {
                         }
                     }
                     .filledButtonStyle()
-                    .disabled(applying || (model.isSettingUpInitialSync && model.config.observedTypeIdentifiers.isEmpty))
+                    .disabled(applying)
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                // The bar must leave room for the list it covers.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .background(.bar)
                 .overlay(alignment: .top) { Divider() }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.snappy, value: model.hasPendingChanges || model.isSettingUpInitialSync)
+        .animation(.snappy, value: server?.id)
         .sheet(isPresented: $showsReview, onDismiss: {
             guard appliesAfterReview else { return }
             appliesAfterReview = false

@@ -19,6 +19,9 @@ final class SubscriptionStore {
     @ObservationIgnored private let now: @MainActor () -> Date
     @ObservationIgnored private var giftExpiry: Task<Void, Never>?
     private(set) var hasPro = false
+    /// What each of the person's servers is sent, without the paused ones.
+    /// `AppModel` keeps it current. Free's five types are for all of them together.
+    var serverTypes: [UUID: Set<String>] = [:]
     private(set) var plan: ProPlanDetails?
     private(set) var isLoaded = false
     private(set) var products: [Product] = []
@@ -252,6 +255,19 @@ final class SubscriptionStore {
     func currentPolicy() async -> SyncAccessPolicy {
         let entitled = await refreshEntitlements()
         return entitled ? .unrestricted : .free
+    }
+
+    func currentPolicy(forServer id: UUID) async -> SyncAccessPolicy {
+        await refreshEntitlements()
+        return policy(forServer: id)
+    }
+
+    /// As of the last check, for what is on screen. Nil is one more server.
+    func policy(forServer id: UUID?) -> SyncAccessPolicy {
+        guard !hasPro else { return .unrestricted }
+        var policy = SyncAccessPolicy.free
+        for (other, types) in serverTypes where other != id { policy.typesElsewhere.formUnion(types) }
+        return policy
     }
 
     func loadProducts() async {

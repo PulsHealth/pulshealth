@@ -193,7 +193,7 @@ developer's own database:
    when the person taps Sign In to PulsHealth or Create Account.
    The database's own address, a token and the user ID come back from that
    page as an ordinary pairing code, and no health data is uploaded until
-   the person taps Save & Apply (before that, only a connection test). (1.6 and earlier have no sign-in sheet and
+   the person taps Apply (before that, only a connection test). (1.6 and earlier have no sign-in sheet and
    reach that database only through the pairing code the account page
    shows, like anyone's database.) The source is public, so this is
    checkable rather than a promise. **For the people who choose it, it is

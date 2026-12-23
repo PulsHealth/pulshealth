@@ -13,6 +13,19 @@ import Testing
         #expect(SyncAccessPolicy.unrestricted.allows(config))
     }
 
+    @Test func theLimitIsForAllServersTogether() {
+        var policy = SyncAccessPolicy.free
+        policy.typesElsewhere = ["a", "b", "c"]
+        var config = SyncConfiguration()
+        // A type that goes to two servers counts once.
+        config.enabledTypes = ["a", "d", "e"]
+        #expect(policy.allows(config))
+        config.enabledTypes.insert("f")
+        #expect(!policy.allows(config))
+        #expect(policy.typesOverLimit(["d", "e", "f", "g"]) == 2)
+        #expect(SyncAccessPolicy(typesElsewhere: policy.typesElsewhere).allows(config))
+    }
+
     @Test func disabledAggregatesDoNotCountButAggregateOnlyTypesDo() {
         var config = SyncConfiguration()
         config.enabledTypes = ["a", "b", "c", "d", "e"]

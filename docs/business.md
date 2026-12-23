@@ -88,6 +88,12 @@ with no padding, where the HMAC's key is the whole text of the collection key,
 | `X-User-ID` | `5ea4d000-0000-4000-8000-000000000001` |
 | Token | `pcm_aZgYdOJg0mU30fY4RyzJNypYnU0Ga9GblguYxNw8etQ` |
 
+The IDs of samples and workouts are not HealthKit's: the app makes them from
+HealthKit's ID and the person's UUID (`SyncBatch.withIDs`). They stay the same
+every time a reading is sent again or deleted, and are different in every
+collection. So a server that already has this iPhone's data under another user
+keeps both, and two businesses cannot compare IDs to find the same person.
+
 A token works for one person only, and the server keeps no list. Replacing the
 key on the collection's page cuts off the old one: phones get their new token
 at their next check-in, so keep both keys until they have.

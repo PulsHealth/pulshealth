@@ -237,6 +237,84 @@ import Testing
         #expect(await store.state(for: "raw").totalSamplesExported == 22)
     }
 
+    /// The update to several servers at once: the one in use stays where it is,
+    /// and each of the others gets a store of its own that sends nothing yet.
+    @Test func inactiveServersMoveToStoresOfTheirOwnPaused() async throws {
+        let dir = directory()
+        let root = dir.appendingPathComponent("servers")
+        let tokens = InMemoryTokenStore()
+        let store = SyncStateStore(directory: dir, tokenStore: tokens)
+        var a = configuration("alpha", token: "alpha-secret")
+        a.startDate = Date(timeIntervalSince1970: 10_000)
+        a.enabledTypes = ["raw"]
+        try await store.applySavedConfiguration(a)
+        let aID = try #require(await store.activeDestinationID)
+        try await store.renameDestination(id: aID, name: "Archive")
+        await store.update("raw") { $0.anchorData = Data([1, 2]); $0.totalSamplesExported = 42 }
+        await store.updateActivitySummary { $0.computedThrough = Date(timeIntervalSince1970: 12_345) }
+        let rings = await store.activitySummaryState
+        try await store.applySavedConfiguration(configuration("beta", token: "beta-secret"))
+        let bID = try #require(await store.activeDestinationID)
+        await store.update("raw") { $0.totalSamplesExported = 7 }
+
+        try await store.moveInactiveDestinations(into: root)
+        let folder = root.appendingPathComponent(aID.uuidString)
+        for beta in [store, SyncStateStore(directory: dir, tokenStore: tokens)] {
+            #expect(await beta.savedDestinations.map(\.id) == [bID])
+            #expect(await beta.configuration.authToken == "beta-secret")
+            #expect(await !beta.configuration.isPaused)
+            #expect(await beta.state(for: "raw").totalSamplesExported == 7)
+        }
+        let alpha = SyncStateStore(directory: folder, tokenStore: PerServerTokenStore(tokens))
+        #expect(await alpha.configuration.isPaused)
+        await alpha.setPaused(false)
+        #expect(await alpha.configuration == a)
+        #expect(await alpha.activeDestinationID == aID)
+        #expect(await alpha.savedDestinations.first?.name == "Archive")
+        #expect(await alpha.state(for: "raw").anchorData == Data([1, 2]))
+        #expect(await alpha.state(for: "raw").totalSamplesExported == 42)
+        #expect(await alpha.activitySummaryState == rings)
+        #expect(await alpha.deviceID == store.deviceID)
+        let json = try String(contentsOf: folder.appendingPathComponent("sync-state.json"), encoding: .utf8)
+        #expect(!json.contains("alpha-secret"))
+
+        // Removing it takes its own key and nobody else's.
+        try await alpha.unpairDestination(id: aID)
+        #expect(try tokens.token(for: aID) == nil)
+        #expect(try tokens.token(for: bID) == "beta-secret")
+        let reloaded = SyncStateStore(directory: folder, tokenStore: PerServerTokenStore(tokens))
+        #expect(await reloaded.configuration.authToken == nil)
+    }
+
+    /// The copy was written and the app died before the old file let go of it.
+    @Test func anInterruptedMoveIsFinishedWithoutUndoingTheCopy() async throws {
+        let dir = directory()
+        let root = dir.appendingPathComponent("servers")
+        let tokens = InMemoryTokenStore()
+        let store = SyncStateStore(directory: dir, tokenStore: tokens)
+        try await store.applySavedConfiguration(configuration("alpha", token: "alpha-secret"))
+        let aID = try #require(await store.activeDestinationID)
+        try await store.applySavedConfiguration(configuration("beta", token: "beta-secret"))
+        let file = dir.appendingPathComponent("sync-state.json")
+        let before = try Data(contentsOf: file)
+        try await store.moveInactiveDestinations(into: root)
+        let folder = root.appendingPathComponent(aID.uuidString)
+        let alpha = SyncStateStore(directory: folder, tokenStore: PerServerTokenStore(tokens))
+        await alpha.setPaused(false)
+        await alpha.update("raw") { $0.totalSamplesExported = 5 }
+        await alpha.persistNow()
+
+        try before.write(to: file)
+        let again = SyncStateStore(directory: dir, tokenStore: tokens)
+        #expect(await again.savedDestinations.count == 2)
+        try await again.moveInactiveDestinations(into: root)
+        #expect(await again.savedDestinations.count == 1)
+        let kept = SyncStateStore(directory: folder, tokenStore: PerServerTokenStore(tokens))
+        #expect(await kept.state(for: "raw").totalSamplesExported == 5)
+        #expect(await !kept.configuration.isPaused)
+        #expect(await kept.configuration.authToken == "alpha-secret")
+    }
+
     @Test func unpairInactivePreservesActiveAndUnpairActiveDisconnectsAcrossRestart() async throws {
         let dir = directory()
         let tokens = InMemoryTokenStore()

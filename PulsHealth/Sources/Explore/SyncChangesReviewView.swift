@@ -37,8 +37,9 @@ struct SyncChangesReviewView: View {
     }
 
     private var canApply: Bool {
-        model.config.serverURL != nil && !model.stateFileUnreadable
-            && (model.hasPendingChanges || model.hasPendingSettingsChanges || model.isSettingUpInitialSync)
+        guard model.config.serverURL != nil, !model.stateFileUnreadable else { return false }
+        if model.isSettingUpInitialSync { return !model.config.observedTypeIdentifiers.isEmpty }
+        return model.hasPendingChanges || model.hasPendingSettingsChanges
     }
 
     var body: some View {
@@ -46,7 +47,7 @@ struct SyncChangesReviewView: View {
             VStack(spacing: 0) {
                 List {
                     Section {
-                        LabeledContent("Database", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Not connected")
+                        LabeledContent("Server", value: model.config.serverURL == nil ? "Not connected" : model.server.name)
                         LabeledContent("History from", value: model.config.startDate.formatted(date: .abbreviated, time: .omitted))
                     }
                     Section("Data to sync") {
@@ -89,7 +90,8 @@ struct SyncChangesReviewView: View {
                             }.accessibilityIdentifier("syncReview.aggregates")
                         }
                         if rawChanges.isEmpty && aggregateTypes.isEmpty {
-                            Text("No data selection changes").foregroundStyle(.secondary)
+                            Text(model.isSettingUpInitialSync ? "Nothing selected yet" : "No data selection changes")
+                                .foregroundStyle(.secondary)
                         }
                     }
                     let settings = SyncSettingsChanges(from: model.appliedConfig, to: model.config).lines
@@ -103,30 +105,30 @@ struct SyncChangesReviewView: View {
                         }
                     }
                 }
-                VStack(spacing: 12) {
-                    Button(action: onApply) {
-                        HStack {
-                            Text(model.isSettingUpInitialSync ? "Apply & Start Sync" : "Apply Changes")
-                        }
-                        .frame(maxWidth: .infinity).padding(.vertical, 8)
-                    }
-                    .filledButtonStyle().controlSize(.large)
-                    .disabled(!canApply)
-                    .opacity(canApply ? 1 : 0.5)
-                    .accessibilityIdentifier("syncReview.apply")
+                VStack(spacing: 4) {
+                    if canApply { applyButton.filledButtonStyle() } else { applyButton.buttonStyle(UnavailableButtonStyle()) }
                     Button("Discard All Changes", role: .destructive) {
                         model.discardChanges()
                         dismiss()
-                    }.font(.subheadline)
+                    }
+                    .frame(minHeight: 44)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
-                .frame(maxWidth: .infinity).background(.bar)
+                .linkBar()
             }
-            .navigationTitle("Review Sync Changes")
+            .navigationTitle("Review Changes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Not Now") { dismiss() } } }
         }
+    }
+
+    private var applyButton: some View {
+        Button(action: onApply) {
+            Text(model.isSettingUpInitialSync ? "Apply & Start Sync" : "Apply Changes").frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .disabled(!canApply)
+        .accessibilityIdentifier("syncReview.apply")
     }
 
     private func summaryRow(_ title: String, detail: String, symbol: String) -> some View {
@@ -189,6 +191,22 @@ struct SyncSettingsChanges {
         value("Date of birth", old.userDateOfBirth, new.userDateOfBirth) { $0?.formatted(date: .abbreviated, time: .omitted) ?? "Not set" }
         value("Biological sex", old.userBiologicalSex, new.userBiologicalSex) { $0 ?? "Not set" }
         lines = changes
+    }
+}
+
+/// A large button that cannot be used yet. iOS draws its own disabled styles
+/// all but invisibly on a bar.
+private struct UnavailableButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.secondary)
+            .frame(minHeight: 50)
+            .background(Color(uiColor: .secondarySystemFill), in: shape)
+    }
+
+    /// As the filled style draws a large button.
+    private var shape: AnyShape {
+        if #available(iOS 26.0, *) { AnyShape(.capsule) } else { AnyShape(.rect(cornerRadius: 12)) }
     }
 }
 

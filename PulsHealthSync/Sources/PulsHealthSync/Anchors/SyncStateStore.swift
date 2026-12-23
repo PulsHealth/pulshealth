@@ -374,7 +374,9 @@ public actor SyncStateStore {
     ///   - directory: Where `sync-state.json` lives; Application Support by default.
     ///   - tokenStore: Where the bearer token lives; the app Keychain by default.
     ///     Tests and throwaway engines pass an `InMemoryTokenStore`.
-    public init(directory: URL? = nil, tokenStore: TokenStore? = nil) {
+    ///   - deviceID: What a store without a file calls this phone, so that every
+    ///     server knows it by one ID; a new one by default.
+    public init(directory: URL? = nil, tokenStore: TokenStore? = nil, deviceID: String? = nil) {
         let dir = directory ?? FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("PulsHealthSync", isDirectory: true)
@@ -537,7 +539,7 @@ public actor SyncStateStore {
             self.workoutRoutesState = WorkoutEnrichmentState()
             self.workoutStreamsState = WorkoutEnrichmentState()
             self.serverIdentity = nil
-            self.deviceID = UUID().uuidString
+            self.deviceID = deviceID ?? UUID().uuidString
             // A fresh file, but the Keychain may still hold a token from a
             // previous install of the same bundle — reuse it, exactly as the
             // old file-based token would have survived a state reset. (Read
@@ -782,6 +784,8 @@ public actor SyncStateStore {
                 var config = configuration
                 config.serverURL = nil
                 config.authToken = nil
+                config.isPaused = false
+                config.isSetUpByLink = false
                 try commitDestination(nil, configuration: config, registry: registry)
             } else {
                 let target = registry.first { $0.destination.id == activeDestinationID }
@@ -794,6 +798,46 @@ public actor SyncStateStore {
             } catch { throw SavedDestinationError.credential }
             throw error
         }
+    }
+
+    /// Gives every saved server except the active one a store of its own, in
+    /// `<root>/<destination id>`, paused. An app that syncs several servers at
+    /// once runs one engine over each folder; this is how the servers saved
+    /// before it could become such folders, with their progress, choices and
+    /// keys, and without sending anything until the person resumes them.
+    ///
+    /// A folder is complete before its server leaves this file, so an
+    /// interrupted move is repeated, and a folder that is already there wins.
+    public func moveInactiveDestinations(into root: URL) throws {
+        guard !isReadOnly, destinationRegistryInitialized else { return }
+        let registry = try registrySnapshot()
+        let inactive = registry.filter { $0.destination.id != activeDestinationID }
+        guard !inactive.isEmpty else { return }
+        for var saved in inactive {
+            let directory = root.appendingPathComponent(saved.destination.id.uuidString, isDirectory: true)
+            let file = directory.appendingPathComponent(fileURL.lastPathComponent)
+            guard !FileManager.default.fileExists(atPath: file.path) else { continue }
+            ProtectedStateFile.prepareDirectory(directory)
+            saved.configuration.isPaused = true
+            let own = PersistedState(
+                configuration: saved.configuration, typeStates: saved.typeStates, deviceID: deviceID,
+                aggregateStates: saved.aggregateStates, activitySummaryState: saved.activitySummaryState,
+                workoutRoutesState: saved.workoutRoutesState, workoutStreamsState: saved.workoutStreamsState,
+                serverIdentity: saved.destination.identity, destinations: [saved],
+                activeDestinationID: saved.destination.id)
+            do { try ProtectedStateFile.write(JSONEncoder.puls.encode(own), to: file) }
+            catch { throw SavedDestinationError.persistence }
+        }
+        let active = registry.first { $0.destination.id == activeDestinationID }
+        try commitDestination(active, configuration: configuration, registry: active.map { [$0] } ?? [])
+    }
+
+    /// Switches sending off or on (`SyncConfiguration.isPaused`), also under a
+    /// running sync: it touches no progress and no key.
+    func setPaused(_ paused: Bool) {
+        guard configuration.isPaused != paused else { return }
+        configuration.isPaused = paused
+        persistNow()
     }
 
     // MARK: - Reads

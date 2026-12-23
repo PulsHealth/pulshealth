@@ -52,8 +52,21 @@ struct DataRequestTests {
         r.metrics = [.init(type: "HKQuantityTypeIdentifierStepCount")]
         #expect(r.completionIssues(now: instant, timeZone: losAngeles).isEmpty)
     }
-    @Test func rejectsExpiredFutureUnsupportedAndOversizedRequests() throws {
-        var r = request(); r.expiresAt = now
+    @Test func anOldLinkSaysThatItHasExpired() throws {
+        let original = request(), link = try original.link(now: now).absoluteString
+        for (days, works) in [(29.0, true), (30, false), (400, false)] {
+            let later = now.addingTimeInterval(days * 86_400)
+            if works {
+                #expect(try DataRequest.parse(link, now: later) == original)
+            } else {
+                let error = #expect(throws: DataRequest.Invalid.self) { try DataRequest.parse(link, now: later) }
+                #expect(error?.message == "This request has expired. Ask for a new link.")
+            }
+        }
+    }
+    @Test func rejectsFutureUnsupportedAndOversizedRequests() throws {
+        var r = request()
+        r.expiresAt = now.addingTimeInterval(400 * 86_400)
         #expect(throws: (any Error).self) { try r.validate(now: now) }
         r = request(); r.version = 2
         #expect(throws: (any Error).self) { try r.validate(now: now) }
@@ -125,6 +138,27 @@ struct DataRequestTests {
         var r = request()
         r.requester = long; r.title = DataRequest.title(from: long)
         try r.validate(now: now)
+    }
+    /// Released versions refuse an empty field, so what was left out is said in
+    /// words they show as they are.
+    @Test func whatWasLeftOutIsSaidInWordsEveryVersionOpens() throws {
+        var r = request()
+        r.requester = DataRequest.noName; r.title = DataRequest.title(from: r.requester)
+        r.purpose = DataRequest.notGiven; r.contact = DataRequest.notGiven
+        let parsed = try DataRequest.parse(r.link(now: now).absoluteString, now: now)
+        #expect(parsed.title == "Request for health data")
+        #expect(DataRequest.given(parsed.requester) == nil)
+        #expect(DataRequest.given(parsed.purpose) == nil)
+        #expect(DataRequest.given("Example team") == "Example team")
+        let note = try #require(parsed.privacyNotes(now: now).first)
+        #expect(note == "Whoever wrote this request gave no name. PulsHealth hasn’t checked who they are. They gave no way to reach them.")
+        r.contact = ""
+        #expect(throws: (any Error).self) { try r.link(now: now) }
+    }
+    @Test func onlyATitleOfItsOwnIsShown() {
+        #expect(DataRequest.ownTitle("Request from Example team", requester: "Example team") == nil)
+        #expect(DataRequest.ownTitle("Request for health data", requester: DataRequest.noName) == nil)
+        #expect(DataRequest.ownTitle("Sleep and steps", requester: "Example team") == "Sleep and steps")
     }
     @Test func receiptMustMatchBytesAndSubmission() throws {
         let id = UUID(), url = URL(string: "https://example.org/upload")!

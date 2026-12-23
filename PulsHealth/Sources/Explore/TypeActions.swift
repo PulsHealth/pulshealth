@@ -168,6 +168,7 @@ struct TypeDataSelectionSheet: View {
         NavigationStack {
             Form {
                 if scope == .sync {
+                    ServerPicker()
                     Section {
                         LabeledContent("Database", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Not connected")
                     } footer: {
@@ -260,6 +261,9 @@ struct TypeDataSelectionSheet: View {
                 .frame(maxWidth: .infinity)
                 .background(.bar)
             }
+            .onChange(of: model.server.id) {
+                if scope == .sync { draft = TypeSyncDraft(identifier: descriptor.identifier, configuration: model.config) }
+            }
             .navigationTitle(descriptor.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -267,7 +271,7 @@ struct TypeDataSelectionSheet: View {
             }
             .sheet(isPresented: $showsUpgrade) {
                 NavigationStack {
-                    ProView(context: .syncTypes(draft.merging(into: model.config).observedTypeIdentifiers.count))
+                    ProView(context: .syncTypes)
                 }
                 .paywallSheetSize()
             }
@@ -290,9 +294,7 @@ struct TypeDataSelectionSheet: View {
             dismiss()
             return
         }
-        let proposed = draft.merging(into: model.config)
-        guard model.subscriptions.hasPro || SyncAccessPolicy.free.allows(proposed)
-                || proposed.observedTypeIdentifiers.isSubset(of: model.config.observedTypeIdentifiers) else {
+        guard model.server.planAllows(draft.merging(into: model.config)) else {
             showsUpgrade = true
             return
         }

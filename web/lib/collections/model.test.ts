@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batch, definition, metrics, NO_END, periodText } from "./model";
+import { batch, definition, metrics, NO_END, NOT_GIVEN, OPEN_RETENTION, periodText, retentionText } from "./model";
 import { classifyPath, decideAccounts } from "../accounts/policy";
 const step = "HKQuantityTypeIdentifierStepCount";
 const id = "70000000-0000-4000-8000-000000000001";
@@ -35,6 +35,14 @@ describe("collection contract",()=>{
   expect(definition(d).endAt).toBe(NO_END);
   expect(periodText(startAt,NO_END,"until you stop")).toMatch(/^From .*, until you stop$/);
   expect(periodText(startAt,startAt+86400000,"until you stop")).not.toContain("stop");
+ });
+ it("accepts a request that sets no time for keeping data and nothing else past a year",()=>{
+  const d={title:"Club",organizer:"No name given",kind:"general",purpose:NOT_GIVEN,contact:NOT_GIVEN,consentText:"Consent",mode:"ongoing",historyDays:30,durationDays:90,retentionDays:OPEN_RETENTION,metrics:[{type:step,function:"sum",required:true}]};
+  expect(definition(d).retentionDays).toBe(OPEN_RETENTION);
+  for(const retentionDays of [0,366,OPEN_RETENTION-1,OPEN_RETENTION+1,String(OPEN_RETENTION),null])
+   expect(()=>definition({...d,retentionDays})).toThrow();
+  expect(retentionText(OPEN_RETENTION)).toBe("Kept for: not specified");
+  expect(retentionText(90)).toBe("Retained for 90 days after receipt");
  });
  it("keeps browser writes protected and exempts only exact machine paths",()=>{
   expect(classifyPath('/api/collections')).toBe('protected');
