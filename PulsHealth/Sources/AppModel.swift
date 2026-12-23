@@ -690,8 +690,9 @@ final class AppModel {
     /// corrupts the other (the export's engine shares no state), but each
     /// would crawl — so the screen waits for the backfill rather than start a
     /// multi-minute run that looks hung. Incremental syncs are small and are
-    /// not waited for.
-    var exportBlockedByBackfill: Bool { servers.contains(where: \.backfillActive) }
+    /// not waited for, and neither is a server whose uploads are failing: its
+    /// backfill may never finish, and files need no server.
+    var exportBlockedByBackfill: Bool { servers.contains(where: \.holdsUpExport) }
 
     func showPro(_ context: ProContext = .plan) {
         proContext = context

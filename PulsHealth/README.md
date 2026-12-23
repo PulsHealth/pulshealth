@@ -631,7 +631,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   which keeps the selection) and a Details page with the numbers. A complete
   export empties the selection, so the next one starts fresh.
   Export is refused while a backfill runs, and Send History Now while an
-  export does: they are the same sweep over the same store.
+  export does: they are the same sweep over the same store. A server whose
+  uploads are failing does not hold an export up (`ServerModel.holdsUpExport`).
   **The staged files are short-lived by construction**, which the privacy
   policy relies on: they live under `HealthExporter.stagingRoot` in the
   temporary directory, and are deleted at every launch (`AppModel.init`), when
