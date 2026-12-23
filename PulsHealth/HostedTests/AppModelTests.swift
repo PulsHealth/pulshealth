@@ -44,17 +44,33 @@ final class AppModelTests: XCTestCase {
         func set(answer: HealthAccessRequestOutcome) { self.answer = answer }
         func set(unlisted: Set<String>) { self.unlisted = unlisted }
 
-        func authorizationNeeded(for identifiers: [String]) -> Bool {
-            !Set(identifiers).isSubset(of: determined)
+        /// What each request said about workout routes, nil where it left them
+        /// to the server's configuration.
+        private(set) var routeAnswers: [Bool?] = []
+        private var routesDetermined = false
+
+        private func asksForRoutes(_ identifiers: [String], _ includeRoutes: Bool?) -> Bool {
+            includeRoutes == true && identifiers.contains(HealthTypeCatalog.workoutIdentifier)
         }
 
-        func requestAuthorization(for identifiers: [String]) async -> HealthAccessRequestOutcome {
+        func authorizationNeeded(for identifiers: [String], includeRoutes: Bool?) -> Bool {
+            !Set(identifiers).isSubset(of: determined)
+                || (asksForRoutes(identifiers, includeRoutes) && !routesDetermined)
+        }
+
+        func requestAuthorization(
+            for identifiers: [String], includeRoutes: Bool?
+        ) async -> HealthAccessRequestOutcome {
             requests.append(identifiers)
+            routeAnswers.append(includeRoutes)
             if pauseNext {
                 pauseNext = false
                 await withCheckedContinuation { pausedRequest = $0 }
             }
-            if answer == .answered { determined.formUnion(Set(identifiers).subtracting(unlisted)) }
+            if answer == .answered {
+                determined.formUnion(Set(identifiers).subtracting(unlisted))
+                if asksForRoutes(identifiers, includeRoutes) { routesDetermined = true }
+            }
             return answer
         }
 
@@ -875,6 +891,35 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(sync.model.config.observedTypeIdentifiers, [workout])
         XCTAssertTrue(ExportSelection(types: [], includeWorkoutEnhancedData: true)
             .readAuthorizationIdentifiers.isEmpty)
+    }
+
+    /// Routes are asked for when an export, a request or an invitation names
+    /// them, whatever the person's own server syncs, and never otherwise.
+    func testWorkoutRoutesAreAskedForOnlyWhenTheSelectionHasThem() async throws {
+        let workout = HealthTypeCatalog.workoutIdentifier
+        let h = try await makeModel()
+        await h.model.start()
+        XCTAssertTrue(h.model.config.includeWorkoutRoutes, "a server's own default")
+
+        let plain = ExportSelection(types: [workout])
+        await h.model.requestHealthAccessForExport(selection: plain)
+        await h.model.requestHealthAccessForExport(selection: plain)
+        let first = await h.access.routeAnswers
+        XCTAssertEqual(first, [false])
+
+        // Workouts are answered by now; the routes still need their question.
+        let routes = ExportSelection(types: [workout], includeWorkoutRoutes: true)
+        await h.model.requestHealthAccessForExport(selection: routes)
+        await h.model.requestHealthAccessForExport(selection: routes)
+        let both = await h.access.routeAnswers
+        XCTAssertEqual(both, [false, true])
+
+        let sync = try await makeModel()
+        await sync.model.start()
+        sync.model.config.enabledTypes = [workout]
+        await sync.model.requestAccessForEnabledTypesIfNeeded()
+        let own = await sync.access.routeAnswers
+        XCTAssertEqual(own, [nil], "a server's own setting decides for its sync")
     }
 
     /// Any answer moves on: iOS 27's Don't Allow on the history page leaves
