@@ -15,8 +15,9 @@ enum SyncRoute: Hashable {
     /// The Database screen; `scan` opens the pairing scanner on arrival, and
     /// `choice` is the option picked on the first-time screen (`SyncIntro`).
     case server(scan: Bool, choice: DatabaseDestination? = nil)
-    /// What the server gets (the Data section's Edit).
-    case data
+    /// The Raw Samples and Aggregates pickers (each section's Edit).
+    case rawSamples
+    case aggregates
     case activity
     /// A type's raw sync details.
     case type(String)
@@ -47,19 +48,20 @@ struct StateUnreadableNotice: View {
 /// the two places it can go — a supported way to use the app, not a fault;
 /// the first tap on Sync is where the database is asked for, never the
 /// first-run flow. With one it is the status of the sync, what is sent —
-/// one row per type, with Edit for the picker — and the way to
+/// Raw Samples and Aggregates, each with Edit for its picker — and the way to
 /// the Database and Activity screens.
 struct SyncView: View {
     /// The stack's path, owned by `RootView` (a pairing link pushes onto it
     /// from outside); the first-time screen pushes the Database screen
     /// through it so its choices can be buttons rather than list rows, and
-    /// the Data section's Edit pushes the picker the same way.
+    /// the sections' Edit buttons push their pickers the same way.
     @Binding var path: [SyncRoute]
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var serverToRemove: ServerModel?
     @State private var isChangingPause = false
-    @State private var showsAllData = false
+    @State private var showsAllRaw = false
+    @State private var showsAllAggregates = false
 
     /// Rows a section shows before Show All.
     private static let collapsedRows = 5
@@ -75,11 +77,13 @@ struct SyncView: View {
                 SyncIntro { path.append(.server(scan: false, choice: $0)) }
             } else if model.isSettingUpInitialSync {
                 initialSyncSection
-                dataSection
+                rawSamplesSection
+                aggregatesSection
             } else {
                 statusSection
                 limitedHistoryNotice
-                dataSection
+                rawSamplesSection
+                aggregatesSection
             }
             linksSection
             if model.server.isConnected {
@@ -370,8 +374,13 @@ struct SyncView: View {
     }
 
     @ViewBuilder private var planLimitActions: some View {
-        Button("Choose Data") { path.append(.data) }
-            .buttonStyle(.bordered)
+        Menu {
+            Button("Raw Samples", systemImage: "list.bullet.rectangle") { path.append(.rawSamples) }
+            Button("Aggregates", systemImage: "chart.bar.xaxis") { path.append(.aggregates) }
+        } label: {
+            Text("Choose types")
+        }
+        .buttonStyle(.bordered)
 
         Button("View Pro") { model.showPro(model.syncProContext) }
             .filledButtonStyle()
@@ -379,74 +388,139 @@ struct SyncView: View {
 
     // MARK: - What is sent
 
-    /// What the server gets, one row per type whether it sends Raw Samples,
-    /// Aggregates or both: as applied, or as chosen while a first sync is
-    /// being set up. What needs attention first, the first few until Show All.
-    private var dataSection: some View {
-        let types = model.isSettingUpInitialSync ? model.chosenData(.sync) : appliedTypes
-        let shown = showsAllData ? types : Array(types.prefix(Self.collapsedRows))
+    /// The types that send raw samples, as applied: what needs attention
+    /// first, the first few until Show All.
+    private var rawSamplesSection: some View {
+        let sorted = sortedStatuses
+        let draft = HealthTypeCatalog.all.filter { model.config.enabledTypes.contains($0.identifier) }
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+        let shown = showsAllRaw ? sorted : Array(sorted.prefix(Self.collapsedRows))
+        let draftShown = showsAllRaw ? draft : Array(draft.prefix(Self.collapsedRows))
+        return Section {
+            if model.isSettingUpInitialSync {
+                if draft.isEmpty {
+                    Text("No raw samples selected. Tap Edit to choose types.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                ForEach(draftShown) { descriptor in
+                    HStack(spacing: 12) { TypeIcon(descriptor); Text(descriptor.displayName) }
+                }
+                if model.config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) {
+                    LabeledContent("Workout route", value: model.config.includeWorkoutRoutes ? "On" : "Off")
+                    LabeledContent("Heart rate, speed and laps", value: model.config.includeWorkoutEnhancedData ? "On" : "Off")
+                }
+                showAllButton(count: draft.count, expanded: $showsAllRaw)
+            } else {
+                if sorted.isEmpty {
+                    Text("No raw samples are sent. Tap Edit to choose types.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(shown) { status in
+                    NavigationLink(value: SyncRoute.type(status.id)) {
+                        TypeRow(status: status, isWaiting: isWaiting(status.state.lastError))
+                    }
+                }
+                showAllButton(count: sorted.count, expanded: $showsAllRaw)
+            }
+        } header: {
+            sectionHeader("Raw Samples", route: .rawSamples)
+        }
+    }
+
+    /// The aggregated types, as applied, each with what it has and how far
+    /// it has got.
+    private var aggregatesSection: some View {
+        let types = aggregatedTypes
+        let shown = showsAllAggregates ? types : Array(types.prefix(Self.collapsedRows))
         return Section {
             if types.isEmpty {
-                Text("Nothing is chosen yet. Tap Edit to choose data.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                aggregatesEmptyState
             }
-            ForEach(shown) { type in
-                if model.isSettingUpInitialSync {
-                    LinkDataRow(icon: TypeIcon(type), name: type.displayName, detail: chosenDetail(type.identifier))
-                } else {
-                    let status = model.statuses.first { $0.id == type.identifier }
-                    NavigationLink(value: status == nil
-                        ? SyncRoute.aggregateType(type.identifier) : SyncRoute.type(type.identifier)
-                    ) {
-                        SyncedTypeRow(descriptor: type, status: status, isWaiting: { isWaiting($0) })
+            ForEach(shown, id: \.identifier) { descriptor in
+                NavigationLink(value: SyncRoute.aggregateType(descriptor.identifier)) {
+                    if model.isSettingUpInitialSync {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(descriptor.displayName)
+                            ForEach(model.config.aggregates.filter { $0.enabled && $0.typeIdentifier == descriptor.identifier }) { aggregate in
+                                Text(aggregate.summaryLabel).font(.caption).foregroundStyle(.secondary)
+                                if let date = aggregate.startDate {
+                                    Text("From \(date.formatted(date: .abbreviated, time: .omitted))")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    } else {
+                        AggregatedTypeRow(descriptor: descriptor, isWaiting: { isWaiting($0) })
                     }
                 }
             }
-            if types.count > Self.collapsedRows {
-                Button(showsAllData ? "Show Less" : "Show All \(types.count)") {
-                    withAnimation { showsAllData.toggle() }
-                }
-            }
+            showAllButton(count: types.count, expanded: $showsAllAggregates)
         } header: {
-            HStack {
-                Text("Data")
-                Spacer()
-                Button("Edit") { path.append(.data) }
-                    .font(.subheadline)
-                    .textCase(nil)
-                    .accessibilityLabel("Edit data")
+            sectionHeader("Aggregates", route: .aggregates)
+        }
+    }
+
+    /// No aggregates applied: what they are for, and the one tap that gives
+    /// every raw measurement its daily one (a staged edit, like any other).
+    private var aggregatesEmptyState: some View {
+        let raw = model.config.enabledTypes
+        let missing = model.aggregateList(.sync).missingDailyDefaults(for: raw)
+        return Group {
+            Text("A daily total or average for each measurement, computed on this iPhone.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            // Nothing to match (no raw measurements, or already matched and
+            // waiting for Apply): no button rather than a dead one.
+            if missing > 0 {
+                Button("Match Raw Samples") {
+                    model.editAggregates(.sync) { $0.addDailyDefaults(for: raw) }
+                }
             }
         }
     }
 
-    /// "Raw Samples, daily average", and what goes with each workout.
-    private func chosenDetail(_ type: String) -> String {
-        let extras = type != HealthTypeCatalog.workoutIdentifier ? [] : [
-            model.config.includeWorkoutRoutes ? "route" : nil,
-            model.config.includeWorkoutEnhancedData ? "heart rate, speed and laps" : nil,
-        ].compactMap { $0 }
-        return ([model.dataSummary(type, in: .sync)] + extras).joined(separator: ", ")
+    /// The applied aggregates' types, by name.
+    private var aggregatedTypes: [HealthTypeDescriptor] {
+        Set((model.isSettingUpInitialSync ? model.config.aggregates.filter(\.enabled) : model.appliedConfig.aggregates).map(\.typeIdentifier))
+            .compactMap(HealthTypeCatalog.descriptor(for:))
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    /// "Raw Samples ··· Edit", as Apple Health's Pinned header has it.
+    private func sectionHeader(_ title: String, route: SyncRoute) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Button("Edit") { path.append(route) }
+                .font(.subheadline)
+                .textCase(nil)
+                .accessibilityLabel("Edit \(title)")
+        }
+    }
+
+    @ViewBuilder
+    private func showAllButton(count: Int, expanded: Binding<Bool>) -> some View {
+        if count > Self.collapsedRows {
+            Button(expanded.wrappedValue ? "Show Less" : "Show All \(count)") {
+                withAnimation { expanded.wrappedValue.toggle() }
+            }
+        }
     }
 
     /// Failing first, then backfilling, then by name: what needs attention
     /// before what is busy before the rest.
-    private var appliedTypes: [HealthTypeDescriptor] {
-        let statuses = Dictionary(model.statuses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let list = AggregateList(model.appliedConfig.aggregates)
-        func rank(_ type: String) -> Int {
-            let status = statuses[type]
-            let aggregates = AggregateStatus.combined(list.configs(for: type).map(model.aggregateStatus))
-            if status?.state.lastError != nil || status?.activity == .failed || aggregates?.isFailure == true { return 0 }
-            return status?.activity == .backfilling ? 1 : 2
+    private var sortedStatuses: [TypeSyncStatus] {
+        func rank(_ status: TypeSyncStatus) -> Int {
+            if status.state.lastError != nil || status.activity == .failed { return 0 }
+            if status.activity == .backfilling { return 1 }
+            return 2
         }
-        return Set(statuses.keys).union(list.typeIdentifiers)
-            .compactMap(HealthTypeCatalog.descriptor(for:))
-            .map { (type: $0, rank: rank($0.identifier)) }
-            .sorted {
-                if $0.rank != $1.rank { return $0.rank < $1.rank }
-                return $0.type.displayName.localizedStandardCompare($1.type.displayName) == .orderedAscending
-            }
-            .map(\.type)
+        return model.statuses.sorted {
+            let (a, b) = (rank($0), rank($1))
+            if a != b { return a < b }
+            return $0.descriptor.displayName.localizedStandardCompare($1.descriptor.displayName) == .orderedAscending
+        }
     }
 
     // MARK: - Links
@@ -465,83 +539,95 @@ struct SyncView: View {
     }
 }
 
-/// A type a server gets: what is sent of it, how recent that is, and what is
-/// wrong. The counts are on the type's own page.
-private struct SyncedTypeRow: View {
+/// An aggregated type in the Connections tab: what it has ("Daily total, hourly
+/// total") and how far it has got, from the applied configuration.
+private struct AggregatedTypeRow: View {
     @Environment(AppModel.self) private var model
     let descriptor: HealthTypeDescriptor
-    /// Its raw samples; nil when only Aggregates are sent.
-    let status: TypeSyncStatus?
-    /// Whether an error is only that the whole server is out of reach, which
-    /// the page says once, at the top.
+    /// Whether the page already says this error about the whole server.
     let isWaiting: @MainActor (String) -> Bool
 
-    private var aggregates: AggregateStatus? {
-        AggregateStatus.combined(
-            AggregateList(model.appliedConfig.aggregates).configs(for: descriptor.identifier).map(model.aggregateStatus))
-    }
-
-    /// Every error of this type, the raw samples' first.
-    private var errors: [String] {
-        [status?.state.lastError, aggregates.flatMap { $0.isFailure ? $0.text : nil }].compactMap { $0 }
-    }
-
     var body: some View {
+        let list = AggregateList(model.appliedConfig.aggregates)
+        let status = AggregateStatus.combined(
+            list.configs(for: descriptor.identifier).map(model.aggregateStatus))
+        let waits = status.map { $0.isFailure && isWaiting($0.text) } ?? false
         HStack(spacing: 12) {
             TypeIcon(descriptor)
             VStack(alignment: .leading, spacing: 3) {
                 Text(descriptor.displayName)
-                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                if let error = errors.first(where: { !isWaiting($0) }) {
+                Text([list.summary(for: descriptor.identifier), status.map { waits ? "waiting" : $0.isFailure ? "not synced" : $0.text.lowercasedFirst }]
+                    .compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                if let status, status.isFailure, !waits {
+                    Text(status.text).font(.caption2).foregroundStyle(.red).lineLimit(1)
+                }
+            }
+        }
+    }
+}
+
+struct TypeRow: View {
+    let status: TypeSyncStatus
+    /// Stopped only because the whole server is out of reach, which the page
+    /// says once, at the top.
+    var isWaiting = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            TypeIcon(status.descriptor)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(status.descriptor.displayName)
+                Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                if let error = status.state.lastError, !isWaiting {
                     Text(error).font(.caption2).foregroundStyle(.red).lineLimit(2)
                 }
-                if let status, status.isPaused, let paused = status.pausedUntilText {
+                if status.isPaused, let paused = status.pausedUntilText {
                     Text("\(paused) · Sync Now retries")
                         .font(.caption2).foregroundStyle(.orange).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
-            badge
+            activityBadge
         }
     }
 
-    /// "Raw Samples, daily average · synced 2 min ago".
     private var detail: String {
-        let what = [
-            status == nil ? nil : "Raw Samples",
-            AggregateList(model.appliedConfig.aggregates).summary(for: descriptor.identifier)
-                .map { status == nil ? $0 : $0.lowercasedFirst },
-        ].compactMap { $0 }.joined(separator: ", ")
-        let progress: String? = if let status {
-            status.state.lastSyncAt.map { "synced \($0.ago)" }
-        } else if let aggregates, !aggregates.isFailure {
-            aggregates.text.lowercasedFirst
-        } else {
-            nil
-        }
-        return [what, progress].compactMap { $0 }.joined(separator: " · ")
+        let samples = status.state.totalSamplesExported
+        return [
+            "\(samples.compactString) sample\(samples == 1 ? "" : "s")",
+            status.state.lastSyncAt.map { "synced \($0.ago)" },
+            status.currentRate.map { "\(Int($0))/s" },
+        ].compactMap(\.self).joined(separator: " · ")
     }
 
-    @ViewBuilder private var badge: some View {
-        if let status, status.activity == .backfilling {
+    @ViewBuilder private var activityBadge: some View {
+        switch status.activity {
+        case .backfilling:
             HStack(spacing: 4) {
                 ProgressView().controlSize(.mini)
                 if let eta = status.estimatedSecondsRemaining {
                     Text(eta.shortDuration).font(.caption2)
                 }
             }
-        } else if status?.activity == .syncing {
+        case .syncing:
             ProgressView().controlSize(.mini)
-        } else if let status, status.isPaused {
-            Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
-        } else if !errors.isEmpty, errors.allSatisfy({ isWaiting($0) }) {
+        case .failed where isWaiting:
             Text("waiting").font(.caption2).foregroundStyle(.secondary)
-        } else if !errors.isEmpty || status?.activity == .failed {
+        case .failed where status.isPaused:
+            Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
+        case .failed:
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-        } else if let status, status.state.backfillComplete {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).imageScale(.small)
-        } else if let status, status.state.anchorData == nil {
-            Text("not synced").font(.caption2).foregroundStyle(.secondary)
+        case .idle:
+            if status.state.backfillComplete {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                    .imageScale(.small)
+            } else if status.state.anchorData == nil {
+                Text("not synced").font(.caption2).foregroundStyle(.secondary)
+            }
         }
     }
 }
