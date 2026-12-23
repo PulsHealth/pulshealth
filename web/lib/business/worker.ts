@@ -52,13 +52,13 @@ async function alert(orgId: string): Promise<void> {
         WHERE o.id = b.id AND o.alerts AND b.alerted_at < now() - interval '1 day' AND (o.ends_at IS NULL OR o.ends_at > now())
           AND EXISTS (SELECT 1 FROM members m JOIN collections c ON c.id = m.collection_id AND c.status = 'open' WHERE m.status = ANY($1) AND m.status_since > b.alerted_at)
         RETURNING o.contact_email`,
-      [NEEDS_HELP],
+      [["asked", ...NEEDS_HELP]],
     );
     if (!org) return null;
-    const [{ n }] = await q<{ n: string }>("SELECT count(*) AS n FROM members m JOIN collections c ON c.id = m.collection_id AND c.status = 'open' WHERE m.status = ANY($1)", [NEEDS_HELP]);
-    return { to: org.contact_email, people: Number(n) };
+    const [{ n, asked }] = await q<{ n: string; asked: string }>("SELECT count(*) FILTER (WHERE m.status = ANY($1)) AS n, count(*) FILTER (WHERE m.status = 'asked') AS asked FROM members m JOIN collections c ON c.id = m.collection_id AND c.status = 'open'", [NEEDS_HELP]);
+    return { to: org.contact_email, people: Number(n), asked: Number(asked) };
   });
-  if (claimed) await sendHelpAlert(claimed.to, claimed.people);
+  if (claimed) await sendHelpAlert(claimed.to, claimed.people, claimed.asked);
 }
 
 async function deliver(orgId: string): Promise<void> {

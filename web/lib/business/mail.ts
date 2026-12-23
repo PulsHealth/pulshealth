@@ -89,16 +89,17 @@ export async function sendSignedCopy(signed: Signed): Promise<boolean> {
   return sendMail({ to: signed.to, subject: "Your signed PulsHealth agreement", text: signedCopyText(signed), replyTo: config.admin ?? undefined }, config);
 }
 
-/** How many people need help, and where to see who. No names: email is not the place for them. */
-export function helpAlertText(people: number, base = publicBase()): string {
+/** How many people wait for approval or need help, and where to see who. No names: email is not the place for them. */
+export function helpAlertText(people: number, asked: number, base = publicBase()): string {
+  const count = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n.toLocaleString("en-US")} ${many}`);
   return [
-    people === 1 ? "1 person’s data has stopped or is incomplete." : `${people.toLocaleString("en-US")} people’s data has stopped or is incomplete.`,
-    "",
-    `See who, and send them the fix: ${base}/business/people?show=help`,
-    "",
+    ...(asked > 0 ? [count(asked, "person waits for you to approve them.", "people wait for you to approve them."), `Approve them: ${base}/business/people?show=asked`, ""] : []),
+    ...(people > 0 ? [count(people, "person’s data has stopped or is incomplete.", "people’s data has stopped or is incomplete."), `See who, and send them the fix: ${base}/business/people?show=help`, ""] : []),
     `Turn these emails off: ${base}/business/settings`,
   ].join("\n");
 }
-export async function sendHelpAlert(to: string, people: number): Promise<boolean> {
-  return sendMail({ to, subject: people === 1 ? "PulsHealth: 1 person needs help" : `PulsHealth: ${people.toLocaleString("en-US")} people need help`, text: helpAlertText(people) });
+export async function sendHelpAlert(to: string, people: number, asked = 0): Promise<boolean> {
+  const n = people + asked;
+  const what = people === 0 ? (n === 1 ? "waits for approval" : "wait for approval") : asked === 0 ? (n === 1 ? "needs help" : "need help") : "wait for you";
+  return sendMail({ to, subject: `PulsHealth: ${n === 1 ? "1 person" : `${n.toLocaleString("en-US")} people`} ${what}`, text: helpAlertText(people, asked) });
 }

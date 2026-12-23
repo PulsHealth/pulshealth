@@ -1,13 +1,14 @@
 // One word for how a person's connection is doing, from what their phone last
 // reported. Pure, and safe in the browser.
 
-export const STATUSES = ["active", "waiting", "quiet", "check_access", "limited", "server_refused", "paused", "done", "left", "removed"] as const;
+export const STATUSES = ["active", "asked", "waiting", "quiet", "check_access", "limited", "server_refused", "paused", "done", "left", "removed"] as const;
 export type Status = (typeof STATUSES)[number];
 
 export const QUIET_DAYS = 3;
 
 export const STATUS_LABELS: Record<Status, string> = {
   active: "Active",
+  asked: "Waiting for your approval",
   waiting: "Waiting for first data",
   quiet: "Quiet",
   check_access: "Check Health access",
@@ -21,6 +22,7 @@ export const STATUS_LABELS: Record<Status, string> = {
 
 export const STATUS_MEANINGS: Record<Status, string> = {
   active: "Connected and sending",
+  asked: "Asked to join. Nothing is sent until you approve",
   waiting: "Joined but nothing has arrived yet",
   quiet: `No contact for ${QUIET_DAYS} days`,
   check_access: "A data type that used to arrive now comes back empty",
@@ -37,7 +39,7 @@ export const NEEDS_HELP: readonly Status[] = ["check_access", "quiet", "server_r
 export const needsHelp = (s: Status): boolean => NEEDS_HELP.includes(s);
 
 export interface StatusFacts {
-  state: "joined" | "paused" | "done" | "left" | "removed";
+  state: "asked" | "joined" | "paused" | "done" | "left" | "removed";
   firstDataAt: number | null;
   lastCheckInAt: number | null;
   serverError: string | null;

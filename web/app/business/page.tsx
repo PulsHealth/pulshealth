@@ -83,7 +83,7 @@ export default async function BusinessPage() {
               {STEPS.map(([title, words], i) => <li key={title} className="biz-item" style={{ alignItems: "flex-start", flexWrap: "nowrap", padding: "18px 0" }}><span className="mark" aria-hidden="true">{i + 1}</span><div className="grow"><h3 style={{ fontSize: 18 }}>{title}</h3><p className="biz-soft" style={{ marginTop: 4 }}>{words}</p></div></li>)}
             </ol>
           </div>
-          <Preview business="Northside Strength" tile={<OrgTile org={{ id: "", name: "Northside Strength", hasLogo: false }} size={56} />} value={{ title: "Share your training with your coach", serverUrl: "https://sync.example.com", definition: { ...USUAL, cadence: "ongoing", history: "12m", known: "name" }, ethicsRef: "", endsAt: null }} />
+          <Preview business="Northside Strength" tile={<OrgTile org={{ id: "", name: "Northside Strength", hasLogo: false }} size={56} />} value={{ title: "Share your training with your coach", serverUrl: "https://sync.example.com", definition: { ...USUAL, cadence: "ongoing", history: "12m", known: "name_email" }, ethicsRef: "", endsAt: null }} />
         </section>
 
         <section className="biz-stack" style={{ gap: 24 }}>

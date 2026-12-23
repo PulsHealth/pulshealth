@@ -57,7 +57,8 @@ pauses (nothing is lost) until the server is updated.
   connection status, an API under `/v1/` and signed webhooks. Readings go from
   each iPhone to the business's own server, never to this one. Migration
   `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`,
-  `039_business_reminders.sql`, `042_business_solo.sql`, `043_business_inbox.sql` and the optional
+  `039_business_reminders.sql`, `042_business_solo.sql`, `043_business_inbox.sql`,
+  `045_business_known.sql` and the optional
   `business_app` role (`BUSINESS_DB_PASSWORD`). No released app joins a
   collection yet. See
   [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it
@@ -67,7 +68,8 @@ pauses (nothing is lost) until the server is updated.
   page covers all its collections, teammates can be added, and an email a day at
   most says when someone needs help. Each collection sets when an iPhone reminds
   its person that their data stopped. Invitations have codes short enough to
-  type. A business can send messages, ask people who joined for more data and, on
+  type. A business chooses how people say who they are (name, email, both or a
+  code) and may approve each person first. It can send messages, ask people who joined for more data and, on
   Team and Organization, send surveys.
 - **Survey answers** (`POST /v1/surveys`, migration `044_survey_answers.sql`).
   People in a business's collection send their answers to the business's own

@@ -20,7 +20,7 @@ export default async function PlanPage() {
   const ended = hasEnded(org);
   const data = await read(staff, async (q) => {
     const cover = await coverage(q, org.plan);
-    const person = "SELECT id, coalesce(nullif(name, ''), ref, public_id) AS label, ref, joined_at, covered FROM members WHERE state IN ('joined', 'paused', 'done')";
+    const person = "SELECT id, coalesce(nullif(name, ''), nullif(email, ''), ref, public_id) AS label, ref, joined_at, covered FROM members WHERE state IN ('joined', 'paused', 'done')";
     const waiting = cover.people > cover.covered ? await q<Person>(`${person} AND NOT covered ORDER BY joined_at LIMIT 100`) : [];
     const covered = waiting.length > 0 ? await q<Person>(`${person} AND covered ORDER BY label`) : [];
     return { cover, waiting, covered };

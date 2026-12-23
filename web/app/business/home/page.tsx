@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Refresh, When } from "@/components/business/client";
 import { CollectionsTable } from "@/components/business/CollectionsTable";
 import { Console } from "@/components/business/Frame";
-import { DailyChart, NeedsHelp, OverviewStats } from "@/components/business/People";
+import { DailyChart, NeedsHelp, OverviewStats, ToApprove } from "@/components/business/People";
 import { isOver, isReady, listCollections } from "@/lib/business/collections";
 import { countByCollection, eventLabel, listMembers, overview, recentActivity } from "@/lib/business/members";
 import { read, requireStaff } from "@/lib/business/staff";
@@ -16,10 +16,11 @@ export const metadata: Metadata = { title: "Home — PulsHealth" };
 export default async function HomePage() {
   const staff = await requireStaff();
   const { org } = staff;
-  const [collections, o, help, activity, counts] = await read(staff, async (q) => [
+  const [collections, o, help, asked, activity, counts] = await read(staff, async (q) => [
     await listCollections(q),
     await overview(q, null),
     await listMembers(q, null, { filter: "help", limit: 4, offset: 0 }),
+    await listMembers(q, null, { filter: "asked", limit: 5, offset: 0 }),
     await recentActivity(q, 8),
     await countByCollection(q),
   ] as const);
@@ -27,7 +28,7 @@ export default async function HomePage() {
   const first = open[0];
   const ready = isReady(org);
   const connected = open.some((c) => c.serverResult === "ok");
-  const joined = o.counts.all > 0;
+  const joined = o.counts.all + o.counts.asked > 0;
   const steps: { done: boolean; title: string; why: string; href: string; action: string }[] = [
     { done: ready, title: "Sign the agreement", why: "Add your privacy notice and sign with a code we email you.", href: "/business/agreement", action: "Sign" },
     { done: collections.length > 0, title: "Create a collection", why: "Choose the data you want and where it goes.", href: "/business/new", action: "Create" },
@@ -42,11 +43,12 @@ export default async function HomePage() {
       <div className="biz-between">
         <div>
           <h1 style={{ overflowWrap: "anywhere" }}>{org.name}</h1>
-          <p className="biz-lead">{next && !joined ? "Four steps and data starts arriving." : o.counts.help > 0 ? `${o.counts.help === 1 ? "1 person needs" : `${o.counts.help.toLocaleString("en-US")} people need`} help.` : joined ? "Everything is running." : "Waiting for the first person to join."}</p>
+          <p className="biz-lead">{next && !joined ? "Four steps and data starts arriving." : o.counts.help > 0 ? `${o.counts.help === 1 ? "1 person needs" : `${o.counts.help.toLocaleString("en-US")} people need`} help.` : o.counts.asked > 0 ? `${o.counts.asked === 1 ? "1 person waits" : `${o.counts.asked.toLocaleString("en-US")} people wait`} for you to approve them.`: joined ? "Everything is running." : "Waiting for the first person to join."}</p>
         </div>
         {ready && first && <div className="biz-row"><Link className="biz-btn quiet" href="/business/new">New collection</Link><Link className="biz-btn primary" href={open.length === 1 ? `/business/c/${first.publicId}/invite` : "/business/collections"}>Invite people</Link></div>}
       </div>
 
+      <ToApprove o={o} asked={asked.members} collections={collections} all="/business/people?show=asked" />
       {next && (
         <section className="biz-panel">
           <div className="biz-row" style={{ justifyContent: "space-between", marginBottom: 6 }}><h2>Get started</h2><span className="biz-small biz-muted">{steps.filter((s) => s.done).length} of {steps.length} done</span></div>

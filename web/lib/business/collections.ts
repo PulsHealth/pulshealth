@@ -78,6 +78,8 @@ export interface Collection {
   ethicsRef: string;
   /** When phones remind their people that data stopped; null when off. Not part of what they agreed to. */
   reminders: Reminders | null;
+  /** People who join by the link for everyone wait until the business approves them. Not part of what they agreed to. */
+  approve: boolean;
   /** When a message, survey or request last changed (inbox.ts). */
   inboxAt: number | null;
   status: "open" | "closed";
@@ -98,6 +100,7 @@ function toCollection(r: Record<string, unknown>): Collection {
     keyVersion: r.key_version as number,
     ethicsRef: r.ethics_ref as string,
     reminders: r.remind_after === null ? null : { afterDays: r.remind_after as number, repeatDays: r.remind_every as number | null },
+    approve: r.approve as boolean,
     inboxAt: (r.inbox_at as Date | null)?.getTime() ?? null,
     status: r.status as Collection["status"],
     endsAt: (r.ends_at as Date | null)?.getTime() ?? null,
@@ -149,14 +152,17 @@ export async function createCollection(q: QueryFn, org: Org, input: CollectionIn
   return (await findCollection(q, publicId))!;
 }
 
-/** Everything can change until someone joins; then what they agreed to share, and how they are known, cannot. */
+/** What cannot change once someone joined: what they agreed to share, and whether they gave a code or said who they are. */
+const fixed = (d: Definition): string => JSON.stringify({ ...d, known: d.known === "code" });
+
+/** Everything can change until someone joins. */
 export async function updateCollection(q: QueryFn, org: Org, publicId: string, input: CollectionInput): Promise<void> {
   // Blocks a join in progress, which locks the same row (phone.ts).
   await q("SELECT 1 FROM collections WHERE public_id = $1 FOR UPDATE", [publicId]);
   const before = await findCollection(q, publicId);
   if (!before || isOver(before)) throw new InvalidInput("That collection is closed.");
   const c = checkInput(org, input);
-  if (before.members > 0 && JSON.stringify(parseDefinition(before.definition)) !== JSON.stringify(c.definition)) {
+  if (before.members > 0 && fixed(parseDefinition(before.definition)) !== fixed(c.definition)) {
     throw new InvalidInput("People have joined, so what they share cannot change here. Ask them for more data instead.");
   }
   await q(
@@ -171,6 +177,12 @@ export async function updateCollection(q: QueryFn, org: Org, publicId: string, i
 export async function setReminders(q: QueryFn, c: Collection, r: Reminders | null): Promise<void> {
   if (isOver(c)) throw new InvalidInput("That collection is closed.");
   await q("UPDATE collections SET remind_after = $2, remind_every = $3 WHERE id = $1", [c.id, r?.afterDays ?? null, r?.repeatDays ?? null]);
+}
+/** From now on; whoever waits already goes on waiting. */
+export async function setApprove(q: QueryFn, c: Collection, approve: boolean): Promise<void> {
+  if (isOver(c)) throw new InvalidInput("That collection is closed.");
+  if (approve && parseDefinition(c.definition).known === "code") throw new InvalidInput("Only people with a code from you can join, so there is nobody to approve.");
+  await q("UPDATE collections SET approve = $2 WHERE id = $1", [c.id, approve]);
 }
 /** What a phone is told: a collection that ends after one delivery reminds nobody. */
 export const remindersFor = (c: Collection): Reminders | null => (parseDefinition(c.definition).cadence === "ongoing" ? c.reminders : null);

@@ -127,6 +127,101 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
       return { org, c, key, userId };
     });
   }
+  it("asks people who they are as the business chose", async () => {
+    const b = await business("Known", "team", { known: "name_email" });
+    const link = (await db.inOrg(b.org.id, async (q) => {
+      await collections.createGroupLink(q, b.org, b.c);
+      return (await collections.listInvites(q, b.c.id, "group", 1)).invites[0];
+    })).url;
+    const known = (k: string) => sql.query("UPDATE business.collections SET definition = jsonb_set(definition, '{known}', to_jsonb($2::text)) WHERE id = $1", [b.c.id, k]);
+    const person = async (p: { installId: string }) => (await sql.query("SELECT name, email FROM business.members WHERE install_id = $1", [p.installId])).rows[0];
+    const [both, old, bare] = [phone(link), phone(link), phone(link)];
+    expect(await both.invitation()).toMatchObject({ known: "name", asksName: true, asksEmail: true });
+    expect(await refusal(both.join({ name: "Rosa", email: "rosa@" }))).toBe("400 invalid");
+    expect(await refusal(both.join({ name: "", email: "rosa@example.com" }))).toBe("400 invalid");
+    const joined = await both.join({ name: "Rosa", email: " Rosa@Example.com " });
+    expect(joined).toMatchObject({ waiting: false, sending: true });
+    expect(JSON.stringify(joined)).not.toContain("example.com\",");
+    expect(await person(both)).toEqual({ name: "Rosa", email: "rosa@example.com" });
+    // An app from before the email field sends one line, with either in it.
+    await old.join({ name: "Theo" });
+    await bare.join({ name: "ida@example.com" });
+    expect([await person(old), await person(bare)]).toEqual([{ name: "Theo", email: "" }, { name: "", email: "ida@example.com" }]);
+    const list = (await api(b.key, `/collections/${b.c.publicId}/members`)).body.members;
+    expect(list.map((m: { email: string | null }) => m.email).sort()).toEqual(["ida@example.com", "rosa@example.com", null].sort());
+    expect((await db.inOrg(b.org.id, (q) => members.listMembers(q, b.c.id, { search: "IDA@", limit: 5, offset: 0 }))).members.map((m) => m.label)).toEqual(["ida@example.com"]);
+
+    await known("email");
+    const only = phone(link);
+    expect(await only.invitation()).toMatchObject({ known: "name", asksName: false, asksEmail: true });
+    expect(await refusal(only.join({}))).toBe("400 invalid");
+    await only.join({ name: "not asked for", email: "sam@example.com" });
+    expect(await person(only)).toEqual({ name: "", email: "sam@example.com" });
+    await known("name");
+    const named = phone(link);
+    expect(await named.invitation()).toMatchObject({ asksName: true, asksEmail: false });
+    await named.join({ name: "Lena" });
+    expect(await person(named)).toEqual({ name: "Lena", email: "" });
+
+    // The question may change for whoever comes next; to or from a code it may not.
+    const edit = (k: string) => db.inOrg(b.org.id, async (q) => collections.updateCollection(q, b.org, b.c.publicId, { title: b.c.title, serverUrl: receiverUrl, definition: { ...definition, known: k } }));
+    await edit("name_email");
+    await sql.query("UPDATE business.organizations SET plan = 'organization' WHERE id = $1", [b.org.id]);
+    b.org.plan = "organization";
+    await expect(edit("code")).rejects.toThrow("People have joined");
+  }, 30_000);
+
+  it("holds back whoever waits for approval, and lets them in or turns them down", async () => {
+    const inbox = await import("./business/inbox");
+    const b = await business("Approve", "team");
+    const links = await db.inOrg(b.org.id, async (q) => {
+      await collections.createGroupLink(q, b.org, b.c);
+      await collections.setApprove(q, b.c, true);
+      return { group: (await collections.listInvites(q, b.c.id, "group", 1)).invites[0].url };
+    });
+    const [rosa, theo, ida] = [phone(links.group), phone(links.group), phone(links.group)];
+    const act = (who: { installId: string }, action: string) => sql.query("SELECT public_id FROM business.members WHERE install_id = $1", [who.installId]).then(({ rows }) => api(b.key, `/collections/${b.c.publicId}/members/${rows[0].public_id}/${action}`, "POST"));
+    const waits = { status: "asked", waiting: true, sending: false, pausedBy: null, covered: false, server: { token: "" } };
+    const first = await rosa.join({ name: "Rosa" });
+    expect(first).toMatchObject(waits);
+    // Asking again, checking in and pausing change nothing; switching the setting off lets nobody in.
+    expect(await rosa.join({ name: "Rosa" })).toMatchObject(waits);
+    expect((await rosa.sync()).connection).toMatchObject(waits);
+    expect(await rosa.change("pause")).toMatchObject(waits);
+    await db.inOrg(b.org.id, (q) => collections.setApprove(q, b.c, false));
+    expect(await rosa.call("GET", "/connection")).toMatchObject(waits);
+    await db.inOrg(b.org.id, (q) => collections.setApprove(q, b.c, true));
+    // They are not there yet for a message, nor in any count of people.
+    await expect(db.inOrg(b.org.id, (q) => inbox.sendMessage(q, b.org, b.c, "Hello", null))).rejects.toThrow("Nobody has joined yet");
+    const view = await db.inOrg(b.org.id, async (q) => ({ o: await members.overview(q, b.c.id), by: await members.countByCollection(q), cover: await collections.coverage(q, "team") }));
+    expect(view.o.counts).toMatchObject({ all: 0, help: 0, waiting: 0, asked: 1 });
+    expect([view.by.get(b.c.id)?.people, view.cover.people, view.o.joined.at(-1)?.total]).toEqual([0, 0, 0]);
+
+    expect((await act(rosa, "approve")).body).toMatchObject({ status: "waiting", covered: true });
+    const after = await rosa.call("GET", "/connection");
+    expect(after).toMatchObject({ waiting: false, sending: true, covered: true, historyStart: first.historyStart });
+    expect(after.server.token).toMatch(/^pcm_/);
+    rosa.connection = after;
+    await rosa.sync();
+    expect((await act(rosa, "approve")).body.status).toBe("active");
+
+    await theo.join({ name: "Theo" });
+    await db.inOrg(b.org.id, (q) => inbox.sendMessage(q, b.org, b.c, "For whoever is here", null));
+    expect((await theo.inbox()).messages).toEqual([]);
+    await act(theo, "remove");
+    expect(await refusal(theo.call("GET", "/connection"))).toBe("410 closed");
+    expect(await refusal(theo.join({ name: "Theo" }))).toBe("410 closed");
+    expect((await db.inOrg(b.org.id, (q) => inbox.listMessages(q, 5, 0))).messages[0].to).toBe(1);
+
+    // A personal link is a yes of its own, also for someone who was waiting.
+    await ida.join({ name: "Ida" });
+    const own = phone((await invite(b, "Ida")).url);
+    own.installId = ida.installId;
+    expect(await own.join({ name: "Ida" })).toMatchObject({ waiting: false, sending: true });
+    const events = (await sql.query("SELECT type FROM business.events WHERE org_id = $1 ORDER BY created_at, id", [b.org.id])).rows.map((r) => r.type);
+    expect(events.slice(0, 3)).toEqual(["member.asked", "member.joined", "member.first_data"]);
+  }, 30_000);
+
   it("sends messages to those who had joined, and to one person", async () => {
     const inbox = await import("./business/inbox");
     const b = await business("Messages", "solo");

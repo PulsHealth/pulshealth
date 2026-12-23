@@ -240,7 +240,7 @@ to the types you left on and joins. From then on your readings go from your
 iPhone **straight to the business's server**. PulsHealth does not receive them.
 
 So that the business can see who is connected, the app also tells PulsHealth's
-server: the name or email address you type (or only the code a study gave you),
+server: the name, email address or both that the business asks for (or only the code a study gave you),
 that you agreed and are 18 or older, the types you left on, those your iPhone
 does not have, and, about once a day, how many readings of each type were sent
 and when, types with no readings, a date before which iOS lets the app read
@@ -765,8 +765,8 @@ business's collection needs version 2.7 of the app or later.
   contact form on the business pages reaches us as an email.
 - **People who join a business's collection.** Your readings go from your
   iPhone straight to the business's server. PulsHealth does not receive them.
-  We store, for the business, the name or email you type (or only the code it
-  gave you), its own ID for you, what you agreed to share and the text you
+  We store, for the business, the name and email address you type, as far as it
+  asks for them (or only the code it gave you), whether it approved you, its own ID for you, what you agreed to share and the text you
   agreed to, when your iPhone last connected and sent, how many records and
   bytes of each data type, which types stopped arriving, were turned off or are
   not on your iPhone, and your iOS and app

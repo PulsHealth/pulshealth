@@ -5,7 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 
 import { saveCollection } from "@/app/business/actions";
 import { USUAL } from "@/lib/business/choose";
-import { type Definition, HISTORY_LABELS, items } from "@/lib/business/definition";
+import { type Definition, HISTORY_LABELS, items, KNOWN, KNOWN_ASKS, KNOWN_LABELS } from "@/lib/business/definition";
 import { AskAi } from "./AskAi";
 import { Segments, TypePicker } from "./TypePicker";
 
@@ -51,7 +51,7 @@ export function Preview({ business, tile, value }: { business: string; tile: Rea
       <div className="card">
         <div className="line"><span>Starts from</span><span>{{ today: "Today", "30d": "30 days ago", "12m": "12 months ago", all: "The beginning" }[d.history]}</span></div>
         <div className="line"><span>Goes to</span><span style={{ overflowWrap: "anywhere" }}>{host}</span></div>
-        <div className="line"><span>Known by</span><span>{d.known === "name" ? "Your name or email" : "Your code"}</span></div>
+        <div className="line"><span>Known by</span><span>{{ name_email: "Your name and email", name: "Your name", email: "Your email", code: "Your code" }[d.known]}</span></div>
         <div className="line">
           <span>Ends</span>
           <span>{d.cadence === "once" ? "After one copy" : value.endsAt ? new Date(value.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "When you leave"}</span>
@@ -70,7 +70,7 @@ const dateInput = (t: number | null) => {
 };
 
 export function CollectionForm({ publicId, initial, business, tile, organization, locked }: { publicId: string | null; initial?: FormValue; business: string; tile: React.ReactNode; organization: boolean; locked?: boolean }) {
-  const [v, setV] = useState<FormValue>(initial ?? { title: "", serverUrl: "", definition: { ...USUAL, cadence: "ongoing", history: "12m", known: "name" }, ethicsRef: "", endsAt: null });
+  const [v, setV] = useState<FormValue>(initial ?? { title: "", serverUrl: "", definition: { ...USUAL, cadence: "ongoing", history: "12m", known: "name_email" }, ethicsRef: "", endsAt: null });
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const d = v.definition;
@@ -110,15 +110,16 @@ export function CollectionForm({ publicId, initial, business, tile, organization
               <p className="biz-muted biz-small">{d.cadence === "once" ? "Each person sends one copy." : "Data keeps coming until they leave or you close the collection."}</p>
               <h2>How far back</h2>
               <Segments label="How far back" value={d.history} options={Object.entries(HISTORY_LABELS) as [Definition["history"], string][]} onPick={(history) => define({ history })} />
-              {organization && (
-                <>
-                  <h2>How people are known</h2>
-                  <Segments label="How people are known" value={d.known} options={[["name", "Name or email"], ["code", "Participant code"]]} onPick={(known) => define({ known })} />
-                  <p className="biz-muted biz-small">{d.known === "name" ? "The app asks each person for their name or email." : "The app never asks for a name. Only you know who has which code."}</p>
-                </>
-              )}
             </div>
           </>
+        )}
+        {!(locked && d.known === "code") && (
+          <div className="biz-panel biz-stack">
+            <h2>How people say who they are</h2>
+            {/* Someone who joined by name cannot become a code. */}
+            <Segments label="How people say who they are" value={d.known} options={KNOWN.filter((k) => k !== "code" || (organization && !locked)).map((k) => [k, KNOWN_LABELS[k]])} onPick={(known) => define({ known })} />
+            <p className="biz-muted biz-small">{d.known === "code" ? "You give each person a code. The app never asks for a name, so only you know who is who." : `The app asks each person for ${KNOWN_ASKS[d.known]}.${locked ? " This is for people who join from now on." : ""}`}</p>
+          </div>
         )}
         {organization && (
           <div className="biz-panel biz-stack">

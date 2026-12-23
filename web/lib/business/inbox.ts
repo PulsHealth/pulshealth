@@ -24,7 +24,7 @@ export interface Person {
 /** Everyone still connected, by name. */
 export async function peopleOf(q: QueryFn, collectionId: string, limit = 1000): Promise<Person[]> {
   const rows = await q<{ id: string; public_id: string; label: string }>(
-    `SELECT id, public_id, coalesce(nullif(name, ''), ref, public_id) AS label FROM members WHERE collection_id = $1 AND state IN ${HERE} ORDER BY lower(coalesce(nullif(name, ''), ref, public_id)), id LIMIT $2`,
+    `SELECT id, public_id, coalesce(nullif(name, ''), nullif(email, ''), ref, public_id) AS label FROM members WHERE collection_id = $1 AND state IN ${HERE} ORDER BY lower(coalesce(nullif(name, ''), nullif(email, ''), ref, public_id)), id LIMIT $2`,
     [collectionId, limit],
   );
   return rows.map((r) => ({ id: r.id, publicId: r.public_id, label: r.label }));
@@ -69,8 +69,8 @@ export async function sendMessage(q: QueryFn, org: Org, c: Collection, text: str
 
 export async function listMessages(q: QueryFn, limit: number, offset: number): Promise<{ messages: Message[]; total: number }> {
   const rows = await q<Record<string, unknown>>(
-    `SELECT s.*, CASE WHEN s.people IS NULL THEN (SELECT count(*) FROM members m WHERE m.collection_id = s.collection_id AND m.joined_at <= s.sent_at AND (m.ended_at IS NULL OR m.ended_at > s.sent_at)) ELSE cardinality(s.people) END AS n,
-            CASE WHEN cardinality(s.people) = 1 THEN (SELECT coalesce(nullif(m.name, ''), m.ref, m.public_id) FROM members m WHERE m.id = s.people[1]) END AS one
+    `SELECT s.*, CASE WHEN s.people IS NULL THEN (SELECT count(*) FROM members m WHERE m.collection_id = s.collection_id AND m.state <> 'asked' AND m.joined_at <= s.sent_at AND (m.ended_at IS NULL OR m.ended_at > s.sent_at)) ELSE cardinality(s.people) END AS n,
+            CASE WHEN cardinality(s.people) = 1 THEN (SELECT coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id) FROM members m WHERE m.id = s.people[1]) END AS one
        FROM messages s ORDER BY s.sent_at DESC, s.id LIMIT $1 OFFSET $2`,
     [limit, offset],
   );
@@ -176,11 +176,11 @@ export async function askedPeople(q: QueryFn, s: Survey, round: Round | null): P
   // Until the end of its last day, wherever that ends last.
   const before = joining ? null : new Date(Date.parse(round!.due) + 36 * 3_600_000);
   const rows = await q<{ public_id: string; label: string; answered_at: Date | null }>(
-    `SELECT m.public_id, coalesce(nullif(m.name, ''), m.ref, m.public_id) AS label, d.answered_at
+    `SELECT m.public_id, coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id) AS label, d.answered_at
        FROM members m LEFT JOIN survey_done d ON d.member_id = m.id AND d.survey_id = $1 AND d.round = $2
       WHERE m.collection_id = $3 AND ($4::uuid[] IS NULL OR m.id = ANY($4)) AND (d.answered_at IS NOT NULL OR (m.state IN ('joined', 'done')
             AND ($5::timestamptz IS NULL OR m.joined_at < $5) AND ($6::timestamptz IS NULL OR m.joined_at >= $6)))
-      ORDER BY d.answered_at DESC NULLS FIRST, lower(coalesce(nullif(m.name, ''), m.ref, m.public_id)), m.id`,
+      ORDER BY d.answered_at DESC NULLS FIRST, lower(coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id)), m.id`,
     [s.id, joining ? "joined" : round!.round, s.collectionId, s.people, before, joining ? new Date(s.createdAt) : null],
   );
   return rows.map((r) => ({ member: r.public_id, label: r.label, answeredAt: ms(r.answered_at) }));
@@ -286,6 +286,7 @@ export async function requestFor(q: QueryFn, member: { id: string; collectionId:
 export async function inboxFor(q: QueryFn, org: Org, memberId: string, now = Date.now()) {
   const [m] = await q<{ id: string; collection_id: string; state: string; joined_at: Date }>("SELECT id, collection_id, state, joined_at FROM members WHERE id = $1", [memberId]);
   const c = (await collectionById(q, m.collection_id))!;
+  if (m.state === "asked") return { inboxAt: c.inboxAt, messages: [], request: null, surveys: [] };
   const messages = await q<{ id: string; text: string; sent_at: Date }>(
     "SELECT id, text, sent_at FROM messages WHERE collection_id = $1 AND sent_at >= $3 AND (people IS NULL OR $2 = ANY(people)) ORDER BY sent_at DESC, id LIMIT 100",
     [c.id, m.id, m.joined_at],
