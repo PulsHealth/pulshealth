@@ -31,7 +31,7 @@ struct AggregateTypeView: View {
             } footer: {
                 if scope == .sync, !configs.contains(where: \.isDailyDefault),
                    let daily = AggregateConfig.dailyDefault(for: descriptor.identifier) {
-                    Text("Without \(daily.label.lowercased().withArticle), \(descriptor.displayName) is left out of your database’s daily metrics.")
+                    Text("Without \(daily.label.lowercased().withArticle), \(descriptor.displayName) is left out of your server’s daily metrics.")
                 }
             }
         }
@@ -54,7 +54,7 @@ struct AggregateTypeView: View {
             }
         } message: { config in
             let old = model.aggregateList(scope).configs.first { $0.id == config.id }
-            Text("This starts a new aggregate. The \(old?.label.lowercasedFirst ?? "values") already sent stays in your database.")
+            Text("This starts a new aggregate. The \(old?.label.lowercasedFirst ?? "values") already sent stays on your server.")
         }
     }
 
@@ -256,7 +256,7 @@ private struct AggregateOptionsSheet: View {
                     }
                 }
             } message: {
-                Text("Every value is computed and sent again from the start. Your database replaces the ones it has.")
+                Text("Every value is computed and sent again from the start. Your server replaces the ones it has.")
             }
         }
     }

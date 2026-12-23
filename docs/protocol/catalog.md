@@ -58,8 +58,9 @@ The rendering runtime matters in one way. `aggregationStyle` and
 derives the legal function set from `HKQuantityType.aggregationStyle` — see the
 gotchas in `CLAUDE.md`), so a **quantity** type gated above the simulator that
 renders the file cannot be published until the test runs on that iOS. Today
-that is HRV RMSSD (iOS 27): regenerate on an iOS 27 simulator. On an older
-runtime the three rendering tests are skipped (CI's Xcode 27 job runs them),
+that is Hip Circumference (iOS 27.3): regenerate on an iOS 27.3 simulator. On
+an older runtime the three rendering tests are skipped and
+`publishedEntriesMatchTheTypesThisOSHas` compares the entries it can render,
 and a `PULS_WRITE_CATALOG=1` run fails naming the runtime it needs. Every
 other fact, including `minimumIOS`, is declared in the catalog and renders
 identically on any runtime.
@@ -106,7 +107,7 @@ Illustrative excerpt (ellipses omit entries; download `catalog.json` for valid J
 | `types[].unit` | The canonical unit every value of a quantity type is converted to on the phone, as an `HKUnit` string; `null` for every other kind. `%` is a **fraction** (blood oxygen 0.97, not 97), `count/min` is per minute. `duration` aggregates carry `s` instead, which is not a catalog unit. |
 | `types[].aggregationStyle` | HealthKit's `HKQuantityAggregationStyle` case name for quantity types (`cumulative`, `discreteArithmetic`, `discreteTemporallyWeighted`, `discreteEquivalentContinuousLevel`); `null` otherwise. Cumulative types add up over a period (steps, energy); discrete ones are readings (heart rate, weight). |
 | `types[].allowedAggregateFunctions` | The `func` values an `aggregate` line ([spec §4.5](README.md#45-aggregate)) can carry for this type — the functions HealthKit accepts for its aggregation style: cumulative types allow `sum`, `mostRecent`, `duration`; discrete types `average`, `min`, `max`, `mostRecent`, `duration`. Empty for non-quantity kinds. |
-| `types[].minimumIOS` | The first iOS release the app exports the type on, `"major.minor"`. `"17.0"` (the app's deployment target) for anything older; `"18.0"` for State of Mind and sleep-apnea events; `"27.0"` for HRV RMSSD. A receiver may see any listed type from any phone at or above that release, and never one from below it. |
+| `types[].minimumIOS` | The first iOS release the app exports the type on, `"major.minor"`. `"17.0"` (the app's deployment target) for anything older; `a later release for the rest, such as `"18.0"` for State of Mind and rowing distance or `"27.0"` for HRV RMSSD. A receiver may see any listed type from any phone at or above that release, and never one from below it. |
 | `types[].displayName` | The app's display name (what the web viewer shows unless its overlay overrides it). |
 | `types[].group` | One of `groups[].key`. |
 | `types[].estimatedSamplesPerDay` | The app's rough samples-per-active-day hint, used for backfill ETAs; a sizing aid, not a promise. |

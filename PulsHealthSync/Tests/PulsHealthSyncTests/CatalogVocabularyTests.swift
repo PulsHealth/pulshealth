@@ -29,8 +29,8 @@ enum CatalogVocabulary {
 
     /// True when this runtime has every catalog quantity type, so HealthKit
     /// can answer `aggregationStyle` for all of them. Below the newest gate
-    /// (HRV RMSSD, iOS 27) the rendering tests are skipped — CI's Xcode 27
-    /// job runs them — unless `PULS_WRITE_CATALOG=1` asks for a rewrite, which
+    /// (Hip Circumference, iOS 27.3) the rendering tests are skipped, and
+    /// `publishedEntriesMatchTheTypesThisOSHas` covers the rest, unless `PULS_WRITE_CATALOG=1` asks for a rewrite, which
     /// then fails with `RenderError` naming the runtime it needs.
     static var isRenderableHere: Bool {
         HealthTypeCatalog.definitions.allSatisfy { $0.kind != .quantity || $0.isAvailableOnThisOS }
@@ -272,6 +272,21 @@ enum CatalogVocabulary {
         #expect(byID[HealthTypeCatalog.stateOfMindIdentifier]?["minimumIOS"] as? String == "18.0")
         #expect(byID[HealthTypeCatalog.activitySummaryIdentifier]?["kind"] as? String == "activitySummary")
         #expect(byID[HealthTypeCatalog.workoutIdentifier]?["kind"] as? String == "workout")
+    }
+
+    /// Runs on every OS: the committed file lists exactly the catalog's types,
+    /// and each one this OS has is published as it renders here.
+    @Test func publishedEntriesMatchTheTypesThisOSHas() throws {
+        let url = CatalogVocabulary.repositoryRoot().appendingPathComponent(CatalogVocabulary.relativePath)
+        let committed = try String(contentsOf: url, encoding: .utf8)
+        let document = try #require(try JSONSerialization.jsonObject(with: Data(committed.utf8)) as? [String: Any])
+        let types = try #require(document["types"] as? [[String: Any]])
+        #expect(types.compactMap { $0["identifier"] as? String }
+            == HealthTypeCatalog.definitions.map(\.identifier).sorted())
+        for descriptor in HealthTypeCatalog.all {
+            let entry = CatalogVocabulary.serialize(try CatalogVocabulary.entry(descriptor), indent: 4)
+            #expect(committed.contains(entry), "\(descriptor.identifier) is out of date; regenerate the vocabulary")
+        }
     }
 
     @Test func serializerMatchesJSONStringify() {

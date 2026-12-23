@@ -44,7 +44,7 @@ Not backlog — things that come due on someone else's schedule.
 | Trigger | Do this |
 |---|---|
 | Within 90 days of the first public 2.2 release | Review retirement of the temporary early-user Pro gift in [#290](https://github.com/PulsHealth/pulshealth/issues/290); follow the [staged cleanup plan](appstore/subscriptions.md#retiring-the-gift) and honor active gifts before removing code. |
-| A new iOS runtime | Re-run the app-hosted `AggregateMatrixTests` (378 type×function combos): the legal set is HealthKit's, not ours. |
+| A new iOS runtime | Re-run the app-hosted `AggregateMatrixTests` (714 type×function combos): the legal set is HealthKit's, not ours. |
 | A major Xcode/iOS SDK update | Refresh `010_category_labels.sql` from `HKCategoryValues.h` and check the seed shape (`server/README.md`). |
 | Before relying on an installation's backups, and after backup changes | Run a restore drill on a separate scratch stack using that installation's dump. CI's synthetic restore test does not verify your backups. See [server operations](../server/README.md#the-restore-drill). |
 | Publishing images from a new organization or a fork | A package `release.yml` creates starts private, and it can be made public only once the organization's package-creation policy allows public packages. Change the policy first, then flip each of the four in its package settings. |

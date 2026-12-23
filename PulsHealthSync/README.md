@@ -391,7 +391,7 @@ Function legality is the sharp edge: HealthKit raises an uncatchable
 NSInvalidArgumentException at query *execution* for illegal option×type combos.
 `HealthTypeCatalog.allowedAggregateFunctions(for:)` (cumulative → sum/mostRecent/
 duration; any discrete style → average/min/max/mostRecent/duration) is enforced
-in the UI and re-checked in the engine, and verified against all 378 combos by
+in the UI and re-checked in the engine, and verified against all 714 combos by
 the app-hosted `AggregateMatrixTests`.
 
 ## Limited history access (iOS 27)
@@ -456,7 +456,7 @@ Four safeguards handle this:
 One case goes unnoticed: a 1.4 or 1.5 install whose backfill ran under a
 30-day limit that was widened again before 1.6's first refresh. Its state
 carries no `readableSince`, so nothing says a re-sweep is due, and the older
-history stays off the server. Settings → Reset All Anchors re-reads it.
+history stays off the server. Settings → Send Everything Again re-reads it.
 
 The API exists only in the iOS 27 SDK, and CI also builds with Xcode 26.5, so
 its one call sits behind `#if compiler(>=6.4)` (Xcode 27.0 ships Swift 6.4;

@@ -40,6 +40,7 @@ the self-hosted backend is pre-release.
 | `docs/protocol/` | The Puls Sync Protocol v1 spec, JSON Schemas, fixtures | `docs/protocol/README.md` |
 | `tools/protocol-check/` | Validates a batch against the schemas | `docs/protocol/README.md` |
 | `tools/puls-export/` | CLI for `GET /v1/export` | `docs/export.md` |
+| `tools/simulator-seeder/` | Trying the app by hand in a simulator: made-up Health readings and local servers that show what arrived. Nothing depends on it | its `README.md` |
 | `examples/receivers/python-sqlite/` | A complete third-party receiver | its `README.md` |
 | `scripts/` | `bootstrap.sh` (first run), `check-public-tree.sh` (the public-tree gate), the knowledge-base JSON generator and its check, `deploy-site.sh` | root `README.md` |
 

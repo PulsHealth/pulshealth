@@ -26,9 +26,9 @@ struct ConnectionRemovalView: View {
                 removing = true
                 Task { if await remove() { dismiss() }; removing = false }
             } label: {
-                HStack { Spacer(); if removing { ProgressView() }; Text(removing ? "Removing…" : "Remove connection"); Spacer() }
+                HStack { Spacer(); if removing { ProgressView() }; Text(removing ? "Removing…" : "Remove Connection"); Spacer() }
             }.buttonStyle(.borderedProminent).tint(.red).controlSize(.large).disabled(removing)
-            Button("Keep connection") { dismiss() }.frame(maxWidth: .infinity).disabled(removing)
+            Button("Keep Connection") { dismiss() }.frame(maxWidth: .infinity).disabled(removing)
         }.padding(28).background(Color(uiColor: .systemGroupedBackground)).interactiveDismissDisabled(removing)
     }
 }

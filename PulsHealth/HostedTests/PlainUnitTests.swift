@@ -37,6 +37,18 @@ final class PlainUnitTests: XCTestCase {
         XCTAssertEqual(try shown("BodyTemperature", 37, .us), "98.6 °F")
         XCTAssertEqual(try shown("WaistCircumference", 0.83, .metric), "83 cm")
         XCTAssertEqual(try shown("HeartRate", 60, .us), "60 bpm")
+        for sport in ["Wheelchair", "Rowing", "PaddleSports", "SkatingSports", "CrossCountrySkiing", "DownhillSnowSports"] {
+            XCTAssertEqual(try shown("Distance" + sport, 1_609.344, .us), "1 mi", sport)
+            XCTAssertEqual(try shown("Distance" + sport, 5_000, .metric), "5 km", sport)
+        }
+        XCTAssertEqual(try shown("UnderwaterDepth", 3.048, .us), "10 ft")
+    }
+
+    /// A longer large title is cut off on iPhone.
+    func testPageTitlesFit() {
+        for type in HealthTypeCatalog.definitions {
+            XCTAssertLessThanOrEqual(type.pageTitle.count, 22, type.pageTitle)
+        }
     }
 
     /// The display name never changes what is sent.

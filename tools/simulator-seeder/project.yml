@@ -1,0 +1,19 @@
+name: Seeder
+options: { bundleIdPrefix: test.puls, deploymentTarget: { iOS: "26.0" } }
+targets:
+  Seeder:
+    type: application
+    platform: iOS
+    sources: [src]
+    entitlements: { path: Seeder.entitlements, properties: { com.apple.developer.healthkit: true } }
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSHealthShareUsageDescription: Adds made-up samples for a test.
+        NSHealthUpdateUsageDescription: Adds made-up samples for a test.
+        CFBundleURLTypes: [{ CFBundleURLName: seeder, CFBundleURLSchemes: [pulsseed] }]
+    settings: { base: { SWIFT_VERSION: "5.0" } }
+schemes:
+  Seeder:
+    build: { targets: { Seeder: all } }

@@ -84,7 +84,14 @@ final class ScreenTests: XCTestCase {
         back()
         app.staticTexts["Aggregates"].tap()
         XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["Quick choices"].tap()
+        app.buttons["Match Raw Samples"].tap()
+        app.buttons["Heart"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Heart Rate"].firstMatch.isSelected)
         capture("export, aggregates")
+        app.buttons["Heart Rate aggregates"].tap()
+        XCTAssertTrue(app.buttons["Daily maximum"].waitForExistence(timeout: 5))
+        capture("export, aggregates, menu")
     }
 
     func testProfileKeepsDeleteAccountInPlainView() {

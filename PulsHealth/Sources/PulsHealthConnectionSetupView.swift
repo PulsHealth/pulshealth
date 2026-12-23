@@ -55,7 +55,7 @@ struct PulsHealthConnectionSetupView: View {
                 }
                 var setup = DatabaseSetup(applied: SyncConfiguration(), preferred: .pulsHealth)
                 guard setup.receiveSignIn(payload) else {
-                    throw CollectionError("The database connection could not be prepared. Sign in again.")
+                    throw CollectionError("The server connection could not be prepared. Sign in again.")
                 }
                 model.noteSignInPairing(payload)
                 problem = await model.connect(setup)

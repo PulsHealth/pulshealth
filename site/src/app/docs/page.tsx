@@ -3,6 +3,8 @@ import {
   Activity,
   ArrowRight,
   ArrowUpRight,
+  CalendarDays,
+  ClipboardList,
   Dumbbell,
   Ear,
   Footprints,
@@ -44,6 +46,8 @@ const categoryIcons: Record<string, typeof Activity> = {
   sleep: Moon,
   nutrition: Utensils,
   vitals: Activity,
+  symptoms: ClipboardList,
+  cycle: CalendarDays,
   workouts: Dumbbell,
   other: Ear,
 };
