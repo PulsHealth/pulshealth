@@ -492,7 +492,7 @@ private struct Phone {
         #expect(try phone.server.token() == "pcm_1")
         _ = try await phone.sync.upload(batch([sample(weight)]))
         #expect(business.uploads == 1)
-        #expect(await phone.sync.record.change.isEmpty, "Waiting is no pause: nothing of that time is left out")
+        #expect(await phone.sync.record.skipped.isEmpty, "Waiting is no pause: nothing of that time is left out")
     }
 
     @Test func nothingOutsideTheSelectionIsUploaded() async throws {
