@@ -109,7 +109,16 @@ private struct ExportSettingRows: View {
 
     var body: some View {
         @Bindable var export = model.export
-        LabeledContent("Dates") { ExportRangeMenu { Text($0) } }
+        LabeledContent("Dates") {
+            // Looks like the File picker under it.
+            ExportRangeMenu { range in
+                HStack(spacing: 5) {
+                    Text(range)
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+                }
+                .foregroundStyle(Color.secondary)
+            }
+        }
         ExportCustomDates()
         Picker("File", selection: $export.draft.format) {
             ForEach([ExportFormat.csv, .json, .jsonl], id: \.self) { Text($0.title).tag($0) }
@@ -213,7 +222,9 @@ struct ExportTrialBar: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(.bar)
+        // Opaque: on a material the grey of a disabled button disappears.
+        .background { Color(.secondarySystemGroupedBackground).ignoresSafeArea() }
+        .overlay(alignment: .top) { Divider() }
     }
 }
 
