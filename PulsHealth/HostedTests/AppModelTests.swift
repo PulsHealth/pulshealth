@@ -113,7 +113,8 @@ final class AppModelTests: XCTestCase {
         pro: Bool = true,
         subscriptions: SubscriptionStore? = nil,
         sender: FakeCopySender? = nil,
-        capabilities: any ServerCapabilitiesReading = NoCapabilities()
+        capabilities: any ServerCapabilitiesReading = NoCapabilities(),
+        reminders: RecordingReminderCenter = RecordingReminderCenter()
     ) async throws -> Harness {
         let dir = previousLaunch?.directory ?? FileManager.default.temporaryDirectory
             .appendingPathComponent("puls-appmodel-\(UUID())", isDirectory: true)
@@ -166,7 +167,8 @@ final class AppModelTests: XCTestCase {
                     let sender = sender ?? FakeCopySender()
                     sender.dates.withLock { $0.append(dates) }
                     return sender
-                }))
+                }),
+            reminders: ReminderModel(center: reminders, defaults: defaults))
         cleanups.append {
             await engine.stopObserving()
             defaults.removePersistentDomain(forName: suite)
@@ -1515,6 +1517,51 @@ final class AppModelTests: XCTestCase {
         let folder = try XCTUnwrap(other.folder)
         let gone = await eventually { !FileManager.default.fileExists(atPath: folder.path) }
         XCTAssertTrue(gone, "nothing of it stays on the iPhone")
+    }
+
+    /// iOS reports the tap that starts the app before there is anything on screen.
+    func testATapThatStartsTheAppIsNotLost() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        h.model.sharing.returnToConnections = UUID()
+        h.model.memberships.connectionToOpen = UUID()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: RootView().environment(h.model))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let isTaken = await eventually {
+            h.model.sharing.returnToConnections == nil && h.model.memberships.connectionToOpen == nil
+        }
+        XCTAssertTrue(isTaken)
+    }
+
+    /// Each server has its own reminder, and one that is paused or gone has none.
+    func testEveryServerThatSendsHasItsReminder() async throws {
+        let center = RecordingReminderCenter()
+        let h = try await makeModel(flags: ["onboardingCompleted": true], reminders: center)
+        await h.model.start()
+        h.model.reminders.update(memberships: [])
+        let first = await add(mine, token: "first-token", types: [steps], to: h.model)
+        let other = await add(second, token: "second-token", types: [heartRate], to: h.model)
+        func titles() -> [String]? { center.sets.last?.map(\.title) }
+
+        await first.engine.store.update(steps) { $0.lastSyncAt = Date() }
+        await first.refresh()
+        var isSet = await eventually { titles() == ["\(first.name) stopped getting data"] }
+        XCTAssertTrue(isSet, "Nothing was ever sent to the other")
+
+        await other.engine.store.update(heartRate) { $0.lastSyncAt = Date() }
+        await other.refresh()
+        isSet = await eventually { titles() == ["2 connections stopped getting data"] }
+        XCTAssertTrue(isSet)
+
+        await first.pause()
+        isSet = await eventually { titles() == ["\(other.name) stopped getting data"] }
+        XCTAssertTrue(isSet)
+        let removed = await h.model.removeConnection(other)
+        XCTAssertTrue(removed)
+        isSet = await eventually { titles() == [] }
+        XCTAssertTrue(isSet)
     }
 
     func testRepeatedConnectionActionsAreBlockedWhileApplyAwaitsHealthAccess() async throws {

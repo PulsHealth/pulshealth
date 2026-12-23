@@ -27,6 +27,8 @@ final class ServerModel: Identifiable {
     @ObservationIgnored private var followers: [Task<Void, Never>] = []
 
     private(set) var statuses: [TypeSyncStatus] = []
+    /// Whether `statuses` has been read yet.
+    @ObservationIgnored private(set) var hasRefreshed = false
     /// Per-aggregate-config sync progress, keyed by config ID.
     private(set) var aggregateStates: [UUID: AggregateSyncState] = [:]
     private(set) var events: [SyncEvent] = []
@@ -216,6 +218,8 @@ final class ServerModel: Identifiable {
             $0.outcome == .completed && $0.batches > 0 && $0.bytes > 0
         }.compactMap(\.endedAt))
         wakeRecords = wakes
+        hasRefreshed = true
+        await app.remindAboutServers()
         app.refreshBackgroundSchedule()
         settleContinuedBackfillPending(launchTimedOut: false)
     }
