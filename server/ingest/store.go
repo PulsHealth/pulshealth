@@ -223,6 +223,11 @@ func (st *Store) insertBatchOnce(ctx context.Context, b *Batch, bodyBytes int64)
 		if err := tx.QueryRow(ctx, `SELECT id::text FROM users WHERE id = $1 FOR KEY SHARE`, userID).Scan(&owner); err != nil {
 			return res, fmt.Errorf("lock authenticated user: %w", err)
 		}
+		if b.Header.Invited {
+			if err := bindInvitation(ctx, tx, b.Header.DeviceTokenID, b.Header.DeviceID); err != nil {
+				return res, err
+			}
+		}
 		var tokenID int64
 		if err := tx.QueryRow(ctx, `SELECT id FROM device_tokens
 			WHERE id = $1 AND user_id = $2 AND status = 'active' FOR SHARE`,

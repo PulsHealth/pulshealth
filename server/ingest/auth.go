@@ -56,6 +56,8 @@ type principal struct {
 	tokenID     int64
 	tokenPrefix string
 	shared      bool
+	// invited marks a token that came with an invitation (invitations.go).
+	invited bool
 }
 
 // tokenResolver is the one Store method the middleware needs, kept apart
@@ -168,7 +170,7 @@ func (s *Server) authenticate(ctx context.Context, header, claimedUser string) (
 		s.log.Warn("revoked device token presented", "token_id", d.ID, "token_prefix", d.TokenPrefix)
 		return principal{}, rejectUnauthorized
 	}
-	return principal{userID: d.UserID, tokenID: d.ID, tokenPrefix: d.TokenPrefix}, nil
+	return principal{userID: d.UserID, tokenID: d.ID, tokenPrefix: d.TokenPrefix, invited: d.Invited}, nil
 }
 
 // resolveUser settles which user the request acts as. The shared token keeps

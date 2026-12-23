@@ -26,6 +26,9 @@ type BatchHeader struct {
 	// DeviceTokenID is the device_tokens row the request authenticated with,
 	// filled by the handler from the auth principal; 0 for the shared token.
 	DeviceTokenID int64 `json:"-"`
+	// Invited says that token came with an invitation, which belongs to the
+	// first device that uploads with it (invitations.go).
+	Invited bool `json:"-"`
 	// WakeID/Trigger are not sent in the body either: the handler fills them from
 	// the X-Wake-ID / X-Wake-Trigger headers (the iOS wake that produced this
 	// upload). Both optional — absent for older clients, curl, and work outside a

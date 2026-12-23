@@ -148,6 +148,9 @@ services:
       # For a business receiving a PulsHealth collection: the key from the
       # collection's page, or several separated by commas (docs/business.md).
       PULS_COLLECTION_KEYS: ${PULS_COLLECTION_KEYS:-}
+      # Whether the owner can invite people to send data here from the app
+      # (server/README.md, "Invitations"). false turns it off.
+      PULS_INVITATIONS: ${PULS_INVITATIONS:-true}
       # Not read by the server. `ingest devices issue` puts it in the pairing
       # QR code it prints with a new token, when --url does not say otherwise:
       # a container cannot see the proxy in front of it or the host's LAN
