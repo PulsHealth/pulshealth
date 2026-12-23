@@ -1,5 +1,6 @@
 import PulsHealthSync
 import SwiftUI
+import UserNotifications
 
 /// Two tabs: what the business sent, and whether the data arrives.
 struct HomeView: View {
@@ -96,6 +97,7 @@ struct InboxView: View {
                     }
                 }
             }
+            if !record.isOver, !record.invitation.isOnce { NotificationsOff() }
             ForEach(record.messages) { message in
                 Section {
                     MessageRow(message: message, isNew: new.contains(message.id)).textSelection(.enabled)
@@ -149,6 +151,28 @@ struct InboxView: View {
         } else {
             SurveyCard(round: round) { answering = Answering(round: round) }
         }
+    }
+}
+
+/// For whoever said no while joining: a question that arrives quietly never
+/// reaches the lock screen. Shows nothing once notifications are on, or while
+/// iOS has not said yet.
+struct NotificationsOff: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        switch model.reminders.status {
+        case .provisional:
+            Section { Button { Task { await model.reminders.allowAlerts() } } label: { label } }
+        case .denied:
+            // iOS asks once. After that only its Settings can change it.
+            Section { Link(destination: URL(string: UIApplication.openNotificationSettingsURLString)!) { label } }
+        default: EmptyView()
+        }
+    }
+
+    private var label: some View {
+        Label("Turn On Notifications", systemImage: "bell.badge").accessibilityIdentifier("inbox.notifications")
     }
 }
 
