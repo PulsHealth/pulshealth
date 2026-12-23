@@ -67,7 +67,7 @@ export default async function SurveyPage({ params, searchParams }: { params: Pro
           {people.slice(0, LISTED).map((p) => (
             <div className="biz-item" key={p.member}>
               <Link className="grow" style={{ fontWeight: 500, textDecoration: "none", overflowWrap: "anywhere" }} href={`/business/c/${c.publicId}/people/${p.member}`}>{p.label}</Link>
-              <span className={p.answeredAt === null ? "biz-status help" : "biz-muted"}>{p.answeredAt === null ? "Not yet" : <>Answered <When at={p.answeredAt} /></>}</span>
+              <span className={p.answeredAt === null ? "biz-status help" : "biz-muted"}>{p.answeredAt === null ? "Not yet" : <When at={p.answeredAt} />}</span>
             </div>
           ))}
           {people.length > LISTED && <p className="biz-muted" style={{ paddingTop: 12 }}>And {persons(people.length - LISTED)} more who answered.</p>}
