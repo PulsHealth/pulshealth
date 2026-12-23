@@ -796,7 +796,7 @@ final class ServerModel: Identifiable {
     /// reset buttons: a reset under a running sync is silently undone by that
     /// run's next state write (see `HealthSyncEngine.resetType`).
     var anySyncActive: Bool {
-        statuses.contains { $0.activity != .idle }
+        statuses.contains { $0.activity.isRunning }
     }
 
     /// True while a backfill is running by any path — the in-app one

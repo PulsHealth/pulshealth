@@ -109,11 +109,11 @@ struct TypeSyncDetailsSections: View {
             Button("Sync Now") {
                 Task { await model.syncOne(status.id) }
             }
-            .disabled(status.activity != .idle)
+            .disabled(status.activity.isRunning)
             Button("Send Everything Again", role: .destructive) { confirmReset = true }
                 // A reset under a running sync is undone by that run's next
                 // state write; the engine refuses it, and the button says so.
-                .disabled(status.activity != .idle)
+                .disabled(status.activity.isRunning)
                 // On the button, not the sections: a modifier on the whole
                 // builder would attach one dialog per section.
                 .confirmationDialog(

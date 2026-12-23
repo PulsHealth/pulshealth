@@ -37,6 +37,9 @@ public struct TypeSyncStatus: Identifiable, Sendable {
         case backfilling
         case syncing
         case failed
+
+        /// A type that failed is not running: it waits for the next try.
+        public var isRunning: Bool { self == .backfilling || self == .syncing }
     }
 }
 
