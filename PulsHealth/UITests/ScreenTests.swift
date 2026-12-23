@@ -113,7 +113,9 @@ final class ScreenTests: XCTestCase {
     }
 
     private func open(_ type: String) {
-        let row = app.buttons.containing(.staticText, identifier: type).firstMatch
+        // A group can share its type's name: its header is "Workouts, 1", a count.
+        let row = app.buttons.containing(.staticText, identifier: type)
+            .matching(NSPredicate(format: "NOT label MATCHES '.*, [0-9]+'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10), type)
         row.tap()
         XCTAssertTrue(app.navigationBars[type].waitForExistence(timeout: 5), type)
