@@ -85,7 +85,20 @@ struct CodeEntry: View {
                 .focused($isTyping)
                 .onSubmit { open(code) }
                 .padding(.vertical, 16)
+                .padding(.horizontal, 52)
                 .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+                .overlay(alignment: .trailing) {
+                    if code.isEmpty {
+                        // The system's own button reads the clipboard only on a
+                        // tap, and without a question.
+                        PasteButton(payloadType: String.self) { texts in
+                            Task { @MainActor in open(texts.first ?? "") }
+                        }
+                        .labelStyle(.iconOnly)
+                        .buttonBorderShape(.circle)
+                        .padding(.trailing, 10)
+                    }
+                }
                 .accessibilityIdentifier("code.field")
                 .onChange(of: code) { problem = nil }
             if let problem {
@@ -96,18 +109,12 @@ struct CodeEntry: View {
                 .controlSize(.large)
                 .disabled(!IncomingCode.isWhole(code))
                 .accessibilityIdentifier("code.continue")
-            HStack(spacing: 12) {
-                Button { isScanning = true } label: {
-                    Label("Scan", systemImage: "qrcode.viewfinder")
-                }
-                // The system's own button reads the clipboard only on a tap, and
-                // without a question.
-                PasteButton(payloadType: String.self) { texts in
-                    Task { @MainActor in open(texts.first ?? "") }
-                }
+            Button { isScanning = true } label: {
+                Label("Scan QR Code", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
+            .controlSize(.large)
         }
         .codeScanner(isPresented: $isScanning) { code in
             guard case .member(let link) = code else { return }
