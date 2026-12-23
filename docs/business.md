@@ -224,6 +224,8 @@ participant code never waits.
 
 Ask before sending, at most once a minute, so that a pause or a removal is heard
 before the next reading goes. Without an answer, go on.
+PulsHealth Share also asks every 15 seconds while it is open on the screen, so that a
+message shows up without reopening it.
 
 Send readings to `server` with the sync protocol, only while `sending` is true,
 only what `selection` names, and nothing recorded before `historyStart`.

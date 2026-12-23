@@ -365,6 +365,15 @@ final class MembershipModel {
 
     // MARK: - Messages, surveys and requests
 
+    /// Until it is cancelled: what a business sends shows up while the app is open.
+    func watchInboxes() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(15))
+            guard !Task.isCancelled else { return }
+            for sync in syncs.values { await sync.lookForNews() }
+        }
+    }
+
     func markMessagesRead(_ id: UUID) async { await syncs[id]?.markMessagesRead() }
 
     /// - Parameter selection: the items the person says yes to. None is a no.

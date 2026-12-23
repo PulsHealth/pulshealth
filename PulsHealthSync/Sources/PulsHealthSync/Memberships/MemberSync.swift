@@ -268,8 +268,8 @@ public actor MemberSync {
     /// The business may have paused or removed this person meanwhile, and what
     /// is about to go is then not meant for it any more. Without an answer the
     /// upload goes on: PulsHealth being away stops nobody's data.
-    private func ask() async {
-        guard record.phase == .active, !isCheckingIn, abs(lastAsked.timeIntervalSinceNow) > Self.askInterval,
+    private func ask(every interval: TimeInterval = MemberSync.askInterval) async {
+        guard record.phase == .active, !isCheckingIn, abs(lastAsked.timeIntervalSinceNow) > interval,
               let token = try? memberToken.token() else { return }
         isCheckingIn = true
         lastAsked = Date()
@@ -438,6 +438,13 @@ public actor MemberSync {
     }
 
     // MARK: - Messages, surveys and requests
+
+    /// Looks for something new while the app is open. There is no push.
+    public func lookForNews() async {
+        guard receivesInbox else { return }
+        await ask(every: 10)
+        await noticeEvents()
+    }
 
     private func refreshInbox(token: String) async {
         // Once a day at the least: it lists the coming rounds of a survey, and

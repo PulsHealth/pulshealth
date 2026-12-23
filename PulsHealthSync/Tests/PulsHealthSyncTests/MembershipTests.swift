@@ -770,6 +770,17 @@ private struct Phone {
         #expect(record.openRounds().isEmpty)
     }
 
+    @Test func aMessageArrivesWhileTheAppIsOpen() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        business.send(["messages": [["id": "m1", "text": "Welcome!", "sentAt": 1_797_600_000_000]]], at: 1)
+        await phone.sync.lookForNews()
+        #expect(await phone.sync.record.messages.map(\.text) == ["Welcome!"])
+        let asked = business.paths.count
+        await phone.sync.lookForNews()
+        #expect(business.paths.count == asked, "not again at once")
+    }
+
     @Test func aYesToARequestAddsTheItem() async throws {
         let business = Business()
         let phone = try await phone(business)
