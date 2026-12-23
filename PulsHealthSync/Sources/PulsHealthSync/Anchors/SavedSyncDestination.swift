@@ -1,7 +1,8 @@
 import Foundation
 import CryptoKit
 
-/// A paired receiver. Only the active destination receives automatic uploads.
+/// A paired receiver. A store syncs with its active one; an app that syncs
+/// several at once gives each a store of its own.
 public struct SavedSyncDestination: Identifiable, Sendable, Equatable, Codable {
     public let id: UUID
     public let identity: ServerIdentity

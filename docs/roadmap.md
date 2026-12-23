@@ -59,6 +59,13 @@ Waiting for a Swift toolchain or a test to land first
 seam is in), merging the two type pickers and the duration formatters, the
 seven ingest `unnest` inserts.
 
+- **One iPhone as two users of one server.** Samples are keyed on their
+  HealthKit UUID across all users (`001_schema.sql`), so the second user's
+  copy of a reading is dropped. The app says so before it adds such a
+  connection, and a business's collection avoids it with IDs of its own
+  (`SyncBatch.withIDs`). Keeping both needs `user_id` in the keys of the
+  sample tables, compressed chunks included, and in what refers to them.
+
 ## Not planned
 
 Decided 2026-10-01.

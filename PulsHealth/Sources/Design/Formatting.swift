@@ -26,6 +26,8 @@ extension TimeInterval {
 
 extension Date {
     var relativeString: String {
+        // The formatter puts no time at all in the future: "in 0s".
+        if abs(timeIntervalSinceNow) < 1 { return "just now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
         return formatter.localizedString(for: self, relativeTo: Date())

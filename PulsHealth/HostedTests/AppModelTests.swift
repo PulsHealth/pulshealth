@@ -74,7 +74,9 @@ final class AppModelTests: XCTestCase {
     }
 
     private let user = "5ea4d000-0000-4000-8000-0000000000aa"
+    private let otherUser = "5ea4d000-0000-4000-8000-0000000000bb"
     private let mine = URL(string: "https://mine.example.test")!
+    private let second = URL(string: "https://second.example.test")!
     private let steps = "HKQuantityTypeIdentifierStepCount"
     private let heartRate = "HKQuantityTypeIdentifierHeartRate"
 
@@ -91,27 +93,43 @@ final class AppModelTests: XCTestCase {
         let engine: HealthSyncEngine
         let defaults: UserDefaults
         let access: FakeHealthAccess
+        let directory: URL
+        let tokens: InMemoryTokenStore
     }
 
     /// A model over fresh state. `flags` seeds the durable launch flags;
     /// `stored` is what the state file holds before launch; `unreadable`
     /// makes the state file exist but fail to read (a prewarm before first
-    /// unlock).
+    /// unlock). `inactive` is a server saved beside `stored` before several
+    /// could sync at once. `after` launches again over the same state.
     private func makeModel(
         flags: [String: Bool] = [:],
         stored: SyncConfiguration? = nil,
+        inactive: SyncConfiguration? = nil,
         progress: Bool = false,
+        after previousLaunch: Harness? = nil,
         unreadable: Bool = false,
         access: FakeHealthAccess = FakeHealthAccess(),
         pro: Bool = true,
         subscriptions: SubscriptionStore? = nil,
         sender: FakeCopySender? = nil
     ) async throws -> Harness {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = previousLaunch?.directory ?? FileManager.default.temporaryDirectory
             .appendingPathComponent("puls-appmodel-\(UUID())", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let tokens = InMemoryTokenStore(token: stored?.authToken)
-        if unreadable {
+        let tokens = previousLaunch?.tokens ?? InMemoryTokenStore(token: inactive == nil ? stored?.authToken : nil)
+        if let inactive, let stored {
+            let previous = HealthSyncEngine(
+                store: SyncStateStore(directory: dir, tokenStore: tokens),
+                eventLog: SyncEventLog(directory: dir), wakeLog: WakeLog(directory: dir))
+            let saved = await previous.configure(inactive)
+            XCTAssertTrue(saved)
+            await previous.store.update(steps) { $0.totalSamplesExported = 3 }
+            let switched = await previous.configure(stored, confirmServerIdentity: true)
+            XCTAssertTrue(switched)
+            await previous.store.update(steps) { $0.totalSamplesExported = 10 }
+            await previous.store.persistNow()
+        } else if unreadable {
             // A directory where the file should be: exists, cannot be read.
             try FileManager.default.createDirectory(
                 at: dir.appendingPathComponent("sync-state.json"), withIntermediateDirectories: true)
@@ -136,6 +154,7 @@ final class AppModelTests: XCTestCase {
                 engine: engine,
                 catchupTaskIdentifier: "org.example.appmodeltests.catchup",
                 backfillTaskIdentifier: "org.example.appmodeltests.backfill"),
+            storage: ServerStorage(directory: dir.appendingPathComponent("servers", isDirectory: true), tokenStore: tokens),
             defaults: defaults,
             healthAccess: access,
             capabilitiesReader: NoCapabilities(),
@@ -152,51 +171,77 @@ final class AppModelTests: XCTestCase {
             defaults.removePersistentDomain(forName: suite)
             try? FileManager.default.removeItem(at: dir)
         }
-        return Harness(model: model, engine: engine, defaults: defaults, access: access)
+        return Harness(
+            model: model, engine: engine, defaults: defaults, access: access, directory: dir, tokens: tokens)
     }
 
-    func testConnectionSyncSettingsCannotApplyAnotherSavedUserDraft() async throws {
-        let h = try await makeModel(flags: ["onboardingCompleted": true], stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "synthetic-connection-token"), progress: true)
+    /// Adds a server the way the Connections tab does, first Apply included.
+    @discardableResult
+    private func add(
+        _ url: URL, token: String, user: String? = nil, types: Set<String> = [], to model: AppModel
+    ) async -> ServerModel {
+        var setup = DatabaseSetup(applied: SyncConfiguration(), preferred: .own)
+        setup.receivePairing(PairingPayload(serverURL: url, token: token, userID: user ?? self.user))
+        let problem = await model.connect(setup)
+        XCTAssertNil(problem)
+        let server = model.server
+        XCTAssertTrue(server.isSettingUpInitialSync)
+        server.config.enabledTypes = types
+        let applied = await server.applyDatabaseConfiguration()
+        XCTAssertTrue(applied)
+        let settled = await eventually { !server.isSyncingAll }
+        XCTAssertTrue(settled)
+        return server
+    }
+
+    /// A changed user ID is one more connection. The one that was edited goes on
+    /// as it did, with its progress.
+    func testAChangedUserBecomesAConnectionOfItsOwn() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own", userID: user), progress: true)
         await h.model.start()
-        let firstID = try XCTUnwrap(h.model.activeDestinationID)
-        let original = h.model.appliedConfig
-        var other = original
-        other.userID = "5ea4d000-0000-4000-8000-0000000000bb"
-        let configured = await h.engine.configure(other, confirmServerIdentity: true)
-        XCTAssertTrue(configured)
-        try await h.engine.switchDestination(id: firstID)
-        await h.model.refresh()
-        XCTAssertTrue(h.model.canEditConnectionSyncSettings(firstID))
-        h.model.config.userID = other.userID
-        XCTAssertFalse(h.model.canEditConnectionSyncSettings(firstID))
-        let applied = await h.model.applyConfiguration(expectedDestinationID: firstID)
+        let first = h.model.server
+        let original = first.appliedConfig
+        h.model.config.userID = otherUser
+        let applied = await h.model.applyConfiguration()
         XCTAssertFalse(applied)
-        XCTAssertEqual(h.model.activeDestinationID, firstID)
-        XCTAssertEqual(h.model.appliedConfig, original)
-        XCTAssertEqual(h.model.config.userID, other.userID, "Refusal preserves the pending draft")
-        let actual = await h.engine.store.configuration
-        XCTAssertEqual(actual.userID, original.userID)
-        XCTAssertEqual(actual.serverURL, original.serverURL)
-        h.model.config = original
-        XCTAssertTrue(h.model.canEditConnectionSyncSettings(firstID))
+        XCTAssertNotNil(h.model.pendingServerChange)
+        XCTAssertEqual(h.model.config.userID, otherUser, "the draft waits for the answer")
+
+        h.model.confirmServerChange()
+        let added = await eventually { h.model.server !== first }
+        XCTAssertTrue(added)
+        XCTAssertNil(h.model.pendingServerChange)
+        XCTAssertEqual(h.model.connections.count, 2)
+        XCTAssertEqual(first.appliedConfig, original)
+        XCTAssertEqual(first.config, original)
+        XCTAssertEqual(h.model.appliedConfig.userID, otherUser)
+        XCTAssertEqual(h.model.appliedConfig.serverURL, mine)
+        XCTAssertEqual(h.model.appliedConfig.enabledTypes, [steps])
+        let kept = await first.engine.store.state(for: steps)
+        XCTAssertEqual(kept.totalSamplesExported, 10)
+        let fresh = await h.model.server.engine.store.state(for: steps)
+        XCTAssertEqual(fresh.totalSamplesExported, 0)
+        let settled = await eventually { !h.model.isSyncingAll }
+        XCTAssertTrue(settled)
     }
 
     func testConnectionNamesAreLocalAndSettingsRenderWithoutLegacySetupChoices() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true], stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine))
         await h.model.start()
-        let destination = try XCTUnwrap(h.model.savedDestinations.first)
+        let server = h.model.server
         let configuration = h.model.appliedConfig
-        XCTAssertEqual(h.model.connectionName(destination), destination.identity.serverLabel)
-        let renamed = await h.model.renameDestination(id: destination.id, name: "Personal archive")
+        XCTAssertEqual(server.name, "mine.example.test")
+        let renamed = await server.rename("Personal archive")
         XCTAssertTrue(renamed)
-        let saved = try XCTUnwrap(h.model.savedDestinations.first)
-        XCTAssertEqual(h.model.connectionName(saved), "Personal archive")
+        XCTAssertEqual(server.name, "Personal archive")
         XCTAssertEqual(h.model.appliedConfig, configuration)
         XCTAssertEqual(h.model.config, configuration)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         for (label, view) in [
             ("Named connection", AnyView(NavigationStack { SyncView(path: .constant([])) }.environment(h.model))),
-            ("Connection settings", AnyView(NavigationStack { ConnectionSettingsView(destinationID: destination.id) }.environment(h.model)))
+            ("Connection settings", AnyView(NavigationStack { ConnectionSettingsView() }.environment(h.model)))
         ] {
             let window = UIWindow(windowScene: scene)
             window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
@@ -210,9 +255,9 @@ final class AppModelTests: XCTestCase {
             attachment.name = label; attachment.lifetime = .keepAlways; add(attachment)
             window.isHidden = true
         }
-        let cleared = await h.model.renameDestination(id: destination.id, name: "")
+        let cleared = await server.rename("")
         XCTAssertTrue(cleared)
-        XCTAssertEqual(h.model.connectionName(try XCTUnwrap(h.model.savedDestinations.first)), destination.identity.serverLabel)
+        XCTAssertEqual(server.name, "mine.example.test")
     }
 
     func testTypeSyncSheetDraftIsLocalAndStagesAtomically() async throws {
@@ -401,12 +446,13 @@ final class AppModelTests: XCTestCase {
     func testConnectionsCardsAndRemovalModalRenderOnPhone() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true], stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine))
         await h.model.start()
-        let destination = try XCTUnwrap(h.model.savedDestinations.first)
+        let shared = await add(second, token: "second", types: [heartRate], to: h.model)
+        await shared.pause()
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let size = CGSize(width: 393, height: 852)
         let views: [(String, AnyView)] = [
             ("Connections cards", AnyView(NavigationStack { ConnectionsView(path: .constant([])) }.environment(h.model))),
-            ("Removal full screen", AnyView(ConnectionRemovalView(destination: destination, remove: { false }).environment(h.model)))
+            ("Removal full screen", AnyView(ConnectionRemovalView(server: shared, remove: { false }).environment(h.model)))
         ]
         for (name, view) in views {
             let window = UIWindow(windowScene: scene)
@@ -421,7 +467,7 @@ final class AppModelTests: XCTestCase {
             attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
             window.isHidden = true
         }
-        XCTAssertEqual(h.model.savedDestinations.count, 1, "Rendering removal must not unpair or upload anything")
+        XCTAssertEqual(h.model.connections.count, 2, "Rendering removal must not unpair or upload anything")
     }
     func testConnectedTypeFlowScreenshots() async throws {
         let defaults = UserDefaults.standard
@@ -612,7 +658,7 @@ final class AppModelTests: XCTestCase {
         let applied = await harness.model.applyConfiguration()
         XCTAssertFalse(applied)
         XCTAssertTrue(harness.model.showsPro)
-        XCTAssertEqual(harness.model.proContext, .syncTypes(6))
+        XCTAssertEqual(harness.model.proContext, .syncTypes)
         XCTAssertEqual(harness.model.config.enabledTypes.count, 6, "Upgrade prompt must preserve the sync draft")
         XCTAssertNil(harness.model.appliedConfig.serverURL)
         let requests = await harness.access.requests
@@ -722,6 +768,7 @@ final class AppModelTests: XCTestCase {
         h.model.setSyncRawTypes(types.union([extra]))
         XCTAssertEqual(h.model.config.enabledTypes, types)
         XCTAssertTrue(h.model.showsPro)
+        XCTAssertEqual(h.model.proContext, .syncTypes)
         XCTAssertTrue(h.model.syncTypeRequiresPro(extra))
 
         let shared = try XCTUnwrap(AggregateList.measurementTypes.first { types.contains($0.identifier) }?.identifier)
@@ -977,7 +1024,6 @@ final class AppModelTests: XCTestCase {
         var setup = DatabaseSetup(applied: h.model.appliedConfig)
         setup.receivePairing(PairingPayload(
             serverURL: URL(string: "http://127.0.0.1:9")!, token: "token", userID: user))
-        XCTAssertTrue(setup.needsInitialSyncReview(applied: h.model.appliedConfig, saved: []))
         XCTAssertTrue(setup.commit(to: &h.model.config))
         h.model.isSettingUpInitialSync = true
         let date = Date(timeIntervalSince1970: 1_700_000_000)
@@ -1258,18 +1304,11 @@ final class AppModelTests: XCTestCase {
         }
     }
 
-    func testSavedDatabaseScreenRendersOnPhoneAndPadAfterSwitchAndUnpair() async throws {
+    func testServerScreensRenderOnPhoneAndPadWithSeveralServers() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true])
         await h.model.start()
-        h.model.config.serverURL = mine
-        h.model.config.authToken = "fixture-alpha"
-        let firstApplied = await h.model.applyConfiguration()
-        XCTAssertTrue(firstApplied)
-        let firstID = try XCTUnwrap(h.model.activeDestinationID)
-        h.model.config.serverURL = URL(string: "https://second.example.test")!
-        h.model.config.authToken = "fixture-beta"
-        let secondApplied = await h.model.applyConfiguration(serverChangeConfirmed: true)
-        XCTAssertTrue(secondApplied)
+        await add(mine, token: "fixture-alpha", to: h.model)
+        await add(second, token: "fixture-beta", to: h.model)
 
         // Render the real screen over isolated state; no health samples, sockets
         // or production credentials enter this layout smoke test.
@@ -1294,125 +1333,187 @@ final class AppModelTests: XCTestCase {
             })
             XCTAssertGreaterThan(colors.count, 4, "The screen must render content, not a blank attachment")
             let attachment = XCTAttachment(image: image)
-            attachment.name = "Saved databases \(Int(size.width))"
+            attachment.name = "Connection details \(Int(size.width))"
             attachment.lifetime = .keepAlways
             add(attachment)
-            XCTAssertEqual(h.model.savedDestinations.count, 2)
+            XCTAssertEqual(h.model.connections.count, 2)
             window.isHidden = true
         }
-        let switched = await h.model.switchDestination(id: firstID)
-        XCTAssertTrue(switched)
-        let unpaired = await h.model.unpairDestination(id: firstID)
-        XCTAssertTrue(unpaired)
-        XCTAssertNil(h.model.activeDestinationID)
-        XCTAssertEqual(h.model.savedDestinations.count, 1)
     }
 
-    func testSavedDatabaseSwitchRestoresItsProgressWithoutMigrationPrompt() async throws {
-        let h = try await makeModel(flags: ["onboardingCompleted": true])
+    /// No single server is the one in use: each has its own types, progress and
+    /// key, and all of them are there again at the next launch.
+    func testServersSyncSideBySideAndSurviveARelaunch() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true, "authorizationRequested": true])
         await h.model.start()
-        h.model.config.serverURL = mine
-        h.model.config.authToken = "first-test-token"
-        h.model.config.userID = user
-        let firstApplied = await h.model.applyConfiguration()
-        XCTAssertTrue(firstApplied)
-        let firstID = try XCTUnwrap(h.model.activeDestinationID)
-        await h.engine.store.update(steps) { $0.totalSamplesExported = 11 }
+        let first = await add(mine, token: "first-token", types: [steps], to: h.model)
+        XCTAssertEqual(first.id, ServerModel.firstID, "the first server fills the place that was empty")
+        await first.engine.store.update(steps) { $0.totalSamplesExported = 11 }
+        let other = await add(second, token: "second-token", types: [steps, heartRate], to: h.model)
+        await other.engine.store.update(steps) { $0.totalSamplesExported = 22 }
+        XCTAssertTrue(h.model.server === other, "the new one is on screen")
+        for server in [first, other] {
+            XCTAssertTrue(server.configured)
+            await server.engine.store.persistNow()
+        }
 
-        h.model.config.serverURL = URL(string: "https://other.example.test")!
-        h.model.config.authToken = "second-test-token"
-        let secondApplied = await h.model.applyConfiguration(serverChangeConfirmed: true)
-        XCTAssertTrue(secondApplied)
-        let secondID = try XCTUnwrap(h.model.activeDestinationID)
-        XCTAssertNotEqual(firstID, secondID)
-        XCTAssertEqual(h.model.savedDestinations.count, 2)
-        let fresh = await h.engine.store.state(for: steps)
-        XCTAssertEqual(fresh.totalSamplesExported, 0)
-        await h.engine.store.update(steps) { $0.totalSamplesExported = 22 }
-
-        // A staged edit never leaks into a saved destination's configuration.
-        h.model.config.userID = "unapplied-user"
-        let switched = await h.model.switchDestination(id: firstID)
-        XCTAssertTrue(switched)
-        XCTAssertEqual(h.model.activeDestinationID, firstID)
-        XCTAssertEqual(h.model.appliedConfig.serverURL, mine)
-        XCTAssertEqual(h.model.config.userID, user)
-        XCTAssertEqual(h.model.appliedConfig.authToken, "first-test-token")
-        XCTAssertNil(h.model.pendingServerChange)
-        let restored = await h.engine.store.state(for: steps)
-        XCTAssertEqual(restored.totalSamplesExported, 11)
-
-        let switchedBack = await h.model.switchDestination(id: secondID)
-        XCTAssertTrue(switchedBack)
-        let secondProgress = await h.engine.store.state(for: steps)
-        XCTAssertEqual(secondProgress.totalSamplesExported, 22)
+        let again = try await makeModel(
+            flags: ["onboardingCompleted": true, "authorizationRequested": true], after: h)
+        await again.model.start()
+        XCTAssertEqual(again.model.connections.map(\.id), [first.id, other.id])
+        XCTAssertEqual(again.model.connections.map(\.appliedConfig.serverURL), [mine, second])
+        XCTAssertEqual(again.model.connections.map(\.appliedConfig.authToken), ["first-token", "second-token"])
+        XCTAssertEqual(again.model.connections.map(\.appliedConfig.enabledTypes), [[steps], [steps, heartRate]])
+        XCTAssertTrue(again.model.connections.allSatisfy(\.configured))
+        var sent: [Int] = []
+        var devices: Set<String> = []
+        for server in again.model.connections {
+            sent.append(await server.engine.store.state(for: steps).totalSamplesExported)
+            devices.insert(await server.engine.store.deviceID)
+        }
+        XCTAssertEqual(sent, [11, 22])
+        XCTAssertEqual(devices.count, 1, "every server knows this iPhone by one ID")
+        XCTAssertEqual(again.model.syncedTypes, [steps, heartRate])
     }
 
-    func testSavedAccountsAtTheSameURLKeepDistinctCredentialsAndPairingProvenance() async throws {
-        let h = try await makeModel(flags: ["onboardingCompleted": true])
+    /// Updating the app: the server in use is untouched and stays in use. One
+    /// that was only saved is there, and sends nothing until it is resumed.
+    func testAnInactiveServerIsPausedByTheUpdateUntilItIsResumed() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true, "authorizationRequested": true],
+            stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own", userID: user),
+            inactive: SyncConfiguration(
+                enabledTypes: [steps, heartRate], serverURL: second, authToken: "old", userID: user,
+                signedInDatabaseURL: second))
         await h.model.start()
-        h.model.config.serverURL = mine
-        h.model.config.signedInDatabaseURL = mine
-        h.model.config.userID = user
-        h.model.config.authToken = "first-account-token"
-        let firstApplied = await h.model.applyConfiguration()
-        XCTAssertTrue(firstApplied)
-        let firstID = try XCTUnwrap(h.model.activeDestinationID)
+        XCTAssertEqual(h.model.connections.map(\.name), ["mine.example.test", "second.example.test"])
+        XCTAssertEqual(h.model.connections.map(\.appliedConfig.isSignedInDatabase), [false, true])
+        let own = h.model.connections[0], saved = h.model.connections[1]
+        XCTAssertTrue(h.model.server === own)
+        XCTAssertFalse(own.isPaused)
+        XCTAssertTrue(own.configured)
+        XCTAssertEqual(own.appliedConfig.authToken, "own")
+        var progress = await own.engine.store.state(for: steps).totalSamplesExported
+        XCTAssertEqual(progress, 10)
 
-        h.model.config.userID = "5ea4d000-0000-4000-8000-0000000000bb"
-        h.model.config.authToken = "second-account-token"
-        h.model.config.signedInDatabaseURL = nil
-        let secondApplied = await h.model.applyConfiguration(serverChangeConfirmed: true)
-        XCTAssertTrue(secondApplied)
-        XCTAssertEqual(h.model.savedDestinations.count, 2)
-        XCTAssertEqual(Set(h.model.savedDestinations.map(\.serverURL)), [mine])
-        XCTAssertEqual(Set(h.model.savedDestinations.map(\.userID)).count, 2)
-        XCTAssertFalse(h.model.appliedConfig.isSignedInDatabase)
+        XCTAssertTrue(saved.isPaused)
+        XCTAssertFalse(saved.configured)
+        let maySync = await saved.engine.store.configuration.isPaused
+        XCTAssertTrue(maySync)
+        XCTAssertEqual(saved.appliedConfig.authToken, "old")
+        XCTAssertEqual(saved.appliedConfig.enabledTypes, [steps, heartRate])
+        progress = await saved.engine.store.state(for: steps).totalSamplesExported
+        XCTAssertEqual(progress, 3)
 
-        var returning = DatabaseSetup(applied: h.model.appliedConfig)
-        returning.receivePairing(PairingPayload(serverURL: mine, token: "first-account-token", userID: user))
-        XCTAssertFalse(returning.needsInitialSyncReview(
-            applied: h.model.appliedConfig, draft: h.model.config, saved: h.model.savedDestinations),
-            "returning to a saved user resumes its progress without first-sync setup")
-        h.model.isSettingUpInitialSync = true
-        h.model.config.serverURL = URL(string: "https://third.example.test")!
-        let switched = await h.model.switchDestination(id: firstID)
-        XCTAssertTrue(switched)
-        XCTAssertFalse(h.model.isSettingUpInitialSync, "switching discards the unstarted setup")
-        XCTAssertEqual(h.model.appliedConfig.userID, user)
-        XCTAssertEqual(h.model.appliedConfig.authToken, "first-account-token")
-        XCTAssertTrue(h.model.appliedConfig.isSignedInDatabase)
+        await saved.resume()
+        XCTAssertFalse(saved.isPaused)
+        XCTAssertTrue(saved.configured)
+        XCTAssertTrue(own.configured)
+        await saved.pause()
+        XCTAssertFalse(saved.configured)
+        let stored = await saved.engine.store.configuration
+        XCTAssertTrue(stored.isPaused)
     }
 
-    func testUnpairInactivePreservesActiveAndUnpairActiveDisconnects() async throws {
+    /// Free's five types are for all of a person's servers together, and a type
+    /// that goes to two counts once.
+    func testTheFreeLimitCountsEveryServer() async throws {
+        let types = HealthTypeCatalog.all.prefix(6).map(\.identifier)
+        let h = try await makeModel(flags: ["onboardingCompleted": true], pro: false)
+        await h.model.start()
+        let first = await add(mine, token: "first-token", types: Set(types[..<4]), to: h.model)
+        let other = await add(second, token: "second-token", types: Set(types[3..<5]), to: h.model)
+        XCTAssertFalse(h.model.showsPro)
+        XCTAssertFalse(first.syncPausedByPlan)
+        XCTAssertFalse(other.syncPausedByPlan)
+
+        other.setSyncRawTypes(Set(types[3...]))
+        XCTAssertEqual(other.config.enabledTypes, Set(types[3..<5]), "a sixth type needs Pro")
+        XCTAssertTrue(h.model.showsPro)
+        XCTAssertEqual(h.model.proContext, .syncTypes)
+        h.model.showsPro = false
+        first.setSyncRawTypes(Set(types[1..<5]))
+        XCTAssertEqual(first.config.enabledTypes, Set(types[1..<5]), "one that is sent already does not")
+        h.model.discardChanges(of: first)
+
+        // A paused server sends nothing, so it leaves room.
+        await first.pause()
+        other.setSyncRawTypes(Set(types[1...]))
+        XCTAssertFalse(h.model.showsPro)
+        let applied = await other.applyConfiguration()
+        XCTAssertTrue(applied)
+        await first.resume()
+        XCTAssertTrue(first.isPaused, "both together would be six")
+        XCTAssertTrue(h.model.showsPro)
+    }
+
+    func testTwoUsersOnOneServerAreTwoConnections() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true])
         await h.model.start()
-        h.model.config.serverURL = mine
-        h.model.config.authToken = "first-test-token"
-        let firstApplied = await h.model.applyConfiguration()
-        XCTAssertTrue(firstApplied)
-        let firstID = try XCTUnwrap(h.model.activeDestinationID)
-        h.model.config.serverURL = URL(string: "https://other.example.test")!
-        h.model.config.authToken = "second-test-token"
-        let secondApplied = await h.model.applyConfiguration(serverChangeConfirmed: true)
-        XCTAssertTrue(secondApplied)
-        let secondID = try XCTUnwrap(h.model.activeDestinationID)
-        let before = h.model.appliedConfig
-        h.model.config.userName = "Unsaved draft"
+        let first = await add(mine, token: "first-token", to: h.model)
+        let other = await add(mine, token: "second-token", user: otherUser, to: h.model)
+        XCTAssertEqual(h.model.connections.count, 2)
+        XCTAssertEqual(first.appliedConfig.authToken, "first-token")
+        XCTAssertEqual(other.appliedConfig.authToken, "second-token")
 
-        let removedInactive = await h.model.unpairDestination(id: firstID)
-        XCTAssertTrue(removedInactive)
-        XCTAssertEqual(h.model.activeDestinationID, secondID)
-        XCTAssertEqual(h.model.appliedConfig, before)
-        XCTAssertEqual(h.model.config.userName, "Unsaved draft")
-        XCTAssertEqual(h.model.savedDestinations.map(\.id), [secondID])
+        // A new code for one the app has: its key changes, nothing is added, and
+        // it sends again if it was paused.
+        await first.pause()
+        var setup = DatabaseSetup(applied: SyncConfiguration(), preferred: .own)
+        setup.receivePairing(PairingPayload(serverURL: mine, token: "newer-token", userID: user))
+        let problem = await h.model.connect(setup)
+        XCTAssertNil(problem)
+        XCTAssertEqual(h.model.servers.count, 2)
+        XCTAssertTrue(h.model.server === first)
+        XCTAssertFalse(first.isSettingUpInitialSync)
+        XCTAssertEqual(first.appliedConfig.authToken, "newer-token")
+        XCTAssertFalse(first.isPaused)
+        XCTAssertEqual(other.appliedConfig.authToken, "second-token")
+    }
 
-        let removedActive = await h.model.unpairDestination(id: secondID)
-        XCTAssertTrue(removedActive)
-        XCTAssertNil(h.model.activeDestinationID)
+    /// A server that was never applied leaves nothing behind.
+    func testDiscardingANewServerDropsIt() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        await h.model.start()
+        let first = await add(mine, token: "first-token", types: [steps], to: h.model)
+        var setup = DatabaseSetup(applied: SyncConfiguration(), preferred: .own)
+        setup.receivePairing(PairingPayload(serverURL: second, token: "second-token", userID: user))
+        let problem = await h.model.connect(setup)
+        XCTAssertNil(problem)
+        XCTAssertEqual(h.model.servers.count, 2)
+        XCTAssertEqual(h.model.connections.count, 1, "nothing is applied before Apply")
+        XCTAssertTrue(h.model.config.observedTypeIdentifiers.isEmpty, "what it gets is chosen, not copied")
+        h.model.discardChanges()
+        XCTAssertEqual(h.model.servers.count, 1)
+        XCTAssertTrue(h.model.server === first)
+        XCTAssertEqual(h.model.appliedConfig.enabledTypes, [steps])
+    }
+
+    func testRemovingAServerLeavesTheOthersAlone() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        await h.model.start()
+        let first = await add(mine, token: "first-token", types: [steps], to: h.model)
+        let other = await add(second, token: "second-token", types: [heartRate], to: h.model)
+        let before = other.appliedConfig
+        other.config.userName = "Unsaved draft"
+
+        // Also the first, whose place stays for the next server.
+        let removedFirst = await h.model.removeConnection(first)
+        XCTAssertTrue(removedFirst)
+        XCTAssertEqual(h.model.connections.map(\.id), [other.id])
+        XCTAssertTrue(h.model.server === other)
+        XCTAssertEqual(other.appliedConfig, before)
+        XCTAssertEqual(other.config.userName, "Unsaved draft")
+
+        let removedOther = await h.model.removeConnection(other)
+        XCTAssertTrue(removedOther)
+        XCTAssertTrue(h.model.connections.isEmpty)
+        XCTAssertEqual(h.model.servers.count, 1)
         XCTAssertNil(h.model.appliedConfig.serverURL)
         XCTAssertNil(h.model.appliedConfig.authToken)
-        XCTAssertTrue(h.model.savedDestinations.isEmpty)
+        let folder = try XCTUnwrap(other.folder)
+        let gone = await eventually { !FileManager.default.fileExists(atPath: folder.path) }
+        XCTAssertTrue(gone, "nothing of it stays on the iPhone")
     }
 
     func testRepeatedConnectionActionsAreBlockedWhileApplyAwaitsHealthAccess() async throws {
@@ -1422,7 +1523,7 @@ final class AppModelTests: XCTestCase {
         h.model.config.authToken = "test-token"
         let applied = await h.model.applyConfiguration()
         XCTAssertTrue(applied)
-        let activeID = try XCTUnwrap(h.model.activeDestinationID)
+        let server = h.model.server
 
         await h.access.pauseNextRequest()
         h.model.config.enabledTypes = [steps]
@@ -1431,34 +1532,23 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(paused)
         XCTAssertTrue(h.model.isUpdatingConnection)
         let repeatedApply = await h.model.applyConfiguration()
-        let repeatedSwitch = await h.model.switchDestination(id: UUID())
-        let repeatedUnpair = await h.model.unpairDestination(id: activeID)
+        let removed = await h.model.removeConnection(server)
         XCTAssertFalse(repeatedApply)
-        XCTAssertFalse(repeatedSwitch)
-        XCTAssertFalse(repeatedUnpair)
+        XCTAssertFalse(removed)
         let refusedTest = await h.model.testConnection(url: mine, token: "test-token")
         if case .unreachable = refusedTest {} else { XCTFail("tests cannot start during a connection change") }
         XCTAssertEqual(h.model.activeConnectionTests, 0)
-        XCTAssertEqual(h.model.activeDestinationID, activeID)
+        XCTAssertTrue(server.isConnected)
         await h.access.resumeRequest()
         let finished = await applying.value
         XCTAssertTrue(finished)
         XCTAssertFalse(h.model.isUpdatingConnection)
     }
 
-    func testConnectionProbeBlocksSwitchAndUnpairUntilTheWholeTestFinishes() async throws {
+    func testConnectionProbeBlocksRemovalUntilTheWholeTestFinishes() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true])
         await h.model.start()
-        h.model.config.serverURL = mine
-        h.model.config.authToken = "first-token"
-        let firstApplied = await h.model.applyConfiguration()
-        XCTAssertTrue(firstApplied)
-        let firstID = try XCTUnwrap(h.model.activeDestinationID)
-        h.model.config.serverURL = URL(string: "https://other.example.test")!
-        h.model.config.authToken = "second-token"
-        let secondApplied = await h.model.applyConfiguration(serverChangeConfirmed: true)
-        XCTAssertTrue(secondApplied)
-        let secondID = try XCTUnwrap(h.model.activeDestinationID)
+        let server = await add(mine, token: "first-token", to: h.model)
 
         await PausedConnectionTestProtocol.gate.reset()
         let configuration = URLSessionConfiguration.ephemeral
@@ -1473,11 +1563,9 @@ final class AppModelTests: XCTestCase {
         }
         XCTAssertTrue(gotCapabilities)
         XCTAssertEqual(h.model.activeConnectionTests, 1)
-        let blockedSwitch = await h.model.switchDestination(id: firstID)
-        let blockedUnpair = await h.model.unpairDestination(id: secondID)
-        XCTAssertFalse(blockedSwitch)
-        XCTAssertFalse(blockedUnpair)
-        XCTAssertEqual(h.model.activeDestinationID, secondID)
+        let blocked = await h.model.removeConnection(server)
+        XCTAssertFalse(blocked)
+        XCTAssertTrue(server.isConnected)
 
         // A 404 starts the POST probe; the lease must cover that phase too.
         await PausedConnectionTestProtocol.gate.release("GET")
@@ -1485,7 +1573,7 @@ final class AppModelTests: XCTestCase {
             await PausedConnectionTestProtocol.gate.hasSeen("POST")
         }
         XCTAssertTrue(gotProbe)
-        let blockedDuringProbe = await h.model.switchDestination(id: firstID)
+        let blockedDuringProbe = await h.model.removeConnection(server)
         XCTAssertFalse(blockedDuringProbe)
         XCTAssertEqual(h.model.activeConnectionTests, 1)
         await PausedConnectionTestProtocol.gate.release("POST")
@@ -1493,27 +1581,9 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(result, .okNoCapabilities)
         XCTAssertEqual(h.model.activeConnectionTests, 0)
 
-        let switched = await h.model.switchDestination(id: firstID)
-        XCTAssertTrue(switched)
-        XCTAssertEqual(h.model.activeDestinationID, firstID)
-        XCTAssertNil(h.model.lastConnectionTest, "the old test cannot repaint after switching")
-    }
-
-    func testMissingSavedDatabaseDoesNotChangeActiveConnection() async throws {
-        let h = try await makeModel(flags: ["onboardingCompleted": true])
-        await h.model.start()
-        h.model.config.serverURL = mine
-        h.model.config.authToken = "test-token"
-        let applied = await h.model.applyConfiguration()
-        XCTAssertTrue(applied)
-        let before = h.model.appliedConfig
-        let activeID = h.model.activeDestinationID
-        let switched = await h.model.switchDestination(id: UUID())
-        XCTAssertFalse(switched)
-        XCTAssertEqual(h.model.appliedConfig, before)
-        XCTAssertEqual(h.model.activeDestinationID, activeID)
-        XCTAssertNotNil(h.model.lastErrorMessage)
-        XCTAssertFalse(h.model.isUpdatingConnection)
+        let removed = await h.model.removeConnection(server)
+        XCTAssertTrue(removed)
+        XCTAssertNil(h.model.lastConnectionTest, "the old test says nothing about the next server")
     }
 
     // MARK: - Pairing links
@@ -1634,7 +1704,8 @@ final class AppModelTests: XCTestCase {
 
         let review = try await openSetupLink(h, host: "first.example.test")
         XCTAssertEqual(review.serverLabel, "first.example.test")
-        XCTAssertEqual(review.effect, .replacesServer(current: "mine.example.test"))
+        XCTAssertFalse(review.keepsConnection)
+        XCTAssertTrue(review.notices.isEmpty, "one more server is the ordinary case")
         XCTAssertNil(h.model.pairingLinkPrompt, "one screen, not a prompt and a screen")
 
         h.model.handleIncomingURL(setupLink(host: "second.example.test"))
@@ -1715,27 +1786,41 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(settled)
     }
 
-    /// A link to another database adds it. The one in use stays saved, and the
-    /// profile entered for it goes nowhere.
-    func testASetupLinkLeavesTheOldDatabaseSavedAndItsProfileBehind() async throws {
+    /// A link always adds a server. The person's own goes on sending what it did,
+    /// and the profile entered for it goes nowhere else.
+    func testASetupLinkAddsAServerAndLeavesTheOwnOneSyncing() async throws {
         var own = SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own")
         own.userName = "Test Person"
         let h = try await makeModel(flags: ["onboardingCompleted": true], stored: own, progress: true)
         await h.model.start()
-        let ownID = try XCTUnwrap(h.model.activeDestinationID)
+        let first = h.model.server
+        let before = first.appliedConfig
         _ = try await openSetupLink(h, host: "sync.example.test")
 
         await h.model.acceptSetup(session: session(CapabilityTestProtocol.self))
 
+        XCTAssertNil(h.model.setupProblem)
         XCTAssertNil(h.model.pendingServerChange, "the review was the question")
-        XCTAssertNil(h.model.appliedConfig.userName)
-        let settled = await eventually { !h.model.isSyncingAll }
+        let added = h.model.server
+        XCTAssertFalse(added === first)
+        XCTAssertEqual(h.model.connections.count, 2)
+        XCTAssertNil(added.appliedConfig.userName)
+        XCTAssertTrue(added.appliedConfig.isSetUpByLink)
+        let settled = await eventually { !added.isSyncingAll }
         XCTAssertTrue(settled)
-        let back = await h.model.switchDestination(id: ownID)
-        XCTAssertTrue(back)
-        XCTAssertEqual(h.model.appliedConfig.serverURL, mine)
-        XCTAssertEqual(h.model.appliedConfig.enabledTypes, [heartRate])
-        XCTAssertEqual(h.model.appliedConfig.userName, "Test Person")
+        XCTAssertTrue(first.configured)
+        XCTAssertTrue(added.configured)
+        XCTAssertEqual(first.appliedConfig, before)
+        XCTAssertEqual(first.config, before)
+        let progress = await first.engine.store.state(for: steps)
+        XCTAssertEqual(progress.totalSamplesExported, 10)
+
+        // A second link for the same person on another server is a third.
+        _ = try await openSetupLink(h, host: "third.example.test")
+        await h.model.acceptSetup(session: session(CapabilityTestProtocol.self))
+        XCTAssertEqual(h.model.connections.map(\.name), ["mine.example.test", "sync.example.test", "third.example.test"])
+        let last = await eventually { !h.model.isSyncingAll }
+        XCTAssertTrue(last)
     }
 
     /// An expired link says so and changes nothing, edits in progress
@@ -1753,6 +1838,7 @@ final class AppModelTests: XCTestCase {
         await h.model.acceptSetup(session: session(UnauthorizedTestProtocol.self))
 
         XCTAssertEqual(h.model.setupProblem, SetupLinkReview.problem(for: .tokenRejected))
+        XCTAssertEqual(h.model.servers.count, 1)
         XCTAssertEqual(h.model.setupReview, review)
         XCTAssertFalse(h.model.isAcceptingSetup)
         XCTAssertEqual(h.model.appliedConfig, applied)
@@ -1908,7 +1994,7 @@ extension AppModelTests {
         XCTAssertEqual(after, applied)
         XCTAssertEqual(h.model.appliedConfig, applied)
         XCTAssertNil(h.model.lastConnectionTest)
-        XCTAssertEqual(h.model.savedDestinations.count, 1)
+        XCTAssertEqual(h.model.servers.count, 1)
         let synced = await h.access.syncedTypes
         XCTAssertTrue(synced.isEmpty)
 

@@ -228,7 +228,7 @@ struct LinkContinueBar: View {
 }
 
 extension View {
-    /// The bar under a link's screens, whatever it holds.
+    /// The bar under a review, whatever it holds.
     func linkBar() -> some View {
         padding(.horizontal, 20)
             .padding(.vertical, 12)

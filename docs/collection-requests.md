@@ -10,9 +10,10 @@ quantity or category data. They share the Data requests tools with one-time
   the viewer's Data requests page. In the app, **Once** makes a
   [request for a file](requests.md), which needs no PulsHealth account, and
   **Ongoing** makes one that PulsHealth collects, which does: Create Link asks
-  for a sign-in when there is none. Ongoing asks for the data, how long it runs,
-  who is asking and why, a contact, who can see the data, and how long PulsHealth
-  keeps it. Each type can be every reading or one number a day, and needed to
+  for a sign-in when there is none. Ongoing asks for the data, how long it runs
+  and how long PulsHealth keeps it. Who is asking and why, a contact and who can
+  see the data are optional in the app, and the person asked reads "No name given"
+  where there is none ([what is stored](requests.md#link-format)). Each type can be every reading or one number a day, and needed to
   join or optional. The agreement text is made of those answers
   (`ConnectionDraft.consentText`). The website also collects once, takes its own
   agreement text, and offers General request, Group program and Research study;
@@ -106,7 +107,7 @@ agreement.
 ## Isolation and collection protocol
 
 Hosted delivery uses a separate JSON protocol at the viewer, not a change to Puls Sync v1.
-It requires accounts mode and migrations 032–035, privilege reset 098 and repeatable role grants 102.
+It requires accounts mode and migrations 032–035 and 040, privilege reset 098 and repeatable role grants 102.
 The native client uses the existing PulsHealth account service. Custom personal
 sync destinations do not affect it. A separate self-hosted native account/service
 selector is not implemented.
@@ -154,6 +155,15 @@ again about once a month; that corrects the ones still stored without restarting
 their clock, and does not bring back deleted ones: a total is no longer stored
 once its day, or joining if later, is past retention (`035_collection_retention.sql`).
 
+A request can set **no time**: "Not specified" under Kept for in the app, a
+checkbox on the website. Everyone it is sent to reads that no time is set. It is
+stored as `retentionDays: 36500` (`CollectionRequest.openRetention`,
+`OPEN_RETENTION`), the only number over 365 the service takes, so exports and the
+hourly job go on counting days; app versions from before it show the days.
+Contributions then stay until the organizer deletes them at the participant's
+request, or either account is deleted. Closing the request deletes nothing. A
+server without `040_collection_open_retention.sql` refuses to create one.
+
 Exports exclude records past the request's retention age. An hourly TimescaleDB
 job removes those records; receipts are removed after 14 days and expired grants
 are disabled. Account deletion cascades through its collection contributions
@@ -161,7 +171,7 @@ and owned requests. Pausing/stopping does not erase prior contributions or recal
 organizer downloads. Backups follow the operator's backup retention, and any
 restoration must preserve deletion/retention obligations.
 
-Deploy the database migration and viewer before distributing an app build that
+Deploy the database migrations and viewer before distributing an app build that
 uses data requests. This feature does not itself provision a host, deploy
 services, publish an App Store update, or provide study-specific approval forms.
 Before a pilot, verify TLS, account availability, backups, the retention job and
