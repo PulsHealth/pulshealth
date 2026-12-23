@@ -243,7 +243,8 @@ extension View {
             .padding(.vertical, 12)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
-            .background(.bar)
+            // As a view: as a style it makes a disabled button's gray invisible.
+            .background { Rectangle().fill(.bar).ignoresSafeArea(edges: .bottom) }
             .overlay(alignment: .top) { Divider() }
             // The list runs on underneath. Without this, a tap on the bar's text
             // reaches whatever has scrolled there: a switch, or a link.

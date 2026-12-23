@@ -193,6 +193,7 @@ struct SurveyView: View {
             Button { dismiss() } label: { Text("Done").frame(minWidth: 180) }
                 .filledButtonStyle()
                 .controlSize(.large)
+                .padding(.top, 12)
                 .accessibilityIdentifier("survey.done")
         }
     }

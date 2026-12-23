@@ -43,7 +43,7 @@ struct WelcomeView: View {
                     Text("Open your invitation")
                         .font(.largeTitle.weight(.bold))
                         .accessibilityAddTraits(.isHeader)
-                    Text("Your coach, team or study gave you a code or a link.")
+                    Text("Use the code or link you were given.")
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
@@ -98,17 +98,16 @@ struct CodeEntry: View {
                 .accessibilityIdentifier("code.continue")
             HStack(spacing: 12) {
                 Button { isScanning = true } label: {
-                    Label("Scan", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity)
+                    Label("Scan", systemImage: "qrcode.viewfinder")
                 }
                 // The system's own button reads the clipboard only on a tap, and
                 // without a question.
                 PasteButton(payloadType: String.self) { texts in
                     Task { @MainActor in open(texts.first ?? "") }
                 }
-                .buttonBorderShape(.roundedRectangle)
             }
             .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonBorderShape(.capsule)
         }
         .codeScanner(isPresented: $isScanning) { code in
             guard case .member(let link) = code else { return }
