@@ -143,6 +143,8 @@ struct MemberInvitationView: View {
         Section {
             if review.invitation.isOnce { LabeledContent("How often", value: "Once, nothing after that") }
             if MemberPlan.showsDestination { LabeledContent("Goes to", value: review.invitation.collection.server) }
+            // What joining confirms, so it stays on the page itself.
+            LabeledContent("Age", value: "18 or older")
             LabeledContent("Starts from", value: review.start(policy).map(\.longDay) ?? "Your first reading")
             if !review.invitation.isOnce {
                 LabeledContent("Ends", value: review.invitation.collection.endsAt.map(\.longDay) ?? "When you leave")

@@ -189,7 +189,7 @@ the package does with it.
   `ServerIdentity`), whether the connection is unencrypted — and accepting it
   goes no further than a scan: fields filled and tested, nothing applied.
 - **Setup links.** A pairing link may also name the data to send: `types=`,
-  `daily=` and `workouts=` ([`docs/setup-links.md`](../docs/setup-links.md)).
+  `daily=`, `aggregates=` and `workouts=` ([`docs/setup-links.md`](../docs/setup-links.md)).
   `PairingPayload.selection` (`SetupSelection`) is what this iPhone can send of
   it; entries it cannot are counted, never shown. A payload with a selection
   goes to `SetupLinkReview` instead of `PairingConfirmation`: it says which

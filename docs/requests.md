@@ -10,7 +10,7 @@ data, the first and last day, and **A file** as the destination. Your name and a
 message are optional. **Sent to** starts at *They choose*, which is the iOS share
 sheet; *A web address* takes the address of a compatible HTTPS receiver. **Create
 Link** shows the QR code and shares either. A request made this way holds up to 30
-types, each as raw samples or as one value a day.
+entries: raw samples of a type, or one of its aggregates.
 
 The participant opens the link or scans it with Connections → + → Share with someone → Scan a code or Paste a link,
 reviews who asks, the data and the dates, and can switch off any type. Then
@@ -23,7 +23,7 @@ opening a link. Requests wait through onboarding.
 
 Defaults: CSV in a ZIP, the last 30 days through yesterday, 30-day link expiry,
 no selected metrics, no destination, no workout routes or extra streams. Dates resolve in the participant's time zone, including daylight saving changes.
-Today is necessarily partial. Daily aggregates include completed days only: a
+Today is necessarily partial. Aggregates include completed periods only: a
 request through today omits today’s aggregate, records that limitation in the
 ZIP summary, and requires **Send What's There** before uploading.
 HealthKit may return no records for denied access; completeness describes
@@ -64,6 +64,13 @@ and heartbeat series in CSV. Text is bounded; a request with many long type
 names may reach the QR size limit before 30 types. Expired, future-dated,
 unsupported or malformed requests are rejected before any health read. JSON
 requests require a build with JSON export support; older builds reject that format.
+
+Version 2 adds two optional fields to a metric that has a `function`: `interval`
+(`hour`, `week` or `month`; a day without it) and `devices` (`watch` or `iphone`;
+all without it). It also allows a type more than once, as long as no two entries
+are the same. The app writes version 2 only for a request that needs it, because
+an app that knows only version 1 refuses it instead of sending daily values.
+Weeks and months count from `startDay`.
 
 Links are reusable templates, not single-use enrollment credentials. Anyone
 with a link can read or alter it. Names are not verified.

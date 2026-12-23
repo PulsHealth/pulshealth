@@ -140,26 +140,7 @@ struct LinkDataRow: View {
     }
 }
 
-/// The small link at the end of a review. What it opens is worth saying, but
-/// not to everyone on the way to Continue (`linkPrivacyDetails`).
-struct LinkPrivacyRow: View {
-    let identifier: String
-    @Binding var isPresented: Bool
-
-    var body: some View {
-        Section {
-            Button { isPresented = true } label: {
-                Text("Privacy details").font(.footnote).frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .accessibilityIdentifier(identifier)
-        }
-        .listSectionSpacing(.compact)
-    }
-}
-
-/// The page `LinkPrivacyRow` opens, in the same sheet.
+/// The page "Privacy details" above Continue opens, in the same sheet.
 struct LinkPrivacyDetails: View {
     let notes: [String]
     /// The asker's own privacy notice, when someone has checked who they are.

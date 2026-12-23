@@ -20,10 +20,10 @@ PulsHealth Share
 Share with your coach or study
 ```
 
-**Promotional text** `[151/170]`
+**Promotional text** `[147/170]`
 
 ```
-Got an invitation code? Enter it, see exactly what you’re asked to share from Apple Health, and choose. Free, with no account. Leave whenever you like.
+Got an invitation code? Enter it, see exactly what you’re asked to share from Apple Health, and choose. No account needed. Leave whenever you like.
 ```
 
 **Description**
@@ -40,12 +40,12 @@ THEN FORGET ABOUT IT
 New readings are sent by themselves, from your iPhone straight to the server of the coach, team or study. One look tells you if everything is arriving. If it stops, you get a reminder and help to fix it.
 
 HEAR FROM THEM
-Read their messages, and answer their questions: a weekly reflection, a measurement, a form.
+Read their messages and answer their questions: how a workout felt, a weekly reflection, a measurement. Some take one tap, even on your Lock Screen. Log things yourself when they matter.
 
 STAY IN CHARGE
 Pause, change what you share, or leave at any time. Your readings and answers never pass through PulsHealth.
 
-Free. No account. No ads. No tracking. Open source.
+No account. No ads. No tracking. Open source.
 
 PulsHealth Share gives no medical advice. In an emergency, call your local emergency number.
 
@@ -172,6 +172,7 @@ HealthKit background delivery and "processing" send new readings.
 3. Create the App ID with HealthKit and background delivery, and the record.
 4. Select the scheme `PulsHealthShare`, archive, and note commit, version and
    build in the [Release record](README.md#release-record).
-5. Screenshots: from a simulator with `-PulsPreviewBusiness YES`, a made-up gym.
+5. Screenshots: five cards, iPhone 6.9 inch only (the app is not made for iPad), from
+   a simulator with `-PulsPreviewBusiness YES`, a made-up gym.
 6. Release by hand. Then set `WEB_SHARE_APP_URL` and `WEB_SHARE_APP_ID` on the
    website, so that invitations open this app.

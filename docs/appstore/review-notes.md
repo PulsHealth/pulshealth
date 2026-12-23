@@ -70,7 +70,7 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
 5. Choose types and history, then tap Apply to start syncing. The connection shows its server address and status.
 
-ACCOUNT DELETION: Settings > Profile > "Delete Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion.
+ACCOUNT DELETION: Settings > Profile > Advanced > "Delete account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion.
 
 WHAT YOU SHOULD SEE
 
@@ -168,7 +168,7 @@ approves it, and an email invites them to choose a password. Signing in happens 
 receives is the pairing code the connection page makes for this iPhone. There
 is no third-party or social login, so Sign in with Apple is not required
 (4.8). Creating an account happens in the same sheet (Create Account), not in
-Safari. Deletion (5.1.1(v)): Delete Account under Settings → Profile, whether or not the iPhone is connected, opens the account page's deletion
+Safari. Deletion (5.1.1(v)): Delete account under Settings → Profile → Advanced, whether or not the iPhone is connected, opens the account page's deletion
 section directly (`/account#delete-account`). Delete my account and data signs
 the person out and disconnects their iPhones, then automatically erases the
 account and records, with retry if interrupted. A private receipt page distinguishes
@@ -267,7 +267,7 @@ The app does not interpret any of them; it copies them.
 
 Record the six steps above on a device with a little Health data in it, using
 the demo account. Show the sign-in sheet, the Test Connection success row and
-the connection's counter moving, then Delete Account opening the
+the connection's counter moving, then Delete account opening the
 account page (without deleting), and the Export tab through to the share
 sheet. Do not use a real person's health history.
 

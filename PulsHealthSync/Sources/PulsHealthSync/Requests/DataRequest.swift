@@ -4,11 +4,30 @@ import Foundation
 public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
     public struct Metric: Codable, Sendable, Equatable, Identifiable {
         public var type: String
-        /// Nil requests samples; otherwise one complete local-day aggregate.
+        /// Nil requests samples; otherwise an aggregate of complete periods.
         public var function: AggregateFunction?
-        public var id: String { type }
-        public init(type: String, function: AggregateFunction? = nil) {
+        /// An aggregate's period; nil for a day, the only one in version 1.
+        public var interval: AggregateIntervalUnit?
+        /// Nil for all of the person's devices, the only choice in version 1.
+        public var devices: AggregateDeviceFilter?
+        public var id: String {
+            [type, function?.rawValue, interval?.rawValue, devices?.rawValue].compactMap { $0 }.joined(separator: ":")
+        }
+        public init(
+            type: String, function: AggregateFunction? = nil,
+            interval: AggregateIntervalUnit? = nil, devices: AggregateDeviceFilter? = nil
+        ) {
             self.type = type; self.function = function
+            // One spelling for a day and for all devices, the one version 1 reads.
+            self.interval = interval == .day ? nil : interval
+            self.devices = devices == .all ? nil : devices
+        }
+        var config: AggregateConfig? {
+            function.map {
+                AggregateConfig(
+                    typeIdentifier: type, function: $0, intervalUnit: interval ?? .day, deviceFilter: devices ?? .all,
+                    settleDelay: 0)
+            }
         }
     }
     public struct Destination: Codable, Sendable, Equatable {
@@ -34,8 +53,16 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
                 destination: Destination? = nil, now: Date = Date()) {
         id = UUID(); self.title = title; self.requester = requester; self.purpose = purpose
         self.contact = contact; self.startDay = startDay; self.endDay = endDay
+        // An app that reads only version 1 would leave out the period and send
+        // daily values, so what it can't answer gets a number it refuses.
+        version = Self.fitsVersion1(metrics) ? 1 : 2
         self.metrics = metrics; self.format = format; self.destination = destination
         expiresAt = now.addingTimeInterval(30 * 86_400)
+    }
+
+    /// Whether each type is asked for once, as samples or as a daily value.
+    private static func fitsVersion1(_ metrics: [Metric]) -> Bool {
+        metrics.allSatisfy { $0.interval == nil && $0.devices == nil } && Set(metrics.map(\.type)).count == metrics.count
     }
 
     public struct Invalid: LocalizedError, Sendable {
@@ -71,7 +98,7 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
     }
 
     public func validate(now: Date = Date()) throws {
-        guard version == 1 else { throw Invalid("This request needs a newer version of PulsHealth.") }
+        guard version == 1 || version == 2 else { throw Invalid("This request needs a newer version of PulsHealth.") }
         for (value, limit) in [(title, 80), (requester, 80), (purpose, 300), (contact, 120)] {
             guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   value.utf8.count <= limit, !value.unicodeScalars.contains(where: { $0.value < 32 }) else {
@@ -86,7 +113,8 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
         guard startDay >= "1900-01-01", endDay <= Self.day(now), range.end > range.start else {
             throw Invalid("Choose dates from 1900 through today. Requests cannot collect future data.")
         }
-        guard !metrics.isEmpty, metrics.count <= 30, Set(metrics.map(\.type)).count == metrics.count else {
+        guard !metrics.isEmpty, metrics.count <= 30, Set(metrics.map(\.id)).count == metrics.count,
+              version == 2 || Self.fitsVersion1(metrics) else {
             throw Invalid("Choose between 1 and 30 different data types.")
         }
         for metric in metrics {
@@ -97,6 +125,11 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
                 guard HealthTypeCatalog.allowedAggregateFunctions(for: metric.type).contains(function) else {
                     throw Invalid("An aggregate isn't supported for the requested data type.")
                 }
+                guard metric.interval.map(AggregateIntervalUnit.choices.contains) ?? true else {
+                    throw Invalid("An aggregate's period isn't supported.")
+                }
+            } else if metric.interval != nil || metric.devices != nil {
+                throw Invalid("The request link is damaged or unsupported.")
             }
             if format == .csv && [HealthTypeCatalog.electrocardiogramIdentifier, HealthTypeCatalog.heartbeatSeriesIdentifier].contains(metric.type) {
                 throw Invalid("Choose JSONL to include ECG or heartbeat series.")
@@ -121,17 +154,15 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
 
     public func selection() -> ExportSelection {
         ExportSelection(types: Set(metrics.filter { $0.function == nil }.map(\.type)),
-            aggregates: metrics.compactMap { metric in
-                metric.function.map { AggregateConfig(typeIdentifier: metric.type, function: $0, settleDelay: 0) }
-            })
+            aggregates: metrics.compactMap(\.config))
     }
 
-    /// Daily aggregates contain complete local days only. A request through today
-    /// therefore omits a requested bucket even when every HealthKit query succeeds.
+    /// Aggregates contain complete local days, hours, weeks or months only. A
+    /// request through today therefore omits a requested bucket even when every HealthKit query succeeds.
     public func completionIssues(now: Date = Date(), timeZone: TimeZone = .current) -> [ExportIssue] {
         let today = Self.day(now, timeZone: timeZone)
         guard metrics.contains(where: { $0.function != nil }), startDay <= today, endDay >= today else { return [] }
-        return [ExportIssue(message: "Daily aggregates include completed days only. Today's aggregate is not included; generate again after the day ends to include it.")]
+        return [ExportIssue(message: "Aggregates include completed periods only. Today's aggregate may not be included; generate again after its period ends to include it.")]
     }
 
     /// Bounded so the actual QR can be rendered and untrusted input cannot allocate without limit.

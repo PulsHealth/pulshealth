@@ -90,7 +90,6 @@ final class InvitationScreensTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Share your data with Harbor Sleep Study?"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["invitation.agreement"].isHittable)
         capture(app, "Sharing with a study")
-        for _ in 0..<5 where !app.buttons["invitation.privacy"].isHittable { app.swipeUp() }
         app.buttons["invitation.privacy"].tap()
         XCTAssertTrue(app.navigationBars["Privacy details"].waitForExistence(timeout: 5))
         capture(app, "Privacy details of a study")

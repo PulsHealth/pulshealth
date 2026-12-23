@@ -309,16 +309,16 @@ Sources/
 │                         config or the export's draft (AggregateScope); a
 │                         chosen type in Aggregates has a menu of what
 │                         HealthKit allows for it (several may be ticked;
-│                         More Options… opens its page). Request data uses it
-│                         for both, with each type's daily value.
+│                         More Options… opens its page). Request data uses
+│                         both too (scope .request).
 ├── ExportModel.swift     @MainActor @Observable, owned by AppModel: the draft
 │                         (types, aggregates, workout switches, range, format,
 │                         zip — with an initially empty selection), the run
 │                         in flight (progress, cancel, idle-timer and background-task assertion),
 │                         the finished export, and the lifetime of its staged
 │                         files. A run outlives the screen that started it.
-├── ConnectionsView.swift The Connections tab: a card per server, request and
-│                         business, + to add one, and Connection history. A
+├── ConnectionsView.swift The Connections tab: a card per server, joined
+│                         request and business, + to add one, and Connection history. A
 │                         server's card selects it and opens SyncView.
 ├── SyncView.swift        One server's page: the status card (paused, sending
 │                         history with an ETA, failing types, or when it last
@@ -567,7 +567,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
 - **Requesting data.** Settings → Request data (`RequestDataView`) makes a link
   for someone else: **Sync** or **One time**, the data, the destination, and
   optionally a name and a message. The draft (`RequestDraft`) lives in memory
-  until there is a link. The destination decides what kind of link it is:
+  until there is a link, and the app keeps nothing after that: no list, no
+  status, no reminder. One that PulsHealth collects is managed on the website. The destination decides what kind of link it is:
 
   | Destination | Sync | One time |
   |---|---|---|
@@ -633,8 +634,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   and the Database screen show its host beside the name. A code opened from the account page in
   Safari (the invite email leads there) is an ordinary incoming link instead:
   confirmed, filled into Your Own Database and, to the app, any database —
-  the safety rule is that only the sheet can mark one. Delete Account (App Review 5.1.1(v)) opens the
-  account page's `#delete-account` section from Settings → Profile, whose Delete my account does the
+  the safety rule is that only the sheet can mark one. Delete account (App Review 5.1.1(v)) opens the
+  account page's `#delete-account` section from Settings → Profile → Advanced, whose Delete my account does the
   rest. It remains under Settings → Profile whether or not this iPhone
   is connected, since an iPhone
   paired through Safari is not marked.

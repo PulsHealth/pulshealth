@@ -60,6 +60,31 @@ import Testing
         #expect(nothingLeft.unavailableCount == 1)
     }
 
+    @Test func readsTheKindAndPeriodOfAnAggregate() throws {
+        let selection = try #require(try selection(
+            "&aggregates=\(weight):max:week,\(steps):sum:hour:watch,\(steps):sum:day"))
+        #expect(selection.dailyTypes == [steps], "a daily default is the same however it is written")
+        #expect(selection.aggregates.map(\.text).sorted() == ["\(weight):max:week", "\(steps):sum:hour:watch"])
+        #expect(selection.typeIdentifiers == [weight, steps])
+        #expect(selection.detail(for: weight) == "The highest of each week")
+        #expect(selection.detail(for: steps) == "One total a day, and one total an hour from Apple Watch")
+
+        var configuration = SyncConfiguration()
+        selection.apply(to: &configuration, keepingSeries: false)
+        #expect(configuration.aggregates.count == 3)
+        let ids = Set(configuration.aggregates.map(\.id))
+        selection.apply(to: &configuration, keepingSeries: true)
+        #expect(Set(configuration.aggregates.map(\.id)) == ids)
+    }
+
+    /// HealthKit crashes on a sum of weights, and a value a minute never ends.
+    @Test(arguments: ["sum:day", "max:minute", "max", "max:day:ipad", "max:day:watch:x", "max:5day", ":", "duration:day"])
+    func anAggregateTheAppDoesNotOfferIsDropped(_ rest: String) throws {
+        let selection = try #require(try selection("&aggregates=\(weight):\(rest)"))
+        #expect(selection.typeIdentifiers.isEmpty)
+        #expect(selection.unavailableCount == 1)
+    }
+
     @Test func entriesAreTrimmedAndCountedOnce() throws {
         let selection = try #require(try selection("&types=%20\(weight)%20,,\(weight)&daily=\(weight)"))
         #expect(selection.rawTypes == [weight])

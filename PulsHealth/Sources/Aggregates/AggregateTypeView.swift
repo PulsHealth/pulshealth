@@ -1,7 +1,7 @@
 import SwiftUI
 import PulsHealthSync
 
-/// One type's aggregates, in Sync's draft or the export's: as many as you
+/// One type's aggregates, in Sync's draft, the export's or a request's: as many as you
 /// like, each a row whose menu changes what it computes (Value, Every,
 /// Devices), and, in Sync, its Options…. Add Aggregate suggests common ones
 /// and ends with Custom…. Reached from a picker row's ⓘ, or from the Sync
@@ -143,7 +143,7 @@ private struct AggregateRow: View {
                     .foregroundStyle(.tertiary)
             }
             .contentShape(Rectangle())
-            .opacity(config.enabled || scope == .export ? 1 : 0.5)
+            .opacity(config.enabled || scope != .sync ? 1 : 0.5)
         }
         // A row of the list, not a tinted button: its menu is how it is changed.
         .tint(.primary)

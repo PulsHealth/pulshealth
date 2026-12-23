@@ -103,9 +103,7 @@ public struct MemberReview: Sendable, Equatable {
 
     /// Above Continue, always on screen with it.
     public var agreement: String {
-        "By tapping Continue, you agree to share this with \(business), which is responsible for your data. "
-            + "PulsHealth sees \(knownBy) and when you send, never your readings. "
-            + "\(invitation.isOnce ? "" : "You can leave at any time. ")You must be 18 or older."
+        SetupLinkReview.agreement(with: business, "which")
     }
 
     private var knownBy: String {

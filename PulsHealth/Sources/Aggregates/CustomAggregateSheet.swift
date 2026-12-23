@@ -1,7 +1,7 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Add Aggregate → Custom…, in Sync or Export: pick a value, an interval and
+/// Add Aggregate → Custom…, in Sync, Export or Request data: pick a value, an interval and
 /// the devices, see what it would have produced recently and how many values
 /// it makes, then Add. Nothing is added until Add.
 struct CustomAggregateSheet: View {
@@ -146,6 +146,14 @@ struct CustomAggregateSheet: View {
                 ?? model.config.startDate
             let count = config.approximateValueCount(from: start, to: dates.end ?? now)
             return "About \(approximateCount(count)) values in this export."
+        case .request:
+            let draft = model.sharing.requestDraft
+            guard draft.isOnce else {
+                let month = Calendar.current.date(byAdding: .day, value: 30, to: now) ?? now
+                return "About \(approximateCount(config.approximateValueCount(from: now, to: month))) values every 30 days."
+            }
+            let count = config.approximateValueCount(from: draft.days.lowerBound, to: draft.days.upperBound)
+            return "About \(approximateCount(count)) values in this copy."
         }
     }
 }

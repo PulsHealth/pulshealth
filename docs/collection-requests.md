@@ -12,7 +12,9 @@ quantity or category data. They share the Data requests tools with one-time
   when there is none. Your name and a message are optional, and the person asked
   reads "No name given" where there is none
   ([what is stored](requests.md#link-format)). The app asks for raw samples or one
-  number a day, up to 30 types, and sets no time for how long the data is kept. The website also collects
+  number a day, up to 30 types, and sets no time for how long the data is kept.
+  It makes the link and keeps nothing: the request, who joined and what they
+  sent are on the website only. The website also collects
   once, sets an end date and retention, takes its own agreement text, and offers
   General request, Group program and Research study. Share the link.
 - **Participant:** use Connections → + → Share with someone → Scan a code or Paste a link for either
@@ -30,7 +32,8 @@ quantity or category data. They share the Data requests tools with one-time
   from now, or stop. One-time requests have a fixed data cutoff at approval;
   Finish contribution ends retries, including unsent records. Health permission
   denial can look like an empty data set and is never represented as full access.
-- **Organizer website:** view participant codes and receipt timestamps, download
+- **Organizer website:** `/requests` lists your requests, also those made in the
+  app: view participant codes and receipt timestamps, download
   contributions in pages of up to 1,000 NDJSON records, rotate invitation links,
   or close a request. Closing prevents further uploads for all participants.
 - **Website directory:** website creators can submit a
@@ -38,34 +41,28 @@ quantity or category data. They share the Data requests tools with one-time
   Review is not an endorsement, identity verification, or research ethics approval.
 
 The iPhone has four tabs: Explore, Export, Connections and Settings. Connections
-lists saved personal databases, joined requests and data requests you organize. The plus
-opens Your server, PulsHealth server and Share with someone (scan, paste or ask).
+lists your servers and what you share with others, never requests you made. The plus
+opens Your server, PulsHealth server and Share with someone (scan or paste).
 Data requests are
 invitation-only by default. Definitions cannot be edited after creation: a
 changed scope needs a new request and new consent. The creator is the sole
 organizer with access; organization labels do not create shared administrator
 accounts or a multi-user organization workspace.
 
-## Native management and deletion
+## Joined requests and deletion
 
-Organizer rows show Open, Awaiting participants or Closed, counts and the latest
-contribution. The native detail includes participant codes, invitation rotation,
-paged contribution downloads (at most 1,000 records per file) and closing the
-request. Closing stops future contributions from everyone. Your own contribution
-is separate and requires explicit review/consent, even when you created the request.
-An owner can review/join without rotating the public invitation. Existing
-invitations open the existing connection rather than enrolling a second time.
+Someone who made a request joins it like anyone else, with its link. An
+invitation to a request already joined opens the existing connection rather than
+enrolling a second time.
 
-Leaving the screen keeps an unfinished request on this iPhone in a protected,
-backup-excluded draft. Creation uses the existing PulsHealth collection
-service. Custom ongoing request servers are not supported; a compatible custom
+Creation uses the existing PulsHealth collection service. Custom ongoing request servers are not supported; a compatible custom
 receiver remains available through one-time file delivery. Only the selected
 personal database receives automatic personal sync; other saved databases are
 shown as Inactive and retain their independent sync progress.
 
 Withdraw stops future contributions. Request deletion records a pending request,
 optionally also withdrawing (selected by default). The organizer's Delete &
-confirm action stops uploads and deletes server contribution records/receipts
+confirm action on the website stops uploads and deletes server contribution records/receipts
 before recording confirmation. It cannot erase downloaded copies or backups.
 The deletion status and request/completion timestamps remain until account
 deletion. A pending request never appears as confirmed. Completed/withdrawn

@@ -32,13 +32,7 @@ struct ConnectionsView: View {
                         }
                     }
                 }
-                ForEach(model.sharing.requests.filter { $0.status == "open" }) { request in
-                    NavigationLink(value: SyncRoute.organizer(request.id)) { organizerRow(request) }
-                }
             } else {
-                ForEach(model.sharing.requests.filter { $0.status != "open" }) { request in
-                    NavigationLink(value: SyncRoute.organizer(request.id)) { organizerRow(request) }
-                }
                 ForEach(model.oneTime.copies) { copy in
                     SentCopyRow(copy: copy) { model.oneTime.removeCopy(copy.id) }
                 }
@@ -54,7 +48,7 @@ struct ConnectionsView: View {
                         symbol: "person.2")
                 }
             }
-            ForEach(enrollments.filter { e in !model.sharing.requests.contains { $0.id == e.request.id } }) { enrollment in
+            ForEach(enrollments) { enrollment in
                 NavigationLink(value: SyncRoute.contribution(enrollment.id)) {
                     let status = ConnectionPresentation.sharing(enrollment, running: model.sharing.running.contains(enrollment.id), enabled: model.sharing.isEnabled(enrollment.id))
                     ConnectionRow(title: enrollment.request.title, ownership: DataRequest.given(enrollment.request.organizer).map { "Managed by \($0)" } ?? DataRequest.noName,
@@ -74,7 +68,7 @@ struct ConnectionsView: View {
                     }
                 }
             }
-            if !history && !model.servers.contains(where: { $0.isConnected || $0.isSettingUpInitialSync }) && model.sharing.requests.isEmpty && enrollments.isEmpty && memberships.isEmpty {
+            if !history && !model.servers.contains(where: { $0.isConnected || $0.isSettingUpInitialSync }) && enrollments.isEmpty && memberships.isEmpty {
                 VStack(spacing: 14) {
                     Image(systemName: "server.rack").font(.system(size: 38, weight: .light)).foregroundStyle(.tint)
                         .frame(width: 76, height: 76).background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
@@ -90,7 +84,7 @@ struct ConnectionsView: View {
                         .frame(maxWidth: .infinity).padding(.vertical, 10).contentShape(Rectangle())
                 }
             }
-            if history && enrollments.isEmpty && memberships.isEmpty && model.oneTime.copies.isEmpty && !model.sharing.requests.contains(where: { $0.status != "open" }) {
+            if history && enrollments.isEmpty && memberships.isEmpty && model.oneTime.copies.isEmpty {
                 ContentUnavailableView("No past connections", systemImage: "clock.arrow.circlepath",
                                        description: Text("Completed and expired connections, and copies you sent once, will appear here."))
             }
@@ -100,11 +94,6 @@ struct ConnectionsView: View {
         .toolbar { if !history { ToolbarItem(placement: .primaryAction) { NavigationLink(value: SyncRoute.addConnection) { Image(systemName: "plus").foregroundStyle(Color.accentColor) }.accessibilityLabel("Add a connection") } } }
         .task { await model.sharing.refresh() }
         .refreshable { await model.sharing.refresh() }
-    }
-    private func organizerRow(_ r: CollectionRequest) -> some View {
-        ConnectionRow(title: r.title, ownership: "You organize · \(r.participantCount ?? 0) participants",
-                      detail: r.lastContribution.map { "Last contribution \(Date(timeIntervalSince1970: Double($0)/1000).formatted(date: .abbreviated, time: .shortened))" } ?? "No contributions yet",
-                      status: r.status == "closed" ? "Closed" : (r.participantCount ?? 0) == 0 ? "Awaiting participants" : "Open", symbol: "person.2")
     }
 }
 private extension ServerModel {
@@ -160,7 +149,6 @@ struct ConnectionRow: View {
     private var statusColor: Color {
         if status == "Syncing" { return .blue }
         if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup", "No longer accepted"].contains(status) { return .orange }
-        if ["Open", "Awaiting participants"].contains(status) { return .purple }
         if ["Synced", "Active"].contains(status) { return .green }
         return .secondary
     }
@@ -252,9 +240,7 @@ struct ConnectionRouteView: View {
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
         case .history: ConnectionsView(path: $path, history: true)
-        case .organizer(let id): OrganizerConnectionView(requestID: id)
         case .contribution(let id): SharingDetailView(enrollmentID: id)
-        case .participants(let id): CollectionParticipantsView(requestID: id)
         case .member(let id): MemberConnectionView(id: id)
         case .deletion(let id):
             if let enrollment = model.sharing.enrollments.first(where: { $0.id == id }) { ConnectionDeletionView(enrollment: enrollment) }

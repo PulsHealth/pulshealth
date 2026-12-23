@@ -100,6 +100,27 @@ public extension AggregateConfig {
         }
     }
 
+    /// How much of a type this is, to someone asked for it: "one total a day",
+    /// "the highest of each hour from Apple Watch".
+    var amount: String {
+        let unit = intervalUnit.displayName.lowercased()
+        let every = intervalValue > 1 ? "every \(intervalPhrase)" : "\(intervalUnit == .hour ? "an" : "a") \(unit)"
+        let each = intervalValue > 1 ? "every \(intervalPhrase)" : "each \(unit)"
+        let base = switch function {
+        case .sum: "one total \(every)"
+        case .average: "one average \(every)"
+        case .min: "the lowest of \(each)"
+        case .max: "the highest of \(each)"
+        case .mostRecent: "the latest of \(each)"
+        case .duration: "time covered \(each)"
+        }
+        switch deviceFilter {
+        case .all: return base
+        case .watch: return "\(base) from Apple Watch"
+        case .iphone: return "\(base) from iPhone"
+        }
+    }
+
     /// "day", "minute", "5 minutes".
     private var intervalPhrase: String {
         let unit = intervalUnit.displayName.lowercased()

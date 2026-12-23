@@ -542,7 +542,11 @@ struct UserView: View {
             detailsSection
             accountSection
             Section {
-                DisclosureGroup("Advanced") { userIDRows }
+                DisclosureGroup("Advanced") {
+                    userIDRows
+                    // Signed in or not (App Review 5.1.1(v)).
+                    Link("Delete account", destination: PulsHealthDatabase.deleteAccountURL)
+                }
             }
             .disabled(account.busy)
         }
@@ -585,7 +589,6 @@ struct UserView: View {
                     set: { dateOfBirth.wrappedValue = $0 }
                 ), in: ...Date(), displayedComponents: .date)
                 .environment(\.timeZone, birthdayZone)
-                Button("Clear Date of Birth", role: .destructive) { dateOfBirth.wrappedValue = nil }
             } else {
                 LabeledContent("Date of birth") {
                     Button("Add") {
@@ -634,9 +637,6 @@ struct UserView: View {
                     }
                 }
             }
-            // In plain view, signed in or not (App Review 5.1.1(v)).
-            Link("Delete Account", destination: PulsHealthDatabase.deleteAccountURL)
-                .tint(.red)
         }
         .disabled(account.busy || signingIn)
     }

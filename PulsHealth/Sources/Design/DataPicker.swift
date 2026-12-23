@@ -149,14 +149,14 @@ struct PickerRowSymbol: View {
     }
 }
 
-/// Which types come as Raw Samples, on a server or in an export.
+/// Which types come as Raw Samples, on a server, in an export or in a request.
 struct RawSamplesPicker: View {
     @Environment(AppModel.self) private var model
     let scope: AggregateScope
 
     /// Workouts have a page of their own in Export.
     private var types: [HealthTypeDescriptor] {
-        HealthTypeCatalog.all.filter { scope == .sync || $0.identifier != HealthTypeCatalog.workoutIdentifier }
+        HealthTypeCatalog.all.filter { scope != .export || $0.identifier != HealthTypeCatalog.workoutIdentifier }
     }
 
     var body: some View {
@@ -168,7 +168,11 @@ struct RawSamplesPicker: View {
             isLocked: { scope == .sync && model.syncTypeRequiresPro($0) },
             unlock: { model.showPro(.syncTypes) },
             trailing: { _ in EmptyView() },
-            extras: { if $0.identifier == HealthTypeCatalog.workoutIdentifier { WorkoutExtraRows() } },
+            extras: {
+                if $0.identifier == HealthTypeCatalog.workoutIdentifier {
+                    if scope == .request { RequestedWorkoutExtraRows() } else { WorkoutExtraRows() }
+                }
+            },
             choices: {
                 if scope == .export, !model.syncedTypes.isEmpty {
                     Button("Same as Synced", systemImage: "arrow.triangle.2.circlepath") {
@@ -194,13 +198,15 @@ struct RawSamplesPicker: View {
         case (.sync, false): model.config.enabledTypes.subtract(chosen)
         case (.export, true): model.export.draft.types.formUnion(chosen)
         case (.export, false): model.export.draft.types.subtract(chosen)
+        case (.request, true): model.sharing.requestDraft.raw.formUnion(chosen)
+        case (.request, false): model.sharing.requestDraft.raw.subtract(chosen)
         }
     }
 }
 
-/// Which types come as Aggregates, on a server or in an export. One that is
-/// chosen starts with its daily total or average; the menu at its end has the
-/// others HealthKit allows for it, as many as wanted.
+/// Which types come as Aggregates, on a server, in an export or in a request.
+/// One that is chosen starts with its daily total or average; the menu at its
+/// end has the others HealthKit allows for it, as many as wanted.
 struct AggregatesPicker: View {
     let scope: AggregateScope
 
@@ -302,6 +308,7 @@ private struct AggregatesList: View {
         switch scope {
         case .sync: model.config.aggregates.removeAll { types.contains($0.typeIdentifier) }
         case .export: model.export.draft.aggregates.removeAll { types.contains($0.typeIdentifier) }
+        case .request: model.sharing.requestDraft.aggregates.removeAll { types.contains($0.typeIdentifier) }
         }
     }
 }
@@ -319,6 +326,20 @@ private struct WorkoutExtraRows: View {
                 Text("Heart rate, speed and laps").layoutPriority(1)
                 EnhancedWorkoutInfoButton(note: "Applies to workouts synced from now on.", includesAge: true)
             }
+        }
+    }
+}
+
+/// The same for someone who is asked for their workouts.
+private struct RequestedWorkoutExtraRows: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var sharing = model.sharing
+        // A file has each workout without these.
+        if model.requestDestination != .file {
+            Toggle("Route", isOn: $sharing.requestDraft.includesRoutes)
+            Toggle("Heart rate, speed and laps", isOn: $sharing.requestDraft.includesEnhancedWorkouts)
         }
     }
 }

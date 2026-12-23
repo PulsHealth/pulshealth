@@ -41,7 +41,12 @@ import Testing
             serverURL: try #require(URL(string: "https://puls.home.example:8443/a b".replacingOccurrences(of: " ", with: "%20"))),
             token: "t+/=&#ok", userID: user,
             selection: SetupSelection(
-                rawTypes: [workouts, weight], dailyTypes: [steps], includesEnhancedWorkouts: true, includesRoutes: true),
+                rawTypes: [workouts, weight], dailyTypes: [steps],
+                aggregates: Set([
+                    RequestedAggregate(type: steps, function: .sum, period: .hour, devices: .watch),
+                    RequestedAggregate(type: weight, function: .min, period: .month),
+                ].compactMap { $0 }),
+                includesEnhancedWorkouts: true, includesRoutes: true),
             name: "Søren & Co", message: "50% done? See #1 + 2.")
         let link = try #require(payload.setupLink)
         #expect(link.absoluteString.hasPrefix("https://pulshealth.com/setup/#url=https%3A%2F%2F"))
