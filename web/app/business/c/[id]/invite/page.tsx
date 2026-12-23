@@ -3,9 +3,11 @@ import Link from "next/link";
 
 import { inviteList, invitePerson, makeGroupLink, newLink, turnOffLink } from "@/app/business/actions";
 import { ActionButton, ActionForm, CopyButton, When } from "@/components/business/client";
+import { ApproveSwitch } from "@/components/business/ApproveSwitch";
 import { Console } from "@/components/business/Frame";
 import { param } from "@/lib/accounts/messages";
 import { coverage, isOver, listInvites } from "@/lib/business/collections";
+import { KNOWN_ASKS } from "@/lib/business/definition";
 import { read, requireCollectionPage } from "@/lib/business/staff";
 import { displayCode } from "@/lib/business/tokens";
 import { qrSvg } from "@/lib/qr";
@@ -43,7 +45,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
         <section className="biz-panel biz-stack">
           <div>
             <h2>One link for everyone</h2>
-            <p className="biz-muted">Good for a poster or a group chat. The app asks each person for their {codes ? "participant code" : "name or email"}.</p>
+            <p className="biz-muted">Good for a poster or a group chat. The app asks each person for their {KNOWN_ASKS[c.definition.known].replace("their ", "")}.</p>
           </div>
           {everyone ? (
             <div className="biz-everyone">
@@ -58,6 +60,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
           ) : (
             <div><ActionButton action={makeGroupLink} hidden={hidden} label="Create the link" className="biz-btn primary" /></div>
           )}
+          {!codes && <ApproveSwitch collection={c.publicId} initial={c.approve} />}
         </section>
         <section className="biz-panel flush">
           <div className="biz-stack" style={{ padding: "18px 20px" }}>

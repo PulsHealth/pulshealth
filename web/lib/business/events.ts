@@ -1,6 +1,7 @@
 /** What a webhook can report, for the pages that list it. */
 export const EVENTS: [string, string][] = [
-  ["member.joined", "Accepted an invitation"],
+  ["member.asked", "Asked to join, and waits for your approval"],
+  ["member.joined", "Accepted an invitation, or was approved"],
   ["member.first_data", "First upload arrived"],
   ["member.check_access", "A data type went silent"],
   ["member.quiet", "No contact for 3 days"],

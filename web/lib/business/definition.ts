@@ -18,11 +18,19 @@ export interface Definition {
   routes: "off" | "optional" | "required";
   cadence: "ongoing" | "once";
   history: "today" | "30d" | "12m" | "all";
-  /** How the business knows people: what they type, or a code it gave them. */
-  known: "name" | "code";
+  /** How the business knows people: what the app asks them to type, or a code it gave them. */
+  known: Known;
   /** Items asked for after people had joined, which nobody has to share; absent when there are none. */
   optional?: string[];
 }
+
+export const KNOWN = ["name_email", "name", "email", "code"] as const;
+export type Known = (typeof KNOWN)[number];
+export const KNOWN_LABELS: Record<Known, string> = { name_email: "Name and email", name: "Name", email: "Email", code: "Participant code" };
+/** "The app asks each person for …" */
+export const KNOWN_ASKS: Record<Known, string> = { name_email: "their name and email", name: "their name", email: "their email", code: "their participant code" };
+export const asksName = (k: Known): boolean => k === "name_email" || k === "name";
+export const asksEmail = (k: Known): boolean => k === "name_email" || k === "email";
 
 export const HISTORY_LABELS: Record<Definition["history"], string> = { today: "From today", "30d": "30 days", "12m": "12 months", all: "Everything" };
 
@@ -68,7 +76,7 @@ export function parseDefinition(value: unknown): Definition {
     routes: workouts ? oneOf(v.routes, ["off", "optional", "required"], "routes") : "off",
     cadence: oneOf(v.cadence, ["ongoing", "once"], "cadence"),
     history: oneOf(v.history, ["today", "30d", "12m", "all"], "history"),
-    known: oneOf(v.known, ["name", "code"], "known"),
+    known: oneOf(v.known, KNOWN, "known"),
     // Left out when empty: consentVersion hashes this, and must not change for a collection that did not.
     ...(optional.length > 0 && { optional }),
   };

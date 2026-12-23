@@ -4,6 +4,7 @@
 // PulsHealth for businesses, and for a business testing its own server.
 //
 //   node scripts/pretend-iphone.mjs <invitation link> [--name "Rosa Klein"]
+//     [--email rosa@example.com]
 //     [--code HS-4471] [--days 14] [--no-routes] [--id <uuid>]
 //     [--silent <type>]    sends nothing of that type and reports it empty
 //     [--then pause|resume|leave]
@@ -57,15 +58,16 @@ export class PretendIphone {
   }
   /**
    * Asking twice is fine: the answer to the first may have been lost.
-   * @param {{ name?: string, code?: string, routes?: boolean, unavailable?: string[] }} person
+   * @param {{ name?: string, email?: string, code?: string, routes?: boolean, unavailable?: string[] }} person
    */
-  async join({ name, code, routes = true, unavailable = [] }) {
+  async join({ name, email, code, routes = true, unavailable = [] }) {
     const invitation = (this.read ??= await this.invitation());
     const joined = await this.call("POST", `/join/${this.code}`, {
       installId: this.installId,
       consentVersion: invitation.consentVersion,
       adult: true,
-      ...(invitation.known === "name" ? { name } : { code: code ?? invitation.code }),
+      // Only what is asked for; without an email, as an app that does not know the field.
+      ...(invitation.known === "code" ? { code: code ?? invitation.code } : { name, ...(invitation.asksEmail && email && { email }) }),
       selection: invitation.collection.items.filter((i) => (!i.optional || routes) && !unavailable.includes(i.key)).map((i) => i.key),
       ...(unavailable.length > 0 && { unavailable }),
     });
@@ -183,16 +185,20 @@ if (import.meta.main) {
   const { values: o, positionals } = parseArgs({
     allowPositionals: true,
     allowNegative: true,
-    options: { name: { type: "string", default: "Pretend Person" }, code: { type: "string" }, days: { type: "string", default: "14" }, routes: { type: "boolean", default: true }, id: { type: "string" }, silent: { type: "string", multiple: true }, then: { type: "string" }, answer: { type: "boolean", default: false } },
+    options: { name: { type: "string", default: "Pretend Person" }, email: { type: "string", default: "pretend@example.com" }, code: { type: "string" }, days: { type: "string", default: "14" }, routes: { type: "boolean", default: true }, id: { type: "string" }, silent: { type: "string", multiple: true }, then: { type: "string" }, answer: { type: "boolean", default: false } },
   });
   if (positionals.length !== 1) {
-    console.error('usage: node scripts/pretend-iphone.mjs <invitation link> [--name "Rosa Klein"] [--days 14] [--silent <type>] [--then pause|resume|leave] [--answer] [--id <uuid>]');
+    console.error('usage: node scripts/pretend-iphone.mjs <invitation link> [--name "Rosa Klein"] [--email rosa@example.com] [--days 14] [--silent <type>] [--then pause|resume|leave] [--answer] [--id <uuid>]');
     process.exit(2);
   }
   try {
     const phone = new PretendIphone({ link: positionals[0], installId: o.id });
-    const { business, collection } = await phone.join({ name: o.name, code: o.code, routes: o.routes });
+    const { business, collection } = await phone.join({ name: o.name, email: o.email, code: o.code, routes: o.routes });
     console.log(`Joined “${collection.title}” from ${business.name}. This iPhone is --id ${phone.installId}`);
+    if (phone.connection.waiting) {
+      console.log("Waiting for the business to approve it. Run this again with the same --id after that.");
+      process.exit(0);
+    }
     const { report, serverError, connection } = await phone.sync({ days: Number(o.days), silent: o.silent });
     for (const r of report) console.log(`  ${r.type}: ${r.empty ? "nothing (silent)" : `${r.records} records`}`);
     if (serverError) console.log(`  ${connection.server.url} did not take the readings: ${serverError}`);

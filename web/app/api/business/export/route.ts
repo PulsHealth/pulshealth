@@ -19,7 +19,7 @@ const cell = (value: string | number | null): string => {
 };
 const time = (t: number | null) => (t === null ? "" : new Date(t).toISOString());
 const line = (m: Member) =>
-  [m.name, m.ref, STATUS_LABELS[m.status], time(m.joinedAt), time(m.lastCheckInAt), time(m.lastSentAt), `${m.types.filter((t) => t.access === "ok").length} of ${m.types.length}`, m.weekRecords, m.covered ? "yes" : "no", m.personId]
+  [m.name, m.email, m.ref, STATUS_LABELS[m.status], time(m.joinedAt), time(m.lastCheckInAt), time(m.lastSentAt), `${m.types.filter((t) => t.access === "ok").length} of ${m.types.length}`, m.weekRecords, m.covered ? "yes" : "no", m.personId]
     .map(cell).join(",");
 
 export async function GET(request: NextRequest) {
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     const c = await findCollection(q, request.nextUrl.searchParams.get("c") ?? "");
     if (!org || hasEnded(org) || !c) return null;
     const lines: string[] = [];
-    for (const filter of [FILTERS[0], "gone"] as const) {
+    for (const filter of [FILTERS[0], "asked", "gone"] as const) {
       for (let offset = 0; ; offset += 1000) {
         const page = await listMembers(q, c.id, { filter, limit: 1000, offset });
         lines.push(...page.members.map(line));
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     return lines;
   });
   if (!rows) return missing;
-  const head = ["Name", "Your ID", "Status", "Joined", "Last check-in", "Last sent", "Data types arriving", "Records this week", "Covered", "X-User-ID"].map(cell).join(",");
+  const head = ["Name", "Email", "Your ID", "Status", "Joined", "Last check-in", "Last sent", "Data types arriving", "Records this week", "Covered", "X-User-ID"].map(cell).join(",");
   return new NextResponse(`\uFEFF${[head, ...rows].join("\r\n")}\r\n`, {
     headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="people.csv"', "Cache-Control": "no-store" },
   });

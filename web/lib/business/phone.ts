@@ -4,12 +4,13 @@
 // reading is accepted: a check-in with a field this file does not name is
 // refused, not ignored. Server-only.
 
+import { normalizeEmail } from "../accounts/store";
 import type { QueryFn } from "../db";
 import { isUuid } from "../uuid";
 import { type Collection, collectionById, consentVersion, coverage, hasEnded, isOver, isReady, type Org, readOrg, remindersFor, serverKey } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
-import { type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
+import { asksEmail, asksName, type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
 import { findSurvey, inboxFor, requestFor, wasAsked } from "./inbox";
 import { changeMember, emit, refreshStatus } from "./members";
 import { fixCode, memberToken, newPublicId, normalizeCode, personToken, sha256 } from "./tokens";
@@ -70,7 +71,10 @@ function describe({ org, collection, definition, invite }: Found, covered: boole
       reminders: remindersFor(collection),
       server: new URL(collection.serverUrl).host,
     },
-    known: definition.known,
+    // Older apps know only these two, and ask for "name or email" in one field.
+    known: definition.known === "code" ? "code" : "name",
+    asksName: asksName(definition.known),
+    asksEmail: asksEmail(definition.known),
     // A participant code on a personal link is already filled in.
     code: definition.known === "code" ? (invite.ref as string | null) : null,
     covered,
@@ -104,12 +108,13 @@ function object(value: unknown, allowed: readonly string[]): Record<string, unkn
 }
 
 export async function join(code: string, body: unknown) {
-  const b = object(body, ["installId", "consentVersion", "adult", "name", "code", "selection", "unavailable"]);
+  const b = object(body, ["installId", "consentVersion", "adult", "name", "email", "code", "selection", "unavailable"]);
   if (!isUuid(b.installId)) throw new InvalidInput("installId must be a UUID.");
   const installId = b.installId.toLowerCase();
   if (b.adult !== true) throw new Refusal(403, "adults_only", "You must be 18 or older to join.");
   const name = typeof b.name === "string" ? b.name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 120) : "";
   const typedCode = typeof b.code === "string" ? b.code.trim() : "";
+  const typedEmail = typeof b.email === "string" ? b.email.trim() : "";
   const config = requireBusiness();
   const { orgId, inviteId } = await findInvite(code);
 
@@ -129,7 +134,7 @@ export async function join(code: string, body: unknown) {
       invite = own;
       found = { ...found, invite };
     }
-    if (definition.known === "name" && !name) throw new InvalidInput("Enter your name or email.");
+    const who = whoIs(definition, name, typedEmail);
     const version = consentVersion(org, collection);
     if (b.consentVersion !== version) throw new Refusal(409, "changed", "The invitation changed. Read it again.");
     const unavailable = parseKeys(definition, b.unavailable ?? [], "unavailable");
@@ -146,26 +151,29 @@ export async function join(code: string, body: unknown) {
       throw new Refusal(410, "used", "This link was already used. Ask for a new one.");
     }
     if (existing?.state === "removed" && invite.kind === "group") throw GONE;
-    if (existing && samePhone && invite.kind === "personal" && existing.person_id !== invite.person_id && existing.state !== "left" && existing.state !== "removed") {
+    if (existing && samePhone && invite.kind === "personal" && existing.person_id !== invite.person_id && existing.state !== "left" && existing.state !== "removed" && existing.state !== "asked") {
       throw new Refusal(409, "already_joined", "This iPhone already joined as someone else. Leave first, then open the link again.");
     }
 
+    // A personal link is the approval, and so is a code from the business.
+    const asked = collection.approve && invite.kind === "group";
+    const state = asked ? "asked" : "joined";
     const reuse = existing && (invite.kind === "group" || existing.person_id === invite.person_id);
     let memberId: string;
     let isNew = true;
     if (reuse) {
       memberId = existing.id;
-      isNew = !samePhone || existing.state === "left" || existing.state === "removed";
+      isNew = !samePhone || existing.state === "left" || existing.state === "removed" || (existing.state === "asked" && invite.kind === "personal");
       // Another phone of a person who joined takes over from the first: that
       // one's token stops being theirs, and it is told so at its next check-in.
       await q("DELETE FROM members WHERE collection_id = $1 AND install_id = $2 AND id <> $3", [collection.id, installId, memberId]);
       if (isNew) {
         await q(
-          `UPDATE members SET install_id = $2, token_hash = $3, name = $4, selection = $5, consent_version = $6, consent_text = $7, state = 'joined', paused_by = NULL,
-                  status = 'waiting', status_since = now(), joined_at = now(), ended_at = NULL, first_data_at = NULL, last_checkin_at = NULL, last_checkin_id = NULL,
+          `UPDATE members SET install_id = $2, token_hash = $3, name = $4, selection = $5, consent_version = $6, consent_text = $7, state = $10, paused_by = NULL, email = $11,
+                  status = $12, status_since = now(), joined_at = now(), ended_at = NULL, first_data_at = NULL, last_checkin_at = NULL, last_checkin_id = NULL,
                   server_error = NULL, readable_since = NULL, invite_id = $8, agreed = $5, unavailable = $9
             WHERE id = $1`,
-          [memberId, installId, sha256(memberToken(config.secret, memberId, installId)), definition.known === "name" ? name : "", JSON.stringify(selection), version, org.consentText, invite.id, JSON.stringify(unavailable)],
+          [memberId, installId, sha256(memberToken(config.secret, memberId, installId)), who.name, JSON.stringify(selection), version, org.consentText, invite.id, JSON.stringify(unavailable), state, who.email, asked ? "asked" : "waiting"],
         );
         await q("DELETE FROM member_types WHERE member_id = $1", [memberId]);
       }
@@ -174,19 +182,31 @@ export async function join(code: string, body: unknown) {
       await q("DELETE FROM members WHERE collection_id = $1 AND install_id = $2", [collection.id, installId]);
       memberId = crypto.randomUUID();
       await q(
-        `INSERT INTO members (id, org_id, collection_id, invite_id, public_id, install_id, person_id, ref, name, token_hash, fix_hash, selection, agreed, unavailable, consent_version, consent_text)
-         VALUES ($1, $2, $3, $4, $5, $6, coalesce($7::uuid, gen_random_uuid()), $8, $9, $10, $11, $12, $12, $15, $13, $14)`,
-        [memberId, orgId, collection.id, invite.id, newPublicId("mem"), installId, invite.person_id ?? null, invite.ref ?? null, definition.known === "name" ? name : "",
-          sha256(memberToken(config.secret, memberId, installId)), sha256(fixCode(config.secret, memberId)), JSON.stringify(selection), version, org.consentText, JSON.stringify(unavailable)],
+        `INSERT INTO members (id, org_id, collection_id, invite_id, public_id, install_id, person_id, ref, name, token_hash, fix_hash, selection, agreed, unavailable, consent_version, consent_text, state, email, status)
+         VALUES ($1, $2, $3, $4, $5, $6, coalesce($7::uuid, gen_random_uuid()), $8, $9, $10, $11, $12, $12, $15, $13, $14, $16, $17, $18)`,
+        [memberId, orgId, collection.id, invite.id, newPublicId("mem"), installId, invite.person_id ?? null, invite.ref ?? null, who.name,
+          sha256(memberToken(config.secret, memberId, installId)), sha256(fixCode(config.secret, memberId)), JSON.stringify(selection), version, org.consentText, JSON.stringify(unavailable), state, who.email, asked ? "asked" : "waiting"],
       );
     }
     if (invite.kind === "personal") await q("UPDATE invites SET used_at = coalesce(used_at, now()), opened_at = coalesce(opened_at, now()) WHERE id = $1", [invite.id]);
     if (isNew) {
       await q("SELECT rebalance($1)", [orgId]);
-      await emit(q, orgId, memberId, "member.joined");
+      await emit(q, orgId, memberId, asked ? "member.asked" : "member.joined");
     }
     return { memberToken: memberToken(config.secret, memberId, installId), ...describe(found, true), ...(await connection(q, memberId)) };
   });
+}
+
+/** What the person typed, as far as this collection asks for it. */
+function whoIs({ known }: Definition, name: string, email: string): { name: string; email: string } {
+  if (known === "code") return { name: "", email: "" };
+  const address = normalizeEmail(email);
+  if (asksEmail(known) && email && !address) throw new InvalidInput("That email address does not look right. Check it.");
+  // An app that knows no email field sends one line, where either may be.
+  const only = !email && asksEmail(known) ? normalizeEmail(name) : null;
+  if (only) return { name: "", email: only };
+  if (asksName(known) ? !name : !name && !address) throw new InvalidInput(asksName(known) ? "Enter your name." : "Enter your email.");
+  return { name: asksName(known) || !address ? name : "", email: asksEmail(known) ? (address ?? "") : "" };
 }
 
 /** Where this person's phone sends, whether it should, and what it is called. */
@@ -194,8 +214,11 @@ async function connection(q: QueryFn, memberId: string) {
   const config = requireBusiness();
   const [m] = await q<Record<string, unknown>>("SELECT * FROM members WHERE id = $1", [memberId]);
   const c = (await collectionById(q, m.collection_id as string))!;
+  const waiting = m.state === "asked";
   return {
     status: m.status as string,
+    // The business has not approved them yet, so there is nothing to send with.
+    waiting,
     // Send readings only while this is true.
     sending: m.state === "joined",
     pausedBy: m.paused_by as string | null,
@@ -208,7 +231,7 @@ async function connection(q: QueryFn, memberId: string) {
     reminders: remindersFor(c),
     // Differs from last time: ask for the inbox.
     inboxAt: c.inboxAt,
-    server: { url: c.serverUrl, user: m.person_id as string, token: personToken(serverKey(config, c), m.person_id as string) },
+    server: { url: c.serverUrl, user: m.person_id as string, token: waiting ? "" : personToken(serverKey(config, c), m.person_id as string) },
   };
 }
 

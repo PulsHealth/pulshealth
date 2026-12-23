@@ -23,7 +23,7 @@ export default async function SettingsPage() {
         business={{ id: org.id, name: org.name, hasLogo: org.hasLogo }}
         example={shown
           ? { title: shown.title, serverUrl: shown.serverUrl, definition: shown.definition, ethicsRef: shown.ethicsRef, endsAt: shown.endsAt }
-          : { title: "Share your training with your coach", serverUrl: "", definition: { ...USUAL, cadence: "ongoing", history: "12m", known: "name" }, ethicsRef: "", endsAt: null }}
+          : { title: "Share your training with your coach", serverUrl: "", definition: { ...USUAL, cadence: "ongoing", history: "12m", known: "name_email" }, ethicsRef: "", endsAt: null }}
       >
         <section className="biz-panel biz-stack">
           <h2>Name and email</h2>
@@ -36,7 +36,7 @@ export default async function SettingsPage() {
         <section className="biz-panel biz-stack">
           <h2>Email alerts</h2>
           <ActionForm action={saveAlerts} submit="Save" tone="">
-            <label className="biz-check" style={{ padding: 0 }}><input type="checkbox" name="alerts" value="on" defaultChecked={org.alerts} /><span>Email {org.contactEmail} when someone needs help<br /><span className="biz-small biz-muted">At most one email a day.</span></span></label>
+            <label className="biz-check" style={{ padding: 0 }}><input type="checkbox" name="alerts" value="on" defaultChecked={org.alerts} /><span>Email {org.contactEmail} when someone needs help or waits for approval<br /><span className="biz-small biz-muted">At most one email a day.</span></span></label>
           </ActionForm>
         </section>
       </LogoForm>
