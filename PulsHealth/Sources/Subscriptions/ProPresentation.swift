@@ -2,13 +2,13 @@ import Foundation
 
 /// The task stays in its draft. Upgrading never exports or applies settings.
 enum ProContext: Equatable {
-    case plan, exportHistory, syncTypes(Int), syncHistory, dataRequestHistory, oneTimeLinkHistory
+    case plan, exportHistory, syncTypes, syncHistory, dataRequestHistory, oneTimeLinkHistory
 
     var title: String {
         switch self {
         case .plan: "All your health history. Every data type."
         case .exportHistory: "Export your full history."
-        case .syncTypes(let count): "Sync all \(count) selected types."
+        case .syncTypes: "Sync unlimited types."
         case .syncHistory: "Keep your history in sync."
         case .dataRequestHistory: "Share older history."
         case .oneTimeLinkHistory: "Send older history."
@@ -19,7 +19,7 @@ enum ProContext: Equatable {
         switch self {
         case .plan: "Go beyond the last 30 days."
         case .exportHistory: "Your export selection is saved. Pro lets you include older Apple Health data."
-        case .syncTypes: "Keep your full selection with unlimited automatic sync types."
+        case .syncTypes: "Choose as many as you like, for all your servers."
         case .syncHistory: "Pro removes the app’s 30-day history limit for automatic sync."
         case .dataRequestHistory: "Pro includes older Apple Health data in one-time exports and Data Requests."
         case .oneTimeLinkHistory: "Pro includes older Apple Health data in the copy you send."

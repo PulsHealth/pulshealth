@@ -2,7 +2,7 @@ import SwiftUI
 import PulsHealthSync
 
 /// The one screen between a setup link and a running sync: who asks, for what,
-/// and what continuing would replace. The facts and the wording are
+/// and from when. The facts and the wording are
 /// `SetupLinkReview`'s; what Continue does is `AppModel.acceptSetup`.
 ///
 /// Every type can be switched off, because the link's author chose the list
@@ -17,7 +17,7 @@ struct SetupLinkReviewView: View {
 
     private var review: SetupLinkReview { model.setupReview ?? opened }
     /// `acceptSetup` asks for the current one again before it does anything.
-    private var policy: SyncAccessPolicy { model.subscriptions.hasPro ? .unrestricted : .free }
+    private var policy: SyncAccessPolicy { model.setupPolicy(for: review.payload) }
 
     var body: some View {
         NavigationStack {
@@ -61,15 +61,10 @@ struct SetupLinkReviewView: View {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
             if review.typesOverLimit(policy) > 0 {
-                NavigationLink("See PulsHealth Pro") {
-                    ProView(context: .syncTypes(review.selection.typeIdentifiers.count))
-                }
+                NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
             }
         } footer: {
-            let excess = review.typesOverLimit(policy)
-            if excess > 0, let limit = policy.maximumTypes {
-                Text("The Free plan sends up to \(limit) types. Switch off \(excess) to continue.")
-            }
+            if let notice = review.limitNotice(policy) { Text(notice) }
         }
     }
 

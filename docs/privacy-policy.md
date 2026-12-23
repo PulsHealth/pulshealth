@@ -6,7 +6,7 @@ PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
 developer's own (the PulsHealth database) — or, if you have
 no database, writes it to files you then save or send yourself. This policy
-describes how the app and hosted service handle your data: it reads Apple Health, it uploads to the one database you set
+describes how the app and hosted service handle your data: it reads Apple Health, it uploads to the databases you set
 up, it exports a file when you ask for one, and it can send a one-time export or collect data over time for a request you explicitly approve.
 
 Settings → Profile also offers optional account sign-in independently of database
@@ -26,8 +26,8 @@ stores only the code hash and verifier challenge, and ordinary session expiry,
 password reset and account disabling apply to the account session.
 Choosing PulsHealth managed hosting reuses this account session to request a
 separate sync credential for your account over HTTPS. If you are signed out,
-the app asks you to sign in first. The connection stays a draft until you tap
-Save & Apply; signing in alone uploads no Health data.
+the app asks you to sign in first. Nothing is sent until you choose the data and
+tap Apply; signing in alone uploads no Health data.
 
 ## The short version
 
@@ -102,8 +102,8 @@ Free access includes Explore, unlimited manual exports of all health data types
 and formats from the most recent 30 days, and automatic sync of up to five
 health data types from the most recent 30 days. Pro removes these app limits;
 Apple Health permissions still apply. Data Requests use the manual-export
-history limit. A health type counts once across raw readings and enabled
-aggregates. Subscription expiry keeps saved selections and existing server
+history limit. A health type counts once across raw readings, enabled
+aggregates and all the databases you sync to. Subscription expiry keeps saved selections and existing server
 data; a selection over five types pauses syncing until reduced or upgraded.
 Every Pro purchase includes current and future PulsHealth app features;
 PulsHealth server, hosting and other services are separate. Lifetime has no
@@ -179,7 +179,7 @@ accepts only a pairing code from that sheet and checks it like a scanned
 one. A code whose database is not under `pulshealth.com` is filled in as
 your own database, with a warning naming its address, never as the
 PulsHealth database; and the PulsHealth database is always shown with its
-address. Before you tap Save & Apply it does one thing with it: a connection
+address. Before you apply it the app does one thing with it: a connection
 test, which asks that database what it supports, using the token, and
 uploads no health data. Closing the sheet changes nothing. Create Account
 opens the developer's sign-up form in the same sheet; What the Developer
@@ -255,10 +255,12 @@ Transport Security (`NSAllowsLocalNetworking`).
 
 ## What stays on the device
 
-Connections lists saved databases and identifies the active one. Switching
-resumes that database’s own progress. Unpairing removes its saved connection,
-credential and sync progress from this phone; it does not delete already
-uploaded server data or revoke credentials on the server.
+Connections lists the databases you sync to. You can have several, and the app
+sends to each one only the types you chose for it. Pausing one stops sending to
+it. Removing one deletes its connection, credential and sync progress from this
+phone; it does not delete already uploaded server data or revoke credentials on
+the server. Databases that an earlier version of the app kept as inactive are
+paused: the app sends them nothing until you resume them.
 
 - **Saved database credentials.** Each paired database/user has its own bearer
   token in the iOS **Keychain**
@@ -287,10 +289,10 @@ uploaded server data or revoke credentials on the server.
   is excluded from backups. If joining got no answer, what you entered is kept
   until a later try gets one. A connection that ended stays in Connections →
   Connection history until you remove it.
-- **Sync state** — one file, `sync-state.json`, in the app's private container,
-  holding your saved database configurations, optional connection names and their separate sync progress. Connection names stay on this iPhone and are never uploaded.
-  Only the selected active database receives automatic uploads. Each saved
-  configuration includes its database URL, chosen types, start date, the
+- **Sync state** — for each database, one file, `sync-state.json`, in the app's
+  private container, holding its configuration, its optional connection name, whether
+  it is paused and its sync progress. Connection names stay on this iPhone and are never uploaded.
+  The configuration includes the database URL, chosen types, start date, the
   identity fields if you filled them in, and — if you signed in to the
   PulsHealth database — the database address that sign-in delivered, so the
   app can tell that database from one you run. The state also includes opaque
@@ -384,9 +386,10 @@ background.
 Data requests are a separate, opt-in account feature. An organizer can
 create a request for a person, group or study, with a purpose, contact, consent
 text, specific quantity/category types, raw records or daily summaries, a start,
-an end date or none, and a retention period. One with no end date keeps
-collecting until you stop or the organizer closes it, and says so before you
-agree. Opening an invitation does not read or upload Health data. After you explicitly approve, the app sends only
+an end date or none, and a retention period or none. One with no end date keeps
+collecting until you stop or the organizer closes it. One with no retention
+period keeps what you sent until the organizer deletes it at your request or
+either of you deletes the account. Both say so before you agree. Opening an invitation does not read or upload Health data. After you explicitly approve, the app sends only
 the selected scope to the PulsHealth account server for that organizer.
 
 Each enrollment has a separate upload credential in the device-bound Keychain

@@ -109,6 +109,7 @@ struct TypeSyncDetailsSections: View {
             Button("Sync Now") {
                 Task { await model.syncOne(status.id) }
             }
+            .disabled(status.activity != .idle)
             Button("Send Everything Again", role: .destructive) { confirmReset = true }
                 // A reset under a running sync is undone by that run's next
                 // state write; the engine refuses it, and the button says so.
@@ -122,7 +123,10 @@ struct TypeSyncDetailsSections: View {
                     isPresented: $confirmReset, titleVisibility: .visible
                 ) {
                     Button("Send Again", role: .destructive) {
-                        Task { await model.resetType(status.id) }
+                        Task {
+                            await model.resetType(status.id)
+                            await model.syncOne(status.id)
+                        }
                     }
                 }
         }

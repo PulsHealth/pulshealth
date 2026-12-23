@@ -1,5 +1,9 @@
 # Saved sync destinations: investigation and acceptance plan
 
+> **Record of 2.1.** From 2.7 every saved server syncs at the same time, and
+> there is no active one to switch. See "Several servers at once" in
+> [`PulsHealth/README.md`](../PulsHealth/README.md).
+
 ## Scope
 
 Save several paired databases on the phone, but sync with exactly one active

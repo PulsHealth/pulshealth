@@ -73,7 +73,7 @@ final class OneTimeModel {
     func open(_ link: OneTimeLink) -> Bool {
         reloadCopies()
         let server = PairingConfirmation(
-            payload: link.payload, currentServerURL: nil, currentUserID: "", destination: .settings).serverLabel
+            payload: link.payload, connected: [], destination: .settings).serverLabel
         let earlier = copies.first { $0.server == server && $0.userID == link.payload.userID }
         guard review == nil, let opened = OneTimeReview(link: link, lastSent: earlier?.sentAt) else { return false }
         review = opened

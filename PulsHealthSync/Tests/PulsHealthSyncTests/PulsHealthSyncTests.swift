@@ -147,6 +147,17 @@ import Testing
         #expect(reencoded.includeWorkoutRoutes == false)
     }
 
+    /// The server in use before several could sync at once goes on sending.
+    @Test func configDecodesStateFilesWrittenBeforeServersCouldPause() throws {
+        let legacy = #"{"enabledTypes":[],"startDate":0,"maxConcurrentTypes":4,"batchSize":1000}"#
+        var config = try JSONDecoder.puls.decode(SyncConfiguration.self, from: Data(legacy.utf8))
+        #expect(!config.isPaused)
+        #expect(!config.isSetUpByLink)
+        config.isPaused = true
+        config.isSetUpByLink = true
+        #expect(try JSONDecoder.puls.decode(SyncConfiguration.self, from: JSONEncoder.puls.encode(config)) == config)
+    }
+
     /// Every state file written before the PulsHealth database option (1.6
     /// and earlier) lacks the sign-in marker; it decodes as "not signed in",
     /// and the marker survives a round trip once there is one.

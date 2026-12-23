@@ -9,11 +9,11 @@ struct CollectionSummaryView: View {
         Section {
             Text(request.title).font(.title2.bold())
             LabeledContent("Asked by", value: request.organizer)
-            Text(request.purpose)
+            if let purpose = DataRequest.given(request.purpose) { Text(purpose) }
         }
         Section("How it works") {
             CollectionTermsRows(request: request, isOrganizer: isOrganizer)
-            LabeledContent("Contact", value: request.contact)
+            if let contact = DataRequest.given(request.contact) { LabeledContent("Contact", value: contact) }
         }
     }
 }
@@ -51,9 +51,9 @@ struct SharingDetailView: View {
                         }
                         Button("Withdraw", role: .destructive) { confirmStop = true }
                     }.disabled(model.sharing.busy)
-                    .confirmationDialog("Withdraw from \(e.request.organizer)?", isPresented: $confirmStop, titleVisibility: .visible) {
+                    .confirmationDialog("Withdraw from \(DataRequest.given(e.request.organizer) ?? "this request")?", isPresented: $confirmStop, titleVisibility: .visible) {
                         Button("Withdraw", role: .destructive) { Task { await model.sharing.change("stop", enrollment: e) } }
-                    } message: { Text("Nothing more is sent. PulsHealth deletes each reading \(e.request.retentionDays) days after it arrived. Ask \(e.request.organizer) about copies they downloaded.") }
+                    } message: { Text(e.request.withdrawalNote) }
                     .confirmationDialog("Finish this contribution?", isPresented: $confirmFinish, titleVisibility: .visible) {
                         Button("Finish contribution") { Task { await model.sharing.change("finish", enrollment: e) } }
                     } message: { Text("Anything not sent yet stays on this iPhone.") }
