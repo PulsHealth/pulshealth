@@ -80,14 +80,14 @@ struct ConnectionDeletionView: View {
         Form {
             LabeledContent("Recipient", value: enrollment.request.organizer)
             if sent || enrollment.deletionStatus == "requested" {
-                Label("Awaiting organizer", systemImage: "clock")
-                Text("Deletion has been requested. Confirmation is still pending.")
+                Label("Waiting for confirmation", systemImage: "clock")
+                Text("You asked for your data to be deleted. They have not confirmed yet.")
             } else if enrollment.deletionStatus == "confirmed" {
                 Label("Deletion confirmed", systemImage: "checkmark.circle")
-                Text("Contributions held for this request were deleted. Downloaded copies may need separate follow-up.")
+                Text("The data you shared was deleted. Ask about copies they downloaded.")
             } else {
-                Toggle("Also withdraw from future sharing", isOn: $withdraw)
-                if !withdraw { Text("Sharing continues until the organizer confirms deletion. Confirmation ends this connection.").font(.footnote).foregroundStyle(.secondary) }
+                Toggle("Also stop sharing", isOn: $withdraw)
+                if !withdraw { Text("Sharing continues until they confirm the deletion.").font(.footnote).foregroundStyle(.secondary) }
                 Button("Request Deletion", role: .destructive) {
                     Task {
                         await model.sharing.requestDeletion(enrollment, withdraw: withdraw)

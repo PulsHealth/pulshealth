@@ -356,24 +356,22 @@ struct ExportView: View {
                 .lineLimit(3, reservesSpace: true)
         }
         Section {
-            Label("Your screen stays awake during export", systemImage: "iphone")
-                .font(.footnote).foregroundStyle(.secondary)
             Button("Cancel Export", role: .destructive) { model.export.cancel() }
         } footer: {
-            Text("Keep PulsHealth open. Your files will be ready to share or save when this finishes.")
+            Text("Keep PulsHealth open until this finishes. Your screen stays awake.")
         }
     }
 
     private func progressContext(_ phase: ExportProgress.Phase) -> String {
         switch phase {
-        case .preparing: "Preparing your selection and files on this iPhone."
-        case .activity: "Reading daily Move, Exercise, and Stand rings from Apple Health."
-        case .samples: "Reading your selected data from Apple Health. Several types can be processed together."
-        case .aggregates: "Computing summaries using your chosen functions, intervals, and devices."
-        case .workoutRoutes: "Adding location points for your selected workouts."
-        case .workoutStreams: "Adding detailed measurements recorded during workouts."
-        case .finishing: "Finishing the data files and export summary."
-        case .archiving: "Packing your files into a ZIP for sharing."
+        case .preparing: "Getting ready."
+        case .activity: "Reading your activity rings."
+        case .samples: "Reading your data from Apple Health."
+        case .aggregates: "Computing your aggregates."
+        case .workoutRoutes: "Adding workout routes."
+        case .workoutStreams: "Adding heart rate, speed and laps to workouts."
+        case .finishing: "Finishing your files."
+        case .archiving: "Packing your files into a ZIP."
         }
     }
 

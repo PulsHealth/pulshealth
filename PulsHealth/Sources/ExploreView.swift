@@ -99,7 +99,7 @@ struct ExploreView: View {
         if model.needsAuthorization && model.authorizationRequested {
             CardSection(
                 "Health access incomplete",
-                subtitle: "Some enabled data types haven't been authorized yet, so their syncs will fail."
+                subtitle: "Some types you turned on still need your permission."
             ) {
                 // The Connections tab's Apply bar only appears while
                 // changes are staged, so in this exact situation (types
@@ -125,7 +125,7 @@ struct ExploreView: View {
         if model.readsLookBlocked {
             CardSection(
                 "No data is coming through",
-                subtitle: "Every enabled type has synced and returned nothing. Either Apple Health has no data for them yet, or read access was declined — iOS doesn't tell apps which. Check Settings → Privacy & Security → Health → PulsHealth."
+                subtitle: "Every type you turned on came back empty. Apple Health has no data for them yet, or access is off. Check Settings → Privacy & Security → Health → PulsHealth."
             ) {
                 Button("Open Health Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {

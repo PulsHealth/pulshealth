@@ -15,7 +15,7 @@ struct BenchmarkView: View {
     var body: some View {
         List {
             Section {
-                Text("Reads all enabled types from your start date through a discarding transport. Uses temporary anchors — your real sync state is not modified.")
+                Text("Measures how fast this iPhone reads every type you turned on. Nothing is sent, and your syncing doesn’t change.")
                     .font(.caption).foregroundStyle(.secondary)
                 if running {
                     Button("Stop", role: .destructive) { benchmarkTask?.cancel() }
@@ -23,7 +23,7 @@ struct BenchmarkView: View {
                     Button("Start Benchmark") { run() }
                         .disabled(model.config.enabledTypes.isEmpty || model.exportBlockedByBackfill)
                     if model.exportBlockedByBackfill {
-                        Text("A backfill is running. Wait for it to finish, then benchmark.")
+                        Text("Your history is being sent. Wait for it to finish.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
