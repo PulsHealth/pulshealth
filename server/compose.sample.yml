@@ -1,0 +1,19 @@
+# A second, small copy of the database and ingest beside a real stack: the test
+# server of the made-up business (docs/business.md, "A made-up business to
+# try"). Its own project, volumes and .env; it shares nothing with the stack.
+#
+#   docker compose -p puls-sample --env-file .env.sample \
+#     -f docker-compose.yml -f compose.sample.yml up -d ingest
+services:
+  db:
+    ports: !reset []
+    shm_size: 128m
+    mem_limit: 768m
+    environment:
+      # Read by the image when it makes the volume.
+      TS_TUNE_MEMORY: 512MB
+      TS_TUNE_NUM_CPUS: "1"
+  ingest:
+    mem_limit: 192m
+    ports: !override
+      - "127.0.0.1:${SAMPLE_PORT:-8090}:8080"

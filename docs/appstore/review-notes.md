@@ -201,7 +201,8 @@ confirms the copy nothing more is sent.
 `app.pulshealth.com` needs a collection that asks for a name (not a participant
 code), a few types with one marked optional, and a server that has the
 collection's key in `PULS_COLLECTION_KEYS`: the review instance of
-[`review-backend.md`](review-backend.md) will do. Send the connection test from
+[`review-backend.md`](review-backend.md) will do. `docs/business.md`, "A made-up
+business to try", makes both. Send the connection test from
 its page first. The reviewer needs no account and no approval to join.
 
 - **Who sees what.** Readings go from the iPhone to the business's server. The

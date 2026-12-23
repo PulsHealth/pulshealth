@@ -314,6 +314,41 @@ pause.
 | 410 `ended` | The business's plan ended. Keep the connection, within the person's own limits. For 30 days the answer also has `connection`, as above: use its `server` from then on, since the key may have been replaced while the phone was away. After that there is none; keep the last one. |
 | 429, 503 | Wait for `Retry-After`, then try again. |
 
+## A made-up business to try
+
+For trying the apps against a real viewer, and for App Review:
+`web/scripts/sample-business.mjs` makes "Sample Studio", with one collection for
+PulsHealth (it asks for a name) and one for PulsHealth Share (a name and an
+email, a survey, a daily check-in, a request for sleep, and a message that each
+new person gets seconds after joining). Both links work for any number of
+people, without approval. Its server is a second, small copy of the stack, so
+nothing a stranger sends lands beside real data:
+
+```bash
+# On the viewer's server, in server/. The script prints SQL and changes nothing itself.
+sample() { docker run --rm --env-file .env -v "$PWD/../web:/web:ro" node:24-alpine node /web/scripts/sample-business.mjs "$@"; }
+
+# 1. The test server: its own project, volume and .env (other passwords than the stack's).
+cp .env.example .env.sample    # then fill it in, and set PULS_INVITATIONS=false
+sample key >> .env.sample
+docker compose -p puls-sample --env-file .env.sample -f docker-compose.yml -f compose.sample.yml up -d ingest
+# 2. Give 127.0.0.1:8090 a public https address, then the business. The links are printed.
+sample create --server https://<test server> --url https://<viewer> | docker compose exec -T db psql -U postgres
+# 3. A sign-in link for it. --email is the address the script printed.
+make -C .. web-invite ARGS='--user 5a3b1e00-0000-4000-8000-000000000001 --email sample-studio@example.com'
+```
+
+Open each collection's Setup page and test the connection. After a change of the
+terms, run step 2 again: it signs the new version, and keeps the links and
+everyone who joined. When done:
+
+```bash
+sample remove | docker compose exec -T db psql -U postgres
+docker compose -p puls-sample --env-file .env.sample -f docker-compose.yml -f compose.sample.yml down -v
+```
+
+Whatever someone had sent is gone with the volume. Remove the public address too.
+
 ## Running it
 
 For the operator of an accounts-mode viewer ([`web/README.md`](../web/README.md)).
