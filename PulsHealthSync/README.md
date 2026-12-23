@@ -655,7 +655,7 @@ but has no file for.
 decides to sync or export it — the read-only layer behind a type-browser
 screen. It owns a plain `HKHealthStore` and returns numbers, never samples. For the
 types a profile does not suit it reads the few fields a page draws:
-`sleepNights`, `workoutReadings` and `moodReadings`.
+`sleepNights`, `workoutReadings`, `moodReadings` and `ecgReadings`.
 
 ```swift
 let explorer = HealthExplorer()

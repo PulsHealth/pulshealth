@@ -109,7 +109,7 @@ struct TypePageView: View {
     /// many there were each day.
     private func drawsItsReadings(_ descriptor: HealthTypeDescriptor) -> Bool {
         identifier == "HKCategoryTypeIdentifierSleepAnalysis"
-            || [.workout, .stateOfMind].contains(descriptor.kind)
+            || [.workout, .stateOfMind, .ecg].contains(descriptor.kind)
     }
 
     /// The cards of a type that a chart of values or counts does not suit.
@@ -127,6 +127,10 @@ struct TypePageView: View {
             LiveReadings(title: "How pleasant each entry was", fixture: { DebugReadings.moods }) {
                 try await $0.moodReadings(from: $1)
             } content: { MoodSections(moods: $0, color: color) }
+        } else if descriptor.kind == .ecg {
+            LiveReadings(title: "Recent recordings", fixture: { DebugReadings.ecgs }) {
+                try await $0.ecgReadings(from: $1)
+            } content: { ECGSection(recordings: $0) }
         }
     }
 
@@ -367,7 +371,9 @@ struct TypePageView: View {
             if !profile.labelCounts.isEmpty {
                 let rows = profile.labelCounts.sorted { $0.count > $1.count }.map { label in
                     ShareBars.Row(
-                        label: TypeKnowledge.humanize(label.label), measure: Double(label.count),
+                        label: descriptor.kind == .ecg
+                            ? ECGSection.result(label.label) : TypeKnowledge.humanize(label.label),
+                        measure: Double(label.count),
                         measureText: label.count.formatted())
                 }
                 CardSection("Values") {

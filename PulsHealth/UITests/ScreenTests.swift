@@ -138,6 +138,7 @@ final class ScreenTests: XCTestCase {
             ("HKCategoryTypeIdentifierSleepAnalysis", "Average asleep"),
             ("HKWorkoutTypeIdentifier", "Weekly average"),
             ("HKDataTypeIdentifierStateOfMind", "How pleasant each entry was"),
+            ("HKDataTypeIdentifierElectrocardiogram", "Recent recordings"),
         ]
         for (type, text) in pages {
             launch("explore", extra: ["-PulsFixtureAllTypes", "YES", "-PulsInitialType", type])

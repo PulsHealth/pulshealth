@@ -254,6 +254,8 @@ Sources/
 │   │                       the server's rule for a night (`SleepNight`).
 │   ├── WorkoutsView.swift  Workouts: time per week, and the newest ones.
 │   ├── MoodView.swift      State of Mind: how pleasant, and which feelings.
+│   ├── ECGView.swift       ECG: the newest recordings with Apple's own
+│   │                       result; PulsHealth adds no reading of its own.
 │   ├── TypeDescriptions.swift  The sentence under each type's title, one
 │   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page
