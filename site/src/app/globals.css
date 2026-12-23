@@ -175,6 +175,12 @@
   content: none;
 }
 
+/* Long identifiers, paths and addresses wrap instead of widening the page on
+ * a phone. Tables scroll in their own box, and code blocks do too. */
+.prose :is(p, li, dd, blockquote, h1, h2, h3, h4) {
+  overflow-wrap: anywhere;
+}
+
 /*
  * rehype-pretty-code with a {light, dark} theme pair emits both palettes on
  * every token as --shiki-light / --shiki-dark and marks the <code> with

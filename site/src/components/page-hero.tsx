@@ -37,8 +37,10 @@ export function PageHero({
       <div className="container mx-auto flex max-w-7xl flex-col items-center space-y-6 px-5 text-center">
         <h1
           className={cn(
-            "max-w-4xl font-[550] tracking-[-0.05em] leading-[1.08] text-foreground text-balance",
+            "max-w-4xl font-[550] tracking-[-0.05em] text-foreground text-balance",
             size === "default" ? "text-[clamp(36px,5vw,64px)]" : "text-[clamp(32px,4vw,48px)]",
+            // After the size: tailwind-merge drops a line height that comes before one.
+            "leading-[1.08]",
           )}
         >
           {title}

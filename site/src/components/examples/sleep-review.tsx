@@ -37,21 +37,21 @@ const SleepPoster = forwardRef<
       style={{ fontFamily: "Arial, sans-serif" }}
     >
       <rect width="1080" height="1350" fill="#101d2e" />
-      <text x="72" y="95" fill="#a9bdd2" fontSize="25">
+      <text x="72" y="85" fill="#a9bdd2" fontSize="25">
         SLEEP · BEFORE &amp; AFTER
       </text>
-      <text x="64" y="225" fill="#eef4fc" fontSize="86" fontWeight="600">
+      <text x="64" y="195" fill="#eef4fc" fontSize="86" fontWeight="600">
         Sleep changes
       </text>
-      <text x="72" y="278" fill="#eef4fc" fontSize="48">
+      <text x="72" y="250" fill="#eef4fc" fontSize="48">
         with a newborn.
       </text>
-      <text x="72" y="315" fill="#a9bdd2" fontSize="24">
+      <text x="72" y="300" fill="#a9bdd2" fontSize="24">
         Median sleep per night
       </text>
       {overview.series.map((series, i) => (
         <g key={i}>
-          <text x={72 + i * 498} y="375" fill={PHASE_COLORS[i]} fontSize="76">
+          <text x={72 + i * 498} y="378" fill={PHASE_COLORS[i]} fontSize="76">
             {sleepTime(series.summary.median)}
           </text>
           <text x={72 + i * 498} y="425" fill="#a9bdd2" fontSize="26">

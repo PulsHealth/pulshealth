@@ -41,20 +41,20 @@ export default async function FeaturesPage() {
  const kbCount = (await getAllTypes()).length;
  return <main className={styles.home}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
- <header className="container mx-auto max-w-7xl px-5 py-20">
+ <header className="mx-auto max-w-[1224px] px-5 py-20 md:px-8">
  <Link href="/" className="text-brand">PulsHealth</Link>
  <h1 className="mt-6 max-w-3xl text-5xl font-semibold tracking-tight md:text-7xl">Unlock your health data.</h1>
  <p className="my-7 max-w-2xl text-xl leading-relaxed text-muted-foreground">Explore your Apple Health data, export exactly what you need, and keep your own database up to date. You choose the detail.</p>
  <AppStoreBadge />
  </header>
- <div className="container mx-auto max-w-7xl space-y-24 px-5 pb-24">
+ <div className="mx-auto max-w-[1224px] space-y-24 px-5 pb-24 md:px-8">
         <Feature id="export" title="Export what matters." intro="Your data, dates, and format." flip visual={
           <div className={styles.exportVisual}>
             <div className={styles.fileFormats} aria-label="Export formats: CSV and JSON">
               <div><span>CSV</span><p>Ready for your spreadsheet.</p></div>
               <div><span>JSON</span><p>Ready for your next project.</p></div>
             </div>
-            <Phone src="/screenshots/app-export-2.1.png" alt="PulsHealth export builder, with controls for health data types, dates, and file format" />
+            <Phone src="/screenshots/app-export.webp" alt="PulsHealth export builder, with controls for health data types, dates, and file format" />
           </div>
         }>
           <p>Choose the measurements and time range you need. Export the last 30 days free, or your full available history with Pro. Use CSV for spreadsheets or JSON for your own tools and projects.</p>

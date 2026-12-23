@@ -43,7 +43,7 @@
 .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 20px; padding: 0 10px; background: repeating-linear-gradient(to top, transparent 0, transparent 51px, #8ba7c511 51px, #8ba7c511 52px); }
 .barColumn { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .barValue { font-size: 10px; color: #9fb2c8; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.barTrack { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 150px; }
+.barTrack { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; width: 100%; height: 150px; }
 .barTrack i { display: block; width: min(100%, 65px); border-radius: 5px 5px 0 0; background: linear-gradient(to bottom, var(--metric-color), color-mix(in srgb, var(--metric-color) 25%, #101821)); transform-origin: bottom; }
 .scene[data-arrived="true"] .barTrack i { animation: grow .65s ease-out both; }
 .day { padding-top: 10px; font-size: 11px; color: #9db0c5; }
