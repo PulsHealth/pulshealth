@@ -40,7 +40,7 @@ final class AppModel {
     var isSettingUpInitialSync = false
     var showsPro = false
     var proContext: ProContext = .plan
-    let export = ExportModel()
+    let export: ExportModel
     let dataRequests = DataRequestModel()
     let sharing = SharingModel()
     /// Shared on-device review timing, independent of sync and export state.
@@ -245,6 +245,7 @@ final class AppModel {
             engine: engine, alsoCatchUp: { await memberships.catchUpInBackground() })
         self.defaults = defaults
         self.reviews = ReviewRequests(defaults: defaults)
+        self.export = ExportModel(defaults: defaults)
         self.healthAccess = healthAccess ?? engine
         self.capabilitiesReader = capabilitiesReader ?? engine
         self.explore = ExploreModel(engine: engine)

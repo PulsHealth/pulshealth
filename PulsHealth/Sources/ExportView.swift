@@ -72,7 +72,7 @@ struct ExportView: View {
         exportButtonSection
     }
 
-    /// What goes in the file: readings, totals and averages, workouts. Each row
+    /// What goes in the file: raw samples, aggregates, workouts. Each row
     /// names what is chosen, so there is no second list under it.
     private var dataSection: some View {
         let draft = model.export.draft
@@ -84,10 +84,10 @@ struct ExportView: View {
             .sorted()
         return Section("Data") {
             NavigationLink { ExportTypePickerView() } label: {
-                dataRow("Every reading", names: types, symbol: "waveform.path.ecg", color: .red)
+                dataRow("Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
             }
             NavigationLink { AggregatesPickerView(scope: .export) } label: {
-                dataRow("Totals and averages", names: aggregates, symbol: "chart.bar.fill", color: .orange)
+                dataRow("Aggregates", names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
             NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
         }
@@ -184,25 +184,10 @@ struct ExportView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            DisclosureGroup("More options") {
-                if export.draft.format == .csv {
-                    Picker("Layout", selection: $export.draft.csvOptions.layout) {
-                        ForEach(ExportCSVLayout.allCases) { layout in
-                            Text(layout.title).tag(layout)
-                        }
-                    }
-                    Text(export.draft.csvOptions.layout.explanation)
-                        .font(.caption).foregroundStyle(.secondary)
-                    Toggle("Source and device details", isOn: $export.draft.csvOptions.includeSourceDetails)
-                    Toggle("Sample metadata", isOn: $export.draft.csvOptions.includeMetadata)
-                    Picker("Split large tables", selection: $export.draft.csvOptions.rowsPerFile) {
-                        Text("Off").tag(Int?.none)
-                        Text("100,000 rows per file").tag(Int?.some(100_000))
-                        Text("1,000,000 rows per file").tag(Int?.some(1_000_000))
-                    }
-                    Text("Details add columns to sample tables. Splitting repeats the header in each numbered file and keeps every record intact.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+            // Same height for every format: JSON has nothing else to choose.
+            if export.draft.format == .csv {
+                NavigationLink("More options") { ExportOptionsView() }
+            } else {
                 Toggle("Zip into one file", isOn: $export.draft.zipped)
             }
         } header: {

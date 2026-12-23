@@ -36,9 +36,55 @@ public enum ExportCSVLayout: String, Codable, Sendable, CaseIterable, Identifiab
     }
 }
 
+/// How a CSV export writes an instant (`start`, `end`, `timestamp`, `t`,
+/// `bucketStart`, `bucketEnd`). Calendar-day columns are `YYYY-MM-DD` in all three.
+public enum ExportCSVDateFormat: String, Codable, Sendable, CaseIterable, Identifiable {
+    /// Whole epoch milliseconds, as the server's export writes them.
+    case unixMilliseconds
+    /// `2026-01-31 08:15:00` in the phone's time zone: readable, and it
+    /// sorts correctly even as text, which is how Numbers opens every date in
+    /// a CSV. Whole seconds and no zone; the manifest's `timeZone` says which
+    /// one it was.
+    case dateTime
+    /// `2026-01-31T08:15:00.000-08:00`: as precise as the milliseconds, with
+    /// the offset from UTC.
+    case iso8601
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .unixMilliseconds: "Unix timestamp"
+        case .dateTime: "Date and time"
+        case .iso8601: "ISO 8601"
+        }
+    }
+
+    /// One instant as this format writes it: the cells of the file, and the
+    /// example the app shows beside each choice.
+    public func text(for date: Date, timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return text(for: date, calendar: calendar)
+    }
+
+    func text(for date: Date, calendar: Calendar) -> String {
+        switch self {
+        case .unixMilliseconds: CSVField.epochMilliseconds(date)
+        case .dateTime: CSVField.dateTime(date, calendar: calendar)
+        case .iso8601: CSVField.iso8601(date, calendar: calendar)
+        }
+    }
+}
+
 /// Optional CSV details. Defaults preserve the existing dataset columns.
 public struct ExportCSVOptions: Codable, Sendable, Equatable {
     public var layout: ExportCSVLayout = .datasets
+    public var dateFormat: ExportCSVDateFormat = .unixMilliseconds
+    /// "Heart Rate" instead of `HKQuantityTypeIdentifierHeartRate`, in the
+    /// cells and in the daily summary's column names. File names keep the identifier.
+    public var readableTypeNames = false
+    /// The `uuid` column of samples and mood entries. Workouts always keep
+    /// theirs, which their route and stream rows refer to.
+    public var includeRecordIDs = true
     public var includeSourceDetails = false
     public var includeMetadata = false
     /// Data rows per part (headers do not count). Nil disables splitting.

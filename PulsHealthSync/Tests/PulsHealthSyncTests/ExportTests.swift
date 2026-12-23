@@ -123,6 +123,20 @@ private enum Fixture {
         #expect(CSVField.epochMilliseconds(Date?.none) == "")
     }
 
+    @Test func readableInstantsUseTheCalendarsZoneAndPadEveryField() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        let winter = Fixture.date(1_767_254_709_007.9) // 2026-01-01 08:05:09.007 UTC
+        #expect(CSVField.dateTime(winter, calendar: calendar) == "2026-01-01 00:05:09")
+        #expect(CSVField.iso8601(winter, calendar: calendar) == "2026-01-01T00:05:09.007-08:00")
+        #expect(CSVField.iso8601(Fixture.date(1_782_892_800_000), calendar: calendar) == "2026-07-01T01:00:00.000-07:00")
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Kolkata"))
+        #expect(CSVField.iso8601(winter, calendar: calendar) == "2026-01-01T13:35:09.007+05:30")
+        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+        #expect(CSVField.iso8601(Fixture.date(-0.5), calendar: calendar) == "1969-12-31T23:59:59.999+00:00")
+        #expect(!CSVField.needsQuotes(CSVField.dateTime(winter, calendar: calendar)))
+    }
+
     @Test func rowIsCommaJoinedAndLFTerminated() {
         #expect(CSVField.row(["a", "", "b,c"]) == "a,,\"b,c\"\n")
     }
@@ -1056,6 +1070,103 @@ private enum ZipReader {
         #expect(records[1][5].isEmpty)
         #expect(records[2][4] == "80")
         #expect(files.contains { $0.dataset == .samples })
+    }
+
+    @Test func readableDatesCoverEveryInstantColumnInEveryLayout() throws {
+        let instants: Set = ["start", "end", "timestamp", "t", "bucketStart", "bucketEnd"]
+        for format in [ExportCSVDateFormat.dateTime, .iso8601] {
+            for layout in ExportCSVLayout.allCases {
+                let dir = try Fixture.tempDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
+                var options = ExportCSVOptions(); options.layout = layout; options.dateFormat = format
+                let writer = CSVExportWriter(directory: dir, baseName: "t", timeZone: TimeZone(secondsFromGMT: 0)!, options: options)
+                _ = try writer.write(Fixture.batch(
+                    samples: [Fixture.quantity(1), Fixture.workout(Fixture.workoutA)],
+                    routes: [RoutePayload(workoutUUID: Fixture.workoutA,
+                        points: [RoutePoint(t: Fixture.date(1_767_225_600_000), lat: 1, lon: 2)])],
+                    series: [WorkoutSeriesPayload(workoutUUID: Fixture.workoutA, type: Fixture.heartRate,
+                        unit: "count/min", points: [SeriesPoint(t: Fixture.date(1_767_225_600_000), value: 123)])],
+                    aggregates: [bucket()]))
+                var checked = Set<String>()
+                for file in try writer.finish() {
+                    let records = try csv(file.url)
+                    for (index, column) in records[0].enumerated() where instants.contains(column) {
+                        for cell in records.dropFirst().map({ $0[index] }) where !cell.isEmpty {
+                            #expect(cell.hasPrefix("20") && cell.contains(":") && cell.contains(format == .iso8601 ? "T" : " "),
+                                    "\(layout) \(column): \(cell)")
+                            checked.insert(column)
+                        }
+                    }
+                }
+                #expect(checked == ["start", "end", "t", "bucketStart", "bucketEnd"], "\(layout)")
+            }
+        }
+    }
+
+    @Test func readableTypeNamesReplaceIdentifiersButNotFileNames() throws {
+        for layout in ExportCSVLayout.allCases {
+            let dir = try Fixture.tempDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
+            var options = ExportCSVOptions(); options.layout = layout; options.readableTypeNames = true
+            let writer = CSVExportWriter(directory: dir, baseName: "t", timeZone: TimeZone(secondsFromGMT: 0)!, options: options)
+            _ = try writer.write(Fixture.batch(
+                samples: [Fixture.quantity(1), Fixture.workout(Fixture.workoutA)],
+                series: [WorkoutSeriesPayload(workoutUUID: Fixture.workoutA, type: Fixture.heartRate,
+                    unit: "count/min", points: [SeriesPoint(t: Fixture.date(1_767_225_600_000), value: 123)])],
+                aggregates: [bucket(), bucket(device: .watch)]))
+            let files = try writer.finish()
+            for file in files {
+                let text = try String(contentsOf: file.url, encoding: .utf8)
+                #expect(!text.contains("HKQuantityTypeIdentifier"), "\(layout)")
+            }
+            if layout == .dataTypes {
+                #expect(files.contains { $0.type == Fixture.heartRate
+                    && $0.url.lastPathComponent == "t-type-\(Fixture.heartRate).csv" })
+            }
+            if layout == .dailySummary {
+                let summary = try #require(files.first { $0.url.lastPathComponent == "t-daily-summary.csv" })
+                #expect(try csv(summary.url)[0].suffix(2)
+                    == ["Heart Rate average (count/min)", "Heart Rate average, watch (count/min)"])
+            }
+        }
+    }
+
+    @Test func recordIDsCanBeLeftOutExceptWhereRowsReferToThem() throws {
+        for layout in ExportCSVLayout.allCases where layout != .dailySummary {
+            let dir = try Fixture.tempDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
+            var options = ExportCSVOptions(); options.layout = layout; options.includeRecordIDs = false
+            let writer = CSVExportWriter(directory: dir, baseName: "t", options: options)
+            _ = try writer.write(Fixture.batch(samples: [Fixture.quantity(1), Fixture.workout(Fixture.workoutA)]))
+            for file in try writer.finish() {
+                let records = try csv(file.url), header = records[0]
+                #expect(records.allSatisfy { $0.count == header.count })
+                for record in records.dropFirst() {
+                    if let index = header.firstIndex(of: "activityType"), !record[index].isEmpty {
+                        let id = try #require(header.firstIndex(of: "uuid"))
+                        #expect(record[id] == Fixture.workoutA.uuidString.lowercased())
+                    } else {
+                        #expect(record[try #require(header.firstIndex(of: "value"))] == "72", "\(layout)")
+                        if let id = header.firstIndex(of: "uuid") { #expect(record[id].isEmpty) }
+                    }
+                }
+                if layout == .datasets, file.dataset == .samples {
+                    #expect(header == ["type", "unit", "start", "end", "value", "label", "source"])
+                }
+            }
+        }
+    }
+
+    @Test func summaryKeepsBothBucketsWhenLocalTimesRepeat() throws {
+        // Clocks go back in Los Angeles on 2026-11-01: 01:30 happens twice.
+        let dir = try Fixture.tempDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
+        var options = ExportCSVOptions(); options.layout = .dailySummary; options.dateFormat = .dateTime
+        let writer = CSVExportWriter(directory: dir, baseName: "t",
+            timeZone: try #require(TimeZone(identifier: "America/Los_Angeles")), options: options)
+        _ = try writer.write(Fixture.batch(aggregates: [
+            bucket(value: 1, day: 1_793_521_800_000), bucket(value: 2, day: 1_793_525_400_000)]))
+        let records = try csv(try #require(writer.finish().first).url)
+        #expect(records.count == 3)
+        #expect(records[1][2] == "2026-11-01 01:30:00")
+        #expect(records[1][2] == records[2][2])
+        #expect(records.dropFirst().map { $0[4] } == ["1", "2"])
     }
 
     @Test func bufferedWritesAppendWithoutTruncatingEarlierRecords() throws {

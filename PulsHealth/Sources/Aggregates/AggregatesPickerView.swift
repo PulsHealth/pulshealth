@@ -1,7 +1,7 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Connections → Aggregates → Edit, and Export → Totals and averages: the measurements
+/// Connections → Aggregates → Edit, and Export → Aggregates: the measurements
 /// by category, searchable, laid out like the raw picker. A row works like a
 /// calendar in the Calendar app's list: tapping it adds the type with its
 /// daily default or removes it, and a selected row's ⓘ opens the type's page
@@ -20,7 +20,7 @@ struct AggregatesPickerView: View {
                 searchResultsSection
             }
         }
-        .navigationTitle(scope == .export ? "Totals and averages" : "Aggregates")
+        .navigationTitle("Aggregates")
         .searchable(
             text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Search measurements")
