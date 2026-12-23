@@ -59,7 +59,7 @@ final class RequestDataScreensTests: XCTestCase {
         let name = app.textFields["Your name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
-        name.typeText("Sean\n")
+        name.typeText("Sam\n")
         capture(app, "Request data, filled in")
         create.tap()
         XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
@@ -113,8 +113,8 @@ final class RequestDataScreensTests: XCTestCase {
         let to = Date(timeIntervalSinceNow: -86_400).formatted(day)
         app.open(try XCTUnwrap(URL(string: "puls://once?url=https%3A%2F%2Fpuls.home.example&token=synthetic-test-token"
             + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierHeartRate"
-            + "&from=\(from)&to=\(to)&name=Sean&message=For%20our%20running%20challenge")))
-        XCTAssertTrue(app.staticTexts["Send a copy of your data to Sean?"].waitForExistence(timeout: 15))
+            + "&from=\(from)&to=\(to)&name=Sam&message=For%20our%20running%20challenge")))
+        XCTAssertTrue(app.staticTexts["Send a copy of your data to Sam?"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["puls.home.example"].isHittable)
         XCTAssertTrue(says("For our running challenge", in: app).exists)
         capture(app, "The other person's screen, one time")
@@ -129,8 +129,8 @@ final class RequestDataScreensTests: XCTestCase {
         if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
         app.open(try XCTUnwrap(URL(string: "puls://pair?url=https%3A%2F%2Fpuls.home.example&token=synthetic-test-token"
             + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierHeartRate"
-            + "&daily=HKQuantityTypeIdentifierStepCount&name=Sean&message=For%20our%20running%20challenge")))
-        XCTAssertTrue(app.staticTexts["Send your data to Sean?"].waitForExistence(timeout: 15))
+            + "&daily=HKQuantityTypeIdentifierStepCount&name=Sam&message=For%20our%20running%20challenge")))
+        XCTAssertTrue(app.staticTexts["Send your data to Sam?"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["puls.home.example"].isHittable, "a name never stands in for the address")
         XCTAssertTrue(says("Not verified", in: app).isHittable)
         XCTAssertTrue(says("For our running challenge", in: app).exists)
