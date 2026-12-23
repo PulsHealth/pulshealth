@@ -9,7 +9,8 @@ import { isUuid } from "../uuid";
 import { type Collection, collectionById, consentVersion, coverage, hasEnded, isOver, isReady, type Org, readOrg, remindersFor, serverKey } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
-import { type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection } from "./definition";
+import { type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
+import { findSurvey, inboxFor, requestFor, wasAsked } from "./inbox";
 import { changeMember, emit, refreshStatus } from "./members";
 import { fixCode, memberToken, newPublicId, normalizeCode, personToken, sha256 } from "./tokens";
 
@@ -205,6 +206,8 @@ async function connection(q: QueryFn, memberId: string) {
     historyStart: historyStart(parseDefinition(c.definition).history, (m.joined_at as Date).getTime()),
     endsAt: c.endsAt,
     reminders: remindersFor(c),
+    // Differs from last time: ask for the inbox.
+    inboxAt: c.inboxAt,
     server: { url: c.serverUrl, user: m.person_id as string, token: personToken(serverKey(config, c), m.person_id as string) },
   };
 }
@@ -258,6 +261,53 @@ export function changeSelection(token: string, body: unknown) {
     await refreshStatus(q, orgId, id);
     for (const key of off) await emit(q, orgId, id, "member.item_off", key);
     for (const key of on) await emit(q, orgId, id, "member.item_on", key);
+    return connection(q, id);
+  });
+}
+
+/** Messages, surveys and a request for more data (inbox.ts). */
+export const readInbox = (token: string) => withMember(token, async (q, _org, id) => inboxFor(q, (await readOrg(q))!, id));
+
+/** Yes or no to sharing more; nobody has to, and a yes is only to what they left on. */
+export function answerRequest(token: string, body: unknown) {
+  const b = object(body, ["id", "accept", "selection"]);
+  if (!isUuid(b.id)) throw new InvalidInput("id must be a UUID.");
+  if (typeof b.accept !== "boolean") throw new InvalidInput("accept must be true or false.");
+  const requestId = b.id;
+  return withMember(token, async (q, orgId, id) => {
+    const [answered] = await q("SELECT 1 FROM request_answers WHERE request_id = $1 AND member_id = $2", [requestId, id]);
+    if (answered) return connection(q, id);
+    // Locks what withdrawing changes, so nobody agrees to something just taken out.
+    const [m] = await q<{ selection: string[]; agreed: string[]; collection_id: string; joined_at: Date }>("SELECT selection, agreed, collection_id, joined_at FROM members WHERE id = $1", [id]);
+    await q("SELECT 1 FROM collections WHERE id = $1 FOR SHARE", [m.collection_id]);
+    const definition = parseDefinition((await collectionById(q, m.collection_id))!.definition);
+    const asked = await requestFor(q, { id, collectionId: m.collection_id, joinedAt: m.joined_at }, definition);
+    if (asked?.id !== requestId.toLowerCase()) throw new Refusal(410, "closed", "This is no longer asked for.");
+    const picked = b.accept ? parseKeys(definition, b.selection, "selection") : [];
+    if (picked.some((key) => !asked.items.some((i) => i.key === key))) throw new InvalidInput("selection names something this request does not ask for.");
+    const accepted = picked.filter((key) => key !== ROUTES || picked.includes(WORKOUT));
+    if (b.accept && accepted.length === 0) throw new InvalidInput("selection is empty.");
+    await q("INSERT INTO request_answers (org_id, request_id, member_id, accepted) VALUES ($1, $2, $3, $4)", [orgId, requestId, id, JSON.stringify(accepted)]);
+    if (accepted.length > 0) {
+      const grown = (keys: string[]) => JSON.stringify(items(definition).map((i) => i.key).filter((key) => keys.includes(key) || accepted.includes(key)));
+      await q("UPDATE members SET selection = $2, agreed = $3 WHERE id = $1", [id, grown(m.selection), grown(m.agreed)]);
+      for (const key of accepted) await emit(q, orgId, id, "member.item_added", key);
+    }
+    return connection(q, id);
+  });
+}
+
+/** This person answered a survey. Their answers went to the business's server; a field that could hold one is refused. */
+export function surveyDone(token: string, surveyId: string, body: unknown, now = Date.now()) {
+  const b = object(body, ["round", "answeredAt"]);
+  const answeredAt = moment(b.answeredAt, "answeredAt", now) ?? new Date(now);
+  return withMember(token, async (q, orgId, id) => {
+    const survey = await findSurvey(q, surveyId);
+    const [m] = await q<{ collection_id: string; joined_at: Date }>("SELECT collection_id, joined_at FROM members WHERE id = $1", [id]);
+    if (!survey || survey.collectionId !== m.collection_id || (survey.people && !survey.people.includes(id))) throw new Refusal(404, "no_survey", "That survey does not exist.");
+    if (typeof b.round !== "string" || !wasAsked(survey, b.round, m.joined_at.getTime(), now)) throw new InvalidInput("round is not one this survey asked.");
+    const added = await q("INSERT INTO survey_done (org_id, survey_id, member_id, round, answered_at) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING RETURNING 1", [orgId, survey.id, id, b.round, answeredAt]);
+    if (added.length > 0) await emit(q, orgId, id, "member.survey_answered", survey.title);
     return connection(q, id);
   });
 }

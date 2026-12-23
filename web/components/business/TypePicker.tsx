@@ -25,13 +25,14 @@ const same = (a: Asked, b: Asked) => {
 };
 
 /** Every data type by category, as in the app: ready-made sets, a search, and a whole category at once. */
-export function TypePicker({ value, onChange, routesRequired = true }: { value: Asked; onChange: (v: Asked) => void; routesRequired?: boolean }) {
+export function TypePicker({ value, onChange, routesRequired = true, without = [] }: { value: Asked; onChange: (v: Asked) => void; routesRequired?: boolean; /** Not offered: shared already. */ without?: readonly string[] }) {
+  const offered = without.length > 0 ? REQUESTABLE.filter((t) => !without.includes(t.identifier)) : REQUESTABLE;
   const [find, setFind] = useState("");
   const [open, setOpen] = useState<string[]>([]);
   const on = (id: string) => value.types.includes(id) || value.daily.includes(id);
   const count = value.types.length + value.daily.length;
   const words = find.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = words.length ? REQUESTABLE.filter((t) => words.every((w) => `${t.name} ${GROUP_LABELS[t.group]}`.toLowerCase().includes(w))) : null;
+  const matches = words.length ? offered.filter((t) => words.every((w) => `${t.name} ${GROUP_LABELS[t.group]}`.toLowerCase().includes(w))) : null;
 
   const row = (t: HealthType) => (
     <div key={t.identifier}>
@@ -75,10 +76,10 @@ export function TypePicker({ value, onChange, routesRequired = true }: { value: 
   return (
     <div>
       <div className="biz-row" style={{ gap: 8, padding: "14px 0" }}>
-        {([["Common", COMMON], ["Everything", EVERYTHING], ["None", NOTHING]] as const).map(([label, set]) => (
+        {(without.length > 0 ? [] : ([["Common", COMMON], ["Everything", EVERYTHING], ["None", NOTHING]] as const)).map(([label, set]) => (
           <button key={label} type="button" className="biz-pill" aria-pressed={same(value, set)} onClick={() => onChange(set)}>{label}</button>
         ))}
-        <span className="biz-small biz-muted" role="status" style={{ marginLeft: "auto" }}>{count} of {REQUESTABLE.length} chosen</span>
+        <span className="biz-small biz-muted" role="status" style={{ marginLeft: "auto" }}>{count} of {offered.length} chosen</span>
       </div>
       <input className="biz-input" type="search" value={find} placeholder="Search data types" aria-label="Search data types" onChange={(e) => setFind(e.target.value)} style={{ marginBottom: 8 }} />
       {matches ? (
@@ -88,7 +89,7 @@ export function TypePicker({ value, onChange, routesRequired = true }: { value: 
         </>
       ) : (
         GROUPS.map((g) => {
-          const all = REQUESTABLE.filter((t) => t.group === g);
+          const all = offered.filter((t) => t.group === g);
           if (all.length === 0) return null;
           const chosen = all.filter((t) => on(t.identifier));
           const ids = all.map((t) => t.identifier);

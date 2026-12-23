@@ -20,6 +20,8 @@ export interface Definition {
   history: "today" | "30d" | "12m" | "all";
   /** How the business knows people: what they type, or a code it gave them. */
   known: "name" | "code";
+  /** Items asked for after people had joined, which nobody has to share; absent when there are none. */
+  optional?: string[];
 }
 
 export const HISTORY_LABELS: Record<Definition["history"], string> = { today: "From today", "30d": "30 days", "12m": "12 months", all: "Everything" };
@@ -58,6 +60,7 @@ export function parseDefinition(value: unknown): Definition {
   if (types.length + daily.length === 0) throw new InvalidInput("Choose at least one data type.");
   if (types.some((t) => daily.includes(t))) throw new InvalidInput("Choose each reading or one value a day, not both.");
   const workouts = types.includes(WORKOUT);
+  const optional = Array.isArray(v.optional) ? v.optional.filter((k): k is string => typeof k === "string" && (types.includes(k) || daily.includes(k.replace(DAILY, "")))) : [];
   return {
     types,
     daily,
@@ -66,6 +69,8 @@ export function parseDefinition(value: unknown): Definition {
     cadence: oneOf(v.cadence, ["ongoing", "once"], "cadence"),
     history: oneOf(v.history, ["today", "30d", "12m", "all"], "history"),
     known: oneOf(v.known, ["name", "code"], "known"),
+    // Left out when empty: consentVersion hashes this, and must not change for a collection that did not.
+    ...(optional.length > 0 && { optional }),
   };
 }
 
@@ -81,6 +86,7 @@ export interface Item {
 /** The data types a person sees, in order; routes right after workouts. */
 export function items(d: Definition): Item[] {
   const list: Item[] = [];
+  const extra = d.optional ?? [];
   for (const id of d.types) {
     const type = typeByIdentifier(id);
     if (!type) continue;
@@ -89,7 +95,7 @@ export function items(d: Definition): Item[] {
       key: id,
       name: type.name,
       detail: workout ? (d.workouts.length ? "With heart rate and splits" : "Time, distance and energy") : "Each reading",
-      optional: false,
+      optional: extra.includes(id),
     });
     if (workout && d.routes !== "off") {
       list.push({ key: ROUTES, name: "Workout routes", detail: "GPS maps, including near home", optional: d.routes === "optional" });
@@ -97,7 +103,7 @@ export function items(d: Definition): Item[] {
   }
   for (const id of d.daily) {
     const type = typeByIdentifier(id);
-    if (type) list.push({ key: DAILY + id, name: type.name, detail: type.aggregationStyle === "cumulative" ? "One total a day" : "One average a day", optional: false });
+    if (type) list.push({ key: DAILY + id, name: type.name, detail: type.aggregationStyle === "cumulative" ? "One total a day" : "One average a day", optional: extra.includes(DAILY + id) });
   }
   return list;
 }
@@ -112,13 +118,43 @@ export function parseKeys(d: Definition, value: unknown, name: string): string[]
 
 /** The items a person shares: at least everything required that their iPhone has. */
 export function parseSelection(d: Definition, value: unknown, unavailable: readonly string[] = []): string[] {
-  const selection = parseKeys(d, value, "selection");
+  // A route is part of a workout, and nothing without one.
+  const selection = parseKeys(d, value, "selection").filter((key, _, all) => key !== ROUTES || all.includes(WORKOUT));
   const both = selection.find((key) => unavailable.includes(key));
   if (both) throw new InvalidInput(`${both} is both in selection and unavailable.`);
   const missing = items(d).find((i) => !i.optional && !selection.includes(i.key) && !unavailable.includes(i.key));
   if (missing) throw new InvalidInput(`selection leaves out ${missing.key}, which this collection needs.`);
   if (selection.length === 0) throw new InvalidInput("selection is empty, so there is nothing to share.");
   return selection;
+}
+
+/** What is asked of people who already joined, as the form and the phone have it. */
+export type More = Pick<Definition, "types" | "daily" | "workouts" | "routes">;
+
+/** The collection with more in it, all of that optional, and the keys that are new. */
+export function widen(d: Definition, more: More): { definition: Definition; keys: string[] } {
+  if ([...more.types, ...more.daily].some((id) => d.types.includes(id) || d.daily.includes(id))) throw new InvalidInput("People share some of that already.");
+  const workouts = more.types.includes(WORKOUT);
+  const definition = parseDefinition({
+    ...d,
+    types: [...d.types, ...more.types],
+    daily: [...d.daily, ...more.daily],
+    ...(workouts && { workouts: more.workouts, routes: more.routes === "off" ? "off" : "optional" }),
+    optional: [...(d.optional ?? []), ...more.types, ...more.daily.map((id) => DAILY + id)],
+  });
+  const before = items(d).map((i) => i.key);
+  return { definition, keys: items(definition).map((i) => i.key).filter((key) => !before.includes(key)) };
+}
+
+/** The collection without `keys`, which nobody shares. */
+export function narrow(d: Definition, keys: readonly string[]): Definition {
+  return parseDefinition({
+    ...d,
+    types: d.types.filter((id) => !keys.includes(id)),
+    daily: d.daily.filter((id) => !keys.includes(DAILY + id)),
+    routes: keys.includes(ROUTES) ? "off" : d.routes,
+    optional: (d.optional ?? []).filter((key) => !keys.includes(key)),
+  });
 }
 
 /** First moment the collection asks for, in ms; null for everything. */

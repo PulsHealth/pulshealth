@@ -60,6 +60,8 @@ const Signed = ({ org }: { org: Org }) => (
 const ICONS = {
   home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
   people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7.5M18 14.5c2.5 1 4 3.5 4 6.5",
+  messages: "M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+  surveys: "M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.5 9l1.5 1.5L12.5 8M15 9.5h1M8.5 15l1.5 1.5 2.5-2.5M15 15.5h1",
   collections: "M4 7h16M4 12h16M4 17h10",
   developers: "M8 6l-6 6 6 6M16 6l6 6-6 6",
   settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M14 4v4M6 10v4M12 16v4",
@@ -72,6 +74,8 @@ const Icon = ({ name }: { name: keyof typeof ICONS }) => (
 const NAV = [
   ["home", "Home"],
   ["people", "People"],
+  ["messages", "Messages"],
+  ["surveys", "Surveys"],
   ["collections", "Collections"],
   ["developers", "Developers"],
   ["settings", "Settings"],

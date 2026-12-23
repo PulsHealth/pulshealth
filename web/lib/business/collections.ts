@@ -10,7 +10,7 @@ import { failureReason, parseServerUrl, send } from "./outbound";
 import { type Plan, PLANS } from "./plans";
 import type { Reminders } from "./reminders";
 import { TERMS_VERSION } from "./terms";
-import { collectionKey, inviteCode, newPublicId, personToken, sha256 } from "./tokens";
+import { collectionKey, displayCode, inviteCode, newPublicId, personToken, sha256 } from "./tokens";
 
 export interface Org {
   id: string;
@@ -78,6 +78,8 @@ export interface Collection {
   ethicsRef: string;
   /** When phones remind their people that data stopped; null when off. Not part of what they agreed to. */
   reminders: Reminders | null;
+  /** When a message, survey or request last changed (inbox.ts). */
+  inboxAt: number | null;
   status: "open" | "closed";
   endsAt: number | null;
   createdAt: number;
@@ -96,6 +98,7 @@ function toCollection(r: Record<string, unknown>): Collection {
     keyVersion: r.key_version as number,
     ethicsRef: r.ethics_ref as string,
     reminders: r.remind_after === null ? null : { afterDays: r.remind_after as number, repeatDays: r.remind_every as number | null },
+    inboxAt: (r.inbox_at as Date | null)?.getTime() ?? null,
     status: r.status as Collection["status"],
     endsAt: (r.ends_at as Date | null)?.getTime() ?? null,
     createdAt: (r.created_at as Date).getTime(),
@@ -154,7 +157,7 @@ export async function updateCollection(q: QueryFn, org: Org, publicId: string, i
   if (!before || isOver(before)) throw new InvalidInput("That collection is closed.");
   const c = checkInput(org, input);
   if (before.members > 0 && JSON.stringify(parseDefinition(before.definition)) !== JSON.stringify(c.definition)) {
-    throw new InvalidInput("People have joined, so what they share cannot change. Create a new collection for that.");
+    throw new InvalidInput("People have joined, so what they share cannot change here. Ask them for more data instead.");
   }
   await q(
     `UPDATE collections SET title = $2, definition = $3, ethics_ref = $4, ends_at = $5, server_url = $6,
@@ -179,15 +182,25 @@ export async function closeCollection(q: QueryFn, publicId: string): Promise<voi
 
 export const serverKey = (config: BusinessConfig, c: Pick<Collection, "id" | "keyVersion">): string => collectionKey(config.secret, c.id, c.keyVersion);
 
+function features(body: string): unknown[] {
+  try {
+    const list = (JSON.parse(body) as { features?: unknown } | null)?.features;
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Asks the business's server whether it accepts this collection's key: the call a phone makes, for nobody. */
-export async function testServer(config: BusinessConfig, c: Collection): Promise<{ ok: boolean; message: string }> {
+export async function testServer(config: BusinessConfig, c: Collection, needs?: "surveys"): Promise<{ ok: boolean; message: string }> {
   const nobody = randomUUID();
   try {
-    const { status } = await send(`${c.serverUrl}/v1/capabilities`, {
+    const { status, body } = await send(`${c.serverUrl}/v1/capabilities`, {
       method: "GET",
       headers: { Authorization: `Bearer ${personToken(serverKey(config, c), nobody)}`, "X-User-ID": nobody },
       allowPrivate: config.allowPrivate,
     });
+    if (needs && status >= 200 && status < 300 && !features(body).includes(needs)) return { ok: false, message: "Your server is too old to take answers. Update it, then try again." };
     if (status >= 200 && status < 300) return { ok: true, message: "Connected" };
     if (status === 401 || status === 403) return { ok: false, message: "Your server answered, but it does not have this key yet. Add the line above, restart the server, then test again." };
     if (status === 404) return { ok: false, message: "It answered, but not at /v1/capabilities. Check the address." };
@@ -225,7 +238,7 @@ export interface Invite {
 
 function toInvite(config: BusinessConfig, r: Record<string, unknown>): Invite {
   const kind = r.kind as Invite["kind"];
-  const code = inviteCode(config.secret, r.id as string, kind);
+  const code = inviteCode(config.secret, r.id as string, kind === "personal" && !r.short ? "long" : kind);
   return {
     id: r.id as string,
     kind,
@@ -283,8 +296,8 @@ export async function createInvites(q: QueryFn, org: Org, c: Collection, entries
   }
   const ids = entries.map(() => randomUUID());
   await q(
-    `INSERT INTO invites (id, org_id, collection_id, kind, code_hash, label, ref, person_id)
-     SELECT id, $1, $2, 'personal', decode(hash, 'hex'), label, ref, gen_random_uuid()
+    `INSERT INTO invites (id, org_id, collection_id, kind, short, code_hash, label, ref, person_id)
+     SELECT id, $1, $2, 'personal', true, decode(hash, 'hex'), label, ref, gen_random_uuid()
        FROM unnest($3::uuid[], $4::text[], $5::text[], $6::text[]) AS e(id, hash, label, ref)`,
     [org.id, c.id, ids, ids.map((id) => sha256(inviteCode(config.secret, id, "personal")).toString("hex")), entries.map((e) => e.label), entries.map((e) => e.ref)],
   );
@@ -306,7 +319,7 @@ export async function linkFor(q: QueryFn, org: Org, c: Collection, person: { per
   const config = requireBusiness();
   await q("UPDATE invites SET revoked_at = now() WHERE collection_id = $1 AND person_id = $2 AND revoked_at IS NULL", [c.id, person.personId]);
   const id = randomUUID();
-  await q("INSERT INTO invites (id, org_id, collection_id, kind, code_hash, label, ref, person_id) VALUES ($1, $2, $3, 'personal', $4, $5, $6, $7)", [
+  await q("INSERT INTO invites (id, org_id, collection_id, kind, short, code_hash, label, ref, person_id) VALUES ($1, $2, $3, 'personal', true, $4, $5, $6, $7)", [
     id, org.id, c.id, sha256(inviteCode(config.secret, id, "personal")), person.label, person.ref, person.personId,
   ]);
   const [row] = await q(`${INVITE} WHERE i.id = $1`, [id]);
@@ -337,5 +350,5 @@ export const collectionJson = (c: Collection) => ({
   types: items(parseDefinition(c.definition)).map((i) => ({ type: i.key, name: i.name, optional: i.optional })),
 });
 export const inviteJson = (i: Invite) => ({
-  id: i.id, ref: i.ref, label: i.label, url: i.url, userId: i.personId, createdAt: i.createdAt, openedAt: i.openedAt, usedAt: i.usedAt,
+  id: i.id, ref: i.ref, label: i.label, code: displayCode(i.code), url: i.url, userId: i.personId, createdAt: i.createdAt, openedAt: i.openedAt, usedAt: i.usedAt,
 });
