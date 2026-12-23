@@ -45,12 +45,12 @@ targets:
         CFBundleDisplayName: PulsHealth
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSHealthShareUsageDescription: PulsHealth reads your health data to export it, share the data you approve with request organizers, and sync it to the database you choose.
+        NSHealthShareUsageDescription: PulsHealth reads your health data to export it, share the data you approve with request organizers, and sync it to the server you choose.
         NSHealthUpdateUsageDescription: PulsHealth does not write health data.
-        # Connections → Database can read the pairing QR code a database's setup
+        # Connections → Your server can read the pairing QR code a server's setup
         # prints instead of making the user type a URL, a token and a UUID.
         # Settings also scans request QR codes. No frame is ever stored.
-        NSCameraUsageDescription: PulsHealth uses the camera to scan database pairing and data request QR codes.
+        NSCameraUsageDescription: PulsHealth uses the camera to scan server pairing and data request QR codes.
         # `puls://pair?url=…&token=…&user=…` — the same string the pairing QR
         # code encodes. Registering the scheme is what lets the iOS Camera app
         # offer "Open in PulsHealth" for that code, and lets a pairing link be
@@ -73,7 +73,7 @@ targets:
         # triggers the local-network permission prompt, hence the description.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        NSLocalNetworkUsageDescription: PulsHealth connects to the database you set up, which may be on your local network.
+        NSLocalNetworkUsageDescription: PulsHealth connects to the server you set up, which may be on your local network.
         # Background task identifiers derive from the bundle ID (Xcode expands
         # build settings in Info.plist values), matching what
         # BackgroundSyncScheduler registers, so a fork with its own bundle ID
