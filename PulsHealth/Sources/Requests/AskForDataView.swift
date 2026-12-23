@@ -21,7 +21,7 @@ struct AskForDataView: View {
 
     private struct MadeRequest: Hashable {
         let link: URL
-        let expires: Date?
+        let isOngoing: Bool
     }
 
     /// What has to be filled in before there can be a link. Who asks and why is
@@ -93,9 +93,9 @@ struct AskForDataView: View {
         // What was typed waits here until there is a link, or it is emptied.
         .onDisappear { if !isDone { save() } }
         .onChange(of: draft.mode) { problem = nil; triedToCreate = false }
-        .onChange(of: model.sharing.accountRevision) { if made?.expires == nil { made = nil } }
+        .onChange(of: model.sharing.accountRevision) { if made?.isOngoing == true { made = nil } }
         .task(id: draft.isOngoing) { if draft.isOngoing { await model.sharing.account.restore() } }
-        .navigationDestination(item: $made) { RequestLinkView(link: $0.link, expires: $0.expires) }
+        .navigationDestination(item: $made) { RequestLinkView(link: $0.link, isOngoing: $0.isOngoing) }
         .navigationDestination(isPresented: $signsIn) { UserView(account: model.sharing.account) }
     }
 
@@ -186,7 +186,7 @@ struct AskForDataView: View {
                 contact: line(draft.contact, or: DataRequest.notGiven), startDay: DataRequest.day(file.start), endDay: DataRequest.day(file.end),
                 metrics: draft.metrics.map { .init(type: $0.type, function: AggregateFunction(rawValue: $0.function)) },
                 format: file.format, destination: try file.destination())
-            made = MadeRequest(link: try request.link(), expires: request.expiresAt)
+            made = MadeRequest(link: try request.link(), isOngoing: false)
             isDone = true; problem = nil
             try model.sharing.clearDraft()
         } catch { problem = error.localizedDescription }
@@ -223,7 +223,7 @@ struct AskForDataView: View {
                 throw CollectionError(
                     "The request was created, but its link didn’t arrive. Open it in Connections to make a new one.")
             }
-            made = MadeRequest(link: link, expires: nil)
+            made = MadeRequest(link: link, isOngoing: true)
             isDone = true; problem = nil
             try model.sharing.clearDraft()
             await model.sharing.refresh()
@@ -359,9 +359,8 @@ private struct RequestedTypesPicker: View {
 struct RequestLinkView: View {
     @Environment(AppModel.self) private var model
     let link: URL
-    /// A request for a file works for a while; one for ongoing data works
-    /// until whoever asked closes it.
-    let expires: Date?
+    /// Ongoing requests are kept by the account, so this one exists already.
+    let isOngoing: Bool
     private var qr: UIImage? { RequestQRCode.image(for: link) }
     /// A link that opens only in the app says where to get it. A web address
     /// has a page that does.
@@ -379,16 +378,13 @@ struct RequestLinkView: View {
                         .frame(maxWidth: 340).clipShape(RoundedRectangle(cornerRadius: 24))
                         .accessibilityLabel("PulsHealth request QR code")
                 }
-                if let expires {
-                    Text("Works until \(expires.formatted(.dateTime.day().month(.wide)))").foregroundStyle(.secondary)
-                }
             }
             .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 20)
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
-        // It exists already: going back would only offer to create it twice.
-        .navigationBarBackButtonHidden(expires == nil)
+        // Going back would only offer to create it twice.
+        .navigationBarBackButtonHidden(isOngoing)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Done") { model.sharing.returnToConnections = UUID() }

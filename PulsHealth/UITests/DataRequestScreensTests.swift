@@ -89,6 +89,7 @@ final class DataRequestScreensTests: XCTestCase {
         capture(app, "Ask for data, only the data")
         app.buttons["askForData.continue"].tap()
         XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 5))
+        capture(app, "Your request is ready")
     }
 
     func testAskingForOngoingDataOffersNoEndDate() {
@@ -115,7 +116,9 @@ final class DataRequestScreensTests: XCTestCase {
     }
 
     /// Dates are relative, so the link stays valid; nothing about it is real.
-    private func openFileRequest(in app: XCUIApplication, server: String?, isNamed: Bool = true) throws {
+    private func openFileRequest(
+        in app: XCUIApplication, server: String?, isNamed: Bool = true, worksForDays: Double = 20
+    ) throws {
         let day = DateFormatter()
         day.calendar = Calendar(identifier: .gregorian); day.locale = Locale(identifier: "en_US_POSIX")
         day.dateFormat = "yyyy-MM-dd"
@@ -125,7 +128,7 @@ final class DataRequestScreensTests: XCTestCase {
             "contact": "coach@eastside.example", "format": "csv",
             "startDay": day.string(from: Date(timeIntervalSinceNow: -20 * 86_400)),
             "endDay": day.string(from: Date(timeIntervalSinceNow: -86_400)),
-            "expiresAt": Int64(Date(timeIntervalSinceNow: 20 * 86_400).timeIntervalSince1970 * 1000),
+            "expiresAt": Int64(Date(timeIntervalSinceNow: worksForDays * 86_400).timeIntervalSince1970 * 1000),
             "metrics": [
                 ["type": "HKQuantityTypeIdentifierStepCount", "function": "sum"],
                 ["type": "HKQuantityTypeIdentifierBodyMass"], ["type": "HKCategoryTypeIdentifierSleepAnalysis"],
@@ -140,7 +143,19 @@ final class DataRequestScreensTests: XCTestCase {
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
         app.open(try XCTUnwrap(URL(string: "puls://request?data=\(data)")))
+        guard worksForDays > 0 else { return }
         XCTAssertTrue(app.staticTexts["Share a copy of your data?"].waitForExistence(timeout: 15))
+    }
+
+    func testAnExpiredRequestSaysSo() throws {
+        let app = launchConnections()
+        try openFileRequest(in: app, server: nil, worksForDays: -1)
+        let alert = app.alerts["Request Could Not Be Opened"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 15))
+        XCTAssertTrue(alert.staticTexts["This request has expired. Ask for a new link."].exists)
+        capture(app, "Expired file request")
+        alert.buttons["OK"].tap()
+        XCTAssertFalse(app.staticTexts["Share a copy of your data?"].exists)
     }
 
     func testAFileRequestIsReviewedTypeByType() throws {

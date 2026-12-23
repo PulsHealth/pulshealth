@@ -78,8 +78,9 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
                 throw Invalid("Use only a few words each for who is asking, what it’s for and how to reach them.")
             }
         }
-        guard expiresAt > now, expiresAt < now.addingTimeInterval(366 * 86_400) else {
-            throw Invalid("This request has expired or has an invalid expiry date. Ask for a new link.")
+        guard expiresAt > now else { throw Invalid("This request has expired. Ask for a new link.") }
+        guard expiresAt < now.addingTimeInterval(366 * 86_400) else {
+            throw Invalid("The request link is damaged or unsupported.")
         }
         let range = try bounds()
         guard startDay >= "1900-01-01", endDay <= Self.day(now), range.end > range.start else {
