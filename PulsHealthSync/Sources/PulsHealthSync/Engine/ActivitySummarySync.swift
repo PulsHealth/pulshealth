@@ -251,7 +251,7 @@ extension HealthSyncEngine {
     /// Map one HKActivitySummary to a wire row. The project floor is iOS 17, so
     /// the iOS-16 optional `*Goal: HKQuantity?` accessors are used directly; a
     /// nil goal is sent as nil (the viewer falls back to a default goal).
-    private nonisolated static func row(
+    nonisolated static func row(
         from summary: HKActivitySummary, calendar: Calendar
     ) -> ActivitySummaryRow? {
         let calendar = ActivitySummaryCalendar.gregorian(calendar)

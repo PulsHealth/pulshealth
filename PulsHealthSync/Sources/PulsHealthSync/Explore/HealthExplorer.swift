@@ -215,6 +215,31 @@ public final class HealthExplorer: Sendable {
         return profile
     }
 
+    // MARK: - Activity rings
+
+    /// The rings of every day in `[from, to]` that has them, oldest first, as
+    /// the sync maps them (`HealthSyncEngine.row`) and sent nowhere. Days
+    /// before iOS 27's readable date are left out: their rings would come back
+    /// empty or partial, not as they were.
+    public func activityRings(
+        from: Date, to: Date = Date(), calendar: Calendar = .current
+    ) async throws -> [ActivitySummaryRow] {
+        try await checkAvailability()
+        let gregorian = ActivitySummaryCalendar.gregorian(calendar)
+        var start = from
+        if let since = await readableSince(for: HealthTypeCatalog.activitySummaryIdentifier) {
+            start = max(start, ReadableHistory.firstWholeDay(atOrAfter: since, calendar: gregorian))
+        }
+        guard start <= to else { return [] }
+        do {
+            return try await activitySummaries(from: start, to: to, calendar: gregorian)
+                .compactMap { HealthSyncEngine.row(from: $0, calendar: gregorian) }
+                .sorted { $0.date < $1.date }
+        } catch {
+            throw Self.wrap(error)
+        }
+    }
+
     // MARK: - Aggregate preview
 
     /// One bucket of a previewed aggregate series; `value` is nil for an
@@ -357,17 +382,24 @@ public final class HealthExplorer: Sendable {
     }
 
     /// Local midnight of every day in `[from, to]` that has an activity
-    /// summary. The predicate wants era/year/month/day components carrying
-    /// the calendar, as in `ActivitySummarySync`.
+    /// summary.
     private func activitySummaryDays(from: Date, to: Date, calendar: Calendar) async throws -> [Date] {
         let calendar = ActivitySummaryCalendar.gregorian(calendar)
+        return try await activitySummaries(from: from, to: to, calendar: calendar)
+            .compactMap { calendar.date(from: $0.dateComponents(for: calendar)) }
+    }
+
+    /// The predicate wants era/year/month/day components carrying the
+    /// (Gregorian) calendar, as in `ActivitySummarySync`.
+    private func activitySummaries(
+        from: Date, to: Date, calendar: Calendar
+    ) async throws -> [HKActivitySummary] {
         let units: Set<Calendar.Component> = [.era, .year, .month, .day]
         var startComps = calendar.dateComponents(units, from: from)
         startComps.calendar = calendar
         var endComps = calendar.dateComponents(units, from: to)
         endComps.calendar = calendar
         let predicate = HKQuery.predicate(forActivitySummariesBetweenStart: startComps, end: endComps)
-        let summaries = try await HKActivitySummaryQueryDescriptor(predicate: predicate).result(for: healthStore)
-        return summaries.compactMap { calendar.date(from: $0.dateComponents(for: calendar)) }
+        return try await HKActivitySummaryQueryDescriptor(predicate: predicate).result(for: healthStore)
     }
 }
