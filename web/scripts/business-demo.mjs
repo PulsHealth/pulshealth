@@ -113,12 +113,13 @@ async function business({ name, email, plan, title, definition, ethicsRef = "", 
     await sql.query("INSERT INTO business.invites (id, org_id, collection_id, kind, short, code_hash, label, ref, person_id) VALUES ($1, $2, $3, 'personal', true, $4, $5, $6, gen_random_uuid())", [id, org, collection, sha256(inviteCode(SECRET, id, "personal")), label, ref]);
     return `${ORIGIN}/join/${inviteCode(SECRET, id, "personal")}`;
   };
-  return { org, collection, publicId, link };
+  return { org, collection, publicId, link, everyone: `${ORIGIN}/join/${inviteCode(SECRET, group, "group")}` };
 }
+const emailOf = (name) => `${name.split(" ")[0].toLowerCase()}@example.com`;
 /** Joins, sends, and then has done so for `days` days. */
 async function person(b, name, ref, days, options = {}) {
   const phone = new PretendIphone({ link: await b.link(name, ref) });
-  await phone.join({ name, routes: options.routes ?? true });
+  await phone.join({ name, email: emailOf(name), routes: options.routes ?? true });
   await phone.sync({ days });
   const id = (await sql.query("SELECT id::text FROM business.members WHERE install_id = $1", [phone.installId])).rows[0].id;
   // The invitation went out and was used back then, too.
@@ -149,7 +150,7 @@ await sql.query("SELECT business.join_waitlist('hello@tidewater.example', 'Tidew
 const [WORKOUT, WEIGHT, FAT, STEPS] = ["HKWorkoutTypeIdentifier", "HKQuantityTypeIdentifierBodyMass", "HKQuantityTypeIdentifierBodyFatPercentage", "HKQuantityTypeIdentifierStepCount"];
 const gym = await business({
   name: "Northside Strength", email: "gym@example.com", plan: "team", title: "Share your training with your coach",
-  definition: { types: [WORKOUT, WEIGHT, FAT], daily: [STEPS], workouts: ["enhanced"], routes: "optional", cadence: "ongoing", history: "12m", known: "name" },
+  definition: { types: [WORKOUT, WEIGHT, FAT], daily: [STEPS], workouts: ["enhanced"], routes: "optional", cadence: "ongoing", history: "12m", known: "name_email" },
 });
 const people = [];
 for (const [name, ref, days, options] of [
@@ -167,6 +168,9 @@ await by.jun.change("leave");
 await sql.query("UPDATE business.members SET last_checkin_at = now() - interval '6 days', last_sent_at = now() - interval '6 days' WHERE id = $1", [by.lena.memberId]);
 await gym.link("Elio Greco", "c-1074");
 await gym.link("Hana Sato", "c-1075");
+// Two people found the link for everyone, and wait for a yes.
+await sql.query("UPDATE business.collections SET approve = true WHERE id = $1", [gym.collection]);
+for (const [name, email] of [["Bram de Vries", "bram@example.com"], ["Nadia Haddad", "nadia@example.com"]]) await new PretendIphone({ link: gym.everyone }).join({ name, email });
 
 // What the gym sent: messages, surveys, and a request for sleep.
 const inbox = (statement, params) => sql.query(statement, params);

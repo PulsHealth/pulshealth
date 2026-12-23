@@ -68,6 +68,15 @@ collection. People, collections, developers and settings sit beside it.
   characters for the link for everyone, 12 for a personal one. Case and dashes
   do not matter, O reads as 0, and I and L as 1. Wrong codes are limited per
   address.
+- **Who people are.** For each collection the business chooses what the app
+  asks for: name and email, name, email, or a participant code (Organization).
+  After someone has joined it can still change for whoever joins next, except
+  to or from codes. A typed email is not checked.
+- **Approve each person first.** A switch on the Invite page, off at first, for
+  people who join by the link for everyone. They wait, and their phone gets no
+  token for the business's server, until someone approves them on Home or
+  People, or through the API. Turning them down works like removing them. The
+  daily email counts them too.
 - **Messages.** Text to everyone in a collection or to some people. No replies.
   A message can be removed, and is deleted after a year.
 - **Surveys.** Team and Organization only. Questions are a scale, a number, a
@@ -161,13 +170,15 @@ trusts, because the page's verified name and logo come from there.
     "cadence": "ongoing", "history": "12m", "historyStart": 1766361600000, "endsAt": null, "ethicsRef": null, "server": "sync.example.com",
     "reminders": { "afterDays": 7, "repeatDays": null }
   },
-  "known": "name", "code": null, "covered": true, "consentText": null, "consentVersion": "9f2c…"
+  "known": "name", "asksName": true, "asksEmail": true, "code": null, "covered": true, "consentText": null, "consentVersion": "9f2c…"
 }
 ```
 
 `types`, `daily` and `workouts` mean what they do in a setup link. `cadence` is
-`ongoing` or `once`. `known` is `name` (ask for a name or email) or `code` (ask
-for the participant code, unless `code` is filled in). `covered` says whether
+`ongoing` or `once`. `known` is `name` or `code` (ask for the participant code,
+unless `code` is filled in). With `name`, `asksName` and `asksEmail` say which
+fields to show, and every one shown must be filled in; an app that does not know
+them asks for "name or email" in one line. `covered` says whether
 the business's plan still has a place: a covered person shares everything asked
 for, past the free plan's limits, **for this connection only**. Anyone else
 joins within their own limits.
@@ -176,8 +187,14 @@ joins within their own limits.
 
 ```json
 { "installId": "<UUID made once for this connection>", "consentVersion": "9f2c…", "adult": true,
-  "name": "Rosa Klein", "selection": ["HKWorkoutTypeIdentifier", "daily:HKQuantityTypeIdentifierStepCount"] }
+  "name": "Rosa Klein", "email": "rosa@example.com",
+  "selection": ["HKWorkoutTypeIdentifier", "daily:HKQuantityTypeIdentifierStepCount"] }
 ```
+
+Send `name` and `email` only when asked for. A missing `email` is accepted, for
+apps that do not know the field; one that cannot be an address gets a 400 whose
+`message` is for the person. Nobody checks that it is theirs, and no answer
+sends it back.
 
 `selection` is every item's `key` that the person left on. When this iPhone is too
 old to have an item, name it in `"unavailable": ["…"]` instead, required or not:
@@ -190,11 +207,20 @@ person. Keep the `memberToken` in the Keychain.
 **The connection:** `GET /v1/connection` with `Authorization: Bearer <memberToken>`
 
 ```json
-{ "status": "active", "sending": true, "pausedBy": null, "covered": true, "selection": ["…"], "agreed": ["…"],
+{ "status": "active", "waiting": false, "sending": true, "pausedBy": null, "covered": true, "selection": ["…"], "agreed": ["…"],
   "historyStart": 1766361600000, "endsAt": null, "reminders": { "afterDays": 7, "repeatDays": null },
   "inboxAt": 1797857280000,
   "server": { "url": "https://sync.example.com", "user": "<X-User-ID>", "token": "pcm_…" } }
 ```
+
+**Waiting for approval:** a business can choose to approve each person who joins
+by its one link for everyone. Until it does, `waiting` is true, `status` is
+`asked`, `sending` is false, `server.token` is empty and `covered` is false,
+which says nothing about the plan yet. `pausedBy` stays null, because a pause
+would skip the readings of that time. Keep checking in; once `waiting` is false,
+send everything from `historyStart`. Turned down is 410 `closed`. The inbox is
+empty meanwhile, pausing has no effect, and leaving works. A personal link or a
+participant code never waits.
 
 Ask before sending, at most once a minute, so that a pause or a removal is heard
 before the next reading goes. Without an answer, go on.
@@ -287,6 +313,41 @@ pause.
 | 409 `not_agreed` | The person did not choose this item when they joined. |
 | 410 `ended` | The business's plan ended. Keep the connection, within the person's own limits. For 30 days the answer also has `connection`, as above: use its `server` from then on, since the key may have been replaced while the phone was away. After that there is none; keep the last one. |
 | 429, 503 | Wait for `Retry-After`, then try again. |
+
+## A made-up business to try
+
+For trying the apps against a real viewer, and for App Review:
+`web/scripts/sample-business.mjs` makes "Sample Studio", with one collection for
+PulsHealth (it asks for a name) and one for PulsHealth Share (a name and an
+email, a survey, a daily check-in, a request for sleep, and a message that each
+new person gets seconds after joining). Both links work for any number of
+people, without approval. Its server is a second, small copy of the stack, so
+nothing a stranger sends lands beside real data:
+
+```bash
+# On the viewer's server, in server/. The script prints SQL and changes nothing itself.
+sample() { docker run --rm --env-file .env -v "$PWD/../web:/web:ro" node:24-alpine node /web/scripts/sample-business.mjs "$@"; }
+
+# 1. The test server: its own project, volume and .env (other passwords than the stack's).
+cp .env.example .env.sample    # then fill it in, and set PULS_INVITATIONS=false
+sample key >> .env.sample
+docker compose -p puls-sample --env-file .env.sample -f docker-compose.yml -f compose.sample.yml up -d ingest
+# 2. Give 127.0.0.1:8090 a public https address, then the business. The links are printed.
+sample create --server https://<test server> --url https://<viewer> | docker compose exec -T db psql -U postgres
+# 3. A sign-in link for it. --email is the address the script printed.
+make -C .. web-invite ARGS='--user 5a3b1e00-0000-4000-8000-000000000001 --email sample-studio@example.com'
+```
+
+Open each collection's Setup page and test the connection. After a change of the
+terms, run step 2 again: it signs the new version, and keeps the links and
+everyone who joined. When done:
+
+```bash
+sample remove | docker compose exec -T db psql -U postgres
+docker compose -p puls-sample --env-file .env.sample -f docker-compose.yml -f compose.sample.yml down -v
+```
+
+Whatever someone had sent is gone with the volume. Remove the public address too.
 
 ## Running it
 

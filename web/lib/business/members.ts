@@ -21,7 +21,9 @@ export interface Member {
   personId: string;
   ref: string | null;
   name: string;
-  /** What to call them: their name, else the business's ID, else ours. */
+  /** As they typed it: nobody checked that it is theirs. */
+  email: string;
+  /** What to call them: their name, else their email, the business's ID, or ours. */
   label: string;
   status: Status;
   statusSince: number;
@@ -73,7 +75,8 @@ function toMember(r: Row): Member {
     personId: r.person_id as string,
     ref: r.ref as string | null,
     name: r.name as string,
-    label: (r.name as string) || (r.ref as string | null) || (r.public_id as string),
+    email: r.email as string,
+    label: (r.name as string) || (r.email as string) || (r.ref as string | null) || (r.public_id as string),
     status: r.status as Status,
     statusSince: ms(r.status_since)!,
     covered: r.covered as boolean,
@@ -112,7 +115,7 @@ export async function memberByRef(q: QueryFn, collectionId: string, ref: string)
   return row ? toMember(row) : null;
 }
 
-export const FILTERS = ["all", "help", "active", "paused", "waiting", "gone"] as const;
+export const FILTERS = ["all", "help", "active", "paused", "waiting", "asked", "gone"] as const;
 export type Filter = (typeof FILTERS)[number];
 const FILTER_STATUSES: Record<Filter, readonly Status[] | null> = {
   all: ["active", "waiting", "quiet", "check_access", "limited", "server_refused", "paused", "done"],
@@ -120,6 +123,7 @@ const FILTER_STATUSES: Record<Filter, readonly Status[] | null> = {
   active: ["active", "done"],
   paused: ["paused"],
   waiting: ["waiting"],
+  asked: ["asked"],
   gone: ["left", "removed"],
 };
 
@@ -140,7 +144,7 @@ export async function listMembers(
   const statuses = o.status ? [o.status] : FILTER_STATUSES[o.filter ?? "all"];
   // LIKE's own wildcards are searched for as typed.
   const like = `%${(o.search ?? "").trim().toLowerCase().replace(/[\\%_]/g, "\\$&")}%`;
-  const where = `WHERE ${IN_SCOPE} AND m.status = ANY($2) AND (lower(m.name) LIKE $3 OR lower(coalesce(m.ref, '')) LIKE $3)`;
+  const where = `WHERE ${IN_SCOPE} AND m.status = ANY($2) AND (lower(m.name) LIKE $3 OR m.email LIKE $3 OR lower(coalesce(m.ref, '')) LIKE $3)`;
   const params = [collectionId, statuses, like];
   // One connection, so one after the other.
   const rows = await q<Row>(
@@ -173,7 +177,7 @@ export async function overview(q: QueryFn, collectionId: string | null): Promise
     [collectionId],
   );
   const joined = await q<{ week: string; total: string }>(
-    `SELECT w::date::text AS week, (SELECT count(*) FROM members m WHERE ${IN_SCOPE} AND m.joined_at < w + interval '7 days') AS total
+    `SELECT w::date::text AS week, (SELECT count(*) FROM members m WHERE ${IN_SCOPE} AND m.state <> 'asked' AND m.joined_at < w + interval '7 days') AS total
        FROM generate_series(date_trunc('week', now()) - interval '11 weeks', date_trunc('week', now()), interval '1 week') w ORDER BY w`,
     [collectionId],
   );
@@ -232,7 +236,7 @@ export interface Activity extends HistoryEvent {
 /** What happened last, to anyone. */
 export async function recentActivity(q: QueryFn, limit: number): Promise<Activity[]> {
   const rows = await q<{ id: string; type: string; detail: string; created_at: Date; label: string; public_id: string; collection_id: string }>(
-    `SELECT e.id, e.type, e.detail, e.created_at, coalesce(nullif(m.name, ''), m.ref, m.public_id) AS label, m.public_id, e.collection_id
+    `SELECT e.id, e.type, e.detail, e.created_at, coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id) AS label, m.public_id, e.collection_id
        FROM events e JOIN members m ON m.id = e.member_id ORDER BY e.created_at DESC LIMIT $1`,
     [limit],
   );
@@ -244,12 +248,12 @@ export interface CollectionCounts {
   help: number;
   lastSentAt: number | null;
 }
-/** The people in each collection who have not left, by the collection's id. */
+/** The people in each collection who joined and have not left, by the collection's id. */
 export async function countByCollection(q: QueryFn): Promise<Map<string, CollectionCounts>> {
   const rows = await q<{ collection_id: string; people: string; help: string; last: Date | null }>(
     `SELECT collection_id, count(*) FILTER (WHERE status <> ALL($1)) AS people, count(*) FILTER (WHERE status = ANY($2)) AS help, max(last_sent_at) AS last
        FROM members GROUP BY collection_id`,
-    [FILTER_STATUSES.gone, NEEDS_HELP],
+    [["asked", ...FILTER_STATUSES.gone!], NEEDS_HELP],
   );
   return new Map(rows.map((r) => [r.collection_id, { people: Number(r.people), help: Number(r.help), lastSentAt: ms(r.last) }]));
 }
@@ -262,6 +266,7 @@ export function memberJson(m: Member) {
     id: m.publicId,
     ref: m.ref,
     name: m.name || null,
+    email: m.email || null,
     status: m.status,
     statusSince: m.statusSince,
     joinedAt: m.joinedAt,
@@ -318,30 +323,35 @@ export async function refreshStatus(q: QueryFn, orgId: string, memberId: string,
   return after;
 }
 
-type Change = "pause" | "resume" | "leave" | "remove";
+type Change = "approve" | "pause" | "resume" | "leave" | "remove";
 
 /** What the person (from their phone) or the business (from the console or API) does. Doing it twice is harmless. */
 export async function changeMember(q: QueryFn, orgId: string, memberId: string, change: Change, by: "person" | "business"): Promise<boolean> {
   const [m] = await q<{ state: StatusFacts["state"]; paused_by: string | null }>("SELECT state, paused_by FROM members WHERE id = $1 FOR UPDATE", [memberId]);
   if (!m || m.state === "left" || m.state === "removed") return false;
-  if (change === "pause" && m.state === "joined") {
+  if (change === "approve" && m.state === "asked" && by === "business") {
+    // joined_at stays when they asked: that is what their history counts back from.
+    await q("UPDATE members SET state = 'joined' WHERE id = $1", [memberId]);
+  } else if (change === "pause" && m.state === "joined") {
     await q("UPDATE members SET state = 'paused', paused_by = $2 WHERE id = $1", [memberId, by]);
   } else if (change === "resume" && m.state === "paused" && m.paused_by === by) {
     // Whoever paused resumes: a business cannot restart what a person stopped.
     // Its silence while paused was asked for, so it does not count as quiet.
     await q("UPDATE members SET state = 'joined', paused_by = NULL, last_checkin_at = CASE WHEN last_checkin_at IS NULL THEN NULL ELSE now() END WHERE id = $1", [memberId]);
   } else if (change === "leave" || change === "remove") {
-    await q("UPDATE members SET state = $2, ended_at = now(), paused_by = NULL WHERE id = $1", [memberId, change === "leave" ? "left" : "removed"]);
+    // Someone who only asked was never there for a message sent meanwhile.
+    await q("UPDATE members SET state = $2, joined_at = CASE WHEN state = 'asked' THEN now() ELSE joined_at END, ended_at = now(), paused_by = NULL WHERE id = $1", [memberId, change === "leave" ? "left" : "removed"]);
   } else {
     return false;
   }
   await refreshStatus(q, orgId, memberId);
-  if (change === "leave" || change === "remove") await q("SELECT rebalance($1)", [orgId]);
-  await emit(q, orgId, memberId, { pause: "member.paused", resume: "member.resumed", leave: "member.left", remove: "member.removed" }[change], by);
+  if (change === "approve" || change === "leave" || change === "remove") await q("SELECT rebalance($1)", [orgId]);
+  await emit(q, orgId, memberId, { approve: "member.joined", pause: "member.paused", resume: "member.resumed", leave: "member.left", remove: "member.removed" }[change], change === "approve" ? "" : by);
   return true;
 }
 
 export const EVENT_LABELS: Record<string, string> = {
+  "member.asked": "Asked to join",
   "member.joined": "Joined",
   "member.first_data": "First data arrived",
   "member.check_access": "Marked “Check Health access”",

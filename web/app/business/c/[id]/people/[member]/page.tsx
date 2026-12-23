@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { memberAction, newLinkForMember } from "@/app/business/actions";
 import { ActionButton, CopyButton, Refresh, When } from "@/components/business/client";
 import { Console } from "@/components/business/Frame";
+import { Decide } from "@/components/business/People";
 import { Avatar, Spark, StatusMark } from "@/components/business/parts";
 import { remindersFor } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
@@ -34,12 +35,14 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const message = help?.forPerson ? helpMessage(m, org.name, fixUrl(requireBusiness(), m.id)) : null;
   const reminder = m.status === "quiet" ? reminderDue(remindersFor(c), m.lastCheckInAt) : null;
   const hidden = { member: m.id };
+  const waits = m.status === "asked";
   const details: [string, React.ReactNode][] = [
+    ...(m.email ? [["Email, as they typed it", <span key="e" style={{ overflowWrap: "anywhere" }}>{m.email}</span>] as [string, React.ReactNode]] : []),
     ["Last check-in", <When key="c" at={m.lastCheckInAt} />],
     ["Background refresh", m.backgroundRefresh === null ? "Not known" : m.backgroundRefresh ? "On" : "Off"],
     ["iOS", m.iosVersion ?? "Not known"],
     ["PulsHealth", m.appVersion ?? "Not known"],
-    ["Covered by your plan", m.covered ? "Yes" : "No"],
+    ["Covered by your plan", m.covered ? "Yes" : waits ? "Decided when you approve" : "No"],
     ["X-User-ID on your server", <span key="u" className="biz-mono biz-small">{m.personId}</span>],
   ];
 
@@ -53,9 +56,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
             <h2 style={{ fontSize: 24, lineHeight: "32px", overflowWrap: "anywhere" }}>{m.label}</h2>
             <StatusMark status={m.status} />
           </div>
-          <p className="biz-muted" style={{ marginTop: 6 }}>{m.ref && <>Your ID <span className="biz-mono">{m.ref}</span> · </>}Joined <When at={m.joinedAt} day /></p>
+          <p className="biz-muted" style={{ marginTop: 6 }}>{m.ref && <>Your ID <span className="biz-mono">{m.ref}</span> · </>}{waits ? "Asked" : "Joined"} <When at={m.joinedAt} day /></p>
         </div>
-        {!gone && (
+        {waits && <Decide member={m.id} />}
+        {!gone && !waits && (
           <div className="biz-row">
             {m.status === "paused" ? m.pausedBy === "business" && <ActionButton action={memberAction} hidden={{ ...hidden, change: "resume" }} label="Resume" /> : m.status !== "done" && <ActionButton action={memberAction} hidden={{ ...hidden, change: "pause" }} label="Pause" />}
             <Link className="biz-btn small" href={`/business/messages?to=${m.publicId}`}>Message</Link>
@@ -76,6 +80,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           )}
         </section>
       )}
+      {waits && <p className="biz-msg">They asked to join. Nothing is sent until you approve. They typed their details themselves, and PulsHealth has not checked them.</p>}
       {m.status === "paused" && <p className="biz-msg">{m.pausedBy === "business" ? "You paused this. Nothing is sent until you resume." : "They paused this in the app. Only they can resume it."}</p>}
 
       <section className="biz-panel flush">

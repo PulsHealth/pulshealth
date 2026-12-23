@@ -6,14 +6,15 @@ import { requireBusiness } from "@/lib/business/config";
 import { helpFor, helpMessage } from "@/lib/business/help";
 import { type Filter, FILTERS, fixUrl, type Member, type Overview, type Page } from "@/lib/business/members";
 import { NEEDS_HELP, STATUS_LABELS, STATUS_MEANINGS } from "@/lib/business/status";
-import { CopyButton, When } from "./client";
+import { memberAction } from "@/app/business/actions";
+import { ActionButton, CopyButton, When } from "./client";
 import { Avatar, BarChart, size, Spark, Stat, StatusMark } from "./parts";
 
 // The people of one collection, or of all of a business's: the same numbers,
 // help list and table on Home, People and a collection's own page.
 
 const PER_PAGE = 12;
-const LABELS: Record<Filter, string> = { all: "All", help: "Need help", active: "Active", paused: "Paused", waiting: "Waiting", gone: "Left" };
+const LABELS: Record<Filter, string> = { all: "All", help: "Need help", active: "Active", paused: "Paused", waiting: "Waiting for data", asked: "To approve", gone: "Left" };
 const n = (v: number) => v.toLocaleString("en-US");
 
 export interface PeopleQuery {
@@ -58,6 +59,36 @@ export function DailyChart({ o }: { o: Overview }) {
   );
 }
 
+/** People who joined by the link for everyone, and get nothing to send with until someone here says yes. */
+export function ToApprove({ o, asked, collections, all }: { o: Overview; asked: Member[]; collections: Collection[]; all: string }) {
+  if (o.counts.asked === 0) return null;
+  return (
+    <section className="biz-panel" style={{ borderColor: "var(--accent)" }}>
+      <h2>Waiting for you to approve</h2>
+      <p className="biz-muted" style={{ paddingBottom: 10 }}>Nothing is sent until you do. They typed this themselves, and PulsHealth has not checked it.</p>
+      {asked.map((m) => (
+        <div className="biz-item" key={m.id} style={{ flexWrap: "wrap" }}>
+          <Avatar label={m.label} />
+          <div className="grow">
+            <div><Link href={personHref(collections, m)} style={{ fontWeight: 600, textDecoration: "none", overflowWrap: "anywhere" }}>{m.label}</Link></div>
+            <div className="biz-small biz-muted" style={{ overflowWrap: "anywhere" }}>{m.email && m.email !== m.label && <>{m.email} · </>}Asked <When at={m.joinedAt} />{collections.length > 1 && <> · {collections.find((c) => c.id === m.collectionId)?.title}</>}</div>
+          </div>
+          <Decide member={m.id} />
+        </div>
+      ))}
+      {o.counts.asked > asked.length && <p style={{ paddingTop: 10 }}><Link className="biz-link" href={all}>See all {n(o.counts.asked)}</Link></p>}
+    </section>
+  );
+}
+export function Decide({ member }: { member: string }) {
+  return (
+    <div className="biz-row">
+      <ActionButton action={memberAction} hidden={{ member, change: "approve" }} label="Approve" className="biz-btn small primary" />
+      <ActionButton action={memberAction} hidden={{ member, change: "remove" }} label="Turn down" confirm="They cannot use this link again. Turn them down?" />
+    </div>
+  );
+}
+
 /** Who needs help: by name, or by reason once there are too many to read. */
 export function NeedsHelp({ o, help, business, collections, all }: { o: Overview; help: Member[]; business: string; collections: Collection[]; all: string }) {
   const large = o.counts.all > 100;
@@ -94,7 +125,7 @@ export function PeopleTable({ o, list, query, base, collections, codes = false, 
           </div>
           <form action={base}>
             {show !== "all" && <input type="hidden" name="show" value={show} />}
-            <input className="biz-input" type="search" name="q" defaultValue={find} placeholder={codes ? "Find a code" : "Name or your ID"} aria-label="Search people" style={{ width: 200, minHeight: 40 }} />
+            <input className="biz-input" type="search" name="q" defaultValue={find} placeholder={codes ? "Find a code" : "Name, email or your ID"} aria-label="Search people" style={{ width: 200, minHeight: 40 }} />
           </form>
         </div>
         <div className="biz-scroll">
@@ -103,9 +134,9 @@ export function PeopleTable({ o, list, query, base, collections, codes = false, 
             <tbody>
               {list.members.map((m) => (
                 <tr key={m.id}>
-                  <th scope="row"><Link href={personHref(collections, m)}>{m.label}</Link>{m.ref && m.ref !== m.label && <div className="biz-mono biz-small biz-muted" style={{ fontWeight: 400 }}>{m.ref}</div>}</th>
+                  <th scope="row"><Link href={personHref(collections, m)}>{m.label}</Link>{m.email && m.email !== m.label && <div className="biz-small biz-muted" style={{ fontWeight: 400, overflowWrap: "anywhere" }}>{m.email}</div>}{m.ref && m.ref !== m.label && <div className="biz-mono biz-small biz-muted" style={{ fontWeight: 400 }}>{m.ref}</div>}</th>
                   {several && <td>{collections.find((c) => c.id === m.collectionId)?.title}</td>}
-                  <td><StatusMark status={m.status} />{!m.covered && show !== "gone" && <div className="biz-small biz-muted">Own plan’s limits</div>}</td>
+                  <td><StatusMark status={m.status} />{!m.covered && show !== "gone" && m.status !== "asked" && <div className="biz-small biz-muted">Own plan’s limits</div>}</td>
                   <td className="nowrap"><When at={m.lastSentAt} /></td>
                   <td className="nowrap">{m.types.filter((t) => t.access === "ok").length} of {m.types.length}</td>
                   <td><Spark values={m.days} label={`Sent on ${m.days.filter((d) => d > 0).length} of the last 14 days`} /></td>

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Refresh } from "@/components/business/client";
 import { Console } from "@/components/business/Frame";
-import { DailyChart, NeedsHelp, OverviewStats, peopleHref, PeopleTable, readPeopleQuery } from "@/components/business/People";
+import { DailyChart, NeedsHelp, OverviewStats, peopleHref, PeopleTable, readPeopleQuery, ToApprove } from "@/components/business/People";
 import { BarChart } from "@/components/business/parts";
 import { isOver } from "@/lib/business/collections";
 import { listMembers, overview } from "@/lib/business/members";
@@ -18,10 +18,11 @@ export default async function PeoplePage({ params, searchParams }: { params: Pro
   const page = await requireCollectionPage((await params).id);
   const { org, collection: c, collections } = page;
   const query = readPeopleQuery(await searchParams);
-  const [o, list, help] = await read(page, async (q) => [
+  const [o, list, help, asked] = await read(page, async (q) => [
     await overview(q, c.id),
     await listMembers(q, c.id, query),
     await listMembers(q, c.id, { filter: "help", limit: 4, offset: 0 }),
+    await listMembers(q, c.id, { filter: "asked", limit: 5, offset: 0 }),
   ] as const);
   const base = `/business/c/${c.publicId}/people`;
 
@@ -35,6 +36,7 @@ export default async function PeoplePage({ params, searchParams }: { params: Pro
     >
       <Refresh />
       {isOver(c) && <p className="biz-msg">This collection is closed. Phones have stopped sending.</p>}
+      {!isOver(c) && <ToApprove o={o} asked={asked.members} collections={[c]} all={peopleHref(base, { filter: "asked" })} />}
       <OverviewStats o={o} sent={c.definition.cadence === "once"} />
       <div className="biz-cols">
         <NeedsHelp o={o} help={help.members} business={org.name} collections={[c]} all={peopleHref(base, { filter: "help" })} />

@@ -57,7 +57,7 @@ export function helpFor(m: Member): Help {
 }
 
 export function helpMessage(m: Member, business: string, fix: string): string {
-  // A name may be an email address; "Hi dana@…" reads badly.
+  // An older app's name may be an email address; "Hi dana@…" reads badly.
   const first = m.name && !m.name.includes("@") ? ` ${m.name.split(/\s+/)[0]}` : "";
   const off = m.types.filter((t) => t.access === "probably_off").map((t) => t.type);
   const what = m.status === "check_access" ? `your ${named(off)} stopped reaching ${business}` : m.status === "limited" ? `your iPhone shares only part of your history with ${business}` : `your iPhone stopped sending to ${business}`;

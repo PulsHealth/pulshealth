@@ -4,7 +4,7 @@
 // back, and it holds no token, address or name.
 
 import { CATALOG_GROUPS } from "../catalog.generated";
-import { type Definition, hasDaily, HISTORY_LABELS, InvalidInput, REQUESTABLE, WORKOUT } from "./definition";
+import { type Definition, hasDaily, HISTORY_LABELS, InvalidInput, KNOWN, KNOWN_LABELS, REQUESTABLE, WORKOUT } from "./definition";
 import type { HealthType } from "../catalog";
 
 export type Asked = Pick<Definition, "types" | "daily" | "workouts" | "routes">;
@@ -53,13 +53,14 @@ export function aiPrompt({ collection, studies = false }: { collection: boolean;
     const list = REQUESTABLE.filter((t) => t.group === key);
     return list.length ? [`${label}:`, ...list.map((t) => `- ${t.identifier}${hasDaily(t) ? " (daily)" : ""}: ${t.name}`)].join("\n") : "";
   }).filter(Boolean);
+  const known = KNOWN.filter((k) => studies || k !== "code");
   const example = {
     ...(collection ? { title: "Share your training with your coach" } : {}),
     types: [WORKOUT, "HKQuantityTypeIdentifierBodyMass"],
     daily: ["HKQuantityTypeIdentifierStepCount"],
     workouts: ["enhanced"],
     routes: "off",
-    ...(collection ? { cadence: "ongoing", history: "12m", ...(studies ? { known: "name" } : {}) } : {}),
+    ...(collection ? { cadence: "ongoing", history: "12m", known: "name_email" } : {}),
   };
   return [
     "Help me choose which Apple Health data to ask people for. I use PulsHealth. People share the data from their iPhone with my server.",
@@ -79,7 +80,7 @@ export function aiPrompt({ collection, studies = false }: { collection: boolean;
           "- title: what people see, under 60 characters.",
           '- cadence: "ongoing" or "once".',
           `- history: how far back to start. ${Object.entries(HISTORY_LABELS).map(([k, v]) => `"${k}" (${v})`).join(", ")}.`,
-          ...(studies ? ['- known: "name" if people give their name or email. "code" if I give each person a code, as a study does.'] : []),
+          `- known: how people say who they are. ${known.map((k) => `"${k}" (${KNOWN_LABELS[k].toLowerCase()})`).join(", ")}.${studies ? " Use a code when I give each person one, as a study does." : ""}`,
         ]
       : []),
     "",
@@ -89,7 +90,7 @@ export function aiPrompt({ collection, studies = false }: { collection: boolean;
   ].join("\n");
 }
 
-const CHOICES = { routes: ["off", "optional", "required"], cadence: ["ongoing", "once"], history: ["today", "30d", "12m", "all"], known: ["name", "code"] } as const;
+const CHOICES = { routes: ["off", "optional", "required"], cadence: ["ongoing", "once"], history: ["today", "30d", "12m", "all"], known: KNOWN } as const;
 
 /** Reads the assistant's answer, with or without words around the JSON. Throws InvalidInput with a sentence to show. */
 export function readAnswer(text: string): { loaded: Loaded; skipped: string[] } {

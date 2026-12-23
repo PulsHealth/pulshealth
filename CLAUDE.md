@@ -634,7 +634,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   cuts off everyone who joined; `personToken` is pinned to the same vector in
   `server/ingest/collection_keys_test.go`. What a person agreed
   to cannot change once someone joined; it only grows by optional items each person
-  accepts (`requests`, `widen` in `definition.ts`). Messages and survey questions
+  accepts (`requests`, `widen` in `definition.ts`). Someone who waits for approval (state
+  `asked`) gets no server token and counts as nobody. Messages and survey questions
   are kept here, survey answers never: they go to the business's server
   (`server/ingest/surveys.go`, `044`), and here only that someone answered (`043`). Requests to an address a business typed go through
   `outbound.ts` only. Approval is by hand on `/admin/businesses`; nothing exists
