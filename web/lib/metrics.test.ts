@@ -17,6 +17,14 @@ describe("metric semantics", () => {
     expect(isCumulative("HKQuantityTypeIdentifierTimeInDaylight")).toBe(true);
   });
 
+  it("follows HealthKit's aggregation style for every type", () => {
+    expect(isCumulative("HKQuantityTypeIdentifierInsulinDelivery")).toBe(true);
+    expect(isCumulative("HKQuantityTypeIdentifierDietaryVitaminC")).toBe(true);
+    expect(isCumulative("HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances")).toBe(false);
+    expect(isCumulative("HKQuantityTypeIdentifierRowingSpeed")).toBe(false);
+    expect(isCumulative("HKCategoryTypeIdentifierHeadache")).toBe(false);
+  });
+
   it("offers the Day view and every preset", () => {
     expect(RANGE_ORDER).toEqual(["D", "7D", "30D", "90D", "6M", "Y", "2Y", "5Y", "ALL"]);
     for (const k of RANGE_ORDER) expect(RANGES[k].key).toBe(k);

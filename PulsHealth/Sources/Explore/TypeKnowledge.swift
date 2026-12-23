@@ -91,8 +91,32 @@ extension TypeKnowledge {
     private static let articles: [String: TypeKnowledge] = {
         guard let url = Bundle.main.url(forResource: "knowledge", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let decoded = try? JSONDecoder().decode([String: TypeKnowledge].self, from: data)
+              var decoded = try? JSONDecoder().decode([String: TypeKnowledge].self, from: data)
         else { return [:] }
+        for (identifier, twin) in sameValues where decoded[identifier] == nil {
+            decoded[identifier] = TypeKnowledge(
+                identifier: identifier, categoryValues: decoded[twin]?.categoryValues)
+        }
+        decoded[menopausalState] = decoded[menopausalState] ?? TypeKnowledge(
+            identifier: menopausalState,
+            categoryValues: [(1, "menopause"), (2, "perimenopause"), (3, "none")].map {
+                CategoryValue(value: $0.0, name: $0.1)
+            })
         return decoded
     }()
+
+    /// Category types the knowledge base has no article for yet, with one
+    /// whose values are the same HealthKit enumeration, so the page and the
+    /// CSV name them instead of printing numbers.
+    private static let sameValues = [
+        "BreastPain": "Headache", "Fainting": "Headache", "LossOfSmell": "Headache",
+        "LossOfTaste": "Headache", "MemoryLapse": "Headache", "VaginalDryness": "Headache",
+        "BleedingDuringPregnancy": "MenstrualFlow", "BleedingAfterPregnancy": "MenstrualFlow",
+        "BleedingAfterMenopause": "MenstrualFlow", "HypertensionEvent": "HighHeartRateEvent",
+        "SleepApneaEvent": "HighHeartRateEvent",
+    ].reduce(into: [String: String]()) {
+        $0["HKCategoryTypeIdentifier" + $1.key] = "HKCategoryTypeIdentifier" + $1.value
+    }
+
+    private static let menopausalState = "HKCategoryTypeIdentifierMenopausalState"
 }

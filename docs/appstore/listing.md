@@ -60,7 +60,7 @@ WHAT SYNC MAKES POSSIBLE
 • Query years of history with SQL, or build your own apps and charts on top
 
 EXPLORE WHAT YOU HAVE
-Browse 80 types of health data, from sleep, heart rate and HRV to workouts, nutrition and more. See how far back each goes, and read what every measurement means.
+Browse more than 170 types of health data, from sleep, heart rate and HRV to workouts, nutrition and more. See how far back each goes, and read what every measurement means.
 
 PRIVATE AND OPEN SOURCE
 PulsHealth reads Apple Health and never changes it. No ads, no tracking. Your data goes only where you send it, and every line of code is on GitHub.
@@ -73,14 +73,15 @@ Privacy: https://pulshealth.com/privacy/
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-`[1699/4000]`
+`[1710/4000]`
 
 > The hosted PulsHealth database is not offered here: it has a waitlist and is
 > not letting anyone in yet.
 >
-> 80 is the app's own count on iOS 27 (`docs/protocol/catalog.json`). Two types
-> need iOS 18 and one needs iOS 27, so iOS 17 offers 77. Recount after a catalog
-> change.
+> "More than 170" replaced "80" when #527 added 115 types, and awaits the
+> maintainer's approval. By `docs/protocol/catalog.json` the app offers 178 types
+> on iOS 17, 190 on iOS 18, 191 from iOS 26.2, 194 on iOS 27.0 and 195 on iOS
+> 27.3. Recount after a catalog change.
 
 ## Keywords
 
@@ -159,13 +160,13 @@ types from 2026-10-02; the label is app-wide and can change before a new binary.
 |---|---|---|
 | Contact Info | Name | The optional name field the app uploads with the identity snapshot |
 | Contact Info | Email Address | The optional email field, the same way |
-| Health & Fitness | Health | Synced HealthKit samples, plus date of birth and sex from the identity snapshot |
+| Health & Fitness | Health | Synced HealthKit samples, symptoms and cycle tracking included, plus date of birth and sex from the identity snapshot |
 | Health & Fitness | Fitness | Workouts and activity rings |
 | Location | Precise Location | GPS coordinates in workout routes, when enabled |
 | Identifiers | User ID | The user UUID sent with every upload (`X-User-ID`) |
 | Identifiers | Device ID | The per-install UUID the app generates for itself (`deviceID`) |
 | User Content | Other User Content | Optional free-text note in the in-app hosted signup flow |
-| Sensitive Info | Sensitive Info | Optional biological-sex field in the synced health profile; conservatively disclosed in addition to Health |
+| Sensitive Info | Sensitive Info | Pregnancy and sexual-activity records, when the user turns those types on, and the optional biological-sex field in the synced health profile; disclosed in addition to Health |
 | Usage Data | Product Interaction | Foreground and manual sync trigger recorded with an upload |
 | Diagnostics | Other Diagnostic Data | Upload metadata, wake correlation and authenticated ingestion failure diagnostics |
 
@@ -241,7 +242,8 @@ than relying on the optional-disclosure exception. Retained GPS routes are
 Precise Location. The optional biological-sex profile field is health data;
 this submission additionally declares Sensitive Info conservatively. Apple's
 examples do not specifically name biological sex, and this is not a claim that
-sex and sexual orientation are the same category. All eleven types are linked,
+sex and sexual orientation are the same category. The cycle tracking types
+include pregnancy records, which belong under Sensitive Info as well. All eleven types are linked,
 used only for App Functionality and not tracking. Hashed emails/IPs used for
 account recovery and security remain within the declared contact/identifier
 collection; they are not used to infer location or track advertising.

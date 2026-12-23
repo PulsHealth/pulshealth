@@ -30,8 +30,11 @@ test("unverified metrics have no example invitation; own-data sign-in keeps its 
   const login = new URL(personalDashboardHref("HKQuantityTypeIdentifierRestingHeartRate"));
   assert.equal(login.pathname, "/login");
   assert.equal(login.searchParams.get("next"), "/type/HKQuantityTypeIdentifierRestingHeartRate");
-  for (const identifier of ["HKCharacteristicTypeIdentifierBloodType", "HKQuantityTypeIdentifierDietaryVitaminC", "HKCategoryTypeIdentifierHeadache"]) {
+  for (const identifier of ["HKCharacteristicTypeIdentifierBloodType", "HKQuantityTypeIdentifierNikeFuel", "HKQuantityTypeIdentifierWorkoutEffortScore"]) {
     assert.equal(new URL(personalDashboardHref(identifier)).searchParams.get("next"), "/data");
+  }
+  for (const identifier of ["HKQuantityTypeIdentifierDietaryVitaminC", "HKCategoryTypeIdentifierHeadache"]) {
+    assert.equal(new URL(personalDashboardHref(identifier)).searchParams.get("next"), `/type/${identifier}`);
   }
 });
 

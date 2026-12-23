@@ -256,7 +256,7 @@ a scanned pairing code carries plain HTTP to a public host — it is rejected
 rather than saved. `Info.plist` sets only `NSAllowsLocalNetworking`;
 `NSAllowsArbitraryLoads` is absent.
 
-### "What about the health data you can read — ECG, State of Mind, medications?"
+### "What about the health data you can read — ECG, State of Mind, symptoms, cycle tracking?"
 
 They are in the catalogue and are off unless the user turns them on, exactly
 like every other type. Enabling one triggers the iOS permission sheet for it.

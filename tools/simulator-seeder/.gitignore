@@ -1,0 +1,4 @@
+build/
+Seeder.xcodeproj/
+Info.plist
+Seeder.entitlements
