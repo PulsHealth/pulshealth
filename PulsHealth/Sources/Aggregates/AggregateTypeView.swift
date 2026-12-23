@@ -31,7 +31,7 @@ struct AggregateTypeView: View {
             } footer: {
                 if scope == .sync, !configs.contains(where: \.isDailyDefault),
                    let daily = AggregateConfig.dailyDefault(for: descriptor.identifier) {
-                    Text("Without \(daily.label.lowercased().withArticle), \(descriptor.displayName) is left out of your database’s daily metrics.")
+                    Text("Without \(daily.label.lowercased().withArticle), \(descriptor.displayName) is left out of your server’s daily metrics.")
                 }
             }
         }
@@ -54,7 +54,7 @@ struct AggregateTypeView: View {
             }
         } message: { config in
             let old = model.aggregateList(scope).configs.first { $0.id == config.id }
-            Text("This starts a new aggregate. The \(old?.label.lowercasedFirst ?? "values") already sent stays in your database.")
+            Text("This starts a new aggregate. The \(old?.label.lowercasedFirst ?? "values") already sent stays on your server.")
         }
     }
 
@@ -154,7 +154,8 @@ private struct AggregateRow: View {
         let defaultNote = config.isDailyDefault ? "Default" : nil
         guard scope == .sync else { return defaultNote.map { ($0, false) } }
         let status = model.aggregateStatus(config)
-        let text = [defaultNote, defaultNote == nil ? status.text : status.text.lowercasedFirst]
+        let line = TransportError.readable(status.text)
+        let text = [defaultNote, defaultNote == nil ? line : line.lowercasedFirst]
             .compactMap { $0 }.joined(separator: " · ")
         return (text, status.isFailure)
     }
@@ -256,7 +257,7 @@ private struct AggregateOptionsSheet: View {
                     }
                 }
             } message: {
-                Text("Every value is computed and sent again from the start. Your database replaces the ones it has.")
+                Text("Every value is computed and sent again from the start. Your server replaces the ones it has.")
             }
         }
     }
@@ -305,7 +306,7 @@ private struct AggregateOptionsSheet: View {
         let state = model.aggregateStates[configID]
         let status = AggregateStatus.progress(AggregateProgress(config: applied, state: state))
         return Section("Status") {
-            Text(status.text)
+            Text(TransportError.readable(status.text))
                 .foregroundStyle(status.isFailure ? Color.red : .primary)
             LabeledContent("Sent through", value: state?.computedThrough?.formatted(date: .abbreviated, time: .shortened) ?? "Nothing yet")
             LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).formatted())

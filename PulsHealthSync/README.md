@@ -456,7 +456,7 @@ Four safeguards handle this:
 One case goes unnoticed: a 1.4 or 1.5 install whose backfill ran under a
 30-day limit that was widened again before 1.6's first refresh. Its state
 carries no `readableSince`, so nothing says a re-sweep is due, and the older
-history stays off the server. Settings → Reset All Anchors re-reads it.
+history stays off the server. Settings → Send Everything Again re-reads it.
 
 The API exists only in the iOS 27 SDK, and CI also builds with Xcode 26.5, so
 its one call sits behind `#if compiler(>=6.4)` (Xcode 27.0 ships Swift 6.4;
@@ -653,7 +653,10 @@ but has no file for.
 
 `HealthExplorer` answers "what is in here?" for one catalog type before anyone
 decides to sync or export it — the read-only layer behind a type-browser
-screen. It owns a plain `HKHealthStore` and returns numbers, never samples.
+screen. It owns a plain `HKHealthStore` and returns numbers, never samples. For the
+types a profile does not suit it reads the few fields a page draws:
+`sleepNights`, `workoutReadings`, `moodReadings`, `ecgReadings` and
+`bloodPressureReadings`.
 
 ```swift
 let explorer = HealthExplorer()

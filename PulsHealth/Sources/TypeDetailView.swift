@@ -20,7 +20,7 @@ extension TypeSyncStatus.Activity {
     var label: String {
         switch self {
         case .idle: "Idle"
-        case .backfilling: "Backfilling"
+        case .backfilling: "Sending your history"
         case .syncing: "Syncing"
         case .failed: "Failed"
         }
@@ -109,17 +109,17 @@ struct TypeSyncDetailsSections: View {
             Button("Sync Now") {
                 Task { await model.syncOne(status.id) }
             }
-            .disabled(status.activity != .idle)
+            .disabled(status.activity.isRunning)
             Button("Send Everything Again", role: .destructive) { confirmReset = true }
                 // A reset under a running sync is undone by that run's next
                 // state write; the engine refuses it, and the button says so.
-                .disabled(status.activity != .idle)
+                .disabled(status.activity.isRunning)
                 // On the button, not the sections: a modifier on the whole
                 // builder would attach one dialog per section.
                 .confirmationDialog(
                     isActivitySummary
-                        ? "Send all \(status.descriptor.displayName) data again from the start date? Days already in your database are updated."
-                        : "Send all \(status.descriptor.displayName) data again from the start date? Your database skips what it already has.",
+                        ? "Send all \(status.descriptor.displayName) data again from the start date? Days already on your server are updated."
+                        : "Send all \(status.descriptor.displayName) data again from the start date? Your server skips what it already has.",
                     isPresented: $confirmReset, titleVisibility: .visible
                 ) {
                     Button("Send Again", role: .destructive) {
@@ -150,7 +150,7 @@ struct TypeSyncDetailsSections: View {
 
     private func errorSection(_ error: String) -> some View {
         Section("Last error") {
-            Text(error).font(.subheadline).foregroundStyle(.red)
+            Text(TransportError.readable(error)).font(.subheadline).foregroundStyle(.red)
             if let at = state.lastErrorAt {
                 LabeledContent("At", value: at.formatted(date: .abbreviated, time: .shortened))
             }
@@ -160,7 +160,7 @@ struct TypeSyncDetailsSections: View {
                         Text(paused)
                         DetailsButton(label: "About paused syncs") {
                             Text("Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours.")
-                            Text("Sync Now tries again right away. Changing the database settings also lifts the pause.")
+                            Text("Sync Now tries again right away. Changing the server settings also lifts the pause.")
                         }
                     }
                 }
@@ -190,7 +190,7 @@ struct TypeSyncDetailsSections: View {
             LabeledContent("New in last upload", value: accepted.formatted())
         }
         if let duplicates = state.lastBatchDuplicates {
-            LabeledContent("Already in database", value: duplicates.formatted())
+            LabeledContent("Already on the server", value: duplicates.formatted())
         }
         if let latency = state.lastObservedLatency {
             LabeledContent("Delay to upload", value: latency.shortDuration)
@@ -202,17 +202,17 @@ struct TypeSyncDetailsSections: View {
     @ViewBuilder private var databaseRows: some View {
         if model.serverSupportsStats {
             if let stats = model.serverStats[status.id] {
-                LabeledContent("Rows in database", value: Int(stats.rows).formatted())
+                LabeledContent("Rows on the server", value: Int(stats.rows).formatted())
                 LabeledContent("Uploads received", value: Int(stats.batches).formatted())
-                LabeledContent("Oldest in database", value: day(stats.earliest))
-                LabeledContent("Newest in database", value: day(stats.latest))
+                LabeledContent("Oldest on the server", value: day(stats.earliest))
+                LabeledContent("Newest on the server", value: day(stats.latest))
                 if let at = stats.lastBatchAt {
                     LabeledContent("Last received", value: at.relativeString)
                 }
             } else if let error = model.serverStatsError {
-                Text("Database numbers unavailable: \(error)").font(.subheadline).foregroundStyle(.secondary)
+                Text("Server numbers unavailable: \(error)").font(.subheadline).foregroundStyle(.secondary)
             } else {
-                LabeledContent("Rows in database", value: "None")
+                LabeledContent("Rows on the server", value: "None")
             }
         }
         if let at = state.lastReconcileAt {
@@ -230,7 +230,7 @@ struct TypeSyncDetailsSections: View {
     private var reconcileRow: some View {
         let running = model.reconciling.contains(status.id)
         return HStack {
-            Button(running ? "Reconciling…" : "Reconcile with Database") {
+            Button(running ? "Reconciling…" : "Reconcile with Server") {
                 Task { await model.reconcile(status.id) }
             }
             .buttonStyle(.borderless)
@@ -238,7 +238,7 @@ struct TypeSyncDetailsSections: View {
             Spacer()
             if running { ProgressView() }
             DetailsButton(label: "About reconciling") {
-                Text("Compares each month on this iPhone with your database, sends anything missing, and removes what Health no longer has.")
+                Text("Compares each month on this iPhone with your server, sends anything missing, and removes what Health no longer has.")
                 Text("A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data.")
             }
         }

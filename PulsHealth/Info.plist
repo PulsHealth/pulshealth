@@ -46,13 +46,13 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>PulsHealth uses the camera to scan database pairing and data request QR codes.</string>
+	<string>PulsHealth uses the camera to scan server pairing and data request QR codes.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>PulsHealth reads your health data to export it, share the data you approve with request organizers, and sync it to the database you choose.</string>
+	<string>PulsHealth reads your health data to export it, share the data you approve with request organizers, and sync it to the server you choose.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>PulsHealth does not write health data.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>PulsHealth connects to the database you set up, which may be on your local network.</string>
+	<string>PulsHealth connects to the server you set up, which may be on your local network.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>processing</string>

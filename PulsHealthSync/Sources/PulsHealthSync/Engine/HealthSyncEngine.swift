@@ -37,6 +37,9 @@ public struct TypeSyncStatus: Identifiable, Sendable {
         case backfilling
         case syncing
         case failed
+
+        /// A type that failed is not running: it waits for the next try.
+        public var isRunning: Bool { self == .backfilling || self == .syncing }
     }
 }
 
@@ -212,7 +215,7 @@ public actor HealthSyncEngine {
         do {
             try await store.applySavedConfiguration(config, clearAuthToken: clearAuthToken)
         } catch {
-            await eventLog.log(.error, "Database settings could not be saved: \(error.localizedDescription)")
+            await eventLog.log(.error, "Server settings could not be saved: \(error.localizedDescription)")
             return false
         }
         await destinationDidChange()
@@ -1348,7 +1351,7 @@ public actor HealthSyncEngine {
                 report.orphanDeletionsWithheld += Int(serverRows)
                 await eventLog.log(
                     .warn, type: identifier,
-                    "Not reconciled \(Self.windowLabel(window.monthStart)): Health returned no samples where the database has \(serverRows); kept them, since a type whose Health access is off reads the same way"
+                    "Not reconciled \(Self.windowLabel(window.monthStart)): Health returned no samples where the server has \(serverRows); kept them, since a type whose Health access is off reads the same way"
                 )
                 continue
             }
@@ -1825,7 +1828,7 @@ public enum SyncError: Error, LocalizedError {
         case .accessRestricted:
             return "Choose up to 5 health data types or upgrade to PulsHealth Pro to sync this selection."
         case .configurationBusy:
-            return "Database settings are being applied. Try again in a moment."
+            return "Server settings are being applied. Try again in a moment."
         case .typeBusy(let identifier):
             return "A sync or reconciliation is already running for \(identifier). Try again when it finishes."
         case .healthDataUnavailable:
@@ -1839,7 +1842,7 @@ public enum SyncError: Error, LocalizedError {
         case .readableHistoryUnknown(let name):
             return "Could not tell how much \(name) history iOS lets PulsHealth read, so nothing that could overwrite or delete server data was sent for it."
         case .reconciliationUnreadable(let name, let serverRows):
-            return "Health returned no \(name) samples, but the database has \(serverRows). A type whose Health access is off reads the same as one with no data, so nothing was deleted. Check Settings → Privacy & Security → Health → PulsHealth."
+            return "Health returned no \(name) samples, but the server has \(serverRows). A type whose Health access is off reads the same as one with no data, so nothing was deleted. Check Settings → Privacy & Security → Health → PulsHealth."
         }
     }
 }

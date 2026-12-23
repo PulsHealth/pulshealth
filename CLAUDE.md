@@ -143,7 +143,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   at launch, before any export can run (`removeAllExports()` must never run
   during one), with `ExportZipper`'s `CoordinatedZipFile…` scratch directories
   (`ExportZipTests` fails if iOS renames them); `ExportModel` clears it when
-  another export starts, on Delete Export, and on the share sheet's
+  another export starts, on New Export, and on the share sheet's
   `completed` — hence `UIActivityViewController`, not `ShareLink` (no
   completion callback). The tab exports its own `ExportDraft` (types and
   aggregates start empty each launch, independent of `appliedConfig`) and
@@ -331,7 +331,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   false`.
 - **Work the app starts itself holds a background-task assertion**
   (`BackgroundExecution.run`): observer wakes, the foreground/Sync Now pass,
-  Apply's inline backfill and Start Initial Backfill's fallback. When iOS's
+  Apply's inline backfill and Send History Now's fallback. When iOS's
   grace period ends the work is **cancelled, not frozen** (a frozen run keeps
   its types claimed): every sweep stops at a page boundary with acked anchors
   recorded and claims released, and the wake is logged `expired`. An observer
@@ -649,7 +649,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
 ## Gotchas
 
 - `HKQueryAnchor` blobs are opaque NSKeyedArchiver data — never inspect or
-  synthesize them; reset state instead (`Settings → Reset All Anchors`).
+  synthesize them; reset state instead (`Settings → Send Everything Again`).
 - A type the permission sheet will not list stays `.shouldRequest` forever, and
   requested alone it flash-dismisses the sheet — iOS 26 does this to blood
   pressure (FB22735935, fixed in iOS 27.0; the BP correlation type cannot be

@@ -209,7 +209,7 @@ struct ProView: View {
                     Text("Pro purchases are currently unavailable. You can keep using Free.")
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                    Button("Try again") { Task { await store.loadProducts() } }
+                    Button("Try Again") { Task { await store.loadProducts() } }
                 }
             }
         }
@@ -313,7 +313,7 @@ struct ProView: View {
 
     @ViewBuilder private var legalLinks: some View {
         Button("Restore") { Task { await store.restore() } }.disabled(store.isBusy)
-        Button("Redeem code") { redeemingCode = true }.disabled(store.isBusy)
+        Button("Redeem Code") { redeemingCode = true }.disabled(store.isBusy)
         Link("Terms", destination: Self.termsURL)
         Link("Privacy", destination: Self.privacyURL)
     }
@@ -370,7 +370,7 @@ struct ProView: View {
             if choices.isEmpty && !store.isBusy {
                 Text("Pro purchases are currently unavailable. You can keep using Free.")
                     .foregroundStyle(.secondary)
-                Button("Try again") { Task { await store.loadProducts() } }
+                Button("Try Again") { Task { await store.loadProducts() } }
             }
         } header: {
             Text("Choose billing")

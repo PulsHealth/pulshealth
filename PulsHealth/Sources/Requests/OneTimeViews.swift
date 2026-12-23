@@ -235,7 +235,7 @@ struct SentCopyRow: View {
                     Label("One-time copy", systemImage: "doc.on.doc").font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Menu {
-                        Button("Remove from this list", systemImage: "trash", role: .destructive) { asksToRemove = true }
+                        Button("Remove from This List", systemImage: "trash", role: .destructive) { asksToRemove = true }
                     } label: {
                         Image(systemName: "ellipsis").foregroundStyle(.secondary)
                             .frame(minWidth: 44, minHeight: 28, alignment: .trailing).contentShape(Rectangle())

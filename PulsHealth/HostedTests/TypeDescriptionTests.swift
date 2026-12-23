@@ -26,8 +26,8 @@ final class TypeDescriptionTests: XCTestCase {
     }
 
     /// Explore orders the groups itself, so a new one has to be added there.
-    @MainActor func testExploreListsEveryGroupOnce() {
-        XCTAssertEqual(ExploreView.groups.count, HealthTypeDescriptor.Group.allCases.count)
-        XCTAssertEqual(Set(ExploreView.groups), Set(HealthTypeDescriptor.Group.allCases))
+    @MainActor func testEveryGroupIsListedOnce() {
+        XCTAssertEqual(HealthTypeDescriptor.Group.inOrder.count, HealthTypeDescriptor.Group.allCases.count)
+        XCTAssertEqual(Set(HealthTypeDescriptor.Group.inOrder), Set(HealthTypeDescriptor.Group.allCases))
     }
 }

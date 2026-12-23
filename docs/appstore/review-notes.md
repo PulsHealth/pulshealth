@@ -10,7 +10,7 @@ The notes walk the reviewer through a sync to the **PulsHealth database**
 with a demo account, the app's account-based path, which App Review signs
 in to. A second, optional block covers the your-own-database path against
 the throwaway review backend of [`review-backend.md`](review-backend.md).
-(The first run and the export path in WITHOUT A DATABASE need neither.)
+(The first run and the export path in WITHOUT A SERVER need neither.)
 
 **The demo account** (maintainer only, at submission time):
 
@@ -53,9 +53,9 @@ use; the QR scanner is offered for completeness.
 ```
 WHAT THIS APP IS
 
-PulsHealth explores and exports Apple Health and syncs it to the user's database or the developer-hosted PulsHealth database. New accounts need approval; use the approved account below. Explore, Export and one-time file requests need no account. Hosted data requests require sign-in.
+PulsHealth explores and exports Apple Health and syncs it to the user's server or the developer-hosted PulsHealth server. New accounts need approval; use the approved account below. Explore, Export and one-time file requests need no account. Hosted data requests require sign-in.
 
-DEMO ACCOUNT (PulsHealth database)
+DEMO ACCOUNT (PulsHealth server)
 
   Email:    <<<DEMO_ACCOUNT_EMAIL>>>
   Password: <<<DEMO_ACCOUNT_PASSWORD>>>
@@ -68,7 +68,7 @@ HOW TO EXERCISE THE APP (about 5 minutes)
 2. On the final Health access page, tap Continue. Answer the Health permissions sheet (iOS 27 also asks which history to share; any choice works), then continue into the app.
 3. Open Connections > + > PulsHealth server > Sign in & continue.
 4. Sign in with the approved review account and tap Connect this iPhone. The app opens the connection review.
-5. Choose types and history, then tap Apply to start syncing. The connection shows its database address and status.
+5. Choose types and history, then tap Apply to start syncing. The connection shows its server address and status.
 
 ACCOUNT DELETION: Settings > Profile > "Delete Account" > "Delete my account and data". Access stops immediately; records are erased automatically. A private status link confirms completion.
 
@@ -76,21 +76,21 @@ WHAT YOU SHOULD SEE
 
 On an empty device, add a Weight entry in Apple Health, then open its connection and pull down. Samples sent rises.
 
-YOUR OWN DATABASE (optional)
+YOUR OWN SERVER (optional)
 
 Connections > + > Your server > Enter details manually: enter Server URL <<<REVIEW_SERVER_URL>>> and Token <<<REVIEW_TOKEN>>>, then Continue. Review types and history, then Apply.
 
-WITHOUT A DATABASE
+WITHOUT A SERVER
 
 Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch.
 
 PRO (optional in-app purchase)
 
-Plans: Yearly (preselected), Lifetime, Monthly at US $12/year, $24 once, $2/month. Without Pro, Settings > PulsHealth Free opens the paywall: Continue buys the selected plan; renewal terms, Restore, Redeem code, Terms (standard EULA) and Privacy are below it. Sandbox installs may get a 30-day early-user gift (Settings > Complimentary Pro); Your plan then lists the same plans under Choose billing. Free needs no purchase; hosting is separate.
+Plans: Yearly (preselected), Lifetime, Monthly at US $12/year, $24 once, $2/month. Without Pro, Settings > PulsHealth Free opens the paywall: Continue buys the selected plan; renewal terms, Restore, Redeem Code, Terms (standard EULA) and Privacy are below it. Sandbox installs may get a 30-day early-user gift (Settings > Complimentary Pro); Your plan then lists the same plans under Choose billing. Free needs no purchase; hosting is separate.
 
 WHY WE DECLARE NSAllowsLocalNetworking
 
-HTTP is allowed only for local-network databases (localhost, *.local, unqualified names, private IPs), enforced in app validation. All others require HTTPS.
+HTTP is allowed only for local-network servers (localhost, *.local, unqualified names, private IPs), enforced in app validation. All others require HTTPS.
 
 HEALTHKIT (Guideline 5.1.3)
 
@@ -100,7 +100,7 @@ HEALTHKIT (Guideline 5.1.3)
 
 CAMERA
 
-Reads QR codes for databases, requests and invitations. No frame is stored or sent.
+Reads QR codes for servers, requests and invitations. No frame is stored or sent.
 
 URL SCHEME (puls://)
 
@@ -207,7 +207,7 @@ its page first. The reviewer needs no account and no approval to join.
 - **Who sees what.** Readings go from the iPhone to the business's server. The
   developer's server gets the name or code, the types, and when and how much was
   sent (`docs/privacy-policy.md`, "Invitations from a business or a study").
-- **"Not now" on the first screen** turns the business down. Like Cancel on a
+- **"Not Now" on the first screen** turns the business down. Like Cancel on a
   setup link, it is not a pre-permission screen (5.1.1(iv)); Continue always
   leads to iOS's sheet when a type has not been asked about.
 - **Consent (5.1.3).** A study's own consent form comes before the last screen,
@@ -222,7 +222,7 @@ its page first. The reviewer needs no account and no approval to join.
 
 Into the app's temporary directory (never backed up), then to the iOS share
 sheet. The app deletes its copy when the share sheet reports completion, on
-Delete Export, when another export starts, and at every launch. The files hold
+New Export, when another export starts, and at every launch. The files hold
 the selected health data plus a manifest with the user ID, the app's random
 device ID, the time zone and row counts — no token, no database URL, and none of
 the name/e-mail/date-of-birth fields from Settings → Profile. The share sheet's
@@ -314,7 +314,7 @@ the app icon, the headline "All your health history. Every data type.", three
 benefits and plan cards in the order Yearly, Lifetime, Monthly. Yearly is
 preselected and shows its saving and per-month price, computed from StoreKit
 prices. A pinned Continue button buys the selected plan. One line under it
-states the price and whether it renews, followed by Restore, Redeem code,
+states the price and whether it renews, followed by Restore, Redeem Code,
 Terms and Privacy. Pro, Lifetime and gift users still see Your plan.
 
 A reviewer will probably not see the new paywall first. App Review installs use

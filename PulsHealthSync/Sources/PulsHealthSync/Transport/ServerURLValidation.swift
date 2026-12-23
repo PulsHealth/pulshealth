@@ -25,7 +25,7 @@ public enum ServerURLValidation {
         public var errorDescription: String? {
             switch self {
             case .empty:
-                return "Enter the database URL."
+                return "Enter the server’s URL."
             case .malformed:
                 return "That is not a valid URL."
             case .missingScheme:

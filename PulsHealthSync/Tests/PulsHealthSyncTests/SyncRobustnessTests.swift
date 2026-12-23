@@ -218,6 +218,15 @@ private let steps = "HKQuantityTypeIdentifierStepCount"
         #expect(TypeSyncStatus(descriptor: descriptor, state: state, activity: .failed).cooldownUntil == nil)
     }
 
+    /// Sync Now, Send Everything Again and Save & Apply stay off only while a
+    /// type is being sent, so a failed one can be tried again.
+    @Test func aFailedTypeIsNotRunning() {
+        #expect(TypeSyncStatus.Activity.syncing.isRunning)
+        #expect(TypeSyncStatus.Activity.backfilling.isRunning)
+        #expect(!TypeSyncStatus.Activity.failed.isRunning)
+        #expect(!TypeSyncStatus.Activity.idle.isRunning)
+    }
+
     /// Sync Now runs `.incremental` under a manual wake; a single type's Sync
     /// runs `.manual`. Both try a cooling type; nothing automatic does.
     @Test func onlyManualRunsBypassTheCooldown() async {

@@ -199,7 +199,7 @@ private struct PerformanceSettingsView: View {
             // Save & Apply commits them.
             if model.isSettingUpInitialSync {
                 Section {
-                    Text("Finish setting up your database on the Connections tab. Apply there starts the first sync with your selected types and history.")
+                    Text("Finish setting up your server on the Connections tab. Apply there starts the first sync with your selected types and history.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -271,7 +271,7 @@ struct ConnectionSyncSettingsView: View {
                     confirmBackfill = true
                 } label: {
                     HStack {
-                        Text("Start Initial Backfill")
+                        Text("Send History Now")
                         // Progress and ETA are the server page's status card;
                         // this only says why the button is disabled.
                         if model.backfillActive {
@@ -284,7 +284,7 @@ struct ConnectionSyncSettingsView: View {
                 // over the same HealthKit store (AppModel.exportBlockedByBackfill
                 // is this rule from the other side).
                 .disabled(!model.configured || model.backfillActive || model.export.isRunning)
-                Button("Reset All Anchors", role: .destructive) { confirmResetAll = true }
+                Button("Send Everything Again", role: .destructive) { confirmResetAll = true }
                     .disabled(model.anySyncActive)
             }
             if model.hasPendingSettingsChanges {
@@ -298,16 +298,16 @@ struct ConnectionSyncSettingsView: View {
             }
         }
         .navigationTitle("Sync settings")
-        .alert("Reset all anchors?", isPresented: $confirmResetAll) {
-            Button("Reset All", role: .destructive) {
+        .alert("Send everything again?", isPresented: $confirmResetAll) {
+            Button("Send Again", role: .destructive) {
                 Task { await model.resetAll() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Re-sends everything from the start date for every synced type. Your database skips what it already has.")
+            Text("Sends every synced type again from the start date. Your server skips what it already has.")
         }
-        .alert("Start initial backfill?", isPresented: $confirmBackfill) {
-            Button("Start Backfill") {
+        .alert("Send your history now?", isPresented: $confirmBackfill) {
+            Button("Send Now") {
                 Task {
                     // A changed user ID is asked about first, and is then a
                     // connection of its own with its own first sync.
@@ -317,7 +317,7 @@ struct ConnectionSyncSettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Syncs \(model.config.enabledTypes.count) data types from \(model.config.startDate.formatted(date: .abbreviated, time: .omitted)) onward.")
+            Text("Sends \(model.config.enabledTypes.count) data types from \(model.config.startDate.formatted(date: .abbreviated, time: .omitted)) onward.")
         }
     }
 }
@@ -442,8 +442,8 @@ struct ServerChangePrompt: ViewModifier {
     static func message(for change: ServerIdentityChange?) -> String {
         guard let change else { return "" }
         let what = change.serverChanged && change.userChanged
-            ? "The database and user ID changed"
-            : change.serverChanged ? "The database changed" : "The user ID changed"
+            ? "The server and user ID changed"
+            : change.serverChanged ? "The server changed" : "The user ID changed"
         return "\(what) (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is."
             + (change.serverChanged ? "" : " " + PairingConfirmation.storedOnce)
     }
@@ -567,7 +567,7 @@ struct UserView: View {
                     set: { dateOfBirth.wrappedValue = $0 }
                 ), in: ...Date(), displayedComponents: .date)
                 .environment(\.timeZone, birthdayZone)
-                Button("Clear date of birth", role: .destructive) { dateOfBirth.wrappedValue = nil }
+                Button("Clear Date of Birth", role: .destructive) { dateOfBirth.wrappedValue = nil }
             } else {
                 LabeledContent("Date of birth") {
                     Button("Add") {

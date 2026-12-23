@@ -36,8 +36,8 @@ struct OrganizerConnectionView: View {
                 Section {
                     NavigationLink("Participants", value: SyncRoute.participants(requestID))
                     if request.status == "open" {
-                        Button("Create new invitation") { Task { await rotateInvitation() } }
-                        if let invite { ShareLink("Share invitation", item: invite) }
+                        Button("Create New Invitation") { Task { await rotateInvitation() } }
+                        if let invite { ShareLink("Share Invitation", item: invite) }
                     }
                 }
                 Section {
@@ -45,14 +45,14 @@ struct OrganizerConnectionView: View {
                         NavigationLink("Your contribution · \(enrollment.status.capitalized)", value: SyncRoute.contribution(enrollment.id))
                     } else if request.status == "open" {
                         DisclosureGroup("Your contribution") {
-                            Button("Review & join") { model.sharing.invitation = CollectionInvitation(id: requestID) }
+                            Button("Review & Join") { model.sharing.invitation = CollectionInvitation(id: requestID) }
                         }
                     }
                 }
                 Section("Manage request") {
                     Button(cursor == 0 ? "Download contributions" : "Download next page") { Task { await download() } }
                     if let downloadNotice { Text(downloadNotice).font(.caption).foregroundStyle(.secondary) }
-                    if request.status == "open" { Button("Close request", role: .destructive) { close = true } }
+                    if request.status == "open" { Button("Close Request", role: .destructive) { close = true } }
                 }
             }
             if let error { Text(error).foregroundStyle(.red) }
@@ -65,7 +65,7 @@ struct OrganizerConnectionView: View {
             invite = nil; export = false; document = ContributionDocument(); cursor = 0; pendingCursor = 0; downloadNotice = nil
         }
         .confirmationDialog("Close this request?", isPresented: $close, titleVisibility: .visible) {
-            Button("Close request", role: .destructive) { Task { await closeGroup() } }
+            Button("Close Request", role: .destructive) { Task { await closeGroup() } }
         } message: { Text("This stops future contributions from everyone.") }
         .fileExporter(isPresented: $export, document: document, contentType: .plainText, defaultFilename: "contributions.ndjson") { result in
             if case .success = result { cursor = pendingCursor }
@@ -122,7 +122,7 @@ struct CollectionParticipantsView: View {
                     Text("Participant \(participant.id.uuidString.prefix(8))").font(.headline)
                     LabeledContent("Status", value: participant.status.capitalized)
                     if let ms = participant.lastReceived { Text("Last receipt \(Date(timeIntervalSince1970: ms/1000).formatted())").font(.caption) }
-                    if participant.deletionStatus == "requested" { Button("Delete contributions & confirm", role: .destructive) { deletion = participant } }
+                    if participant.deletionStatus == "requested" { Button("Delete Contributions & Confirm", role: .destructive) { deletion = participant } }
                     if participant.deletionStatus == "confirmed" { Text("Deletion confirmed").foregroundStyle(.secondary) }
                 }
             }
@@ -131,7 +131,7 @@ struct CollectionParticipantsView: View {
         }.disabled(busy).navigationTitle("Participants").task { await load() }
         .onChange(of: model.sharing.accountRevision) { participants = []; deletion = nil }
         .confirmationDialog("Delete this participant’s contributions?", isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), titleVisibility: .visible) {
-            if let deletion { Button("Delete & confirm", role: .destructive) { Task { await confirm(deletion) } } }
+            if let deletion { Button("Delete & Confirm", role: .destructive) { Task { await confirm(deletion) } } }
         } message: { Text("Server records are deleted and future uploads stop. Handle any downloaded copies separately.") }
     }
     private func load() async {
@@ -165,7 +165,7 @@ struct ConnectionDeletionView: View {
             } else {
                 Toggle("Also withdraw from future sharing", isOn: $withdraw)
                 if !withdraw { Text("Sharing continues until the organizer confirms deletion. Confirmation ends this connection.").font(.footnote).foregroundStyle(.secondary) }
-                Button("Request deletion", role: .destructive) {
+                Button("Request Deletion", role: .destructive) {
                     Task {
                         await model.sharing.requestDeletion(enrollment, withdraw: withdraw)
                         sent = model.sharing.enrollments.first { $0.id == enrollment.id }?.deletionStatus == "requested"

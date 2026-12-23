@@ -97,9 +97,9 @@ enum ExploreFixtures {
         }
     }
 
-    private static let calendar = Calendar.current
-    private static let now = Date()
-    private static func daysAgo(_ days: Int) -> Date {
+    static let calendar = Calendar.current
+    static let now = Date()
+    static func daysAgo(_ days: Int) -> Date {
         calendar.startOfDay(for: calendar.date(byAdding: .day, value: -days, to: now) ?? now)
     }
 
@@ -258,7 +258,7 @@ enum ExploreFixtures {
         profile.labelCounts = [
             .init(label: "running", count: 96, totalDurationSeconds: 96 * 41 * 60),
             .init(label: "cycling", count: 44, totalDurationSeconds: 44 * 73 * 60),
-            .init(label: "functionalStrengthTraining", count: 38, totalDurationSeconds: 38 * 35 * 60),
+            .init(label: "functional_strength_training", count: 38, totalDurationSeconds: 38 * 35 * 60),
             .init(label: "walking", count: 18, totalDurationSeconds: 18 * 48 * 60),
             .init(label: "yoga", count: 4, totalDurationSeconds: 4 * 30 * 60),
         ]

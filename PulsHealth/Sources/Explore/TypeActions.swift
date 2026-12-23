@@ -21,7 +21,7 @@ final class TypeActions {
 
     func addedToExport(_ name: String, count: Int, updated: Bool = false) {
         notice = Notice(title: updated ? "Export selection updated" : "\(name) added",
-                        detail: "\(count) types selected · export hasn’t started", destination: .export)
+                        detail: "\(count) type\(count == 1 ? "" : "s") selected · export hasn’t started", destination: .export)
     }
 
     func addedToSync() {
@@ -170,17 +170,17 @@ struct TypeDataSelectionSheet: View {
                 if scope == .sync {
                     ServerPicker()
                     Section {
-                        LabeledContent("Database", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Not connected")
+                        LabeledContent("Server", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Not connected")
                     } footer: {
                         Text(model.config.serverURL == nil
-                             ? "Choose your data now. Connect a database on Sync before applying."
-                             : "Uses this database’s current history settings.")
+                             ? "Choose your data now. Connect a server on Connections before applying."
+                             : "Uses this server’s current history settings.")
                     }
                 }
                 Section {
                     Toggle(isOn: $draft.raw) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Raw readings")
+                            Text("Raw Samples")
                             Text("Every individual measurement").font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -240,16 +240,19 @@ struct TypeDataSelectionSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    Button(scope == .export ? (wasSelected ? "Update Export Selection" : "Add to Export")
-                           : (wasSelected ? "Stage Changes" : "Add to Sync")) {
+                    Button {
                         if scope == .export { save(); return }
                         let existing = model.appliedConfig.aggregates.filter { $0.typeIdentifier == descriptor.identifier }
                         let next = draft.includesAggregates ? draft.aggregates : []
                         if !existing.isEmpty && existing != next { confirmsChanges = true }
                         else { save() }
+                    } label: {
+                        Text(scope == .export ? (wasSelected ? "Update Export Selection" : "Add to Export")
+                             : (wasSelected ? "Update Sync Selection" : "Add to Sync"))
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity)
                     .filledButtonStyle()
+                    .controlSize(.large)
                     .disabled(!canSave)
                     .accessibilityIdentifier(scope == .export ? "typeActions.selectExport" : "typeActions.stageSync")
                     if scope == .sync {
@@ -276,10 +279,10 @@ struct TypeDataSelectionSheet: View {
                 .paywallSheetSize()
             }
             .confirmationDialog("Change this type’s aggregates?", isPresented: $confirmsChanges, titleVisibility: .visible) {
-                Button("Stage Changes") { save() }
+                Button("Update Sync Selection") { save() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Changed aggregates compute a new series when applied. Values already sent stay in your database.")
+                Text("Changed aggregates compute a new series when applied. Values already sent stay on your server.")
             }
         }
     }

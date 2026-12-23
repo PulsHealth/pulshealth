@@ -29,6 +29,7 @@ final class ScreenTests: XCTestCase {
         launch("explore")
         open("Sleep Stages")
         capture("sleep")
+        scroll(to: "Values")
         app.buttons["About these values"].tap()
         XCTAssertTrue(app.staticTexts["Asleep REM"].firstMatch.waitForExistence(timeout: 5))
         capture("sleep, values explained")
@@ -39,11 +40,14 @@ final class ScreenTests: XCTestCase {
         for type in ["Heart Rate", "Sleep Stages", "Workouts"] {
             launch("explore", extra: unanalyzed)
             open(type)
+            if type == "Workouts" {
+                XCTAssertFalse(app.buttons["Chart options"].exists, "Workouts have no values chart")
+                scroll(to: "Since") // Below the time per week and the recent workouts.
+            }
             XCTAssertTrue(app.buttons["Analyze"].waitForExistence(timeout: 5), type)
             XCTAssertTrue(app.staticTexts["Since"].exists, "What is known already shows")
             capture("\(type), not analyzed")
         }
-        XCTAssertFalse(app.buttons["Chart options"].exists, "Workouts have no values chart")
 
         // A type with no known data: its description and the button, no chart.
         launch("explore", extra: unanalyzed + ["-PulsInitialType", "HKQuantityTypeIdentifierRestingHeartRate"])
@@ -80,7 +84,14 @@ final class ScreenTests: XCTestCase {
         back()
         app.staticTexts["Aggregates"].tap()
         XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["Quick choices"].tap()
+        app.buttons["Match Raw Samples"].tap()
+        app.buttons["Heart"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Heart Rate"].firstMatch.isSelected)
         capture("export, aggregates")
+        app.buttons["Heart Rate aggregates"].tap()
+        XCTAssertTrue(app.buttons["Daily maximum"].waitForExistence(timeout: 5))
+        capture("export, aggregates, menu")
     }
 
     func testProfileKeepsDeleteAccountInPlainView() {
@@ -131,6 +142,29 @@ final class ScreenTests: XCTestCase {
         app.buttons["1 y"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["No values"].waitForNonExistence(timeout: 5), "The year has values")
         capture("heart rate, a year with values")
+    }
+
+    func testPagesThatDrawTheirReadings() {
+        let pages = [
+            ("HKCategoryTypeIdentifierSleepAnalysis", "Average asleep"),
+            ("HKWorkoutTypeIdentifier", "Weekly average"),
+            ("HKDataTypeIdentifierStateOfMind", "How pleasant each entry was"),
+            ("HKDataTypeIdentifierElectrocardiogram", "Recent recordings"),
+            ("HKQuantityTypeIdentifierBloodPressureDiastolic", "mmHg, systolic over diastolic"),
+        ]
+        for (type, text) in pages {
+            launch("explore", extra: ["-PulsFixtureAllTypes", "YES", "-PulsInitialType", type])
+            XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), type)
+            // Blood pressure keeps its counts, as every other measurement does.
+            if !type.contains("BloodPressure") {
+                XCTAssertFalse(app.staticTexts["Readings per day"].exists, type)
+            }
+            let year = app.buttons["1 y"].firstMatch
+            if year.exists, year.isHittable { year.tap() }
+            capture("\(type), year")
+            app.swipeUp()
+            capture("\(type), year, lower")
+        }
     }
 
     // MARK: - Helpers

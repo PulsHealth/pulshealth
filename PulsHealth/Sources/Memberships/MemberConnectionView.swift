@@ -129,7 +129,7 @@ struct MemberConnectionView: View {
     private func actions(_ record: MemberRecord) -> some View {
         Section {
             if record.isOver {
-                Button("Remove from this list", role: .destructive) {
+                Button("Remove from This List", role: .destructive) {
                     dismiss()
                     memberships.remove(id)
                 }
@@ -145,8 +145,8 @@ struct MemberConnectionView: View {
                             .confirmationDialog(
                                 "Send what was recorded while paused?", isPresented: $asksHowToResume, titleVisibility: .visible
                             ) {
-                                Button("Send it too") { resume(skipping: false) }
-                                Button("Leave it out") { resume(skipping: true) }
+                                Button("Send It Too") { resume(skipping: false) }
+                                Button("Leave It Out") { resume(skipping: true) }
                             }
                     }
                 } else if !record.isPausedByBusiness {
