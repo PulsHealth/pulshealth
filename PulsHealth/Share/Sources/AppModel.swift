@@ -105,11 +105,10 @@ final class AppModel {
         if PreviewBusiness.isInUse, !UserDefaults.standard.bool(forKey: "PulsPreviewHealth") { return }
         #endif
         let types = selection.readAuthorizationIdentifiers.sorted()
-        // Whether it may ask for workout routes too.
-        await access.store.setConfiguration(SyncConfiguration(includeWorkoutRoutes: selection.includeWorkoutRoutes))
-        guard !types.isEmpty, await access.authorizationNeeded(for: types) else { return }
+        let routes = selection.includeWorkoutRoutes
+        guard !types.isEmpty, await access.authorizationNeeded(for: types, includeRoutes: routes) else { return }
         // Whatever the answer, joining goes on: a No shows as nothing arriving.
-        _ = try? await access.requestAuthorization(for: types)
+        _ = try? await access.requestAuthorization(for: types, includeRoutes: routes)
     }
 
     // MARK: - What a business sends
