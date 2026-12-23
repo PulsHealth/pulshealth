@@ -43,9 +43,7 @@ Read their messages and answer their questions in one inbox: how a workout felt,
 ALWAYS YOUR CHOICE
 Pause or leave anytime. Your health data and answers never pass through PulsHealth.
 
-No account. No ads. No tracking. Open source.
-
-PulsHealth Share gives no medical advice. In an emergency, call your local emergency number.
+No ads, no tracking.
 
 Collect data from others: pulshealth.com/collect-data
 Privacy: pulshealth.com/privacy
