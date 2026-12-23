@@ -7,7 +7,7 @@ import type { QueryFn } from "../db";
 import { isUuid } from "../uuid";
 import { type Collection, collectionById, isOver, type Org } from "./collections";
 import { type Definition, InvalidInput, items, type More, narrow, parseDefinition, widen, WORKOUT } from "./definition";
-import { askedRounds, hasSurveys, joinedRound, parseQuestions, parseSchedule, type Question, type Round, roundsFor, type Schedule, scheduleLabel } from "./surveys";
+import { askedRounds, canNotice, dayOver, hasSurveys, isOneTap, joinedRound, parseQuestions, parseSchedule, type Question, type Round, roundsFor, type Schedule, scheduleLabel } from "./surveys";
 
 const HERE = "('joined', 'paused', 'done')";
 const ms = (v: unknown): number | null => (v instanceof Date ? v.getTime() : null);
@@ -128,7 +128,11 @@ export function parseSurvey(org: Org, c: Collection, input: SurveyInput) {
   open(c);
   const title = input.title.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   if (!title || title.length > 120) throw new InvalidInput("Give it a title of up to 120 characters.");
-  return { title, questions: parseQuestions(input.questions), schedule: parseSchedule(input.schedule) };
+  const questions = parseQuestions(input.questions);
+  const schedule = parseSchedule(input.schedule);
+  if (schedule.when && !canNotice(schedule.when, items(parseDefinition(c.definition)))) throw new InvalidInput("People in this collection do not share the data that would tell. Choose something else to ask after.");
+  if (schedule.lockScreen && (schedule.when?.kind === "anytime" || !isOneTap(questions))) schedule.lockScreen = false;
+  return { title, questions, schedule };
 }
 
 export async function startSurvey(q: QueryFn, org: Org, c: Collection, input: SurveyInput): Promise<string> {
@@ -159,6 +163,7 @@ export const canRemind = (s: Survey, now = Date.now()): boolean => s.stoppedAt =
 export async function remindSurvey(q: QueryFn, id: string): Promise<void> {
   const s = await findSurvey(q, id);
   if (!s || s.stoppedAt !== null) throw new InvalidInput("That survey was stopped.");
+  if (s.schedule.when) throw new InvalidInput("Nobody here knows who was asked, so nobody can be reminded.");
   if (!canRemind(s)) throw new InvalidInput("They were reminded today. Try again tomorrow.");
   await q("UPDATE surveys SET reminded_at = date_trunc('milliseconds', now()) WHERE id = $1", [id]);
   await changed(q, s.collectionId);
@@ -173,8 +178,8 @@ export interface Asked {
 export async function askedPeople(q: QueryFn, s: Survey, round: Round | null): Promise<Asked[]> {
   const joining = s.schedule.repeat === "joining";
   if (!joining && round === null) return [];
-  // Until the end of its last day, wherever that ends last.
-  const before = joining ? null : new Date(Date.parse(round!.due) + 36 * 3_600_000);
+  // As roundsFor has it, so nobody counts as asked who never was.
+  const before = joining ? null : new Date(dayOver(s.schedule.repeat === "once" ? round!.due : round!.round));
   const rows = await q<{ public_id: string; label: string; answered_at: Date | null }>(
     `SELECT m.public_id, coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id) AS label, d.answered_at
        FROM members m LEFT JOIN survey_done d ON d.member_id = m.id AND d.survey_id = $1 AND d.round = $2
@@ -305,8 +310,11 @@ export async function inboxFor(q: QueryFn, org: Org, memberId: string, now = Dat
         repeats: scheduleLabel(s.schedule, true),
         rounds: roundsFor(s.schedule, { joinedAt: m.joined_at.getTime(), sentAt: s.createdAt, done: Object.fromEntries(done.filter((d) => d.survey_id === s.id).map((d) => [d.round, d.answered_at.getTime()])) }, now),
         remindedAt: s.remindedAt,
+        // The phone notices it and names the round itself. It answers to the
+        // business's server only: `done` here would say what happened to them.
+        ...(s.schedule.when && { when: s.schedule.when, lockScreen: s.schedule.lockScreen === true }),
       }))
-      .filter((s) => s.rounds.length > 0),
+      .filter((s) => s.when || s.rounds.length > 0),
   };
 }
 

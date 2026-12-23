@@ -5,8 +5,9 @@ import { inviteList, invitePerson, makeGroupLink, newLink, turnOffLink } from "@
 import { ActionButton, ActionForm, CopyButton, When } from "@/components/business/client";
 import { ApproveSwitch } from "@/components/business/ApproveSwitch";
 import { Console } from "@/components/business/Frame";
+import { ListedChoice } from "@/components/business/ListedChoice";
 import { param } from "@/lib/accounts/messages";
-import { coverage, isOver, listInvites } from "@/lib/business/collections";
+import { coverage, isOpenToAll, isOver, listInvites } from "@/lib/business/collections";
 import { KNOWN_ASKS } from "@/lib/business/definition";
 import { read, requireCollectionPage } from "@/lib/business/staff";
 import { displayCode } from "@/lib/business/tokens";
@@ -115,6 +116,10 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
               )}
             </>
           )}
+        </section>
+        <section className="biz-panel biz-stack">
+          <div><h2>Show in PulsHealth Share</h2><p className="biz-muted">The app’s first screen can list your name, your logo and this collection.</p></div>
+          <ListedChoice key={c.listed} collection={c.publicId} initial={c.listed} canAnyone={isOpenToAll(c.definition)} approve={c.approve} />
         </section>
         <section className="biz-panel biz-stack">
           <div><h2>From your own app</h2><p className="biz-muted">Create a link when someone signs up.</p></div>

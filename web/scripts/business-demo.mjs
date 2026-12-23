@@ -84,7 +84,7 @@ http
     const token = String(q.headers.authorization ?? "").replace("Bearer ", "");
     const { rows } = await sql.query("SELECT id::text, key_version FROM business.collections");
     const ok = rows.some((c) => token === personToken(collectionKey(SECRET, c.id, c.key_version), user));
-    q.resume().on("end", () => r.writeHead(ok ? 200 : 401, { "Content-Type": "application/json" }).end(JSON.stringify(ok ? { ok: true, stored: true, features: ["batches", "surveys"] } : { error: "unauthorized" })));
+    q.resume().on("end", () => r.writeHead(ok ? 200 : 401, { "Content-Type": "application/json" }).end(JSON.stringify(ok ? { ok: true, stored: true, features: ["batches", "surveys", "surveyEvents"] } : { error: "unauthorized" })));
   })
   .listen(SERVER_PORT);
 const serverUrl = `http://localhost:${SERVER_PORT}`;
@@ -169,7 +169,7 @@ await sql.query("UPDATE business.members SET last_checkin_at = now() - interval 
 await gym.link("Elio Greco", "c-1074");
 await gym.link("Hana Sato", "c-1075");
 // Two people found the link for everyone, and wait for a yes.
-await sql.query("UPDATE business.collections SET approve = true WHERE id = $1", [gym.collection]);
+await sql.query("UPDATE business.collections SET approve = true, listed = 'anyone' WHERE id = $1", [gym.collection]);
 for (const [name, email] of [["Bram de Vries", "bram@example.com"], ["Nadia Haddad", "nadia@example.com"]]) await new PretendIphone({ link: gym.everyone }).join({ name, email });
 
 // What the gym sent: messages, surveys, and a request for sleep.
@@ -183,6 +183,11 @@ const SURVEYS = [
     { kind: "text", text: "Anything sore or painful?", required: false },
   ]],
   ["Measurements", { repeat: "monthly", start: -3, dueDays: 5 }, 20, [number("Waist", "Around your belly button."), number("Hips", "At the widest point."), number("Chest")]],
+  ["How did it feel?", { repeat: "event", when: { kind: "workout" }, lockScreen: true, start: null, dueDays: 1 }, 12, [
+    { kind: "choice", text: "How did it feel?", options: ["Great", "Good", "Hard", "Too much"], multiple: false, required: true },
+    { kind: "text", text: "Anything to add?", required: false },
+  ]],
+  ["Pain or injury", { repeat: "event", when: { kind: "anytime" }, lockScreen: false, start: null, dueDays: 1 }, 11, [{ kind: "text", text: "Where does it hurt?", required: true }]],
   ["About you", { repeat: "joining", start: null, dueDays: 14 }, 25, [{ kind: "text", text: "What do you want to achieve?", required: true }, { kind: "yesno", text: "Any injuries to work around?", required: true }]],
 ];
 const day = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);

@@ -69,13 +69,15 @@ pauses (nothing is lost) until the server is updated.
   most says when someone needs help. Each collection sets when an iPhone reminds
   its person that their data stopped. Invitations have codes short enough to
   type. A business chooses how people say who they are (name, email, both or a
-  code) and may approve each person first. It can send messages, ask people who joined for more data and, on
-  Team and Organization, send surveys.
+  code) and may approve each person first, and may have a collection listed on
+  PulsHealth Share's first screen (`GET /v1/open`, `046_business_open.sql`). It can send messages, ask people who joined for more data and, on
+  Team and Organization, send surveys, also after a workout, a short night or a
+  new reading, or as a card people fill in whenever they like.
 - **Survey answers** (`POST /v1/surveys`, migration `044_survey_answers.sql`).
   People in a business's collection send their answers to the business's own
   server, which stores them in `survey_answers`. The `survey_results` view and a
-  new Grafana dashboard show them. A business's server needs this release before
-  a survey can start.
+  new Grafana dashboard show them. `047_survey_events.sql` adds what a question was asked after. A business's server
+  needs this release before a survey can start.
 - **115 more HealthKit types in the viewer**: symptoms, cycle tracking, vitamins
   and minerals, rowing, paddling, skiing and skating, wheelchair use, walking
   steadiness, lung function, insulin and more, with two new groups, Symptoms and

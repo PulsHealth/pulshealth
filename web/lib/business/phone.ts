@@ -10,7 +10,7 @@ import { isUuid } from "../uuid";
 import { type Collection, collectionById, consentVersion, coverage, hasEnded, isOver, isReady, type Org, readOrg, remindersFor, serverKey } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
-import { asksEmail, asksName, type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
+import { asksEmail, asksName, atJoining, type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
 import { findSurvey, inboxFor, requestFor, wasAsked } from "./inbox";
 import { changeMember, emit, refreshStatus } from "./members";
 import { fixCode, memberToken, newPublicId, normalizeCode, personToken, sha256 } from "./tokens";
@@ -47,14 +47,23 @@ async function load(q: QueryFn, inviteId: string): Promise<Found> {
   const [invite] = await q("SELECT * FROM invites WHERE id = $1", [inviteId]);
   const org = await readOrg(q);
   const collection = invite && (await collectionById(q, invite.collection_id as string));
-  if (!org || !collection || !invite || invite.revoked_at || hasEnded(org) || isOver(collection) || !isReady(org)) throw GONE;
+  if (!org || !collection || !invite || invite.revoked_at || !takesPeople(org, collection)) throw GONE;
   return { org, collection, definition: parseDefinition(collection.definition), invite };
 }
 
-function describe({ org, collection, definition, invite }: Found, covered: boolean) {
+/** Anyone new can join: the plan runs, the collection is open and the current terms are signed. */
+export const takesPeople = (org: Org, c: Collection): boolean => !hasEnded(org) && !isOver(c) && isReady(org);
+
+/** The business as every screen of the app shows it. */
+export function describeBusiness(org: Org) {
   const { base } = requireBusiness();
+  return { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.noticeHash ? `${base}/business/notice/${org.id}` : org.privacyUrl };
+}
+
+function describe({ org, collection, invite, ...found }: Found, covered: boolean) {
+  const definition = atJoining(found.definition);
   return {
-    business: { name: org.name, verified: true, logoUrl: org.hasLogo ? `${base}/v1/logo/${org.id}` : null, privacyUrl: org.noticeHash ? `${base}/business/notice/${org.id}` : org.privacyUrl },
+    business: describeBusiness(org),
     collection: {
       id: collection.publicId,
       title: collection.title,

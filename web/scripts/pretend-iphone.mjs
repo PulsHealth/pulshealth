@@ -32,6 +32,13 @@ const route = (workout) => ({
   route: { workoutUUID: workout.uuid, points: Array.from({ length: 30 }, (_, i) => ({ t: workout.start + i * 10_000, lat: i / 5000, lon: i / 5000, alt: 0, hAcc: 5, vAcc: 5, speed: 3, course: 45 })) },
 });
 
+/** What a question was asked after, with times and a name where there would be some. */
+function about({ kind }, now) {
+  if (kind === "workout") return { kind, start: now - 3_600_000, end: now - 600_000, id: randomUUID(), name: "running" };
+  if (kind === "shortSleep") return { kind, start: now - 8 * 3_600_000, end: now - 3 * 3_600_000 };
+  return { kind };
+}
+
 export class PretendIphone {
   /** @param {{ link: string, base?: string, installId?: string, fetch?: typeof fetch }} options */
   constructor({ link, base, installId = randomUUID(), fetch: send = fetch }) {
@@ -86,17 +93,19 @@ export class PretendIphone {
   }
   /**
    * Answers one round of a survey: to the business's server, and once that
-   * has it, to PulsHealth only that it was answered.
+   * has it, to PulsHealth only that it was answered. One with `when` has no
+   * rounds: the phone names it, says what it is about, and tells PulsHealth nothing.
    */
-  async answerSurvey(survey, round, { answeredAt = Date.now(), person = "Pretend Person" } = {}) {
+  async answerSurvey(survey, round = { round: `${survey.when.kind === "anytime" ? "log" : "event"}-${randomUUID()}` }, { answeredAt = Date.now(), person = "Pretend Person" } = {}) {
     const { server } = this.connection;
     const value = { scale: (q) => q.max - 2, number: () => 82, text: () => "All good.", yesno: () => true, choice: (q) => [q.options[0]] };
     const response = await this.send(`${server.url}/v1/surveys`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${server.token}`, "X-User-ID": server.user },
-      body: JSON.stringify({ id: randomUUID(), survey: survey.id, title: survey.title, round: round.round, person, answeredAt, answers: survey.questions.map((q) => ({ id: q.id, text: q.text, kind: q.kind, value: value[q.kind](q) })) }),
+      body: JSON.stringify({ id: randomUUID(), survey: survey.id, title: survey.title, round: round.round, person, answeredAt, ...(survey.when && { about: about(survey.when, answeredAt) }), answers: survey.questions.map((q) => ({ id: q.id, text: q.text, kind: q.kind, value: value[q.kind](q) })) }),
     });
     if (!response.ok) throw new Error(`${server.url} did not take the answers: ${response.status}`);
+    if (survey.when) return this.connection;
     this.connection = await this.call("POST", `/connection/surveys/${survey.id}/done`, { round: round.round, answeredAt });
     return this.connection;
   }
@@ -209,8 +218,8 @@ if (import.meta.main) {
     const today = new Date().toISOString().slice(0, 16);
     for (const s of inbox.surveys) {
       const open = s.rounds.filter((r) => r.answeredAt === null && r.opens <= today).pop();
-      console.log(`  Survey: ${s.title}, ${open ? "open" : "nothing to answer now"}`);
-      if (open && o.answer) await phone.answerSurvey(s, open, { person: o.name });
+      console.log(`  Survey: ${s.title}, ${s.when ? s.repeats.toLowerCase() : open ? "open" : "nothing to answer now"}`);
+      if ((open || s.when) && o.answer) await phone.answerSurvey(s, open, { person: o.name });
     }
     if (o.then) await phone.change(o.then);
     console.log(`Status: ${phone.connection.status}`);

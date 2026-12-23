@@ -82,7 +82,7 @@
           },
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT answered_at AS \"Answered\", coalesce(nullif(person, ''), user_id::text) AS \"Person\", CASE round WHEN 'joined' THEN 'After joining' ELSE round END AS \"Round\", question AS \"Question\", answer AS \"Answer\" FROM survey_results WHERE survey::text = '${survey}' AND $__timeFilter(answered_at) ORDER BY answered_at DESC, user_id, position",
+          "rawSql": "SELECT answered_at AS \"Answered\", coalesce(nullif(person, ''), user_id::text) AS \"Person\", CASE WHEN about_kind = 'workout' THEN 'After a workout' || coalesce(': ' || about_name, '') WHEN about_kind = 'shortSleep' THEN 'After a short night' WHEN about_kind = 'noWorkout' THEN 'After days without a workout' WHEN about_kind = 'reading' THEN 'After a new reading' WHEN round LIKE 'event-%' THEN 'After an event' WHEN round LIKE 'log-%' THEN 'Logged' WHEN round = 'joined' THEN 'After joining' ELSE round END AS \"Round\", question AS \"Question\", answer AS \"Answer\" FROM survey_results WHERE survey::text = '${survey}' AND $__timeFilter(answered_at) ORDER BY answered_at DESC, user_id, position",
           "refId": "A"
         }
       ],

@@ -9,6 +9,8 @@ export interface Group {
   /** The collection's public id. */
   id: string;
   title: string;
+  /** What its people share: only that can set off a question. */
+  shares: { key: string; name: string }[];
   people: { id: string; label: string }[];
 }
 /** `people`: `mem_` ids, or null for everyone. */

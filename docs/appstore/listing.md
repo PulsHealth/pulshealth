@@ -33,7 +33,7 @@ Sync & Export Your Health Data
 
 ## Promotional text
 
-Limit 170. Prepared for 2.7; awaiting the maintainer’s approval.
+Limit 170. Approved for 2.7 on 2026-12-23.
 
 ```
 Export Apple Health data to CSV or JSON in a few taps, or keep it synced to your own database. Then chart it, query it, or ask AI about it.
@@ -78,8 +78,7 @@ Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 > The hosted PulsHealth database is not offered here: it has a waitlist and is
 > not letting anyone in yet.
 >
-> "More than 170" replaced "80" when #527 added 115 types, and awaits the
-> maintainer's approval. By `docs/protocol/catalog.json` the app offers 178 types
+> "More than 170" replaced "80" when #527 added 115 types. By `docs/protocol/catalog.json` the app offers 178 types
 > on iOS 17, 190 on iOS 18, 191 from iOS 26.2, 194 on iOS 27.0 and 195 on iOS
 > 27.3. Recount after a catalog change.
 

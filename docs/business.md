@@ -77,12 +77,25 @@ collection. People, collections, developers and settings sit beside it.
   token for the business's server, until someone approves them on Home or
   People, or through the API. Turning them down works like removing them. The
   daily email counts them too.
+- **Show in PulsHealth Share.** On the Invite page, off at first: the first
+  screen of PulsHealth Share can list a collection, either for anyone to join by
+  its link for everyone, or for people who need a code from the business. The
+  list holds the business's name, logo and privacy notice, the collection's title
+  and its data types. A collection with participant codes, or that takes one
+  delivery, can only be listed as needing a code.
 - **Messages.** Text to everyone in a collection or to some people. No replies.
   A message can be removed, and is deleted after a year.
 - **Surveys.** Team and Organization only. Questions are a scale, a number, a
   text, a choice, or yes or no. A survey is asked once, every day, week or
   month, or when someone joins. The page shows who answered and when, never what they
   answered, and can remind those who have not.
+- **After something happens.** A survey can also be asked after a workout, a
+  short night, days without a workout or a new reading, or be a card people fill
+  in whenever they like. The iPhone notices it, so only data the collection asks
+  for can set one off, and not a type that arrives all day. When the first
+  question takes one tap (yes or no, or one of at most 4 choices) and the others
+  are optional, the business may allow answering on the lock screen. PulsHealth
+  does not learn that one was asked or answered, so its page shows no names.
 - **Ask for more data.** On an open, ongoing collection, one request at a time.
 - **Contact.** `/business/contact` emails the operator and stores nothing.
 
@@ -141,6 +154,17 @@ readings: `POST /v1/surveys`
 earlier answers. A server that takes them names `surveys` in the `features` of
 `GET /v1/capabilities`; the website checks that before it lets a survey start.
 
+A survey asked after something happened has a `round` of `event-<UUID>`, one the
+person logged `log-<UUID>`, and both may say what it is about. All but `kind` may
+be missing; `id` is the workout's, as this server has it:
+
+```json
+{ "round": "event-5b0c…", "about": { "kind": "workout", "start": 1797850000000, "end": 1797853600000, "id": "<UUID>", "name": "running" } }
+```
+
+`kind` is `workout`, `shortSleep`, `noWorkout`, `reading` or `anytime`. A server
+that takes these also names `surveyEvents`, which is checked in the same way.
+
 The PulsHealth server keeps them in `survey_answers`. The view `survey_results`
 has one row for each answer, and Grafana's **Survey answers** dashboard shows it.
 
@@ -156,6 +180,18 @@ milliseconds since 1970, errors as `{"error": code, "message": text for a person
 An invitation link is `https://<viewer>/join/<code>`; the page also opens
 `puls://join?code=<code>&host=<viewer host>`. An app must accept only a host it
 trusts, because the page's verified name and logo come from there.
+
+**Who can be joined:** `GET /v1/open`, without a token and the same for everyone:
+
+```json
+{ "open": [{ "code": "7KQ2M4XY", "business": { "name": "Northside Strength", "verified": true, "logoUrl": null, "privacyUrl": "https://…" },
+             "title": "Share your training with your coach", "detail": "Workouts, body weight and steps" }] }
+```
+
+At most 50, by name, up to a minute old. `code` opens like a typed one; without
+it, people need a code from the business, which is never in the answer. `detail`
+has at most 60 characters. A collection whose plan has no place left is not
+listed for anyone to join.
 
 **Read it:** `GET /v1/join/{code}`
 
@@ -287,9 +323,18 @@ nothing. When it differs from the last one seen, ask
 - A question's `kind` is `scale`, `number`, `text`, `choice` or `yesno`. Skip a
   survey with a kind the app does not know, and say that it needs an update.
 - `rounds` holds the answered ones of the last 90 days, the open ones and those
-  of the next 60. `opens` and `due` are wall-clock times for the phone's own
+  of the next 60. A repeating survey starts with the day the person joined.
+  `opens` and `due` are wall-clock times for the phone's own
   zone; a round is open until the end of the day `due`. The phone can set its
   notifications ahead from this list. Fetch it at least once a week.
+- A survey with `when` has no `rounds`: the phone notices the moment itself, asks
+  until the end of the next day, and names the round. `when` is
+  `{"kind": "workout"}`, `{"kind": "shortSleep", "hours": 6}`,
+  `{"kind": "noWorkout", "days": 5}`, `{"kind": "reading", "type": "HK…"}` or
+  `{"kind": "anytime"}`. `workout` and `noWorkout` may also have `minutes` (only
+  workouts at least this long) and `activities` (only these, by the names workouts
+  are sent with). `lockScreen` says whether its first question may be shown
+  and answered on the lock screen.
 - A `remindedAt` newer than the last one shown means: remind the person once.
 
 **Answer a request:** `POST /v1/connection/request` with
@@ -300,7 +345,8 @@ at `historyStart`. 410 `closed` means the business withdrew it.
 **After answering a survey** on the business's server:
 `POST /v1/connection/surveys/<survey id>/done` with
 `{"round": "2026-12-18", "answeredAt": 1797857280000}`. Any other field is refused,
-so an answer can never be stored here.
+so an answer can never be stored here. Not for a survey with `when`: that would say
+what happened to the person.
 
 `POST /v1/connection/pause`, `/resume` and `/leave` do what the person taps.
 Leaving works even after the plan ended. Whoever paused resumes: neither the business nor the person can undo the other's
@@ -321,8 +367,9 @@ pause.
 For trying the apps against a real viewer, and for App Review:
 `web/scripts/sample-business.mjs` makes "Sample Studio", with one collection for
 PulsHealth (it asks for a name) and one for PulsHealth Share (a name and an
-email, a survey, a daily check-in, a request for sleep, and a message that each
-new person gets seconds after joining). Both links work for any number of
+email, a survey, a daily check-in, a question after each workout that the lock
+screen can answer, a card to log pain, and seconds after joining a message and a
+request for sleep, which the invitation leaves out). Both links work for any number of
 people, without approval. Its server is a second, small copy of the stack, so
 nothing a stranger sends lands beside real data:
 
@@ -341,7 +388,8 @@ make -C .. web-invite ARGS='--user 5a3b1e00-0000-4000-8000-000000000001 --email 
 ```
 
 Open each collection's Setup page and test the connection. After a change of the
-terms, run step 2 again: it signs the new version, and keeps the links and
+terms or of the script, run step 2 again: it signs the current version, updates
+what is asked, and keeps the links and
 everyone who joined. When done:
 
 ```bash
