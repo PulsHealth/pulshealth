@@ -53,11 +53,14 @@ struct AggregateBucketing: Sendable {
     /// Bucket-aligned chunks covering [from, to), each at most `maxBuckets`
     /// buckets so years of small buckets never become one giant query/upload.
     /// `to` is expected to be a bucket boundary; `from` is floored to one.
+    /// The sync starts at its anchor, so nothing earlier is covered; a caller
+    /// that only takes the grid from the anchor passes `beforeAnchor`.
     func chunks(
-        from: Date, to: Date, maxBuckets: Int = AggregateSchedule.maxBucketsPerChunk
+        from: Date, to: Date, beforeAnchor: Bool = false,
+        maxBuckets: Int = AggregateSchedule.maxBucketsPerChunk
     ) -> [DateInterval] {
-        guard to > anchor, from < to else { return [] }
-        let first = max(0, index(of: max(from, anchor)))
+        guard from < to, beforeAnchor || to > anchor else { return [] }
+        let first = index(of: beforeAnchor ? from : max(from, anchor))
         let end = index(of: to) // `to` is a boundary: the bucket starting there is excluded
         guard end > first else { return [] }
         var out: [DateInterval] = []
