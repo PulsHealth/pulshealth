@@ -21,6 +21,8 @@ final class ShareScreensTests: XCTestCase {
         for _ in 0..<6 where !element.isHittable { app.swipeUp() }
     }
 
+    private func badge(_ tab: XCUIElement) -> String { tab.value as? String ?? "" }
+
     /// One that anyone can open, and one that needs a code.
     func testTheListLeadsToAnInvitation() {
         let app = launch()
@@ -70,9 +72,11 @@ final class ShareScreensTests: XCTestCase {
         app.buttons["invitation.continue"].tap()
         let name = app.textFields["invitation.knownAs"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
+        let email = app.textFields["invitation.email"]
+        XCTAssertLessThan(
+            email.frame.maxY, app.buttons["invitation.identity.continue"].frame.minY, "Both fields show above the keyboard")
         name.tap()
         name.typeText("Rosa Klein")
-        let email = app.textFields["invitation.email"]
         email.tap()
         email.typeText("rosa@example")
         XCTAssertFalse(app.buttons["invitation.identity.continue"].isEnabled, "Not an address yet")
@@ -92,6 +96,9 @@ final class ShareScreensTests: XCTestCase {
         let app = launch()
         join(app, capturing: true)
         capture(app, "05 Inbox")
+        let inbox = app.tabBars.buttons["Inbox"]
+        XCTAssertNotNil(badge(inbox).rangeOfCharacter(from: .decimalDigits), "It counts what waits")
+        app.buttons["quick.Good"].tap()
 
         scroll(to: app.buttons["survey.start"], in: app)
         app.buttons["survey.start"].tap()
@@ -109,6 +116,7 @@ final class ShareScreensTests: XCTestCase {
         app.buttons["survey.next"].tap()
         let number = app.textFields["survey.number"]
         XCTAssertTrue(number.waitForExistence(timeout: 5))
+        number.typeText("78.5")
         capture(app, "08 A measurement")
         app.buttons["survey.skip"].tap()
         app.buttons["OK"].tap()
@@ -133,6 +141,8 @@ final class ShareScreensTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Log anytime"].waitForExistence(timeout: 10))
         scroll(to: app.staticTexts["Messages"], in: app)
         capture(app, "13 Inbox with nothing to do")
+        let empty = expectation(for: NSPredicate { _, _ in self.badge(inbox).isEmpty }, evaluatedWith: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [empty], timeout: 5), .completed, "Still \(badge(inbox)) with nothing to do")
         app.tabBars.buttons["Sharing"].tap()
         XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Sleep"].waitForExistence(timeout: 5), "What was added is listed")

@@ -18,6 +18,9 @@ final class PreviewBusiness: URLProtocol {
     /// The rounds that were answered, and whether the request for more was.
     nonisolated(unsafe) private static var answered: [String: Int] = [:]
     nonisolated(unsafe) private static var hasRequest = true
+    /// When the messages were sent is told from here. Told from now, a message
+    /// that was read would be new again with every check-in.
+    private static let started = Date()
     /// Moves with every change to the inbox.
     nonisolated(unsafe) private static var inboxAt = 1
     /// The answers its own server got.
@@ -125,7 +128,7 @@ final class PreviewBusiness: URLProtocol {
     /// Only PulsHealth Share asks for it.
     private static var inbox: [String: Any] {
         let now = Date()
-        func ago(_ hours: Double) -> Int { Int(now.addingTimeInterval(-hours * 3_600).timeIntervalSince1970) * 1_000 }
+        func ago(_ hours: Double) -> Int { Int(started.addingTimeInterval(-hours * 3_600).timeIntervalSince1970) * 1_000 }
         func day(_ days: Double) -> String {
             let format = DateFormatter()
             format.locale = Locale(identifier: "en_US_POSIX")

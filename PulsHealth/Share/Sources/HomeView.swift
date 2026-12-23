@@ -175,6 +175,7 @@ struct SharingView: View {
                     Text(verbatim: record.business).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
                     if record.invitation.business.verified {
                         Text("\(Image(systemName: "checkmark.seal.fill")) Verified").font(.footnote).foregroundStyle(.tint)
+                            .accessibilityLabel("Verified")
                     }
                 }
             }

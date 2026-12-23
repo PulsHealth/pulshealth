@@ -428,16 +428,19 @@ struct QuestionInput: View {
                 TextField("0", text: text)
                     .keyboardType(.decimalPad)
                     .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    .multilineTextAlignment(question.unit == nil ? .center : .trailing)
+                    .multilineTextAlignment(.center)
+                    .fixedSize() // As wide as the number, so that its unit stays next to it.
                     .focused($isTyping)
                     .onAppear { isTyping = true }
                     .accessibilityIdentifier("survey.number")
                 if let unit = question.unit {
-                    Text(verbatim: unit).font(.title2).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: unit).font(.title2).foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 20)
+            .frame(maxWidth: .infinity)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+            .onTapGesture { isTyping = true }
         case .choice: options(question.options ?? [])
         case .yesno: options([SurveyDraft.yes, SurveyDraft.no])
         case nil: EmptyView()

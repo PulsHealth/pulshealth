@@ -270,6 +270,7 @@ struct MemberInvitationView: View {
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        .listSectionSpacing(.compact) // Both fields fit above the keyboard.
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(memberships.isJoining)
         .onAppear { field = asksForCode || asksForName ? .knownAs : .email }
@@ -338,6 +339,7 @@ struct MemberHeader: View {
                         if invitation.business.verified {
                             // Not a Label: a list spaces its icon like a row's.
                             Text("\(Image(systemName: "checkmark.seal.fill")) \(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified")")
+                                .accessibilityLabel(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified")
                                 .font(.footnote)
                                 .foregroundStyle(.tint)
                         }
