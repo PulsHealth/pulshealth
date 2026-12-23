@@ -150,7 +150,7 @@ struct TypeSyncDetailsSections: View {
 
     private func errorSection(_ error: String) -> some View {
         Section("Last error") {
-            Text(error).font(.subheadline).foregroundStyle(.red)
+            Text(TransportError.readable(error)).font(.subheadline).foregroundStyle(.red)
             if let at = state.lastErrorAt {
                 LabeledContent("At", value: at.formatted(date: .abbreviated, time: .shortened))
             }

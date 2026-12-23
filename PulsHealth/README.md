@@ -284,7 +284,9 @@ Sources/
 │                         server's card selects it and opens SyncView.
 ├── SyncView.swift        One server's page: the status card (paused, sending
 │                         history with an ETA, failing types, or when it last
-│                         synced; the host unless it is the title; samples
+│                         synced; a server out of reach or refusing the token
+│                         is said once, here, and the types it stops read
+│                         "waiting"; the host unless it is the title; samples
 │                         sent and uploaded; Sync Now, Resume or the plan's
 │                         two ways forward), the iOS 27 "Limited Health
 │                         history" card while any applied type is readable only

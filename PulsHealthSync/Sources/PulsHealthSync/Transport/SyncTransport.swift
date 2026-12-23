@@ -83,6 +83,18 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
     /// How a stored `lastError` begins when the server was never reached.
     public static let networkPrefix = "Network error: "
 
+    /// Whether a stored `lastError` says that the server refused the token: a
+    /// 401, which every type gets until someone changes the token.
+    public static func isRejectedToken(_ storedError: String) -> Bool {
+        storedError.hasPrefix("Server returned 401:")
+    }
+
+    /// A stored `lastError` for a person to read. The event log keeps the
+    /// server's own answer.
+    public static func readable(_ storedError: String) -> String {
+        isRejectedToken(storedError) ? ConnectionTestResult.tokenRejected.message : storedError
+    }
+
     /// The response body is kept only in scrubbed, capped form: it is shown
     /// on screen, but it is also what ends up in `lastError` and the event log,
     /// and a server (or a proxy in front of it) may echo headers or return a

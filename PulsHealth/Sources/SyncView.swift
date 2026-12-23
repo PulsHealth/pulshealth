@@ -272,8 +272,8 @@ struct SyncView: View {
             return SyncStatus(
                 symbol: "exclamationmark", color: problem.color, title: problem.title,
                 // A type with nothing new counts as synced without asking the server.
-                detail: problem.isOutOfReach ? nil : lastSync,
-                message: problem.isOutOfReach ? nil : problem.message)
+                detail: problem.isWholeServer ? nil : lastSync,
+                message: problem.message)
         }
         if let last { return SyncStatus(symbol: "checkmark", color: .green, title: "Synced \(last.ago)") }
         return SyncStatus(symbol: "clock", color: .gray, title: "Not synced yet")
@@ -293,7 +293,8 @@ struct SyncView: View {
     /// type's sync error, then this session's Test Connection against that
     /// URL. A successful test after the last error outranks the error, which
     /// stays on the type until its next sync clears it.
-    private var problem: (title: String, message: String, color: Color, isOutOfReach: Bool)? {
+    /// `isWholeServer`: every type is stopped by it, and the title says it all.
+    private var problem: (title: String, message: String?, color: Color, isWholeServer: Bool)? {
         let failed = model.statuses
             .compactMap { status -> (at: Date, message: String)? in
                 guard let message = status.state.lastError else { return nil }
@@ -302,10 +303,8 @@ struct SyncView: View {
             .max { $0.at < $1.at }
         let test = model.lastConnectionTest.flatMap { $0.url == model.appliedConfig.serverURL ? $0 : nil }
         if let failed, test.map({ !$0.result.isSuccess || $0.at < failed.at }) ?? true {
-            if failed.message.hasPrefix(TransportError.networkPrefix) {
-                return (
-                    "Can’t reach the server", String(failed.message.dropFirst(TransportError.networkPrefix.count)), .red, true)
-            }
+            if failed.message.hasPrefix(TransportError.networkPrefix) { return ("Can’t reach the server", nil, .red, true) }
+            if TransportError.isRejectedToken(failed.message) { return ("The server rejected the token", nil, .red, true) }
             return ("\(model.typesFailed) type\(model.typesFailed == 1 ? "" : "s") failing", failed.message, .red, false)
         }
         if let test, !test.result.isSuccess {
@@ -317,14 +316,15 @@ struct SyncView: View {
     /// Whether `error` is only what the status card already says about the
     /// whole server, so the type it stopped is waiting rather than failing.
     private func isWaiting(_ error: String?) -> Bool {
-        error?.hasPrefix(TransportError.networkPrefix) == true && problem?.isOutOfReach == true
+        guard let error, problem?.isWholeServer == true else { return false }
+        return error.hasPrefix(TransportError.networkPrefix) || TransportError.isRejectedToken(error)
     }
 
     /// Types automatic syncs are skipping after a refused upload
     /// (`TypeSyncStatus.cooldownUntil`): named when there is one, counted
     /// when there are more. Each type's own row says until when.
     private var pausedSummary: String? {
-        let paused = model.statuses.filter(\.isPaused)
+        let paused = model.statuses.filter { $0.isPaused && !isWaiting($0.state.lastError) }
         guard let first = paused.first else { return nil }
         if paused.count == 1, let time = first.pausedUntilTime {
             return "\(first.descriptor.displayName) paused until \(time) after a refused upload. Sync Now retries."
@@ -571,8 +571,8 @@ private struct AggregatedTypeRow: View {
 
 struct TypeRow: View {
     let status: TypeSyncStatus
-    /// Stopped only because the whole server is out of reach, which the page
-    /// says once, at the top.
+    /// Stopped only because the whole server is out of reach or refuses the
+    /// token, which the page says once, at the top.
     var isWaiting = false
 
     var body: some View {
@@ -584,7 +584,7 @@ struct TypeRow: View {
                 if let error = status.state.lastError, !isWaiting {
                     Text(error).font(.caption2).foregroundStyle(.red).lineLimit(2)
                 }
-                if status.isPaused, let paused = status.pausedUntilText {
+                if status.isPaused, !isWaiting, let paused = status.pausedUntilText {
                     Text("\(paused) · Sync Now retries")
                         .font(.caption2).foregroundStyle(.orange).lineLimit(1)
                 }
