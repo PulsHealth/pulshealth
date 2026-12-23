@@ -160,8 +160,8 @@ struct AggregatePreviewPane: View {
     let days: Int
     let color: Color
     @Binding var readout: String?
-    /// The unit as the host says it; the aggregate's own when nil.
-    var unit: String?
+    /// The unit the host shows values in; the aggregate's own when nil.
+    var display: DisplayUnit?
     /// False when the host already shows the unit beside the title.
     var showsUnit = true
     @State private var buckets: [HealthExplorer.AggregateBucket] = []
@@ -181,7 +181,7 @@ struct AggregatePreviewPane: View {
                 // corner is where its unit label is.
                 AggregatePreviewChart(
                     buckets: buckets, function: config.function,
-                    unit: unit ?? config.unitString,
+                    unit: shownUnit.label,
                     showsUnit: showsUnit, color: color, readout: $readout)
                 .opacity(isComputing ? 0.6 : 1)
                 .overlay(alignment: .topLeading) {
@@ -204,7 +204,7 @@ struct AggregatePreviewPane: View {
         let from = Calendar.current.date(byAdding: .day, value: -days, to: to) ?? to
         #if DEBUG
         if ExploreFixtures.isEnabled {
-            buckets = Self.shown(ExploreFixtures.buckets(for: config, days: days))
+            buckets = shown(ExploreFixtures.buckets(for: config, days: days))
             isComputing = false
             return
         }
@@ -214,7 +214,7 @@ struct AggregatePreviewPane: View {
             let result = try await model.explore.explorer.aggregatePreview(
                 config, from: from, to: to, gridAnchor: anchor)
             guard !Task.isCancelled else { return }
-            buckets = Self.shown(result)
+            buckets = shown(result)
         } catch is CancellationError {
             return
         } catch {
@@ -225,11 +225,15 @@ struct AggregatePreviewPane: View {
         isComputing = false
     }
 
-    /// The buckets in the unit the chart names (`displayFactor`).
-    private static func shown(_ buckets: [HealthExplorer.AggregateBucket]) -> [HealthExplorer.AggregateBucket] {
+    private var shownUnit: DisplayUnit {
+        display ?? DisplayUnit(canonical: config.unitString, label: config.unitString)
+    }
+
+    /// The buckets in the unit the chart names.
+    private func shown(_ buckets: [HealthExplorer.AggregateBucket]) -> [HealthExplorer.AggregateBucket] {
         buckets.map { bucket in
             var bucket = bucket
-            bucket.value = bucket.value.map { $0 * HealthTypeDescriptor.displayFactor(unit: bucket.unit) }
+            bucket.value = bucket.value.map(shownUnit.value)
             return bucket
         }
     }

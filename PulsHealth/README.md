@@ -225,6 +225,8 @@ Sources/
 │   │                       interval and device, and has Add to Export), four
 │   │                       facts with Update, the range, readings per day,
 │   │                       and How it's recorded (cadence, sources, devices).
+│   │                       Values are in the units of the phone's region (miles
+│   │                       or kilometers), on this page only: `DisplayUnit`.
 │   │                       An analysis that found nothing says so in one card.
 │   │                       Limits and errors show only when there are any.
 │   │                       Connection settings stay in Connections.
@@ -239,8 +241,8 @@ Sources/
 │                           decoded from the
 │                           bundled knowledge.json (rendered from
 │                           knowledge-base/ by scripts/gen-knowledge-json.py).
-├── ExportView.swift      The Export tab as a builder: Every reading (data types,
-│                         a picker of its own), Totals and averages (Sync's
+├── ExportView.swift      The Export tab as a builder: Raw Samples (data types,
+│                         a picker of its own), Aggregates (Sync's
 │                         Aggregates picker over the draft), Workouts (one page:
 │                         include them, routes, heart rate and laps), a range (30
 │                         days / 90 days / a year / all time, or a start and
@@ -250,7 +252,7 @@ Sources/
 │                         UIActivityViewController share sheet, whose
 │                         completion is what deletes the staged copy.
 ├── Export/
-│   └── ExportTypePickerView.swift  Export → Every reading: the Raw Samples
+│   └── ExportTypePickerView.swift  Export → Raw Samples: the Raw Samples
 │                           picker's shape (categories, per-category lists,
 │                           search) with checkmarks rather than toggles, over
 │                           the export's own draft — nothing chosen here
@@ -598,7 +600,9 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   that would put health data on a shared clipboard.
   CSV's Layout picker offers dataset files (default), files per health type,
   one combined table, or a daily aggregate summary (raw selections remain separate).
-  A collapsed More options section adds source/device details, sample metadata,
+  A More options page (`Export/ExportOptionsView.swift`), remembered between
+  launches, adds readable dates and type names, record IDs, source/device
+  details, sample metadata,
   and optional 100k/1m-row file splitting. Category enum labels come from the bundled
   knowledge base; unknown values stay numeric. JSONL stays the protocol format.
 
