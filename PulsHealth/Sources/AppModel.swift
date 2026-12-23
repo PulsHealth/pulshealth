@@ -79,6 +79,7 @@ final class AppModel {
     /// (`ServerModel.firstID`). The rest follow in the order they were added.
     private(set) var servers: [ServerModel] = []
     private var selectedServerID = ServerModel.firstID
+    @ObservationIgnored private var hasLoadedServers = false
     /// One ID for this iPhone, whichever server asks.
     @ObservationIgnored private var deviceID: String?
     let subscriptions: SubscriptionStore
@@ -150,6 +151,7 @@ final class AppModel {
     /// The businesses, studies and teams this iPhone shares with. Like a
     /// one-time link, apart from everything the person syncs for themselves.
     let memberships: MembershipModel
+    let reminders: ReminderModel
 
     /// Types a permission request failed to determine this session. Re-requesting
     /// them just makes the sheet flash and auto-dismiss, so the proactive tab-exit
@@ -182,8 +184,10 @@ final class AppModel {
         capabilitiesReader: (any ServerCapabilitiesReading)? = nil,
         subscriptions: SubscriptionStore = SubscriptionStore(),
         oneTime: OneTimeModel = OneTimeModel(),
-        memberships: MembershipModel = MembershipModel()
+        memberships: MembershipModel = MembershipModel(),
+        reminders: ReminderModel? = nil
     ) {
+        self.reminders = reminders ?? ReminderModel(center: SystemReminderCenter(), defaults: defaults)
         self.oneTime = oneTime
         self.memberships = memberships
         self.subscriptions = subscriptions
@@ -212,6 +216,7 @@ final class AppModel {
         dataRequests.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         oneTime.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         memberships.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
+        memberships.onChange = { [weak self] in Task { await self?.remindAboutMemberships() } }
         // An analysis can show the permission sheet too; what it answered
         // for history (iOS 27) is recorded the same way as after Apply's.
         explore.onHealthAccessRequested = { [weak self] in await self?.refreshReadableHistory() }
@@ -290,6 +295,7 @@ final class AppModel {
             drop(server)
         }
         if let shown = connections.first { select(shown) }
+        hasLoadedServers = true
     }
 
     /// Servers the first one's store has just stopped using.
@@ -391,6 +397,7 @@ final class AppModel {
 
     /// Every server reports here when what is applied to it changes.
     func appliedConfigurationsChanged() {
+        Task { await remindAboutServers() }
         subscriptions.serverTypes = servers.reduce(into: [:]) { types, server in
             guard server.isConnected, !server.isPaused else { return }
             types[server.id] = server.appliedConfig.observedTypeIdentifiers
@@ -480,6 +487,40 @@ final class AppModel {
         if authorizationRequested {
             for server in servers { await server.healthAccess.startObserving() }
         }
+    }
+
+    // MARK: - Reminders
+
+    /// Every sync that worked puts the reminder about its server off.
+    func remindAboutServers() async {
+        // Entitlements may not have been read yet; a plan that pauses a sync
+        // must be certain before it takes a reminder back.
+        var overPlan: Set<UUID> = []
+        for server in servers where server.syncPausedByPlan {
+            let policy = await subscriptions.currentPolicy(forServer: server.id)
+            if !policy.allows(server.appliedConfig) { overPlan.insert(server.id) }
+        }
+        let connections = connections
+        guard hasLoadedServers, !stateFileUnreadable, connections.allSatisfy(\.hasRefreshed) else { return }
+        reminders.update(servers: connections.compactMap { server in
+            guard !server.isPaused, !overPlan.contains(server.id) else { return nil }
+            return ReminderSource.server(
+                id: server.id, name: server.name, isPulsHealth: server.usesPulsHealthDatabase,
+                policy: reminders.settings.policy,
+                types: server.statuses.map { status in
+                    ReminderSource.TypeRecord(
+                        lastSync: status.state.lastSyncAt,
+                        failedAt: status.state.lastError == nil ? nil : status.state.lastErrorAt,
+                        isRefused: status.state.terminalFailures != nil)
+                })
+        })
+    }
+
+    private func remindAboutMemberships() async {
+        let policy = await subscriptions.currentPolicy()
+        reminders.update(memberships: memberships.connections.compactMap {
+            ReminderSource.membership($0, isOverPlan: $0.isOverPlan(policy))
+        })
     }
 
     func ensureBackgroundCatchupScheduled() async {

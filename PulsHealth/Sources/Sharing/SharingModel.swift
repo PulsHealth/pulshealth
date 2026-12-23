@@ -9,7 +9,8 @@ final class SharingModel {
     var enrollments: [CollectionEnrollment] = []
     var invitation: CollectionInvitation?
     var organizerToOpen: UUID?
-    var returnToConnections = UUID()
+    /// Set to a new ID to show the Connections tab's own page.
+    var returnToConnections: UUID?
     var creationDraft = ConnectionDraft()
     var hasSavedDraft = false
     private(set) var hiddenConnections: Set<UUID> = []
