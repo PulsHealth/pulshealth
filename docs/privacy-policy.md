@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-22**
+**Last updated: 2026-12-23**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -496,6 +496,27 @@ notifications: nothing is sent to us, to Apple or to a business, and nobody is
 told whether you allow them. A reminder can name your server or the business and
 the date data last arrived. It never names a health data type or a reading, and
 it does not name a study.
+
+## PulsHealth Share
+
+PulsHealth Share is a separate, free app for people whom a coach, a team, a
+business or a study invited. Everything here about
+[businesses](#pulshealth-for-businesses), the camera, reminders and what stays on
+the iPhone applies to it too. It has no export, no account and no server of your
+own.
+
+- **Before you join**, the app only asks our server what the invitation says.
+- **Your readings and your answers to surveys** go from your iPhone straight to
+  the server of the business or study. We never receive them. We learn that you
+  answered a survey and when, not what you answered.
+- **Messages.** We store what a business writes to you, so that the app can fetch
+  it. You can't reply in the app, and nobody is told whether you read a message.
+- **On your iPhone**, the app keeps the messages and the questions. It keeps an
+  answer only until the business's server has it. That file is protected and
+  excluded from backups like the rest, and goes when you remove the connection.
+- **Notifications** say that something new is there, never what. The iPhone makes
+  them itself when it checks in, or ahead of time for a survey. They are not push
+  notifications.
 
 ## Health data and Apple's rules
 
