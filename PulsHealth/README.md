@@ -253,6 +253,7 @@ Sources/
 │   ├── SleepNightsView.swift  Sleep Stages: each night stacked by stage, by
 │   │                       the server's rule for a night (`SleepNight`).
 │   ├── WorkoutsView.swift  Workouts: time per week, and the newest ones.
+│   ├── MoodView.swift      State of Mind: how pleasant, and which feelings.
 │   ├── TypeDescriptions.swift  The sentence under each type's title, one
 │   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page

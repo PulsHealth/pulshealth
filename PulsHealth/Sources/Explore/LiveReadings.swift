@@ -177,8 +177,10 @@ enum DebugReadings {
     #if DEBUG
     static var nights: [SleepNight] { ExploreFixtures.nights }
     static var workoutReadings: [WorkoutReading] { ExploreFixtures.workoutReadings }
+    static var moods: [MoodReading] { ExploreFixtures.moods }
     #else
     static var nights: [SleepNight] { [] }
     static var workoutReadings: [WorkoutReading] { [] }
+    static var moods: [MoodReading] { [] }
     #endif
 }
