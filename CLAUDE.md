@@ -2,7 +2,7 @@
 
 Personal HealthKit → self-hosted Postgres sync. Five components, each with its own README
 (architecture, wire format, performance numbers live there — read them before deep work),
-plus two standalone CLIs and the public website:
+plus three standalone tools and the public website:
 
 | Path | What | Docs |
 |---|---|---|
@@ -13,6 +13,7 @@ plus two standalone CLIs and the public website:
 | `web/` | Next.js self-hosted viewer, published as the fourth GHCR image. Reads Postgres directly: as the read-only `grafana` role (open, or one HTTP Basic password), or in accounts mode as `web_app`, limited by the database to the signed-in person's records. **Not** `site/`, which is the public marketing site | `web/README.md` |
 | `tools/puls-export/` | Standalone Go module: CLI for the product API's `GET /v1/export` (streamed CSV/JSONL). Its own `go.mod`, stdlib only | `docs/export.md` |
 | `tools/protocol-check/` | Standalone Go module: validates the `docs/protocol/fixtures/` corpus against the JSON Schemas. Own `go.mod`, own CI job | `docs/protocol/README.md` |
+| `tools/simulator-seeder/` | Trying the app by hand in a simulator: a small app that adds made-up Health readings, and local servers that show what arrived. Nothing depends on it; change, replace or delete it freely | its `README.md` |
 | `site/` | Next.js static export behind **pulshealth.com** (marketing pages, blog, knowledge-base viewer). Built with bun. **Not** `web/`, which is the self-hosted viewer | `site/README.md` |
 | `knowledge-base/`, `blog/` | The site's content: 178 YAML HealthKit type files (clinical prose, ranges, sources) and the MDX posts + images | `knowledge-base/README.md`, `blog/BLOG_SYSTEM.md` |
 
