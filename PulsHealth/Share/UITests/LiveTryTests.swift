@@ -12,7 +12,7 @@ final class LiveTryTests: XCTestCase {
         let picture = XCTAttachment(screenshot: app.screenshot())
         picture.name = "live \(name)"; picture.lifetime = .keepAlways; add(picture)
         // What the screen says, for a refusal's text.
-        let words = XCTAttachment(string: app.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: "\n"))
+        let words = XCTAttachment(string: app.staticTexts.allElementsBoundByIndex.map { $0.label }.joined(separator: "\n"))
         words.name = "live \(name) text"; words.lifetime = .keepAlways; add(words)
     }
 
