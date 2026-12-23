@@ -235,7 +235,7 @@ struct ExploreView: View {
     }
 
     private var optionsMenu: some View {
-        let all = Set(Self.groups.map(\.rawValue))
+        let all = Set(HealthTypeDescriptor.Group.inOrder.map(\.rawValue))
         return Menu {
             Section {
                 Button("Expand All", systemImage: "rectangle.expand.vertical") {
