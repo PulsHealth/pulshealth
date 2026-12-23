@@ -4,7 +4,7 @@ import PulsHealthSync
 struct ConnectionRemovalView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var model
-    let destination: SavedSyncDestination
+    let server: ServerModel
     var remove: () async -> Bool
     @State private var removing = false
     var body: some View {
@@ -13,12 +13,12 @@ struct ConnectionRemovalView: View {
             Spacer()
             Image(systemName: "externaldrive.badge.minus").font(.system(size: 46, weight: .light)).foregroundStyle(.red)
             Text("Remove connection?").font(.largeTitle.bold())
-            Text(model.connectionName(destination)).font(.headline).foregroundStyle(.secondary)
-            if model.connectionName(destination) != destination.identity.serverLabel {
-                Text(destination.identity.serverLabel).font(.subheadline).foregroundStyle(.secondary)
+            Text(server.name).font(.headline).foregroundStyle(.secondary)
+            if let address = server.address, address != server.name {
+                Text(address).font(.subheadline).foregroundStyle(.secondary)
             }
-            LabeledContent("User ID", value: destination.userID).font(.caption).foregroundStyle(.secondary)
-            Text("Syncing to this database will stop. Local credentials and sync progress will be removed. Data already on the server stays there.")
+            LabeledContent("User ID", value: server.appliedConfig.userID).font(.caption).foregroundStyle(.secondary)
+            Text("Syncing to this server will stop. Local credentials and sync progress will be removed. Data already on the server stays there.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let error = model.lastErrorMessage { Text(error).foregroundStyle(.red) }
             Spacer()

@@ -40,8 +40,9 @@ public struct TypeSyncStatus: Identifiable, Sendable {
     }
 }
 
-/// Orchestrates all syncing: authorization, parallel backfill, observer-driven
-/// incremental sync, and stats. One instance per app.
+/// Orchestrates all syncing with one server: authorization, parallel backfill,
+/// observer-driven incremental sync, and stats. An app that syncs several
+/// servers at once runs one instance for each, over a store of its own.
 public actor HealthSyncEngine {
     public let store: SyncStateStore
     public let eventLog: SyncEventLog
@@ -270,6 +271,17 @@ public actor HealthSyncEngine {
         await destinationDidChange()
     }
 
+    /// Pauses this server, or resumes it. Unlike `configure` it does not wait
+    /// for a running sync: an upload on its way ends, no other starts, and every
+    /// pass stops at its page with its progress recorded. Data recorded while
+    /// paused goes out after resuming.
+    public func setPaused(_ paused: Bool) async {
+        await store.setPaused(paused)
+        await eventLog.log(.info, paused ? "Paused: nothing is sent to this server" : "Resumed")
+        if paused { stopObserving() }
+        notifyChanged()
+    }
+
     private func destinationDidChange() async {
         let config = await store.configuration
         observerCoalesceWindow = max(0, config.observerCoalesceWindow)
@@ -293,7 +305,9 @@ public actor HealthSyncEngine {
 
     private func buildTransport(from config: SyncConfiguration) {
         if let url = config.serverURL, let token = config.authToken {
-            transport = HTTPSyncTransport(baseURL: url, authToken: token, userID: config.userID)
+            var http = HTTPSyncTransport(baseURL: url, authToken: token, userID: config.userID)
+            http.maySend = { [store] in await !store.configuration.isPaused }
+            transport = http
             apiClient = ServerAPIClient(baseURL: url, authToken: token, userID: config.userID)
         } else {
             transport = nil
@@ -632,6 +646,7 @@ public actor HealthSyncEngine {
         guard let configurationUse = beginConfigurationUse() else { return }
         defer { activeSyncs.remove(configurationUse) }
         let config = await store.configuration
+        guard !config.isPaused else { return }
         // Activity summaries aren't anchored/sample-based — they ride their own
         // HKActivitySummaryQuery path, so keep them out of syncTypes.
         let sampleIDs = config.enabledTypes.sorted().filter { !HealthTypeCatalog.isActivitySummary($0) }
@@ -1498,6 +1513,7 @@ public actor HealthSyncEngine {
         stopObserving()
 
         let config = await store.configuration
+        guard !config.isPaused else { return }
         var typeToIdentifier: [HKSampleType: String] = [:]
         for id in config.observedTypeIdentifiers {
             if let sampleType = HealthTypeCatalog.descriptor(for: id)?.sampleType {

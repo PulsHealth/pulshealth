@@ -5,10 +5,14 @@ import Foundation
 public struct SyncAccessPolicy: Sendable, Equatable {
     public var maximumTypes: Int?
     public var historyDays: Int?
+    /// What the person's other servers send. `maximumTypes` is for all of them
+    /// together, and a type that goes to two servers counts once.
+    public var typesElsewhere: Set<String>
 
-    public init(maximumTypes: Int? = nil, historyDays: Int? = nil) {
+    public init(maximumTypes: Int? = nil, historyDays: Int? = nil, typesElsewhere: Set<String> = []) {
         self.maximumTypes = maximumTypes
         self.historyDays = historyDays
+        self.typesElsewhere = typesElsewhere
     }
 
     public static let unrestricted = SyncAccessPolicy()
@@ -26,7 +30,12 @@ public struct SyncAccessPolicy: Sendable, Equatable {
     }
 
     public func allows(_ configuration: SyncConfiguration) -> Bool {
-        maximumTypes.map { configuration.observedTypeIdentifiers.count <= $0 } ?? true
+        typesOverLimit(configuration.observedTypeIdentifiers) == 0
+    }
+
+    /// How many types sending `types` to one server is over the limit.
+    public func typesOverLimit(_ types: Set<String>) -> Int {
+        maximumTypes.map { max(0, types.union(typesElsewhere).count - $0) } ?? 0
     }
 
     public func allowsExport(start: Date?, now: Date = Date(), calendar: Calendar = .current) -> Bool {
@@ -41,6 +50,7 @@ extension HealthSyncEngine {
     func allowsSync(types: Set<String> = []) async -> Bool {
         let policy = await accessPolicy()
         let config = await store.configuration
+        guard !config.isPaused else { return false }
         let allowed = policy.allows(config)
             && (policy.maximumTypes == nil || types.isSubset(of: config.observedTypeIdentifiers))
         if !allowed {

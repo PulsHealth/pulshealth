@@ -46,7 +46,7 @@ struct FulfillDataRequestView: View {
             Group {
                 LinkHeader(
                     server: request.requester, title: "Share a copy of your data?", symbol: "person.fill",
-                    purpose: request.purpose, destination: request.destinationHost)
+                    purpose: DataRequest.given(request.purpose), destination: request.destinationHost)
                 RequestedDataSection(
                     items: request.metrics.map {
                         RequestedItem(
@@ -78,14 +78,13 @@ struct FulfillDataRequestView: View {
     }
 
     private var waiting: String? {
-        model.export.isRunning || model.backfillActive ? "Wait for the export or sync that is running to finish." : nil
+        model.export.isRunning || model.exportBlockedByBackfill ? "Wait for the export or sync that is running to finish." : nil
     }
 
     @ViewBuilder private func details(_ request: DataRequest) -> some View {
         Section("How it works") {
-            // Most titles repeat who asks, because the app writes them that way.
-            if !request.title.localizedCaseInsensitiveContains(request.requester) {
-                LabeledContent("Request", value: request.title)
+            if let title = DataRequest.ownTitle(request.title, requester: request.requester) {
+                LabeledContent("Request", value: title)
             }
             LabeledContent("How often", value: "Once")
             if let range = try? request.bounds() {

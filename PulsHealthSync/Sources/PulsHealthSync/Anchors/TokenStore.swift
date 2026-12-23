@@ -122,6 +122,28 @@ public struct KeychainTokenStore: TokenStore {
     }
 }
 
+/// The keys of a server whose sync state has a folder of its own
+/// (`SyncStateStore.moveInactiveDestinations`). The one item that names no
+/// server belongs to the first store, from before there were several. This hides
+/// it, so no other server's store picks that key up or deletes it.
+public struct PerServerTokenStore: TokenStore {
+    private let base: any TokenStore
+
+    public init(_ base: any TokenStore = KeychainTokenStore()) { self.base = base }
+
+    public func token() throws -> String? { nil }
+
+    public func setToken(_ token: String?) throws {
+        guard token == nil else { throw SavedDestinationError.credential }
+    }
+
+    public func token(for destinationID: UUID) throws -> String? { try base.token(for: destinationID) }
+
+    public func setToken(_ token: String?, for destinationID: UUID) throws {
+        try base.setToken(token, for: destinationID)
+    }
+}
+
 /// A `TokenStore` that forgets on process exit. For tests, benchmarks, and
 /// throwaway engines (`BenchmarkView`) that must never touch the real Keychain.
 public final class InMemoryTokenStore: TokenStore, Sendable {

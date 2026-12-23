@@ -21,23 +21,69 @@ protocol ServerCapabilitiesReading: Sendable {
 
 extension HealthSyncEngine: HealthAccessRequesting, ServerCapabilitiesReading {}
 
+/// Where the servers after the first keep their sync state and keys. The hosted
+/// tests pass a directory and a token store of their own.
+struct ServerStorage {
+    /// Holds one folder for each, named by its ID.
+    var directory: URL
+    var tokenStore: any TokenStore
+
+    init(
+        directory: URL = FileManager.default
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("PulsHealthSync/servers", isDirectory: true),
+        tokenStore: any TokenStore = KeychainTokenStore()
+    ) {
+        self.directory = directory
+        self.tokenStore = PerServerTokenStore(tokenStore)
+    }
+
+    func folder(_ id: UUID) -> URL { directory.appendingPathComponent(id.uuidString, isDirectory: true) }
+
+    /// Oldest first, which is the order the person added them in.
+    func servers() -> [UUID] {
+        let keys: Set<URLResourceKey> = [.creationDateKey]
+        let folders = (try? FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: Array(keys))) ?? []
+        return folders.compactMap { folder -> (id: UUID, added: Date)? in
+            guard let id = UUID(uuidString: folder.lastPathComponent) else { return nil }
+            return (id, (try? folder.resourceValues(forKeys: keys))?.creationDate ?? .distantPast)
+        }
+        .sorted { $0.added < $1.added }
+        .map(\.id)
+    }
+}
+
+/// What the app has once, whatever it is connected to: the person's servers
+/// (`ServerModel`, one engine each), the plan, iOS's permission sheets, links and
+/// the ways out that are not a sync.
+///
+/// The server screens show one server at a time, `server`. The properties and
+/// methods under "The server on screen" at the end of this file are that one's,
+/// so a screen reads `model.config` without asking which.
 @MainActor
 @Observable
 final class AppModel {
+    /// The first server's engine, which also reads HealthKit for Explore and
+    /// Export and keeps the log of what is no server's.
     let engine: HealthSyncEngine
     let scheduler: BackgroundSyncScheduler
     /// Where the durable launch flags live (`onboardingCompleted`,
     /// `authorizationRequested`, …): `.standard` in the app.
-    @ObservationIgnored private let defaults: UserDefaults
-    /// HealthKit's permission state and sheets: the engine in the app.
-    @ObservationIgnored private let healthAccess: any HealthAccessRequesting
-    @ObservationIgnored private let capabilitiesReader: any ServerCapabilitiesReading
-    /// The Export tab: the server-less way out. A model of its own so a run
-    /// outlives the screen that started it (`ExportModel`).
+    @ObservationIgnored let defaults: UserDefaults
+    @ObservationIgnored private let storage: ServerStorage
+    /// Passed on to every server; nil in the app (`ServerModel.healthAccess`).
+    @ObservationIgnored private let healthAccess: (any HealthAccessRequesting)?
+    @ObservationIgnored private let capabilitiesReader: (any ServerCapabilitiesReading)?
+    /// The first is always there, with or without a server in it
+    /// (`ServerModel.firstID`). The rest follow in the order they were added.
+    private(set) var servers: [ServerModel] = []
+    private var selectedServerID = ServerModel.firstID
+    /// One ID for this iPhone, whichever server asks.
+    @ObservationIgnored private var deviceID: String?
     let subscriptions: SubscriptionStore
-    /// Add Database stages a new destination on Sync; only Apply saves it.
+    /// Changes when a server was added: the Connections tab opens its page.
     var initialSyncReviewRequested = UUID()
-    var isSettingUpInitialSync = false
     var showsPro = false
     var proContext: ProContext = .plan
     let export: ExportModel
@@ -49,68 +95,12 @@ final class AppModel {
     /// in flight to find out (`ExploreModel`). Read-only over HealthKit.
     let explore: ExploreModel
 
-    private(set) var statuses: [TypeSyncStatus] = []
-    /// Per-aggregate-config sync progress, keyed by config ID.
-    private(set) var aggregateStates: [UUID: AggregateSyncState] = [:]
-    private(set) var events: [SyncEvent] = []
     /// The `start()` task, so callers that need a loaded `config` (the first
     /// foreground `syncNow`) can await it instead of racing the launch.
     @ObservationIgnored private var startTask: Task<Void, Never>?
-    /// Durable per-wake telemetry for the Background Activity screen. Refreshed
-    /// from the engine's WakeLog whenever a wake finishes (engine `changes()`).
-    private(set) var wakeRecords: [WakeRecord] = []
     /// Durable evidence that a BGProcessing request was submitted/pending versus
     /// the separate fact of whether iOS ever launched it.
     private(set) var backgroundScheduleStatus = BackgroundTaskScheduleStatus()
-    private(set) var isSyncingAll = false
-    /// True from the moment the iOS 26 continued-processing backfill is
-    /// submitted until it shows up: its first type starts backfilling, or its
-    /// wake ends (completed, expired, skipped while locked), or it never ran at
-    /// all (`continuedBackfillLaunchTimeout`). The task runs outside this model,
-    /// and until its sweep claims anything nothing else said a backfill was
-    /// coming — so Sync Now or a second Start Initial Backfill could run
-    /// alongside it. Part of `backfillActive`, which gates both.
-    private(set) var continuedBackfillPending = false
-    /// When the pending continued backfill was submitted: its wake record
-    /// starts after this.
-    @ObservationIgnored private var continuedBackfillSubmittedAt: Date?
-    /// Server-side aggregates from GET /v1/stats, keyed by type identifier.
-    private(set) var serverStats: [String: TypeServerStats] = [:]
-    private(set) var serverStatsError: String?
-    private(set) var reconciling: Set<String> = []
-    /// What the configured server advertised on its last successful
-    /// `GET /v1/capabilities` — in memory only, refreshed after applying a
-    /// configuration and on every foreground while a server is configured.
-    /// Nil means unknown (never fetched, or the server has no such endpoint),
-    /// and unknown hides the feature-gated UI: reconciliation needs `digest`
-    /// + `uuids`, the per-type server rows need `stats`.
-    private(set) var serverCapabilities: ServerCapabilities?
-    /// The last Test Connection this session and the URL it ran against, so
-    /// the Connections tab can say what is known about the applied server without
-    /// testing again. Not persisted: a fresh launch knows nothing.
-    private(set) var lastConnectionTest: ConnectionTestRecord?
-    /// The live editing draft bound by the Raw Samples and Aggregates pickers,
-    /// the Database screen and Settings.
-    var config = SyncConfiguration()
-    /// Snapshot of what's actually been pushed to the engine. The Connections tab's
-    /// pickers edit `config` freely; changes only reach the engine (and start
-    /// backfilling) when `applyChanges()` advances this to match.
-    private(set) var appliedConfig = SyncConfiguration() {
-        didSet {
-            // A setup link can arrive while another change is being applied.
-            // Its review compares the link with what is in use, so it follows.
-            guard !isAcceptingSetup, let review = setupReview else { return }
-            setupReview = review.updated(applied: appliedConfig)
-        }
-    }
-    private(set) var savedDestinations: [SavedSyncDestination] = []
-    private(set) var activeDestinationID: UUID?
-    /// Serializes connection edits across actor suspension points and repeated taps.
-    private(set) var isUpdatingConnection = false
-    @ObservationIgnored private var connectionGeneration = 0
-    /// Includes the complete capabilities → optional probe chain. Changing
-    /// destinations waits until none can issue another request to its old URL.
-    private(set) var activeConnectionTests = 0
     var authorizationRequested = false
     /// True while some catalog type's read authorization is still undetermined —
     /// queries against those types fail until the user grants access.
@@ -120,45 +110,7 @@ final class AppModel {
     /// "succeeds" but the types never appear in the sheet and stay undetermined.
     /// Cleared when a later request actually determines them.
     var authorizationHint: String?
-    /// iOS 27 limited history access: the applied types HealthKit lets the
-    /// app read only from a date on, by identifier, as of the last look
-    /// (`refreshReadableHistory`). Empty when nothing is limited, and always
-    /// before iOS 27. Drives the Connections tab's notice.
-    private(set) var readableHistory: [String: Date] = [:]
-
-    /// Every enabled type has completed at least one sync and not one of them
-    /// returned a single sample.
-    ///
-    /// This exists because HealthKit never reports a read *denial*. Once the
-    /// permission sheet has been shown, `statusForAuthorizationRequest` answers
-    /// `.unnecessary` whether the user allowed everything or denied everything,
-    /// and a denied read returns an empty result set rather than an error — so
-    /// `needsAuthorization` goes false, no type is ever marked `.failed`, and
-    /// the app happily reports success while uploading nothing, forever. The
-    /// only signal left is the outcome, which is what this reads.
-    ///
-    /// It is a heuristic, not a verdict: a phone with no recorded health data
-    /// looks identical. The copy it drives says so rather than accusing.
-    var readsLookBlocked: Bool {
-        let observed = statuses.filter { !HealthTypeCatalog.isActivitySummary($0.id) }
-        guard !observed.isEmpty else { return false }
-        // Only judge once every type has actually run — mid-backfill counts are
-        // legitimately zero.
-        guard observed.allSatisfy({ $0.state.lastSyncAt != nil }) else { return false }
-        return observed.allSatisfy { $0.state.totalSamplesExported == 0 }
-    }
     var lastErrorMessage: String?
-    /// True when this process opened `sync-state.json` read-only
-    /// (`SyncStateStore.isReadOnly`): it existed but could not be read, which
-    /// happens when iOS prewarms the app before the first unlock after a
-    /// restart. The store then shows an empty configuration and saves nothing
-    /// for the rest of the process, so the Connections tab and Settings say so
-    /// (`StateUnreadableNotice`) and Apply is refused rather than taking a
-    /// setup that would vanish. Reloading in place is not attempted: the
-    /// engine's transport, the observer registration and this model's own
-    /// launch flags (UserDefaults, unreadable at the same moment) were all
-    /// set up from that empty state, and only a relaunch redoes all of it.
-    private(set) var stateFileUnreadable = false
     /// True while the first-run flow covers the app (`OnboardingView`). Set
     /// synchronously in `init` so a fresh launch never flashes an unconfigured
     /// dashboard, then corrected in `startBody` once the persisted
@@ -168,12 +120,6 @@ final class AppModel {
     /// (Settings → About). Only a replay gets a Close button — a genuine
     /// first run walks forward through the steps instead.
     private(set) var onboardingIsRerun = false
-    /// A Save & Apply that would point the sync at a different server or user
-    /// ID. Held here — nothing applied yet — until the user chooses between
-    /// adding the new destination and cancelling (`confirmServerChange`); RootView
-    /// presents the prompt wherever the apply came from.
-    private(set) var pendingServerChange: ServerIdentityChange?
-
     /// What an incoming `puls://` link is waiting to show: the confirmation for
     /// a valid pairing link, or the reason an unusable one was dropped.
     enum PairingLinkPrompt: Equatable {
@@ -230,6 +176,7 @@ final class AppModel {
     init(
         engine: HealthSyncEngine = HealthSyncEngine(),
         scheduler: BackgroundSyncScheduler? = nil,
+        storage: ServerStorage = ServerStorage(),
         defaults: UserDefaults = .standard,
         healthAccess: (any HealthAccessRequesting)? = nil,
         capabilitiesReader: (any ServerCapabilitiesReading)? = nil,
@@ -241,14 +188,26 @@ final class AppModel {
         self.memberships = memberships
         self.subscriptions = subscriptions
         self.engine = engine
-        self.scheduler = scheduler ?? BackgroundSyncScheduler(
-            engine: engine, alsoCatchUp: { await memberships.catchUpInBackground() })
+        let others = BackgroundPass()
+        self.scheduler = scheduler ?? BackgroundSyncScheduler(engine: engine, alsoCatchUp: {
+            await others.run()
+            await memberships.catchUpInBackground()
+        })
         self.defaults = defaults
+        self.storage = storage
         self.reviews = ReviewRequests(defaults: defaults)
         self.export = ExportModel(defaults: defaults)
-        self.healthAccess = healthAccess ?? engine
-        self.capabilitiesReader = capabilitiesReader ?? engine
+        self.healthAccess = healthAccess
+        self.capabilitiesReader = capabilitiesReader
         self.explore = ExploreModel(engine: engine)
+        servers = [ServerModel(
+            id: ServerModel.firstID, engine: engine, folder: nil, app: self,
+            healthAccess: healthAccess, capabilitiesReader: capabilitiesReader)]
+        others.run = { [weak self] in
+            for server in self?.servers.dropFirst() ?? [] where !Task.isCancelled {
+                await server.catchUpInBackground()
+            }
+        }
         sharing.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         dataRequests.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         oneTime.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
@@ -279,12 +238,168 @@ final class AppModel {
     }
 
     var reviewRequestsBlocked: Bool {
-        subscriptions.showsGiftWelcome || showsPro || isSettingUpInitialSync || showsOnboarding || dataRequests.pending != nil || dataRequests.isBusy || sharing.invitation != nil || sharing.busy || !sharing.running.isEmpty || pendingServerChange != nil || isReviewingLink
-            || pairingAwaitsSyncTab || lastErrorMessage != nil || stateFileUnreadable
-            || needsAuthorization || isSyncingAll || backfillActive || export.isRunning
-            || statuses.contains(where: { $0.activity == .syncing })
-            || typesFailed > 0 || aggregateStates.values.contains(where: { $0.lastError != nil })
-            || hasPendingChanges || hasPendingSettingsChanges
+        subscriptions.showsGiftWelcome || showsPro || showsOnboarding || dataRequests.pending != nil || dataRequests.isBusy || sharing.invitation != nil || sharing.busy || !sharing.running.isEmpty || isReviewingLink
+            || pairingAwaitsSyncTab || lastErrorMessage != nil || needsAuthorization || export.isRunning
+            || servers.contains(where: \.blocksReviewRequests)
+    }
+
+    // MARK: - Servers
+
+    /// The one the server screens show.
+    var server: ServerModel { servers.first { $0.id == selectedServerID } ?? servers[0] }
+
+    /// Every server data can go to, paused ones included.
+    var connections: [ServerModel] { servers.filter(\.isConnected) }
+
+    /// Whether the app is sending anywhere, or would as soon as there is data.
+    var syncsSomewhere: Bool { servers.contains { $0.configured && !$0.syncPausedByPlan } }
+
+    func select(_ server: ServerModel) { selectedServerID = server.id }
+
+    /// The connection to this server as this user, if there is one.
+    func server(matching identity: ServerIdentity?) -> ServerModel? {
+        guard let identity else { return nil }
+        return connections.first { ServerIdentity(configuration: $0.appliedConfig) == identity }
+    }
+
+    private func makeServer(_ id: UUID) -> ServerModel {
+        let folder = storage.folder(id)
+        return ServerModel(
+            id: id,
+            engine: HealthSyncEngine(
+                store: SyncStateStore(directory: folder, tokenStore: storage.tokenStore, deviceID: deviceID),
+                eventLog: SyncEventLog(directory: folder), wakeLog: WakeLog(directory: folder),
+                accessPolicy: { [subscriptions] in await subscriptions.currentPolicy(forServer: id) }),
+            folder: folder, app: self, healthAccess: healthAccess, capabilitiesReader: capabilitiesReader)
+    }
+
+    /// Reads every server's stored state, before any of them can send: Free's
+    /// limit is for all of them together.
+    private func loadServers() async {
+        deviceID = await engine.store.deviceID
+        do {
+            // Until 2.7 one server was in use and the others were saved.
+            try await engine.store.moveInactiveDestinations(into: storage.directory)
+        } catch {
+            await engine.eventLog.log(.warn, "Saved servers could not be given a place of their own; trying again next launch")
+        }
+        servers += storage.servers().map(makeServer)
+        for server in servers { await server.load() }
+        // Left by a server that was never applied, or by a removal cut short.
+        for server in servers.dropFirst() where !server.isConnected && !server.stateFileUnreadable {
+            drop(server)
+        }
+        if let shown = connections.first { select(shown) }
+    }
+
+    /// Servers the first one's store has just stopped using.
+    private func adoptSavedServers() async {
+        let known = Set(servers.map(\.id))
+        try? await engine.store.moveInactiveDestinations(into: storage.directory)
+        for server in storage.servers().filter({ !known.contains($0) }).map(makeServer) {
+            await server.load()
+            servers.append(server)
+            await server.follow()
+        }
+        await servers[0].refresh()
+    }
+
+    /// Where one more server goes: the first place while it is empty, or a new one.
+    private func emptyServer() -> ServerModel {
+        if isFirstPlaceEmpty { return servers[0] }
+        let server = makeServer(UUID())
+        servers.append(server)
+        Task { await server.follow() }
+        return server
+    }
+
+    private var isFirstPlaceEmpty: Bool {
+        !servers[0].isConnected && !servers[0].isSettingUpInitialSync && !servers[0].stateFileUnreadable
+    }
+
+    /// What a server the person adds starts from: who they are. What it gets is
+    /// chosen next.
+    var newConnection: SyncConfiguration {
+        if isFirstPlaceEmpty { return servers[0].config }
+        var configuration = SyncConfiguration()
+        // From a server of their own, never from one a link set up.
+        if let own = connections.map(\.appliedConfig).first(where: { !$0.isSetUpByLink }) {
+            configuration.userName = own.userName
+            configuration.userEmail = own.userEmail
+            configuration.userDateOfBirth = own.userDateOfBirth
+            configuration.userBiologicalSex = own.userBiologicalSex
+        }
+        return configuration
+    }
+
+    /// The connection details a person entered, scanned or signed in for. A
+    /// server the app has gets them, above all its new key. Any other opens as
+    /// one more, for its data to be chosen: nothing of it is stored, and nothing
+    /// sent, before Apply. Returns why not, and then nothing changed.
+    ///
+    /// `edited` is the connection whose details were on screen, nil for a new one.
+    func connect(_ setup: DatabaseSetup, editing edited: ServerModel? = nil) async -> String? {
+        var setup = setup
+        guard let identity = setup.identity(in: edited?.appliedConfig ?? newConnection) else {
+            return "Enter the server’s address."
+        }
+        guard let known = server(matching: identity) else {
+            var configuration = newConnection
+            configuration.userID = identity.userID
+            guard setup.commitNewConnection(to: &configuration) else { return "Enter the server’s address." }
+            let server = emptyServer()
+            server.config = configuration
+            server.isSettingUpInitialSync = true
+            select(server)
+            initialSyncReviewRequested = UUID()
+            return nil
+        }
+        let draft = known.config
+        lastErrorMessage = nil
+        _ = setup.commit(to: &known.config)
+        guard await known.applyDatabaseConfiguration() else {
+            known.config = draft
+            return lastErrorMessage ?? "Nothing was changed. Try again."
+        }
+        select(known)
+        initialSyncReviewRequested = UUID()
+        // Whoever connects to a server again wants it to sync.
+        if edited == nil, known.isPaused { await known.resume() }
+        return nil
+    }
+
+    /// Reverts a server's edits. One that was never applied goes with them.
+    func discardChanges(of server: ServerModel) {
+        server.isSettingUpInitialSync = false
+        server.config = server.appliedConfig
+        guard !server.isConnected, server !== servers[0] else { return }
+        drop(server)
+        sharing.returnToConnections = UUID()
+    }
+
+    func removeConnection(_ server: ServerModel) async -> Bool {
+        guard await server.disconnect() else { return false }
+        if server !== servers[0] { drop(server) }
+        if let shown = connections.first { select(shown) }
+        return true
+    }
+
+    private func drop(_ server: ServerModel) {
+        servers.removeAll { $0 === server }
+        Task { await server.close() }
+    }
+
+    /// Every server reports here when what is applied to it changes.
+    func appliedConfigurationsChanged() {
+        subscriptions.serverTypes = servers.reduce(into: [:]) { types, server in
+            guard server.isConnected, !server.isPaused else { return }
+            types[server.id] = server.appliedConfig.observedTypeIdentifiers
+        }
+        // A setup link can arrive while another change is being applied. Its
+        // review compares the link with what is in use, so it follows.
+        if !isAcceptingSetup, let review = setupReview {
+            setupReview = review.updated(connections: connections.map(\.appliedConfig))
+        }
     }
 
     // MARK: - Lifecycle
@@ -304,8 +419,7 @@ final class AppModel {
         started = true
 
         await subscriptions.start()
-        config = await engine.store.configuration
-        appliedConfig = config
+        await loadServers()
         if !subscriptions.hasPro { export.draft.range = .last30Days }
         authorizationRequested = defaults.bool(forKey: "authorizationRequested")
         // Don't trust the one-shot flag alone: types added to the catalog after
@@ -322,14 +436,14 @@ final class AppModel {
         // already determined when Apply ran (older builds only set it after an
         // actual prompt): a configured setup with nothing left to ask for is
         // exactly the state the observer and BG schedule should run in.
-        if !config.observedTypeIdentifiers.isEmpty, !needsAuthorization {
+        if servers.contains(where: { !$0.config.observedTypeIdentifiers.isEmpty }), !needsAuthorization {
             markAuthorizationRequested()
         }
         // A server/user change that was applied but never confirmed (the app
         // died between the two) leaves the stored progress pointing at the
         // wrong server. Ask again rather than quietly syncing on.
         if let change = await engine.pendingServerIdentityChange() {
-            pendingServerChange = change
+            servers[0].pendingServerChange = change
         }
         // Correct `init`'s guess now the stored configuration is known: an
         // install that already has a server or types (an upgrade from before
@@ -340,12 +454,10 @@ final class AppModel {
         // configuration it holds behind an empty one. The install is not new,
         // so first-run onboarding stays down — without recording the flag,
         // since this launch cannot see what the file says.
-        let stateUnreadable = await engine.store.isReadOnly
-        stateFileUnreadable = stateUnreadable
         if showsOnboarding {
-            if stateUnreadable {
+            if stateFileUnreadable {
                 showsOnboarding = false
-            } else if config.serverURL != nil || !config.observedTypeIdentifiers.isEmpty
+            } else if !connections.isEmpty || !servers[0].config.observedTypeIdentifiers.isEmpty
                 || authorizationRequested {
                 completeOnboarding()
             } else {
@@ -353,30 +465,12 @@ final class AppModel {
             }
         }
 
-        // Observe engine changes -> refresh the status tabs.
-        let changeTask = Task { [weak self] in
-            guard let self else { return }
-            for await _ in await engine.changes() {
-                await refresh()
-            }
-        }
-        // Observe event log -> live log view.
-        let logTask = Task { [weak self] in
-            guard let self else { return }
-            for await event in await engine.eventLog.stream() {
-                events.append(event)
-                if events.count > 1_000 { events.removeFirst(events.count - 1_000) }
-            }
-        }
-        _ = (changeTask, logTask)
-
-        events = await engine.eventLog.recent(limit: 500)
+        for server in servers { await server.follow() }
         await ensureBackgroundCatchupScheduled()
-        await refresh()
         // The old single-server retry flag belongs only to the server loaded
         // on upgrade. Never carry it to a newly paired account.
         if !stateFileUnreadable, defaults.bool(forKey: Self.profileClearPendingKey) {
-            if let id = activeDestinationID {
+            if let id = servers[0].destination?.id {
                 defaults.set(true, forKey: Self.profileClearKey(id))
             }
             // An unbound legacy retry cannot safely clear a future account.
@@ -384,41 +478,18 @@ final class AppModel {
         }
 
         if authorizationRequested {
-            await healthAccess.startObserving()
+            for server in servers { await server.healthAccess.startObserving() }
         }
-    }
-
-    func refresh() async {
-        let generation = connectionGeneration
-        let saved = await engine.store.savedDestinations
-        let activeID = await engine.store.activeDestinationID
-        let snapshot = await engine.snapshot()
-        let rawStates = await engine.store.aggregateStates
-        let wakes = await engine.wakeLog.recent(limit: 1_000)
-        // Every read above suspends. A completed switch must not let an
-        // earlier refresh repaint the old server's badge or progress.
-        guard generation == connectionGeneration else { return }
-        savedDestinations = saved
-        activeDestinationID = activeID
-        statuses = snapshot
-        aggregateStates = Dictionary(uniqueKeysWithValues: rawStates.compactMap { key, value in
-            UUID(uuidString: key).map { ($0, value) }
-        })
-        // Record use even on a background launch with no connected scene.
-        // Only RootView can offer a review request on a later foreground visit.
-        reviews.recordSuccessfulSyncs(at: wakes.filter {
-            $0.outcome == .completed && $0.batches > 0 && $0.bytes > 0
-        }.compactMap(\.endedAt))
-        wakeRecords = wakes
-        backgroundScheduleStatus = scheduler.scheduleStatus()
-        settleContinuedBackfillPending(launchTimedOut: false)
     }
 
     func ensureBackgroundCatchupScheduled() async {
         guard authorizationRequested || memberships.isSharing else { return }
         await scheduler.ensureScheduled()
-        backgroundScheduleStatus = scheduler.scheduleStatus()
+        refreshBackgroundSchedule()
     }
+
+    /// Read again whenever a server's wake records are.
+    func refreshBackgroundSchedule() { backgroundScheduleStatus = scheduler.scheduleStatus() }
 
     // MARK: - Diagnostics export
 
@@ -437,6 +508,7 @@ final class AppModel {
     func writeDiagnosticsBundle() async -> [URL] {
         let dir = Self.diagnosticsDirectory
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let engine = server.engine
         let wakeCSV = await engine.wakeLog.exportCSV()
         let wakeJSON = await engine.wakeLog.exportJSON()
         let eventsJSON = await engine.eventLog.exportJSON()
@@ -487,7 +559,7 @@ final class AppModel {
     private static let onboardingCompletedKey = "onboardingCompleted"
     /// An emptied profile whose clearing upload failed (`ProfilePayload.shouldUpload`).
     private static let profileClearPendingKey = "profileClearPending"
-    private static func profileClearKey(_ id: UUID) -> String {
+    static func profileClearKey(_ id: UUID) -> String {
         "profileClearPending.\(id.uuidString)"
     }
 
@@ -541,7 +613,7 @@ final class AppModel {
     /// else — the flow's Health page, run before the selection reaches the
     /// engine on its last page.
     func requestOnboardingHealthAccess() async {
-        await requestAccessForEnabledTypesIfNeeded()
+        await requestAccessForEnabledTypesIfNeeded(for: server)
     }
 
     /// Whether the flow's Health page still has a sheet to show: some type in
@@ -556,9 +628,9 @@ final class AppModel {
     /// nothing to ask.
     func onboardingHealthAccessPending() async -> Bool {
         await start()
-        let enabled = syncReadIdentifiers.subtracting(declinedTypes).sorted()
-        guard !enabled.isEmpty, await healthAccess.authorizationNeeded(for: enabled) else { return false }
-        let pending = await pendingTypes(among: enabled)
+        let enabled = server.readIdentifiers.subtracting(declinedTypes).sorted()
+        guard !enabled.isEmpty, await server.healthAccess.authorizationNeeded(for: enabled) else { return false }
+        let pending = await pendingTypes(among: enabled, for: server)
         return !Set(pending).isSubset(of: undeterminableTypes)
     }
 
@@ -578,7 +650,7 @@ final class AppModel {
     /// would crawl — so the screen waits for the backfill rather than start a
     /// multi-minute run that looks hung. Incremental syncs are small and are
     /// not waited for.
-    var exportBlockedByBackfill: Bool { backfillActive }
+    var exportBlockedByBackfill: Bool { servers.contains(where: \.backfillActive) }
 
     func showPro(_ context: ProContext = .plan) {
         proContext = context
@@ -586,58 +658,11 @@ final class AppModel {
         showsPro = true
     }
 
-    /// Reject additions beyond Free's distinct-type allowance, while allowing
-    /// removals from an older over-limit selection and raw/aggregate overlap.
-    func acceptSyncTypeSelection(_ proposed: SyncConfiguration) -> Bool {
-        let current = config.observedTypeIdentifiers
-        let next = proposed.observedTypeIdentifiers
-        guard subscriptions.hasPro || SyncAccessPolicy.free.allows(proposed) || next.isSubset(of: current) else {
-            showPro(.syncTypes(next.count))
-            return false
-        }
-        return true
-    }
-
-    func setSyncRawTypes(_ types: Set<String>) {
-        var proposed = config
-        proposed.enabledTypes = types
-        if acceptSyncTypeSelection(proposed) { config.enabledTypes = types }
-    }
-
-    func syncTypeRequiresPro(_ identifier: String) -> Bool {
-        !subscriptions.hasPro && !config.observedTypeIdentifiers.contains(identifier)
-            && config.observedTypeIdentifiers.count >= 5
-    }
-
     /// Selection stays editable; execution still checks verified entitlements.
     func checkExportRangeAccess() {
         if !subscriptions.hasPro, !SyncAccessPolicy.free.allowsExport(start: export.draft.dates().start) {
             showPro(.exportHistory)
         }
-    }
-
-    func setSyncStartDate(_ date: Date) {
-        // Keep the requested date as an unapplied draft. Free's engine policy
-        // and the picker display still clamp history until Pro is verified.
-        config.startDate = date
-        if !subscriptions.hasPro, !SyncAccessPolicy.free.allowsExport(start: date) {
-            showPro(.syncHistory)
-        }
-    }
-
-    var syncProContext: ProContext {
-        let count = appliedConfig.observedTypeIdentifiers.count
-        return count > 5 ? .syncTypes(count) : .syncHistory
-    }
-
-    var syncPausedByPlan: Bool {
-        !subscriptions.hasPro && !SyncAccessPolicy.free.allows(appliedConfig)
-    }
-
-    var syncPlanNotice: String? {
-        guard syncPausedByPlan else { return nil }
-        let count = appliedConfig.observedTypeIdentifiers.count
-        return "\(count) health data types selected. Free sync includes 5."
     }
 
     func startExport() {
@@ -670,13 +695,14 @@ final class AppModel {
     func requestHealthAccessForExport(selection requested: ExportSelection? = nil) async {
         let selection = requested ?? export.draft.selection()
         let selected = selection.readAuthorizationIdentifiers.sorted()
-        guard !selected.isEmpty, await healthAccess.authorizationNeeded(for: selected) else { return }
-        let pending = await pendingTypes(among: selected)
+        guard !selected.isEmpty, await servers[0].healthAccess.authorizationNeeded(for: selected) else { return }
+        let access = servers[0].healthAccess
+        let pending = await pendingTypes(among: selected, for: servers[0])
         guard !Set(pending).isSubset(of: undeterminableTypes.union(declinedTypes)) else { return }
         do {
-            switch try await healthAccess.requestAuthorization(for: selected.filter { !declinedTypes.contains($0) }) {
+            switch try await access.requestAuthorization(for: selected.filter { !declinedTypes.contains($0) }) {
             case .answered:
-                undeterminableTypes.formUnion(await pendingTypes(among: selected))
+                undeterminableTypes.formUnion(await pendingTypes(among: selected, for: servers[0]))
             case .declined:
                 // The export runs anyway and reports these as unread.
                 declinedTypes.formUnion(pending)
@@ -695,10 +721,6 @@ final class AppModel {
 
     // MARK: - Actions
 
-    private var syncReadIdentifiers: Set<String> {
-        ExportSelection(configuration: config).readAuthorizationIdentifiers
-    }
-
     /// Recomputes the Explore tab's "access incomplete" warning. Scoped to the
     /// types needed for raw sync, aggregates, and enhanced workouts: unrelated
     /// catalog types staying undetermined is normal and must never raise a
@@ -706,34 +728,32 @@ final class AppModel {
     private func refreshNeedsAuthorization() async {
         // A type declined on iOS 27's history page is as answered as one
         // declined on the first page, which iOS reports as determined.
-        let enabled = syncReadIdentifiers.subtracting(declinedTypes).sorted()
-        needsAuthorization = enabled.isEmpty
-            ? false
-            : await healthAccess.authorizationNeeded(for: enabled)
+        for server in servers where !server.isPaused {
+            let enabled = server.readIdentifiers.subtracting(declinedTypes).sorted()
+            if !enabled.isEmpty, await server.healthAccess.authorizationNeeded(for: enabled) {
+                needsAuthorization = true
+                return
+            }
+        }
+        needsAuthorization = false
     }
 
-    /// Re-read how much history iOS 27 lets the app read for each applied
-    /// type, and let the engine act on what moved (a widened type is
-    /// re-swept — `HealthSyncEngine.refreshReadableHistory`). Forced, unlike
-    /// the engine's own rate-limited calls: this runs when the app comes to
-    /// the foreground, which is when someone may just have changed access
-    /// in Settings, and after a permission sheet.
+    /// `ServerModel.refreshReadableHistory` for every server.
     func refreshReadableHistory() async {
-        let observed = appliedConfig.observedTypeIdentifiers
-        readableHistory = await healthAccess.refreshReadableHistory(force: true)
-            .filter { observed.contains($0.key) }
+        await withTaskGroup(of: Void.self) { group in
+            for server in servers { group.addTask { await server.refreshReadableHistory() } }
+        }
     }
 
-    /// Types needed by the current sync selection that iOS still reports as
-    /// never-determined, one by one.
-    private func pendingEnabledTypes() async -> [String] {
-        await pendingTypes(among: syncReadIdentifiers.subtracting(declinedTypes).sorted())
+    /// Types `server` needs that iOS still reports as never-determined, one by one.
+    private func pendingEnabledTypes(for server: ServerModel) async -> [String] {
+        await pendingTypes(among: server.readIdentifiers.subtracting(declinedTypes).sorted(), for: server)
     }
 
-    private func pendingTypes(among identifiers: [String]) async -> [String] {
+    private func pendingTypes(among identifiers: [String], for server: ServerModel) async -> [String] {
         var pending: [String] = []
         for id in identifiers {
-            if await healthAccess.authorizationNeeded(for: [id]) { pending.append(id) }
+            if await server.healthAccess.authorizationNeeded(for: [id]) { pending.append(id) }
         }
         return pending
     }
@@ -741,8 +761,8 @@ final class AppModel {
     /// After a permission request ran, anything still pending is a type iOS
     /// refused to put in the sheet (iOS 26.5 omits blood pressure, FB22735935).
     /// Remember them so we stop re-prompting, and tell the user the manual path.
-    private func noteUndeterminableTypes() async {
-        let stillPending = await pendingEnabledTypes()
+    private func noteUndeterminableTypes(for server: ServerModel) async {
+        let stillPending = await pendingEnabledTypes(for: server)
         undeterminableTypes.formUnion(stillPending)
         guard !stillPending.isEmpty else {
             authorizationHint = nil
@@ -772,20 +792,20 @@ final class AppModel {
     /// requested now, in one sheet, before we start reading. The Explore tab only
     /// *warns* about missing access — it never prompts. Idempotent: once a type
     /// is determined it isn't asked again, so re-applying never re-prompts.
-    func requestAccessForEnabledTypesIfNeeded() async {
-        let enabled = syncReadIdentifiers.sorted()
-        if !enabled.isEmpty, await healthAccess.authorizationNeeded(for: enabled) {
+    func requestAccessForEnabledTypesIfNeeded(for server: ServerModel) async {
+        let enabled = server.readIdentifiers.sorted()
+        if !enabled.isEmpty, await server.healthAccess.authorizationNeeded(for: enabled) {
             // If everything still pending is known-unpromptable (the iOS 26.5
             // blood-pressure regression), asking again just flashes the sheet —
             // keep the hint up and skip to the per-object step.
-            let pending = await pendingEnabledTypes()
+            let pending = await pendingEnabledTypes(for: server)
             if !Set(pending).isSubset(of: undeterminableTypes) {
                 do {
                     let asking = enabled.filter { !declinedTypes.contains($0) }
-                    switch try await healthAccess.requestAuthorization(for: asking) {
+                    switch try await server.healthAccess.requestAuthorization(for: asking) {
                     case .answered:
                         markAuthorizationRequested()
-                        await noteUndeterminableTypes()
+                        await noteUndeterminableTypes(for: server)
                     case .declined:
                         // Don't Allow on iOS 27's history page: the user's
                         // answer, not a failure — no banner, and asked, so
@@ -820,360 +840,62 @@ final class AppModel {
         defaults.set(true, forKey: "authorizationRequested")
     }
 
-    /// The server has already saved this account edit. Update only the matching
-    /// active destination's profile, preserving unrelated settings drafts and
-    /// without starting sync or requesting Health permissions.
+    /// The PulsHealth account was just edited. Every connection that sends as it
+    /// gets the same details, so the next sync does not put the old ones back.
     func updateAppliedAccountProfile(_ profile: AccountProfile) async -> Bool {
-        guard usesPulsHealthDatabase, appliedConfig.userID == profile.userID else { return true }
-        guard connectionEditCanStart(), !stateFileUnreadable else { return false }
-        isUpdatingConnection = true
-        defer { isUpdatingConnection = false }
-        var updated = appliedConfig
-        updated.userName = profile.name
-        updated.userEmail = profile.email
-        updated.userDateOfBirth = profile.dateOfBirth
-        updated.userBiologicalSex = profile.biologicalSex
-        guard await engine.configure(updated) else { return false }
-        appliedConfig = await engine.store.configuration
-        if ServerIdentity(configuration: config) == ServerIdentity(configuration: appliedConfig) {
-            config.userName = profile.name
-            config.userEmail = profile.email
-            config.userDateOfBirth = profile.dateOfBirth
-            config.userBiologicalSex = profile.biologicalSex
+        var updated = true
+        for server in connections where server.usesPulsHealthDatabase && server.appliedConfig.userID == profile.userID {
+            updated = await server.updateAppliedProfile(profile) && updated
         }
-        return true
-    }
-
-    /// Push the draft to the engine. Returns false when nothing was applied
-    /// because the draft points at a different server or user ID than the
-    /// stored sync progress belongs to: the prompt is raised instead, and the
-    /// apply resumes from `confirmServerChange` with the user's choice.
-    ///
-    /// `wholeHistory` marks an apply whose backfill is every enabled type from
-    /// the start date — the first run, or a start-fresh server change — as
-    /// opposed to a type or two added in the Raw Samples picker.
-    @discardableResult
-    func applyConfiguration(
-        syncNewTypes: Bool = false, serverChangeConfirmed: Bool = false, wholeHistory: Bool = false,
-        clearAuthToken: Bool = false, expectedDestinationID: UUID? = nil
-    ) async -> Bool {
-        if let id = expectedDestinationID, !canEditConnectionSyncSettings(id) {
-            lastErrorMessage = "Review or discard changes for a different connection before applying these sync settings."
-            return false
-        }
-        // Other screens share this draft. Their plain Save must not silently
-        // commit a new database without the Sync screen's first-backfill Apply.
-        guard !isSettingUpInitialSync || wholeHistory else {
-            lastErrorMessage = "Finish setting up your database on the Connections tab and tap Apply to start its first sync."
-            return false
-        }
-        guard connectionEditCanStart() else { return false }
-        let submitted = config
-        if submitted.serverURL != nil {
-            let policy = await subscriptions.currentPolicy()
-            guard policy.allows(submitted) else {
-                showPro(.syncTypes(submitted.observedTypeIdentifiers.count))
-                return false
-            }
-        }
-        guard connectionEditCanStart() else { return false }
-        // The subscription lookup suspends; a switch or draft edit in the
-        // meantime must not let this connection's controls apply another one.
-        if let id = expectedDestinationID, !canEditConnectionSyncSettings(id) {
-            lastErrorMessage = "Review or discard changes for a different connection before applying these sync settings."
-            return false
-        }
-        isUpdatingConnection = true
-        defer { isUpdatingConnection = false }
-        // Nothing applied now would be saved (the store is read-only this
-        // process), and the empty configuration on screen is not the real one.
-        guard !stateFileUnreadable else {
-            lastErrorMessage = StateUnreadableNotice.message
-            return false
-        }
-        let destinationIdentity = ServerIdentity(configuration: submitted)
-        let saved = await engine.store.savedDestinations
-        let returningToSaved = saved.contains { $0.identity == destinationIdentity }
-        if !serverChangeConfirmed, !returningToSaved,
-           let change = await engine.serverIdentityChange(applying: submitted) {
-            pendingServerChange = change
-            return false
-        }
-        let sameDestination = ServerIdentity(configuration: appliedConfig) == destinationIdentity
-        let previousProfile = await engine.store.configuration.userProfilePayload
-        guard await engine.configure(submitted, confirmServerIdentity: serverChangeConfirmed, clearAuthToken: clearAuthToken) else {
-            lastErrorMessage = "The connection could not be saved. Wait for any sync or connection request to finish, then try again."
-            await engine.eventLog.log(.warn, "Database connection change was not applied")
-            return false
-        }
-        if appliedConfig.serverURL != submitted.serverURL || appliedConfig.authToken != submitted.authToken
-            || appliedConfig.userID != submitted.userID {
-            clearDestinationStatus()
-        } else {
-            connectionGeneration += 1
-        }
-        appliedConfig = await engine.store.configuration
-        config = appliedConfig
-        isSettingUpInitialSync = false
-        lastErrorMessage = nil
-        await engine.eventLog.log(.info, "Database configuration applied")
-        Task { await refreshServerCapabilities() }
-        // User identity is independent of workout availability. Send it as its
-        // own tiny batch so Save & Apply updates the server immediately even when
-        // there are no new workouts to carry a profile line — unless there is
-        // nothing to say: an install that never had a profile (a reinstall
-        // pairing with its old server, above all) must not clear the one the
-        // server already holds (`ProfilePayload.shouldUpload`).
-        let profile = config.userProfilePayload
-        let destinationID = await engine.store.activeDestinationID
-        let clearKey = destinationID.map(Self.profileClearKey)
-        let clearPending = clearKey.map { defaults.bool(forKey: $0) } ?? false
-        if config.serverURL != nil, config.authToken != nil,
-           sameDestination || !profile.isEmpty,
-           ProfilePayload.shouldUpload(profile, replacing: previousProfile, clearPending: clearPending) {
-            do {
-                try await engine.syncProfile(reason: .manual)
-                if let clearKey { defaults.set(false, forKey: clearKey) }
-            } catch {
-                // A clear that did not arrive is remembered for the next Apply;
-                // a filled profile needs no flag, it is always sent.
-                if profile.isEmpty, let clearKey {
-                    defaults.set(true, forKey: clearKey)
-                }
-                lastErrorMessage = error.localizedDescription
-            }
-        }
-        // Apply/Save is the one place the app asks HealthKit for access. Request
-        // it before reading so a newly enabled type doesn't fail its first sync.
-        await requestAccessForEnabledTypesIfNeeded()
-        // The sheet may just have limited what can be read (iOS 27). The
-        // engine records it before the backfill below reads anything, which
-        // is what lets a later widening be noticed.
-        await refreshReadableHistory()
-        // Whether the backfill below will run at all — decided here, before
-        // the observer is registered, because a whole-history backfill may
-        // start in a task of its own (iOS 26, below) after the wake that
-        // registration triggers: the engine is told it is coming so that wake
-        // does not take its types first. Priming it for a backfill the
-        // `isSyncingAll` gate then refuses would only defer those types.
-        let backfillWillRun = syncNewTypes && configured && config.authToken != nil
-            && !isSyncingAll && !continuedBackfillPending
-        if backfillWillRun, wholeHistory { await engine.expectBackfill() }
-        await healthAccess.startObserving()
-        await refresh()
-
-        guard syncNewTypes, configured, config.authToken != nil else { return true }
-        // Types enabled but never synced (no anchor) start backfilling right
-        // away so they appear live on the dashboard instead of "not synced".
-        let newTypes = statuses
-            .filter {
-                !HealthTypeCatalog.isActivitySummary($0.id)
-                    && $0.state.anchorData == nil
-                    && $0.activity == .idle
-            }
-            .map(\.id)
-        // Enabled aggregate configs that have never computed a bucket start
-        // backfilling right away too.
-        let newAggregates = config.aggregates
-            .filter { $0.enabled && aggregateStates[$0.id]?.computedThrough == nil }
-            .map(\.id)
-        let activitySummaryState = await engine.store.activitySummaryState
-        let newRings = config.enabledTypes.contains(HealthTypeCatalog.activitySummaryIdentifier)
-            && activitySummaryState.computedThrough == nil
-        guard !newTypes.isEmpty || !newAggregates.isEmpty || newRings else { return true }
-        // Checked after the last await above, so nothing can start a sync
-        // between this and `isSyncingAll = true` below; and only once there is
-        // new work, so an Apply that enabled nothing new says nothing.
-        guard !isSyncingAll, !continuedBackfillPending else {
-            lastErrorMessage = "A sync is running; new types will be backfilled on the next Sync Now."
-            return true
-        }
-
-        // The whole history is the largest data movement an install makes, and
-        // it used to stop the moment the user left the app: iOS suspended it
-        // and every later wake crawled through the rest a few pages at a time.
-        // On iOS 26 run it as the continued-processing task Start Initial
-        // Backfill uses, which keeps going with system progress UI. That task
-        // runs `syncAllEnabled(.backfill)`: rings, aggregates and every type,
-        // which on a whole-history apply is exactly the new work above.
-        if wholeHistory, #available(iOS 26.0, *), submitContinuedBackfill() {
-            return true
-        }
-        // This is usually the largest data movement of an install, so it runs
-        // inside a wake like every other entry point (X-Wake-ID on its batches,
-        // a Background Activity record) and under the same isSyncingAll gate as
-        // Start Initial Backfill, so the two cannot run 4-wide on top of each
-        // other.
-        isSyncingAll = true
-        Task {
-            defer { isSyncingAll = false }
-            let wake = await engine.beginWake(.manual, detail: "apply: backfill newly enabled types")
-            let finished = await BackgroundExecution.run("PulsHealth backfill") { [healthAccess] in
-                await WakeScope.$current.withValue(wake) {
-                    await withTaskGroup(of: Void.self) { group in
-                        if !newTypes.isEmpty {
-                            group.addTask { await healthAccess.syncTypes(newTypes, reason: .backfill) }
-                        }
-                        if !newAggregates.isEmpty {
-                            group.addTask {
-                                for id in newAggregates {
-                                    await healthAccess.syncAggregate(configID: id, reason: .backfill)
-                                }
-                            }
-                        }
-                        if newRings {
-                            group.addTask { await healthAccess.syncActivitySummary(reason: .backfill) }
-                        }
-                    }
-                }
-            }
-            await engine.finishWake(wake, outcome: finished ? .completed : .expired)
-        }
-        return true
-    }
-
-    /// Pairing a database after onboarding must start its first backfill now,
-    /// with continued processing on supported iOS versions.
-    @discardableResult
-    func applyDatabaseConfiguration() async -> Bool {
-        let firstConnection = isSettingUpInitialSync || (appliedConfig.serverURL == nil && config.serverURL != nil)
-        return await applyConfiguration(
-            syncNewTypes: firstConnection, wholeHistory: firstConnection, clearAuthToken: config.authToken == nil)
+        return updated
     }
 
     // MARK: - Server / user change
 
-    /// A new destination starts its own progress. Never reset the outgoing
-    /// server: switching back must resume exactly where that server left off.
+    var pendingServerChange: ServerIdentityChange? { servers.compactMap(\.pendingServerChange).first }
+
+    /// The edit names a server the app does not sync to yet, so it becomes one
+    /// more connection, and the one that was being edited stays as it was.
     func confirmServerChange() {
-        guard pendingServerChange != nil else { return }
-        pendingServerChange = nil
+        guard let edited = servers.first(where: { $0.pendingServerChange != nil }) else { return }
+        edited.pendingServerChange = nil
         Task {
-            await applyConfiguration(
-                syncNewTypes: true, serverChangeConfirmed: true, wholeHistory: true)
-        }
-    }
-
-    func canEditConnectionSyncSettings(_ id: UUID) -> Bool {
-        guard activeDestinationID == id,
-              let destination = savedDestinations.first(where: { $0.id == id }) else { return false }
-        return ServerIdentity(configuration: config) == destination.identity
-            && ServerIdentity(configuration: appliedConfig) == destination.identity
-    }
-
-    func connectionName(_ destination: SavedSyncDestination) -> String {
-        destination.name ?? (destination.id == activeDestinationID && usesPulsHealthDatabase
-                            ? "PulsHealth server" : destination.identity.serverLabel)
-    }
-
-    @discardableResult
-    func renameDestination(id: UUID, name: String) async -> Bool {
-        guard !isUpdatingConnection else { return false }
-        guard !stateFileUnreadable else { lastErrorMessage = StateUnreadableNotice.message; return false }
-        isUpdatingConnection = true
-        defer { isUpdatingConnection = false }
-        do {
-            try await engine.store.renameDestination(id: id, name: name)
-            connectionGeneration += 1
-            await refresh()
-            lastErrorMessage = nil
-            return true
-        } catch {
-            lastErrorMessage = error.localizedDescription
-            return false
-        }
-    }
-
-    @discardableResult
-    func switchDestination(id: UUID) async -> Bool {
-        guard connectionEditCanStart() else { return false }
-        guard !stateFileUnreadable else {
-            lastErrorMessage = StateUnreadableNotice.message
-            return false
-        }
-        guard id != activeDestinationID else { return true }
-        isUpdatingConnection = true
-        defer { isUpdatingConnection = false }
-        do {
-            try await engine.switchDestination(id: id)
-            await reloadDestination()
-            await engine.eventLog.log(.info, "Saved database switch applied; previous destination is inactive")
-            return true
-        } catch {
-            lastErrorMessage = error.localizedDescription
-            await engine.eventLog.log(.warn, "Saved database change was not applied")
-            return false
-        }
-    }
-
-    @discardableResult
-    func unpairDestination(id: UUID) async -> Bool {
-        guard connectionEditCanStart() else { return false }
-        guard !stateFileUnreadable else {
-            lastErrorMessage = StateUnreadableNotice.message
-            return false
-        }
-        isUpdatingConnection = true
-        defer { isUpdatingConnection = false }
-        do {
-            let wasActive = activeDestinationID == id
-            try await engine.unpairDestination(id: id)
-            defaults.removeObject(forKey: Self.profileClearKey(id))
-            if wasActive {
-                await reloadDestination()
-            } else {
-                connectionGeneration += 1
-                await refresh()
-                lastErrorMessage = nil
+            var configuration = edited.config
+            // From launch: the change was already applied, by an app that knew
+            // one server at a time. What it replaced comes back as its own.
+            if ServerIdentity(configuration: configuration) == ServerIdentity(configuration: edited.appliedConfig) {
+                await edited.applyConfiguration(syncNewTypes: true, serverChangeConfirmed: true, wholeHistory: true)
+                await adoptSavedServers()
+                return
             }
-            await engine.eventLog.log(.info, "Saved database unpaired locally; uploaded data unchanged")
-            return true
-        } catch {
-            lastErrorMessage = error.localizedDescription
-            await engine.eventLog.log(.warn, "Saved database change was not applied")
-            return false
+            edited.config = edited.appliedConfig
+            configuration.isPaused = false
+            guard await add(configuration) == nil else { return }
+            initialSyncReviewRequested = UUID()
         }
-    }
-
-    private func connectionEditCanStart() -> Bool {
-        guard !isUpdatingConnection else { return false }
-        guard activeConnectionTests == 0 else {
-            lastErrorMessage = "A connection test is running. Nothing changed. Wait for it to finish, then try again."
-            return false
-        }
-        guard !isSyncingAll, !continuedBackfillPending else {
-            lastErrorMessage = "A sync is running or waiting to start. Wait for it to finish, then try again."
-            return false
-        }
-        return true
-    }
-
-    private func reloadDestination() async {
-        isSettingUpInitialSync = false
-        config = await engine.store.configuration
-        appliedConfig = config
-        pendingServerChange = nil
-        clearDestinationStatus()
-        lastErrorMessage = nil
-        await requestAccessForEnabledTypesIfNeeded()
-        await refreshReadableHistory()
-        if authorizationRequested { await healthAccess.startObserving() }
-        await refresh()
-        Task { await refreshServerCapabilities() }
-    }
-
-    private func clearDestinationStatus() {
-        connectionGeneration += 1
-        serverCapabilities = nil
-        serverStats = [:]
-        serverStatsError = nil
-        lastConnectionTest = nil
     }
 
     /// Dismiss the prompt without applying. The draft keeps what was typed so
     /// the user can adjust it; nothing has reached the engine.
     func cancelServerChange() {
-        pendingServerChange = nil
+        for server in servers { server.pendingServerChange = nil }
+    }
+
+    /// Applies one more connection and starts sending to it. Returns why it could
+    /// not, and then nothing of it stays.
+    private func add(_ configuration: SyncConfiguration, to place: ServerModel? = nil) async -> String? {
+        let server = place ?? emptyServer()
+        let draft = server.config
+        server.config = configuration
+        lastErrorMessage = nil
+        guard await server.applyConfiguration(syncNewTypes: true, wholeHistory: true) else {
+            server.pendingServerChange = nil
+            server.config = draft
+            if server !== servers[0] { drop(server) }
+            return lastErrorMessage ?? "Nothing was changed. Try again."
+        }
+        select(server)
+        return nil
     }
 
     // MARK: - Pairing links
@@ -1333,9 +1055,7 @@ final class AppModel {
     func pairingConfirmation(for payload: PairingPayload) -> PairingConfirmation {
         PairingConfirmation(
             payload: payload,
-            // The *applied* server: where data goes today, not a half-typed draft.
-            currentServerURL: appliedConfig.serverURL,
-            currentUserID: appliedConfig.userID,
+            connected: connections.compactMap { ServerIdentity(configuration: $0.appliedConfig) },
             // Always Connections → Database: the first-run flow has no database step
             // any more, so a link accepted during it waits for the flow to end and
             // lands there (`pairingAwaitsSyncTab`).
@@ -1375,7 +1095,7 @@ final class AppModel {
     /// screen must be of the link that Continue accepts.
     func offerSetup(_ payload: PairingPayload) {
         guard !isReviewingLink,
-              let review = SetupLinkReview(payload: payload, applied: appliedConfig) else { return }
+              let review = SetupLinkReview(payload: payload, connections: connections.map(\.appliedConfig)) else { return }
         setupProblem = nil
         setupReview = review
         // Never the link: it carries the token. Host only.
@@ -1401,6 +1121,12 @@ final class AppModel {
         Task { await engine.eventLog.log(.info, "Setup link for \(review.serverLabel) declined") }
     }
 
+    /// What the plan leaves for the server a setup link names.
+    func setupPolicy(for payload: PairingPayload) -> SyncAccessPolicy {
+        subscriptions.policy(
+            forServer: server(matching: ServerIdentity(url: payload.serverURL, userID: payload.userID))?.id)
+    }
+
     /// The review's Continue: checks that the server takes the link, applies
     /// it, asks iOS for Health access and starts the first sync.
     ///
@@ -1417,31 +1143,45 @@ final class AppModel {
         isAcceptingSetup = true
         defer { isAcceptingSetup = false }
         setupProblem = nil
-        guard review.canContinue(await subscriptions.currentPolicy()) else { return }
-
-        let server = review.payload
-        let result = await testConnection(
-            url: server.serverURL, token: server.token, userID: server.userID, session: session)
-        if let problem = SetupLinkReview.problem(for: result) {
+        // The server it names if the app has it, else one more.
+        let existing = server(matching: ServerIdentity(url: review.payload.serverURL, userID: review.payload.userID))
+        let target = existing ?? emptyServer()
+        func fail(_ problem: String?) {
             setupProblem = problem
+            if existing == nil, target !== servers[0] { drop(target) }
+        }
+        guard review.canContinue(await subscriptions.currentPolicy(forServer: target.id)) else { return fail(nil) }
+
+        let result = await target.testConnection(
+            url: review.payload.serverURL, token: review.payload.token, userID: review.payload.userID, session: session)
+        if let problem = SetupLinkReview.problem(for: result) {
             await engine.eventLog.log(.warn, "Setup link for \(review.serverLabel) not applied: \(result.message)")
-            return
+            return fail(problem)
         }
 
-        let draft = (config, isSettingUpInitialSync, lastErrorMessage)
-        var next = appliedConfig
-        review.commit(to: &next)
-        config = next
-        isSettingUpInitialSync = false
+        let shown = lastErrorMessage
         lastErrorMessage = nil
-        // Continue was the answer to what a new server means, so the
-        // server-change prompt does not ask again.
-        let applied = await applyConfiguration(
-            syncNewTypes: true, serverChangeConfirmed: true, wholeHistory: !review.keepsConnection)
-        guard applied else {
-            setupProblem = lastErrorMessage ?? "Nothing was changed. Try again."
-            (config, isSettingUpInitialSync, lastErrorMessage) = draft
-            return
+        if let existing {
+            let draft = existing.config
+            var configuration = existing.appliedConfig
+            review.commit(to: &configuration)
+            existing.config = configuration
+            guard await existing.applyConfiguration(syncNewTypes: true) else {
+                existing.config = draft
+                setupProblem = lastErrorMessage ?? "Nothing was changed. Try again."
+                lastErrorMessage = shown
+                return
+            }
+            select(existing)
+            if existing.isPaused { await existing.resume() }
+        } else {
+            var configuration = SyncConfiguration()
+            review.commit(to: &configuration)
+            if let problem = await add(configuration, to: target) {
+                setupProblem = problem
+                lastErrorMessage = shown
+                return
+            }
         }
         setupReview = nil
         // During first run the link is the setup: iOS has just asked about
@@ -1451,13 +1191,6 @@ final class AppModel {
     }
 
     // MARK: - The PulsHealth database
-
-    /// Whether the applied database is the PulsHealth database, paired by
-    /// signing in on Connections → Database (`PulsHealthDatabase`), to a database
-    /// under the viewer's domain. Derived from the applied configuration — it
-    /// ends the moment the app points anywhere else — so the Connections tab and the
-    /// Database screen can name it, always beside its host.
-    var usesPulsHealthDatabase: Bool { PulsHealthDatabase.isSignedIn(appliedConfig) }
 
     /// Logs a pairing code the PulsHealth sign-in sheet handed back. Like a
     /// confirmed link it only fills Connections → Database's fields; Save & Apply
@@ -1476,64 +1209,9 @@ final class AppModel {
     var pairingAwaitsSyncTab: Bool { confirmedPairing != nil && !showsOnboarding }
 
     /// One-shot: the screen that fills its fields from the payload takes it.
-        func takeConfirmedPairing() -> PairingPayload? {
+    func takeConfirmedPairing() -> PairingPayload? {
         defer { confirmedPairing = nil }
         return confirmedPairing
-    }
-
-    // MARK: - Staged Sync changes
-
-    /// True while the Connections tab's draft differs from what's applied to the
-    /// engine. Scoped to the fields its pickers edit (raw types, aggregates,
-    /// workout routes) so Settings-only edits don't trip the Apply bar. Drives
-    /// the pending-changes bar on the Connections tab.
-    var hasPendingChanges: Bool {
-        config.enabledTypes != appliedConfig.enabledTypes
-            || config.aggregates != appliedConfig.aggregates
-            || config.includeWorkoutRoutes != appliedConfig.includeWorkoutRoutes
-            || config.includeWorkoutEnhancedData != appliedConfig.includeWorkoutEnhancedData
-    }
-
-    /// The Settings twin of `hasPendingChanges`: true while a field Settings
-    /// or its Profile page edits differs from what's applied. Settings shows its
-    /// Save & Apply only then — including for User edits left unsaved when
-    /// that page was popped.
-    var hasPendingSettingsChanges: Bool {
-        config.startDate != appliedConfig.startDate
-            || config.maxConcurrentTypes != appliedConfig.maxConcurrentTypes
-            || config.batchSize != appliedConfig.batchSize
-            || config.userID != appliedConfig.userID
-            || config.userName != appliedConfig.userName
-            || config.userEmail != appliedConfig.userEmail
-            || config.userDateOfBirth != appliedConfig.userDateOfBirth
-            || config.userBiologicalSex != appliedConfig.userBiologicalSex
-    }
-
-    /// Short description of what's staged, e.g. "2 raw types · 1 aggregated
-    /// type": a type counts once however many of its aggregates changed.
-    var pendingChangesSummary: String {
-        var parts: [String] = []
-        let rawDelta = config.enabledTypes.symmetricDifference(appliedConfig.enabledTypes).count
-        if rawDelta > 0 {
-            parts.append("\(rawDelta) raw type\(rawDelta == 1 ? "" : "s")")
-        }
-        let aggregated = AggregateList.changedTypes(from: appliedConfig.aggregates, to: config.aggregates).count
-        if aggregated > 0 {
-            parts.append("\(aggregated) aggregated type\(aggregated == 1 ? "" : "s")")
-        }
-        if config.includeWorkoutRoutes != appliedConfig.includeWorkoutRoutes {
-            parts.append("workout routes")
-        }
-        if config.includeWorkoutEnhancedData != appliedConfig.includeWorkoutEnhancedData {
-            parts.append("enhanced workout data")
-        }
-        return parts.isEmpty ? "configuration" : parts.joined(separator: " · ")
-    }
-
-    /// Commits the Connections tab's staged draft: pushes it to the engine and starts
-    /// backfilling newly enabled types/aggregates. Mirrors Settings' Save & Apply.
-    func applyChanges() async {
-        await applyConfiguration(syncNewTypes: true)
     }
 
     /// Validates a user ID edit: a UUID in any case or nil. Normalized to
@@ -1544,268 +1222,25 @@ final class AppModel {
             .map { $0.uuidString.lowercased() }
     }
 
-    /// Reverts the staged draft back to what's currently applied.
-    func discardChanges() {
-        isSettingUpInitialSync = false
-        config = appliedConfig
-    }
+    // MARK: - Syncing
 
     func syncNow(trigger: String) async {
         // A cold launch's `.active` transition can land before `start()` has
-        // loaded the persisted config, in which case the guard below would see
-        // the empty default and skip the launch sync.
+        // loaded the persisted config, in which case the servers would look
+        // empty and skip the launch sync.
         await start()
-        if trigger == "foreground" {
-            await subscriptions.beginForegroundVisit()
-            // Off the sync's critical path: capabilities only gate UI.
-            Task { await refreshServerCapabilities() }
-        }
-        // Server or not: Explore and Export read under the same limits, and
-        // a widened type has to be re-swept before this sync claims it.
-        await refreshReadableHistory()
-        // observedTypeIdentifiers: an aggregate-only setup (no raw types) still syncs.
-        // Not while a continued backfill is submitted but not yet running:
-        // it is about to sweep every type itself.
-        guard (await subscriptions.currentPolicy()).allows(appliedConfig) else {
-            if trigger != "foreground" { showPro(syncProContext) }
-            return
-        }
-        guard !isUpdatingConnection, !isSyncingAll, !continuedBackfillPending, config.serverURL != nil,
-              !config.observedTypeIdentifiers.isEmpty else { return }
-        isSyncingAll = true
-        defer { isSyncingAll = false }
-        // "foreground" = scenePhase became active; everything else (Sync Now,
-        // pull-to-refresh) is user-driven.
-        let wakeTrigger: WakeTrigger = trigger == "foreground" ? .foreground : .manual
-        let wake = await engine.beginWake(wakeTrigger, detail: trigger)
-        // Leaving the app mid-sync used to freeze it where it stood; this buys
-        // the run iOS's background grace period and ends it cleanly after.
-        let finished = await BackgroundExecution.run("PulsHealth sync") { [engine] in
-            await WakeScope.$current.withValue(wake) {
-                await engine.syncAllEnabled(reason: .incremental)
-            }
-        }
-        await engine.finishWake(wake, outcome: finished ? .completed : .expired)
-    }
-
-    func startBackfill() async {
-        guard (await subscriptions.currentPolicy()).allows(appliedConfig) else { showPro(syncProContext); return }
-        guard !isUpdatingConnection, !dataRequests.isBusy else { return }
-        guard !isSyncingAll else { return }
-        // A continued backfill submitted or running already sweeps every type;
-        // a second one would run alongside it (the button is disabled on
-        // `backfillActive` too — this is the model's own guard).
-        guard !continuedBackfillPending, typesBackfilling == 0 else {
-            lastErrorMessage = "A backfill is already running. It continues in the background; its progress is on the Connections tab."
-            return
-        }
-        // iOS 26: run as a continued-processing task so the backfill keeps going
-        // with system progress UI if the user backgrounds the app (that path
-        // records its own wake).
-        if #available(iOS 26.0, *), submitContinuedBackfill() {
-            return
-        }
-        isSyncingAll = true
-        defer { isSyncingAll = false }
-        let wake = await engine.beginWake(.manual, detail: "foreground backfill")
-        let finished = await BackgroundExecution.run("PulsHealth backfill") { [engine] in
-            await WakeScope.$current.withValue(wake) {
-                await engine.syncAllEnabled(reason: .backfill)
-            }
-        }
-        await engine.finishWake(wake, outcome: finished ? .completed : .expired)
-    }
-
-    func syncOne(_ identifier: String) async {
-        guard !isUpdatingConnection else { return }
-        if HealthTypeCatalog.isActivitySummary(identifier) {
-            await engine.syncActivitySummary(reason: .manual)
-        } else {
-            await engine.sync(type: identifier, reason: .manual)
+        guard trigger == "foreground" else { return await server.syncNow(trigger: trigger) }
+        await subscriptions.beginForegroundVisit()
+        // Off the sync's critical path: capabilities only gate UI.
+        for server in servers { Task { await server.refreshServerCapabilities() } }
+        await withTaskGroup(of: Void.self) { group in
+            for server in servers { group.addTask { await server.syncNow(trigger: trigger) } }
         }
     }
 
-    /// Pull /v1/stats so type detail screens can confirm device and server agree.
-    func refreshServerStats() async {
-        let generation = connectionGeneration
-        do {
-            let stats = try await engine.serverStats()
-            guard generation == connectionGeneration else { return }
-            serverStats = Dictionary(
-                stats.map { ($0.type, $0) }, uniquingKeysWith: { a, _ in a })
-            serverStatsError = nil
-        } catch {
-            guard generation == connectionGeneration else { return }
-            serverStatsError = error.localizedDescription
-        }
-    }
-
-    func reconcile(_ identifier: String) async {
-        guard !isUpdatingConnection, !reconciling.contains(identifier) else { return }
-        reconciling.insert(identifier)
-        defer { reconciling.remove(identifier) }
-        do {
-            _ = try await engine.reconcile(type: identifier)
-            await refreshServerStats()
-            await refresh()
-        } catch {
-            lastErrorMessage = error.localizedDescription
-        }
-    }
-
-    /// Clears both the engine's persisted ring buffer and the on-screen list —
-    /// the list is a separate array fed by the event stream, so clearing only
-    /// the actor left the activity log unchanged until the next launch.
-    func clearEvents() async {
-        await engine.eventLog.clear()
-        events = []
-    }
-
-    /// True while any raw type, aggregate, or the rings are mid-run. Gates the
-    /// reset buttons: a reset under a running sync is silently undone by that
-    /// run's next state write (see `HealthSyncEngine.resetType`).
-    var anySyncActive: Bool {
-        statuses.contains { $0.activity != .idle }
-    }
-
-    /// True while a backfill is running by any path — the in-app one
-    /// (`isSyncingAll`) or the iOS 26 continued-processing task, which runs
-    /// outside this model and only shows up through the engine's activities.
-    var backfillActive: Bool {
-        isSyncingAll || continuedBackfillPending || typesBackfilling > 0
-    }
-
-    // MARK: - Continued backfill (iOS 26)
-
-    /// How long a submitted continued backfill may take to show up at all
-    /// (a wake record) before the pending flag is dropped. The request uses
-    /// the `.fail` strategy, so iOS either runs it at once or refuses the
-    /// submission; this only keeps a task iOS dropped without a word from
-    /// disabling Sync Now for the rest of the session.
-    private static let continuedBackfillLaunchTimeout: Duration = .seconds(120)
-
-    /// Submits the continued-processing backfill and marks it pending. False,
-    /// and nothing marked, when iOS refuses it — the caller then runs the
-    /// backfill in the app instead.
-    @available(iOS 26.0, *)
-    private func submitContinuedBackfill() -> Bool {
-        let submittedAt = Date()
-        guard scheduler.startContinuedBackfill() else { return false }
-        continuedBackfillPending = true
-        continuedBackfillSubmittedAt = submittedAt
-        Task { [weak self] in
-            try? await Task.sleep(for: AppModel.continuedBackfillLaunchTimeout)
-            guard let self, self.continuedBackfillSubmittedAt == submittedAt else { return }
-            await self.refresh()
-            self.settleContinuedBackfillPending(launchTimedOut: true)
-        }
-        return true
-    }
-
-    /// Drops `continuedBackfillPending` once the continued backfill has shown
-    /// up: a type is backfilling, or its wake (started after the submission)
-    /// has ended, or — after the launch timeout — it never recorded a wake.
-    /// A wake still running with no type backfilling yet (the rings and
-    /// aggregate phases come first) keeps it pending.
-    private func settleContinuedBackfillPending(launchTimedOut: Bool) {
-        guard continuedBackfillPending, let submittedAt = continuedBackfillSubmittedAt else { return }
-        let runs = wakeRecords.filter { $0.trigger == .backgroundContinued && $0.startedAt >= submittedAt }
-        let ended = runs.contains { $0.outcome != .running }
-        let neverLaunched = launchTimedOut && runs.isEmpty
-        guard typesBackfilling > 0 || ended || neverLaunched else { return }
-        continuedBackfillPending = false
-        continuedBackfillSubmittedAt = nil
-    }
-
-    func resetType(_ identifier: String) async {
-        let name = HealthTypeCatalog.descriptor(for: identifier)?.displayName ?? identifier
-        guard await engine.resetType(identifier) else {
-            lastErrorMessage = "\(name) is syncing right now. Wait for it to finish, then reset."
-            return
-        }
-        await engine.eventLog.log(
-            .warn, type: identifier,
-            HealthTypeCatalog.isActivitySummary(identifier)
-                ? "Activity rings reset — next sync recomputes from the start date"
-                : "Anchor reset — next sync re-exports from start date")
-        await refresh()
-    }
-
-    func resetAll() async {
-        guard await engine.resetAll() else {
-            lastErrorMessage = "A sync is in progress. Wait for it to finish, then reset."
-            return
-        }
-        await engine.eventLog.log(.warn, "All anchors reset")
-        await refresh()
-    }
-
-    // MARK: - Server capabilities
-
-    /// Reconciliation compares `GET /v1/digest` and `GET /v1/uuids`; both must
-    /// be advertised. Unknown capabilities hide the controls.
-    var serverSupportsReconciliation: Bool {
-        serverCapabilities?.supportsReconciliation ?? false
-    }
-
-    /// The per-type "Server" rows come from `GET /v1/stats`.
-    var serverSupportsStats: Bool {
-        serverCapabilities?.supportsStats ?? false
-    }
-
-    /// Re-reads the configured server's capabilities. A definitive "no such
-    /// endpoint" (404/405, or a body that is not capabilities JSON) clears the
-    /// last answer; a transient failure (offline, 5xx) keeps it, so a flaky
-    /// network does not make the reconciliation controls flicker.
-    func refreshServerCapabilities() async {
-        let generation = connectionGeneration
-        let target = appliedConfig
-        guard target.serverURL != nil, target.authToken != nil else {
-            serverCapabilities = nil
-            return
-        }
-        let capabilities: ServerCapabilities?
-        do {
-            capabilities = try await capabilitiesReader.serverCapabilities()
-        } catch TransportError.serverError(let status, _) where status == 404 || status == 405 {
-            capabilities = nil
-        } catch is DecodingError {
-            capabilities = nil
-        } catch {
-            // Transient: keep the last known capabilities.
-            return
-        }
-        guard generation == connectionGeneration,
-              appliedConfig.serverURL == target.serverURL,
-              appliedConfig.authToken == target.authToken,
-              appliedConfig.userID == target.userID else { return }
-        serverCapabilities = capabilities
-    }
-
-    /// Tests a server URL + token *without saving them* — the Settings screen
-    /// calls this with the entered, not-yet-applied values. Nothing is
-    /// persisted, and capabilities of an unapplied destination never affect
-    /// the feature gates for the database that is actually syncing.
-    ///
-    /// `userID` is the one the entered values would sync as — the draft's,
-    /// unless a pairing code staged a different one alongside them
-    /// (`ServerFieldsDraft.connectionTestUserID`).
-    func testConnection(url: URL, token: String, userID: String? = nil, session: URLSession? = nil) async -> ConnectionTestResult {
-        guard !isUpdatingConnection else {
-            return .unreachable("The database connection is changing. Wait for it to finish, then test again.")
-        }
-        activeConnectionTests += 1
-        defer { activeConnectionTests -= 1 }
-        let generation = connectionGeneration
-        let testedUserID = userID ?? config.userID
-        let deviceID = await engine.store.deviceID
-        let tester = ConnectionTester(
-            baseURL: url, authToken: token, userID: testedUserID, deviceID: deviceID, session: session)
-        let result = await tester.run()
-        if generation == connectionGeneration {
-            lastConnectionTest = ConnectionTestRecord(url: url, result: result, at: Date())
-        }
-        return result
+    /// Before iOS may suspend the app.
+    func persistNow() async {
+        for server in servers { await server.engine.store.persistNow() }
     }
 
     // MARK: - Aggregates
@@ -1813,21 +1248,8 @@ final class AppModel {
     // Edits to the Sync draft's aggregates go through `editAggregates(.sync)`
     // (Aggregates/AggregateScope.swift), shared with the export's.
 
-    /// Clears the watermark so the next sync recomputes the whole series.
-    func resetAggregate(id: UUID) async {
-        let aggregate = config.aggregates.first { $0.id == id }
-        guard await engine.resetAggregate(configID: id) else {
-            lastErrorMessage = "\(aggregate?.label ?? "This aggregate") is being computed right now. Wait for it to finish, then recompute."
-            return
-        }
-        await engine.eventLog.log(
-            .warn, type: aggregate?.typeIdentifier,
-            "Aggregate \(aggregate.map { $0.label.lowercasedFirst } ?? id.uuidString) reset — the next sync computes it from the start")
-        await refresh()
-    }
-
     func syncAggregate(id: UUID) {
-        Task { await engine.syncAggregate(configID: id, reason: .manual) }
+        Task { await server.engine.syncAggregate(configID: id, reason: .manual) }
     }
 
     /// Remove every stored type profile. These are summaries, never samples.
@@ -1836,21 +1258,106 @@ final class AppModel {
         await engine.eventLog.log(.info, "Stored type analyses deleted")
     }
 
-    // MARK: - Derived totals for the Explore and Connections tabs
+}
 
-    var totalSamples: Int { statuses.reduce(0) { $0 + $1.state.totalSamplesExported } }
-    var totalBytes: Int { statuses.reduce(0) { $0 + $1.state.totalBytesUploaded } }
-    var typesBackfilling: Int { statuses.filter { $0.activity == .backfilling }.count }
-    var typesFailed: Int { statuses.filter { $0.state.lastError != nil }.count }
-    var backfillRemaining: TimeInterval? {
-        let remaining = statuses.compactMap(\.estimatedSecondsRemaining)
-        return remaining.isEmpty ? nil : remaining.max()
+/// What the app does in the background besides the first server's sync. Set once
+/// the model exists, because the scheduler is made before it.
+@MainActor
+private final class BackgroundPass {
+    var run: @MainActor () async -> Void = {}
+}
+
+// MARK: - The server on screen
+
+extension AppModel {
+    var config: SyncConfiguration {
+        get { server.config }
+        set { server.config = newValue }
     }
-    /// Whether there is anything to sync and somewhere to sync it — on the
-    /// *applied* configuration, which is what the engine runs on. The draft
-    /// used to decide this, so a URL typed but not yet saved lit Sync Now
-    /// against a server the engine had never been given.
-    var configured: Bool {
-        appliedConfig.serverURL != nil && !appliedConfig.observedTypeIdentifiers.isEmpty
+    var appliedConfig: SyncConfiguration { server.appliedConfig }
+    var isSettingUpInitialSync: Bool {
+        get { server.isSettingUpInitialSync }
+        set { server.isSettingUpInitialSync = newValue }
+    }
+    var isUpdatingConnection: Bool { server.isUpdatingConnection }
+    var activeConnectionTests: Int { server.activeConnectionTests }
+    var statuses: [TypeSyncStatus] { server.statuses }
+    var aggregateStates: [UUID: AggregateSyncState] { server.aggregateStates }
+    var events: [SyncEvent] { server.events }
+    var wakeRecords: [WakeRecord] { server.wakeRecords }
+    var readableHistory: [String: Date] { server.readableHistory }
+    var serverStats: [String: TypeServerStats] { server.serverStats }
+    var serverStatsError: String? { server.serverStatsError }
+    var reconciling: Set<String> { server.reconciling }
+    var lastConnectionTest: ConnectionTestRecord? { server.lastConnectionTest }
+
+    var configured: Bool { server.configured }
+    var usesPulsHealthDatabase: Bool { server.usesPulsHealthDatabase }
+    var isSyncingAll: Bool { server.isSyncingAll }
+    var continuedBackfillPending: Bool { server.continuedBackfillPending }
+    var backfillActive: Bool { server.backfillActive }
+    var anySyncActive: Bool { server.anySyncActive }
+    var typesBackfilling: Int { server.typesBackfilling }
+    var typesFailed: Int { server.typesFailed }
+    var totalSamples: Int { server.totalSamples }
+    var totalBytes: Int { server.totalBytes }
+    var backfillRemaining: TimeInterval? { server.backfillRemaining }
+    var hasPendingChanges: Bool { server.hasPendingChanges }
+    var hasPendingSettingsChanges: Bool { server.hasPendingSettingsChanges }
+    var pendingChangesSummary: String { server.pendingChangesSummary }
+    var serverSupportsReconciliation: Bool { server.serverSupportsReconciliation }
+    var serverSupportsStats: Bool { server.serverSupportsStats }
+
+    var syncProContext: ProContext { server.syncProContext }
+    var syncPausedByPlan: Bool { server.syncPausedByPlan }
+    var syncPlanNotice: String? { server.syncPlanNotice }
+    func acceptSyncTypeSelection(_ proposed: SyncConfiguration) -> Bool { server.acceptSyncTypeSelection(proposed) }
+    func setSyncRawTypes(_ types: Set<String>) { server.setSyncRawTypes(types) }
+    func syncTypeRequiresPro(_ identifier: String) -> Bool { server.syncTypeRequiresPro(identifier) }
+    func setSyncStartDate(_ date: Date) { server.setSyncStartDate(date) }
+
+    @discardableResult
+    func applyConfiguration(syncNewTypes: Bool = false, wholeHistory: Bool = false) async -> Bool {
+        await server.applyConfiguration(syncNewTypes: syncNewTypes, wholeHistory: wholeHistory)
+    }
+    @discardableResult
+    func applyDatabaseConfiguration() async -> Bool { await server.applyDatabaseConfiguration() }
+    func applyChanges() async { await server.applyChanges() }
+    func refresh() async { await server.refresh() }
+    func discardChanges() { discardChanges(of: server) }
+    func startBackfill() async { await server.startBackfill() }
+    func syncOne(_ identifier: String) async { await server.syncOne(identifier) }
+    func refreshServerStats() async { await server.refreshServerStats() }
+    func refreshServerCapabilities() async { await server.refreshServerCapabilities() }
+    func reconcile(_ identifier: String) async { await server.reconcile(identifier) }
+    func clearEvents() async { await server.clearEvents() }
+    func resetType(_ identifier: String) async { await server.resetType(identifier) }
+    func resetAll() async { await server.resetAll() }
+    func resetAggregate(id: UUID) async { await server.resetAggregate(id: id) }
+    func testConnection(url: URL, token: String, userID: String? = nil, session: URLSession? = nil) async -> ConnectionTestResult {
+        await server.testConnection(url: url, token: token, userID: userID, session: session)
+    }
+
+    // MARK: - All of them
+
+    /// Every type some server is sent.
+    var syncedTypes: Set<String> { servers.reduce(into: []) { $0.formUnion($1.appliedConfig.enabledTypes) } }
+
+    /// How a type is doing, on the first server that is sent it.
+    func syncStatus(for identifier: String) -> TypeSyncStatus? {
+        servers.lazy.filter { !$0.isPaused }.compactMap { $0.statuses.first { $0.id == identifier } }.first
+    }
+
+    func requestAccessForEnabledTypesIfNeeded() async {
+        for server in servers where !server.isPaused { await requestAccessForEnabledTypesIfNeeded(for: server) }
+    }
+
+    /// Whether this launch could not read what is stored (`ServerModel.stateFileUnreadable`).
+    var stateFileUnreadable: Bool { servers.contains(where: \.stateFileUnreadable) }
+
+    /// `ServerModel.readsLookBlocked` for every server that has something to read.
+    var readsLookBlocked: Bool {
+        let reading = servers.filter { !$0.statuses.isEmpty && !$0.isPaused }
+        return !reading.isEmpty && reading.allSatisfy(\.readsLookBlocked)
     }
 }

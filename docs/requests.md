@@ -5,8 +5,8 @@ This page documents requests for a file: **Once** in the app. For hosted
 contributions and ongoing sharing, see [data requests](collection-requests.md). For your own files, use [Export](export.md#on-device-export-no-server).
 For ongoing database sync, use [server setup](setup.md).
 
-Create file requests in **Connections → + → Share with someone → Ask someone for their data**, and stay on **Once**. Choose the data, the first and last day, and say who is asking, what it is
-for and how to reach you. Each type opens a page to ask for every reading or for
+Create file requests in **Connections → + → Share with someone → Ask someone for their data**, and stay on **Once**. Choose the data and the first and last day. Your name, what it is
+for and how to reach you are optional. Each type opens a page to ask for every reading or for
 one number a day. **Where it goes** starts at *They choose*, which is the iOS
 share sheet, and a CSV file; *My server* takes the address of a compatible HTTPS
 receiver. **Create Link** shows the QR code and shares either.
@@ -67,7 +67,11 @@ unsupported or malformed requests are rejected before any health read. JSON
 requests require a build with JSON export support; older builds reject that format.
 
 Links are reusable templates, not single-use enrollment credentials. Anyone
-with a link can read or alter it. Names are not verified. There is no hosted
+with a link can read or alter it. Names are not verified.
+`title`, `requester`, `purpose` and `contact` are always there and never empty,
+which every version checks. For a field its author left empty, the app writes
+`No name given` or `Not given` and the title `Request for health data`; reviews
+then show that no name was given and leave out the rest. There is no hosted
 revocation, participant roster, scheduled collection or persistent request
 history. Research consent and institutional review are outside this feature.
 

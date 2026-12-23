@@ -27,7 +27,7 @@ struct ExportTypePickerView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    let applied = model.appliedConfig.enabledTypes
+                    let applied = model.syncedTypes
                     Button("Synced Selection", systemImage: "arrow.triangle.2.circlepath") {
                         model.export.draft.types = applied
                     }

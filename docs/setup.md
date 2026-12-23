@@ -132,15 +132,15 @@ If moving from LAN to HTTPS later, set `INGEST_BIND_ADDR=127.0.0.1` in
    Alternatively enter the database URL and token; keep the user ID the server
    supplied. Pairing fills the fields and tests the connection. Use **Test
    Connection** again after editing them.
-3. Tap **Add Database**, then review the types and history on the Sync screen.
+3. Tap **Continue**, then review the types and history on the server's page.
    **Raw Samples → Edit** selects individual readings; **Aggregates → Edit**
    selects summaries. Include daily aggregates for phone-computed totals and
    averages. Server daily results can also use raw-data fallbacks; the
    [database guide](database-guide.md) explains the differences. **Match Raw
    Samples** adds daily defaults for eligible raw types.
 4. Tap **Apply**, review the initial-sync guidance, then **Apply & Start Sync**.
-   For an existing saved destination, the Database screen uses **Save & Apply**.
-   Earlier app versions may also use that label during first setup.
+   For a server already connected, the Database screen has **Save changes**.
+   Earlier app versions say **Add Database** and **Save & Apply**.
 
 Keep the phone unlocked and PulsHealth open for the first sync, preferably
 plugged in for a large history. Apple Health permissions and your app plan
