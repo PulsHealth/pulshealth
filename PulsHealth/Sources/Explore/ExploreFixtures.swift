@@ -21,6 +21,10 @@ enum ExploreFixtures {
     static var coversAllTypes: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureAllTypes") }
     static var isEmpty: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureEmpty") }
 
+    /// `-PulsFixtureNoRecentValues 1` empties the values chart's windows under a
+    /// year, as HealthKit does: every bucket is there and none holds a value.
+    static var hasNoRecentValues: Bool { UserDefaults.standard.bool(forKey: "PulsFixtureNoRecentValues") }
+
     /// The types that hold data.
     private static var populated: [TypeProfile] {
         if isEmpty { return [] }
@@ -75,6 +79,10 @@ enum ExploreFixtures {
         let end = calendar.startOfDay(for: now).addingTimeInterval(86_400)
         return (0..<count).map { index in
             let start = end.addingTimeInterval(-Double(count - index) * step)
+            if hasNoRecentValues, days < 365 {
+                return HealthExplorer.AggregateBucket(
+                    start: start, end: start.addingTimeInterval(step), value: nil, unit: config.unitString)
+            }
             let wave = sin(Double(index) * 0.9) + 0.6 * sin(Double(index) * 2.3)
             let value: Double
             if coversAllTypes, let range = ranges[shortName(config.typeIdentifier)] {
@@ -261,6 +269,21 @@ enum ExploreFixtures {
             gapCount: total - 1, medianGapSeconds: 2 * 86_400, p90GapSeconds: 5 * 86_400,
             minGapSeconds: 3_600, maxGapSeconds: 19 * 86_400, zeroGapCount: 0, isEstimated: false)
         return profile
+    }
+
+    /// A year of rings: most days near their goals, some missing, the Move
+    /// goal raised half a year ago, and today not over.
+    static var rings: [ActivitySummaryRow] {
+        (0..<ExploreModel.lookbackDays).reversed().compactMap { offset in
+            guard offset % 23 != 17 else { return nil }
+            let wave = sin(Double(offset) * 0.9) + 0.6 * sin(Double(offset) * 2.3)
+            let part = offset == 0 ? 0.62 : 1
+            return ActivitySummaryRow(
+                date: daysAgo(offset),
+                moveKcal: ((560 + 120 * wave) * part).rounded(), moveGoalKcal: offset < 180 ? 550 : 480,
+                exerciseMin: ((34 + 16 * wave) * part).rounded(), exerciseGoalMin: 30,
+                standHours: min(((11.6 + 1.6 * wave) * part).rounded(), 16), standGoalHours: 12, moveMode: 0)
+        }
     }
 
     // MARK: - Every type

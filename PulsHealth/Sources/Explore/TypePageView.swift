@@ -42,31 +42,36 @@ struct TypePageView: View {
                !HealthTypeCatalog.allowedAggregateFunctions(for: identifier).isEmpty {
                 ValuesOverTimeSection(descriptor: descriptor)
             }
-            if let progress = explore.running[identifier] {
-                progressSection(descriptor, progress: progress)
-            }
-            if let profile {
-                if profile.sampleCount > 0 {
-                    summaryCard(descriptor, profile: profile, facts: facts)
+            if descriptor.kind == .activitySummary, showsValues(profile: profile, facts: facts) {
+                // A value and a goal a day: there is nothing left to analyze.
+                ActivityRingsSections()
+            } else {
+                if let progress = explore.running[identifier] {
+                    progressSection(descriptor, progress: progress)
+                }
+                if let profile {
+                    if profile.sampleCount > 0 {
+                        summaryCard(descriptor, profile: profile, facts: facts)
+                    } else if explore.running[identifier] == nil {
+                        emptyCard(descriptor, profile: profile, facts: facts)
+                    }
                 } else if explore.running[identifier] == nil {
-                    emptyCard(descriptor, profile: profile, facts: facts)
+                    analyzeCard(descriptor, facts: facts)
                 }
-            } else if explore.running[identifier] == nil {
-                analyzeCard(descriptor, facts: facts)
-            }
-            if descriptor.kind == .category {
-                // Static reference from the knowledge base, so it is worth
-                // showing before (or without) an analysis; the counts join
-                // it once there is a profile.
-                CategoryValuesSection(
-                    profile: (profile?.sampleCount ?? 0) > 0 ? profile : nil, knowledge: knowledge, color: color)
-            }
-            if let profile {
-                distributionSection(descriptor, profile: profile, color: color)
-                if !profile.dailyCounts.isEmpty {
-                    ReadingCountsSection(profile: profile, color: color)
+                if descriptor.kind == .category {
+                    // Static reference from the knowledge base, so it is worth
+                    // showing before (or without) an analysis; the counts join
+                    // it once there is a profile.
+                    CategoryValuesSection(
+                        profile: (profile?.sampleCount ?? 0) > 0 ? profile : nil, knowledge: knowledge, color: color)
                 }
-                RecordingSection(profile: profile, color: color)
+                if let profile {
+                    distributionSection(descriptor, profile: profile, color: color)
+                    if !profile.dailyCounts.isEmpty {
+                        ReadingCountsSection(profile: profile, color: color)
+                    }
+                    RecordingSection(profile: profile, color: color)
+                }
             }
         }
         .navigationTitle(descriptor.pageTitle)

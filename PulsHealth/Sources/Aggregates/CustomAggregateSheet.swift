@@ -172,9 +172,11 @@ struct AggregatePreviewPane: View {
         Group {
             if let error {
                 PreviewState(title: "Could not compute", symbol: "exclamationmark.triangle", message: error, tint: .orange)
-            } else if buckets.isEmpty, !isComputing {
+            } else if !isComputing, !buckets.contains(where: { $0.value != nil }) {
+                // Buckets without a value are no data either: say so rather
+                // than draw a grid with nothing on it.
                 PreviewState(title: "No values", symbol: "chart.bar", message: "Nothing in this window.")
-            } else if buckets.isEmpty {
+            } else if !buckets.contains(where: { $0.value != nil }) {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 200)
             } else {
                 // The spinner sits top-leading: the chart's top-trailing
