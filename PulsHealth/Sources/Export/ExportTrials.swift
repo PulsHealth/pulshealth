@@ -109,15 +109,18 @@ private struct ExportSettingRows: View {
 
     var body: some View {
         @Bindable var export = model.export
-        LabeledContent("Dates") {
-            // Looks like the File picker under it.
-            ExportRangeMenu { range in
+        // The whole row opens the menu, like the File picker under it.
+        ExportRangeMenu { range in
+            LabeledContent {
                 HStack(spacing: 5) {
                     Text(range)
                     Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
                 }
                 .foregroundStyle(Color.secondary)
+            } label: {
+                Text("Dates").foregroundStyle(Color.primary)
             }
+            .contentShape(Rectangle())
         }
         ExportCustomDates()
         Picker("File", selection: $export.draft.format) {
@@ -307,16 +310,19 @@ private enum ReadyMade: CaseIterable, Identifiable {
 }
 
 private struct ReadyMadeExports: View {
+    /// Your own selection, put aside while a ready-made one is open.
+    @State private var own: ExportDraft?
+
     var body: some View {
         Section("Ready-made") {
             ForEach(ReadyMade.allCases) { choice in
-                NavigationLink { ReadyMadeExportView(choice: choice) } label: {
+                NavigationLink { ReadyMadeExportView(choice: choice, own: $own) } label: {
                     row(choice.title, choice.subtitle, symbol: choice.symbol, color: choice.color)
                 }
             }
         }
         Section {
-            NavigationLink { ReadyMadeExportView(choice: nil) } label: {
+            NavigationLink { ReadyMadeExportView(choice: nil, own: $own) } label: {
                 row("Your own", "Choose the types yourself", symbol: "slider.horizontal.3", color: .gray)
             }
         }
@@ -339,6 +345,7 @@ private struct ReadyMadeExportView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let choice: ReadyMade?
+    @Binding var own: ExportDraft?
     @State private var filled = false
 
     var body: some View {
@@ -368,9 +375,14 @@ private struct ReadyMadeExportView: View {
         .onAppear {
             guard !filled else { return }
             filled = true
-            var draft = model.export.draft
-            if let choice { choice.fill(&draft) }
-            else if draft.csvOptions.layout == .dailySummary { draft.csvOptions.layout = .datasets }
+            // Always from your own, so that one ready-made never changes the next.
+            var draft = own ?? model.export.draft
+            if let choice {
+                own = draft
+                choice.fill(&draft)
+            } else {
+                own = nil
+            }
             model.export.draft = draft
         }
         // The progress is on the page under this one.
@@ -382,14 +394,20 @@ private struct ReadyMadeExportView: View {
 
 private struct OneListExport: View {
     @Environment(AppModel.self) private var model
+    @State private var showsAll = false
 
     var body: some View {
         let chosen = model.exported
+        // A long list would push the dates off the screen.
+        let shown = showsAll || chosen.count <= 6 ? chosen : Array(chosen.prefix(5))
         Section("Data") {
-            ForEach(chosen) { type in
+            ForEach(shown) { type in
                 LinkDataRow(icon: TypeIcon(type), name: type.displayName, detail: detail(type))
             }
-            .onDelete { offsets in model.removeData(offsets.map { chosen[$0].identifier }, from: .export) }
+            .onDelete { offsets in model.removeData(offsets.map { shown[$0].identifier }, from: .export) }
+            if shown.count < chosen.count {
+                Button("Show All \(chosen.count)") { withAnimation { showsAll = true } }
+            }
             NavigationLink { HealthDataPicker(scope: .export) } label: {
                 Text(chosen.isEmpty ? "Choose data" : "Add or remove data").foregroundStyle(Color.accentColor)
             }
@@ -446,7 +464,9 @@ private struct PreviewExport: View {
             ExportCustomDates()
         }
         Section {
-            ExportFilePreview(draft: export.draft, detail: detail, chosen: Set(model.exported.map(\.identifier)))
+            let chosen = Set(model.exported.map(\.identifier))
+            if detail != .daily { ExportFilePreview(draft: export.draft, detail: .raw, chosen: chosen) }
+            if detail != .raw { ExportFilePreview(draft: export.draft, detail: .daily, chosen: chosen) }
             if export.draft.format == .csv {
                 NavigationLink { ExportOptionsView() } label: { Text("More options") }
             } else {
@@ -541,7 +561,9 @@ private struct ExportFilePreview: View {
         switch column {
         case "type":
             return draft.csvOptions.readableTypeNames
-                ? HealthTypeCatalog.descriptor(for: row.type)?.displayName ?? row.type : row.type
+                ? HealthTypeCatalog.descriptor(for: row.type)?.displayName ?? row.type
+                // Shortened here only: whole, it pushes the values off the screen.
+                : "\(row.type.prefix(5))…\(row.type.replacingOccurrences(of: "HKQuantityTypeIdentifier", with: ""))"
         case "unit": return row.unit
         case "uuid": return "3f0c9a52-…"
         case "start": return dates.text(for: start)
