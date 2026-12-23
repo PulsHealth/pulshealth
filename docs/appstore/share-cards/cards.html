@@ -6,9 +6,9 @@
 .all{display:flex;gap:30px;padding:30px}.all .card{width:400px;flex:none}
 .one .card{width:100vw;height:100vh;aspect-ratio:auto}
 .card{aspect-ratio:1320/2868;position:relative;overflow:hidden;container-type:inline-size;isolation:isolate;background:var(--bg);color:#133651}
-.copy{position:absolute;left:8%;right:6%;top:12.5%;z-index:8}
+.copy{position:absolute;left:8%;right:6%;top:13.5%;z-index:8}
 h3{font-size:11.6cqw;letter-spacing:-.6cqw;line-height:1.035;font-weight:770;margin:0}
-.sub{font-size:4.6cqw;line-height:1.35;font-weight:500;letter-spacing:-.05cqw;color:#456984;margin:4.5cqw 0 0}
+.art{position:absolute;inset:0;z-index:3;transform:translateY(-4%)}
 .halo{position:absolute;border-radius:50%;background:var(--halo);width:127%;aspect-ratio:1;left:-11%;top:43%}
 .phone{position:absolute;border:.7cqw solid #3d454f;border-radius:9cqw;background:#000;overflow:hidden;box-shadow:2cqw 5cqw 8cqw #06284e36;z-index:3;line-height:0}
 .phone img{display:block;width:100%}
@@ -41,18 +41,18 @@ const phone=(f,s)=>`<div class="phone" style="${s}"><img src="captures/${f}.png"
 const mini=(c,i,v,u,s)=>`<span class="mini" style="--c:${c};${s}"><i>${icon(i)}</i><b>${v}</b> ${u}</span>`;
 const row=(c,i,t,on)=>`<div class="${on?'':'off'}"><i style="--c:${c}">${icon(i)}</i>${t}<u></u></div>`;
 const C=[
- ['#e5f1ff','#c9e1ff','Share data with<br>your coach<br>or study.','Enter your code. That’s it.',
+ ['#e5f1ff','#c9e1ff','Share data with<br>your coach<br>or study.',
   phone('invitation','width:74%;left:20%;top:50%;transform:rotate(5deg)')+`<div class="box code"><span>Invitation code</span><b>7KQ2-M4XY</b></div>`],
- ['#f4eeff','#e2d5fb','You see<br>exactly what<br>you share.','Switch off what’s optional.',
+ ['#f4eeff','#e2d5fb','You see<br>exactly what<br>you share.',
   phone('sharing-items','width:78%;left:12%;top:49.6%;transform:rotate(4deg)')+`<div class="box pick">${row('#12a5a0','run','Workouts',1)}${row('#5a62e0','moon','Sleep',1)}${row('#e8455f','heart','Heart rate',1)}${row('#8b97a5','map','Workout routes',0)}</div>`],
- ['#fff5ec','#ffdfc4','Get messages.<br>Answer surveys.','All in one inbox.',
+ ['#fff5ec','#ffdfc4','Get messages.<br>Answer surveys.',
   phone('inbox','width:78%;left:11%;top:55%')+`<div class="box note"><div class="t"><img src="captures/icon.png" alt=""><div><b>Northside Strength</b>New message</div></div><p>New plan from Monday: three short runs and one long one.</p></div>`],
- ['#e4f7f9','#c3eaf0','Pause or leave<br>anytime.','No account. No ads.',
+ ['#e4f7f9','#c3eaf0','Pause or leave<br>anytime.',
   phone('leave','width:78%;left:3%;top:39.5%;transform:rotate(-5deg)')+`<div class="box act"><div>Pause</div><div style="color:#e5342b">Leave</div></div>`],
- ['#effaf6','#cdeee2','Know that<br>it arrives.','It sends by itself, and tells you<br>if it stops.',
+ ['#effaf6','#cdeee2','Know that<br>it arrives.',
   phone('sharing','width:76%;left:-3%;top:40%;transform:rotate(-6deg)')+mini('#f05470','heart','62','bpm','right:5%;top:72%')+mini('#f08a24','steps','8,214','steps','right:9%;top:82.3%')+mini('#14b5a4','moon','7h 42m','asleep','right:4%;top:89.8%')],
 ];
-const card=([bg,halo,t,s,v])=>`<div class="card" style="--bg:${bg};--halo:${halo}"><div class="halo"></div><div class="copy"><h3>${t}</h3><p class="sub">${s}</p></div>${v}</div>`;
+const card=([bg,halo,t,v])=>`<div class="card" style="--bg:${bg};--halo:${halo}"><div class="halo"></div><div class="copy"><h3>${t}</h3></div><div class="art">${v}</div></div>`;
 const n=+new URLSearchParams(location.search).get('card');
 document.body.className=n?'one':'all';document.body.innerHTML=(n?[C[n-1]]:C).map(card).join('');
 </script></body></html>
