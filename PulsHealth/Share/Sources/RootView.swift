@@ -49,6 +49,7 @@ struct WelcomeView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 CodeEntry()
+                OpenInvitationList()
                 Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
                     .font(.footnote)
                     .frame(minHeight: 44)
@@ -135,6 +136,98 @@ struct CodeEntry: View {
         isTyping = false
         onOpen()
         Task { await model.open(link) }
+    }
+}
+
+/// Who can be joined from here. Not on screen while nobody is listed, or
+/// without an answer: the code above is the way in.
+struct OpenInvitationList: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var listed: [OpenInvitation] = []
+    @State private var needingCode: OpenInvitation?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !listed.isEmpty {
+                Text("Or find yours")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 16)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(spacing: 0) {
+                    // By place: one business can be listed more than once.
+                    ForEach(Array(listed.enumerated()), id: \.offset) { index, invitation in
+                        if index > 0 { Divider().padding(.leading, 68) }
+                        row(invitation).accessibilityIdentifier("open.\(index)")
+                    }
+                }
+                .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+            }
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active, listed.isEmpty else { return }
+            listed = (try? await MembershipModel.makeClient(IncomingCode.host).openInvitations()) ?? []
+        }
+        .sheet(isPresented: Binding(get: { needingCode != nil }, set: { if !$0 { needingCode = nil } })) {
+            if let needingCode { CodeForView(invitation: needingCode) }
+        }
+    }
+
+    private func row(_ invitation: OpenInvitation) -> some View {
+        let link = invitation.link(host: IncomingCode.host)
+        return Button {
+            if let link { Task { await model.open(link) } } else { needingCode = invitation }
+        } label: {
+            HStack(spacing: 14) {
+                MemberLogo(business: invitation.business, side: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: invitation.business.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                    Text(verbatim: invitation.detail ?? invitation.title).font(.subheadline).foregroundStyle(.secondary)
+                    if link == nil { Text("Needs a code").font(.subheadline).foregroundStyle(.secondary) }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: link == nil ? "lock" : "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The code for a business from the list.
+struct CodeForView: View {
+    @Environment(\.dismiss) private var dismiss
+    let invitation: OpenInvitation
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    VStack(spacing: 14) {
+                        MemberLogo(business: invitation.business, side: 72)
+                        Text(verbatim: invitation.business.name)
+                            .font(.title.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Enter the code they gave you.").foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.center)
+                    CodeEntry(onOpen: { dismiss() })
+                }
+                .padding(24)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+        }
     }
 }
 

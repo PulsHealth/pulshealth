@@ -56,6 +56,16 @@ public struct MemberClient: Sendable {
         try await call("GET", "join/\(code)")
     }
 
+    /// The businesses and studies that chose to be listed. Asked without any
+    /// token or ID. None from a server that has no list yet.
+    public func openInvitations() async throws -> [OpenInvitation] {
+        struct List: Decodable { var open: [OpenInvitation] }
+        do {
+            let list: List = try await call("GET", "open", timeout: 15)
+            return Array(list.open.prefix(50))
+        } catch Failure.refused(status: 404, code: _, message: _) { return [] }
+    }
+
     func join(_ code: String, _ request: JoinRequest) async throws -> (token: String, connection: MemberConnection) {
         let answer = try await data("POST", "join/\(code)", body: JSONEncoder.puls.encode(request))
         return (try Self.decode(Joined.self, answer).memberToken, try Self.decode(MemberConnection.self, answer))

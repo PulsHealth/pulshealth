@@ -21,6 +21,23 @@ final class ShareScreensTests: XCTestCase {
         for _ in 0..<6 where !element.isHittable { app.swipeUp() }
     }
 
+    /// One that anyone can open, and one that needs a code.
+    func testTheListLeadsToAnInvitation() {
+        let app = launch()
+        let study = app.buttons["open.1"]
+        XCTAssertTrue(study.waitForExistence(timeout: 10))
+        scroll(to: study, in: app)
+        study.tap()
+        XCTAssertTrue(app.staticTexts["Enter the code they gave you."].waitForExistence(timeout: 5))
+        capture(app, "22 A code for the study")
+        app.buttons["Cancel"].tap()
+        let gym = app.buttons["open.0"]
+        XCTAssertTrue(gym.waitForExistence(timeout: 5))
+        scroll(to: gym, in: app)
+        gym.tap()
+        XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 10))
+    }
+
     private func join(_ app: XCUIApplication, capturing: Bool = false) {
         let field = app.textFields["code.field"]
         if capturing { capture(app, "01 Welcome") }

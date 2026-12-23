@@ -31,7 +31,7 @@ Got an invitation code? Enter it, see exactly what you’re asked to share from 
 ```
 PulsHealth Share is for people who were invited by a coach, a team or a study to share data from Apple Health.
 
-You need an invitation. Enter the code you were given, scan it, or tap the link.
+Enter the code you were given, scan it, or tap the link. Some businesses and studies can also be found in the app.
 
 SEE IT BEFORE YOU SHARE IT
 Every invitation shows who is asking, what they ask for, from which date, and where it goes. Switch off what is optional. Nothing is sent before you agree.
@@ -114,7 +114,7 @@ WHAT THIS APP IS
 
 PulsHealth Share is for people invited by a coach, a team or a study to share Apple Health data with them. It is one app for all of them and for the public: anyone with an invitation can use it, and any business or study can apply at pulshealth.com/business. It is not made for one company.
 
-It differs from our app PulsHealth, which is a tool for exploring, exporting and syncing your own data to your own server. PulsHealth Share has none of that. It has what an invited person needs: the invitation, the state of the connection, messages, and surveys.
+It differs from our app PulsHealth, which is a tool for exploring, exporting and syncing your own data to your own server. PulsHealth Share has none of that. It has what a person who shares with a business needs: the invitation, the state of the connection, messages, and surveys.
 
 HOW TO TRY IT (about 3 minutes, no account)
 

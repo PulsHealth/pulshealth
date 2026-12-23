@@ -55,6 +55,7 @@ final class PreviewBusiness: URLProtocol {
     private static func answer(_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any]) {
         lock.withLock {
             requests.append("\(method) \(path)")
+            if path == "/v1/open" { return (200, ["open": listed]) }
             let parts = path.split(separator: "/")
             if parts.count == 3, parts[1] == "join" {
                 guard var invitation = parts[2] == "PREVIEWGYM" ? gymInvitation
@@ -91,6 +92,15 @@ final class PreviewBusiness: URLProtocol {
             return (200, connection)
         }
     }
+
+    /// For the first screen of PulsHealth Share.
+    private static var listed: [[String: Any]] { [
+        [
+            "business": ["name": "Northside Strength", "verified": true], "title": "Share your training with your coach",
+            "detail": "Gym, workouts and weight", "code": "PREVIEWGYM",
+        ],
+        ["business": ["name": "Harbor Sleep Study", "verified": true], "title": "Sleep and heart rate", "detail": "Study of sleep"],
+    ] }
 
     private static var connection: [String: Any] {
         [

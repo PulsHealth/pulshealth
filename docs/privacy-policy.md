@@ -515,7 +515,9 @@ business or a study invited. Everything here about
 the iPhone applies to it too. It has no export, no account and no server of your
 own.
 
-- **Before you join**, the app only asks our server what the invitation says.
+- **Before you join**, the app asks our server which businesses and studies chose
+  to be listed on its first screen, and what the invitation you open says. It
+  sends nothing about you.
 - **Your readings and your answers to surveys** go from your iPhone straight to
   the server of the business or study. We never receive them. We learn that you
   answered a survey and when, not what you answered.

@@ -110,6 +110,11 @@ private final class Business: @unchecked Sendable {
                 return json(refusal.status, value)
             }
             switch path {
+            case "/v1/open":
+                return json(200, ["open": [
+                    ["business": ["name": "Northside Strength", "verified": true], "title": "Training", "code": "7KQ2M4XY"],
+                    ["business": ["name": "Harbor Sleep Study", "verified": true], "title": "Sleep", "detail": "Study"],
+                ]])
             case "/v1/connection/pause": pausedBy = "person"
             case "/v1/connection/resume": pausedBy = nil
             case "/v1/connection/selection": selection = body["selection"] as? [String] ?? []
@@ -451,6 +456,17 @@ private struct Phone {
         #expect(later.map { ($0["types"] as? [[String: Any]])?.first?["records"] as? Int } == [1, nil])
         #expect(await phone.sync.record.counts.isEmpty)
         #expect(await phone.sync.record.outbox == nil)
+    }
+
+    @Test func theListAsksWithoutSayingWhoAsks() async throws {
+        let business = Business()
+        let listed = try await business.client.openInvitations()
+        #expect(listed.map(\.business.name) == ["Northside Strength", "Harbor Sleep Study"])
+        #expect(listed[0].link(host: business.host) == .join(host: business.host, code: "7KQ2M4XY"))
+        #expect(listed[1].link(host: business.host) == nil, "Needs a code")
+        #expect(business.paths == ["/v1/open"])
+        business.refuse(404, "not_found")
+        #expect(try await business.client.openInvitations().isEmpty, "A server without a list")
     }
 
     /// The business chose what it knows people by, and only that is sent.
