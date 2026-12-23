@@ -4,10 +4,11 @@
 // an administrator's decision can send, so the public sign-up form cannot be
 // used to mail a stranger.
 
+import { APP_STORE_URL } from "../appStore/paths";
 import { mailConfig, sendMail } from "../email";
 import type { Env } from "../mode";
 
-export const APP_STORE_URL = "https://apps.apple.com/us/app/pulshealth/id6757657354";
+export { APP_STORE_URL };
 
 /** The viewer's public address (WEB_PUBLIC_URL), for links in email; "" when unset. */
 export function publicBase(env: Env = process.env): string {

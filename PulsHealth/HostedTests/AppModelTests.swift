@@ -1741,6 +1741,38 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(h.model.pairingAwaitsSyncTab)
     }
 
+    /// With the app installed, iOS hands it the web address people were sent
+    /// (`associated-domains` in project.yml), not the `puls://` link.
+    func testAWebAddressOpensWhatItsLinkWould() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        await h.model.start()
+        let request = PulsHealthDatabase.viewerURL.absoluteString + "/collect/\(user)#" + String(repeating: "a", count: 43)
+        h.model.handleIncomingURL(try XCTUnwrap(URL(string: request)))
+        XCTAssertEqual(h.model.sharing.invitation?.id.uuidString.lowercased(), user)
+        h.model.sharing.invitation = nil
+
+        let once = oneTimeLink().absoluteString.replacingOccurrences(of: "puls://once?", with: "https://pulshealth.com/once/#")
+        h.model.handleIncomingURL(try XCTUnwrap(URL(string: once)))
+        let offered = await eventually { h.model.oneTime.review != nil }
+        XCTAssertTrue(offered)
+        h.model.oneTime.close()
+
+        let setup = setupLink(host: "sync.example.test").absoluteString
+            .replacingOccurrences(of: "puls://pair?", with: "https://pulshealth.com/setup/#")
+        h.model.handleIncomingURL(try XCTUnwrap(URL(string: setup)))
+        let reviewed = await eventually { h.model.setupReview != nil }
+        XCTAssertTrue(reviewed)
+        XCTAssertNil(h.model.appliedConfig.serverURL, "a link applies nothing by itself")
+        h.model.dismissSetup()
+
+        for other in ["https://pulshealth.com/blog/", "https://example.test/setup/#" + setup.split(separator: "#")[1]] {
+            h.model.handleIncomingURL(try XCTUnwrap(URL(string: other)))
+        }
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(h.model.setupReview)
+        XCTAssertNil(h.model.pairingLinkPrompt)
+    }
+
     func testAnUnusableLinkIsRejectedAndOtherSchemesIgnored() async throws {
         let h = try await makeModel(flags: ["onboardingCompleted": true])
         await h.model.start()

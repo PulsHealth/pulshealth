@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import "@/components/business/business.css";
 import { BrandMark } from "@/components/BrandMark";
-import { businessConfig, clientApp } from "@/lib/business/config";
+import { businessConfig, memberApp } from "@/lib/business/config";
 import { named } from "@/lib/business/help";
 import { itemName } from "@/lib/business/definition";
 import { readFix } from "@/lib/business/phone";
@@ -21,7 +21,7 @@ export default async function FixPage({ params }: { params: Promise<{ code: stri
   if (!found) notFound();
   const working = !needsHelp(found.status as Status);
   const access = found.types.length > 0;
-  const app = clientApp();
+  const app = memberApp(found.appVersion);
   const steps = access
     ? ["Open the Health app and tap your picture, top right.", `Tap Apps, then ${app.name}.`, `Turn on ${found.types.map(itemName).join(", ")}.`, `Open ${app.name}. It sends what was missed.`]
     : [`Open ${app.name} and leave it open for a minute.`, `In Settings, tap Apps, then ${app.name}, and turn on Background App Refresh.`, "If you deleted the app, install it again and ask for a new link."];
