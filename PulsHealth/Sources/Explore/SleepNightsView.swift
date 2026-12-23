@@ -1,0 +1,162 @@
+import Charts
+import PulsHealthSync
+import SwiftUI
+
+/// The Sleep Stages page's own chart: each night stacked by stage, or over the
+/// year each week's average night.
+struct SleepNightsSection: View {
+    let nights: [SleepNight]
+    @State private var window: TimeWindow = .month
+    @State private var selection: Date?
+
+    private struct Bar: Identifiable {
+        let start: Date
+        /// Seconds per stage; a night with no sleep recorded has only `inBed`.
+        let stages: [SleepNight.Stage: TimeInterval]
+        let asleep: TimeInterval
+        let inBed: TimeInterval
+        var id: Date { start }
+    }
+
+    /// The longest sleep that ended on each day; the rest are naps. A night
+    /// known only as time in bed is still longer than a nap with stages.
+    private var shown: [SleepNight] {
+        let first = window.range.lowerBound
+        return Dictionary(grouping: nights.filter { $0.day >= first }, by: \.day)
+            .compactMap { $0.value.max { max($0.asleep, $0.inBed) < max($1.asleep, $1.inBed) } }
+            .sorted { $0.day < $1.day }
+    }
+
+    private func bars(_ nights: [SleepNight]) -> [Bar] {
+        Dictionary(grouping: nights) { window.bucket(of: $0.day).start }.sorted { $0.key < $1.key }.map { start, own in
+            // A night without sleep recorded would pull the average down.
+            let slept = own.filter { $0.asleep > 0 }
+            let count = Double(max(slept.count, 1))
+            var stages: [SleepNight.Stage: TimeInterval] = [:]
+            for night in slept { stages.merge(night.stages) { $0 + $1 } }
+            return Bar(
+                start: start, stages: stages.mapValues { $0 / count },
+                asleep: slept.map(\.asleep).reduce(0, +) / count,
+                inBed: own.map(\.inBed).reduce(0, +) / Double(own.count))
+        }
+    }
+
+    private static func name(_ stage: SleepNight.Stage) -> String {
+        switch stage {
+        case .deep: "Deep"
+        case .core: "Core"
+        case .rem: "REM"
+        case .unspecified: "Asleep"
+        case .awake: "Awake"
+        }
+    }
+
+    private static func color(_ stage: SleepNight.Stage) -> Color {
+        switch stage {
+        case .deep: .indigo
+        case .core: .blue
+        case .rem: .cyan
+        case .unspecified: .teal
+        case .awake: .orange
+        }
+    }
+
+    private static let inBedName = "In bed"
+
+    var body: some View {
+        let shown = shown
+        let bars = bars(shown)
+        let selected = selection.flatMap { date in bars.first { $0.start == window.bucket(of: date).start } }
+        let slept = shown.filter { $0.asleep > 0 }
+        CardSection(selected.map(readout) ?? (window == .month ? "Each night" : "Average night, by week")) {
+            WindowPicker(window: $window)
+            if bars.isEmpty {
+                Text("None").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 220)
+            } else {
+                chart(bars, selected: selected)
+                if !slept.isEmpty {
+                    Divider()
+                    StatRow {
+                        StatTile(label: "Average asleep", value: average(slept.map(\.asleep)))
+                        StatTile(label: "Average awake", value: average(slept.map { $0.stages[.awake] ?? 0 }))
+                    }
+                }
+                if nights.filter({ $0.day >= window.range.lowerBound }).count > shown.count {
+                    Text("The longest sleep of each day. Naps are left out.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func average(_ values: [TimeInterval]) -> String {
+        durationString(values.reduce(0, +) / Double(max(values.count, 1)))
+    }
+
+    private func readout(_ bar: Bar) -> String {
+        window.label(bar.start) + " · "
+            + (bar.asleep > 0 ? "\(durationString(bar.asleep)) asleep" : "\(durationString(bar.inBed)) in bed")
+    }
+
+    private func chart(_ bars: [Bar], selected: Bar?) -> some View {
+        let stages = SleepNight.Stage.allCases.filter { stage in bars.contains { ($0.stages[stage] ?? 0) > 0 } }
+        let onlyInBed = bars.contains { $0.asleep == 0 && $0.inBed > 0 }
+        return Chart(bars) { bar in
+            ForEach(stages, id: \.self) { stage in
+                BarMark(
+                    x: .value("Night", bar.start, unit: window.grain),
+                    y: .value("Hours", (bar.stages[stage] ?? 0) / 3_600))
+                .foregroundStyle(by: .value("Stage", Self.name(stage)))
+                .opacity(selected == nil || selected?.id == bar.id ? 1 : 0.4)
+            }
+            if bar.asleep == 0 {
+                BarMark(
+                    x: .value("Night", bar.start, unit: window.grain), y: .value("Hours", bar.inBed / 3_600))
+                .foregroundStyle(by: .value("Stage", Self.inBedName))
+                .opacity(selected == nil || selected?.id == bar.id ? 1 : 0.4)
+            }
+        }
+        .chartForegroundStyleScale(
+            domain: stages.map(Self.name) + (onlyInBed ? [Self.inBedName] : []),
+            range: stages.map(Self.color) + (onlyInBed ? [Color.gray] : []))
+        .chartXSelection(value: $selection)
+        .chartXScale(domain: window.range)
+        .chartYAxis {
+            AxisMarks(values: .automatic(desiredCount: 5)) { value in
+                AxisGridLine()
+                AxisValueLabel { if let hours = value.as(Double.self) { Text("\(formatValue(hours)) h") } }
+            }
+        }
+        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .frame(height: 240)
+        .accessibilityLabel("Sleep stages over \(window == .month ? "30 days" : "a year")")
+    }
+}
+
+#if DEBUG
+extension ExploreFixtures {
+    /// A year of nights with stages, some missing, a nap now and then and,
+    /// in the oldest weeks, nights from an iPhone that knew only time in bed.
+    static var nights: [SleepNight] {
+        (0..<ExploreModel.lookbackDays).reversed().flatMap { offset -> [SleepNight] in
+            guard offset % 9 != 4 else { return [] }
+            let wave = sin(Double(offset) * 0.9) + 0.6 * sin(Double(offset) * 2.3)
+            let day = daysAgo(offset)
+            let asleep = (7.1 + 0.7 * wave) * 3_600
+            let awake = (0.4 - 0.12 * wave) * 3_600
+            let start = day.addingTimeInterval(-1.2 * 3_600)
+            let night = SleepNight(
+                day: day, start: start, end: start.addingTimeInterval(asleep + awake), inBed: asleep + awake,
+                stages: offset > 330 ? [:] : [
+                    .deep: asleep * (0.14 - 0.02 * wave), .rem: asleep * (0.23 + 0.02 * wave),
+                    .core: asleep * 0.63, .awake: awake,
+                ])
+            guard offset % 11 == 3 else { return [night] }
+            let nap = day.addingTimeInterval(14 * 3_600)
+            return [night, SleepNight(
+                day: day, start: nap, end: nap.addingTimeInterval(2_400), inBed: 0, stages: [.core: 2_400])]
+        }
+    }
+}
+#endif

@@ -97,9 +97,9 @@ enum ExploreFixtures {
         }
     }
 
-    private static let calendar = Calendar.current
-    private static let now = Date()
-    private static func daysAgo(_ days: Int) -> Date {
+    static let calendar = Calendar.current
+    static let now = Date()
+    static func daysAgo(_ days: Int) -> Date {
         calendar.startOfDay(for: calendar.date(byAdding: .day, value: -days, to: now) ?? now)
     }
 

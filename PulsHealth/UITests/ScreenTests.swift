@@ -133,6 +133,22 @@ final class ScreenTests: XCTestCase {
         capture("heart rate, a year with values")
     }
 
+    func testPagesThatDrawTheirReadings() {
+        let pages = [
+            ("HKCategoryTypeIdentifierSleepAnalysis", "Average asleep"),
+        ]
+        for (type, text) in pages {
+            launch("explore", extra: ["-PulsFixtureAllTypes", "YES", "-PulsInitialType", type])
+            XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), type)
+            XCTAssertFalse(app.staticTexts["Readings per day"].exists, type)
+            let year = app.buttons["1 y"].firstMatch
+            if year.exists, year.isHittable { year.tap() }
+            capture("\(type), year")
+            app.swipeUp()
+            capture("\(type), year, lower")
+        }
+    }
+
     // MARK: - Helpers
 
     private func launch(_ tab: String, extra: [String] = []) {

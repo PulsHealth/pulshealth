@@ -38,6 +38,9 @@ struct TypePageView: View {
             if let description = TypeDescriptions.text(for: identifier) {
                 descriptionSection(description)
             }
+            if showsValues(profile: profile, facts: facts) {
+                liveSections(descriptor, color: color)
+            }
             if showsValues(profile: profile, facts: facts), descriptor.kind == .quantity,
                !HealthTypeCatalog.allowedAggregateFunctions(for: identifier).isEmpty {
                 ValuesOverTimeSection(descriptor: descriptor)
@@ -63,11 +66,14 @@ struct TypePageView: View {
                     // showing before (or without) an analysis; the counts join
                     // it once there is a profile.
                     CategoryValuesSection(
-                        profile: (profile?.sampleCount ?? 0) > 0 ? profile : nil, knowledge: knowledge, color: color)
+                        profile: (profile?.sampleCount ?? 0) > 0 ? profile : nil, knowledge: knowledge, color: color,
+                        // Two devices' records of one night would be added up;
+                        // the chart above counts it once.
+                        showsTime: identifier != "HKCategoryTypeIdentifierSleepAnalysis")
                 }
                 if let profile {
                     distributionSection(descriptor, profile: profile, color: color)
-                    if !profile.dailyCounts.isEmpty {
+                    if !profile.dailyCounts.isEmpty, !drawsItsReadings(descriptor) {
                         ReadingCountsSection(profile: profile, color: color)
                     }
                     RecordingSection(profile: profile, color: color)
@@ -97,6 +103,22 @@ struct TypePageView: View {
         if (profile?.sampleCount ?? 0) > 0 { return true }
         guard let latest = facts?.latestStart else { return false }
         return latest > Date().addingTimeInterval(-365 * 86_400)
+    }
+
+    /// Whether the page draws the readings themselves, which says more than how
+    /// many there were each day.
+    private func drawsItsReadings(_ descriptor: HealthTypeDescriptor) -> Bool {
+        identifier == "HKCategoryTypeIdentifierSleepAnalysis"
+    }
+
+    /// The cards of a type that a chart of values or counts does not suit.
+    @ViewBuilder
+    private func liveSections(_ descriptor: HealthTypeDescriptor, color: Color) -> some View {
+        if identifier == "HKCategoryTypeIdentifierSleepAnalysis" {
+            LiveReadings(title: "Each night", fixture: { DebugReadings.nights }) {
+                try await $0.sleepNights(from: $1)
+            } content: { SleepNightsSection(nights: $0) }
+        }
     }
 
     /// Plain text under the title, in line with it, rather than a card.
@@ -465,6 +487,7 @@ private struct CategoryValuesSection: View {
     let profile: TypeProfile?
     let knowledge: TypeKnowledge?
     let color: Color
+    var showsTime = true
     @State private var measure: Measure = .count
 
     enum Measure: String, CaseIterable, Identifiable {
@@ -509,7 +532,7 @@ private struct CategoryValuesSection: View {
     /// Time is only worth a toggle when the samples have length: sleep
     /// stages and stand hours do, a logged symptom is an instant.
     private var totalDuration: TimeInterval { entries.reduce(0) { $0 + $1.duration } }
-    private var hasDuration: Bool { totalDuration >= 60 }
+    private var hasDuration: Bool { showsTime && totalDuration >= 60 }
 
     private var rows: [ShareBars.Row] {
         entries.map { entry in

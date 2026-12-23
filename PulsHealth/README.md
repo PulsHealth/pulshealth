@@ -247,6 +247,11 @@ Sources/
 │   │                       Exercise or Stand against its goal over 30 days or
 │   │                       a year. Read live, never stored
 │   │                       (`HealthExplorer.activityRings`).
+│   ├── LiveReadings.swift  Shared by the five pages below, which draw the
+│   │                       readings themselves: a year of one type read live
+│   │                       each time the page opens, never stored.
+│   ├── SleepNightsView.swift  Sleep Stages: each night stacked by stage, by
+│   │                       the server's rule for a night (`SleepNight`).
 │   ├── TypeDescriptions.swift  The sentence under each type's title, one
 │   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page
