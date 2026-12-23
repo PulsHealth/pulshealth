@@ -1,21 +1,21 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Choosing health data, the same wherever it is done: on a server, in Export
-/// and in Ask for data. Categories open in place, as in Explore. A tap on a
-/// type chooses it; the menu at the end of a chosen one says how much of it.
-/// The screens differ only in what they pass in.
-struct DataPicker<Details: View, Extras: View, Choices: View>: View {
-    var types = HealthTypeCatalog.all
+/// Choosing types of health data, the same wherever it is done: Raw Samples
+/// and Aggregates on a server and in Export, and Ask for data. Categories open
+/// in place, as in Explore, and a tap on a type chooses it. The screens differ
+/// only in what they pass in.
+struct DataPicker<Trailing: View, Extras: View, Choices: View>: View {
+    let title: String
+    let types: [HealthTypeDescriptor]
     let isChosen: (String) -> Bool
     let choose: (_ types: [String], _ chosen: Bool) -> Void
-    /// What is chosen of a type: "Raw Samples, daily average".
-    let summary: (String) -> String
+    /// What is chosen of a type, where there is a choice: "Daily average".
+    var summary: (String) -> String? = { _ in nil }
     var isLocked: (String) -> Bool = { _ in false }
     var unlock: () -> Void = {}
-    /// Whether a type has a menu, and what is in it.
-    let hasDetails: (HealthTypeDescriptor) -> Bool
-    @ViewBuilder let details: (HealthTypeDescriptor) -> Details
+    /// At the end of a chosen type.
+    @ViewBuilder let trailing: (HealthTypeDescriptor) -> Trailing
     /// Rows under a chosen type.
     @ViewBuilder let extras: (HealthTypeDescriptor) -> Extras
     /// The menu at the top.
@@ -36,7 +36,7 @@ struct DataPicker<Details: View, Extras: View, Choices: View>: View {
             }
         }
         .listSectionSpacing(12)
-        .navigationTitle("Choose data")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(
             text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search data types")
@@ -129,16 +129,7 @@ struct DataPicker<Details: View, Extras: View, Choices: View>: View {
             .accessibilityLabel(locked ? "\(type.displayName), locked" : type.displayName)
             .accessibilityValue(detail ?? "")
             .accessibilityAddTraits(chosen ? .isSelected : [])
-            if chosen, hasDetails(type) {
-                Menu { details(type) } label: {
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.footnote.weight(.semibold))
-                        .frame(width: 36, height: 36)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("How much of \(type.displayName)")
-            }
+            if chosen { trailing(type) }
         }
         .padding(.vertical, 1)
     }
@@ -146,166 +137,180 @@ struct DataPicker<Details: View, Extras: View, Choices: View>: View {
 
 // MARK: - A server's data, or an export's
 
-/// What a newly chosen type starts with.
-enum DataPart: Hashable { case raw, daily }
-
-/// The picker over a server's staged configuration or the export's draft.
-/// A type is chosen while its Raw Samples or any Aggregates are.
-struct HealthDataPicker: View {
-    let scope: AggregateScope
-    var adds = DataPart.raw
+/// The symbol of a row's trailing control, with room for a finger.
+struct PickerRowSymbol: View {
+    let name: String
 
     var body: some View {
-        // Outside the list's own view, so that a row can push a type's page.
-        HealthDataList(scope: scope, adds: adds).aggregateTypeDestination(scope: scope)
+        Image(systemName: name)
+            .font(.footnote.weight(.semibold))
+            .frame(width: 36, height: 36)
+            .contentShape(Rectangle())
     }
 }
 
-private struct HealthDataList: View {
+/// Which types come as Raw Samples, on a server or in an export.
+struct RawSamplesPicker: View {
+    @Environment(AppModel.self) private var model
+    let scope: AggregateScope
+
+    /// Workouts have a page of their own in Export.
+    private var types: [HealthTypeDescriptor] {
+        HealthTypeCatalog.all.filter { scope == .sync || $0.identifier != HealthTypeCatalog.workoutIdentifier }
+    }
+
+    var body: some View {
+        DataPicker(
+            title: "Raw Samples",
+            types: types,
+            isChosen: { model.rawTypes(scope).contains($0) },
+            choose: choose,
+            isLocked: { scope == .sync && model.syncTypeRequiresPro($0) },
+            unlock: { model.showPro(.syncTypes) },
+            trailing: { _ in EmptyView() },
+            extras: { if $0.identifier == HealthTypeCatalog.workoutIdentifier { WorkoutExtraRows() } },
+            choices: {
+                if scope == .export, !model.syncedTypes.isEmpty {
+                    Button("Same as Synced", systemImage: "arrow.triangle.2.circlepath") {
+                        choose(Array(model.syncedTypes), true)
+                    }
+                }
+                // Both bring workouts along in Export too, though its list has none.
+                Button("Common Set", systemImage: "star") { choose(Array(TypePresets.common), true) }
+                Button("All Types", systemImage: "checkmark.circle") {
+                    choose(HealthTypeCatalog.all.map(\.identifier), true)
+                }
+                Button("None", systemImage: "xmark.circle", role: .destructive) {
+                    choose(types.map(\.identifier), false)
+                }
+                .disabled(model.rawTypes(scope).isDisjoint(with: types.map(\.identifier)))
+            })
+    }
+
+    private func choose(_ chosen: [String], _ on: Bool) {
+        switch (scope, on) {
+        case (.sync, true): model.setSyncRawTypes(model.config.enabledTypes.union(chosen))
+        // Fewer types never need a plan, even when too many are left.
+        case (.sync, false): model.config.enabledTypes.subtract(chosen)
+        case (.export, true): model.export.draft.types.formUnion(chosen)
+        case (.export, false): model.export.draft.types.subtract(chosen)
+        }
+    }
+}
+
+/// Which types come as Aggregates, on a server or in an export. One that is
+/// chosen starts with its daily total or average; the menu at its end has the
+/// others HealthKit allows for it, as many as wanted.
+struct AggregatesPicker: View {
+    let scope: AggregateScope
+
+    var body: some View {
+        // Outside the list's own view, so that a row can push a type's page.
+        AggregatesList(scope: scope).aggregateTypeDestination(scope: scope)
+    }
+}
+
+private struct AggregatesList: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAggregateType) private var openType
     let scope: AggregateScope
-    let adds: DataPart
     /// Types with Aggregates someone set up, until removing them is confirmed.
     @State private var removing: [String]?
 
     var body: some View {
+        let list = model.aggregateList(scope)
         DataPicker(
-            isChosen: { model.isChosen($0, in: scope) },
-            choose: { types, chosen in if chosen { add(types) } else { remove(types) } },
-            summary: { model.dataSummary($0, in: scope) },
+            title: "Aggregates",
+            types: AggregateList.measurementTypes,
+            isChosen: { list.contains(type: $0) },
+            choose: choose,
+            summary: { list.summary(for: $0) },
             isLocked: { scope == .sync && model.syncTypeRequiresPro($0) },
             unlock: { model.showPro(.syncTypes) },
-            hasDetails: { AggregateConfig.dailyDefault(for: $0.identifier) != nil },
-            details: { details($0.identifier) },
-            extras: { if $0.identifier == HealthTypeCatalog.workoutIdentifier { WorkoutExtraRows(scope: scope) } },
-            choices: { choices })
+            trailing: { type in
+                Menu { amounts(type.identifier) } label: { PickerRowSymbol(name: "chevron.up.chevron.down") }
+                    .menuActionDismissBehavior(.disabled)
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("\(type.displayName) aggregates")
+            },
+            extras: { _ in EmptyView() },
+            choices: {
+                Button("Match Raw Samples", systemImage: "equal.circle") {
+                    model.editAggregates(scope) { $0.addDailyDefaults(for: model.rawTypes(scope)) }
+                }
+                .disabled(list.missingDailyDefaults(for: model.rawTypes(scope)) == 0)
+                Button("Common Set", systemImage: "star") { choose(Array(TypePresets.common), true) }
+                Button("All Types", systemImage: "checkmark.circle") {
+                    choose(AggregateList.measurementTypes.map(\.identifier), true)
+                }
+                Button("None", systemImage: "xmark.circle", role: .destructive) {
+                    choose(Array(list.typeIdentifiers), false)
+                }
+                .disabled(list.configs.isEmpty)
+            })
         // An alert: a dialog would point at the list rather than at what was tapped.
         .alert(
             "Remove the Aggregates you added too?",
             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
             presenting: removing
         ) { types in
-            Button("Remove", role: .destructive) { model.removeData(types, from: scope) }
+            Button("Remove", role: .destructive) { remove(types) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             if scope == .sync { Text("What is already on your server stays.") }
         }
     }
 
-    private func add(_ types: [String]) { model.addData(types, as: adds, to: scope) }
-
-    private func remove(_ types: [String]) {
+    /// What the type has, ticked, then what else is common for it. Anything
+    /// rarer, such as every two hours, is on its page.
+    @ViewBuilder private func amounts(_ type: String) -> some View {
         let list = model.aggregateList(scope)
-        if types.contains(where: list.hasMoreThanDefault(type:)) { removing = types }
-        else { model.removeData(types, from: scope) }
-    }
-
-    @ViewBuilder private func details(_ type: String) -> some View {
-        let configs = model.aggregateList(scope).configs(for: type)
-        Toggle("Raw Samples", isOn: Binding(
-            get: { model.rawTypes(scope).contains(type) },
-            set: { on in
-                let raw = model.rawTypes(scope)
-                model.setRawTypes(on ? raw.union([type]) : raw.subtracting([type]), in: scope)
-            }))
-        if !configs.contains(where: \.isDailyDefault), let daily = AggregateConfig.dailyDefault(for: type) {
-            Toggle(daily.label, isOn: Binding(
-                get: { false }, set: { _ in model.editAggregates(scope) { $0.add(daily) } }))
-        }
-        ForEach(configs) { config in
+        ForEach(list.configs(for: type)) { config in
             Toggle(config.label, isOn: Binding(
                 get: { true }, set: { _ in model.editAggregates(scope) { $0.remove(id: config.id) } }))
         }
+        ForEach(list.suggestions(for: type), id: \.label) { config in
+            Toggle(config.label, isOn: Binding(
+                get: { false }, set: { _ in model.editAggregates(scope) { $0.add(config) } }))
+        }
         Divider()
-        Button("More Aggregates…") { openType(type) }
+        Button("More Options…", systemImage: "slider.horizontal.3") { openType(type) }
     }
 
-    @ViewBuilder private var choices: some View {
-        let all = HealthTypeCatalog.all.map(\.identifier)
-        let chosen = all.filter { model.isChosen($0, in: scope) }
-        if scope == .export, !model.syncedTypes.isEmpty {
-            Button("Same as Synced", systemImage: "arrow.triangle.2.circlepath") { add(Array(model.syncedTypes)) }
+    private func choose(_ types: [String], _ on: Bool) {
+        let list = model.aggregateList(scope)
+        if on {
+            let new = types.filter { !list.contains(type: $0) }
+            model.editAggregates(scope) { $0.addDailyDefaults(for: new) }
+        } else if types.contains(where: list.hasMoreThanDefault(type:)) {
+            removing = types
+        } else {
+            remove(types)
         }
-        Button("Common Set", systemImage: "star") { add(all.filter(TypePresets.common.contains)) }
-        Button("All Types", systemImage: "checkmark.circle") { add(all) }
-        Button("Daily Aggregates for All Chosen", systemImage: "chart.bar") {
-            model.editAggregates(scope) { $0.addDailyDefaults(for: chosen) }
+    }
+
+    private func remove(_ types: [String]) {
+        // Fewer types never need a plan, even when too many are left.
+        switch scope {
+        case .sync: model.config.aggregates.removeAll { types.contains($0.typeIdentifier) }
+        case .export: model.export.draft.aggregates.removeAll { types.contains($0.typeIdentifier) }
         }
-        .disabled(model.aggregateList(scope).missingDailyDefaults(for: chosen) == 0)
-        Button("None", systemImage: "xmark.circle", role: .destructive) { remove(chosen) }
-            .disabled(chosen.isEmpty)
     }
 }
 
-/// What can be added to each workout, under Workouts.
-struct WorkoutExtraRows: View {
+/// What can be added to each workout a server gets, under Workouts. Export
+/// has a page for the same.
+private struct WorkoutExtraRows: View {
     @Environment(AppModel.self) private var model
-    let scope: AggregateScope
 
     var body: some View {
         @Bindable var model = model
-        @Bindable var export = model.export
-        Toggle("Route", isOn: scope == .sync ? $model.config.includeWorkoutRoutes : $export.draft.includeWorkoutRoutes)
-        Toggle(isOn: scope == .sync
-            ? $model.config.includeWorkoutEnhancedData : $export.draft.includeWorkoutEnhancedData
-        ) {
+        Toggle("Route", isOn: $model.config.includeWorkoutRoutes)
+        Toggle(isOn: $model.config.includeWorkoutEnhancedData) {
             HStack(spacing: 6) {
                 Text("Heart rate, speed and laps").layoutPriority(1)
-                EnhancedWorkoutInfoButton(
-                    note: scope == .sync ? "Applies to workouts synced from now on." : "Makes the export larger.",
-                    includesAge: scope == .sync)
+                EnhancedWorkoutInfoButton(note: "Applies to workouts synced from now on.", includesAge: true)
             }
-        }
-    }
-}
-
-extension AppModel {
-    func isChosen(_ type: String, in scope: AggregateScope) -> Bool {
-        rawTypes(scope).contains(type) || aggregateList(scope).contains(type: type)
-    }
-
-    /// What is chosen in `scope`, in catalog order.
-    func chosenData(_ scope: AggregateScope) -> [HealthTypeDescriptor] {
-        let chosen = HealthTypeCatalog.all.filter { isChosen($0.identifier, in: scope) }
-        return HealthTypeDescriptor.Group.inOrder.flatMap { group in chosen.filter { $0.group == group } }
-    }
-
-    /// "Raw Samples", "Daily average", "Raw Samples, daily average".
-    func dataSummary(_ type: String, in scope: AggregateScope) -> String {
-        let aggregates = aggregateList(scope).summary(for: type)
-        guard rawTypes(scope).contains(type) else { return aggregates ?? "" }
-        return aggregates.map { "Raw Samples, \($0.lowercasedFirst)" } ?? "Raw Samples"
-    }
-
-    func setRawTypes(_ types: Set<String>, in scope: AggregateScope) {
-        switch scope {
-        case .sync: setSyncRawTypes(types)
-        case .export: export.draft.types = types
-        }
-    }
-
-    /// Adds the types that are not chosen yet, and leaves the others as they
-    /// are. One without a daily aggregate always comes as Raw Samples.
-    func addData(_ types: [String], as part: DataPart, to scope: AggregateScope) {
-        let new = types.filter { !isChosen($0, in: scope) }
-        let daily = part == .daily ? new.filter { AggregateConfig.dailyDefault(for: $0) != nil } : []
-        let raw = Set(new).subtracting(daily)
-        if !raw.isEmpty { setRawTypes(rawTypes(scope).union(raw), in: scope) }
-        if !daily.isEmpty { editAggregates(scope) { $0.addDailyDefaults(for: daily) } }
-    }
-
-    func removeData(_ types: [String], from scope: AggregateScope) {
-        // Fewer types never need a plan, even when too many are left.
-        switch scope {
-        case .sync:
-            var kept = config
-            kept.enabledTypes.subtract(types)
-            kept.aggregates.removeAll { types.contains($0.typeIdentifier) }
-            config = kept
-        case .export:
-            export.draft.types.subtract(types)
-            export.draft.aggregates.removeAll { types.contains($0.typeIdentifier) }
         }
     }
 }

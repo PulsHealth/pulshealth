@@ -313,15 +313,20 @@ private struct RequestedTypesPicker: View {
 
     var body: some View {
         DataPicker(
+            title: "Choose data",
             types: types,
             isChosen: isChosen,
             choose: choose,
-            summary: { metric($0)?.choice ?? "" },
+            summary: { metric($0)?.choice },
             isLocked: { _ in metrics.count >= Self.limit },
-            hasDetails: { metric($0.identifier)?.functions.isEmpty == false },
-            details: { type in
-                if let index = metrics.firstIndex(where: { $0.type == type.identifier }) {
-                    RequestedAmountPicker(metric: $metrics[index])
+            // A request is one list, so each type says how much is asked for.
+            trailing: { type in
+                if let index = metrics.firstIndex(where: { $0.type == type.identifier }), !metrics[index].functions.isEmpty {
+                    Menu { RequestedAmountPicker(metric: $metrics[index]) } label: {
+                        PickerRowSymbol(name: "chevron.up.chevron.down")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("How much of \(type.displayName)")
                 }
             },
             extras: { _ in EmptyView() },

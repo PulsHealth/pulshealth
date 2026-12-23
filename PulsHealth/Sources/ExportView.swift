@@ -15,9 +15,6 @@ struct ExportView: View {
     @State private var sharing = false
     @State private var confirmDelete = false
     @State private var confirmClearSelection = false
-    #if DEBUG
-    @AppStorage(ExportTrial.key) private var trial = ExportTrial.oneList
-    #endif
 
     var body: some View {
         List {
@@ -34,12 +31,6 @@ struct ExportView: View {
         // Close enough together that Create Export clears the tab bar.
         .listSectionSpacing(.compact)
         .navigationTitle("Export")
-        #if DEBUG
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if trial == .oneList, model.export.showsDraft, !model.export.isRunning { ExportTrialBar() }
-        }
-        .toolbar { ToolbarItem(placement: .topBarLeading) { ExportTrialMenu() } }
-        #endif
         .toolbar {
             if case .finished = model.export.state {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -75,14 +66,6 @@ struct ExportView: View {
         if let notice = model.export.notice {
             noticeSection(notice)
         }
-        #if DEBUG
-        if trial == .current { builderSections } else { OneListExport() }
-        #else
-        builderSections
-        #endif
-    }
-
-    @ViewBuilder private var builderSections: some View {
         dataSection
         rangeSection
         formatSection
@@ -100,10 +83,10 @@ struct ExportView: View {
             .compactMap { HealthTypeCatalog.descriptor(for: $0)?.displayName }
             .sorted()
         return Section("Data") {
-            NavigationLink { ExportTypePickerView() } label: {
+            NavigationLink { RawSamplesPicker(scope: .export) } label: {
                 dataRow("Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
             }
-            NavigationLink { AggregatesPickerView(scope: .export) } label: {
+            NavigationLink { AggregatesPicker(scope: .export) } label: {
                 dataRow("Aggregates", names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
             NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
@@ -551,7 +534,7 @@ struct ExportView: View {
                         // A list tints label icons blue, unseen on this button.
                         Image(systemName: "square.and.arrow.up").foregroundStyle(.white)
                     }
-                        .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity)
                 }
                 .filledButtonStyle()
                 .controlSize(.large)

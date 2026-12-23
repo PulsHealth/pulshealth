@@ -257,12 +257,15 @@ Sources/
 │                         "incomplete" section, what CSV left out) → a
 │                         UIActivityViewController share sheet, whose
 │                         completion is what deletes the staged copy.
-├── Export/
-│   └── ExportTypePickerView.swift  Export → Raw Samples: the Raw Samples
-│                           picker's shape (categories, per-category lists,
-│                           search) with checkmarks rather than toggles, over
-│                           the export's own draft — nothing chosen here
-│                           touches the sync selection.
+├── Design/DataPicker.swift  Choosing types, the same everywhere: categories
+│                         open in place, a tap chooses, search and quick
+│                         choices on top. RawSamplesPicker and
+│                         AggregatesPicker are it over a server's staged
+│                         config or the export's draft (AggregateScope); a
+│                         chosen type in Aggregates has a menu of what
+│                         HealthKit allows for it (several may be ticked;
+│                         More Options… opens its page). Ask for data uses it
+│                         with one amount per type.
 ├── ExportModel.swift     @MainActor @Observable, owned by AppModel: the draft
 │                         (types, aggregates, workout switches, range, format,
 │                         zip — with an initially empty selection), the run
@@ -327,11 +330,8 @@ Sources/
 │                         gap, expired/interrupted count, per-trigger rollups, a
 │                         recent-wakes list. ActivityView exports wakes
 │                         (CSV+JSON) + the event log (JSON) for offline analysis.
-├── RawSamplesPickerView.swift  Connections → Raw Samples → Edit: ~80 types grouped
-│                         by category, every one a switch (raw samples only;
-│                         workout routes and enhanced data under Workouts);
-│                         All Types / Common Set / None. Also TypePresets and
-│                         the PendingChangesBar ("2 raw types · 1 aggregated
+├── RawSamplesPickerView.swift  TypePresets (the Common Set) and the
+│                         PendingChangesBar ("2 raw types · 1 aggregated
 │                         type").
 ├── Aggregates/           Built once, over an AggregateScope: Sync's staged
 │   │                     config or the export's draft (AppModel.editAggregates).
@@ -340,12 +340,6 @@ Sources/
 │   ├── AggregateScope.swift  The scope, the edit helper, and Sync's status
 │   │                       line per aggregate (Waiting for Apply, Up to date,
 │   │                       Catching up, an error).
-│   ├── AggregatesPickerView.swift  The measurements by category, searchable;
-│   │                       Calendar-style rows: tap adds the type with its
-│   │                       daily default (sum for cumulative, average for
-│   │                       discrete, 1 day, all devices) or removes it (asking
-│   │                       first when it has more), ⓘ opens its page. •••:
-│   │                       Match Raw Samples, All Measurements, None.
 │   ├── AggregateTypeView.swift  A type's aggregates: one row each, its menu
 │   │                       Value / Every / Devices (checkmarks; only legal
 │   │                       functions; choices that would duplicate another

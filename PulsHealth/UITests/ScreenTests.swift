@@ -52,28 +52,8 @@ final class ScreenTests: XCTestCase {
         capture("Resting Heart Rate, no known data")
     }
 
-    /// Export as one list: choosing data, how much of it, and the way back.
-    func testExportAsOneList() {
-        launch("export", extra: ["-export.trial", "oneList"])
-        capture("export, empty")
-        app.staticTexts["Choose data"].tap()
-        XCTAssertTrue(app.navigationBars["Choose data"].waitForExistence(timeout: 5))
-        capture("export, picker")
-        app.navigationBars.buttons["Quick choices"].tap()
-        app.buttons["Common Set"].tap()
-        app.buttons["Heart"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Heart Rate"].firstMatch.isSelected)
-        capture("export, picker, heart open")
-        app.buttons["How much of Heart Rate"].tap()
-        capture("export, picker, how much")
-        app.buttons["Daily average"].firstMatch.tap()
-        back()
-        XCTAssertTrue(app.buttons["Create Export"].waitForExistence(timeout: 5))
-        capture("export, filled")
-    }
-
     func testExportWorkoutsHaveTheirOwnPage() {
-        launch("export", extra: ["-export.trial", "current"])
+        launch("export")
         XCTAssertFalse(app.buttons["Clear"].exists, "Nothing is selected yet")
         app.staticTexts["Raw Samples"].tap()
         XCTAssertTrue(app.navigationBars["Raw Samples"].waitForExistence(timeout: 5))
@@ -100,7 +80,14 @@ final class ScreenTests: XCTestCase {
         back()
         app.staticTexts["Aggregates"].tap()
         XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["Quick choices"].tap()
+        app.buttons["Match Raw Samples"].tap()
+        app.buttons["Heart"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Heart Rate"].firstMatch.isSelected)
         capture("export, aggregates")
+        app.buttons["Heart Rate aggregates"].tap()
+        XCTAssertTrue(app.buttons["Daily maximum"].waitForExistence(timeout: 5))
+        capture("export, aggregates, menu")
     }
 
     func testProfileKeepsDeleteAccountInPlainView() {
