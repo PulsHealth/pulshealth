@@ -175,5 +175,7 @@ HealthKit background delivery and "processing" send new readings.
    build in the [Release record](README.md#release-record).
 5. Screenshots: five cards, iPhone 6.9 inch only (the app is not made for iPad), from
    a simulator with `-PulsPreviewBusiness YES`, a made-up gym.
-6. Release by hand. Then set `WEB_SHARE_APP_URL` and `WEB_SHARE_APP_ID` on the
-   website, so that invitations open this app.
+6. Release by hand. Then, on the live viewer, set `WEB_SHARE_APP_URL` (the App
+   Store address), `WEB_SHARE_APP_ID` (`TEAMID.bundle.id`) and `WEB_APP_INVITES` (the
+   code of the invitation in PulsHealth's own review notes, which has to go on
+   opening PulsHealth), and restart it. From then on invitations open this app.

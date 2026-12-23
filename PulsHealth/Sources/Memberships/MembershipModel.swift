@@ -190,7 +190,7 @@ final class MembershipModel {
         let id = record.id
         syncs[id] = MemberSync(
             record: record, directory: folder(id), memberToken: memberToken(id), serverToken: serverToken(id),
-            client: client(record.host), facts: Self.facts,
+            client: client(record.host), facts: Self.facts(ofShare: receivesInbox),
             accessPolicy: { [weak self] in await self?.accessPolicy() ?? .free },
             receivesInbox: receivesInbox, recentHealth: recentHealth,
             onChange: { [weak self] _ in Task { @MainActor [weak self] in await self?.refresh(id) } })
@@ -222,14 +222,22 @@ final class MembershipModel {
         try? FileManager.default.removeItem(at: folder(id))
     }
 
-    private static let facts: @Sendable () async -> MemberSync.Facts = {
-        await MainActor.run {
-            let info = Bundle.main.infoDictionary
-            return MemberSync.Facts(
-                appVersion: info?["CFBundleShortVersionString"] as? String ?? "",
-                iosVersion: UIDevice.current.systemVersion,
-                backgroundRefresh: UIApplication.shared.backgroundRefreshStatus == .available)
+    private static func facts(ofShare isShare: Bool) -> @Sendable () async -> MemberSync.Facts {
+        {
+            await MainActor.run {
+                MemberSync.Facts(
+                    appVersion: appVersion(ofShare: isShare),
+                    iosVersion: UIDevice.current.systemVersion,
+                    backgroundRefresh: UIApplication.shared.backgroundRefreshStatus == .available)
+            }
         }
+    }
+
+    /// The server tells the two apps apart by "Share ", so that a help link
+    /// opens the one the person joined in.
+    static func appVersion(ofShare isShare: Bool) -> String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        return isShare ? "Share \(version)" : version
     }
 
     // MARK: - Joining

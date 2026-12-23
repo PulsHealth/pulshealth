@@ -72,6 +72,13 @@ final class ShareTests: XCTestCase {
         app.memberships.close()
     }
 
+    /// A help link opens the app that checked in like this.
+    func testItChecksInAsShare() throws {
+        let version = try XCTUnwrap(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
+        XCTAssertEqual(MembershipModel.appVersion(ofShare: true), "Share \(version)")
+        XCTAssertEqual(MembershipModel.appVersion(ofShare: false), version)
+    }
+
     func testTheSchemeIsRegistered() throws {
         let types = try XCTUnwrap(Bundle.main.infoDictionary?["CFBundleURLTypes"] as? [[String: Any]])
         XCTAssertEqual(types.compactMap { $0["CFBundleURLSchemes"] as? [String] }, [[MemberLink.shareScheme]])

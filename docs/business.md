@@ -295,6 +295,8 @@ there was nothing to send. The answer is the connection, which may have changed.
 - `empty: true` means a query for the type returned nothing **at all**, not only
   nothing new. A type that used to have readings then shows as probably off.
 - `readableSince` is the earliest date iOS lets the app read, when it is limited.
+- `appVersion` is the app's own version. PulsHealth Share puts its name first,
+  `Share 1.0`, so that a help link opens the app the person joined in.
 - `serverError` is `unauthorized`, `unreachable` or `error`.
 - `finished: true` ends a `once` collection.
 - Report no `empty` for an item that is turned off.
