@@ -607,8 +607,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   and the Database screen show its host beside the name. A code opened from the account page in
   Safari (the invite email leads there) is an ordinary incoming link instead:
   confirmed, filled into Your Own Database and, to the app, any database —
-  the safety rule is that only the sheet can mark one. Delete Account (App Review 5.1.1(v)) opens the
-  account page's `#delete-account` section from Settings → Profile, whose Delete my account does the
+  the safety rule is that only the sheet can mark one. Delete account (App Review 5.1.1(v)) opens the
+  account page's `#delete-account` section from Settings → Profile → Advanced, whose Delete my account does the
   rest. It remains under Settings → Profile whether or not this iPhone
   is connected, since an iPhone
   paired through Safari is not marked.

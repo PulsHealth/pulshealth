@@ -43,10 +43,7 @@ extension DataRequest {
     /// Above Continue when the file goes to a server. Without one, the person
     /// chooses where it goes on the share sheet, and that is their answer.
     public var agreement: String? {
-        destination == nil ? nil
-            : "By tapping Continue, you agree to send this data to whoever runs this server. "
-                + "They are responsible for it, and PulsHealth can’t get it back. "
-                + "Continue only if you know who sent you the request."
+        destination == nil ? nil : SetupLinkReview.agreement
     }
 
     /// Read by whoever opens the review's privacy details, so the review
@@ -54,7 +51,8 @@ extension DataRequest {
     public func privacyNotes(now: Date = Date(), timeZone: TimeZone = .current) -> [String] {
         var notes = [Self.authorNote(name: requester, contact: contact)]
         if let destination {
-            notes.append("The file goes straight from this iPhone to \(destination.url.absoluteString).")
+            notes.append("The file goes straight from this iPhone to \(destination.url.absoluteString). "
+                + "PulsHealth can’t get it back. Continue only if you know who sent you the request.")
         }
         notes.append(
             "It is a ZIP of \(format.rawValue.uppercased()) files, made on this iPhone. PulsHealth deletes it once "
@@ -66,7 +64,10 @@ extension DataRequest {
         }
         notes.append("Your name, email and other PulsHealth profile details are not in it.")
         if metrics.contains(where: { $0.function != nil }), endDay >= Self.day(now, timeZone: timeZone) {
-            notes.append("Aggregates cover finished days, hours, weeks or months, so today’s may be left out.")
+            notes.append(
+                metrics.allSatisfy { $0.interval == nil }
+                    ? "Daily numbers cover finished days, so today’s are left out."
+                    : "Aggregates cover finished hours, days, weeks or months, so today’s may be left out.")
         }
         notes.append("Once you send it, only whoever has it can delete it.")
         return notes

@@ -51,7 +51,6 @@ struct FulfillDataRequestView: View {
                     items: request.types.map { RequestedItem(id: $0, type: $0, detail: request.detail(for: $0)) },
                     includes: requests.includes, set: { requests.set($0, included: $1) })
                 details(request)
-                LinkPrivacyRow(identifier: "dataRequest.privacy", isPresented: $showsPrivacyDetails)
             }
             .disabled(requests.isBusy)
         }
@@ -64,7 +63,8 @@ struct FulfillDataRequestView: View {
                 LinkContinueBar(
                     problem: requests.error ?? waiting, agreement: request.agreement, isBusy: false,
                     canContinue: requests.canStart && waiting == nil, identifier: "dataRequest",
-                    title: request.destination == nil ? "Create File" : "Continue"
+                    title: request.destination == nil ? "Create File" : "Continue",
+                    showDetails: { showsPrivacyDetails = true }
                 ) {
                     requests.start(configuration: model.appliedConfig) { selection in
                         await model.requestHealthAccessForExport(selection: selection)

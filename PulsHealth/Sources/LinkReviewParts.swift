@@ -140,26 +140,7 @@ struct LinkDataRow: View {
     }
 }
 
-/// The small link at the end of a review. What it opens is worth saying, but
-/// not to everyone on the way to Continue (`linkPrivacyDetails`).
-struct LinkPrivacyRow: View {
-    let identifier: String
-    @Binding var isPresented: Bool
-
-    var body: some View {
-        Section {
-            Button { isPresented = true } label: {
-                Text("Privacy details").font(.footnote).frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .accessibilityIdentifier(identifier)
-        }
-        .listSectionSpacing(.compact)
-    }
-}
-
-/// The page `LinkPrivacyRow` opens, in the same sheet.
+/// The page "Privacy details" above Continue opens, in the same sheet.
 struct LinkPrivacyDetails: View {
     let notes: [String]
     /// The asker's own privacy notice, when someone has checked who they are.
@@ -198,6 +179,8 @@ struct LinkContinueBar: View {
     /// The prefix of the two accessibility identifiers.
     let identifier: String
     var title = "Continue"
+    /// Opens what the agreement leaves out, right below it.
+    var showDetails: (() -> Void)? = nil
     let action: () -> Void
 
     var body: some View {
@@ -217,6 +200,16 @@ struct LinkContinueBar: View {
                     // The bar must leave room for the list it covers.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("\(identifier).agreement")
+            }
+            if let showDetails {
+                Button(action: showDetails) {
+                    Text("Privacy details").font(.footnote.weight(.semibold)).padding(.vertical, 12).contentShape(.rect)
+                }
+                // Tall enough to tap, without looking it.
+                .padding(.vertical, -12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .disabled(isBusy)
+                .accessibilityIdentifier("\(identifier).privacy")
             }
             Button(action: action) {
                 ZStack {

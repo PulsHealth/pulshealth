@@ -157,12 +157,12 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
             aggregates: metrics.compactMap(\.config))
     }
 
-    /// Aggregates contain complete local days, hours, weeks or months only. A request through today
-    /// therefore omits a requested bucket even when every HealthKit query succeeds.
+    /// Aggregates contain complete local days, hours, weeks or months only. A
+    /// request through today therefore omits a requested bucket even when every HealthKit query succeeds.
     public func completionIssues(now: Date = Date(), timeZone: TimeZone = .current) -> [ExportIssue] {
         let today = Self.day(now, timeZone: timeZone)
         guard metrics.contains(where: { $0.function != nil }), startDay <= today, endDay >= today else { return [] }
-        return [ExportIssue(message: "Aggregates include completed periods only. What today belongs to may not be included; generate again after it ends to include it.")]
+        return [ExportIssue(message: "Aggregates include completed periods only. Today's aggregate may not be included; generate again after its period ends to include it.")]
     }
 
     /// Bounded so the actual QR can be rendered and untrusted input cannot allocate without limit.

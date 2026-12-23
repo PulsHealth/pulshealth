@@ -140,7 +140,7 @@ struct DataRequestTests {
         #expect(r.agreement == nil)
         r.destination = .init(name: "A trusted clinic", url: URL(string: "https://uploads.example.org/requests")!)
         #expect(r.destinationHost == "uploads.example.org")
-        #expect(r.agreement?.contains("agree to send this data to whoever runs this server") == true)
+        #expect(r.agreement?.contains("agree to share this with whoever runs this server") == true)
         #expect(r.agreement?.contains("A trusted clinic") == false)
     }
     @Test func privacyNotesSayWhatTheFileHolds() {

@@ -213,15 +213,15 @@ final class CollectionTests: XCTestCase {
     }
     func testRequestThatNamesNoOneReadsWell() {
         var request = CollectionRequest(id: UUID(), title: DataRequest.title(from: DataRequest.noName), organizer: DataRequest.noName, kind: "general", purpose: DataRequest.notGiven, contact: DataRequest.notGiven, consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
-        XCTAssertTrue(request.agreement.contains("whoever made this request can download it. Continue only if you know who sent it to you."))
+        XCTAssertTrue(request.agreement.contains("whoever made this request, who is responsible for your data."))
+        XCTAssertTrue(request.privacyNotes.contains { $0.contains("PulsHealth stores what you send, and whoever made this request can download it.") })
         for text in request.privacyNotes + [request.agreement, request.withdrawalNote] {
             XCTAssertFalse(text.contains(DataRequest.noName) || text.contains(DataRequest.notGiven), text)
         }
         XCTAssertFalse(request.withdrawalNote.contains("Ask "), "they left no way to reach them")
         request.organizer = "Example"; request.contact = "contact@example.org"
         XCTAssertTrue(request.withdrawalNote.hasSuffix("Ask Example about copies they downloaded."))
-        XCTAssertTrue(request.agreement.contains("Example can download it."))
-        XCTAssertFalse(request.agreement.contains("Continue only if"))
+        XCTAssertTrue(request.agreement.contains("share this with Example, who"))
         let kept = "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted."
         XCTAssertEqual(CollectionRequest.consentText(purpose: nil), kept)
         XCTAssertEqual(CollectionRequest.consentText(purpose: "A walk together"), "What it’s for: A walk together\n" + kept)

@@ -204,16 +204,16 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     /// only what the link's author typed.
     public var title: String { payload.name.map { "Send your data to \($0)?" } ?? "Send your data to this server?" }
     /// Above Continue, always on screen with it: what tapping it agrees to.
-    /// `docs/setup-links.md` quotes it.
-    public static let agreement = agreementToSend + " You can stop at any time."
-    /// The part that is also true of one copy (`OneTimeReview`).
-    static let agreementToSend =
-        "By tapping Continue, you agree to send this data to whoever runs this server. "
-        + "They are responsible for it, and PulsHealth can’t get it back. "
-        + "Continue only if you know who sent you the link."
+    /// `docs/setup-links.md` quotes it. One sentence: the rest is behind
+    /// Privacy details, right below it.
+    public static let agreement = agreement(with: "whoever runs this server")
+    /// The same sentence on every review, whoever asks.
+    public static func agreement(with recipient: String, _ pronoun: String = "who") -> String {
+        "By tapping Continue, you agree to share this with \(recipient), \(pronoun) is responsible for your data."
+    }
     /// Under the server's name, on every link: anyone can make one, and the
-    /// page on pulshealth.com that opens them does not make them ours. Two
-    /// words are enough, because `agreement` says what to do about it.
+    /// page on pulshealth.com that opens them does not make them ours. The
+    /// privacy details say what to do about it.
     public static let unverified = "Not verified"
 
     /// The one notice that is a warning.
@@ -251,7 +251,8 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     /// The notes that are also true of one copy (`OneTimeReview`).
     var sharingNotes: [String] {
-        var notes = ["Your data goes straight from this iPhone to this server. PulsHealth hasn’t checked who runs it."]
+        var notes = ["Your data goes straight from this iPhone to this server. PulsHealth hasn’t checked who runs it, "
+            + "and can’t get back what was sent. Continue only if you know who sent you the link."]
         if !selection.rawTypes.isEmpty {
             notes.append(
                 "Each reading includes the name of the app or device that recorded it, "

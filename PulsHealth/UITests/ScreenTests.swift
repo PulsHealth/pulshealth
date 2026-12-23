@@ -94,15 +94,22 @@ final class ScreenTests: XCTestCase {
         capture("export, aggregates, menu")
     }
 
-    func testProfileKeepsDeleteAccountInPlainView() {
+    func testProfileKeepsDeleteAccountUnderAdvanced() {
         launch("settings")
         capture("settings")
         app.staticTexts["Your profile"].tap()
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
-        let delete = app.descendants(matching: .any)["Delete Account"].firstMatch
-        XCTAssertTrue(delete.isHittable)
+        let delete = app.descendants(matching: .any)["Delete account"].firstMatch
+        XCTAssertFalse(delete.exists)
+        XCTAssertFalse(app.buttons["Clear Date of Birth"].exists)
         XCTAssertFalse(app.navigationBars["Profile"].buttons["Save"].isEnabled, "Nothing to save yet")
         capture("profile")
+        app.staticTexts["Advanced"].tap()
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !delete.isHittable { app.swipeUp() }
+        XCTAssertTrue(delete.isHittable)
+        capture("profile, advanced")
+        app.swipeDown()
         // The label carries the row's title and whatever the field adds to it.
         let name = app.textFields.matching(NSPredicate(format: "label BEGINSWITH 'Name'")).firstMatch
         name.tap(); name.typeText("Test")

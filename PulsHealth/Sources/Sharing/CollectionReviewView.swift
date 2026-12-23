@@ -17,14 +17,15 @@ extension CollectionRequest {
     }
 
     var agreement: String {
-        "By tapping Continue, you agree to this request. PulsHealth stores what you send, and \(asker) can download it."
-            + (DataRequest.given(organizer) == nil ? " Continue only if you know who sent it to you." : "")
-            + (isOnce ? "" : " You can stop at any time.")
+        SetupLinkReview.agreement(
+            with: asker, DataRequest.given(organizer) == nil || kind == "general" ? "who" : "which")
     }
 
     var privacyNotes: [String] {
         var notes = [
             DataRequest.authorNote(name: organizer, contact: contact),
+            "PulsHealth stores what you send, and \(asker) can download it."
+                + (isOnce ? "" : " You can stop at any time."),
             "They see a code for you. Your name, email and the names of your apps and devices are not sent to them.",
             (hasOpenRetention
                 ? "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account."
@@ -56,7 +57,7 @@ struct CollectionTermsRows: View {
         LabeledContent("How often", value: request.isOnce ? "Once" : "Keeps sending")
         LabeledContent("Dates", value: dates)
         LabeledContent(
-            "Kept for", value: request.hasOpenRetention ? "Not specified" : "\(request.retentionDays) days, by PulsHealth")
+            "Kept for", value: request.hasOpenRetention ? "Not specified, by PulsHealth" : "\(request.retentionDays) days, by PulsHealth")
     }
 
     private var dates: String {
@@ -121,7 +122,6 @@ struct CollectionReviewView: View {
                 if model.sharing.account.hasSession, model.sharing.account.problem != nil {
                     Section { NavigationLink("Check your account") { UserView(account: model.sharing.account) } }
                 }
-                LinkPrivacyRow(identifier: "collection.privacy", isPresented: $showsPrivacyDetails)
             } else if let problem {
                 Section { Text(problem).foregroundStyle(.red) }
             } else {
@@ -156,7 +156,8 @@ struct CollectionReviewView: View {
         } else if model.sharing.account.hasSession {
             LinkContinueBar(
                 problem: problem ?? model.sharing.problem, agreement: request.agreement, isBusy: model.sharing.busy,
-                canContinue: !selected.isEmpty, identifier: "collection"
+                canContinue: !selected.isEmpty, identifier: "collection",
+                showDetails: { showsPrivacyDetails = true }
             ) {
                 Task {
                     await model.sharing.join(
@@ -166,7 +167,7 @@ struct CollectionReviewView: View {
         } else {
             LinkContinueBar(
                 problem: problem, agreement: nil, isBusy: false, canContinue: true, identifier: "collection.signIn",
-                title: "Sign In to Continue"
+                title: "Sign In to Continue", showDetails: { showsPrivacyDetails = true }
             ) { signsIn = true }
         }
     }
