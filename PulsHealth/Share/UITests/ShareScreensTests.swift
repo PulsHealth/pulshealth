@@ -113,6 +113,47 @@ final class ShareScreensTests: XCTestCase {
         capture(springboard, "35 Lock screen")
     }
 
+    /// Not Now while joining, and yes later from the inbox. iOS asks once for an
+    /// installed app: with TEST_RUNNER_PULS_DENY on a new simulator, the test says
+    /// no to iOS too, and the way back is Settings.
+    func testNotificationsAfterNotNow() throws {
+        let denies = ProcessInfo.processInfo.environment["PULS_DENY"] != nil
+        let app = launch(), row = app.descendants(matching: .any)["inbox.notifications"].firstMatch
+        guard join(app) else { throw XCTSkip("Another test said yes to notifications") }
+        capture(app, "36 Inbox after Not Now")
+        for _ in 0..<8 where !(row.exists && row.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(row.exists, "The way back")
+        capture(app, "37 Turn On Notifications")
+        row.tap()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let answer = springboard.buttons[denies ? "Don’t Allow" : "Allow"]
+        XCTAssertTrue(answer.waitForExistence(timeout: 10), "iOS asks")
+        answer.tap()
+        if denies {
+            Thread.sleep(forTimeInterval: 2)
+            XCTAssertTrue(row.exists, "Still off")
+            row.tap()
+            let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+            let allows = settings.switches["Allow Notifications"].firstMatch
+            if !allows.waitForExistence(timeout: 8) {
+                // In a simulator the link only leads to the first page of Settings.
+                for name in ["Apps", "PulsHealth Share", "Notifications"] {
+                    let entry = settings.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+                    _ = entry.waitForExistence(timeout: 5)
+                    for _ in 0..<8 where !(entry.exists && entry.isHittable) { settings.swipeUp() }
+                    entry.tap()
+                }
+            }
+            XCTAssertTrue(allows.waitForExistence(timeout: 10), "The app's own page in Settings")
+            allows.switches.firstMatch.exists ? allows.switches.firstMatch.tap() : allows.tap()
+            Thread.sleep(forTimeInterval: 1)
+            capture(settings, "38 Notifications in Settings")
+            app.activate()
+        }
+        XCTAssertTrue(row.waitForNonExistence(timeout: 10), "Gone once they are on")
+        capture(app, "39 Notifications are on")
+    }
+
     private func captureTheInbox(_ app: XCUIApplication, _ style: String) {
         let good = app.buttons["quick.Good"], energy = app.buttons["log.s4"]
         XCTAssertTrue(good.waitForExistence(timeout: 10))
@@ -133,7 +174,11 @@ final class ShareScreensTests: XCTestCase {
         app.buttons["Cancel"].tap()
     }
 
-    private func join(_ app: XCUIApplication, capturing: Bool = false, isLarge: Bool = false, notifications: Bool = false) {
+    /// - Returns: whether it asked about notifications.
+    @discardableResult
+    private func join(
+        _ app: XCUIApplication, capturing: Bool = false, isLarge: Bool = false, notifications: Bool = false
+    ) -> Bool {
         let field = app.textFields["code.field"]
         if capturing { capture(app, "01 Welcome") }
         XCTAssertFalse(app.buttons["code.continue"].isEnabled)
@@ -172,9 +217,10 @@ final class ShareScreensTests: XCTestCase {
         }
         XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 20), "Whoever just joined sees the status")
         if capturing { capture(app, "05 Sharing") }
-        if notifications { return }
+        if notifications { return isAsked }
         app.tabBars.buttons["Inbox"].tap()
         XCTAssertTrue(app.staticTexts["Weekly reflection"].waitForExistence(timeout: 20))
+        return isAsked
     }
 
     func testFromACodeToLeaving() {
