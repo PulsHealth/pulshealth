@@ -202,9 +202,12 @@ the package does with it.
   because that is what people are sent.
   `fit(to:)` starts a link that asks for more than the plan allows with what it
   does allow, and brings the rest back when the plan changes.
-- **Invitations.** `ServerAPIClient` asks a server that advertises
-  `invitations` to make, list, renew and stop them (protocol, 9.5), and
-  `PairingPayload.setupLink` writes the link that `parse` reads.
+  A link may carry a `name` and a `message`, which `LinkText` cuts to one plain
+  line; the review's title uses the name and always goes with `serverLabel`.
+- **Invitations.** `ServerAPIClient.invite()` asks a server that advertises
+  `invitations` for a new user and token (protocol, 9.5), and
+  `PairingPayload.setupLink` and `oneTimeLink(firstDay:lastDay:)` write the links
+  that `parse` reads.
 - **One-time links.** `OneTimeLink` reads `puls://once?…` and its page
   `https://pulshealth.com/once/#…`: a setup link's items plus `from=` and `to=`.
   The host is its own because an older app ignores unknown items, so a flag on
@@ -212,7 +215,9 @@ the package does with it.
   `.oneTimeLink`, never a payload. `OneTimeReview` adds the dates and Export's
   plan limit to `SetupLinkReview`. `OneTimeSender` is `HealthExporter`'s sweep
   with `HTTPSyncTransport` at the end: a throwaway engine with its own state
-  directory, logs and device ID, no profile and no deletions. The first upload
+  directory and logs, no profile and no deletions. Its device ID is made of
+  `phoneID` and the link's token: the same phone opening the same link again is
+  the same device to the server, and nobody else's server can tell. The first upload
   that fails for good ends the run, and `send` may be called again to go on from
   the last acknowledged page. `discard` deletes the directory.
 - **Connections to a business.** `Memberships/` is the phone's half of

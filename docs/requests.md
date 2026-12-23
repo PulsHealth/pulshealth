@@ -1,15 +1,16 @@
 # PulsHealth Requests v1
 
 Requests can collect once or on an ongoing basis for a person, group or study.
-This page documents requests for a file: **Once** in the app. For hosted
+This page documents requests for a file. For hosted
 contributions and ongoing sharing, see [data requests](collection-requests.md). For your own files, use [Export](export.md#on-device-export-no-server).
 For ongoing database sync, use [server setup](setup.md).
 
-Create file requests in **Connections → + → Share with someone → Ask someone for their data**, and stay on **Once**. Choose the data and the first and last day. Your name, what it is
-for and how to reach you are optional. Each type opens a page to ask for every reading or for
-one number a day. **Where it goes** starts at *They choose*, which is the iOS
-share sheet, and a CSV file; *My server* takes the address of a compatible HTTPS
-receiver. **Create Link** shows the QR code and shares either.
+Create file requests in **Settings → Request data**: choose **One time**, the
+data, the first and last day, and **A file** as the destination. Your name and a
+message are optional. **Sent to** starts at *They choose*, which is the iOS share
+sheet; *A web address* takes the address of a compatible HTTPS receiver. **Create
+Link** shows the QR code and shares either. A request made this way holds up to 30
+types, each as raw samples or as one value a day.
 
 The participant opens the link or scans it with Connections → + → Share with someone → Scan a code or Paste a link,
 reviews who asks, the data and the dates, and can switch off any type. Then
@@ -21,9 +22,7 @@ failed upload offers **Try Again** with the same file. No data is sent just by
 opening a link. Requests wait through onboarding.
 
 Defaults: CSV in a ZIP, the last 30 days through yesterday, 30-day link expiry,
-no selected metrics, no destination, no workout routes or extra streams. A type
-that adds up over a day starts at one total a day, any other at every reading.
-Dates resolve in the participant's time zone, including daylight saving changes.
+no selected metrics, no destination, no workout routes or extra streams. Dates resolve in the participant's time zone, including daylight saving changes.
 Today is necessarily partial. Daily aggregates include completed days only: a
 request through today omits today’s aggregate, records that limitation in the
 ZIP summary, and requires **Send What's There** before uploading.

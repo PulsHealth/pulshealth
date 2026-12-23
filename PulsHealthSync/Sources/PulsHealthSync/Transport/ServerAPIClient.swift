@@ -77,13 +77,6 @@ public struct ServerAPIClient: Sendable {
     }
 
     func send<T: Decodable>(_ request: URLRequest) async throws -> T {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .millisecondsSince1970
-        return try decoder.decode(T.self, from: await response(to: request))
-    }
-
-    @discardableResult
-    func response(to request: URLRequest) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw TransportError.network(URLError(.badServerResponse))
@@ -91,7 +84,9 @@ public struct ServerAPIClient: Sendable {
         guard (200..<300).contains(http.statusCode) else {
             throw TransportError.fromResponse(status: http.statusCode, body: data)
         }
-        return data
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .millisecondsSince1970
+        return try decoder.decode(T.self, from: data)
     }
 
     /// Shared request builder for every call. Internal so tests can verify that

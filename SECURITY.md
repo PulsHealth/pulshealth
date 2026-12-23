@@ -59,9 +59,8 @@ Everything in this repository is in scope, in particular:
   exhaustion, SQL injection, and anything that lets one bearer token read or
   modify data outside its intended reach.
   With invitations in particular: an invited token writing as anyone else,
-  reading workout routes, managing invitations or working from a second device;
-  a caller other than the owner making, listing or stopping one; a stopped token
-  still accepted.
+  reading workout routes, making invitations or working from a second device;
+  a caller other than the owner making one; a revoked token still accepted.
 - **Product API** (`server/api`) and **MCP server** (`server/mcp`): token
   handling, data exposure beyond the read-only role they are meant to have.
   With OAuth on, the MCP server in particular: accepting an access token
@@ -74,7 +73,8 @@ Everything in this repository is in scope, in particular:
   the confirmation it is supposed to require; a setup link (a pairing link that
   also names data to send) applying anything, or the app contacting its server,
   before Continue on its review, or that review hiding or misstating the server
-  or the data; a link made with Invite someone carrying the phone's own token; a one-time link (`puls://once`) sending anything before Continue,
+  or the data, or letting a name in the link stand in for the server; a link made
+  on Request data carrying the phone's own token; a one-time link (`puls://once`) sending anything before Continue,
   anything other than the types and dates shown, or anything after its one copy,
   or changing the person's own sync; a business's invitation (`puls://join`)
   joining or sending anything before the last Continue, sending a type that was

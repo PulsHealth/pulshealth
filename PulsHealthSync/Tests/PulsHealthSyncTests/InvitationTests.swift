@@ -15,33 +15,17 @@ import Testing
             baseURL: URL(string: "https://\(host)")!, authToken: "secret", session: MockURLProtocol.session())
     }
 
-    @Test func asksTheServerForEachStep() async throws {
+    @Test func theServerMakesTheKey() async throws {
         let recorder = RequestRecorder()
         let client = client { recorded in
             recorder.append(recorded)
-            switch recorded.request.httpMethod {
-            case "GET":
-                return .http(200, Data("""
-                    {"invitations":[{"userID":"\(user)","name":"Alex","createdAt":1718000000000,\
-                    "joinedAt":null,"lastDataAt":null,"stoppedAt":null}]}
-                    """.utf8))
-            case "DELETE": return .http(204, Data())
-            default: return .http(201, Data(#"{"userID":"\#(user)","token":"t"}"#.utf8))
-            }
+            return .http(201, Data(#"{"userID":"\#(user)","token":"t"}"#.utf8))
         }
-        #expect(try await client.invitations() == [
-            Invitation(userID: user, name: "Alex", createdAt: Date(timeIntervalSince1970: 1_718_000_000)),
-        ])
-        #expect(try await client.invite(name: "Alex") == InvitationCredential(userID: user, token: "t"))
-        #expect(try await client.renewInvitation(userID: user).token == "t")
-        try await client.stopInvitation(userID: user)
-
-        #expect(recorder.all.map { "\($0.request.httpMethod ?? "") \($0.request.url?.path ?? "")" } == [
-            "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/\(user)/link",
-            "DELETE /v1/invitations/\(user)",
-        ])
-        #expect(recorder.all.allSatisfy { $0.request.value(forHTTPHeaderField: "Authorization") == "Bearer secret" })
-        #expect(recorder.all[1].body == Data(#"{"name":"Alex"}"#.utf8))
+        #expect(try await client.invite() == InvitationCredential(userID: user, token: "t"))
+        let request = try #require(recorder.all.first?.request)
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path == "/v1/invitations")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer secret")
     }
 
     @Test func aRefusalIsNotAnotherFailure() {
@@ -57,7 +41,8 @@ import Testing
             serverURL: try #require(URL(string: "https://puls.home.example:8443/a b".replacingOccurrences(of: " ", with: "%20"))),
             token: "t+/=&#ok", userID: user,
             selection: SetupSelection(
-                rawTypes: [workouts, weight], dailyTypes: [steps], includesEnhancedWorkouts: true, includesRoutes: true))
+                rawTypes: [workouts, weight], dailyTypes: [steps], includesEnhancedWorkouts: true, includesRoutes: true),
+            name: "Søren & Co", message: "50% done? See #1 + 2.")
         let link = try #require(payload.setupLink)
         #expect(link.absoluteString.hasPrefix("https://pulshealth.com/setup/#url=https%3A%2F%2F"))
         #expect(link.query() == nil, "a query would be sent to the site")
@@ -68,26 +53,45 @@ import Testing
             serverURL: payload.serverURL, token: "t", userID: user, selection: SetupSelection()).setupLink == nil)
     }
 
-    @Test func sameAsMineNeverAsksForRoutes() throws {
-        var configuration = SyncConfiguration(enabledTypes: [workouts, weight, "gone"])
-        configuration.aggregates = [try #require(AggregateConfig.dailyDefault(for: steps))]
-        configuration.includeWorkoutEnhancedData = true
-        configuration.includeWorkoutRoutes = true
-        let mine = SetupSelection(configuration: configuration)
-        #expect(mine == SetupSelection(
-            rawTypes: [workouts, weight], dailyTypes: [steps], includesEnhancedWorkouts: true))
-        #expect(mine.setting(routes: true).includesRoutes)
+    @Test func aLinkForOneCopyReadsBackToo() throws {
+        let payload = PairingPayload(
+            serverURL: try #require(URL(string: "https://puls.home.example")), token: "t", userID: user,
+            selection: SetupSelection(rawTypes: [weight]), name: "Sam", message: "Hi")
+        let url = try #require(payload.oneTimeLink(firstDay: "2026-11-01", lastDay: "2026-11-30"))
+        #expect(url.absoluteString.hasPrefix("https://pulshealth.com/once/#"))
+        let link = try OneTimeLink.parse(url.absoluteString).get()
+        #expect(link.payload.name == "Sam")
+        #expect(link.payload.message == "Hi")
+        #expect(OneTimeReview(link: link)?.title == "Send a copy of your data to Sam?")
+        // Not a pairing: an ordinary reader must not start a sync from it.
+        #expect(throws: (any Error).self) { try PairingPayload.parse(url.absoluteString).get() }
+    }
 
-        // Out and in again is the same; something new is every reading.
-        for type in [workouts, weight, steps] {
-            let without = mine.setting(type, included: false, usual: mine)
-            #expect(!without.typeIdentifiers.contains(type))
-            #expect(without.setting(type, included: true, usual: mine).typeIdentifiers == mine.typeIdentifiers)
+    /// A server keeps a link to the first device that used it.
+    @Test func aPhoneIsTheSameDeviceEachTimeItOpensALink() {
+        let first = OneTimeSender.deviceID(phoneID: "phone", token: "a")
+        #expect(first == OneTimeSender.deviceID(phoneID: "phone", token: "a"))
+        #expect(first != OneTimeSender.deviceID(phoneID: "other", token: "a"))
+        #expect(first != OneTimeSender.deviceID(phoneID: "phone", token: "b"))
+    }
+
+    /// Whoever makes a link can write anything in it.
+    @Test func aLinksWordsAreCutToOnePlainLine() throws {
+        func payload(_ items: String) throws -> PairingPayload {
+            try PairingPayload.parse("puls://pair?url=https%3A%2F%2Fa.test&token=t&user=\(user)&types=\(steps)\(items)").get()
         }
-        #expect(mine.setting(steps, included: false, usual: mine).setting(steps, included: true, usual: mine) == mine)
-        #expect(mine.setting(routes: true).setting(workouts, included: false, usual: mine)
-            .setting(workouts, included: true, usual: mine) == mine, "routes are asked for each time")
-        let sleep = "HKCategoryTypeIdentifierSleepAnalysis"
-        #expect(mine.setting(sleep, included: true, usual: mine).rawTypes.contains(sleep))
+        #expect(try payload("").name == nil)
+        #expect(try payload("&name=%20%0A&message=").name == nil)
+        #expect(try payload("&name=Sam%0A%0ASmith").name == "Sam Smith")
+        #expect(try payload("&name=S%E2%80%AEam%E2%80%8B").name == "Sam")
+        #expect(try payload("&name=" + String(repeating: "a", count: 500)).name?.count == LinkText.nameLimit)
+        #expect(try payload("&message=" + String(repeating: "a", count: 500)).message?.count == LinkText.messageLimit)
+        let accents = "e" + String(repeating: "%CC%81", count: 500)
+        #expect(try payload("&name=" + accents).name?.unicodeScalars.count == LinkText.nameLimit)
+
+        let review = try #require(SetupLinkReview(payload: payload("&name=Sam"), connections: []))
+        #expect(review.title == "Send your data to Sam?")
+        #expect(review.serverLabel == "a.test")
+        #expect(try SetupLinkReview(payload: payload(""), connections: [])?.title == "Send your data to this server?")
     }
 }

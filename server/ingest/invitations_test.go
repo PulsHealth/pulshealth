@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -21,23 +20,12 @@ const (
 	invitedTok = "3333333333333333333333333333333333333333333333333333333333333333"
 )
 
-type fakeInviter struct{ names []string }
+type fakeInviter struct{ made int }
 
-func (f *fakeInviter) Invite(_ context.Context, name string) (string, string, error) {
-	f.names = append(f.names, name)
+func (f *fakeInviter) Invite(context.Context) (string, string, error) {
+	f.made++
 	return invitedTok, otherUser, nil
 }
-func (f *fakeInviter) RenewInvitation(_ context.Context, userID string) (string, error) {
-	if userID != otherUser {
-		return "", errTokenNotFound
-	}
-	return invitedTok, nil
-}
-func (f *fakeInviter) StopInvitation(ctx context.Context, userID string) error {
-	_, err := f.RenewInvitation(ctx, userID)
-	return err
-}
-func (f *fakeInviter) Invitations(context.Context) ([]invitation, error) { return nil, nil }
 
 func send(t *testing.T, srv *Server, method, path, token, body string) *httptest.ResponseRecorder {
 	t.Helper()
@@ -67,9 +55,9 @@ func offersInvitations(t *testing.T, srv *Server, token string) bool {
 	return slices.Contains(caps.Features, featureInvitations)
 }
 
-// What the app is told in the capabilities and what the routes allow agree, and
+// What the app is told in the capabilities and what the route allows agree, and
 // only the owner is allowed anything.
-func TestOnlyTheOwnerManagesInvitations(t *testing.T) {
+func TestOnlyTheOwnerInvites(t *testing.T) {
 	srv, inviter := newInvitationServer()
 	for name, c := range map[string]struct {
 		token   string
@@ -81,18 +69,13 @@ func TestOnlyTheOwnerManagesInvitations(t *testing.T) {
 		if got := offersInvitations(t, srv, c.token); got != c.allowed {
 			t.Errorf("%s: advertised = %v, want %v", name, got, c.allowed)
 		}
-		for _, r := range [][2]string{
-			{"GET", "/v1/invitations"}, {"POST", "/v1/invitations"},
-			{"POST", "/v1/invitations/" + otherUser + "/link"}, {"DELETE", "/v1/invitations/" + otherUser},
-		} {
-			code := send(t, srv, r[0], r[1], c.token, "").Code
-			if (code < 300) != c.allowed || (!c.allowed && code != http.StatusForbidden) {
-				t.Errorf("%s: %s %s = %d, allowed %v", name, r[0], r[1], code, c.allowed)
-			}
+		code := send(t, srv, "POST", "/v1/invitations", c.token, "").Code
+		if (code < 300) != c.allowed || (!c.allowed && code != http.StatusForbidden) {
+			t.Errorf("%s: invite = %d, allowed %v", name, code, c.allowed)
 		}
 	}
-	if len(inviter.names) != 2 {
-		t.Fatalf("%d invitations made, want the two allowed", len(inviter.names))
+	if inviter.made != 2 {
+		t.Fatalf("%d invitations made, want the two allowed", inviter.made)
 	}
 	if slices.Contains(capabilityFeatures, featureInvitations) {
 		t.Fatal("the shared feature list was changed")
@@ -110,29 +93,16 @@ func TestInvitationsCanBeTurnedOff(t *testing.T) {
 	}
 }
 
-func TestInvitationRequests(t *testing.T) {
-	srv, inviter := newInvitationServer()
-	rec := send(t, srv, "POST", "/v1/invitations", "secret", `{"name":"  Alex \n Doe "}`)
+func TestInvitationAnswer(t *testing.T) {
+	srv, _ := newInvitationServer()
+	rec := send(t, srv, "POST", "/v1/invitations", "secret", "")
+	var got map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
 	if rec.Code != http.StatusCreated || rec.Header().Get("Cache-Control") != "no-store" ||
-		!strings.Contains(rec.Body.String(), invitedTok) || inviter.names[0] != "Alex Doe" {
-		t.Fatalf("invite: %d %s, names %q", rec.Code, rec.Body, inviter.names)
-	}
-	for _, c := range []struct {
-		method, path, body string
-		want               int
-	}{
-		{"POST", "/v1/invitations", `{"name":"` + strings.Repeat("a", 101) + `"}`, 400},
-		{"POST", "/v1/invitations", `not json`, 400},
-		{"DELETE", "/v1/invitations/nope", "", 400},
-		{"DELETE", "/v1/invitations/" + deviceUser, "", 404},
-		{"POST", "/v1/invitations/" + deviceUser + "/link", "", 404},
-	} {
-		if rec := send(t, srv, c.method, c.path, "secret", c.body); rec.Code != c.want {
-			t.Errorf("%s %s = %d %s, want %d", c.method, c.path, rec.Code, rec.Body, c.want)
-		}
-	}
-	if body := send(t, srv, "GET", "/v1/invitations", "secret", "").Body.String(); strings.TrimSpace(body) != `{"invitations":[]}` {
-		t.Fatalf("empty list = %s", body)
+		got["token"] != invitedTok || got["userID"] != otherUser {
+		t.Fatalf("invite: %d %s", rec.Code, rec.Body)
 	}
 }
 
@@ -162,12 +132,12 @@ func TestIntegration_Invitations(t *testing.T) {
 	srv.inviter = store
 
 	type credential struct{ UserID, Token string }
-	issue := func(path, body string) credential {
+	issue := func() credential {
 		t.Helper()
-		rec := send(t, srv, "POST", path, "itest-shared", body)
+		rec := send(t, srv, "POST", "/v1/invitations", "itest-shared", "")
 		var c credential
 		if err := json.Unmarshal(rec.Body.Bytes(), &c); err != nil || rec.Code >= 300 {
-			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
+			t.Fatalf("invite: %d %s", rec.Code, rec.Body)
 		}
 		return c
 	}
@@ -180,35 +150,22 @@ func TestIntegration_Invitations(t *testing.T) {
 		return send(t, srv, "POST", "/v1/batches", token, `{"batchID":"`+id+`","deviceID":"`+device+
 			`","type":"HKQuantityTypeIdentifierHeartRate","reason":"manual","exportedAt":1718000000000,"sampleCount":0,"deletionCount":0}`+"\n").Code
 	}
-	find := func(user string) *invitation {
+	bound := func(user string) bool {
 		t.Helper()
-		list, err := store.Invitations(ctx)
-		if err != nil {
+		var b bool
+		if err := pool.QueryRow(ctx, `SELECT bound_device_id IS NOT NULL FROM device_tokens WHERE user_id = $1`, user).Scan(&b); err != nil {
 			t.Fatal(err)
 		}
-		for i := range list {
-			if list[i].UserID == user {
-				return &list[i]
-			}
-		}
-		return nil
+		return b
 	}
 
-	alex, sam := issue("/v1/invitations", `{"name":"Alex"}`), issue("/v1/invitations", "")
+	alex, sam := issue(), issue()
 	if alex.UserID == sam.UserID || alex.Token == sam.Token {
 		t.Fatal("two invitations share an ID or a token")
 	}
-	var name *string
-	if err := pool.QueryRow(ctx, `SELECT name FROM users WHERE id = $1`, alex.UserID).Scan(&name); err != nil || name == nil || *name != "Alex" {
-		t.Fatalf("user name = %v, %v", name, err)
-	}
-
 	// A connection test is not joining. The first upload is.
-	if code := send(t, srv, "GET", "/v1/capabilities", alex.Token, "").Code; code != 200 {
-		t.Fatalf("connection test = %d", code)
-	}
-	if i := find(alex.UserID); i == nil || i.JoinedAt != nil || i.LastDataAt != nil || i.StoppedAt != nil {
-		t.Fatalf("before joining: %+v", i)
+	if code := send(t, srv, "GET", "/v1/capabilities", alex.Token, "").Code; code != 200 || bound(alex.UserID) {
+		t.Fatalf("connection test = %d, bound %v", code, bound(alex.UserID))
 	}
 
 	// Two phones at once: one gets it, and the other is refused for good.
@@ -222,9 +179,6 @@ func TestIntegration_Invitations(t *testing.T) {
 	}
 	if a, b := upload(alex.Token, first), upload(alex.Token, second); a != 200 || b != 403 {
 		t.Fatalf("again = %d and %d", a, b)
-	}
-	if i := find(alex.UserID); i == nil || i.JoinedAt == nil || i.LastDataAt == nil {
-		t.Fatalf("after joining: %+v", i)
 	}
 
 	// The app's connection test names the phone, so the second one is told
@@ -241,37 +195,12 @@ func TestIntegration_Invitations(t *testing.T) {
 		}
 	}
 
-	// A new link: the other phone may now join as the same person.
-	renewed := issue("/v1/invitations/"+alex.UserID+"/link", "")
-	if renewed.UserID != alex.UserID {
-		t.Fatal("a new link made a new person")
-	}
-	if a, b := upload(alex.Token, first), upload(renewed.Token, second); a != 401 || b != 200 {
-		t.Fatalf("old link = %d, new link = %d", a, b)
-	}
-
-	// Stopping ends it for Alex alone. Alex stays listed, with the date.
-	if code := send(t, srv, "DELETE", "/v1/invitations/"+alex.UserID, "itest-shared", "").Code; code != 204 {
-		t.Fatalf("stop = %d", code)
-	}
-	if a, b := upload(renewed.Token, second), upload(sam.Token, "phone-c"); a != 401 || b != 200 {
-		t.Fatalf("after stopping Alex: Alex %d, Sam %d", a, b)
-	}
-	if i := find(alex.UserID); i == nil || i.StoppedAt == nil || i.LastDataAt == nil || i.Name != "Alex" {
-		t.Fatalf("after stopping: %+v", i)
-	}
-
-	// Someone who never joined leaves nothing behind in the list.
-	unused := issue("/v1/invitations", "")
-	if err := store.StopInvitation(ctx, unused.UserID); err != nil {
+	// Revoking it ends it for Alex alone.
+	if _, err := pool.Exec(ctx, `UPDATE device_tokens SET status = 'revoked', revoked_at = now() WHERE user_id = $1`, alex.UserID); err != nil {
 		t.Fatal(err)
 	}
-	if find(unused.UserID) != nil {
-		t.Fatal("an unused, stopped invitation is still listed")
-	}
-	// The owner is no invitation.
-	if err := store.StopInvitation(ctx, defaultUserID); !errors.Is(err, errTokenNotFound) {
-		t.Fatalf("stopping the owner = %v", err)
+	if a, b := upload(alex.Token, first), upload(sam.Token, "phone-c"); a != 401 || b != 200 {
+		t.Fatalf("after revoking Alex's: Alex %d, Sam %d", a, b)
 	}
 }
 

@@ -148,7 +148,7 @@ services:
       # For a business receiving a PulsHealth collection: the key from the
       # collection's page, or several separated by commas (docs/business.md).
       PULS_COLLECTION_KEYS: ${PULS_COLLECTION_KEYS:-}
-      # Whether the owner can invite people to send data here from the app
+      # Whether the owner can ask for people's data from the app
       # (server/README.md, "Invitations"). false turns it off.
       PULS_INVITATIONS: ${PULS_INVITATIONS:-true}
       # Not read by the server. `ingest devices issue` puts it in the pairing

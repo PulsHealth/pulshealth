@@ -202,7 +202,9 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     // MARK: - What it says
 
-    public static let title = "Send your data to this server?"
+    /// The server's address is always above it, with `unverified`: a name is
+    /// only what the link's author typed.
+    public var title: String { payload.name.map { "Send your data to \($0)?" } ?? "Send your data to this server?" }
     /// Above Continue, always on screen with it: what tapping it agrees to.
     /// `docs/setup-links.md` quotes it.
     public static let agreement = agreementToSend + " You can stop at any time."

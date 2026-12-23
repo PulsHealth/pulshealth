@@ -833,21 +833,16 @@ only.
 
 ### 9.5 `/v1/invitations`
 
-Lets the owner of a receiver invite people to send data to it from the app. A
+Lets the owner of a receiver ask someone for their data from the app. A
 receiver that offers it adds `invitations` to `features`, and SHOULD do so only
-for a caller who may use it: the app shows **Invite someone** on that alone.
+for a caller who may use it: the app offers the receiver as a destination in
+**Settings → Request data** on that alone.
 
-| Request | Answer |
-|---|---|
-| `GET /v1/invitations` | `{"invitations":[{"userID":"…","name":"Alex","createdAt":1718000000000,"joinedAt":null,"lastDataAt":null,"stoppedAt":null}]}` |
-| `POST /v1/invitations` with `{"name":"Alex"}` | 201 `{"userID":"…","token":"…"}`: a new user, and a token bound to them |
-| `POST /v1/invitations/{userID}/link` | 200 with the same body: a new token for that person; the old one stops working |
-| `DELETE /v1/invitations/{userID}` | 204: their token stops working; what they sent stays |
-
-`name` may be empty. `joinedAt` is when their first batch arrived, and
-`stoppedAt` is set while no token of theirs works. A caller who may not invite
-gets 403, an unknown person 404. The app puts the answer into a
-[setup link](../setup-links.md); the receiver never sees the link.
+`POST /v1/invitations`, without a body, answers 201 with
+`{"userID":"…","token":"…"}`: a new user, and a token bound to them. A caller who
+may not ask gets 403. The app puts the answer into a
+[setup link](../setup-links.md) or a one-time link; the receiver never sees the
+link.
 
 A token made this way SHOULD belong to the first `deviceID` that uploads with
 it, and answer 403 to another. The app names its device in an `X-Device-ID`

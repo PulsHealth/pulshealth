@@ -19,11 +19,6 @@ struct ConnectionsView: View {
         ConnectionPage {
             if model.stateFileUnreadable { ConnectionNotice(title: "Settings unavailable", message: StateUnreadableNotice.message) }
             if !history {
-                if model.sharing.hasSavedDraft {
-                    NavigationLink(value: SyncRoute.createRequest) {
-                        ConnectionRow(title: "Finish request setup", ownership: "Draft", detail: model.sharing.creationDraft.name, status: "Not created", symbol: "square.and.pencil")
-                    }
-                }
                 // Its page shows the server on screen, so opening one selects it.
                 ForEach(model.servers.filter { $0.isConnected || $0.isSettingUpInitialSync }) { server in
                     Button {
@@ -231,8 +226,6 @@ struct ShareWithSomeoneView: View {
             Button { scanning = true } label: { ConnectionChoice(title: "Scan a code", symbol: "qrcode.viewfinder") }.accessibilityLabel("Scan a code")
             NavigationLink(value: SyncRoute.pasteLink) { ConnectionChoice(title: "Paste a link", symbol: "link") }.accessibilityLabel("Paste a link")
             if let problem { Text(problem).font(.subheadline).foregroundStyle(.red) }
-            NavigationLink("Ask someone for their data", value: SyncRoute.createRequest)
-                .foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain)
         .navigationTitle("Share with someone")
@@ -258,7 +251,6 @@ struct ConnectionRouteView: View {
         case .managedDatabase: PulsHealthConnectionSetupView()
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
-        case .createRequest: AskForDataView()
         case .history: ConnectionsView(path: $path, history: true)
         case .organizer(let id): OrganizerConnectionView(requestID: id)
         case .contribution(let id): SharingDetailView(enrollmentID: id)
@@ -267,7 +259,6 @@ struct ConnectionRouteView: View {
         case .deletion(let id):
             if let enrollment = model.sharing.enrollments.first(where: { $0.id == id }) { ConnectionDeletionView(enrollment: enrollment) }
         case .server(let scan, let choice): ServerSettingsView(scanOnArrival: scan, preferred: choice)
-        case .person(let id): InvitedPersonView(userID: id)
         case .rawSamples: RawSamplesPicker(scope: .sync)
         case .aggregates: AggregatesPicker(scope: .sync)
         case .activity: ActivityView()

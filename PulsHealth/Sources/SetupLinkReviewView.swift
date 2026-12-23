@@ -23,7 +23,8 @@ struct SetupLinkReviewView: View {
         NavigationStack {
             List {
                 Group {
-                    LinkHeader(server: review.serverLabel, title: SetupLinkReview.title)
+                    LinkHeader(server: review.serverLabel, title: review.title)
+                    LinkMessage(message: review.payload.message)
                     LinkNotices(notices: review.notices)
                     planSection
                     LinkDataSection(review: review, edit: model.editSetup)
@@ -35,7 +36,7 @@ struct SetupLinkReviewView: View {
             .contentMargins(.top, 0, for: .scrollContent)
             // The bar can end exactly where a row does, hiding that there is more.
             .scrollIndicatorsFlash(onAppear: true)
-            .navigationTitle("Setup link")
+            .navigationTitle("Request")
             .navigationBarTitleDisplayMode(.inline)
             .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)
             .toolbar {

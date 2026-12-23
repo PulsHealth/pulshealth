@@ -303,7 +303,7 @@ type Server struct {
 	// collectionKeys verify the tokens of people who joined a business's
 	// collection (PULS_COLLECTION_KEYS, collection_keys.go).
 	collectionKeys []string
-	// inviter manages the people the owner invited (invitations.go); nil
+	// inviter makes the owner's invitations (invitations.go); nil
 	// when PULS_INVITATIONS=false.
 	inviter inviter
 	log     *slog.Logger
@@ -349,10 +349,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /v1/routes", s.notInvited(s.handleRoutes))
 	mux.HandleFunc("GET /v1/routes/{uuid}", s.notInvited(s.handleRoute))
 	mux.HandleFunc("GET /v1/routes/{uuid}/metrics", s.notInvited(s.handleRouteMetrics))
-	mux.HandleFunc("GET /v1/invitations", s.ownerOnly(s.handleInvitations))
 	mux.HandleFunc("POST /v1/invitations", s.ownerOnly(s.handleInvite))
-	mux.HandleFunc("POST /v1/invitations/{user}/link", s.ownerOnly(s.handleRenewInvitation))
-	mux.HandleFunc("DELETE /v1/invitations/{user}", s.ownerOnly(s.handleStopInvitation))
 	mux.HandleFunc("GET /v1/capabilities", s.auth(s.handleCapabilities))
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	return mux

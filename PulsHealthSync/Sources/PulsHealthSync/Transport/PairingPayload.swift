@@ -32,12 +32,23 @@ public struct PairingPayload: Sendable, Equatable {
     /// ordinary pairing code. A code that has one is reviewed on a screen of
     /// its own (`SetupLinkReview`), whichever way it reached the app.
     public let selection: SetupSelection?
+    /// What whoever made a setup link calls themselves, and what they wrote to
+    /// the person who opens it. Anyone can write anything here, so both are
+    /// cut to one short line (`LinkText`), shown as theirs, and never without
+    /// the server's address.
+    public let name: String?
+    public let message: String?
 
-    public init(serverURL: URL, token: String, userID: String, selection: SetupSelection? = nil) {
+    public init(
+        serverURL: URL, token: String, userID: String, selection: SetupSelection? = nil,
+        name: String? = nil, message: String? = nil
+    ) {
         self.serverURL = serverURL
         self.token = token
         self.userID = userID
         self.selection = selection
+        self.name = LinkText.line(name, limit: LinkText.nameLimit)
+        self.message = LinkText.line(message, limit: LinkText.messageLimit)
     }
 
     /// The URL scheme of a pairing code.
@@ -140,7 +151,8 @@ public struct PairingPayload: Sendable, Equatable {
         let payload = PairingPayload(
             serverURL: url, token: rawToken, userID: uuid.uuidString.lowercased(),
             selection: SetupSelection(
-                types: values["types"], daily: values["daily"], workouts: values["workouts"]))
+                types: values["types"], daily: values["daily"], workouts: values["workouts"]),
+            name: values["name"], message: values["message"])
         return .success((payload, values))
     }
 

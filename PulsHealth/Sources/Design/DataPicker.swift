@@ -2,7 +2,7 @@ import SwiftUI
 import PulsHealthSync
 
 /// Choosing types of health data, the same wherever it is done: Raw Samples
-/// and Aggregates on a server and in Export, Ask for data and Invite someone.
+/// and Aggregates on a server and in Export, and Request data.
 /// Categories open in place, as in Explore, and a tap on a type chooses it. The
 /// screens differ only in what they pass in.
 struct DataPicker<Trailing: View, Extras: View, Choices: View>: View {

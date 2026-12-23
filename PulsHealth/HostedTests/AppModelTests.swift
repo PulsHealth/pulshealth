@@ -1918,7 +1918,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(h.model.showsPro, "the review explains it itself")
     }
 
-    // MARK: - Inviting
+    // MARK: - Asking for data
 
     private struct Inviting: ServerCapabilitiesReading {
         func serverCapabilities() async throws -> ServerCapabilities {
@@ -1926,10 +1926,9 @@ final class AppModelTests: XCTestCase {
         }
     }
 
-    /// The link asks for the data and holds the key made for that person, never
-    /// the phone's own. Someone who joined stays listed when they are stopped.
-    func testInvitingSomeoneAndStoppingThem() async throws {
-        PreviewInvitations.reset()
+    /// The link asks for what was chosen and holds the key the server made for
+    /// that person, never the phone's own.
+    func testARequestLinkHoldsAKeyOfItsOwn() async throws {
         let h = try await makeModel(
             flags: ["onboardingCompleted": true],
             stored: SyncConfiguration(enabledTypes: [heartRate], serverURL: mine, authToken: "own"),
@@ -1938,30 +1937,40 @@ final class AppModelTests: XCTestCase {
         let server = h.model.server
         server.invitationSession = PreviewInvitations.session()
         await server.refreshServerCapabilities()
-        XCTAssertTrue(server.canInvite)
-        await server.refreshInvitations()
-        XCTAssertEqual(server.invitations.map(\.name), ["Alex"])
+        XCTAssertNil(server.requestProblem)
+        XCTAssertEqual(h.model.requestServers.map(\.id), [server.id])
 
-        let credential = try await server.invite(name: "Sam", renewing: nil)
-        XCTAssertEqual(server.invitations.map(\.status).last, "Hasn’t joined yet")
-        let link = try XCTUnwrap(server.setupLink(
-            for: credential, sending: SetupSelection(configuration: server.appliedConfig)))
+        var draft = RequestDraft()
+        draft.raw = [heartRate, HealthTypeCatalog.workoutIdentifier]
+        draft.daily = ["HKQuantityTypeIdentifierStepCount"]
+        draft.name = " Sam\n"
+        let link = try await server.requestLink(for: draft)
         XCTAssertFalse(link.absoluteString.contains("token=own"))
         let payload = try PairingPayload.parse(link.absoluteString).get()
         XCTAssertEqual(payload.serverURL, mine)
-        XCTAssertEqual(payload.token, credential.token)
-        XCTAssertEqual(payload.userID, credential.userID)
-        XCTAssertEqual(payload.selection?.rawTypes, [heartRate])
-
-        for person in server.invitations { try await server.stopInvitation(person) }
-        XCTAssertEqual(server.invitations.map(\.name), ["Alex"], "Sam never joined")
-        XCTAssertEqual(server.invitations.first?.status, "Stopped")
-        _ = try await server.invite(name: "", renewing: server.invitations[0])
-        XCTAssertNil(server.invitations[0].stoppedAt)
+        XCTAssertEqual(payload.token, PreviewInvitations.token)
+        XCTAssertEqual(payload.userID, PreviewInvitations.userID)
+        XCTAssertEqual(payload.selection, draft.selection)
+        XCTAssertEqual(payload.name, "Sam")
+        XCTAssertNil(payload.message)
+        XCTAssertFalse(draft.selection.includesRoutes, "nobody is asked for routes by default")
 
         // A paused server is not contacted at all.
         await server.pause()
-        XCTAssertFalse(server.canInvite)
+        XCTAssertEqual(server.requestProblem, "Paused")
+    }
+
+    /// PulsHealth's own server keeps readings and daily values only.
+    func testAPulsHealthRequestSaysWhatItCannotTake() {
+        var draft = RequestDraft()
+        draft.raw = [heartRate]
+        draft.daily = ["HKQuantityTypeIdentifierStepCount"]
+        XCTAssertNil(draft.pulsHealthProblem)
+        XCTAssertEqual(draft.metrics.map(\.function), ["raw", "sum"])
+        draft.raw.insert(HealthTypeCatalog.workoutIdentifier)
+        XCTAssertEqual(draft.pulsHealthProblem?.contains("Workouts"), true)
+        draft.raw = Set(HealthTypeCatalog.all.filter { $0.kind == .quantity }.prefix(31).map(\.identifier))
+        XCTAssertEqual(draft.pulsHealthProblem?.contains("30"), true)
     }
 
     /// Only a server someone's link set up says it: on the person's own, a

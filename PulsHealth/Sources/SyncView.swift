@@ -8,12 +8,10 @@ import PulsHealthSync
 /// accepted while another of them is on top.
 enum SyncRoute: Hashable {
     case personal, account
-    case addConnection, ownDatabase, share, pasteLink, createRequest, history, managedDatabase
+    case addConnection, ownDatabase, share, pasteLink, history, managedDatabase
     case connectionSettings
     case organizer(UUID), contribution(UUID), participants(UUID), deletion(UUID)
     case member(UUID)
-    /// Someone invited to send to the server on screen, by their user ID.
-    case person(String)
     /// The Database screen; `scan` opens the pairing scanner on arrival, and
     /// `choice` is the option picked on the first-time screen (`SyncIntro`).
     case server(scan: Bool, choice: DatabaseDestination? = nil)
@@ -62,7 +60,6 @@ struct SyncView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var serverToRemove: ServerModel?
     @State private var isChangingPause = false
-    @State private var isInviting = false
     @State private var showsAllRaw = false
     @State private var showsAllAggregates = false
 
@@ -84,7 +81,6 @@ struct SyncView: View {
                 aggregatesSection
             } else {
                 statusSection
-                peopleSection
                 limitedHistoryNotice
                 rawSamplesSection
                 aggregatesSection
@@ -111,12 +107,8 @@ struct SyncView: View {
             }
         }
         .refreshable {
-            async let people: Void = model.server.refreshInvitations()
             await model.syncNow(trigger: "pull-to-refresh")
-            await people
         }
-        .task(id: model.server.canInvite) { await model.server.refreshInvitations() }
-        .sheet(isPresented: $isInviting) { InviteView(server: model.server) }
         .alert(
             "Error",
             isPresented: Binding(
@@ -127,21 +119,6 @@ struct SyncView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.lastErrorMessage ?? "")
-        }
-    }
-
-    /// Who else sends to this server, on a server the person runs.
-    @ViewBuilder private var peopleSection: some View {
-        if model.server.canInvite {
-            Section("People") {
-                ForEach(model.server.invitations) { person in
-                    NavigationLink(value: SyncRoute.person(person.userID)) {
-                        TimelineView(.everyMinute) { _ in InvitedPersonRow(person: person) }
-                    }
-                }
-                actionRow("Invite someone", symbol: "person.badge.plus") { isInviting = true }
-                    .accessibilityIdentifier("people.invite")
-            }
         }
     }
 

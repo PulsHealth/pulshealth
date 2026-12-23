@@ -23,8 +23,7 @@ import Foundation
 ///
 /// **It is a request, never a setting.** The link is untrusted input, so what
 /// it asks for is only ever shown (`SetupLinkReview`) until the person agrees.
-/// The app also never shows the link's own words: an identifier it does not
-/// know is counted, not printed.
+/// An identifier the app does not know is counted, not printed.
 public struct SetupSelection: Sendable, Equatable {
     /// Types whose readings are sent as recorded.
     public let rawTypes: Set<String>
@@ -50,43 +49,6 @@ public struct SetupSelection: Sendable, Equatable {
         self.includesEnhancedWorkouts = includesEnhancedWorkouts
         self.includesRoutes = includesRoutes
         self.unavailableCount = unavailableCount
-    }
-
-    /// What `configuration` sends, as far as a link can ask for it: an
-    /// aggregate becomes the one daily value a link knows. Never the routes,
-    /// which show where someone lives.
-    public init(configuration: SyncConfiguration) {
-        let daily = Set(configuration.aggregates.filter(\.enabled).map(\.typeIdentifier))
-        self.init(
-            rawTypes: configuration.enabledTypes.filter { HealthTypeCatalog.descriptor(for: $0) != nil },
-            dailyTypes: daily.filter { AggregateConfig.dailyDefault(for: $0) != nil },
-            includesEnhancedWorkouts: configuration.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier)
-                && configuration.includeWorkoutEnhancedData)
-    }
-
-    /// The same with one type in or out. A type that comes back is sent the
-    /// way `usual` sends it, and any other as every reading.
-    public func setting(_ identifier: String, included: Bool, usual: SetupSelection) -> SetupSelection {
-        var (raw, daily) = (rawTypes, dailyTypes)
-        raw.remove(identifier)
-        daily.remove(identifier)
-        if included {
-            if usual.dailyTypes.contains(identifier) { daily.insert(identifier) }
-            if usual.rawTypes.contains(identifier) || !daily.contains(identifier) { raw.insert(identifier) }
-        }
-        let sendsWorkouts = raw.contains(HealthTypeCatalog.workoutIdentifier)
-        let isNew = identifier == HealthTypeCatalog.workoutIdentifier && included
-        return SetupSelection(
-            rawTypes: raw, dailyTypes: daily,
-            includesEnhancedWorkouts: sendsWorkouts && (isNew || includesEnhancedWorkouts),
-            includesRoutes: sendsWorkouts && !isNew && includesRoutes)
-    }
-
-    /// The same with or without GPS routes, which only go with workouts.
-    public func setting(routes: Bool) -> SetupSelection {
-        SetupSelection(
-            rawTypes: rawTypes, dailyTypes: dailyTypes, includesEnhancedWorkouts: includesEnhancedWorkouts,
-            includesRoutes: routes && rawTypes.contains(HealthTypeCatalog.workoutIdentifier))
     }
 
     /// How much of a type is sent, in words: "Every reading, and one total a day".

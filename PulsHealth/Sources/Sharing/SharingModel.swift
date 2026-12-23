@@ -11,8 +11,7 @@ final class SharingModel {
     var organizerToOpen: UUID?
     /// Set to a new ID to show the Connections tab's own page.
     var returnToConnections: UUID?
-    var creationDraft = ConnectionDraft()
-    var hasSavedDraft = false
+    var requestDraft = RequestDraft()
     private(set) var hiddenConnections: Set<UUID> = []
     private(set) var serviceUnavailable = false
     var problem: String?
@@ -39,11 +38,8 @@ final class SharingModel {
     }
     init(directory: URL? = nil) {
         self.directory = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "CollectionSharing", directoryHint: .isDirectory)
-        if let data = try? Data(contentsOf: self.directory.appending(path: "creation-draft.json")),
-           var draft = try? JSONDecoder().decode(ConnectionDraft.self, from: data) {
-            draft.update()
-            creationDraft = draft; hasSavedDraft = draft.hasContent
-        }
+        // The unfinished request of a version that kept one.
+        try? FileManager.default.removeItem(at: self.directory.appending(path: "creation-draft.json"))
         if let data = try? Data(contentsOf: self.directory.appending(path: "hidden-connections.json")),
            let hidden = try? JSONDecoder().decode(Set<UUID>.self, from: data) { hiddenConnections = hidden }
         account.onSessionEnding = { [weak self] in await self?.stopLocallyForSignOut() }
@@ -67,15 +63,6 @@ final class SharingModel {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
         var folder = directory; var values = URLResourceValues(); values.isExcludedFromBackup = true; try folder.setResourceValues(values)
         try JSONEncoder().encode(value).write(to: directory.appending(path: name), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
-    func saveDraft() throws {
-        try writeLocal(creationDraft, name: "creation-draft.json")
-        hasSavedDraft = creationDraft.hasContent
-    }
-    func clearDraft() throws {
-        let empty = ConnectionDraft()
-        try writeLocal(empty, name: "creation-draft.json")
-        creationDraft = empty; hasSavedDraft = false
     }
     func restoreConnection(_ id: UUID) {
         do {
