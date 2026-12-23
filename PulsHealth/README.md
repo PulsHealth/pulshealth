@@ -614,12 +614,15 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   A partial export (`isComplete == false`) is shown as
   **Export incomplete** with the types that failed, and says so when the app
   left the foreground during the run, since a locked phone is the usual cause.
+  The finished screen has Share, New Export (after a partial export Try Again,
+  which keeps the selection) and a Details page with the numbers. A complete
+  export empties the selection, so the next one starts fresh.
   Export is refused while a backfill runs, and Start Initial Backfill while an
   export does: they are the same sweep over the same store.
   **The staged files are short-lived by construction**, which the privacy
   policy relies on: they live under `HealthExporter.stagingRoot` in the
   temporary directory, and are deleted at every launch (`AppModel.init`), when
-  another export starts, on Delete Export, and when the share sheet's
+  another export starts, on New Export, and when the share sheet's
   completion handler reports `completed` — which is why the screen uses
   `UIActivityViewController` rather than `ShareLink`, which has no callback.
   A dismissed sheet deletes nothing. Copy is excluded from the sheet: it would

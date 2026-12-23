@@ -218,7 +218,7 @@ its page first. The reviewer needs no account and no approval to join.
 
 Into the app's temporary directory (never backed up), then to the iOS share
 sheet. The app deletes its copy when the share sheet reports completion, on
-Delete Export, when another export starts, and at every launch. The files hold
+New Export, when another export starts, and at every launch. The files hold
 the selected health data plus a manifest with the user ID, the app's random
 device ID, the time zone and row counts — no token, no database URL, and none of
 the name/e-mail/date-of-birth fields from Settings → Profile. The share sheet's

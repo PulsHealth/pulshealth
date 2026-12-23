@@ -142,7 +142,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   at launch, before any export can run (`removeAllExports()` must never run
   during one), with `ExportZipper`'s `CoordinatedZipFile…` scratch directories
   (`ExportZipTests` fails if iOS renames them); `ExportModel` clears it when
-  another export starts, on Delete Export, and on the share sheet's
+  another export starts, on New Export, and on the share sheet's
   `completed` — hence `UIActivityViewController`, not `ShareLink` (no
   completion callback). The tab exports its own `ExportDraft` (types and
   aggregates start empty each launch, independent of `appliedConfig`) and
