@@ -72,7 +72,7 @@ struct AggregatesPickerView: View {
         let measurements = AggregateList.measurementTypes
         let list = model.aggregateList(scope)
         return Section {
-            ForEach(HealthTypeDescriptor.Group.allCases, id: \.self) { group in
+            ForEach(HealthTypeDescriptor.Group.inOrder, id: \.self) { group in
                 let types = measurements.filter { $0.group == group }
                 if !types.isEmpty {
                     NavigationLink {

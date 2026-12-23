@@ -15,6 +15,13 @@ extension HealthTypeDescriptor {
 }
 
 extension HealthTypeDescriptor.Group {
+    /// The order every screen lists the categories in. One the catalog gains
+    /// later goes before Other until it is given a place here.
+    static let inOrder: [Self] = {
+        let first: [Self] = [.activity, .body, .heart, .respiratory, .sleep, .workouts, .vitals, .nutrition]
+        return first + allCases.filter { !first.contains($0) && $0 != .other } + [.other]
+    }()
+
     var color: Color {
         switch self {
         case .activity: .orange

@@ -27,7 +27,7 @@ struct DataPicker<Details: View, Extras: View, Choices: View>: View {
     var body: some View {
         List {
             if searchText.isEmpty {
-                ForEach(HealthTypeDescriptor.Group.allCases, id: \.self) { group in
+                ForEach(HealthTypeDescriptor.Group.inOrder, id: \.self) { group in
                     let members = types.filter { $0.group == group }
                     if !members.isEmpty { category(group, members) }
                 }

@@ -51,7 +51,7 @@ struct ExportTypePickerView: View {
 
     private var categoriesSection: some View {
         Section {
-            ForEach(HealthTypeDescriptor.Group.allCases, id: \.self) { group in
+            ForEach(HealthTypeDescriptor.Group.inOrder, id: \.self) { group in
                 let types = Self.types.filter { $0.group == group }
                 if !types.isEmpty {
                     NavigationLink {

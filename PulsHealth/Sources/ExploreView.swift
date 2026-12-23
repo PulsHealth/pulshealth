@@ -148,12 +148,8 @@ struct ExploreView: View {
 
     // MARK: - Catalog
 
-    private static let groups: [HealthTypeDescriptor.Group] = [
-        .activity, .body, .heart, .respiratory, .sleep, .workouts, .vitals, .nutrition, .other,
-    ]
-
     @ViewBuilder private var catalog: some View {
-        let visibleGroups = Self.groups.filter { !visibleTypes(in: $0).isEmpty }
+        let visibleGroups = HealthTypeDescriptor.Group.inOrder.filter { !visibleTypes(in: $0).isEmpty }
         if visibleGroups.isEmpty {
             // Only reachable with Hide Types Without Data on.
             ContentUnavailableView {
