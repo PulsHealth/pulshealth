@@ -415,7 +415,14 @@ signed with an emailed code.
 `WEB_SHARE_APP_URL` (the App Store address of PulsHealth Share) makes the
 invitation and help pages name and open that app instead of PulsHealth.
 `WEB_SHARE_APP_ID` (`TEAMID.bundle.id`) serves the file that lets iOS open those
-links in it.
+links in it. `WEB_APP_ID` does the same for PulsHealth: data requests
+(`/collect/`) open in it, and invitations too until PulsHealth Share is set.
+
+The switch changes only where new invitations lead. Whoever joined stays
+connected, and a help link opens the app that person uses: PulsHealth Share
+checks in with `"appVersion": "Share 1.0"`, PulsHealth with its number alone.
+`WEB_APP_INVITES` names invitation codes, with commas, that go on opening
+PulsHealth, such as the one an App Review of PulsHealth uses.
 
 - **The secret matters as much as the database.** Every link, member token,
   collection key and webhook secret is derived from `WEB_BUSINESS_SECRET` and a
