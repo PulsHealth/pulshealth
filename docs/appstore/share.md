@@ -20,10 +20,10 @@ PulsHealth Share
 Automatic health data sharing
 ```
 
-**Promotional text** `[147/170]`
+**Promotional text** `[146/170]`
 
 ```
-Got an invitation code? Enter it, see exactly what you’re asked to share from Apple Health, and choose. No account needed. Leave whenever you like.
+Share your Apple Health data automatically with a coach, study, team or business. Join with a code, see exactly what you share, and leave anytime.
 ```
 
 **Description**
