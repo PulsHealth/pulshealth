@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { requireIntegrationDatabases } from "../integrationEnv";
 import { newToken, tokenHash } from "../accounts/session";
-import { definition, NO_END } from "./model";
+import { definition, NO_END, OPEN_RETENTION } from "./model";
 const {webUrl,adminUrl}=requireIntegrationDatabases();
 describe.skipIf(!webUrl||!adminUrl)("collection authorization (real web_app role)",()=>{
  let admin:Client,web:Client;
@@ -172,6 +172,23 @@ describe.skipIf(!webUrl||!adminUrl)("collection authorization (real web_app role
   await expect(web.query("CALL collections.prune(null,null)")).rejects.toMatchObject({code:'42501'});
   await admin.query("CALL collections.prune(null,null)");
   expect((await admin.query('SELECT count(*)::int AS n FROM collections.records WHERE enrollment_id=$1',[grant])).rows[0].n).toBe(0);
+ });
+ it('keeps contributions to a request that sets no time until they are deleted',async()=>{
+  for(const retentionDays of [0,366,OPEN_RETENTION-1,OPEN_RETENTION+1])
+   await expect(cmd('create',0,{definition:{...def,retentionDays},inviteHash:invite.toString('hex')})).rejects.toMatchObject({code:'22023'});
+  const r=await cmd('create',0,{definition:{...def,retentionDays:OPEN_RETENTION},inviteHash:invite.toString('hex')});
+  try {
+   expect(r.retentionDays).toBe(OPEN_RETENTION);
+   const hash=tokenHash(newToken())!,now=Date.now();
+   const e=await cmd('join',1,{id:r.id,inviteHash:invite.toString('hex'),accepted:true,version:1,metrics:[metric],tokenHash:hash.toString('hex')});
+   await web.query('SELECT collections.upload($1,$2,$3,$4,$5)',[hash,randomUUID(),'b'.repeat(64),JSON.stringify([{key:randomUUID(),type:metric.type,function:'raw',unit:'count',start:now-1000,end:now-500,value:10}]),'[]']);
+   await admin.query("UPDATE collections.records SET received_at=now()-interval '20 years' WHERE enrollment_id=$1",[e.id]);
+   await admin.query('CALL collections.prune(null,null)');
+   expect(await cmd('export',0,{id:r.id})).toHaveLength(1);
+   await cmd('request-deletion',1,{id:e.id,withdraw:true});
+   await cmd('confirm-deletion',0,{id:e.id});
+   expect(await cmd('export',0,{id:r.id})).toEqual([]);
+  }finally {await admin.query('DELETE FROM collections.requests WHERE id=$1',[r.id]);}
  });
  it('publishes only after admin approval and closes every grant',async()=>{
   await cmd('review',2,{id:request,decision:'approved'});

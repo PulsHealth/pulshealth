@@ -306,13 +306,14 @@ struct ServerSettingsView: View {
 
     /// The outcome of the last test, right above the button that commits the
     /// values it was run against.
-    private func applySection<Footer: View>(
+    @ViewBuilder private func applySection<Footer: View>(
         disabled: Bool, @ViewBuilder footer: () -> Footer
     ) -> some View {
+        // A section of its own, or its card runs into the button.
+        if let result = connectionTest.result {
+            Section { ConnectionTestResultRow(result: result) }
+        }
         Section {
-            if let result = connectionTest.result {
-                ConnectionTestResultRow(result: result)
-            }
             Button {
                 Task { saveProblem = await model.connect(setup, editing: isAdding ? nil : model.server) }
             } label: {

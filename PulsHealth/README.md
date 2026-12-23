@@ -14,7 +14,7 @@ code directly to the app. An existing browser session is reused. This flow does
 not depend on the newer native account/profile endpoints being deployed.
 The app tests the connection. Continue adds the server and opens its page, with
 the staged types, existing edit pickers and a backfill
-start date. Nothing is uploaded until Apply. Discard cancels the setup. Apply
+start date. Nothing is uploaded until Apply on the review page, which can also discard the setup. Apply
 shows brief guidance about longer backfills, keeping the app open and the phone
 unlocked and plugged in; Apply & Start Sync then saves and starts syncing.
 A server already connected keeps its progress and offers Save changes. Any number
@@ -199,7 +199,7 @@ Sources/
 │                         new-server prompts and presents OnboardingView on a
 │                         first run.
 ├── Design/               The design system: TypeIcon (Health-style tile),
-│                         CardSection, StatTile + StatusPill, TileRow (a
+│                         CardSection, StatTile + StatusDot, TileRow (a
 │                         Settings row), DetailsButton (the ⓘ that holds what
 │                         would be small print), ProgressBanner, EmptyState,
 │                         and the Formatting helpers (byteString,
@@ -241,8 +241,8 @@ Sources/
 │                           decoded from the
 │                           bundled knowledge.json (rendered from
 │                           knowledge-base/ by scripts/gen-knowledge-json.py).
-├── ExportView.swift      The Export tab as a builder: Every reading (data types,
-│                         a picker of its own), Totals and averages (Sync's
+├── ExportView.swift      The Export tab as a builder: Raw Samples (data types,
+│                         a picker of its own), Aggregates (Sync's
 │                         Aggregates picker over the draft), Workouts (one page:
 │                         include them, routes, heart rate and laps), a range (30
 │                         days / 90 days / a year / all time, or a start and
@@ -252,7 +252,7 @@ Sources/
 │                         UIActivityViewController share sheet, whose
 │                         completion is what deletes the staged copy.
 ├── Export/
-│   └── ExportTypePickerView.swift  Export → Every reading: the Raw Samples
+│   └── ExportTypePickerView.swift  Export → Raw Samples: the Raw Samples
 │                           picker's shape (categories, per-category lists,
 │                           search) with checkmarks rather than toggles, over
 │                           the export's own draft — nothing chosen here
@@ -266,12 +266,13 @@ Sources/
 ├── ConnectionsView.swift The Connections tab: a card per server, request and
 │                         business, + to add one, and Connection history. A
 │                         server's card selects it and opens SyncView.
-├── SyncView.swift        One server's page: a paused card with Resume, or the status
-│                         card (host, or "PulsHealth server · host"; last sync,
-│                         backfill progress + ETA, failing count, which types
-│                         are paused), the iOS 27 "Limited Health history"
-│                         card while any applied type is readable only from a
-│                         recent date, Sync Now, then two sections, each with
+├── SyncView.swift        One server's page: the status card (paused, sending
+│                         history with an ETA, failing types, or when it last
+│                         synced; the host unless it is the title; samples
+│                         sent and uploaded; Sync Now, Resume or the plan's
+│                         two ways forward), the iOS 27 "Limited Health
+│                         history" card while any applied type is readable only
+│                         from a recent date, then two sections, each with
 │                         Edit in its header for its picker: Raw Samples (the
 │                         applied raw types, TypeRow → TypeDetailView) and
 │                         Aggregates (the applied aggregated types, what each
@@ -615,7 +616,9 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   that would put health data on a shared clipboard.
   CSV's Layout picker offers dataset files (default), files per health type,
   one combined table, or a daily aggregate summary (raw selections remain separate).
-  A collapsed More options section adds source/device details, sample metadata,
+  A More options page (`Export/ExportOptionsView.swift`), remembered between
+  launches, adds readable dates and type names, record IDs, source/device
+  details, sample metadata,
   and optional 100k/1m-row file splitting. Category enum labels come from the bundled
   knowledge base; unknown values stay numeric. JSONL stays the protocol format.
 
@@ -735,10 +738,10 @@ reject additions beyond five distinct types, counting raw and enabled aggregates
 once per type; unavailable additions appear gray and open Pro when tapped.
 Existing selections can still be removed. Onboarding explains Export and Sync
 before its final, required Health permission step.
-An older saved selection over Free's limit stays visible, with an explicit
-Sync paused status and an explanation beside Sync Now. That section offers
-raw/aggregate editing and Pro so a connected database is not mistaken for an
-actively syncing selection.
+An older saved selection over Free's limit stays visible. The top of its server's
+page says Sync paused and why, and offers raw/aggregate editing and Pro where Sync
+Now would be, so a connected database is not mistaken for an actively syncing
+selection.
 
 Existing users whose verified original App Store build predates Pro (build 23)
 receive 30 complimentary days starting on their first foreground opening of the

@@ -82,7 +82,7 @@ struct MemberConnectionView: View {
         } else if record.isOverPlan(policy) {
             Section {
                 NavigationLink("See PulsHealth Pro") {
-                    ProView(context: .syncTypes(record.selection.typeIdentifiers.count))
+                    ProView(context: .syncTypes)
                 }
             } footer: {
                 Text("\(record.business) no longer covers this, and the Free plan sends up to \(policy.maximumTypes ?? 0) types. Switch some off, or see Pro.")

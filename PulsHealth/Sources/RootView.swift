@@ -21,6 +21,8 @@ struct RootView: View {
     @State private var exploredType: ExploreRoute?
     @State private var typeActions = TypeActions()
     @State private var connectionsNavigationID = UUID()
+    /// The height of the bar with unapplied changes, zero while there is none.
+    @State private var pendingBarHeight: CGFloat = 0
     @State private var exportNavigationID = UUID()
     /// Owned here rather than by SyncView so an accepted pairing link can pop
     /// whatever the Connections tab had pushed and land on its Database screen.
@@ -112,7 +114,7 @@ struct RootView: View {
             } else if UserDefaults.standard.bool(forKey: "PulsPreviewTypeSync") {
                 TypeSyncPreview()
             } else if let dates = UserDefaults.standard.string(forKey: "PulsPreviewGroupReview") {
-                CollectionReviewFixtureView(hasNoEnd: dates == "noEnd")
+                CollectionReviewFixtureView(hasNoEnd: dates != "date", leavesOutTheRest: dates == "friend")
             } else {
                 presentedContent
             }
@@ -227,9 +229,17 @@ struct RootView: View {
                 }
                     .id(connectionsNavigationID)
                     // The Raw Samples and Aggregates pickers are pushed on this
-                    // stack, so their Apply/Discard bar belongs to the tab, not
+                    // stack, so their bar with unapplied changes belongs to the tab, not
                     // to a screen that could be popped with edits still staged.
-                    .safeAreaInset(edge: .bottom) { PendingChangesBar(isAtList: syncPath.isEmpty) }
+                    // An inset out here does not reach pushed screens, so every
+                    // list gets the bar's height as a margin instead (nil keeps
+                    // a list's own margin while there is no bar).
+                    .contentMargins(.bottom, pendingBarHeight > 0 ? pendingBarHeight + 20 : nil, for: .scrollContent)
+                    .overlay(alignment: .bottom) {
+                        // The stack is there without the bar too, to report zero.
+                        VStack(spacing: 0) { PendingChangesBar(isAtList: syncPath.isEmpty) }
+                            .onGeometryChange(for: CGFloat.self, of: \.size.height) { pendingBarHeight = $0 }
+                    }
                     .tabItem { Label("Connections", systemImage: "server.rack") }
                     .badge(model.servers.contains(where: \.hasPendingChanges) ? "•" : nil)
                     .tag(Tab.sync)

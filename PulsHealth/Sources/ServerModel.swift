@@ -258,7 +258,7 @@ final class ServerModel: Identifiable {
         if submitted.serverURL != nil {
             let policy = await subscriptions.currentPolicy(forServer: id)
             guard policy.allows(submitted) else {
-                showPlan(for: submitted)
+                app.showPro(.syncTypes)
                 return false
             }
         }
@@ -494,7 +494,7 @@ final class ServerModel: Identifiable {
     /// Goes on where it stopped, with what was recorded meanwhile.
     func resume() async {
         guard (await subscriptions.currentPolicy(forServer: id)).allows(appliedConfig) else {
-            showPlan(for: appliedConfig)
+            app.showPro(.syncTypes)
             return
         }
         await engine.setPaused(false)
@@ -567,12 +567,8 @@ final class ServerModel: Identifiable {
     private var policy: SyncAccessPolicy { subscriptions.policy(forServer: id) }
 
     /// Every type the person's servers send once `configuration` is applied here.
-    func plannedTypes(_ configuration: SyncConfiguration) -> Set<String> {
+    private func plannedTypes(_ configuration: SyncConfiguration) -> Set<String> {
         configuration.observedTypeIdentifiers.union(policy.typesElsewhere)
-    }
-
-    private func showPlan(for configuration: SyncConfiguration) {
-        app.showPro(.syncTypes(plannedTypes(configuration).count))
     }
 
     /// Rejects additions beyond Free's distinct-type allowance, while allowing
@@ -584,7 +580,7 @@ final class ServerModel: Identifiable {
     /// The same, showing the plans when it does not.
     func acceptSyncTypeSelection(_ proposed: SyncConfiguration) -> Bool {
         guard planAllows(proposed) else {
-            showPlan(for: proposed)
+            app.showPro(.syncTypes)
             return false
         }
         return true
@@ -611,8 +607,7 @@ final class ServerModel: Identifiable {
     }
 
     var syncProContext: ProContext {
-        let count = plannedTypes(appliedConfig).count
-        return count > 5 ? .syncTypes(count) : .syncHistory
+        plannedTypes(appliedConfig).count > 5 ? .syncTypes : .syncHistory
     }
 
     var syncPausedByPlan: Bool { !isPaused && !policy.allows(appliedConfig) }

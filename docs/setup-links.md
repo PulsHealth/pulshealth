@@ -123,7 +123,7 @@ Readings carry the name of the app or device that recorded them. The person's
 PulsHealth profile (name, email, date of birth, sex) is not sent to a new
 server.
 
-Allow for three things:
+Allow for four things:
 
 - **They may send less than you asked for.** They can switch types off, now or
   later, and choose in iOS what the app may read. iOS does not tell an app that
@@ -136,6 +136,10 @@ Allow for three things:
   already have, Continue replaces the token and the chosen data, and keeps the
   progress so far. A link with another user ID is a connection of its own, even
   on the same server.
+- **Try a link on another iPhone than your own.** A server keeps each reading
+  once, for the user it came from first. If your iPhone already sends to your
+  server and you open a link for a second user on it, neither of the two has
+  everything. The app says so before Continue.
 
 ## One-time links
 
