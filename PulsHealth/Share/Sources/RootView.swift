@@ -91,7 +91,7 @@ struct CodeEntry: View {
                 .onSubmit { open(code) }
                 .padding(.vertical, 16)
                 .padding(.leading, isLarge ? 16 : 52)
-                .padding(.trailing, isLarge ? 72 : 52)
+                .padding(.trailing, isLarge ? 84 : 52)
                 .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
                 .overlay(alignment: .trailing) {
                     if code.isEmpty {
