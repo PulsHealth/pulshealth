@@ -69,7 +69,8 @@ pauses (nothing is lost) until the server is updated.
   most says when someone needs help. Each collection sets when an iPhone reminds
   its person that their data stopped. Invitations have codes short enough to
   type. A business chooses how people say who they are (name, email, both or a
-  code) and may approve each person first. It can send messages, ask people who joined for more data and, on
+  code) and may approve each person first, and may have a collection listed on
+  PulsHealth Share's first screen (`GET /v1/open`, `046_business_open.sql`). It can send messages, ask people who joined for more data and, on
   Team and Organization, send surveys.
 - **Survey answers** (`POST /v1/surveys`, migration `044_survey_answers.sql`).
   People in a business's collection send their answers to the business's own

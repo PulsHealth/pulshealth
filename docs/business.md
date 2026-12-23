@@ -77,6 +77,12 @@ collection. People, collections, developers and settings sit beside it.
   token for the business's server, until someone approves them on Home or
   People, or through the API. Turning them down works like removing them. The
   daily email counts them too.
+- **Show in PulsHealth Share.** On the Invite page, off at first: the first
+  screen of PulsHealth Share can list a collection, either for anyone to join by
+  its link for everyone, or for people who need a code from the business. The
+  list holds the business's name, logo and privacy notice, the collection's title
+  and its data types. A collection with participant codes, or that takes one
+  delivery, can only be listed as needing a code.
 - **Messages.** Text to everyone in a collection or to some people. No replies.
   A message can be removed, and is deleted after a year.
 - **Surveys.** Team and Organization only. Questions are a scale, a number, a
@@ -156,6 +162,18 @@ milliseconds since 1970, errors as `{"error": code, "message": text for a person
 An invitation link is `https://<viewer>/join/<code>`; the page also opens
 `puls://join?code=<code>&host=<viewer host>`. An app must accept only a host it
 trusts, because the page's verified name and logo come from there.
+
+**Who can be joined:** `GET /v1/open`, without a token and the same for everyone:
+
+```json
+{ "open": [{ "code": "7KQ2M4XY", "business": { "name": "Northside Strength", "verified": true, "logoUrl": null, "privacyUrl": "https://…" },
+             "title": "Share your training with your coach", "detail": "Workouts, body weight and steps" }] }
+```
+
+At most 50, by name, up to a minute old. `code` opens like a typed one; without
+it, people need a code from the business, which is never in the answer. `detail`
+has at most 60 characters. A collection whose plan has no place left is not
+listed for anyone to join.
 
 **Read it:** `GET /v1/join/{code}`
 

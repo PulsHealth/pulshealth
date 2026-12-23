@@ -762,7 +762,9 @@ business's collection needs version 2.7 of the app or later.
   teammates, we store their email addresses and when they last signed in, until
   the business removes them. We email the business when someone needs help, with
   numbers and no names, unless it turns that off. A message sent through the
-  contact form on the business pages reaches us as an email.
+  contact form on the business pages reaches us as an email. If it chooses to
+  be listed in PulsHealth Share, anyone can see its name, logo and privacy notice
+  and the title and data types of that collection.
 - **People who join a business's collection.** Your readings go from your
   iPhone straight to the business's server. PulsHealth does not receive them.
   We store, for the business, the name and email address you type, as far as it

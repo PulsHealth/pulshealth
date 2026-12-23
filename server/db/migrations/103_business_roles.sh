@@ -82,7 +82,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
 TO business_app;
 GRANT EXECUTE ON FUNCTION
   business.current_org(), business.rebalance(uuid), business.find_key(bytea), business.find_invite(bytea),
-  business.find_member(bytea), business.find_fix(bytea), business.find_logo(uuid), business.find_notice(uuid), business.due_organizations(interval)
+  business.find_member(bytea), business.find_fix(bytea), business.find_logo(uuid), business.find_notice(uuid), business.find_open(), business.due_organizations(interval)
 TO business_app;
 -- An organization's name and plan are the administrator's to change
 -- (business.admin_update), so a flaw in the business pages cannot upgrade one
@@ -113,7 +113,7 @@ BEGIN
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
    WHERE p.prosecdef AND n.nspname IN ('public', 'auth', 'web', 'collections', 'business')
      AND has_function_privilege('business_app', p.oid, 'EXECUTE') AND has_schema_privilege('business_app', n.oid, 'USAGE')
-     AND NOT (n.nspname = 'business' AND p.proname IN ('find_key', 'find_invite', 'find_member', 'find_fix', 'find_logo', 'find_notice', 'due_organizations'));
+     AND NOT (n.nspname = 'business' AND p.proname IN ('find_key', 'find_invite', 'find_member', 'find_fix', 'find_logo', 'find_notice', 'find_open', 'due_organizations'));
   IF bad IS NOT NULL THEN
     RAISE EXCEPTION 'business_app can run functions it should not: %', bad;
   END IF;

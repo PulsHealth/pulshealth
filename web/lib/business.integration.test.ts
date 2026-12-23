@@ -87,11 +87,12 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     await new Promise<void>((done) => receiver.listen(0, "127.0.0.1", done));
     receiverUrl = `http://127.0.0.1:${(receiver.address() as AddressInfo).port}`;
 
-    const at = { join: await import("@/app/v1/join/[code]/route"), connection: await import("@/app/v1/connection/route"), own: await import("@/app/v1/connection/[action]/route"), done: await import("@/app/v1/connection/surveys/[survey]/done/route"), people: await import("@/app/v1/collections/[id]/members/route"), person: await import("@/app/v1/collections/[id]/members/[ref]/route"), act: await import("@/app/v1/collections/[id]/members/[ref]/[action]/route"), invites: await import("@/app/v1/collections/[id]/invites/route"), list: await import("@/app/v1/collections/route") };
+    const at = { join: await import("@/app/v1/join/[code]/route"), connection: await import("@/app/v1/connection/route"), own: await import("@/app/v1/connection/[action]/route"), done: await import("@/app/v1/connection/surveys/[survey]/done/route"), people: await import("@/app/v1/collections/[id]/members/route"), person: await import("@/app/v1/collections/[id]/members/[ref]/route"), act: await import("@/app/v1/collections/[id]/members/[ref]/[action]/route"), invites: await import("@/app/v1/collections/[id]/invites/route"), list: await import("@/app/v1/collections/route"), open: await import("@/app/v1/open/route") };
     route = async (method, path) => {
       const p = path.split("/").slice(2);
       const [module, params] =
         p[0] === "join" ? [at.join, { code: p[1] }]
+        : p[0] === "open" ? [at.open, {}]
         : p[0] === "connection" && p[1] === "surveys" ? [at.done, { survey: p[2] }]
         : p[0] === "connection" ? (p[1] ? [at.own, { action: p[1] }] : [at.connection, {}])
         : p.length === 1 ? [at.list, {}]
@@ -127,6 +128,48 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
       return { org, c, key, userId };
     });
   }
+  it("lists a collection for everyone only as its business chose", async () => {
+    const open = await import("./business/open");
+    const b = await business("Listed", "team", { known: "name_email" });
+    const mine = async () => (await open.readOpen()).filter((p) => p.business.name === "Listed");
+    const set = (listed: "anyone" | "code" | null) => db.inOrg(b.org.id, async (q) => collections.setListed(q, b.org, (await collections.collectionById(q, b.c.id))!, listed));
+    expect(await mine()).toEqual([]);
+
+    // Choosing it makes the link the app opens; the code works as if typed.
+    await set("anyone");
+    const [place] = await mine();
+    expect(place).toEqual({ code: expect.stringMatching(/^[0-9A-Z]{8}$/), business: { name: "Listed", verified: true, logoUrl: null, privacyUrl: "https://example.com/privacy" }, title: "Share your training", detail: "Workouts, workout routes, body weight and steps" });
+    expect((await phone(`${BASE}/join/${place.code}`).invitation()).collection.title).toBe(place.title);
+    const response = await net(`${BASE}/v1/open`);
+    expect([response.status, response.headers.get("cache-control")]).toEqual([200, "public, max-age=60"]);
+    expect((await response.json()).open).toContainEqual(place);
+
+    // Never the code when people need one, whatever links exist.
+    await set("code");
+    expect(await mine()).toEqual([{ business: place.business, title: place.title, detail: place.detail }]);
+
+    // Off with the link for everyone, when the plan is full or over, and before new terms are signed.
+    await set("anyone");
+    const change = async (statement: string, back: string) => {
+      await sql.query(statement, [b.org.id]);
+      expect(await mine()).toEqual([]);
+      await sql.query(back, [b.org.id]);
+      expect(await mine()).toHaveLength(1);
+    };
+    await change("UPDATE business.organizations SET ends_at = now() WHERE id = $1", "UPDATE business.organizations SET ends_at = NULL WHERE id = $1");
+    await change("UPDATE business.agreements SET version = 'old-' || version WHERE org_id = $1", "UPDATE business.agreements SET version = substr(version, 5) WHERE org_id = $1");
+    await change("UPDATE business.collections SET status = 'closed' WHERE org_id = $1", "UPDATE business.collections SET status = 'open' WHERE org_id = $1");
+    await db.inOrg(b.org.id, async (q) => collections.revokeInvite(q, b.c.id, (await collections.listInvites(q, b.c.id, "group", 1)).invites[0].id));
+    expect(await mine()).toEqual([]);
+
+    // One with participant codes is never open to anyone, and one delivery neither.
+    const study = await business("Codes", "organization", { known: "code" });
+    const listStudy = (listed: "anyone" | "code") => db.inOrg(study.org.id, (q) => collections.setListed(q, study.org, study.c, listed));
+    await expect(listStudy("anyone")).rejects.toThrow("need a code");
+    await listStudy("code");
+    expect((await open.readOpen()).find((p) => p.business.name === "Codes")).not.toHaveProperty("code");
+  });
+
   it("asks people who they are as the business chose", async () => {
     const b = await business("Known", "team", { known: "name_email" });
     const link = (await db.inOrg(b.org.id, async (q) => {

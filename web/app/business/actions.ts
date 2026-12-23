@@ -9,7 +9,7 @@ import type { QueryFn } from "@/lib/db";
 import { isUuid } from "@/lib/uuid";
 import {
   cleanLabel, cleanRef, closeCollection, collectionById, createCollection, createGroupLink, createInvites, findCollection, hasEnded, hasNotice, linkFor,
-  replaceInvite, revokeInvite, setApprove, setReminders, testServer, updateCollection, type CollectionInput, type Collection,
+  replaceInvite, revokeInvite, setApprove, setListed, setReminders, testServer, updateCollection, type CollectionInput, type Collection, type Listed,
 } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { inOrg } from "@/lib/business/db";
@@ -241,6 +241,9 @@ export async function turnOffLink(_: Result, form: FormData): Promise<Result> {
 }
 export async function saveApprove(publicId: string, approve: boolean): Promise<Result> {
   return act(async (q) => setApprove(q, await byId(q, publicId), approve === true));
+}
+export async function saveListed(publicId: string, listed: Listed | null): Promise<Result> {
+  return act(async (q, { org }) => setListed(q, org, await byId(q, publicId), listed));
 }
 export async function makeGroupLink(_: Result, form: FormData): Promise<Result> {
   return act(async (q, { org }) => createGroupLink(q, org, await collectionOf(q, form)));

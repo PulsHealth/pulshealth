@@ -169,7 +169,7 @@ await sql.query("UPDATE business.members SET last_checkin_at = now() - interval 
 await gym.link("Elio Greco", "c-1074");
 await gym.link("Hana Sato", "c-1075");
 // Two people found the link for everyone, and wait for a yes.
-await sql.query("UPDATE business.collections SET approve = true WHERE id = $1", [gym.collection]);
+await sql.query("UPDATE business.collections SET approve = true, listed = 'anyone' WHERE id = $1", [gym.collection]);
 for (const [name, email] of [["Bram de Vries", "bram@example.com"], ["Nadia Haddad", "nadia@example.com"]]) await new PretendIphone({ link: gym.everyone }).join({ name, email });
 
 // What the gym sent: messages, surveys, and a request for sleep.
