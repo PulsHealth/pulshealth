@@ -11,6 +11,7 @@ import {
   cleanLabel, cleanRef, closeCollection, collectionById, createCollection, createGroupLink, createInvites, findCollection, hasEnded, hasNotice, linkFor,
   replaceInvite, revokeInvite, setApprove, setListed, setReminders, testServer, updateCollection, type CollectionInput, type Collection, type Listed,
 } from "@/lib/business/collections";
+import { openPortal, startCheckout } from "@/lib/business/billing";
 import { requireBusiness } from "@/lib/business/config";
 import { inOrg } from "@/lib/business/db";
 import { InvalidInput, type More, NOTICE_MAX } from "@/lib/business/definition";
@@ -18,6 +19,7 @@ import { askForMore, deleteMessage, parseSurvey, remindSurvey, sendMessage, star
 import { sendSignCode, sendSignedCopy } from "@/lib/business/mail";
 import { changeMember, memberById } from "@/lib/business/members";
 import { failureReason, parseServerUrl, send } from "@/lib/business/outbound";
+import { isPlan } from "@/lib/business/plans";
 import { parseReminders, type Reminders } from "@/lib/business/reminders";
 import { currentStaff, type Staff } from "@/lib/business/staff";
 import { BOXES, TERMS_VERSION } from "@/lib/business/terms";
@@ -411,6 +413,29 @@ export async function dropTeammate(_: Result, form: FormData): Promise<Result> {
     if (!isUuid(user)) throw new InvalidInput("They are no longer on your team.");
     await removeTeammate(session, user);
   });
+}
+
+// ── paying ─────────────────────────────────────────────────────────────────
+
+/** Leads to one of Stripe's pages. Also after a plan ended: paying is how it comes back. */
+async function toStripe(work: (staff: Staff) => Promise<string>): Promise<Result> {
+  const staff = await currentStaff().catch(() => null);
+  if (!staff) return { ok: false, error: "Sign in again to do that." };
+  let url: string;
+  try {
+    url = await work(staff);
+  } catch (e) {
+    return refuse(e);
+  }
+  redirect(url);
+}
+export async function choosePlan(_: Result, form: FormData): Promise<Result> {
+  const plan = text(form, "plan");
+  if (!isPlan(plan)) return { ok: false, error: "Choose a plan." };
+  return toStripe((staff) => startCheckout(staff, plan, text(form, "yearly") === "yes"));
+}
+export async function managePayment(_: Result, form: FormData): Promise<Result> {
+  return toStripe((staff) => openPortal(staff, text(form, "change") === "plan"));
 }
 
 export async function savePrivacy(_: Result, form: FormData): Promise<Result> {

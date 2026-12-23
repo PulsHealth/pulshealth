@@ -421,6 +421,12 @@ business's server accepts a token only for the user it was made for. A business
 is trusted with what its own people send it. Its verified name is set by an
 administrator, not by the business.
 
+Payments for a plan (`WEB_STRIPE_KEY`) happen on Stripe's pages; no card detail
+reaches this server. Stripe's events count only with a valid signature over the
+exact body, and then only make the viewer ask Stripe itself. `business_app` can
+read its own business's payment state and write none of it, so the business pages
+cannot upgrade a plan. This version refuses a live key.
+
 ## Hosted operating procedures
 
 The [hosted operations runbook](docs/hosted-operations.md) defines operator access, deletion escalation, backup expiry, restore-ledger checks and incident handling. The hosted service is not end-to-end encrypted; database administrators remain trusted. Per-account views protect viewer access, not against a compromised application or operator. Late diagnostic writes hold the user lock and require an existing owner, so they cannot recreate account diagnostics after erasure.

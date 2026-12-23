@@ -113,7 +113,7 @@ export default async function BusinessPage() {
                     <h3 className="name">{p.name}</h3>
                     <p className="biz-soft">{p.for}</p>
                   </div>
-                  <div className="price">{p.price}<span>a month</span></div>
+                  <div className="price">${p.monthly}<span>a month</span></div>
                   <Link className={`biz-btn block ${key === "team" ? "primary" : ""}`} href={`/business/waitlist?people=${PEOPLE_QUERY[key]}`}>Join the waitlist</Link>
                   <ul className="biz-ticks">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
                 </section>

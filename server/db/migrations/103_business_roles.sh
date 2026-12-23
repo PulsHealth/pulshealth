@@ -2,7 +2,8 @@
 # Who may use schema business (036_business.sql):
 #
 #   web_app       only the functions that check a signed-in session (and the
-#                 waitlist form's), re-granted here because 099 clears the role
+#                 waitlist form's, and those that store what Stripe says),
+#                 re-granted here because 099 clears the role
 #   business_app  the business pages, the phone's check-in and the API. Its
 #                 tables are limited to one organization by row-level security.
 #                 It can read no health table, no account and no session.
@@ -33,7 +34,14 @@ DO $$ BEGIN
       business.org_for_session(bytea),
       business.team(bytea),
       business.invite_teammate(bytea, text, bytea, integer),
-      business.remove_teammate(bytea, uuid)
+      business.remove_teammate(bytea, uuid),
+      business.approve(bytea, uuid, text, text, text),
+      business.set_billing(bytea, uuid, text),
+      business.admin_billing(bytea),
+      business.my_customer(bytea, boolean, text),
+      business.apply_subscription(text, timestamptz, text, text, text, boolean, integer, timestamptz, timestamptz, timestamptz, boolean),
+      business.due_billing(boolean),
+      business.forget_customer(text)
     TO web_app;
   END IF;
 END $$;
@@ -73,7 +81,7 @@ ALTER ROLE business_app SET search_path = business;
 
 GRANT CONNECT ON DATABASE :"DBNAME" TO business_app;
 GRANT USAGE ON SCHEMA business TO business_app;
-GRANT SELECT ON business.organizations TO business_app;
+GRANT SELECT ON business.organizations, business.billing TO business_app;
 GRANT SELECT, INSERT ON business.agreements TO business_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
   business.sign_codes, business.collections, business.invites, business.members, business.member_types,
@@ -85,7 +93,7 @@ GRANT EXECUTE ON FUNCTION
   business.find_member(bytea), business.find_fix(bytea), business.find_logo(uuid), business.find_notice(uuid), business.find_open(), business.due_organizations(interval)
 TO business_app;
 -- An organization's name and plan are the administrator's to change
--- (business.admin_update), so a flaw in the business pages cannot upgrade one
+-- (business.admin_update), or Stripe's (business.apply_subscription), so a flaw in the business pages cannot upgrade one
 -- or rename it to somebody else.
 GRANT UPDATE (privacy_url, privacy_text, consent_text, logo, logo_type, notified_at_people, alerts, alerted_at) ON business.organizations TO business_app;
 
