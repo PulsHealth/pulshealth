@@ -29,6 +29,7 @@ final class ScreenTests: XCTestCase {
         launch("explore")
         open("Sleep Stages")
         capture("sleep")
+        scroll(to: "Values")
         app.buttons["About these values"].tap()
         XCTAssertTrue(app.staticTexts["Asleep REM"].firstMatch.waitForExistence(timeout: 5))
         capture("sleep, values explained")
@@ -39,11 +40,14 @@ final class ScreenTests: XCTestCase {
         for type in ["Heart Rate", "Sleep Stages", "Workouts"] {
             launch("explore", extra: unanalyzed)
             open(type)
+            if type == "Workouts" {
+                XCTAssertFalse(app.buttons["Chart options"].exists, "Workouts have no values chart")
+                scroll(to: "Since") // Below the time per week and the recent workouts.
+            }
             XCTAssertTrue(app.buttons["Analyze"].waitForExistence(timeout: 5), type)
             XCTAssertTrue(app.staticTexts["Since"].exists, "What is known already shows")
             capture("\(type), not analyzed")
         }
-        XCTAssertFalse(app.buttons["Chart options"].exists, "Workouts have no values chart")
 
         // A type with no known data: its description and the button, no chart.
         launch("explore", extra: unanalyzed + ["-PulsInitialType", "HKQuantityTypeIdentifierRestingHeartRate"])
