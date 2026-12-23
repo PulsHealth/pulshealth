@@ -127,6 +127,7 @@ private extension ServerModel {
         if isPaused { return "Paused" }
         if syncPausedByPlan { return "Paused by plan" }
         if backfillActive || isSyncingAll { return "Syncing" }
+        if isRefused { return "No longer accepted" }
         if typesFailed > 0 { return "Needs attention" }
         return lastSync == nil ? "Active" : "Synced"
     }
@@ -163,7 +164,7 @@ struct ConnectionRow: View {
     var symbol: String
     private var statusColor: Color {
         if status == "Syncing" { return .blue }
-        if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup"].contains(status) { return .orange }
+        if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup", "No longer accepted"].contains(status) { return .orange }
         if ["Open", "Awaiting participants"].contains(status) { return .purple }
         if ["Synced", "Active"].contains(status) { return .green }
         return .secondary
@@ -266,6 +267,7 @@ struct ConnectionRouteView: View {
         case .deletion(let id):
             if let enrollment = model.sharing.enrollments.first(where: { $0.id == id }) { ConnectionDeletionView(enrollment: enrollment) }
         case .server(let scan, let choice): ServerSettingsView(scanOnArrival: scan, preferred: choice)
+        case .person(let id): InvitedPersonView(userID: id)
         case .rawSamples: RawSamplesPickerView()
         case .aggregates: AggregatesPickerView(scope: .sync)
         case .activity: ActivityView()

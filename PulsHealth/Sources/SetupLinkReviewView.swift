@@ -25,6 +25,7 @@ struct SetupLinkReviewView: View {
                 Group {
                     LinkHeader(server: review.serverLabel, title: SetupLinkReview.title)
                     LinkNotices(notices: review.notices)
+                    planSection
                     LinkDataSection(review: review, edit: model.editSetup)
                     detailsSection
                     LinkPrivacyRow(identifier: "setupLink.privacy", isPresented: $showsPrivacyDetails)
@@ -51,6 +52,20 @@ struct SetupLinkReviewView: View {
             }
         }
         .interactiveDismissDisabled(model.isAcceptingSetup)
+        // Pro was bought from here, or was only now confirmed.
+        .onChange(of: policy) { _, policy in model.editSetup { $0.fit(to: policy) } }
+    }
+
+    /// Five are switched on already, so this is only how to get the rest.
+    @ViewBuilder private var planSection: some View {
+        if let notice = review.planNotice {
+            Section {
+                NavigationLink { ProView(context: .syncTypes) } label: {
+                    LabeledContent(notice) { Text("See Pro").foregroundStyle(.tint) }
+                }
+                .accessibilityIdentifier("setupLink.plan")
+            }
+        }
     }
 
     // MARK: - From when, and what the plan allows
@@ -60,7 +75,7 @@ struct SetupLinkReviewView: View {
             LabeledContent("Starts from") {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
-            if review.typesOverLimit(policy) > 0 {
+            if review.typesOverLimit(policy) > 0, review.planNotice == nil {
                 NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
             }
         } footer: {

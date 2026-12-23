@@ -52,6 +52,58 @@ public struct SetupSelection: Sendable, Equatable {
         self.unavailableCount = unavailableCount
     }
 
+    /// What `configuration` sends, as far as a link can ask for it: an
+    /// aggregate becomes the one daily value a link knows. Never the routes,
+    /// which show where someone lives.
+    public init(configuration: SyncConfiguration) {
+        let daily = Set(configuration.aggregates.filter(\.enabled).map(\.typeIdentifier))
+        self.init(
+            rawTypes: configuration.enabledTypes.filter { HealthTypeCatalog.descriptor(for: $0) != nil },
+            dailyTypes: daily.filter { AggregateConfig.dailyDefault(for: $0) != nil },
+            includesEnhancedWorkouts: configuration.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier)
+                && configuration.includeWorkoutEnhancedData)
+    }
+
+    /// The same with one type in or out. A type that comes back is sent the
+    /// way `usual` sends it, and any other as every reading.
+    public func setting(_ identifier: String, included: Bool, usual: SetupSelection) -> SetupSelection {
+        var (raw, daily) = (rawTypes, dailyTypes)
+        raw.remove(identifier)
+        daily.remove(identifier)
+        if included {
+            if usual.dailyTypes.contains(identifier) { daily.insert(identifier) }
+            if usual.rawTypes.contains(identifier) || !daily.contains(identifier) { raw.insert(identifier) }
+        }
+        let sendsWorkouts = raw.contains(HealthTypeCatalog.workoutIdentifier)
+        let isNew = identifier == HealthTypeCatalog.workoutIdentifier && included
+        return SetupSelection(
+            rawTypes: raw, dailyTypes: daily,
+            includesEnhancedWorkouts: sendsWorkouts && (isNew || includesEnhancedWorkouts),
+            includesRoutes: sendsWorkouts && !isNew && includesRoutes)
+    }
+
+    /// The same with or without GPS routes, which only go with workouts.
+    public func setting(routes: Bool) -> SetupSelection {
+        SetupSelection(
+            rawTypes: rawTypes, dailyTypes: dailyTypes, includesEnhancedWorkouts: includesEnhancedWorkouts,
+            includesRoutes: routes && rawTypes.contains(HealthTypeCatalog.workoutIdentifier))
+    }
+
+    /// How much of a type is sent, in words: "Every reading, and one total a day".
+    public func detail(for identifier: String) -> String {
+        let daily = dailyTypes.contains(identifier)
+            ? AggregateConfig.dailyDefault(for: identifier).map {
+                "one \($0.function.plainName.lowercased()) a day"
+            } : nil
+        let raw: String? = !rawTypes.contains(identifier) ? nil
+            : identifier != HealthTypeCatalog.workoutIdentifier ? "every reading"
+            : includesEnhancedWorkouts
+                ? "each workout, with heart rate, pace and splits"
+                : "each workout’s type, time, distance and energy"
+        let text = [raw, daily].compactMap { $0 }.joined(separator: ", and ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
     /// Every type the selection reads, once: what Free's limit counts.
     public var typeIdentifiers: Set<String> { rawTypes.union(dailyTypes) }
 

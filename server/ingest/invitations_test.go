@@ -227,6 +227,20 @@ func TestIntegration_Invitations(t *testing.T) {
 		t.Fatalf("after joining: %+v", i)
 	}
 
+	// The app's connection test names the phone, so the second one is told
+	// before anything is set up.
+	for device, want := range map[string]int{first: 200, second: 403, "": 200} {
+		req := httptest.NewRequest("GET", "/v1/capabilities", nil)
+		req.Header.Set("Authorization", "Bearer "+alex.Token)
+		req.Header.Set("X-Device-ID", device)
+		req.RemoteAddr = devicePeer
+		rec := httptest.NewRecorder()
+		srv.routes().ServeHTTP(rec, req)
+		if rec.Code != want {
+			t.Errorf("connection test from %q = %d, want %d", device, rec.Code, want)
+		}
+	}
+
 	// A new link: the other phone may now join as the same person.
 	renewed := issue("/v1/invitations/"+alex.UserID+"/link", "")
 	if renewed.UserID != alex.UserID {

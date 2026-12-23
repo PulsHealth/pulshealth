@@ -175,6 +175,50 @@ import Testing
             == "The Free plan sends up to 5 types across all your servers, and your other servers already send 6.")
     }
 
+    /// On Free the review opens with five that can continue. The person may
+    /// swap them, and gets the rest with Pro without losing a choice of theirs.
+    @Test func startsWithWhatThePlanAllows() throws {
+        let heart = "HKQuantityTypeIdentifierHeartRate", sleep = "HKCategoryTypeIdentifierSleepAnalysis"
+        let height = "HKQuantityTypeIdentifierHeight", flights = "HKQuantityTypeIdentifierFlightsClimbed"
+        let asked: Set<String> = [workouts, steps, heart, sleep, weight, height, flights]
+        let started = try review(SetupSelection(rawTypes: asked))
+        var fitted = started
+        fitted.fit(to: .free)
+        #expect(fitted.selection.typeIdentifiers == [workouts, steps, heart, sleep, weight])
+        #expect(fitted.canContinue(.free))
+        #expect(fitted.planNotice == "Free sends 5 of these 7")
+        #expect(Set(fitted.items.prefix(5).map(\.id)) == fitted.selection.typeIdentifiers)
+
+        fitted.set(weight, included: false)
+        fitted.set(height, included: true)
+        #expect(fitted.canContinue(.free))
+        fitted.fit(to: .unrestricted)
+        #expect(fitted.selection.typeIdentifiers == asked.subtracting([weight]))
+        #expect(fitted.planNotice == nil)
+
+        // Within the plan, nothing is chosen for the person.
+        let within = try review()
+        fitted = within
+        fitted.fit(to: .free)
+        #expect(fitted == within)
+
+        // A type another server gets already is not one more.
+        var policy = SyncAccessPolicy.free
+        policy.typesElsewhere = [height, flights, bodyFat]
+        fitted = started
+        fitted.fit(to: policy)
+        #expect(fitted.selection.typeIdentifiers == [height, flights, workouts, steps])
+        #expect(fitted.canContinue(policy))
+
+        // No room at all: nothing to start with, and no advice that cannot help.
+        policy.typesElsewhere = Set(HealthTypeCatalog.all.map(\.identifier).filter { !asked.contains($0) }.prefix(5))
+        fitted = started
+        fitted.fit(to: policy)
+        #expect(fitted == started)
+        #expect(fitted.limitNotice(policy)
+            == "The Free plan sends up to 5 types across all your servers, and your other servers already send 5.")
+    }
+
     @Test func nothingLeftToSendCannotContinue() throws {
         var review = try review(SetupSelection(rawTypes: [weight]))
         review.set(weight, included: false)

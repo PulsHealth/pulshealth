@@ -651,6 +651,9 @@ private struct IssueRow: View {
 struct ActivitySheet: UIViewControllerRepresentable {
     @Binding var isPresented: Bool
     let items: [URL]
+    var activities: [UIActivity] = []
+    /// Not for files, see below. For a link it is the ordinary thing to do.
+    var allowsCopy = false
     let onFinish: (_ completed: Bool) -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
@@ -663,12 +666,12 @@ struct ActivitySheet: UIViewControllerRepresentable {
     func updateUIViewController(_ anchor: UIViewController, context: Context) {
         // SwiftUI calls this for any state change; present once per request.
         guard isPresented, anchor.presentedViewController == nil, anchor.view.window != nil else { return }
-        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let sheet = UIActivityViewController(activityItems: items, applicationActivities: activities)
         // Copy would put a file URL on the pasteboard and report success; the
         // staged file is then deleted and the paste finds nothing. It is also
         // the one activity that would park health data on a clipboard other
         // devices can read.
-        sheet.excludedActivityTypes = [.copyToPasteboard]
+        sheet.excludedActivityTypes = allowsCopy ? [.addToReadingList] : [.copyToPasteboard]
         sheet.popoverPresentationController?.sourceView = anchor.view
         sheet.popoverPresentationController?.sourceRect = anchor.view.bounds
         let isPresented = $isPresented

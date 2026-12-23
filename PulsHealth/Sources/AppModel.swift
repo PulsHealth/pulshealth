@@ -1095,13 +1095,15 @@ final class AppModel {
     /// screen must be of the link that Continue accepts.
     func offerSetup(_ payload: PairingPayload) {
         guard !isReviewingLink,
-              let review = SetupLinkReview(payload: payload, connections: connections.map(\.appliedConfig)) else { return }
+              var review = SetupLinkReview(payload: payload, connections: connections.map(\.appliedConfig)) else { return }
+        review.fit(to: setupPolicy(for: payload))
         setupProblem = nil
         setupReview = review
         // Never the link: it carries the token. Host only.
+        let label = review.serverLabel
         Task {
             await engine.eventLog.log(
-                .info, "Setup link for \(review.serverLabel) opened — waiting for review")
+                .info, "Setup link for \(label) opened — waiting for review")
         }
     }
 

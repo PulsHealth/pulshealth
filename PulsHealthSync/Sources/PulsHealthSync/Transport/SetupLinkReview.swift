@@ -41,6 +41,13 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     /// The types the person switched off.
     public private(set) var declined: Set<String> = []
+    /// The types to start with on a plan that does not allow all of them; empty
+    /// when it does. The person can swap them for others.
+    private(set) var suggested: Set<String> = []
+    /// What `fit(to:)` switched off, as opposed to the person.
+    private var leftOut: Set<String> = []
+    /// What this connection sends already, when the link is for one in use.
+    private let sentAlready: Set<String>
     /// Whether to send GPS routes with workouts: on when the link asks for
     /// them, and the person's to switch off without giving up the workouts.
     public var includesRoutes: Bool
@@ -62,6 +69,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         keepsConnection = existing != nil
         isSecondUser = existing == nil
             && connections.contains { ServerIdentity(configuration: $0)?.serverLabel == target?.serverLabel }
+        sentAlready = existing?.observedTypeIdentifiers ?? []
         startDate = (existing ?? SyncConfiguration()).startDate
         includesRoutes = requested.includesRoutes
     }
@@ -71,37 +79,27 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     public func updated(connections: [SyncConfiguration]) -> SetupLinkReview {
         guard var review = SetupLinkReview(payload: payload, connections: connections, id: id) else { return self }
         review.declined = declined
+        review.suggested = suggested
+        review.leftOut = leftOut
         review.includesRoutes = includesRoutes
         return review
     }
 
     // MARK: - What it asks for
 
-    /// The types the link asks for that this iPhone can send, workouts first
-    /// and the rest by name.
+    /// The types the link asks for that this iPhone can send: the ones chosen
+    /// for the plan (`fit(to:)`), then workouts, then the rest by name.
     public var items: [Item] {
         requested.typeIdentifiers
             .compactMap(HealthTypeCatalog.descriptor(for:))
             .sorted {
+                let chosen = (suggested.contains($0.identifier), suggested.contains($1.identifier))
+                if chosen.0 != chosen.1 { return chosen.0 }
                 let workouts = ($0.kind == .workout, $1.kind == .workout)
                 if workouts.0 != workouts.1 { return workouts.0 }
                 return $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending
             }
-            .map { Item(id: $0.identifier, name: $0.displayName, detail: detail(for: $0.identifier)) }
-    }
-
-    private func detail(for identifier: String) -> String {
-        let daily = requested.dailyTypes.contains(identifier)
-            ? AggregateConfig.dailyDefault(for: identifier).map {
-                "one \($0.function.plainName.lowercased()) a day"
-            } : nil
-        let raw: String? = !requested.rawTypes.contains(identifier) ? nil
-            : identifier != HealthTypeCatalog.workoutIdentifier ? "every reading"
-            : requested.includesEnhancedWorkouts
-                ? "each workout, with heart rate, pace and splits"
-                : "each workout’s type, time, distance and energy"
-        let text = [raw, daily].compactMap { $0 }.joined(separator: ", and ")
-        return text.prefix(1).uppercased() + text.dropFirst()
+            .map { Item(id: $0.identifier, name: $0.displayName, detail: requested.detail(for: $0.identifier)) }
     }
 
     public func includes(_ identifier: String) -> Bool {
@@ -111,6 +109,46 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     public mutating func set(_ identifier: String, included: Bool) {
         guard requested.typeIdentifiers.contains(identifier) else { return }
         if included { declined.remove(identifier) } else { declined.insert(identifier) }
+        leftOut.remove(identifier)
+    }
+
+    /// The types most people want, in the order they are kept when a plan does
+    /// not allow all that a link asks for.
+    private static let preferred = [
+        HealthTypeCatalog.workoutIdentifier, "HKQuantityTypeIdentifierStepCount", "HKQuantityTypeIdentifierHeartRate",
+        "HKCategoryTypeIdentifierSleepAnalysis", "HKQuantityTypeIdentifierBodyMass",
+        "HKQuantityTypeIdentifierActiveEnergyBurned", "HKQuantityTypeIdentifierRestingHeartRate",
+    ]
+
+    /// Switches off what the plan does not allow, so that the review opens with
+    /// a choice that can continue. Called again when the plan changes, it
+    /// starts from what the person left on and brings back only what it
+    /// switched off itself.
+    public mutating func fit(to policy: SyncAccessPolicy) {
+        declined.subtract(leftOut)
+        (leftOut, suggested) = ([], [])
+        let wanted = selection.typeIdentifiers
+        guard let limit = policy.maximumTypes, policy.typesOverLimit(wanted) > 0 else { return }
+        // A type another server gets already is not one more.
+        let free = wanted.intersection(policy.typesElsewhere)
+        let room = max(0, limit - policy.typesElsewhere.count)
+        func rank(_ id: String) -> Int {
+            sentAlready.contains(id) ? -1 : Self.preferred.firstIndex(of: id) ?? Self.preferred.count
+        }
+        let others = items.map(\.id).filter { wanted.contains($0) && !free.contains($0) }
+            .enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
+        let kept = free.union(others.prefix(room).map(\.element))
+        // Nothing to start with, or the other servers are over the limit
+        // alone: `limitNotice` says so, and choosing for the person won't help.
+        guard !kept.isEmpty, policy.typesOverLimit(kept) == 0 else { return }
+        suggested = kept
+        leftOut = wanted.subtracting(kept)
+        declined.formUnion(leftOut)
+    }
+
+    /// "Free sends 5 of these 14", while `fit(to:)` had to choose.
+    public var planNotice: String? {
+        suggested.isEmpty ? nil : "Free sends \(suggested.count) of these \(requested.typeIdentifiers.count)"
     }
 
     /// Whether the routes switch belongs on screen: the link asks for routes,
@@ -153,7 +191,8 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         }
         let plan = "The Free plan sends up to \(limit) types across all your servers"
         let new = selection.typeIdentifiers.subtracting(policy.typesElsewhere)
-        guard excess <= new.count else {
+        // Switching off everything is no way to continue.
+        guard excess <= new.count, excess < selection.typeIdentifiers.count else {
             return "\(plan), and your other servers already send \(policy.typesElsewhere.count)."
         }
         return new.count == selection.typeIdentifiers.count

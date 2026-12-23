@@ -18,25 +18,29 @@ public struct DigestWindow: Codable, Sendable, Equatable {
     public var digest: String
 }
 
-/// Read-side client for the ingest server's JSON endpoints (capabilities,
-/// stats, reconciliation). Uploads go through `SyncTransport`; this client
-/// only ever GETs.
+/// Client for the ingest server's JSON endpoints (capabilities, stats,
+/// reconciliation, invitations). Uploads go through `SyncTransport`.
 public struct ServerAPIClient: Sendable {
     public var baseURL: URL
     public var authToken: String
     /// User whose rows every read endpoint should return.
     public var userID: String
+    /// Names this install to the server when set: an invitation belongs to one
+    /// phone, so the server can tell a second one before it is set up.
+    public var deviceID: String?
     public var session: URLSession
 
     public init(
         baseURL: URL,
         authToken: String,
         userID: String = PulsDefaultUser.id,
+        deviceID: String? = nil,
         session: URLSession = .shared
     ) {
         self.baseURL = baseURL
         self.authToken = authToken
         self.userID = userID
+        self.deviceID = deviceID
         self.session = session
     }
 
@@ -69,7 +73,17 @@ public struct ServerAPIClient: Sendable {
     }
 
     private func get<T: Decodable>(_ path: String, query: [String: String]) async throws -> T {
-        let request = makeRequest(path: path, query: query)
+        try await send(makeRequest(path: path, query: query))
+    }
+
+    func send<T: Decodable>(_ request: URLRequest) async throws -> T {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .millisecondsSince1970
+        return try decoder.decode(T.self, from: await response(to: request))
+    }
+
+    @discardableResult
+    func response(to request: URLRequest) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw TransportError.network(URLError(.badServerResponse))
@@ -77,13 +91,11 @@ public struct ServerAPIClient: Sendable {
         guard (200..<300).contains(http.statusCode) else {
             throw TransportError.fromResponse(status: http.statusCode, body: data)
         }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .millisecondsSince1970
-        return try decoder.decode(T.self, from: data)
+        return data
     }
 
-    /// Shared request builder for every GET. Internal so tests can verify that
-    /// adding a read endpoint cannot accidentally bypass user scoping or the
+    /// Shared request builder for every call. Internal so tests can verify that
+    /// adding an endpoint cannot accidentally bypass user scoping or the
     /// protocol-version header.
     func makeRequest(path: String, query: [String: String]) -> URLRequest {
         var components = URLComponents(
@@ -97,6 +109,7 @@ public struct ServerAPIClient: Sendable {
         request.setValue("Bearer \(authToken)", forHTTPHeaderField: "Authorization")
         request.setValue(String(PulsProtocol.version), forHTTPHeaderField: PulsProtocol.headerField)
         request.setValue(userID, forHTTPHeaderField: "X-User-ID")
+        if let deviceID { request.setValue(deviceID, forHTTPHeaderField: "X-Device-ID") }
         return request
     }
 

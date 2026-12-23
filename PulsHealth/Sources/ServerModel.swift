@@ -56,6 +56,11 @@ final class ServerModel: Identifiable {
     /// and unknown hides the feature-gated UI: reconciliation needs `digest`
     /// + `uuids`, the per-type server rows need `stats`.
     private(set) var serverCapabilities: ServerCapabilities?
+    /// The people invited to send to this server, as it last listed them.
+    /// Empty wherever the person may not invite (`canInvite`).
+    private(set) var invitations: [Invitation] = []
+    /// Tests and previews answer in place of the network.
+    @ObservationIgnored var invitationSession = URLSession.shared
     /// The last Test Connection this session and the URL it ran against, so
     /// the server's page can say what is known about it without testing again.
     /// Not persisted: a fresh launch knows nothing.
@@ -556,6 +561,7 @@ final class ServerModel: Identifiable {
     private func clearConnectionStatus() {
         connectionGeneration += 1
         serverCapabilities = nil
+        invitations = []
         serverStats = [:]
         serverStatsError = nil
         lastConnectionTest = nil
@@ -961,6 +967,65 @@ final class ServerModel: Identifiable {
             lastConnectionTest = ConnectionTestRecord(url: url, result: result, at: Date())
         }
         return result
+    }
+
+    // MARK: - People
+
+    /// Whether to offer inviting: the server says that this key may, and it is
+    /// one the person runs. A paused server is not contacted at all.
+    var canInvite: Bool {
+        isConnected && !isPaused && !usesPulsHealthDatabase
+            && serverCapabilities?.supports(ServerCapabilities.Feature.invitations) == true
+    }
+
+    /// The server takes nothing from this phone any more: whoever runs it
+    /// stopped the link, or gave the person a new one.
+    var isRefused: Bool {
+        guard appliedConfig.isSetUpByLink else { return false }
+        return (statuses.compactMap(\.state.lastError) + aggregateStates.values.compactMap(\.lastError))
+            .contains(where: TransportError.isRefusal)
+    }
+
+    private func invitationClient() throws -> ServerAPIClient {
+        guard let url = appliedConfig.serverURL, let token = appliedConfig.authToken else {
+            throw TransportError.notConfigured
+        }
+        return ServerAPIClient(
+            baseURL: url, authToken: token, userID: appliedConfig.userID, session: invitationSession)
+    }
+
+    /// Keeps the last list when the server cannot be asked; the page already
+    /// says when it is out of reach.
+    func refreshInvitations() async {
+        guard canInvite else { return }
+        let generation = connectionGeneration
+        guard let list = try? await invitationClient().invitations(), generation == connectionGeneration else { return }
+        invitations = list
+    }
+
+    /// A key for someone new or, with `person`, a new one for them.
+    func invite(name: String, renewing person: Invitation?) async throws -> InvitationCredential {
+        let client = try invitationClient()
+        let credential = if let person {
+            try await client.renewInvitation(userID: person.userID)
+        } else {
+            try await client.invite(name: name)
+        }
+        await refreshInvitations()
+        return credential
+    }
+
+    func stopInvitation(_ person: Invitation) async throws {
+        try await invitationClient().stopInvitation(userID: person.userID)
+        await refreshInvitations()
+    }
+
+    /// The link that goes with a key. It never holds this phone's own.
+    func setupLink(for credential: InvitationCredential, sending selection: SetupSelection) -> URL? {
+        appliedConfig.serverURL.flatMap {
+            PairingPayload(
+                serverURL: $0, token: credential.token, userID: credential.userID, selection: selection).setupLink
+        }
     }
 
     // MARK: - Derived totals
