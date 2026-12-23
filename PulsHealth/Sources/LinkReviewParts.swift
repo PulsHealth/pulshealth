@@ -198,6 +198,8 @@ struct LinkContinueBar: View {
     /// The prefix of the two accessibility identifiers.
     let identifier: String
     var title = "Continue"
+    /// Opens what the agreement leaves out, right below it.
+    var showDetails: (() -> Void)? = nil
     let action: () -> Void
 
     var body: some View {
@@ -217,6 +219,16 @@ struct LinkContinueBar: View {
                     // The bar must leave room for the list it covers.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityIdentifier("\(identifier).agreement")
+            }
+            if let showDetails {
+                Button(action: showDetails) {
+                    Text("Privacy details").font(.footnote.weight(.semibold)).padding(.vertical, 12).contentShape(.rect)
+                }
+                // Tall enough to tap, without looking it.
+                .padding(.vertical, -12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .disabled(isBusy)
+                .accessibilityIdentifier("\(identifier).privacy")
             }
             Button(action: action) {
                 ZStack {
