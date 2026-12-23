@@ -86,7 +86,7 @@ struct ExportView: View {
                     TypeIcon(symbol: "checkmark", color: .green, size: .small)
                     Text("Last export").foregroundStyle(Color.primary)
                     Spacer()
-                    Text("Ready to share").foregroundStyle(.secondary)
+                    Text("Ready to share").foregroundStyle(Color.secondary)
                 }
                 .padding(.vertical, 2)
             }
@@ -516,11 +516,11 @@ struct ExportView: View {
             Button {
                 sharing = true
             } label: {
-                Label {
+                // Not a Label: a list tints its icon blue, unseen on this
+                // button, and cuts its text at the largest sizes.
+                HStack(spacing: 10) {
+                    Image(systemName: "square.and.arrow.up").accessibilityHidden(true)
                     Text("Share or Save to Files")
-                } icon: {
-                    // A list tints label icons blue, unseen on this button.
-                    Image(systemName: "square.and.arrow.up").foregroundStyle(.white)
                 }
                 .frame(maxWidth: .infinity)
             }
