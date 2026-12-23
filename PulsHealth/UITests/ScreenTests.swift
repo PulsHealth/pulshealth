@@ -34,6 +34,24 @@ final class ScreenTests: XCTestCase {
         capture("sleep, values explained")
     }
 
+    func testTypePagesBeforeTheirFirstAnalysis() {
+        let unanalyzed = ["-PulsFixtureUnanalyzed", "YES"]
+        for type in ["Heart Rate", "Sleep Stages", "Workouts"] {
+            launch("explore", extra: unanalyzed)
+            open(type)
+            XCTAssertTrue(app.buttons["Analyze"].waitForExistence(timeout: 5), type)
+            XCTAssertTrue(app.staticTexts["Since"].exists, "What is known already shows")
+            capture("\(type), not analyzed")
+        }
+        XCTAssertFalse(app.buttons["Chart options"].exists, "Workouts have no values chart")
+
+        // A type with no known data: its description and the button, no chart.
+        launch("explore", extra: unanalyzed + ["-PulsInitialType", "HKQuantityTypeIdentifierRestingHeartRate"])
+        XCTAssertTrue(app.buttons["Analyze"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Chart options"].exists)
+        capture("Resting Heart Rate, no known data")
+    }
+
     func testExportWorkoutsHaveTheirOwnPage() {
         launch("export")
         XCTAssertFalse(app.buttons["Clear"].exists, "Nothing is selected yet")
@@ -90,6 +108,31 @@ final class ScreenTests: XCTestCase {
         capture("type sync, technical details")
     }
 
+    func testActivityRingsPageShowsTheRings() {
+        // Opened directly: with every type listed, its row is off the screen.
+        launch("explore", extra: ["-PulsFixtureAllTypes", "YES", "-PulsInitialType", "HKActivitySummaryTypeIdentifier"])
+        XCTAssertTrue(app.staticTexts["Today"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Readings per day"].exists)
+        capture("activity rings")
+        scroll(to: "Each day")
+        app.buttons["Stand"].tap()
+        XCTAssertTrue(app.staticTexts["Goal met"].exists)
+        capture("activity rings, stand")
+        app.buttons["1 y"].tap()
+        capture("activity rings, year")
+    }
+
+    func testAWindowWithoutValuesSaysSoAndKeepsItsPicker() {
+        launch("explore", extra: ["-PulsFixtureNoRecentValues", "YES"])
+        open("Heart Rate")
+        XCTAssertTrue(app.staticTexts["No values"].waitForExistence(timeout: 5))
+        for window in ["7 d", "30 d", "1 y"] { XCTAssertTrue(app.buttons[window].exists, window) }
+        capture("heart rate, no values")
+        app.buttons["1 y"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["No values"].waitForNonExistence(timeout: 5), "The year has values")
+        capture("heart rate, a year with values")
+    }
+
     // MARK: - Helpers
 
     private func launch(_ tab: String, extra: [String] = []) {
@@ -103,7 +146,9 @@ final class ScreenTests: XCTestCase {
     }
 
     private func open(_ type: String) {
-        let row = app.buttons.containing(.staticText, identifier: type).firstMatch
+        // A group can share its type's name: its header is "Workouts, 1", a count.
+        let row = app.buttons.containing(.staticText, identifier: type)
+            .matching(NSPredicate(format: "NOT label MATCHES '.*, [0-9]+'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10), type)
         row.tap()
         XCTAssertTrue(app.navigationBars[type].waitForExistence(timeout: 5), type)
