@@ -61,17 +61,10 @@ struct SetupLinkReviewView: View {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
             if review.typesOverLimit(policy) > 0 {
-                NavigationLink("See PulsHealth Pro") {
-                    ProView(context: .syncTypes(policy.typesElsewhere.union(review.selection.typeIdentifiers).count))
-                }
+                NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
             }
         } footer: {
-            let excess = review.typesOverLimit(policy)
-            if excess > 0, let limit = policy.maximumTypes {
-                Text(policy.typesElsewhere.isEmpty
-                     ? "The Free plan sends up to \(limit) types. Switch off \(excess) to continue."
-                     : "The Free plan sends up to \(limit) types in all, and your other servers use \(policy.typesElsewhere.count). Switch off \(excess) to continue.")
-            }
+            if let notice = review.limitNotice(policy) { Text(notice) }
         }
     }
 

@@ -56,7 +56,8 @@ import Testing
         let confirmation = PairingConfirmation(
             payload: payload("https://puls.example.test", user: otherUser),
             connected: [identity("https://puls.example.test")], destination: .settings)
-        #expect(confirmation.effect == .anotherServer)
+        #expect(confirmation.effect == .anotherUser)
+        #expect(confirmation.message.contains(PairingConfirmation.storedOnce))
     }
 
     @Test func plainHTTPIsCalledUnencrypted() {

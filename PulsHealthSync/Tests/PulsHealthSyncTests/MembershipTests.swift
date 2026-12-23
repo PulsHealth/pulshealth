@@ -374,6 +374,33 @@ private struct Phone {
         #expect(saved == record)
     }
 
+    /// One server can hold the person's own data and a collection's, and keeps an
+    /// ID once.
+    @Test func everyMemberHasIDsOfTheirOwn() {
+        let reading = sample(weight), workout = UUID()
+        var original = batch(
+            [reading],
+            routes: [RoutePayload(workoutUUID: workout, points: [])])
+        original.deletions = [SyncDeletion(uuid: reading.uuid, type: weight)]
+        original.series = [WorkoutSeriesPayload(workoutUUID: workout, type: "heartRate", points: [])]
+        let user = UUID().uuidString
+        let sent = original.withIDs(for: user)
+
+        #expect(sent.samples[0].uuid != reading.uuid)
+        #expect(sent.deletions[0].uuid == sent.samples[0].uuid, "a deletion finds what was sent")
+        #expect(sent.routes[0].workoutUUID != workout)
+        #expect(sent.series[0].workoutUUID == sent.routes[0].workoutUUID)
+        #expect(sent.batchID == original.batchID)
+        #expect(original.withIDs(for: user.lowercased()).samples == sent.samples, "sent again, it is the same reading")
+        #expect(original.withIDs(for: UUID().uuidString).samples[0].uuid != sent.samples[0].uuid)
+
+        let fixed = batch([SyncSample(
+            uuid: UUID(uuidString: "00000000-0000-4000-8000-000000000001")!, type: weight, kind: .quantity,
+            start: now, end: now, value: 1, unit: "kg")])
+        #expect(fixed.withIDs(for: "5ea4d000-0000-4000-8000-000000000001").samples[0].uuid.uuidString
+            == "903EC3F2-E467-82C2-B401-57B249F8692C")
+    }
+
     @Test func aCheckInCountsWhatTheServerConfirmed() async throws {
         let business = Business()
         let phone = try await Phone(business, asked)

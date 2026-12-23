@@ -421,7 +421,10 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   its own `HealthSyncEngine`, state directory and two Keychain tokens: the
   member token goes only to the PulsHealth server, the business's key only to
   its server, and neither follows a redirect. Every upload goes through
-  `MemberRecord.trimmed`, so only agreed, switched-on types leave. Pause, an
+  `MemberRecord.trimmed`, so only agreed, switched-on types leave, and through
+  `SyncBatch.withIDs`: a server keeps a sample ID once across its users, so a
+  collection's IDs are its own. Changing how they are made duplicates what every
+  member has sent. Pause, an
   item switched off and leaving count on the phone before the server knows, and
   no answer from the server may undo them. Being covered by a business lifts the
   plan's limits for that connection only, never the app's. Check-ins carry

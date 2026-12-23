@@ -45,6 +45,11 @@ struct CollectionRequest: Codable, Identifiable, Sendable {
     /// one shows the year 9999, so nobody agrees to less than they get.
     static let noEnd: Int64 = 253_402_300_799_999
     var hasNoEnd: Bool { endAt == Self.noEnd }
+    /// How many days PulsHealth keeps what arrives when a request sets no time:
+    /// a hundred years, so the service goes on counting days, and an app that
+    /// does not know it shows them. The service takes no other over a year.
+    static let openRetention = 36_500
+    var hasOpenRetention: Bool { retentionDays == Self.openRetention }
     /// Nil for older requests, which count days from when someone joins.
     var period: SharingPeriod? {
         sharingStart.map { SharingPeriod(start: $0, end: hasNoEnd ? nil : sharingEnd) }

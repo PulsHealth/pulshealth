@@ -11,12 +11,12 @@ final class IncomingCodeTests: XCTestCase {
     private let hosted = PulsHealthDatabase.viewerURL.absoluteString
         + "/collect/70000000-0000-4000-8000-000000000001#" + String(repeating: "a", count: 43)
 
-    private func fileRequest() throws -> String {
+    private func fileRequest(madeAt date: Date = Date()) throws -> String {
         try DataRequest(
             title: "Example", requester: "Example group", purpose: "Summary", contact: "contact@example.org",
-            startDay: DataRequest.day(Date().addingTimeInterval(-86400)), endDay: DataRequest.day(Date()),
-            metrics: [.init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)], format: .csv
-        ).link().absoluteString
+            startDay: DataRequest.day(date.addingTimeInterval(-86400)), endDay: DataRequest.day(date),
+            metrics: [.init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)], format: .csv, now: date
+        ).link(now: date).absoluteString
     }
 
     func testRecognizesPairingCodesAndSetupLinks() throws {
@@ -42,6 +42,15 @@ final class IncomingCodeTests: XCTestCase {
         for link in [try fileRequest(), hosted, "puls://collection?id=70000000-0000-4000-8000-000000000001"] {
             XCTAssertEqual(try IncomingCode(link), .request(link: link))
             XCTAssertEqual(try IncomingCode("Here is the request:\n<\(link)> Thanks"), .request(link: link))
+        }
+    }
+
+    /// Nobody who makes a request is told how long its link works, so whoever
+    /// scans an old one has to read why it does not open.
+    func testAnOldRequestSaysThatItHasExpired() throws {
+        let link = try fileRequest(madeAt: Date().addingTimeInterval(-40 * 86400))
+        XCTAssertThrowsError(try IncomingCode(link)) {
+            XCTAssertEqual($0 as? IncomingCode.Failure, .unusable("This request has expired. Ask for a new link."))
         }
     }
 

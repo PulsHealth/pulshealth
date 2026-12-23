@@ -80,6 +80,9 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
     /// `serverError` so the UI can name the cause instead of showing a raw 400.
     case unsupportedProtocol(supportedVersions: [Int])
 
+    /// How a stored `lastError` begins when the server was never reached.
+    public static let networkPrefix = "Network error: "
+
     /// The response body is kept only in scrubbed, capped form: it is shown
     /// on screen, but it is also what ends up in `lastError` and the event log,
     /// and a server (or a proxy in front of it) may echo headers or return a
@@ -92,7 +95,7 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
             let summary = ServerErrorSummary.summarize(body)
             return "Server returned \(status): \(ErrorScrubber.scrub(summary, limit: ErrorScrubber.displayLimit))"
         case .network(let error):
-            return "Network error: \(ErrorScrubber.scrub(error.localizedDescription, limit: ErrorScrubber.displayLimit))"
+            return Self.networkPrefix + "\(ErrorScrubber.scrub(error.localizedDescription, limit: ErrorScrubber.displayLimit))"
         case .unsupportedProtocol(let versions):
             // Built from integers only — nothing here needs scrubbing.
             let list = versions.isEmpty ? "none" : versions.map(String.init).joined(separator: ", ")

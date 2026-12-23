@@ -23,6 +23,8 @@ public struct PairingConfirmation: Sendable, Equatable {
         case sameServer
         /// It becomes one more connection. The others stay as they are.
         case anotherServer
+        /// One more connection too, to a server already in use as another user.
+        case anotherUser
     }
 
     /// Which screen will receive the values, because what "accept" leads to
@@ -53,7 +55,8 @@ public struct PairingConfirmation: Sendable, Equatable {
         self.destination = destination
 
         effect = connected.isEmpty ? .firstServer
-            : target.map(connected.contains) == true ? .sameServer : .anotherServer
+            : target.map(connected.contains) == true ? .sameServer
+            : connected.contains { $0.serverLabel == target?.serverLabel } ? .anotherUser : .anotherServer
     }
 
     /// Names the host: the one fact the user has to check.
@@ -75,6 +78,8 @@ public struct PairingConfirmation: Sendable, Equatable {
             paragraphs.append("You already sync to this database. Pairing again replaces its saved token.")
         case .anotherServer:
             paragraphs.append("It is added to your connections. The others stay as they are.")
+        case .anotherUser:
+            paragraphs.append("You already send to this database as a different user. " + Self.storedOnce)
         }
         if isUnencrypted {
             paragraphs.append(
@@ -95,6 +100,11 @@ public struct PairingConfirmation: Sendable, Equatable {
         }
         return paragraphs.joined(separator: "\n\n")
     }
+
+    /// What two connections from one iPhone to one server come to: the server
+    /// keeps a sample under its HealthKit ID, for the user it came from first.
+    public static let storedOnce =
+        "The server keeps each reading only once, so neither connection would have everything."
 
     // MARK: - A link that cannot be used
 

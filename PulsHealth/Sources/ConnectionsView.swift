@@ -30,9 +30,11 @@ struct ConnectionsView: View {
                         model.select(server)
                         path.append(.personal)
                     } label: {
-                        ConnectionRow(
-                            title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal",
-                            detail: server.connectionDetail, status: server.connectionStatus, symbol: "externaldrive")
+                        TimelineView(.everyMinute) { _ in
+                            ConnectionRow(
+                                title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal",
+                                detail: server.connectionDetail, status: server.connectionStatus, symbol: "externaldrive")
+                        }
                     }
                 }
                 ForEach(model.sharing.requests.filter { $0.status == "open" }) { request in
@@ -60,7 +62,7 @@ struct ConnectionsView: View {
             ForEach(enrollments.filter { e in !model.sharing.requests.contains { $0.id == e.request.id } }) { enrollment in
                 NavigationLink(value: SyncRoute.contribution(enrollment.id)) {
                     let status = ConnectionPresentation.sharing(enrollment, running: model.sharing.running.contains(enrollment.id), enabled: model.sharing.isEnabled(enrollment.id))
-                    ConnectionRow(title: enrollment.request.title, ownership: "Managed by \(enrollment.request.organizer)",
+                    ConnectionRow(title: enrollment.request.title, ownership: DataRequest.given(enrollment.request.organizer).map { "Managed by \($0)" } ?? DataRequest.noName,
                                   detail: enrollment.lastReceived.map { "Last receipt \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "\(enrollment.metrics.count) metrics · \(enrollment.request.mode == "once" ? "One time" : "Ongoing")",
                                   status: status.label, symbol: status.symbol)
                 }
@@ -116,7 +118,7 @@ private extension ServerModel {
 
     /// The address, unless the name is it already, and the last sync.
     var connectionDetail: String {
-        let receipt = lastSync.map { "Last sync \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Nothing sent yet"
+        let receipt = lastSync.map { "Last sync \($0.ago)" } ?? "Nothing sent yet"
         return [address == name ? nil : address, receipt].compactMap(\.self).joined(separator: " · ")
     }
 
@@ -169,8 +171,11 @@ struct ConnectionRow: View {
     var body: some View {
         ConnectionSurface {
             VStack(alignment: .leading, spacing: 10) {
-                Label(ownership, systemImage: ownership.hasPrefix("Personal") ? "externaldrive" : "person.2")
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Image(systemName: ownership.hasPrefix("Personal") ? "externaldrive" : "person.2").accessibilityHidden(true)
+                    Text(ownership)
+                }
+                .font(.caption).foregroundStyle(.secondary)
                 HStack(alignment: .top, spacing: 14) {
                     Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(.primary)
                     Spacer(minLength: 4)

@@ -154,9 +154,7 @@ struct MemberInvitationView: View {
             if review.invitation.covered {
                 LabeledContent("Cost", value: "Covered by \(review.business)")
             } else if review.typesOverLimit(policy) > 0 {
-                NavigationLink("See PulsHealth Pro") {
-                    ProView(context: .syncTypes(review.setup.typeIdentifiers.count))
-                }
+                NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
             } else if let days = policy.historyDays, review.isShortened(policy) {
                 LabeledContent("Your plan", value: "Free, last \(days) days")
                 NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }

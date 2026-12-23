@@ -142,6 +142,25 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         !selection.typeIdentifiers.isEmpty && typesOverLimit(policy) == 0
     }
 
+    /// Why the plan does not let it continue, and how to change that. A type
+    /// that another server gets already is not one more, so switching it off
+    /// here would not help. Nil within the plan.
+    public func limitNotice(_ policy: SyncAccessPolicy) -> String? {
+        let excess = typesOverLimit(policy)
+        guard excess > 0, let limit = policy.maximumTypes else { return nil }
+        guard !policy.typesElsewhere.isEmpty else {
+            return "The Free plan sends up to \(limit) types. Switch off \(excess) to continue."
+        }
+        let plan = "The Free plan sends up to \(limit) types across all your servers"
+        let new = selection.typeIdentifiers.subtracting(policy.typesElsewhere)
+        guard excess <= new.count else {
+            return "\(plan), and your other servers already send \(policy.typesElsewhere.count)."
+        }
+        return new.count == selection.typeIdentifiers.count
+            ? "\(plan). Switch off \(excess) to continue."
+            : "\(plan). Switch off \(excess) that your other servers don’t send."
+    }
+
     // MARK: - What it says
 
     public static let title = "Send your data to this server?"
@@ -172,7 +191,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
                     + "and the data you send becomes what is chosen below.")
         } else if isSecondUser {
             notices.append(
-                "You already send to this server as a different user. Continuing adds a second connection to it.")
+                "You already send to this server as a different user. \(PairingConfirmation.storedOnce)")
         }
         if isUnencrypted { notices.append(Self.unencrypted) }
         if requested.unavailableCount > 0 {

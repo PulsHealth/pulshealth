@@ -70,6 +70,12 @@ pauses (nothing is lost) until the server is updated.
 - **Ingest accepts a business's collection keys** (`PULS_COLLECTION_KEYS`): each
   person who joined sends a token that works for their own `X-User-ID` only.
 
+- **A data request can leave open how long its data is kept** (accounts mode).
+  Whoever creates one can set no time instead of 1 to 365 days, and the people
+  invited read "not specified". Migration `040_collection_open_retention.sql`;
+  deploy it with the viewer before an app that offers the choice. Requests
+  people already accepted don't change.
+
 - **Product API documentation on pulshealth.com**: a guide
   ([`docs/api.md`](docs/api.md), at `/docs/api/`) and an endpoint-by-endpoint
   reference with examples (`/docs/api-reference/`), rendered from the
