@@ -63,13 +63,16 @@ final class ShareScreensTests: XCTestCase {
         XCTAssertTrue(app.buttons["reminders.decline"].waitForExistence(timeout: 5))
         if capturing { capture(app, "04 Notifications") }
         app.buttons["reminders.decline"].tap()
+        XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 20), "Whoever just joined sees the status")
+        if capturing { capture(app, "05 Sharing") }
+        app.tabBars.buttons["Inbox"].tap()
         XCTAssertTrue(app.staticTexts["Weekly reflection"].waitForExistence(timeout: 20))
     }
 
     func testFromACodeToLeaving() {
         let app = launch()
         join(app, capturing: true)
-        capture(app, "05 Home")
+        capture(app, "05 Inbox")
 
         app.buttons["survey.start"].tap()
         XCTAssertTrue(app.buttons["survey.next"].waitForExistence(timeout: 5))
@@ -106,19 +109,10 @@ final class ShareScreensTests: XCTestCase {
         capture(app, "12 Share your sleep too")
         app.buttons["request.accept"].tap()
 
-        let latest = app.descendants(matching: .any)["home.latest"].firstMatch
-        XCTAssertTrue(latest.waitForExistence(timeout: 10))
-        capture(app, "13 Home with nothing to do")
-        scroll(to: latest, in: app)
-        latest.tap()
-        XCTAssertTrue(app.navigationBars["Messages"].waitForExistence(timeout: 5))
-        capture(app, "14 Messages")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-
-        let share = app.descendants(matching: .any)["home.share"].firstMatch
-        scroll(to: share, in: app)
-        share.tap()
-        XCTAssertTrue(app.navigationBars["What you share"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Messages"].waitForExistence(timeout: 10))
+        capture(app, "13 Inbox with nothing to do")
+        app.tabBars.buttons["Sharing"].tap()
+        XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Sleep"].waitForExistence(timeout: 5), "What was added is listed")
         capture(app, "15 What you share")
         scroll(to: app.buttons["Leave"], in: app)

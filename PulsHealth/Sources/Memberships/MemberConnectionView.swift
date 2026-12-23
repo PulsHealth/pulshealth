@@ -7,6 +7,9 @@ struct MemberConnectionView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let id: UUID
+    var title = "What you share"
+    /// In place of the name and the status, for a page that is not led to.
+    var top: AnyView?
     @State private var asksHowToResume = false
     @State private var asksToLeave = false
     @State private var isBusy = false
@@ -26,8 +29,12 @@ struct MemberConnectionView: View {
 
     private func page(_ record: MemberRecord) -> some View {
         List {
-            header(record)
-            attention(record)
+            if let top {
+                top
+            } else {
+                header(record)
+                attention(record)
+            }
             items(record)
             Section {
                 if MemberPlan.showsDestination { LabeledContent("Goes to", value: record.server) }
@@ -47,8 +54,8 @@ struct MemberConnectionView: View {
             actions(record)
         }
         .contentMargins(.top, 0, for: .scrollContent)
-        .navigationTitle("What you share")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(top == nil ? .inline : .large)
         .refreshable { memberships.sync(id) }
     }
 

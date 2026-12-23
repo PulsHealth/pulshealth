@@ -1,56 +1,124 @@
 import PulsHealthSync
 import SwiftUI
 
-/// Everything there is to know at a glance: whether the data arrives, and what
-/// the business sent.
+/// Two tabs: what the business sent, and whether the data arrives.
 struct HomeView: View {
+    enum Page { case inbox, sharing }
+
     @Environment(AppModel.self) private var model
     let record: MemberRecord
-    @State private var answering: SurveyRound?
-    @State private var isAddingAnother = false
+    let hasTried: Bool
+    @State private var page: Page
 
-    private var isSyncing: Bool { model.memberships.syncing.contains(record.id) }
-
-    var body: some View {
-        List {
-            header
-            ForEach(record.openRounds()) { round in
-                Section { SurveyCard(round: round) { answering = round } }
-            }
-            if let request = record.openRequest {
-                Section { NavigationLink { RequestView(record: record, request: request) } label: { RequestLabel(request: request) } }
-            }
-            Section { StatusCard(record: record, isSyncing: isSyncing, hasTried: model.memberships.tried.contains(record.id)) }
-            if let message = record.messages.first {
-                Section("Latest message") {
-                    NavigationLink { MessagesView(id: record.id) } label: {
-                        MessageRow(message: message, isNew: record.unreadMessages.contains(message)).lineLimit(6)
-                    }
-                    .accessibilityIdentifier("home.latest")
-                }
-            }
-            Section {
-                if record.messages.count > 1 {
-                    NavigationLink { MessagesView(id: record.id) } label: { Label("All messages", systemImage: "bubble.left") }
-                }
-                if !record.doneRounds.isEmpty {
-                    NavigationLink { AnsweredSurveysView(record: record) } label: { Label("Surveys", systemImage: "checklist") }
-                }
-                NavigationLink { MemberConnectionView(id: record.id) } label: {
-                    Label("What you share", systemImage: "heart.text.square")
-                }
-                .accessibilityIdentifier("home.share")
-            }
-        }
-        .contentMargins(.top, 0, for: .scrollContent)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { more } }
-        .refreshable { model.memberships.sync(record.id) }
-        .sheet(item: $answering) { SurveyView(record: record, round: $0) }
-        .sheet(isPresented: $isAddingAnother) { AnotherCodeView() }
+    /// Only for what the person can fix.
+    private var needsAttention: Bool {
+        [.silent, .nothing, .stuck, .overLimit].contains(StatusCard.status(
+            record, isSyncing: model.memberships.syncing.contains(record.id), hasTried: hasTried, policy: model.sharingPolicy))
     }
 
-    private var header: some View {
+    init(record: MemberRecord, hasTried: Bool) {
+        self.record = record
+        self.hasTried = hasTried
+        // Someone who just joined, or has nothing new, looks for the status.
+        _page = State(initialValue: record.newInInbox > 0 ? .inbox : .sharing)
+    }
+
+    var body: some View {
+        TabView(selection: $page) {
+            NavigationStack { InboxView(record: record) }
+                .tabItem { Label("Inbox", systemImage: "tray") }
+                .badge(record.newInInbox)
+                .tag(Page.inbox)
+            NavigationStack { SharingView(record: record, hasTried: hasTried) }
+                .tabItem { Label("Sharing", systemImage: "heart.text.square") }
+                // Seen from the inbox too, when something is wrong.
+                .badge(needsAttention ? "!" : nil)
+                .tag(Page.sharing)
+        }
+    }
+}
+
+extension MemberRecord {
+    /// What waits for the person: surveys, a request and unread messages.
+    var newInInbox: Int { openRounds().count + (openRequest == nil ? 0 : 1) + unreadMessages.count }
+}
+
+struct InboxView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    let record: MemberRecord
+    @State private var answering: SurveyRound?
+    /// New when the page opened. Seeing them is what marks them read.
+    @State private var new: Set<String> = []
+
+    var body: some View {
+        let rounds = record.openRounds(), request = record.openRequest
+        List {
+            ForEach(rounds) { round in
+                Section { SurveyCard(round: round) { answering = round } } header: {
+                    if round.id == rounds.first?.id { Text("To do") }
+                }
+            }
+            if let request {
+                Section {
+                    NavigationLink { RequestView(record: record, request: request) } label: { RequestLabel(request: request) }
+                } header: {
+                    if rounds.isEmpty { Text("To do") }
+                }
+            }
+            ForEach(record.messages) { message in
+                Section {
+                    MessageRow(message: message, isNew: new.contains(message.id)).textSelection(.enabled)
+                } header: {
+                    if message.id == record.messages.first?.id { Text("Messages") }
+                }
+            }
+            if !record.doneRounds.isEmpty {
+                Section {
+                    NavigationLink { AnsweredSurveysView(record: record) } label: {
+                        Label("Answered surveys", systemImage: "checklist")
+                    }
+                }
+            }
+        }
+        .listSectionSpacing(.compact)
+        .overlay {
+            if rounds.isEmpty, request == nil, record.messages.isEmpty, record.doneRounds.isEmpty {
+                ContentUnavailableView(
+                    "Nothing here yet", systemImage: "tray",
+                    description: Text("Messages and surveys from \(record.business) show up here."))
+            }
+        }
+        .navigationTitle("Inbox")
+        .toolbar { ToolbarItem(placement: .primaryAction) { MoreMenu(record: record) } }
+        .refreshable { model.memberships.sync(record.id) }
+        .sheet(item: $answering) { SurveyView(record: record, round: $0) }
+        // Not in the background, where nobody sees what arrives.
+        .task(id: scenePhase == .active ? record.messages.first?.id : nil) {
+            guard scenePhase == .active, !record.unreadMessages.isEmpty else { return }
+            new.formUnion(record.unreadMessages.map(\.id))
+            await model.memberships.markMessagesRead(record.id)
+        }
+    }
+}
+
+struct SharingView: View {
+    @Environment(AppModel.self) private var model
+    let record: MemberRecord
+    let hasTried: Bool
+
+    var body: some View {
+        MemberConnectionView(id: record.id, title: "Sharing", top: AnyView(Group {
+            who
+            Section {
+                StatusCard(
+                    record: record, isSyncing: model.memberships.syncing.contains(record.id), hasTried: hasTried)
+            }
+        }))
+        .toolbar { ToolbarItem(placement: .primaryAction) { MoreMenu(record: record) } }
+    }
+
+    private var who: some View {
         Section {
             HStack(spacing: 12) {
                 MemberLogo(business: record.invitation.business)
@@ -66,9 +134,15 @@ struct HomeView: View {
             .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 4, trailing: 4))
         }
     }
+}
 
-    /// Out of the way: hardly anyone shares with two.
-    private var more: some View {
+/// Out of the way: hardly anyone shares with two.
+struct MoreMenu: View {
+    @Environment(AppModel.self) private var model
+    let record: MemberRecord
+    @State private var isAddingAnother = false
+
+    var body: some View {
         Menu {
             if model.memberships.connections.count > 1 {
                 Picker("Show", selection: Binding(get: { record.id }, set: { model.selectedID = $0 })) {
@@ -80,6 +154,7 @@ struct HomeView: View {
         } label: {
             Image(systemName: "ellipsis.circle").accessibilityLabel("More")
         }
+        .sheet(isPresented: $isAddingAnother) { AnotherCodeView() }
     }
 }
 
@@ -128,10 +203,6 @@ struct StatusCard: View {
         .listRowSeparator(.hidden)
         if [.silent, .nothing, .stuck].contains(status) {
             NavigationLink("How to fix it") { MemberAccessGuide(id: record.id) }.accessibilityIdentifier("home.fix")
-        } else if status == .paused || status == .overLimit {
-            NavigationLink(status == .paused ? "Resume" : "Choose what to share") { MemberConnectionView(id: record.id) }
-        } else if status == .ended || status == .sent {
-            Button("Remove", role: .destructive) { model.memberships.remove(record.id) }
         }
     }
 
@@ -208,28 +279,6 @@ struct MessageRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct MessagesView: View {
-    @Environment(AppModel.self) private var model
-    let id: UUID
-    /// New when the page opened. Opening it is what marks them read.
-    @State private var new: Set<String> = []
-
-    private var record: MemberRecord? { model.memberships.connections.first { $0.id == id } }
-
-    var body: some View {
-        List(record?.messages ?? []) { message in
-            Section { MessageRow(message: message, isNew: new.contains(message.id)).textSelection(.enabled) }
-        }
-        .listSectionSpacing(.compact)
-        .navigationTitle("Messages")
-        .navigationBarTitleDisplayMode(.inline)
-        .task(id: record?.messages.first?.id) {
-            new.formUnion(record?.unreadMessages.map(\.id) ?? [])
-            await model.memberships.markMessagesRead(id)
-        }
     }
 }
 

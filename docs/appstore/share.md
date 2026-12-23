@@ -121,10 +121,10 @@ HOW TO TRY IT (about 3 minutes, no account)
 1. Open the app and enter the code <<<REVIEW_CODE>>>. The business and its data are made up.
 2. The app shows who asks, for what, and where it goes. Tap Continue and type any name and email address.
 3. Answer the notification question and the Health sheet. Any answer works.
-4. The home screen shows the connection, a message, a survey and a request for more data. Answer the survey and tap Send.
+4. The Sharing tab shows the connection. The Inbox tab shows a message, a survey and a request for more data. Answer the survey and tap Send.
 5. "What you share" has Pause, the optional types, and Leave.
 
-On a device with no Health data, add a Weight entry in Apple Health and pull down on the home screen.
+On a device with no Health data, add a Weight entry in Apple Health and pull down on the Sharing tab.
 
 WHERE DATA GOES (5.1.1, 5.1.3)
 

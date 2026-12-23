@@ -8,8 +8,8 @@ struct RootView: View {
         @Bindable var model = model
         Group {
             if let record = model.connection {
-                // Its own stack each: a page of one is no page of another.
-                NavigationStack { HomeView(record: record) }.id(record.id)
+                // Its own pages each: a page of one is no page of another.
+                HomeView(record: record, hasTried: model.memberships.tried.contains(record.id)).id(record.id)
             } else if model.isReady {
                 NavigationStack { WelcomeView() }
             } else {

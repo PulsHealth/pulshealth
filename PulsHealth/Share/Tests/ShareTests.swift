@@ -68,6 +68,7 @@ final class ShareTests: XCTestCase {
         let id = try await joined(model)
         func record() throws -> MemberRecord { try XCTUnwrap(model.connections.first { $0.id == id }) }
         XCTAssertEqual(try record().unreadMessages.count, 2)
+        XCTAssertEqual(try record().newInInbox, 4, "With a survey and a request")
         await model.markMessagesRead(id)
         try await wait("Read") { model.connections.first?.unreadMessages.isEmpty == true }
 
