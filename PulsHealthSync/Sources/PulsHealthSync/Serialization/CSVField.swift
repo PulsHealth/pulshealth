@@ -9,7 +9,8 @@ import Foundation
 /// and `docs/export.md` promises that the on-device export of a dataset the
 /// server also serves is the same file. So a cell is quoted exactly when Go
 /// would quote it, a float has no exponent and no trailing zeros, and an
-/// instant is whole epoch milliseconds.
+/// instant is whole epoch milliseconds. (An on-device export can ask for
+/// readable dates instead: `ExportCSVDateFormat`.)
 ///
 /// Cells are written **verbatim**. A value beginning with `=`, `+`, `-` or `@`
 /// is a formula to a spreadsheet, and the server documents that as a caveat
@@ -70,6 +71,29 @@ enum CSVField {
     }
 
     static func epochMilliseconds(_ date: Date?) -> String { date.map(epochMilliseconds) ?? "" }
+
+    /// `2026-01-31 08:15:00` in the calendar's zone, floored to the second.
+    static func dateTime(_ date: Date, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        return "\(padded(parts.year, 4))-\(padded(parts.month))-\(padded(parts.day))"
+            + " \(padded(parts.hour)):\(padded(parts.minute)):\(padded(parts.second))"
+    }
+
+    /// `2026-01-31T08:15:00.000-08:00`: the same millisecond as
+    /// `epochMilliseconds`, in the calendar's zone. UTC is `+00:00`.
+    static func iso8601(_ date: Date, calendar: Calendar) -> String {
+        let milliseconds = Int64((date.timeIntervalSince1970 * 1_000).rounded(.down))
+        let fraction = Int(((milliseconds % 1_000) + 1_000) % 1_000)
+        let second = Date(timeIntervalSince1970: Double((milliseconds - Int64(fraction)) / 1_000))
+        let offset = calendar.timeZone.secondsFromGMT(for: second) / 60
+        return dateTime(second, calendar: calendar).replacingOccurrences(of: " ", with: "T")
+            + ".\(padded(fraction, 3))\(offset < 0 ? "-" : "+")\(padded(abs(offset) / 60)):\(padded(abs(offset) % 60))"
+    }
+
+    private static func padded(_ value: Int?, _ width: Int = 2) -> String {
+        let digits = String(value ?? 0)
+        return String(repeating: "0", count: max(0, width - digits.count)) + digits
+    }
 
     /// `1.5e-05` → `0.000015`; `1e+16` → `10000000000000000`.
     private static func expand(mantissa: Substring, exponent: Int) -> String {
