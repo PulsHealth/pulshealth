@@ -113,6 +113,7 @@ extension TypeKnowledge {
         "LossOfTaste": "Headache", "MemoryLapse": "Headache", "VaginalDryness": "Headache",
         "BleedingDuringPregnancy": "MenstrualFlow", "BleedingAfterPregnancy": "MenstrualFlow",
         "BleedingAfterMenopause": "MenstrualFlow", "HypertensionEvent": "HighHeartRateEvent",
+        "SleepApneaEvent": "HighHeartRateEvent",
     ].reduce(into: [String: String]()) {
         $0["HKCategoryTypeIdentifier" + $1.key] = "HKCategoryTypeIdentifier" + $1.value
     }

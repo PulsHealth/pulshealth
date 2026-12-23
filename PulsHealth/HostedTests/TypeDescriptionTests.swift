@@ -24,4 +24,10 @@ final class TypeDescriptionTests: XCTestCase {
             XCTAssertNotNil(UIImage(systemName: type.symbol), "\(type.identifier): \(type.symbol)")
         }
     }
+
+    /// Explore orders the groups itself, so a new one has to be added there.
+    @MainActor func testExploreListsEveryGroupOnce() {
+        XCTAssertEqual(ExploreView.groups.count, HealthTypeDescriptor.Group.allCases.count)
+        XCTAssertEqual(Set(ExploreView.groups), Set(HealthTypeDescriptor.Group.allCases))
+    }
 }
