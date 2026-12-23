@@ -393,9 +393,10 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `docs/setup-links.md`) goes, however it arrived, to `AppModel.offerSetup` and
   `SetupLinkReviewView`, never to the server fields. It is untrusted: until
   Continue nothing is applied, the server it names is not contacted (the
-  connection test sends it the token and device ID), the screen always shows
-  the host and "Not verified", and the link's own text is never
-  shown (an unknown type is counted, not printed). Routes are sent only when
+  connection test sends it the token and device ID), and the screen always shows
+  the host and "Not verified". The link's own words are its `name` and `message`,
+  cut to one plain line by `LinkText` and never shown without the host; anything
+  else is not shown (an unknown type is counted, not printed). Routes are sent only when
   the link asks for them. A link adds a server, or changes the one it already
   leads to: `SetupLinkReview.commit` starts from that connection's applied
   configuration or an empty one, so nobody's name
@@ -404,13 +405,26 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   additive. `https://pulshealth.com/setup/` (`site/src/lib/setup-link.ts`, the
   same rules in TypeScript) reads the link after the `#` in the browser and must
   stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
+- **An invitation is a user and a token of its own, and never the owner's.**
+  Settings → Request data (`RequestDataView.swift`, `server/ingest/invitations.go`,
+  `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
+  setup link, or a one-time link. `PULS_TOKEN` can write as anyone, so the phone's own token never
+  goes into a link. `mayInvite` decides both who is told of the feature and who
+  may use it: the shared token or a non-invited device token of the default user.
+  An invited token is bound to the first `deviceID` that uploads
+  (`bindInvitation`, in the batch's transaction) and reads no routes. GPS routes
+  are never asked for unless the owner switches them on. The app keeps the
+  link nowhere, and there is no list of people on purpose: `make devices` revokes.
+  The PulsHealth server as a destination makes a collection instead, and "A file"
+  a `puls://request` link.
 - **A one-time link is never a pairing.** `puls://once` (`OneTimeLink`; page
   `pulshealth.com/once/`) has a host of its own because older apps ignore unknown
   items and would sync for good; `PairingPayload.parse` must keep refusing it.
   `OneTimeSender` is an export with a server at the end and follows the export
   invariant above: a throwaway engine, own state under `PulsHealthCopies` in the
   temporary directory (cleared at launch and on `discard`), no profile, no
-  deletions, a random device ID. `OneTimeModel` must not reach the app's engine or
+  deletions, a device ID made of this phone and that link (the same link opened
+  again must be the same device, or an invited token refuses it). `OneTimeModel` must not reach the app's engine or
   configuration. Export's plan limits apply (any types, Free's last 30 days),
   clipped on screen before Continue. `SentCopies` keeps server, dates and types,
   never a reading or token; the privacy policy says so. `/once/` and

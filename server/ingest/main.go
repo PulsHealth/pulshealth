@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -129,6 +130,10 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	allowInvitations, err := parseBoolEnv("PULS_INVITATIONS", os.Getenv("PULS_INVITATIONS"), true)
+	if err != nil {
+		return err
+	}
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
 		return errors.New("DATABASE_URL must be set")
@@ -164,6 +169,9 @@ func run(logger *slog.Logger) error {
 	srv := newServer(store, store, token, allowShared, trustProxyHeaders, logger)
 	srv.lifetime = lifetime
 	srv.collectionKeys = collectionKeys
+	if allowInvitations {
+		srv.inviter = store
+	}
 	srv.batchSlots = make(chan struct{}, maxInflightBatches(os.Getenv("PULS_MAX_INFLIGHT_BATCHES")))
 	logAuthMode(logger, allowShared)
 	logger.Info("auth failure limiting",
@@ -296,7 +304,10 @@ type Server struct {
 	// collectionKeys verify the tokens of people who joined a business's
 	// collection (PULS_COLLECTION_KEYS, collection_keys.go).
 	collectionKeys []string
-	log            *slog.Logger
+	// inviter makes the owner's invitations (invitations.go); nil
+	// when PULS_INVITATIONS=false.
+	inviter inviter
+	log     *slog.Logger
 
 	// Per-client-IP token bucket charged by failed authentications only
 	// (see ratelimit.go).
@@ -337,9 +348,10 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /v1/stats", s.auth(s.handleStats))
 	mux.HandleFunc("GET /v1/digest", s.auth(s.handleDigest))
 	mux.HandleFunc("GET /v1/uuids", s.auth(s.handleUUIDs))
-	mux.HandleFunc("GET /v1/routes", s.auth(s.handleRoutes))
-	mux.HandleFunc("GET /v1/routes/{uuid}", s.auth(s.handleRoute))
-	mux.HandleFunc("GET /v1/routes/{uuid}/metrics", s.auth(s.handleRouteMetrics))
+	mux.HandleFunc("GET /v1/routes", s.notInvited(s.handleRoutes))
+	mux.HandleFunc("GET /v1/routes/{uuid}", s.notInvited(s.handleRoute))
+	mux.HandleFunc("GET /v1/routes/{uuid}/metrics", s.notInvited(s.handleRouteMetrics))
+	mux.HandleFunc("POST /v1/invitations", s.ownerOnly(s.handleInvite))
 	mux.HandleFunc("GET /v1/capabilities", s.auth(s.handleCapabilities))
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	return mux
@@ -443,6 +455,7 @@ func (s *Server) handleBatch(w http.ResponseWriter, r *http.Request) {
 	batch.Header.UserID = userID
 	if p, ok := principalFrom(r.Context()); ok {
 		batch.Header.DeviceTokenID = p.tokenID
+		batch.Header.Invited = p.invited
 	}
 
 	// Wake correlation: the iOS wake that produced this upload (HTTP headers, like
@@ -471,6 +484,13 @@ func (s *Server) handleBatch(w http.ResponseWriter, r *http.Request) {
 	insertStart := time.Now()
 	res, err := s.store.InsertBatch(insertCtx, batch, cr.n)
 	insertDur := time.Since(insertStart)
+	if errors.Is(err, errTokenOnOtherDevice) {
+		s.log.Warn("invitation used from a second device",
+			"batch_id", batch.Header.BatchID, "token_id", batch.Header.DeviceTokenID)
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": err.Error()})
+		s.recordBatchRejection(r, http.StatusForbidden, "identity", err.Error(), cr.n)
+		return
+	}
 	if err != nil {
 		s.log.Error("batch insert failed",
 			"batch_id", batch.Header.BatchID, "type", batch.Header.Type, "err", err.Error())
@@ -830,10 +850,14 @@ func intParam(value, name string) (int, error) {
 // it uploads anything. It sits behind bearer auth on purpose: the app's "Test
 // connection" step uses it to validate URL and token together, and a 401
 // here is the earliest possible signal of a mistyped token.
-func (s *Server) handleCapabilities(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) handleCapabilities(w http.ResponseWriter, r *http.Request) {
+	features := capabilityFeatures
+	if p, ok := principalFrom(r.Context()); ok && s.mayInvite(p) {
+		features = append(slices.Clone(features), featureInvitations)
+	}
 	writeJSON(w, http.StatusOK, capabilities{
 		ProtocolVersions: supportedProtocolVersions,
-		Features:         capabilityFeatures,
+		Features:         features,
 		Server:           "puls-ingest",
 		Version:          serverVersion(),
 	})

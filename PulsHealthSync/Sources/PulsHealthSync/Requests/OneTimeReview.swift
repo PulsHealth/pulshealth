@@ -63,7 +63,10 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
 
     // MARK: - What it says
 
-    public static let title = "Send a copy of your data to this server?"
+    /// As on a setup link, a name is only what the link's author typed.
+    public var title: String {
+        link.payload.name.map { "Send a copy of your data to \($0)?" } ?? "Send a copy of your data to this server?"
+    }
     /// A setup link's, without the stopping: one copy ends by itself.
     public static let agreement = SetupLinkReview.agreementToSend
 

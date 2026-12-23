@@ -104,10 +104,10 @@ struct ExportView: View {
         let aggregates = HealthTypeCatalog.all.filter { aggregated.contains($0.identifier) }.map(\.displayName)
         return Section("Data") {
             NavigationLink { RawSamplesPicker(scope: .export) } label: {
-                dataRow("Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
+                ChosenDataRow(title: "Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
             }
             NavigationLink { AggregatesPicker(scope: .export) } label: {
-                dataRow("Aggregates", names: aggregates, symbol: "chart.bar.fill", color: .orange)
+                ChosenDataRow(title: "Aggregates", names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
             NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
         }
@@ -133,25 +133,6 @@ struct ExportView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(included ? "On" : "Off").foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
-    }
-
-    private func dataRow(_ title: String, names: [String], symbol: String, color: Color) -> some View {
-        HStack(spacing: 14) {
-            TypeIcon(symbol: symbol, color: color, size: .small)
-            rowLayout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                    if !names.isEmpty {
-                        Text(names.prefix(3).joined(separator: ", ")
-                            + (names.count > 3 ? " and \(names.count - 3) more" : ""))
-                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if names.isEmpty { Text("Choose").foregroundStyle(.secondary) }
             }
         }
         .padding(.vertical, 2)

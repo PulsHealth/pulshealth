@@ -282,8 +282,8 @@ Sources/
 │                         config or the export's draft (AggregateScope); a
 │                         chosen type in Aggregates has a menu of what
 │                         HealthKit allows for it (several may be ticked;
-│                         More Options… opens its page). Ask for data uses it
-│                         with one amount per type.
+│                         More Options… opens its page). Request data uses it
+│                         for both, with each type's daily value.
 ├── ExportModel.swift     @MainActor @Observable, owned by AppModel: the draft
 │                         (types, aggregates, workout switches, range, format,
 │                         zip — with an initially empty selection), the run
@@ -441,11 +441,12 @@ Sources/
 │                         Pairing Code" row built on the system PasteButton.
 ├── LinkReviewParts.swift  What the reviews of a setup link, a one-time link and
 │                         a data request share: who asks, the rows, Continue.
+├── Sharing/RequestDataView.swift, RequestDraft.swift, RequestLinkView.swift
+│                         Settings → Request data: asking someone for their
+│                         data, and the link to send them.
 ├── Requests/FileRequestReview.swift, RequestReviewParts.swift
 │                         A request for a file: its review, the file being made,
 │                         and what became of it.
-├── Requests/AskForDataView.swift  Asking someone for data, once or ongoing, and
-│                         the link to send them.
 ├── Sharing/CollectionReviewView.swift  An invitation to share through
 │                         PulsHealth: its review and what it agrees to.
 ├── Requests/OneTimeModel.swift, OneTimeViews.swift
@@ -536,6 +537,23 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   access and starts the backfill; a failure leaves every connection and any
   edits as they were, with the reason on the screen. During first run it also
   ends the flow. A link and a pairing prompt share one "first link wins" rule.
+- **Requesting data.** Settings → Request data (`RequestDataView`) makes a link
+  for someone else: **Sync** or **One time**, the data, the destination, and
+  optionally a name and a message. The draft (`RequestDraft`) lives in memory
+  until there is a link. The destination decides what kind of link it is:
+
+  | Destination | Sync | One time |
+  |---|---|---|
+  | A server of theirs that advertises `invitations` (`ServerModel.canInvite`) | setup link | one-time link |
+  | PulsHealth server | an ongoing [data request](../docs/collection-requests.md); needs an account | not offered |
+  | A file | not offered | a [`puls://request`](../docs/requests.md) link; no server is asked |
+
+  For their own server it makes a user and a token first
+  (`ServerAPIClient.invite()`), so the phone's own token is never in a link. GPS
+  routes are off until switched on. If the owner revokes the token, the other
+  phone's page reads "No longer accepted" (`ServerModel.isRefused`). Launch with
+  `-PulsPreviewRequestData YES` in a debug simulator build to see the screens over
+  a made-up server.
 - **One-time links.** `puls://once?…` ([`docs/setup-links.md`](../docs/setup-links.md#one-time-links))
   asks for one copy for fixed dates. `OneTimeModel` holds it from the review to
   the end and knows neither the app's engine nor its configuration, so the
@@ -770,10 +788,8 @@ values or type identifiers are stored there, and nothing is sent to analytics.
 
 ## Data Requests
 
-Ask for data (`Requests/AskForDataView.swift`) starts with Once or Ongoing. Once
-makes a link and QR code that hold the whole request for a file; Ongoing makes a
-request that PulsHealth collects, with an end date or none, and needs an account.
-Both share one draft (`ConnectionDraft`). A `puls://request` link opens
+Settings → Request data makes these too: see "Requesting data" above.
+A `puls://request` link opens
 `FulfillDataRequestView`: a switch per type, the dates and where the file goes,
 then Create File (share sheet) or Continue (sends it to the server the request
 names). A file with something missing is sent only on Send What's There. See

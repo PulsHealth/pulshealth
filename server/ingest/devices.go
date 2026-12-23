@@ -45,6 +45,11 @@ type deviceToken struct {
 	CreatedAt   time.Time
 	RevokedAt   *time.Time
 	LastSeenAt  *time.Time
+	// Invited marks a token made by an invitation (invitations.go).
+	Invited bool
+	// BoundDevice is the device an invitation belongs to, empty until its
+	// first upload.
+	BoundDevice string
 }
 
 func (d deviceToken) active() bool { return d.Status == "active" }
@@ -90,15 +95,15 @@ func (st *Store) ResolveDeviceToken(ctx context.Context, hash []byte) (deviceTok
 	var d deviceToken
 	err := st.pool.QueryRow(ctx, `
 		WITH t AS (
-			SELECT id, user_id, status, token_prefix, last_seen_at
+			SELECT id, user_id, status, token_prefix, last_seen_at, invited, bound_device_id
 			FROM device_tokens WHERE token_hash = $1
 		), touch AS (
 			UPDATE device_tokens d SET last_seen_at = now() FROM t
 			WHERE d.id = t.id AND t.status = 'active'
 			  AND (t.last_seen_at IS NULL OR t.last_seen_at < now() - interval '60 seconds')
 		)
-		SELECT id, user_id, status, token_prefix FROM t`, hash).
-		Scan(&d.ID, &d.UserID, &d.Status, &d.TokenPrefix)
+		SELECT id, user_id, status, token_prefix, invited, coalesce(bound_device_id, '') FROM t`, hash).
+		Scan(&d.ID, &d.UserID, &d.Status, &d.TokenPrefix, &d.Invited, &d.BoundDevice)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return deviceToken{}, errTokenNotFound
 	}

@@ -1,0 +1,140 @@
+import XCTest
+
+/// Asking someone for data from Settings, over a made-up server
+/// (`RequestDataPreview`), and what they see. Every screen is kept as a picture.
+@MainActor
+final class RequestDataScreensTests: XCTestCase {
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        Thread.sleep(forTimeInterval: 1) // Let a transition finish first.
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name; picture.lifetime = .keepAlways; add(picture)
+    }
+
+    private func says(_ text: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func choose(_ category: String, _ type: String, on page: String, in app: XCUIApplication, capturing: Bool = false) {
+        XCTAssertTrue(app.navigationBars[page].waitForExistence(timeout: 5))
+        let row = app.buttons[category].firstMatch
+        for _ in 0..<5 where !row.exists || !row.isHittable { app.swipeUp() }
+        row.tap()
+        let choice = app.buttons[type].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !choice.isHittable { app.swipeUp() }
+        choice.tap()
+        XCTAssertTrue(choice.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        if capturing { capture(app, page) }
+        app.navigationBars[page].buttons["BackButton"].tap()
+    }
+
+    func testRequestingDataFromSettings() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsPreviewRequestData", "YES", "-onboardingCompleted", "YES"]
+        app.launch()
+        let request = app.buttons["settings.requestData"]
+        XCTAssertTrue(request.waitForExistence(timeout: 15))
+        capture(app, "Settings")
+        request.tap()
+
+        let create = app.buttons["requestData.continue"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5))
+        XCTAssertFalse(create.isEnabled, "there is nothing to ask for yet")
+        capture(app, "Request data, empty")
+        app.buttons["requestData.raw"].tap()
+        choose("Heart", "Heart Rate", on: "Raw Samples", in: app, capturing: true)
+        app.buttons["requestData.aggregates"].tap()
+        choose("Activity", "Steps", on: "Aggregates", in: app, capturing: true)
+        XCTAssertTrue(says("one total a day", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(create.isEnabled, "the rest is optional")
+
+        app.buttons["requestData.destination"].tap()
+        XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
+        XCTAssertTrue(says("puls.home.example", in: app).exists)
+        XCTAssertTrue(says("PulsHealth server", in: app).exists)
+        XCTAssertTrue(says("Another server", in: app).exists)
+        capture(app, "Destination")
+        app.navigationBars["Destination"].buttons["BackButton"].tap()
+
+        let name = app.textFields["Your name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Sam\n")
+        capture(app, "Request data, filled in")
+        create.tap()
+        XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.images["PulsHealth request QR code"].exists)
+        XCTAssertTrue(app.buttons["requestLink.share"].isHittable)
+        XCTAssertTrue(app.buttons["Share QR Code"].isHittable)
+        capture(app, "Request link")
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+    }
+
+    func testAskingForOneCopy() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsPreviewRequestData", "YES", "-onboardingCompleted", "YES"]
+        app.launch()
+        let request = app.buttons["settings.requestData"]
+        XCTAssertTrue(request.waitForExistence(timeout: 15))
+        request.tap()
+        let once = app.buttons["One time"]
+        XCTAssertTrue(once.waitForExistence(timeout: 5))
+        once.tap()
+        XCTAssertTrue(says("Through", in: app).waitForExistence(timeout: 5))
+        app.buttons["requestData.raw"].tap()
+        choose("Heart", "Heart Rate", on: "Raw Samples", in: app)
+        capture(app, "Request data, one time")
+
+        app.buttons["requestData.destination"].tap()
+        XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
+        XCTAssertFalse(says("PulsHealth server", in: app).exists, "it takes no single copies")
+        capture(app, "Destination, one time")
+        app.buttons["A file"].firstMatch.tap()
+        let format = says("Format", in: app)
+        XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
+        for _ in 0..<5 where !format.exists || !format.isHittable { app.swipeUp() }
+        XCTAssertTrue(format.exists)
+        capture(app, "Request data, a file")
+        app.buttons["requestData.continue"].tap()
+        XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
+        capture(app, "Request link, a file")
+    }
+
+    func testTheOtherPersonSeesWhoAsksForACopy() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "sync", "-onboardingCompleted", "YES"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 15))
+        if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
+        // Recent days, so that every plan can send them whenever this runs.
+        let day = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
+        let from = Date(timeIntervalSinceNow: -14 * 86_400).formatted(day)
+        let to = Date(timeIntervalSinceNow: -86_400).formatted(day)
+        app.open(try XCTUnwrap(URL(string: "puls://once?url=https%3A%2F%2Fpuls.home.example&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierHeartRate"
+            + "&from=\(from)&to=\(to)&name=Sam&message=For%20our%20running%20challenge")))
+        XCTAssertTrue(app.staticTexts["Send a copy of your data to Sam?"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["puls.home.example"].isHittable)
+        XCTAssertTrue(says("For our running challenge", in: app).exists)
+        capture(app, "The other person's screen, one time")
+        app.navigationBars["Request"].buttons["Cancel"].tap()
+    }
+
+    func testTheOtherPersonSeesWhoAsksAndTheServer() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "sync", "-onboardingCompleted", "YES"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 15))
+        if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
+        app.open(try XCTUnwrap(URL(string: "puls://pair?url=https%3A%2F%2Fpuls.home.example&token=synthetic-test-token"
+            + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierHeartRate"
+            + "&daily=HKQuantityTypeIdentifierStepCount&name=Sam&message=For%20our%20running%20challenge")))
+        XCTAssertTrue(app.staticTexts["Send your data to Sam?"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["puls.home.example"].isHittable, "a name never stands in for the address")
+        XCTAssertTrue(says("Not verified", in: app).isHittable)
+        XCTAssertTrue(says("For our running challenge", in: app).exists)
+        capture(app, "The other person's screen")
+        app.navigationBars["Request"].buttons["Cancel"].tap()
+    }
+}

@@ -46,6 +46,8 @@ puls://pair?url=…&token=…&user=…&types=…&daily=…&workouts=…
 | `types` | no | Type identifiers, separated by commas. Each reading is sent as it was recorded. |
 | `daily` | no | Type identifiers, separated by commas. Each is sent as one value a day: a total for types that add up, such as steps, and an average for the rest, such as weight. |
 | `workouts` | no | `enhanced` for heart rate, pace, splits and the rest of a workout's detail, `routes` for GPS routes, or both separated by a comma. Only with `HKWorkoutTypeIdentifier` in `types`. |
+| `name` | no | Who is asking, up to 60 characters. The screen's title uses it. |
+| `message` | no | A line for the person, up to 300 characters. Shown in quotation marks. |
 
 Percent-encode every value. A link with neither `types` nor `daily` is an
 ordinary pairing link.
@@ -75,6 +77,12 @@ their own, you can stop one phone without touching the others.
   [sync protocol](protocol/README.md) works. Create the UUID and the token when
   you invite someone, and answer 403 when a token arrives with another
   `X-User-ID`.
+- **From the app.** In **Settings → Request data**, choose the data and your
+  server, and tap **Create Link**. The app has the server make the user and the
+  token, and shows a QR code and a link to share. The link works for the first
+  iPhone that sends data with it. To stop it, revoke its token on the server. It
+  needs a server that offers it ([server README](../server/README.md#tokens),
+  "Invitations").
 - **The PulsHealth server stack.** Issue a
   [device token](../server/README.md#tokens) for a new UUID and add the data to
   the link it prints:
@@ -93,8 +101,10 @@ browser: it is not sent to pulshealth.com, and that page loads no analytics.
 ## What the person sees
 
 - Your server's address, marked "Not verified", because PulsHealth does not
-  check who runs it. The app never shows a name or a message from the link,
-  because anyone can write one. Tell people the address to expect.
+  check who runs it. If the link has a `name`, the screen asks "Send your data to
+  Sam?", still with the address below it: anyone can write a name, so tell people
+  the address to expect. A `message` is shown in quotation marks. Both are cut to
+  one line of plain text.
 - Each type, with how much of it is sent, and a switch to leave it out. GPS
   routes have a switch of their own.
 - The start date: 30 days back for a new server.
@@ -130,8 +140,8 @@ Allow for four things:
   access was refused, so the data is simply missing.
 - **The Free plan sends up to five types** to all of a person's servers together,
   counting a type once however and wherever it is sent, and the last 30 days. A
-  link that goes past that shows them how many to switch off, or they can
-  upgrade.
+  link that goes past that opens with five types switched on. They can choose
+  others, or upgrade to send them all.
 - **Sending a link again changes the selection.** For a server and user they
   already have, Continue replaces the token and the chosen data, and keeps the
   progress so far. A link with another user ID is a connection of its own, even
@@ -175,7 +185,7 @@ required, and there are two more:
 
 1. The same connection test as for a setup link.
 2. Ordinary batches ([protocol](protocol/README.md)), under a device ID made up
-   for this copy. They hold no `profile` line and no deletions.
+   for this link. The same iPhone has the same one if it opens the link again. They hold no `profile` line and no deletions.
 
 **The protocol has no "finished" message.** The app shows the person when your
 server has confirmed everything. If the upload is interrupted, they can continue
@@ -185,7 +195,9 @@ under the same ID each time, so a receiver that follows the protocol stores it
 once.
 
 Use a separate token for each link and switch it off when you have the copy.
-Until then the link works for anyone who holds it.
+Until then the link works for anyone who holds it, unless it came from
+**Settings → Request data**: such a link works only on the first iPhone that
+sends data with it.
 
 The person keeps a line in the app's connection history: your server's address,
 the date, the days and the types. Removing it there does not delete anything from

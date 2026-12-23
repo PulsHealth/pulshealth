@@ -23,8 +23,7 @@ import Foundation
 ///
 /// **It is a request, never a setting.** The link is untrusted input, so what
 /// it asks for is only ever shown (`SetupLinkReview`) until the person agrees.
-/// The app also never shows the link's own words: an identifier it does not
-/// know is counted, not printed.
+/// An identifier the app does not know is counted, not printed.
 public struct SetupSelection: Sendable, Equatable {
     /// Types whose readings are sent as recorded.
     public let rawTypes: Set<String>
@@ -50,6 +49,21 @@ public struct SetupSelection: Sendable, Equatable {
         self.includesEnhancedWorkouts = includesEnhancedWorkouts
         self.includesRoutes = includesRoutes
         self.unavailableCount = unavailableCount
+    }
+
+    /// How much of a type is sent, in words: "Every reading, and one total a day".
+    public func detail(for identifier: String) -> String {
+        let daily = dailyTypes.contains(identifier)
+            ? AggregateConfig.dailyDefault(for: identifier).map {
+                "one \($0.function.plainName.lowercased()) a day"
+            } : nil
+        let raw: String? = !rawTypes.contains(identifier) ? nil
+            : identifier != HealthTypeCatalog.workoutIdentifier ? "every reading"
+            : includesEnhancedWorkouts
+                ? "each workout, with heart rate, pace and splits"
+                : "each workout’s type, time, distance and energy"
+        let text = [raw, daily].compactMap { $0 }.joined(separator: ", and ")
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 
     /// Every type the selection reads, once: what Free's limit counts.

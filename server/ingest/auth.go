@@ -56,6 +56,10 @@ type principal struct {
 	tokenID     int64
 	tokenPrefix string
 	shared      bool
+	// invited marks a token that came with an invitation (invitations.go).
+	invited bool
+	// boundDevice is the device that invitation belongs to, once it has one.
+	boundDevice string
 }
 
 // tokenResolver is the one Store method the middleware needs, kept apart
@@ -90,6 +94,7 @@ var (
 	rejectUnauthorized = &authRejection{status: http.StatusUnauthorized, body: "unauthorized", charge: true}
 	rejectUnavailable  = &authRejection{status: http.StatusServiceUnavailable, body: "authentication unavailable"}
 	rejectUserMismatch = &authRejection{status: http.StatusForbidden, body: "X-User-ID does not match the token's user"}
+	rejectOtherDevice  = &authRejection{status: http.StatusForbidden, body: errTokenOnOtherDevice.Error()}
 )
 
 // auth gates every /v1 route on a bearer token, and gates the token check
@@ -168,7 +173,8 @@ func (s *Server) authenticate(ctx context.Context, header, claimedUser string) (
 		s.log.Warn("revoked device token presented", "token_id", d.ID, "token_prefix", d.TokenPrefix)
 		return principal{}, rejectUnauthorized
 	}
-	return principal{userID: d.UserID, tokenID: d.ID, tokenPrefix: d.TokenPrefix}, nil
+	return principal{userID: d.UserID, tokenID: d.ID, tokenPrefix: d.TokenPrefix,
+		invited: d.Invited, boundDevice: d.BoundDevice}, nil
 }
 
 // resolveUser settles which user the request acts as. The shared token keeps
@@ -186,6 +192,13 @@ func (s *Server) resolveUser(p principal, r *http.Request) (string, *authRejecti
 		return header, nil
 	}
 	if header == "" || strings.EqualFold(header, p.userID) {
+		// The app names its device when it tests a link, so a second phone
+		// learns there that the invitation is taken. A batch says it in its
+		// header, where bindInvitation has the last word.
+		if device := r.Header.Get("X-Device-ID"); p.boundDevice != "" && device != "" && device != p.boundDevice {
+			s.log.Warn("invitation used from a second device", "token_id", p.tokenID, "path", r.URL.Path)
+			return "", rejectOtherDevice
+		}
 		return p.userID, nil
 	}
 	s.log.Warn("X-User-ID does not match the token's user",

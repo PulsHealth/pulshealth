@@ -23,8 +23,10 @@ struct SetupLinkReviewView: View {
         NavigationStack {
             List {
                 Group {
-                    LinkHeader(server: review.serverLabel, title: SetupLinkReview.title)
+                    LinkHeader(server: review.serverLabel, title: review.title)
+                    LinkMessage(message: review.payload.message)
                     LinkNotices(notices: review.notices)
+                    planSection
                     LinkDataSection(review: review, edit: model.editSetup)
                     detailsSection
                     LinkPrivacyRow(identifier: "setupLink.privacy", isPresented: $showsPrivacyDetails)
@@ -34,7 +36,7 @@ struct SetupLinkReviewView: View {
             .contentMargins(.top, 0, for: .scrollContent)
             // The bar can end exactly where a row does, hiding that there is more.
             .scrollIndicatorsFlash(onAppear: true)
-            .navigationTitle("Setup link")
+            .navigationTitle("Request")
             .navigationBarTitleDisplayMode(.inline)
             .linkPrivacyDetails(isPresented: $showsPrivacyDetails, notes: review.privacyNotes)
             .toolbar {
@@ -51,6 +53,20 @@ struct SetupLinkReviewView: View {
             }
         }
         .interactiveDismissDisabled(model.isAcceptingSetup)
+        // Pro was bought from here, or was only now confirmed.
+        .onChange(of: policy) { _, policy in model.editSetup { $0.fit(to: policy) } }
+    }
+
+    /// Five are switched on already, so this is only how to get the rest.
+    @ViewBuilder private var planSection: some View {
+        if let notice = review.planNotice {
+            Section {
+                NavigationLink { ProView(context: .syncTypes) } label: {
+                    LabeledContent(notice) { Text("See Pro").foregroundStyle(.tint) }
+                }
+                .accessibilityIdentifier("setupLink.plan")
+            }
+        }
     }
 
     // MARK: - From when, and what the plan allows
@@ -60,7 +76,7 @@ struct SetupLinkReviewView: View {
             LabeledContent("Starts from") {
                 Text(startDate, format: .dateTime.day().month(.wide).year())
             }
-            if review.typesOverLimit(policy) > 0 {
+            if review.typesOverLimit(policy) > 0, review.planNotice == nil {
                 NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
             }
         } footer: {
