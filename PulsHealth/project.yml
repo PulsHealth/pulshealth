@@ -178,6 +178,10 @@ targets:
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.background-delivery: true
+        # Invitation and help links iOS opens here instead of in the browser. The
+        # server's file names this app's team, so in a fork this does nothing.
+        com.apple.developer.associated-domains:
+          - applinks:app.pulshealth.com
     info:
       path: Share/Info.plist
       properties:

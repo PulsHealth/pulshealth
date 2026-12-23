@@ -58,6 +58,20 @@ final class ShareTests: XCTestCase {
         }
     }
 
+    /// With the app installed, iOS hands it the web address itself
+    /// (`associated-domains` in project.yml), not the `pulsshare://` link.
+    func testAWebAddressOpensWhatItsLinkWould() async throws {
+        let app = AppModel(memberships: model(), directory: directory.appending(path: "HealthAccess"))
+        for other in ["https://example.com/join/7KQ2M4XY", "https://app.pulshealth.com/account"] {
+            await app.open(try XCTUnwrap(URL(string: other)))
+        }
+        XCTAssertNil(app.memberships.offer)
+        XCTAssertNil(app.linkProblem)
+        await app.open(try XCTUnwrap(URL(string: "https://app.pulshealth.com/join/7KQ2M4XY")))
+        XCTAssertEqual(app.memberships.offer?.code, "7KQ2M4XY")
+        app.memberships.close()
+    }
+
     func testTheSchemeIsRegistered() throws {
         let types = try XCTUnwrap(Bundle.main.infoDictionary?["CFBundleURLTypes"] as? [[String: Any]])
         XCTAssertEqual(types.compactMap { $0["CFBundleURLSchemes"] as? [String] }, [[MemberLink.shareScheme]])

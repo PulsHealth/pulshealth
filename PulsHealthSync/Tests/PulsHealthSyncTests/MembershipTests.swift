@@ -193,6 +193,7 @@ private struct Phone {
         #expect(try parse(" https://App.Example.test/join/7kq2-m4xy/ ") == invitation)
         #expect(try parse("puls://join?code=7KQ2M4XY&host=app.example.test") == invitation)
         #expect(try parse("puls://fix?code=ABCD1234") == .fix)
+        #expect(try parse("https://app.example.test/fix/ABCD1234") == .fix)
         #expect(try parse("pulsshare://join?code=7KQ2M4XY&host=app.example.test") == invitation)
         #expect(try parse("pulsshare://fix?code=ABCD1234") == .fix)
         #expect(MemberLink.typed("7kq2-m4xy", host: "app.example.test") == invitation)
@@ -202,7 +203,7 @@ private struct Phone {
     @Test func leavesOtherLinksToWhoeverReadsThem() throws {
         for text in [
             "", "puls://pair?url=x", "https://gym.test/join/7KQ2M4XY", "http://app.example.test/join/7KQ2M4XY",
-            "https://app.example.test/", "https://app.example.test/join/7KQ2M4XY/more",
+            "https://app.example.test/", "https://gym.test/fix/ABCD1234", "https://app.example.test/join/7KQ2M4XY/more",
         ] {
             #expect(try parse(text) == nil, "\(text)")
         }

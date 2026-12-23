@@ -6,6 +6,7 @@ import Foundation
 /// ```
 /// https://app.pulshealth.com/join/7KQ2M4XY
 /// puls://join?code=7KQ2M4XY&host=app.pulshealth.com
+/// https://app.pulshealth.com/fix/…
 /// puls://fix?code=…
 /// ```
 ///
@@ -54,9 +55,9 @@ public enum MemberLink: Sendable, Equatable {
             return .join(host: server, code: code)
         case "https":
             let path = parts.path.split(separator: "/")
-            guard path.count == 2, path[0] == "join", parts.port == nil, parts.user == nil, trusts(host) else {
-                return nil
-            }
+            guard path.count == 2, parts.port == nil, parts.user == nil, trusts(host) else { return nil }
+            if path[0] == "fix" { return .fix }
+            guard path[0] == "join" else { return nil }
             guard let code = normalized(String(path[1])) else { throw .incomplete }
             return .join(host: host, code: code)
         default:

@@ -169,7 +169,8 @@ HealthKit background delivery and "processing" send new readings.
 1. The website's side is live: short codes, messages, surveys, requests
    (`docs/business.md`), and the privacy policy with "PulsHealth Share".
 2. Make the sample business, and join it once with the build that goes to Apple.
-3. Create the App ID with HealthKit and background delivery, and the record.
+3. Create the App ID with HealthKit, background delivery and associated domains,
+   and the record.
 4. Select the scheme `PulsHealthShare`, archive, and note commit, version and
    build in the [Release record](README.md#release-record).
 5. Screenshots: five cards, iPhone 6.9 inch only (the app is not made for iPad), from
