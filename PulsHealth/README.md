@@ -247,6 +247,17 @@ Sources/
 │   │                       Exercise or Stand against its goal over 30 days or
 │   │                       a year. Read live, never stored
 │   │                       (`HealthExplorer.activityRings`).
+│   ├── LiveReadings.swift  Shared by the five pages below, which draw the
+│   │                       readings themselves: a year of one type read live
+│   │                       each time the page opens, never stored.
+│   ├── SleepNightsView.swift  Sleep Stages: each night stacked by stage, by
+│   │                       the server's rule for a night (`SleepNight`).
+│   ├── WorkoutsView.swift  Workouts: time per week, and the newest ones.
+│   ├── MoodView.swift      State of Mind: how pleasant, and which feelings.
+│   ├── ECGView.swift       ECG: the newest recordings with Apple's own
+│   │                       result; PulsHealth adds no reading of its own.
+│   ├── BloodPressureView.swift  Blood pressure: both numbers in one chart, on
+│   │                       the Systolic and the Diastolic page.
 │   ├── TypeDescriptions.swift  The sentence under each type's title, one
 │   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page

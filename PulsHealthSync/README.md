@@ -658,7 +658,10 @@ but has no file for.
 
 `HealthExplorer` answers "what is in here?" for one catalog type before anyone
 decides to sync or export it — the read-only layer behind a type-browser
-screen. It owns a plain `HKHealthStore` and returns numbers, never samples.
+screen. It owns a plain `HKHealthStore` and returns numbers, never samples. For the
+types a profile does not suit it reads the few fields a page draws:
+`sleepNights`, `workoutReadings`, `moodReadings`, `ecgReadings` and
+`bloodPressureReadings`.
 
 ```swift
 let explorer = HealthExplorer()
