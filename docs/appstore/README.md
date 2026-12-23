@@ -11,6 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
+| [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (41): setup links and the new store listing. Not submitted. |
 | [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Released 2026-12-12. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
 | [`2.4-copy.md`](2.4-copy.md) | Release notes and reviewer walkthrough for the replacement 2.4 (33) submission. |
@@ -149,7 +150,7 @@ account, the signing team, a real device or personal contact details.
       its email and password in App Store Connect's sign-in fields
       ([`review-notes.md`](review-notes.md) § Before you submit).
 - [x] Optional backend omitted from the saved reviewer notes; no throwaway
-      instance is required. If adding the YOUR OWN DATABASE block: stand up the
+      instance is required. If adding the YOUR OWN SERVER block: stand up the
       throwaway instance following [`review-backend.md`](review-backend.md),
       and verify it from off-network (`/healthz` and `/v1/capabilities`).
       Without it, delete that block from the notes.
@@ -241,6 +242,14 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
+### 2.7 (40) internal TestFlight (2026-12-21)
+
+Built from `52de217` on the unmerged setup-link branch (#507), with the version
+and build passed on the command line, and uploaded for internal TestFlight
+testing only. It cannot be submitted to the App Store. The candidate for the
+store is 2.7 (41); see [2.7-copy.md](2.7-copy.md). **The next upload must use
+build 41 or higher.**
+
 ### 2.6 (39) released (2026-12-12)
 
 Apple's review-complete email arrived on 2026-12-12 at 11:02 AM Pacific, which
@@ -251,7 +260,7 @@ listed 2.5. `main` at `b3058d5` matches the archived source `346db0a` in all
 app and package code (only `PulsHealth/README.md`'s prices differ); there is no
 app tag, since `v*` tags publish the server images. Still open: the sandbox
 purchase on a physical device from [2.6-copy.md](2.6-copy.md) § Acceptance
-was never recorded. **The next upload must use build 40 or higher.**
+was never recorded.
 
 #### Submission (2026-12-11)
 
