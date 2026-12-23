@@ -107,9 +107,13 @@ final class RequestDataScreensTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 15))
         if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
+        // Recent days, so that every plan can send them whenever this runs.
+        let day = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
+        let from = Date(timeIntervalSinceNow: -14 * 86_400).formatted(day)
+        let to = Date(timeIntervalSinceNow: -86_400).formatted(day)
         app.open(try XCTUnwrap(URL(string: "puls://once?url=https%3A%2F%2Fpuls.home.example&token=synthetic-test-token"
             + "&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierHeartRate"
-            + "&from=2026-11-01&to=2026-11-30&name=Sean&message=For%20our%20running%20challenge")))
+            + "&from=\(from)&to=\(to)&name=Sean&message=For%20our%20running%20challenge")))
         XCTAssertTrue(app.staticTexts["Send a copy of your data to Sean?"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["puls.home.example"].isHittable)
         XCTAssertTrue(says("For our running challenge", in: app).exists)
