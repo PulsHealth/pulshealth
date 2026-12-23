@@ -35,6 +35,10 @@ struct MemberConnectionView: View {
                     LabeledContent("Cost", value: "Covered by \(record.business)")
                 }
                 if let end = record.connection.endsAt { LabeledContent("Ends", value: end.longDay) }
+                if !record.isOver, !record.invitation.isOnce, record.connection.reminders != .off {
+                    Toggle("Remind me if it stops", isOn: Binding(
+                        get: { !model.reminders.muted.contains(id) }, set: { model.reminders.setMuted(!$0, id) }))
+                }
                 NavigationLink("Privacy details") {
                     LinkPrivacyDetails(
                         notes: MemberReview(record.invitation).privacyNotes,

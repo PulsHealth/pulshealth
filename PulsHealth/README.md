@@ -444,6 +444,10 @@ Sources/
 ├── Requests/OneTimeModel.swift, OneTimeViews.swift
 │                         A one-time link: its review, the copy on its way, what
 │                         the server confirmed, and the list of copies sent.
+├── Reminders/            Notifications for a connection that stopped getting
+│                         data. ReminderPlan decides, ReminderModel sets them
+│                         with iOS, ReminderViews has Settings → Reminders and
+│                         the two questions about notifications
 ├── Memberships/          Sharing with a business or a study: MembershipModel
 │                         (the invitation being looked at and every connection),
 │                         MemberInvitationView (the sheet up to joining),
@@ -700,6 +704,26 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   `X-Wake-ID`/`X-Wake-Trigger` headers, so the server's `batches` rows join
   back to the device records. **Connections → Activity → Log or Background → Export** shares
   the wakes (CSV and JSON) and the event log (JSON).
+
+## Reminders when data stops
+
+There is no push server. Whenever a connection's data moves on, `ReminderPlan`
+sets local notifications for days later, replacing the earlier ones, so one is
+seen only if nothing has worked for that long. It still arrives when iOS no
+longer starts the app (force quit, or not opened for weeks), but not once the
+app is deleted.
+
+- The person's own servers follow Settings → Reminders: once after 7 days by
+  default, set with provisional authorization, so iOS asks nothing and delivers
+  to Notification Center only. After one came due, the app asks once, ever,
+  whether to remind sooner and weekly.
+- A business sets its own (`ReminderPolicy`, the invitation's `reminders`) and
+  the personal settings do not touch it. Joining asks for notifications first if
+  they are not allowed; either answer joins. The connection's page has a switch.
+- Only what the person can fix: nothing while the PulsHealth server or a
+  business's server is failing, and nothing for a connection that is paused,
+  over, one-time or past the plan's limits.
+- No notification names a data type, and a study is not named.
 
 ## App Store reviews
 
