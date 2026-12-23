@@ -69,7 +69,7 @@ struct TypePageView: View {
                 RecordingSection(profile: profile, color: color)
             }
         }
-        .navigationTitle(descriptor.displayName)
+        .navigationTitle(descriptor.pageTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { actions(descriptor) } }
         .sheet(isPresented: $showsExportChoices) {
@@ -97,11 +97,18 @@ struct TypePageView: View {
     /// Plain text under the title, in line with it, rather than a card.
     private func descriptionSection(_ text: String) -> some View {
         Section {
+        } header: {
+            // A header, not a row: a row's rounded corners cut into text that
+            // starts at its edge.
             Text(text)
-                .foregroundStyle(.secondary)
+                .font(.body)
+                // The colour, not `.secondary`: a header is secondary already,
+                // and twice over it is too faint to read.
+                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .textCase(nil)
                 .fixedSize(horizontal: false, vertical: true)
                 .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                .accessibilityRemoveTraits(.isHeader)
         }
         .listSectionSpacing(.compact)
     }
@@ -247,11 +254,15 @@ struct TypePageView: View {
                 }
             }
         } content: {
-            if let first = facts?.earliestStart, let last = facts?.latestStart {
-                factTiles(first: first, last: last)
+            // The spacing of the card this stands in for.
+            VStack(alignment: .leading, spacing: 16) {
+                if let first = facts?.earliestStart, let last = facts?.latestStart {
+                    factTiles(first: first, last: last)
+                }
+                summaryNotes(descriptor, profile: profile)
+                analyzeButton("Check Again")
             }
-            summaryNotes(descriptor, profile: profile)
-            analyzeButton("Check Again")
+            .padding(.top, 6)
         }
     }
 
@@ -368,7 +379,7 @@ func profileScope(_ profile: TypeProfile) -> String? {
 /// A gap between samples: seconds for the short ones, days for the long.
 func gapString(_ seconds: TimeInterval) -> String {
     if seconds >= 2 * 86_400 { return String(format: "%.0f d", seconds / 86_400) }
-    if seconds >= 5_400 { return String(format: "%.1f h", seconds / 3_600) }
+    if seconds >= 5_400 { return "\((seconds / 3_600).formatted(.number.precision(.fractionLength(0...1)))) h" }
     if seconds >= 90 { return String(format: "%.0f min", seconds / 60) }
     // Decided on the rounded milliseconds: a Watch's 0.9999 s gap is "1 s",
     // not "1000 ms".
