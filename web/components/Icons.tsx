@@ -95,6 +95,14 @@ export const WarningIcon = (p: P) => (
   </Svg>
 );
 
+/** The app's `checkmark.seal.fill`, for a business PulsHealth checked. */
+export const VerifiedIcon = ({ size = 18 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" data-verified="">
+    <path fill="currentColor" d="m12 1.5 2.6 2 3.3-.2 1 3.1 2.7 1.9-1.1 3.2 1.1 3.1-2.7 1.9-1 3.2-3.3-.2L12 21.5l-2.6-2-3.3.2-1-3.2-2.7-1.9 1.1-3.1-1.1-3.2 2.7-1.9 1-3.1 3.3.2z" />
+    <path d="m8 11.8 2.8 2.8 5.2-5.4" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 export const SignOutIcon = (p: P) => (
   <Svg {...p}>
     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
@@ -219,6 +227,8 @@ const TYPE_ICONS: Partial<Record<string, (p: P) => React.ReactNode>> = {
   HKQuantityTypeIdentifierStepCount: Footprints,
   HKQuantityTypeIdentifierDistanceWalkingRunning: Route,
   HKQuantityTypeIdentifierDistanceCycling: Route,
+  // A business's "Workout routes" (`ROUTES` in lib/business/definition.ts).
+  routes: Route,
 };
 
 export function TypeIcon({ identifier, group, ...p }: P & { identifier: string; group: Group }) {
