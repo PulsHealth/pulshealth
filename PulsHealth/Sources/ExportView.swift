@@ -343,7 +343,7 @@ struct ExportView: View {
                 title: progress.phase.label,
                 subtitle: progress.currentType.map {
                     HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0
-                } ?? "Working on your selected health data",
+                } ?? "Working on your data",
                 reservesSubtitleSpace: true,
                 fraction: nil)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
@@ -351,27 +351,11 @@ struct ExportView: View {
                          ? "Records processed" : "Rows written", value: progress.rowsWritten.formatted())
                 StatTile(label: "File size", value: Int(progress.bytesWritten).byteString)
             }
-            Text(progressContext(progress.phase))
-                .font(.caption).foregroundStyle(.secondary)
-                .lineLimit(3, reservesSpace: true)
         }
         Section {
             Button("Cancel Export", role: .destructive) { model.export.cancel() }
         } footer: {
             Text("Keep PulsHealth open until this finishes. Your screen stays awake.")
-        }
-    }
-
-    private func progressContext(_ phase: ExportProgress.Phase) -> String {
-        switch phase {
-        case .preparing: "Getting ready."
-        case .activity: "Reading your activity rings."
-        case .samples: "Reading your data from Apple Health."
-        case .aggregates: "Computing your aggregates."
-        case .workoutRoutes: "Adding workout routes."
-        case .workoutStreams: "Adding heart rate, speed and laps to workouts."
-        case .finishing: "Finishing your files."
-        case .archiving: "Packing your files into a ZIP."
         }
     }
 
