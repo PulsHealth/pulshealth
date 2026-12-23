@@ -155,13 +155,13 @@ types from 2026-10-02; the label is app-wide and can change before a new binary.
 |---|---|---|
 | Contact Info | Name | The optional name field the app uploads with the identity snapshot |
 | Contact Info | Email Address | The optional email field, the same way |
-| Health & Fitness | Health | Synced HealthKit samples, plus date of birth and sex from the identity snapshot |
+| Health & Fitness | Health | Synced HealthKit samples, symptoms and cycle tracking included, plus date of birth and sex from the identity snapshot |
 | Health & Fitness | Fitness | Workouts and activity rings |
 | Location | Precise Location | GPS coordinates in workout routes, when enabled |
 | Identifiers | User ID | The user UUID sent with every upload (`X-User-ID`) |
 | Identifiers | Device ID | The per-install UUID the app generates for itself (`deviceID`) |
 | User Content | Other User Content | Optional free-text note in the in-app hosted signup flow |
-| Sensitive Info | Sensitive Info | Optional biological-sex field in the synced health profile; conservatively disclosed in addition to Health |
+| Sensitive Info | Sensitive Info | Pregnancy and sexual-activity records, when the user turns those types on, and the optional biological-sex field in the synced health profile; disclosed in addition to Health |
 | Usage Data | Product Interaction | Foreground and manual sync trigger recorded with an upload |
 | Diagnostics | Other Diagnostic Data | Upload metadata, wake correlation and authenticated ingestion failure diagnostics |
 
@@ -237,7 +237,8 @@ than relying on the optional-disclosure exception. Retained GPS routes are
 Precise Location. The optional biological-sex profile field is health data;
 this submission additionally declares Sensitive Info conservatively. Apple's
 examples do not specifically name biological sex, and this is not a claim that
-sex and sexual orientation are the same category. All eleven types are linked,
+sex and sexual orientation are the same category. The cycle tracking types
+include pregnancy records, which belong under Sensitive Info as well. All eleven types are linked,
 used only for App Functionality and not tracking. Hashed emails/IPs used for
 account recovery and security remain within the declared contact/identifier
 collection; they are not used to infer location or track advertising.
