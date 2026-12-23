@@ -67,11 +67,12 @@ struct InboxView: View {
     }
 
     var body: some View {
+        let hasMore = !record.openRounds().isEmpty || record.openRequest != nil
         let rounds = rounds, logs = record.logCards, request = record.openRequest
         List {
             ForEach(rounds) { round in
                 Section { card(round) } header: {
-                    if round.id == rounds.first?.id { Text("To do") }
+                    if round.id == rounds.first?.id { Text(hasMore ? "To do" : "Answered") }
                 }
             }
             if let request {

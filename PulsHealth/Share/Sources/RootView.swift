@@ -73,12 +73,16 @@ struct CodeEntry: View {
     @State private var isScanning = false
     @State private var problem: String?
     @FocusState private var isTyping: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // Large text needs the room that centering leaves empty.
+        let isLarge = typeSize.isAccessibilitySize
         VStack(spacing: 14) {
             TextField("Invite code", text: $code)
                 .font(.title2.weight(.semibold).monospaced())
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(isLarge ? .leading : .center)
+                .minimumScaleFactor(0.6)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .keyboardType(.asciiCapable)
@@ -86,7 +90,8 @@ struct CodeEntry: View {
                 .focused($isTyping)
                 .onSubmit { open(code) }
                 .padding(.vertical, 16)
-                .padding(.horizontal, 52)
+                .padding(.leading, isLarge ? 16 : 52)
+                .padding(.trailing, isLarge ? 72 : 52)
                 .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
                 .overlay(alignment: .trailing) {
                     if code.isEmpty {
