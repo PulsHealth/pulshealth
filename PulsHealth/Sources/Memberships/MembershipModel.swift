@@ -29,6 +29,8 @@ final class MembershipModel {
     private(set) var connections: [MemberRecord] = []
     /// Those with a sync under way.
     private(set) var syncing: Set<UUID> = []
+    /// Synced at least once since the app was opened, whether or not it worked.
+    private(set) var tried: Set<UUID> = []
     /// Why the last tap on a connection's page changed nothing.
     var problem: String?
     /// The connection the Connections tab should open.
@@ -141,6 +143,7 @@ final class MembershipModel {
                 await BackgroundExecution.run("\(AppName.current) sharing") { await sync.sync() }
             }
             syncing.remove(id)
+            tried.insert(id)
             keepAwakeForFirstCopy()
         }
     }
@@ -395,9 +398,10 @@ extension MemberRecord {
     /// turned down when iOS asked.
     var foundNothing: Bool { !isOver && lastSent == nil && hasCaughtUp && serverError == nil }
 
-    /// What to turn on in the Health settings.
+    /// What to turn on in the Health settings. A sync that iOS refused never
+    /// catches up, so nothing sent is enough.
     var itemsToCheck: [MemberInvitation.Item] {
-        guard silent.isEmpty, foundNothing else { return silentItems }
+        guard silent.isEmpty, !isOver, lastSent == nil, serverError == nil else { return silentItems }
         return invitation.collection.items.filter { connection.selection.contains($0.key) && !$0.isRoutes }
     }
 

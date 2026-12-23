@@ -20,7 +20,7 @@ struct HomeView: View {
             if let request = record.openRequest {
                 Section { NavigationLink { RequestView(record: record, request: request) } label: { RequestLabel(request: request) } }
             }
-            Section { StatusCard(record: record, isSyncing: isSyncing) }
+            Section { StatusCard(record: record, isSyncing: isSyncing, hasTried: model.memberships.tried.contains(record.id)) }
             if let message = record.messages.first {
                 Section("Latest message") {
                     NavigationLink { MessagesView(id: record.id) } label: {
@@ -88,12 +88,13 @@ struct StatusCard: View {
     @Environment(AppModel.self) private var model
     let record: MemberRecord
     let isSyncing: Bool
+    let hasTried: Bool
 
     enum Status: Equatable {
-        case arriving, sending, paused, pausedByBusiness, overLimit, serverDown, silent, nothing, waiting, sent, ended
+        case arriving, sending, paused, pausedByBusiness, overLimit, serverDown, silent, nothing, stuck, waiting, sent, ended
     }
 
-    static func status(_ record: MemberRecord, isSyncing: Bool, policy: SyncAccessPolicy) -> Status {
+    static func status(_ record: MemberRecord, isSyncing: Bool, hasTried: Bool, policy: SyncAccessPolicy) -> Status {
         if record.isOver { return record.invitation.isOnce && record.hasCaughtUp ? .sent : .ended }
         if record.isPausedByPerson { return .paused }
         if record.isPausedByBusiness { return .pausedByBusiness }
@@ -102,10 +103,12 @@ struct StatusCard: View {
         if !record.silent.isEmpty { return .silent }
         if isSyncing, !record.hasCaughtUp { return .sending }
         if record.foundNothing { return .nothing }
-        return record.lastSent == nil ? .waiting : .arriving
+        if record.lastSent != nil { return .arriving }
+        // A No on Health's second page, or no internet: it ended with nothing sent.
+        return hasTried && !isSyncing ? .stuck : .waiting
     }
 
-    private var status: Status { Self.status(record, isSyncing: isSyncing, policy: model.sharingPolicy) }
+    private var status: Status { Self.status(record, isSyncing: isSyncing, hasTried: hasTried, policy: model.sharingPolicy) }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -122,7 +125,7 @@ struct StatusCard: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .listRowSeparator(.hidden)
-        if status == .silent || status == .nothing {
+        if [.silent, .nothing, .stuck].contains(status) {
             NavigationLink("How to fix it") { MemberAccessGuide(id: record.id) }.accessibilityIdentifier("home.fix")
         } else if status == .paused || status == .overLimit {
             NavigationLink(status == .paused ? "Resume" : "Choose what to share") { MemberConnectionView(id: record.id) }
@@ -162,7 +165,7 @@ struct StatusCard: View {
         case .overLimit: "Nothing is being sent"
         case .serverDown: "\(record.business) can’t receive data right now"
         case .silent: "\(record.silentItems.map(\.name).formatted(.list(type: .and))) stopped arriving"
-        case .nothing: "Nothing has arrived yet"
+        case .nothing, .stuck: "Nothing has arrived yet"
         case .sent: "Your data was sent"
         case .ended: "This has ended"
         }
@@ -175,6 +178,7 @@ struct StatusCard: View {
         case .overLimit: MemberPlan.uncovered(record.business, limit: model.sharingPolicy.maximumTypes ?? 0)
         case .serverDown: "Nothing is lost. It goes when their server is back."
         case .silent, .nothing: "Health access is probably off."
+        case .stuck: "Check your internet and Health access."
         case .pausedByBusiness, .ended: "Nothing more is sent."
         case .paused, .sent: nil
         }

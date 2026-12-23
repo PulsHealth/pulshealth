@@ -87,6 +87,20 @@ final class ShareTests: XCTestCase {
         XCTAssertTrue(try record().selection.rawTypes.contains("HKCategoryTypeIdentifierSleepAnalysis"))
     }
 
+    func testHomeSaysSoWhenSendingEndedWithNothing() async throws {
+        let model = model()
+        let id = try await joined(model)
+        try await wait("The first try ends") { model.tried.contains(id) && model.syncing.isEmpty }
+        let record = try XCTUnwrap(model.connections.first)
+        func status(isSyncing: Bool, hasTried: Bool) -> StatusCard.Status {
+            StatusCard.status(record, isSyncing: isSyncing, hasTried: hasTried, policy: .free)
+        }
+        XCTAssertNil(record.lastSent)
+        XCTAssertTrue([.stuck, .nothing].contains(status(isSyncing: false, hasTried: true)))
+        XCTAssertFalse(record.itemsToCheck.isEmpty, "The guide has something to say")
+        if !record.hasCaughtUp { XCTAssertEqual(status(isSyncing: false, hasTried: false), .waiting) }
+    }
+
     func testNotificationsNameNothingAndComeOnce() async throws {
         @MainActor final class Center: NewsCenter {
             var shown: [News] = [], coming: [News] = []
