@@ -3,9 +3,9 @@ import XCTest
 /// Every screen of PulsHealth Share with a made-up gym (`PreviewBusiness`),
 /// from the typed code to leaving. Each is kept as a picture.
 final class ShareScreensTests: XCTestCase {
-    private func launch() -> XCUIApplication {
+    private func launch(_ more: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-PulsPreviewBusiness", "YES"]
+        app.launchArguments = ["-PulsPreviewBusiness", "YES"] + more
         app.launch()
         XCTAssertTrue(app.textFields["code.field"].waitForExistence(timeout: 20))
         return app
@@ -36,6 +36,25 @@ final class ShareScreensTests: XCTestCase {
         scroll(to: gym, in: app)
         gym.tap()
         XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 10))
+    }
+
+    /// The first screen and the code page, to look at in dark and with large text.
+    func testTheListInDarkAndLargeText() {
+        for (style, more) in [("dark", []), ("large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] {
+            XCUIDevice.shared.appearance = style == "dark" ? .dark : .light
+            let app = launch(more)
+            let study = app.buttons["open.1"]
+            XCTAssertTrue(study.waitForExistence(timeout: 10))
+            capture(app, "23 Welcome \(style)")
+            app.swipeUp()
+            capture(app, "24 Welcome below \(style)")
+            scroll(to: study, in: app)
+            study.tap()
+            XCTAssertTrue(app.staticTexts["Enter the code they gave you."].waitForExistence(timeout: 5))
+            capture(app, "25 A code \(style)")
+            app.terminate()
+        }
+        XCUIDevice.shared.appearance = .light
     }
 
     private func join(_ app: XCUIApplication, capturing: Bool = false) {
