@@ -29,11 +29,11 @@ public enum SavedDestinationError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidName: "Use a connection name of up to 80 characters."
-        case .busy: "Wait for the current sync or connection request to finish before changing databases."
+        case .busy: "Wait for the current sync or connection request to finish before changing servers."
         case .readOnly: "Sync settings could not be read. Unlock your device and reopen the app."
-        case .notFound: "This paired database is no longer available."
-        case .credential: "The database credential could not be read or removed. Please try again."
-        case .persistence: "The database change could not be saved. Your active database has not changed."
+        case .notFound: "This server is no longer connected."
+        case .credential: "The server’s token could not be read or removed. Please try again."
+        case .persistence: "The change could not be saved. Your server has not changed."
         }
     }
 }

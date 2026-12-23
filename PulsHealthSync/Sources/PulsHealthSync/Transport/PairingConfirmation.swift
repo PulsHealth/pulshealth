@@ -68,18 +68,18 @@ public struct PairingConfirmation: Sendable, Equatable {
 
     public var message: String {
         var paragraphs = [
-            "A link asked PulsHealth to send your health data to this database. "
-                + "Continue only if the link came from your own database."
+            "A link asked PulsHealth to send your health data to this server. "
+                + "Continue only if the link came from your own server."
         ]
         switch effect {
         case .firstServer:
             break
         case .sameServer:
-            paragraphs.append("You already sync to this database. Pairing again replaces its saved token.")
+            paragraphs.append("You already sync to this server. Pairing again replaces its saved token.")
         case .anotherServer:
             paragraphs.append("It is added to your connections. The others stay as they are.")
         case .anotherUser:
-            paragraphs.append("You already send to this database as a different user. " + Self.storedOnce)
+            paragraphs.append("You already send to this server as a different user. " + Self.storedOnce)
         }
         if isUnencrypted {
             paragraphs.append(
@@ -123,6 +123,6 @@ public struct PairingConfirmation: Sendable, Equatable {
             reason = failure.errorDescription ?? "It could not be read."
         }
         return reason + "\n\nNothing was changed. You can still scan the pairing code "
-            + "or enter the database details by hand on Connections → Database."
+            + "or enter the server’s details by hand under Connections → Add a connection → Your server."
     }
 }
