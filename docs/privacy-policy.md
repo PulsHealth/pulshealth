@@ -330,6 +330,7 @@ paused: the app sends them nothing until you resume them.
   values.
 - **App preferences and review timing** — `UserDefaults` holds Health-access,
   onboarding and background-scheduling flags, Explore display preferences,
+  Export file options (such as the date format),
   and the counters used to space App Store review requests: active days,
   foreground visits, successful-upload days, the latest counted upload date,
   the date syncing first succeeded on three distinct days,
