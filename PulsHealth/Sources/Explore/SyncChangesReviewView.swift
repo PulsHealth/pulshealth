@@ -80,7 +80,7 @@ struct SyncChangesReviewView: View {
                                 ForEach(aggregateTypes, id: \.self) { identifier in
                                     DisclosureGroup(name(identifier)) {
                                         aggregateChanges(for: identifier)
-                                        Button("Undo aggregate changes") {
+                                        Button("Undo Aggregate Changes") {
                                             model.discardTypeAggregateChanges(identifier)
                                         }.buttonStyle(.borderless)
                                     }

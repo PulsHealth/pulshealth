@@ -94,7 +94,7 @@ struct SyncView: View {
                     } else {
                         Button("Pause") { changePause { await $0.pause() } }.disabled(isChangingPause)
                     }
-                    Button("Remove connection", role: .destructive) { serverToRemove = model.server }
+                    Button("Remove Connection", role: .destructive) { serverToRemove = model.server }
                 }
             }
         }

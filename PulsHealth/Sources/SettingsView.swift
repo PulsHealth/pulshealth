@@ -567,7 +567,7 @@ struct UserView: View {
                     set: { dateOfBirth.wrappedValue = $0 }
                 ), in: ...Date(), displayedComponents: .date)
                 .environment(\.timeZone, birthdayZone)
-                Button("Clear date of birth", role: .destructive) { dateOfBirth.wrappedValue = nil }
+                Button("Clear Date of Birth", role: .destructive) { dateOfBirth.wrappedValue = nil }
             } else {
                 LabeledContent("Date of birth") {
                     Button("Add") {

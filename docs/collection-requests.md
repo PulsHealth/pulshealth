@@ -72,7 +72,7 @@ confirm action stops uploads and deletes server contribution records/receipts
 before recording confirmation. It cannot erase downloaded copies or backups.
 The deletion status and request/completion timestamps remain until account
 deletion. A pending request never appears as confirmed. Completed/withdrawn
-entries appear in history; Remove from this iPhone hides a resolved entry locally,
+entries appear in history; Remove from This iPhone hides a resolved entry locally,
 without deleting recipient copies. Pending deletion requests cannot be hidden.
 
 ## Ongoing request dates

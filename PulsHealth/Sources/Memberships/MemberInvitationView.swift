@@ -39,7 +39,7 @@ struct MemberInvitationView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Not now") { memberships.close() }.disabled(memberships.isJoining)
+                    Button("Not Now") { memberships.close() }.disabled(memberships.isJoining)
                 }
             }
             .navigationDestination(for: Step.self) { step in
@@ -73,7 +73,7 @@ struct MemberInvitationView: View {
         } description: {
             Text(reason)
         } actions: {
-            Button("Try again") { Task { await memberships.read() } }.buttonStyle(.bordered)
+            Button("Try Again") { Task { await memberships.read() } }.buttonStyle(.bordered)
         }
     }
 
@@ -281,7 +281,7 @@ struct MemberInvitationView: View {
         return ReminderQuestion(
             title: "Keep your data flowing",
             detail: "Get a reminder if \(review.business) stops getting your data.",
-            accept: isDenied ? "Open iPhone Settings" : "Turn on reminders", decline: isDenied ? "Continue" : "Not now",
+            accept: isDenied ? "Open iPhone Settings" : "Turn On Reminders", decline: isDenied ? "Continue" : "Not Now",
             problem: memberships.joiningProblem, isBusy: memberships.isJoining
         ) { accepted in
             if accepted, isDenied {

@@ -73,7 +73,7 @@ struct ConnectionsView: View {
                         Label("Sharing unavailable", systemImage: "exclamationmark.circle").font(.headline)
                         Text(problem).font(.subheadline).foregroundStyle(.secondary)
                         HStack {
-                            Button("Try again") { Task { await model.sharing.refresh() } }
+                            Button("Try Again") { Task { await model.sharing.refresh() } }
                             NavigationLink("Account", value: SyncRoute.account)
                         }.buttonStyle(.bordered)
                     }

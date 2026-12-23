@@ -38,7 +38,7 @@ struct ReminderSettingsView: View {
             }
         case .provisional, .notDetermined:
             Section {
-                Button("Allow sound and banners") { Task { await reminders.allowAlerts() } }
+                Button("Allow Sound and Banners") { Task { await reminders.allowAlerts() } }
             }
         default: EmptyView()
         }
@@ -59,7 +59,7 @@ struct MoreRemindersView: View {
         ReminderQuestion(
             title: "Remind you sooner next time?",
             detail: "After 3 days without data, then every week until it’s back.",
-            accept: "Remind me", decline: "No thanks"
+            accept: "Remind Me", decline: "No Thanks"
         ) { accepted in
             if accepted { Task { await model.reminders.acceptMore() } } else { model.reminders.offersMore = false }
         }

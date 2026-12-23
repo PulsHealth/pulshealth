@@ -286,7 +286,7 @@ Sources/
 │                         empty, Match Raw Samples), each showing five rows
 │                         until Show All; pull-to-refresh and the error alert;
 │                         then rows to Connection settings and Activity, and
-│                         Pause and Remove connection at the end. The
+│                         Pause and Remove Connection at the end. The
 │                         PendingChangesBar sits on this tab.
 ├── ServerSettingsView.swift  Connections → Database: Your Own Server first, then
 │                         PulsHealth Managed Server (none checked until
