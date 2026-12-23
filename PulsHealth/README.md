@@ -278,12 +278,11 @@ Sources/
 │                         sent and uploaded; Sync Now, Resume or the plan's
 │                         two ways forward), the iOS 27 "Limited Health
 │                         history" card while any applied type is readable only
-│                         from a recent date, then two sections, each with
-│                         Edit in its header for its picker: Raw Samples (the
-│                         applied raw types, TypeRow → TypeDetailView) and
-│                         Aggregates (the applied aggregated types, what each
-│                         has and how far it got → AggregateTypeView; when
-│                         empty, Match Raw Samples), each showing five rows
+│                         from a recent date, then Data: one row per applied
+│                         type, whether it sends Raw Samples, Aggregates or both
+│                         (SyncedTypeRow → TypeDetailView, or AggregateTypeView
+│                         for one with Aggregates only), Edit for the picker
+│                         (Design/DataPicker.swift), five rows
 │                         until Show All; pull-to-refresh and the error alert;
 │                         then rows to Connection settings and Activity, and
 │                         Pause and Remove Connection at the end. The

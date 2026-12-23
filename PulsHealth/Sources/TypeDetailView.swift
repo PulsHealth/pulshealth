@@ -4,11 +4,19 @@ import PulsHealthSync
 /// Connections → type: everything we know about one type's sync state
 /// (`TypeSyncDetailsSections`), under the type's name.
 struct TypeDetailView: View {
+    @Environment(AppModel.self) private var model
     let status: TypeSyncStatus
 
     var body: some View {
         List {
             TypeSyncDetailsSections(status: status)
+            if let aggregates = AggregateList(model.appliedConfig.aggregates).summary(for: status.id) {
+                Section {
+                    NavigationLink(value: SyncRoute.aggregateType(status.id)) {
+                        LabeledContent("Aggregates", value: aggregates)
+                    }
+                }
+            }
         }
         .navigationTitle(status.descriptor.displayName)
         .navigationBarTitleDisplayMode(.large)
