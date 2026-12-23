@@ -179,10 +179,12 @@ enum DebugReadings {
     static var workoutReadings: [WorkoutReading] { ExploreFixtures.workoutReadings }
     static var moods: [MoodReading] { ExploreFixtures.moods }
     static var ecgs: [ECGReading] { ExploreFixtures.ecgs }
+    static var bloodPressure: [BloodPressureReading] { ExploreFixtures.bloodPressure }
     #else
     static var nights: [SleepNight] { [] }
     static var workoutReadings: [WorkoutReading] { [] }
     static var moods: [MoodReading] { [] }
     static var ecgs: [ECGReading] { [] }
+    static var bloodPressure: [BloodPressureReading] { [] }
     #endif
 }

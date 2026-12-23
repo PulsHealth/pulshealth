@@ -256,6 +256,8 @@ Sources/
 │   ├── MoodView.swift      State of Mind: how pleasant, and which feelings.
 │   ├── ECGView.swift       ECG: the newest recordings with Apple's own
 │   │                       result; PulsHealth adds no reading of its own.
+│   ├── BloodPressureView.swift  Blood pressure: both numbers in one chart, on
+│   │                       the Systolic and the Diastolic page.
 │   ├── TypeDescriptions.swift  The sentence under each type's title, one
 │   │                       per catalog type (`TypeDescriptionTests`).
 │   └── TypeKnowledge.swift The slice of a knowledge-base article the page

@@ -42,6 +42,7 @@ struct TypePageView: View {
                 liveSections(descriptor, color: color)
             }
             if showsValues(profile: profile, facts: facts), descriptor.kind == .quantity,
+               !BloodPressureSection.covers(identifier),
                !HealthTypeCatalog.allowedAggregateFunctions(for: identifier).isEmpty {
                 ValuesOverTimeSection(descriptor: descriptor)
             }
@@ -131,6 +132,10 @@ struct TypePageView: View {
             LiveReadings(title: "Recent recordings", fixture: { DebugReadings.ecgs }) {
                 try await $0.ecgReadings(from: $1)
             } content: { ECGSection(recordings: $0) }
+        } else if BloodPressureSection.covers(identifier) {
+            LiveReadings(title: "Blood pressure", fixture: { DebugReadings.bloodPressure }) {
+                try await $0.bloodPressureReadings(from: $1)
+            } content: { BloodPressureSection(readings: $0, color: color) }
         }
     }
 

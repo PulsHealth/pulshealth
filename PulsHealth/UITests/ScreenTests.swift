@@ -139,11 +139,15 @@ final class ScreenTests: XCTestCase {
             ("HKWorkoutTypeIdentifier", "Weekly average"),
             ("HKDataTypeIdentifierStateOfMind", "How pleasant each entry was"),
             ("HKDataTypeIdentifierElectrocardiogram", "Recent recordings"),
+            ("HKQuantityTypeIdentifierBloodPressureDiastolic", "mmHg, systolic over diastolic"),
         ]
         for (type, text) in pages {
             launch("explore", extra: ["-PulsFixtureAllTypes", "YES", "-PulsInitialType", type])
             XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), type)
-            XCTAssertFalse(app.staticTexts["Readings per day"].exists, type)
+            // Blood pressure keeps its counts, as every other measurement does.
+            if !type.contains("BloodPressure") {
+                XCTAssertFalse(app.staticTexts["Readings per day"].exists, type)
+            }
             let year = app.buttons["1 y"].firstMatch
             if year.exists, year.isHittable { year.tap() }
             capture("\(type), year")
