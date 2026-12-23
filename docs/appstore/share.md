@@ -106,45 +106,27 @@ The sample business needs the following, all made up:
 - one message, one survey with an open round, one request for more data.
 
 ```
-WHAT THIS APP IS
+PulsHealth Share is for people who were invited by a coach, a study, a team or a business to share Apple Health data with them. It is one app for everyone with an invitation, not made for one company. Our other app, PulsHealth, is for exploring and exporting your own data; PulsHealth Share does neither.
 
-PulsHealth Share is for people invited by a coach, a team or a study to share Apple Health data with them. It is one app for all of them and for the public: anyone with an invitation can use it, and any business or study can apply at pulshealth.com/business. It is not made for one company.
+HOW TO TRY IT (no account needed)
 
-It differs from our app PulsHealth, which is a tool for exploring, exporting and syncing your own data to your own server. PulsHealth Share has none of that. It has what a person who shares with a business needs: the invitation, the state of the connection, messages, and surveys.
-
-HOW TO TRY IT (about 3 minutes, no account)
-
-1. Open the app and enter the code <<<REVIEW_CODE>>>. The business and its data are made up.
-2. The app shows who asks, for what, and where it goes. Tap Continue and type any name and email address.
+1. Open the app and enter the code <<<REVIEW_CODE>>>. The business is made up.
+2. The app shows who asks, for what data, and where it goes. Enter any made-up details and tap Continue.
 3. Answer the notification question and the Health sheet. Any answer works.
-4. The Sharing tab shows the connection. The Inbox tab shows a message, a survey and a request for more data. Answer the survey and tap Send. "Log anytime", if the business has one, opens a short form; a question can also come after a workout.
-5. "What you share" has Pause, the optional types, and Leave.
+4. The Inbox tab has a message, a survey and a request for more data. Answer the survey and tap Send.
+5. The Sharing tab shows what arrived. There you can switch types off, pause, or leave.
 
-On a device with no Health data, add a Weight entry in Apple Health and pull down on the Sharing tab.
+If the device has no Health data, add a Weight entry in Apple Health and pull down on the Sharing tab.
 
-WHERE DATA GOES (5.1.1, 5.1.3)
+WHERE DATA GOES
 
-- Readings and survey answers go from the iPhone straight to the server of the business or study, over HTTPS. We never receive them.
-- We receive the name and email, or the code, the person types, which types they share, and when and how much was sent, to show the business that the connection works.
-- Nothing is sent before the person has seen the full list and tapped Continue. They can pause, switch types off and leave at any time.
-- HealthKit is read only. Data is not used for advertising, marketing or data mining, and is not sold.
-- We approve every business and study by hand. A study must state its ethics approval and show its consent form before anyone can join.
+- Health data and survey answers go from the iPhone straight to the server of the business or study. We never receive them.
+- We receive the details the person enters, which types they share, and when and how much was sent.
+- Nothing is sent before the person taps Continue.
+- HealthKit is read only. Data is never used for advertising or sold.
+- We approve every business and study by hand.
 
-COST
-
-The app is free and has no purchases. It mentions no plan or price. "Collect data from others" on the first screen opens a page for coaches and studies that names no price and sells nothing.
-
-NOTIFICATIONS
-
-Local only: when the business sent something, when there is a question to answer, or when data stopped arriving. A question that takes one tap can be answered on the notification itself, if the business allows that. Joining works without them.
-
-CAMERA
-
-Reads an invitation's QR code. No picture is kept or sent.
-
-BACKGROUND
-
-HealthKit background delivery and "processing" send new readings.
+Notifications are local. The camera only reads an invitation's QR code.
 ```
 
 ## What App Review may object to
