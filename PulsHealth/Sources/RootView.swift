@@ -151,11 +151,6 @@ struct RootView: View {
             model.reviews.cancelPending()
             typeActions.notice = nil
         }
-        .onChange(of: model.sharing.organizerToOpen) { _, id in
-            guard let id else { return }
-            syncPath = [.organizer(id)]; selection = .sync
-            model.sharing.organizerToOpen = nil
-        }
         // Initial too: a tap on a reminder that starts the app comes before this view.
         .onChange(of: model.memberships.pageToOpen, initial: true) { _, id in
             guard let id else { return }

@@ -229,13 +229,17 @@ private struct Phone {
         #expect(!own.isShortened(.unrestricted, now: now))
     }
 
-    @Test func theAgreementNamesTheBusinessAndWhatPulsHealthSees() {
-        let gym = MemberReview(invitation([item(weight)])).agreement
-        #expect(gym.contains("Northside Strength, which is responsible"))
-        #expect(gym.contains("your name or email and when you send, never your readings"))
-        #expect(gym.contains("18 or older"))
-        #expect(MemberReview(invitation([item(weight)], known: "code")).agreement.contains("sees your code"))
-        #expect(!MemberReview(invitation([item(weight)], cadence: "once")).agreement.contains("leave"))
+    /// Above Continue is one sentence; the rest is one tap away.
+    @Test func theAgreementNamesTheBusinessAndTheDetailsWhatPulsHealthSees() {
+        let gym = MemberReview(invitation([item(weight)]))
+        #expect(gym.agreement == "By tapping Continue, you agree to share this with Northside Strength, "
+            + "which is responsible for your data.")
+        func details(_ review: MemberReview) -> String { review.privacyNotes.joined(separator: " ") }
+        #expect(details(gym).contains("PulsHealth never receives your readings"))
+        #expect(details(gym).contains("PulsHealth keeps your name or email"))
+        #expect(details(gym).contains("You can leave at any time"))
+        #expect(details(MemberReview(invitation([item(weight)], known: "code"))).contains("keeps your code"))
+        #expect(!details(MemberReview(invitation([item(weight)], cadence: "once"))).contains("leave"))
     }
 
     @Test func aConsentFormKeepsItsWordsAndGetsItsHeadings() {

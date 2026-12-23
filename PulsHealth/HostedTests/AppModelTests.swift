@@ -2019,7 +2019,10 @@ final class AppModelTests: XCTestCase {
 
         var draft = RequestDraft()
         draft.raw = [heartRate, HealthTypeCatalog.workoutIdentifier]
-        draft.daily = ["HKQuantityTypeIdentifierStepCount"]
+        draft.aggregates = [
+            try XCTUnwrap(AggregateConfig.dailyDefault(for: "HKQuantityTypeIdentifierStepCount")),
+            AggregateConfig(typeIdentifier: heartRate, function: .max, intervalUnit: .hour, deviceFilter: .watch),
+        ]
         draft.name = " Sam\n"
         let link = try await server.requestLink(for: draft)
         XCTAssertFalse(link.absoluteString.contains("token=own"))
@@ -2028,6 +2031,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(payload.token, PreviewInvitations.token)
         XCTAssertEqual(payload.userID, PreviewInvitations.userID)
         XCTAssertEqual(payload.selection, draft.selection)
+        XCTAssertEqual(payload.selection?.aggregates.map(\.function), [.max], "and the choice made for a type")
         XCTAssertEqual(payload.name, "Sam")
         XCTAssertNil(payload.message)
         XCTAssertFalse(draft.selection.includesRoutes, "nobody is asked for routes by default")
@@ -2038,12 +2042,17 @@ final class AppModelTests: XCTestCase {
     }
 
     /// PulsHealth's own server keeps readings and daily values only.
-    func testAPulsHealthRequestSaysWhatItCannotTake() {
+    func testAPulsHealthRequestSaysWhatItCannotTake() throws {
         var draft = RequestDraft()
         draft.raw = [heartRate]
-        draft.daily = ["HKQuantityTypeIdentifierStepCount"]
+        draft.aggregates = [try XCTUnwrap(AggregateConfig.dailyDefault(for: "HKQuantityTypeIdentifierStepCount"))]
         XCTAssertNil(draft.pulsHealthProblem)
         XCTAssertEqual(draft.metrics.map(\.function), ["raw", "sum"])
+        draft.aggregates.append(AggregateConfig(typeIdentifier: heartRate, function: .max))
+        XCTAssertNil(draft.pulsHealthProblem, "any kind of value, but one a day")
+        draft.aggregates.append(AggregateConfig(typeIdentifier: heartRate, function: .average, intervalUnit: .hour))
+        XCTAssertEqual(draft.pulsHealthProblem?.contains("Heart Rate"), true)
+        draft.aggregates.removeLast()
         draft.raw.insert(HealthTypeCatalog.workoutIdentifier)
         XCTAssertEqual(draft.pulsHealthProblem?.contains("Workouts"), true)
         draft.raw = Set(HealthTypeCatalog.all.filter { $0.kind == .quantity }.prefix(31).map(\.identifier))

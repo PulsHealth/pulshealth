@@ -67,8 +67,7 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
     public var title: String {
         link.payload.name.map { "Send a copy of your data to \($0)?" } ?? "Send a copy of your data to this server?"
     }
-    /// A setup link's, without the stopping: one copy ends by itself.
-    public static let agreement = SetupLinkReview.agreementToSend
+    public static let agreement = SetupLinkReview.agreement
 
     public var notices: [String] {
         var notices = request.notices

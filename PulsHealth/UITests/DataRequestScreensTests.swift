@@ -80,7 +80,6 @@ final class DataRequestScreensTests: XCTestCase {
         }
         XCTAssertFalse(create.isEnabled, "with everything off there is nothing to make")
         let privacy = app.buttons["dataRequest.privacy"]
-        for _ in 0..<5 where !privacy.exists || privacy.frame.maxY > create.frame.minY { app.swipeUp() }
         privacy.tap()
         XCTAssertTrue(app.navigationBars["Privacy details"].waitForExistence(timeout: 5))
         capture(app, "File request, privacy details")

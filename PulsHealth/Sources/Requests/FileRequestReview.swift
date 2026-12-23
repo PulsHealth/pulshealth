@@ -48,13 +48,9 @@ struct FulfillDataRequestView: View {
                     server: request.requester, title: "Share a copy of your data?", symbol: "person.fill",
                     purpose: DataRequest.given(request.purpose), destination: request.destinationHost)
                 RequestedDataSection(
-                    items: request.metrics.map {
-                        RequestedItem(
-                            id: $0.type, type: $0.type, detail: DataRequest.detail(type: $0.type, function: $0.function))
-                    },
+                    items: request.types.map { RequestedItem(id: $0, type: $0, detail: request.detail(for: $0)) },
                     includes: requests.includes, set: { requests.set($0, included: $1) })
                 details(request)
-                LinkPrivacyRow(identifier: "dataRequest.privacy", isPresented: $showsPrivacyDetails)
             }
             .disabled(requests.isBusy)
         }
@@ -67,7 +63,8 @@ struct FulfillDataRequestView: View {
                 LinkContinueBar(
                     problem: requests.error ?? waiting, agreement: request.agreement, isBusy: false,
                     canContinue: requests.canStart && waiting == nil, identifier: "dataRequest",
-                    title: request.destination == nil ? "Create File" : "Continue"
+                    title: request.destination == nil ? "Create File" : "Continue",
+                    showDetails: { showsPrivacyDetails = true }
                 ) {
                     requests.start(configuration: model.appliedConfig) { selection in
                         await model.requestHealthAccessForExport(selection: selection)

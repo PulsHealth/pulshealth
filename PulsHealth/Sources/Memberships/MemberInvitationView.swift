@@ -86,7 +86,6 @@ struct MemberInvitationView: View {
                 MemberHeader(invitation: review.invitation, title: review.invitation.collection.title)
                 items(review)
                 howItWorks(review)
-                if !hasForm { privacyRow }
             }
             .disabled(memberships.isJoining)
         }
@@ -114,19 +113,12 @@ struct MemberInvitationView: View {
                 Section("What they get") {
                     ForEach(items) { MemberItemRow(item: $0) }
                 }
-                privacyRow
             }
             .disabled(memberships.isJoining)
         }
         .contentMargins(.top, 0, for: .scrollContent)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { continueBar(review) }
-    }
-
-    /// On the stack's path like every other step: the page it is on differs.
-    private var privacyRow: some View {
-        LinkPrivacyRow(identifier: "invitation.privacy", isPresented: Binding(
-            get: { path.last == .privacy }, set: { if $0 { path.append(.privacy) } }))
     }
 
     private func items(_ review: MemberReview) -> some View {
@@ -147,6 +139,8 @@ struct MemberInvitationView: View {
     private func howItWorks(_ review: MemberReview) -> some View {
         Section {
             if review.invitation.isOnce { LabeledContent("How often", value: "Once, nothing after that") }
+            // What joining confirms, so it stays on the page itself.
+            LabeledContent("Age", value: "18 or older")
             LabeledContent("Starts from", value: review.start(policy).map(\.longDay) ?? "Your first reading")
             if !review.invitation.isOnce {
                 LabeledContent("Ends", value: review.invitation.collection.endsAt.map(\.longDay) ?? "When you leave")
@@ -178,7 +172,7 @@ struct MemberInvitationView: View {
     private func continueBar(_ review: MemberReview) -> some View {
         LinkContinueBar(
             problem: memberships.joiningProblem, agreement: review.agreement, isBusy: memberships.isJoining,
-            canContinue: review.canContinue(policy), identifier: "invitation"
+            canContinue: review.canContinue(policy), identifier: "invitation", showDetails: { path.append(.privacy) }
         ) {
             if let code = review.invitation.code, review.invitation.asksForCode {
                 proceed(review, as: code)

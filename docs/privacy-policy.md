@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-22**
+**Last updated: 2026-12-23**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -424,11 +424,9 @@ your server contributions and any requests you own. Records beyond retention
 are excluded from exports and removed by hourly cleanup; operator backups have
 their separate retention. Background updates depend on iOS and Health access.
 
-The app also keeps group creation drafts and locally removed connection IDs in
-protected, backup-excluded files on this iPhone. Drafts contain the organizer's
-entered request details and metric choices, not contributions or credentials.
-They are cleared once the request exists. Native organizer downloads are
-paged, held in memory for the file picker, and saved only where you choose.
+The app also keeps locally removed connection IDs in a protected,
+backup-excluded file on this iPhone. It keeps nothing of a request you make for
+others: the PulsHealth website lists it and lets you download what arrived.
 
 You can request deletion for an individual collection contribution, with or
 without withdrawing from future sharing. The organizer can stop further uploads
@@ -698,7 +696,7 @@ opens the form), or the developer invites you. What happens to your data:
   OpenTopoMap). Those requests carry no health data, but they do reveal to
   that provider which area the map shows, and the viewer's address.
 - **Leaving.** **Delete my account and data** on the account page (the app's
-  Delete Account, under Settings → Profile, opens it)
+  Delete account, under Settings → Profile → Advanced, opens it)
   disables your account, signs out browsers, disconnects iPhone uploads and
   revokes connected assistants. The service immediately attempts to remove
   your account, profile and stored health records, including derived database

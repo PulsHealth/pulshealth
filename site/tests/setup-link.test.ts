@@ -17,6 +17,14 @@ test("a setup link becomes the pairing link the app opens", () => {
   });
 });
 
+test("the kind and period of an aggregate reach the app", () => {
+  for (const kind of ["setup", "once"] as const) {
+    const read = readSetupLink(link("https://sync.example.test", "&aggregates=HKQuantityTypeIdentifierHeartRate%3Amax%3Ahour"), kind);
+    assert.ok(read.state === "ready");
+    assert.ok(read.appLink.endsWith("&aggregates=HKQuantityTypeIdentifierHeartRate%3Amax%3Ahour"));
+  }
+});
+
 test("tokens survive unchanged, plus signs and all", () => {
   for (const [written, token] of [["a+b", "a+b"], ["a%2Bb%2F%3D%3D", "a+b/=="], ["a%20b", "a b"]]) {
     const read = readSetupLink(`#url=https%3A%2F%2Fsync.example.test&token=${written}&user=${user}`);

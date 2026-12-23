@@ -46,7 +46,6 @@ struct OneTimeLinkView: View {
                 LinkNotices(notices: review.notices)
                 LinkDataSection(review: review.request, edit: oneTime.edit)
                 detailsSection
-                LinkPrivacyRow(identifier: "oneTimeLink.privacy", isPresented: $showsPrivacyDetails)
             }
             .disabled(oneTime.isSending)
         }
@@ -68,7 +67,8 @@ struct OneTimeLinkView: View {
             } else {
                 LinkContinueBar(
                     problem: oneTime.problem, agreement: OneTimeReview.agreement, isBusy: false,
-                    canContinue: review.canContinue(policy), identifier: "oneTimeLink"
+                    canContinue: review.canContinue(policy), identifier: "oneTimeLink",
+                    showDetails: { showsPrivacyDetails = true }
                 ) { oneTime.send(authorize: authorize) }
             }
         }
@@ -210,7 +210,9 @@ private struct SentCopyResult: View {
             ? counted(count.records, "workout", "workouts")
             : HealthTypeCatalog.isActivitySummary(item.id)
                 ? counted(count.records, "day", "days") : counted(count.records, "reading", "readings")
-        return [records, counted(count.days, "day", "days")].compactMap { $0 }.joined(separator: ", ")
+        return [
+            records, counted(count.days, "day", "days"), counted(count.values, "value", "values"),
+        ].compactMap { $0 }.joined(separator: ", ")
     }
 }
 

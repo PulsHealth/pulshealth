@@ -29,7 +29,6 @@ struct SetupLinkReviewView: View {
                     planSection
                     LinkDataSection(review: review, edit: model.editSetup)
                     detailsSection
-                    LinkPrivacyRow(identifier: "setupLink.privacy", isPresented: $showsPrivacyDetails)
                 }
                 .disabled(model.isAcceptingSetup)
             }
@@ -48,7 +47,8 @@ struct SetupLinkReviewView: View {
             .safeAreaInset(edge: .bottom) {
                 LinkContinueBar(
                     problem: model.setupProblem, agreement: SetupLinkReview.agreement, isBusy: model.isAcceptingSetup,
-                    canContinue: review.canContinue(policy), identifier: "setupLink"
+                    canContinue: review.canContinue(policy), identifier: "setupLink",
+                    showDetails: { showsPrivacyDetails = true }
                 ) { Task { await model.acceptSetup() } }
             }
         }

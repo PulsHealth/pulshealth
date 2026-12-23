@@ -30,6 +30,34 @@ struct DataRequestTests {
         #expect(!parsed.selection().includeWorkoutRoutes)
         #expect(!parsed.selection().includeWorkoutEnhancedData)
     }
+    /// Version 1 has no periods: an app that knows only it would send daily values.
+    @Test func anotherPeriodNeedsVersion2() throws {
+        let heart = "HKQuantityTypeIdentifierHeartRate"
+        func make(_ metrics: [DataRequest.Metric]) -> DataRequest {
+            DataRequest(title: "T", requester: "R", purpose: "P", contact: "C", startDay: "2026-09-01",
+                endDay: "2026-09-30", metrics: metrics, now: now)
+        }
+        #expect(make([.init(type: heart, function: .max, interval: .day, devices: .all)]).version == 1)
+        #expect(make([.init(type: heart), .init(type: heart, function: .max)]).version == 2)
+        var hourly = make([
+            .init(type: heart, function: .max, interval: .hour, devices: .watch), .init(type: heart, function: .max),
+        ])
+        #expect(hourly.version == 2)
+        let parsed = try DataRequest.parse(hourly.link(now: now).absoluteString, now: now)
+        #expect(parsed == hourly)
+        #expect(parsed.selection().aggregates.map(\.intervalUnit) == [.hour, .day])
+        #expect(parsed.answered(without: [heart]).metrics.isEmpty)
+        hourly.version = 1
+        #expect(throws: DataRequest.Invalid.self) { try hourly.validate(now: now) }
+        #expect(throws: DataRequest.Invalid.self) {
+            try make([.init(type: heart, function: .max, interval: .minute)]).validate(now: now)
+        }
+        #expect(throws: DataRequest.Invalid.self) {
+            try make([.init(type: heart, function: .max), .init(type: heart, function: .max)]).validate(now: now)
+        }
+        #expect(throws: DataRequest.Invalid.self) { try make([.init(type: heart, interval: .hour)]).validate(now: now) }
+    }
+
     @Test func datesIncludeLastDayAndRespectDST() throws {
         var r = request(); r.startDay = "2026-03-08"; r.endDay = "2026-03-08"
         let range = try r.bounds(timeZone: TimeZone(identifier: "America/Los_Angeles")!)
@@ -68,7 +96,7 @@ struct DataRequestTests {
         var r = request()
         r.expiresAt = now.addingTimeInterval(400 * 86_400)
         #expect(throws: (any Error).self) { try r.validate(now: now) }
-        r = request(); r.version = 2
+        r = request(); r.version = 3
         #expect(throws: (any Error).self) { try r.validate(now: now) }
         r = request(); r.endDay = "2099-01-01"
         #expect(throws: (any Error).self) { try r.validate(now: now) }
@@ -112,7 +140,7 @@ struct DataRequestTests {
         #expect(r.agreement == nil)
         r.destination = .init(name: "A trusted clinic", url: URL(string: "https://uploads.example.org/requests")!)
         #expect(r.destinationHost == "uploads.example.org")
-        #expect(r.agreement?.contains("agree to send this data to whoever runs this server") == true)
+        #expect(r.agreement?.contains("agree to share this with whoever runs this server") == true)
         #expect(r.agreement?.contains("A trusted clinic") == false)
     }
     @Test func privacyNotesSayWhatTheFileHolds() {

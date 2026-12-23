@@ -33,9 +33,6 @@ struct CollectionRequest: Codable, Identifiable, Sendable {
     var version: Int
     var status: String
     var listing: String
-    var participantCount: Int? = nil
-    var contributedCount: Int? = nil
-    var lastContribution: Double? = nil
     var startAt: Int64? = nil
     var endAt: Int64? = nil
     var sharingStart: Date? { startAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
@@ -67,8 +64,7 @@ struct SharingPeriod {
     /// Nil when it runs until someone stops it.
     let end: Date?
 
-    /// `openEnd` finishes "From today, …" for whoever is reading.
-    func text(openEnd: String = "until you stop", now: Date = Date(), calendar: Calendar = .gregorianCurrent) -> String {
+    func text(now: Date = Date(), calendar: Calendar = .gregorianCurrent) -> String {
         func isMidnight(_ date: Date) -> Bool { calendar.startOfDay(for: date) == date }
         func words(_ date: Date, showsTime: Bool) -> String {
             var style = Date.FormatStyle(date: .abbreviated, time: showsTime ? .shortened : .omitted)
@@ -77,7 +73,7 @@ struct SharingPeriod {
         }
         let startsToday = isMidnight(start) && calendar.isDate(start, inSameDayAs: now)
         guard let end else {
-            return "From \(startsToday ? "today" : words(start, showsTime: !isMidnight(start))), \(openEnd)"
+            return "From \(startsToday ? "today" : words(start, showsTime: !isMidnight(start))), until you stop"
         }
         let first = startsToday ? "Today" : words(start, showsTime: !isMidnight(start))
         // The midnight that ends a day belongs to that day.
@@ -99,7 +95,9 @@ struct CollectionEnrollment: Codable, Identifiable, Sendable {
     var deletionStatus: String? = nil
     var period: SharingPeriod { SharingPeriod(start: start, end: request.hasNoEnd ? nil : end) }
 }
-struct CollectionList: Decodable { var requests: [CollectionRequest]; var enrollments: [CollectionEnrollment] }
+/// The service also lists the requests this account made. The app leaves them
+/// out: making a link ends with the link, and the website manages them.
+struct CollectionList: Decodable { var enrollments: [CollectionEnrollment] }
 struct CollectionResponse<Value: Decodable>: Decodable { var result: Value; var token: String?; var invite: String? }
 struct CollectionCommand: Encodable {
     var action: String
@@ -171,11 +169,4 @@ enum RequestInvitation {
             self = .collection(try CollectionInvitation(url: url))
         }
     }
-}
-
-struct CollectionParticipant: Decodable, Identifiable {
-    var id: UUID
-    var status: String
-    var lastReceived: Double?
-    var deletionStatus: String?
 }
