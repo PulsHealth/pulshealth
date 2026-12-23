@@ -57,7 +57,10 @@ describe("what someone without the app reads",()=>{
  const app:CollectionRequest={id,version:1,status:"open",listing:"private",title:"Request from Tim",organizer:"Tim",kind:"general",purpose:"Join my server!",contact:NOT_GIVEN,consentText:"",mode:"ongoing",historyDays:30,durationDays:90,retentionDays:OPEN_RETENTION,startAt:Date.UTC(2026,11,23,12),endAt:NO_END,metrics:[]};
  it("names who asks and leaves out what they left out",()=>{
   const words=requestWords(app);
-  expect(words.heading).toBe("Tim is asking for your health data");
+  expect(words.name).toBe("Tim");
+  expect(words.heading).toBe("Share your health data?");
+  expect(requestWords({...app,mode:"once"}).heading).toBe("Share a copy of your health data?");
+  expect(requestWords({...app,kind:"study"}).heading).toBe("Share your health data with this study?");
   expect(words.message).toBe("Join my server!");
   expect(words.facts.map(([name])=>name)).toEqual(["How often","Dates","Kept for"]);
   expect(words.facts[1][1]).toMatch(/2026, until you stop$/);

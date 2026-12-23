@@ -114,10 +114,10 @@ export function batch(value: unknown) {
 
 /** What the app writes where whoever asks gave no name (`DataRequest.noName`). */
 export const NO_NAME = "No name given";
-const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 /** A request as the page for someone without the app says it. */
-export function requestWords(r: CollectionRequest): { heading: string; message: string | null; facts: [string, string][] } {
-  const name = r.organizer === NO_NAME ? null : r.organizer;
+export function requestWords(r: CollectionRequest): { name: string | null; heading: string; message: string | null; facts: [string, string][] } {
+  const kind = r.kind === "general" ? "" : ` with this ${r.kind}`;
   const facts: [string, string][] = [];
   // A title of its own, unlike the ones the app writes (`DataRequest.ownTitle`).
   if (r.title !== "Request for health data" && !r.title.toLowerCase().includes(r.organizer.toLowerCase())) facts.push(["Request", r.title]);
@@ -130,7 +130,8 @@ export function requestWords(r: CollectionRequest): { heading: string; message: 
   facts.push(["Kept for", r.retentionDays === OPEN_RETENTION ? "Not specified" : `${r.retentionDays} days`]);
   if (r.contact !== NOT_GIVEN) facts.push(["Contact", r.contact]);
   return {
-    heading: name ? `${name} is asking for your health data` : "You’re asked to share health data",
+    name: r.organizer === NO_NAME ? null : r.organizer,
+    heading: !kind && r.mode === "once" ? "Share a copy of your health data?" : `Share your health data${kind}?`,
     message: r.purpose === NOT_GIVEN ? null : r.purpose,
     facts,
   };

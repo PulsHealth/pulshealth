@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 import { BrandMark } from "@/components/BrandMark";
+import { ChevronRight, PeopleIcon, TypeIcon, WarningIcon } from "@/components/Icons";
 import { APP_STORE_URL } from "@/lib/appStore/paths";
 import { typeByIdentifier } from "@/lib/catalog";
+import { GROUP_COLOR } from "@/lib/colors";
 import { requestWords, type CollectionRequest } from "@/lib/collections/model";
 import { qrSvg } from "@/lib/qr";
-import badge from "./app-store-badge.svg";
 import styles from "./RequestInvitation.module.css";
 
 const never = () => () => {};
@@ -16,8 +17,9 @@ const isIPhoneOrIPad = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
 /**
- * A request, for someone whose iPhone did not open it in PulsHealth. Its one
- * job is getting them the app: the review, and the agreement, are in there.
+ * A request, for someone whose iPhone did not open it in PulsHealth: the same
+ * things in the same order as the app's own review (`CollectionReviewView`),
+ * and the way to the app, where they answer it.
  */
 export function RequestInvitation({ id }: { id: string }) {
   const code = useSyncExternalStore(never, () => window.location.hash.slice(1), () => "");
@@ -41,63 +43,93 @@ export function RequestInvitation({ id }: { id: string }) {
 
   if (request === null) {
     return (
-      <main className={styles.page}>
-        <AppIcon />
+      <main className={`${styles.page} ${styles.gone}`}>
+        <Brand />
         <h1>This link no longer works</h1>
         <p className={styles.message}>Ask for a new one.</p>
       </main>
     );
   }
 
-  // Nothing on the page waits for the request except its own words.
+  // Getting the app waits for nothing: only the request's own words do.
   const words = request && requestWords(request);
   return (
     <main className={styles.page} aria-busy={request === undefined && !failed}>
-      <AppIcon />
-      <h1>{words?.heading ?? "You’re asked to share health data"}</h1>
-      {words?.message && <p className={styles.message}>“{words.message}”</p>}
+      <div className={styles.top}>
+        <Brand />
+        {onIPhone && <a className={styles.open} href={`puls://collection?id=${id}${code ? `&invite=${encodeURIComponent(code)}` : ""}`}>Open in app</a>}
+      </div>
+      <div className={styles.columns}>
+        <div>
+          <header>
+            {words && (
+              <div className={styles.from}>
+                <span className={styles.person}><PeopleIcon size={28} /></span>
+                <div>
+                  <p className={styles.name}>{words.name ?? "No name given"}</p>
+                  {/* Anyone can type any name, as the app's own review says. */}
+                  <p className={styles.unverified}><WarningIcon size={16} />Not verified</p>
+                </div>
+              </div>
+            )}
+            <h1>{words?.heading ?? "Share your health data?"}</h1>
+            {words?.message && <p className={styles.message}>“{words.message}”</p>}
+          </header>
 
-      {onIPhone ? (
-        <>
-          <a className={styles.store} href={APP_STORE_URL} aria-label="Download PulsHealth on the App Store">
-            {/* Apple's own badge, which may be scaled but not redrawn. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={badge.src} alt="" />
-          </a>
-          <p className={styles.next}>Then come back and tap the link again.</p>
-          <a className={styles.open} href={`puls://collection?id=${id}${code ? `&invite=${encodeURIComponent(code)}` : ""}`}>
-            I already have PulsHealth
-          </a>
-        </>
-      ) : (
-        <>
-          {/* Our own SVG of this page's own address (lib/qr.ts). */}
-          {address && <div className={styles.qr} dangerouslySetInnerHTML={{ __html: qrSvg(address) }} />}
-          <p className={styles.next}>Scan with your iPhone’s camera.</p>
-        </>
-      )}
+          {request && words && (
+            <>
+              <h2>What it asks for</h2>
+              <ul className={styles.list}>
+                {request.metrics.map((metric) => {
+                  const type = typeByIdentifier(metric.type);
+                  const group = type?.group ?? "other";
+                  return (
+                    <li key={`${metric.type}:${metric.function}`} style={{ "--tint": GROUP_COLOR[group] } as CSSProperties}>
+                      <span className={styles.tile}><TypeIcon identifier={metric.type} group={group} size={20} /></span>
+                      <span>
+                        <span className={styles.metric}>{type?.name ?? "Health data"}</span>
+                        <span className={styles.detail}>
+                          {metric.function === "raw" ? "Raw samples" : `Daily ${metric.function}`}{metric.required ? "" : ", optional"}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
 
-      {request && words && (
-        <details className={styles.details}>
-          <summary>What’s asked for</summary>
-          <ul>
-            {request.metrics.map((metric) => (
-              <li key={`${metric.type}:${metric.function}`}>
-                <span>{typeByIdentifier(metric.type)?.name ?? "Health data"}</span>
-                <span>{metric.function === "raw" ? "Raw samples" : `Daily ${metric.function}`}{metric.required ? "" : ", optional"}</span>
-              </li>
-            ))}
-          </ul>
-          <dl>
-            {words.facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
-          </dl>
-          <p>{request.consentText}</p>
-        </details>
-      )}
+              <h2>How it works</h2>
+              <dl className={styles.list}>
+                {words.facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+              </dl>
+
+              <details className={styles.agree}>
+                <summary>What you agree to<ChevronRight size={18} /></summary>
+                <p>{request.consentText}</p>
+              </details>
+            </>
+          )}
+        </div>
+
+        {onIPhone ? (
+          <div className={styles.bar}>
+            <div>
+              <a className={styles.download} href={APP_STORE_URL}>Download PulsHealth</a>
+              <p>Then tap the link again.</p>
+            </div>
+          </div>
+        ) : (
+          <aside className={styles.scan}>
+            <h2>Open it on your iPhone</h2>
+            {/* Our own SVG of this page's own address (lib/qr.ts). */}
+            {address && <div className={styles.qr} dangerouslySetInnerHTML={{ __html: qrSvg(address) }} />}
+            <p>Scan with your iPhone’s camera.</p>
+          </aside>
+        )}
+      </div>
     </main>
   );
 }
 
-function AppIcon() {
-  return <div className={styles.icon}><BrandMark size={92} /></div>;
+function Brand() {
+  return <p className={styles.brand}><BrandMark size={24} />PulsHealth</p>;
 }
