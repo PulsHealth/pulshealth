@@ -77,6 +77,7 @@ def validate(root):
 REVALIDATE = "public,max-age=0,must-revalidate"
 IMMUTABLE = "public,max-age=31536000,immutable"
 MEDIA_CACHE = "public,max-age=86400,must-revalidate"
+APP_LINKS = ".well-known/apple-app-site-association"
 MEDIA_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg", ".ico", ".woff", ".woff2")
 
 
@@ -95,7 +96,7 @@ def upload_commands(snapshot):
     # Assets go first, and old hashed chunks stay available for open browser tabs.
     source, destination = str(snapshot) + "/", "s3://pulshealth.com/"
     common = ["aws", "s3", "cp", source, destination, "--recursive", "--only-show-errors"]
-    documents = common + ["--exclude", "_next/static/*"]
+    documents = common + ["--exclude", "_next/static/*", "--exclude", APP_LINKS]
     media = common + ["--exclude", "*"]
     for suffix in MEDIA_SUFFIXES:
         documents += ["--exclude", "*" + suffix, "--exclude", "*" + suffix.upper()]
@@ -107,6 +108,11 @@ def upload_commands(snapshot):
                          "--cache-control", IMMUTABLE])
     commands.append(media + ["--exclude", "_next/static/*", "--cache-control", MEDIA_CACHE])
     commands.append(documents + ["--cache-control", REVALIDATE])
+    if (snapshot / APP_LINKS).is_file():
+        # No suffix to guess a type from, and Apple asks for JSON.
+        commands.append(["aws", "s3", "cp", str(snapshot / APP_LINKS), destination + APP_LINKS,
+                         "--only-show-errors", "--content-type", "application/json",
+                         "--cache-control", REVALIDATE])
     commands.append(["aws", "s3", "sync", source, destination, "--delete", "--size-only",
                      "--exclude", "_next/static/*",
                      "--only-show-errors", "--cache-control", REVALIDATE])
@@ -140,6 +146,9 @@ def deploy(root, args):
         subprocess.run(["bun", "install", "--frozen-lockfile"], cwd=root / "site", check=True)
         subprocess.run(["bun", "run", "build"], cwd=root / "site", check=True)
     record = validate(root)
+    if APP_LINKS not in record["files"]:
+        # The upload deletes what the build lacks, and links would stop opening the app.
+        raise RuntimeError("Set NEXT_PUBLIC_IOS_APP_ID (TEAMID.bundle.id) and build again")
     with tempfile.TemporaryDirectory(prefix="puls-site-deploy-") as temporary:
         snapshot = Path(temporary) / "out"
         shutil.copytree(root / "site/out", snapshot)
@@ -182,7 +191,7 @@ def deploy_snapshot(root, args, record, snapshot):
             write_json(receipt_path, receipt)
             subprocess.run(["aws", "cloudfront", "wait", "invalidation-completed",
                             "--distribution-id", "E2B9BMUXL8SCC8", "--id", receipt["invalidation_id"]], check=True)
-            paths = ["index.html", "privacy/index.html", "sitemap.xml", "robots.txt", "screenshots/app-explore.webp", KEY_FILE]
+            paths = ["index.html", "privacy/index.html", "sitemap.xml", "robots.txt", "screenshots/app-explore.webp", KEY_FILE, APP_LINKS]
             for suffix in (".js", ".css"):
                 asset = next((p for p in record["files"] if p.startswith("_next/") and p.endswith(suffix)), None)
                 if asset:

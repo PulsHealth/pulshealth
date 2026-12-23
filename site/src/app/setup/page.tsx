@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   referrer: "no-referrer",
   alternates: { canonical: "/setup/" },
+  // What Messages shows. The same for every link: what follows the # is not sent.
+  openGraph: { siteName: "PulsHealth", title: "Health data request", description: "Open in PulsHealth", images: [{ url: "/og-health-data-request.png", width: 1200, height: 630, alt: "PulsHealth. Health data request" }] },
+  twitter: { card: "summary_large_image", title: "Health data request", images: ["/og-health-data-request.png"] },
 };
 
 export default function SetupPage() {

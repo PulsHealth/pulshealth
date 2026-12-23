@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
-import { businessConfig, shareAppId } from "@/lib/business/config";
+import { appLinks } from "@/lib/business/config";
 
-// Tells iOS that invitation and help links open in PulsHealth Share.
+// Tells iOS which links open in an app that is installed.
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  const id = businessConfig() && shareAppId();
-  if (!id) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  return NextResponse.json({ applinks: { details: [{ appIDs: [id], components: [{ "/": "/join/*" }, { "/": "/fix/*" }] }] } });
+  const details = appLinks();
+  if (!details.length) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  return NextResponse.json({ applinks: { details } });
 }

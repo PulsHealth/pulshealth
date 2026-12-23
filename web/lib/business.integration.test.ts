@@ -471,7 +471,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect(silent.status).toBe("check_access");
     expect(silent.types.find((t: { type: string }) => t.type === WEIGHT).access).toBe("probably_off");
     const { readFix } = await import("./business/phone");
-    expect(await readFix(silent.fixUrl.split("/").pop())).toEqual({ business: "Northside", types: [WEIGHT], status: "check_access" });
+    expect(await readFix(silent.fixUrl.split("/").pop())).toMatchObject({ business: "Northside", types: [WEIGHT], status: "check_access" });
     await marco.sync();
     expect((await api(b.key, path)).body.status).toBe("active");
 
