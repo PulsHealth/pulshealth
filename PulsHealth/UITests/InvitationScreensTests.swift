@@ -46,6 +46,10 @@ final class InvitationScreensTests: XCTestCase {
         capture(app, "Who you are")
         join.tap()
 
+        XCTAssertTrue(app.staticTexts["Keep your data flowing"].waitForExistence(timeout: 5))
+        capture(app, "Keep your data flowing")
+        app.buttons["reminders.decline"].tap()
+
         XCTAssertTrue(app.navigationBars["What you share"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Northside Strength"].exists)
         capture(app, "What you share")

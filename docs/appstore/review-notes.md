@@ -34,8 +34,8 @@ the throwaway review backend of [`review-backend.md`](review-backend.md).
 | `<<<REVIEW_SERVER_URL>>>` | Optional block only: the HTTPS URL of the review instance, e.g. `https://review.example.net`. Must be HTTPS and reachable from anywhere. |
 | `<<<REVIEW_TOKEN>>>` | Optional block only: its `PULS_TOKEN`. Never reuse it after review. |
 
-Not standing up the review instance? Delete the YOUR OWN DATABASE block
-before pasting; nothing else refers to it.
+For 2.7, delete the YOUR OWN DATABASE block before pasting: with it the text is
+over the limit. Nothing else refers to it.
 
 The field's limit is 4,000 characters. Measure the filled copy, including
 line breaks. The optional backend block can be removed to leave more room.
@@ -95,7 +95,7 @@ HTTP is allowed only for local-network databases (localhost, *.local, unqualifie
 HEALTHKIT (Guideline 5.1.3)
 
 - Read-only. The app never calls a HealthKit write API.
-- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the configured database, exports the user shares, or one-time request delivery explicitly approved by the user.
+- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the servers the user sets up, exports the user shares, or one-time request delivery explicitly approved by the user.
 - Health samples are staged only for requested exports, in temporary storage excluded from backup. Analysis summaries stay on-device and are also backup-excluded.
 
 CAMERA
@@ -113,6 +113,10 @@ Connections > + > Share with someone > Ask someone for their data. Stay on Once,
 INVITATIONS
 
 Businesses and studies can invite people to share with their own server. On the iPhone, open <<<REVIEW_INVITATION_URL>>> and tap Open in PulsHealth. The app shows who asks for what; Continue joins. Connections lists it, with Pause and Leave. It can include more types and dates than Free, for that connection only. The app sells nothing for this.
+
+REMINDERS
+
+If data stops arriving, the app can show a local notification (Settings > Reminders). By default it uses provisional, quiet delivery; no push server is used.
 
 BACKGROUND MODES
 

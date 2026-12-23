@@ -48,6 +48,7 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
         public var ethicsRef: String?
         /// The host their readings go to.
         public var server: String
+        public var reminders = ReminderPolicy.standard
     }
 
     public var business: Business
@@ -119,6 +120,8 @@ public struct MemberConnection: Codable, Sendable, Equatable {
     public var historyStart: Date?
     public var endsAt: Date?
     public var server: Server
+    /// The business's own, and it may change it after people joined.
+    public var reminders = ReminderPolicy.standard
 }
 
 /// What the phone tells PulsHealth after it sent something: how much and when,
