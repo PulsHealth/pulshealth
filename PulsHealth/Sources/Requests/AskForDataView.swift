@@ -291,6 +291,8 @@ private struct RequestedTypesPicker: View {
 
     /// The most either kind of request can hold.
     private static let limit = 30
+    /// Set when something was left out because the request is full.
+    @State private var isFull = false
 
     /// PulsHealth's own storage takes quantities and categories.
     static func canCollect(_ type: String) -> Bool {
@@ -307,8 +309,10 @@ private struct RequestedTypesPicker: View {
 
     private func choose(_ types: [String], _ chosen: Bool) {
         guard chosen else { return metrics.removeAll { types.contains($0.type) } }
-        let new = types.filter { !isChosen($0) }.prefix(max(0, Self.limit - metrics.count))
-        metrics += new.map { CollectionMetric(type: $0, function: usual($0)) }
+        let new = types.filter { !isChosen($0) }
+        let room = max(0, Self.limit - metrics.count)
+        metrics += new.prefix(room).map { CollectionMetric(type: $0, function: usual($0)) }
+        isFull = new.count > room
     }
 
     var body: some View {
@@ -319,6 +323,7 @@ private struct RequestedTypesPicker: View {
             choose: choose,
             summary: { metric($0)?.choice },
             isLocked: { _ in metrics.count >= Self.limit },
+            unlock: { isFull = true },
             // A request is one list, so each type says how much is asked for.
             trailing: { type in
                 if let index = metrics.firstIndex(where: { $0.type == type.identifier }), !metrics[index].functions.isEmpty {
@@ -337,6 +342,11 @@ private struct RequestedTypesPicker: View {
                 Button("None", systemImage: "xmark.circle", role: .destructive) { metrics = [] }
                     .disabled(metrics.isEmpty)
             })
+        .alert("A request can ask for up to \(Self.limit) types", isPresented: $isFull) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Remove one to choose another.")
+        }
     }
 
     /// A day's total for what adds up over a day, every reading for the rest.
