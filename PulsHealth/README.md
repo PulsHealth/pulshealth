@@ -225,6 +225,8 @@ Sources/
 │   │                       interval and device, and has Add to Export), four
 │   │                       facts with Update, the range, readings per day,
 │   │                       and How it's recorded (cadence, sources, devices).
+│   │                       Values are in the units of the phone's region (miles
+│   │                       or kilometers), on this page only: `DisplayUnit`.
 │   │                       An analysis that found nothing says so in one card.
 │   │                       Limits and errors show only when there are any.
 │   │                       Connection settings stay in Connections.

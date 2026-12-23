@@ -66,9 +66,54 @@ extension HealthTypeDescriptor {
         }
     }
 
-    /// What a stored value is multiplied by to be shown beside `plainUnit`.
-    var displayFactor: Double { Self.displayFactor(unit: unitString) }
+    /// How this phone's region reads the type: miles, pounds and °F in the
+    /// United States, kilometers, kilograms and °C elsewhere, as the Health
+    /// app does. For the type page only; exports, syncs and aggregates keep
+    /// the catalog's unit.
+    func displayUnit(for system: Locale.MeasurementSystem = Locale.current.measurementSystem) -> DisplayUnit {
+        let us = system == .us
+        let miles = us || system == .uk
+        let name = identifier.replacingOccurrences(of: "HKQuantityTypeIdentifier", with: "")
+        switch (unitString, name) {
+        case ("m", "DistanceWalkingRunning"), ("m", "DistanceCycling"):
+            return miles ? DisplayUnit(label: "mi", factor: 1 / 1_609.344) : DisplayUnit(label: "km", factor: 0.001)
+        case ("m", "DistanceSwimming"):
+            return us ? DisplayUnit(label: "yd", factor: 1 / 0.9144) : DisplayUnit(label: "m")
+        case ("m", "Height"), ("m", "WaistCircumference"), ("m", "WalkingStepLength"):
+            return us ? DisplayUnit(label: "in", factor: 1 / 0.0254) : DisplayUnit(label: "cm", factor: 100)
+        case ("m", "RunningStrideLength"):
+            return us ? DisplayUnit(label: "ft", factor: 1 / 0.3048) : DisplayUnit(label: "m")
+        case ("m/s", _):
+            return miles ? DisplayUnit(label: "mph", factor: 3_600 / 1_609.344) : DisplayUnit(label: "km/h", factor: 3.6)
+        case ("kg", _) where us:
+            return DisplayUnit(label: "lb", factor: 1 / 0.45359237)
+        case ("degC", _) where us:
+            return DisplayUnit(label: "°F", factor: 1.8, offset: 32)
+        case ("mL", _) where us:
+            return DisplayUnit(label: "fl oz", factor: 1 / 29.5735295625)
+        default:
+            return DisplayUnit(canonical: unitString, label: plainUnit)
+        }
+    }
+}
 
-    /// HealthKit's percent is a fraction: 0.97 is 97%.
-    static func displayFactor(unit: String?) -> Double { unit == "%" ? 100 : 1 }
+/// A unit for the screen and what turns a stored value into it.
+struct DisplayUnit: Equatable {
+    var label: String?
+    var factor = 1.0
+    var offset = 0.0
+
+    init(label: String?, factor: Double = 1, offset: Double = 0) {
+        self.label = label
+        self.factor = factor
+        self.offset = offset
+    }
+
+    /// The stored unit itself, except that HealthKit's percent is a
+    /// fraction: 0.97 is shown as 97.
+    init(canonical: String?, label: String?) {
+        self.init(label: label, factor: canonical == "%" ? 100 : 1)
+    }
+
+    func value(_ stored: Double) -> Double { stored * factor + offset }
 }

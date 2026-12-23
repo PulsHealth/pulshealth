@@ -308,7 +308,7 @@ struct TypePageView: View {
         case .quantity:
             if let values = profile.values, values.count > 0 {
                 ValueRangeSection(
-                    values: values, unit: descriptor.plainUnit, factor: descriptor.displayFactor, color: color)
+                    values: values, display: descriptor.displayUnit(), color: color)
             }
         case .category:
             EmptyView()  // the values card sits above
@@ -392,16 +392,14 @@ func gapString(_ seconds: TimeInterval) -> String {
 /// Three numbers a person can read, and the shape of the data under them.
 private struct ValueRangeSection: View {
     let values: TypeProfile.ValueDistribution
-    let unit: String?
-    /// What turns the stored values into `unit` (`displayFactor`).
-    let factor: Double
+    let display: DisplayUnit
     let color: Color
     @State private var readout: String?
 
     private var histogram: TypeProfile.Histogram {
         var histogram = values.histogram
-        histogram.lowerBound *= factor
-        histogram.upperBound *= factor
+        histogram.lowerBound = display.value(histogram.lowerBound)
+        histogram.upperBound = display.value(histogram.upperBound)
         return histogram
     }
 
@@ -418,7 +416,7 @@ private struct ValueRangeSection: View {
                 VStack(alignment: .leading, spacing: 12) { tiles }
             }
             .padding(.vertical, 4)
-            HistogramChart(histogram: histogram, unit: unit, color: color, readout: $readout)
+            HistogramChart(histogram: histogram, unit: display.label, color: color, readout: $readout)
             if outside >= 0.05 {
                 Text("\(outside.formatted(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
                     .font(.footnote)
@@ -428,9 +426,9 @@ private struct ValueRangeSection: View {
     }
 
     @ViewBuilder private var tiles: some View {
-        StatTile(label: "Lowest", value: formatValue(values.min * factor), unit: unit)
-        StatTile(label: "Median", value: formatValue(values.median * factor), unit: unit)
-        StatTile(label: "Highest", value: formatValue(values.max * factor), unit: unit)
+        StatTile(label: "Lowest", value: formatValue(display.value(values.min)), unit: display.label)
+        StatTile(label: "Median", value: formatValue(display.value(values.median)), unit: display.label)
+        StatTile(label: "Highest", value: formatValue(display.value(values.max)), unit: display.label)
     }
 }
 
@@ -686,7 +684,7 @@ private struct ValuesOverTimeSection: View {
     }
 
     var body: some View {
-        CardSection(readout ?? title, subtitle: descriptor.plainUnit) {
+        CardSection(readout ?? title, subtitle: descriptor.displayUnit().label) {
             Menu {
                 Picker("Value", selection: $function) {
                     ForEach(functions) { Text($0.plainName).tag(Optional($0)) }
@@ -726,7 +724,7 @@ private struct ValuesOverTimeSection: View {
             if let config {
                 AggregatePreviewPane(
                     config: config, days: window.days, color: descriptor.group.color, readout: $readout,
-                    unit: descriptor.plainUnit, showsUnit: false)
+                    display: descriptor.displayUnit(), showsUnit: false)
             }
             if let since = model.explore.quickFacts[descriptor.identifier]?.readableSince,
                since > windowStart {
