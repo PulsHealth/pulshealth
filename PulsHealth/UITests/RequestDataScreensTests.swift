@@ -92,6 +92,40 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     }
 
+    /// Share with someone opens the page Settings opens, and Done comes back.
+    func testRequestingDataFromShareWithSomeone() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "sync", "-onboardingCompleted", "YES"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 15))
+        if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
+        app.navigationBars.buttons["Add a connection"].tap()
+        app.buttons["Share with someone"].tap()
+        let ask = app.buttons["Ask someone for their data"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 5))
+        capture(app, "Share with someone")
+        ask.tap()
+        XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
+        capture(app, "Request data, from Share with someone")
+        app.buttons["One time"].tap()
+        app.buttons["requestData.raw"].tap()
+        choose("Heart", "Heart Rate", on: "Raw Samples", in: app)
+
+        app.buttons["requestData.destination"].tap()
+        XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
+        app.buttons["Another server"].firstMatch.tap()
+        XCTAssertTrue(app.textFields["Server URL"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
+        app.buttons["A file"].firstMatch.tap()
+
+        XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
+        app.buttons["requestData.continue"].tap()
+        XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Share with someone"].waitForExistence(timeout: 5))
+    }
+
     func testAskingForOneCopy() {
         let app = XCUIApplication()
         app.launchArguments = ["-PulsPreviewRequestData", "YES", "-onboardingCompleted", "YES"]

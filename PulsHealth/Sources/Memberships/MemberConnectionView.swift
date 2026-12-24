@@ -31,9 +31,6 @@ struct MemberConnectionView: View {
             items(record)
             Section {
                 LabeledContent("Known to them as", value: record.knownAs)
-                if record.isCovered {
-                    LabeledContent("Cost", value: "Covered by \(record.business)")
-                }
                 if let end = record.connection.endsAt { LabeledContent("Ends", value: end.longDay) }
                 if !record.isOver, !record.invitation.isOnce, record.connection.reminders != .off {
                     Toggle("Remind me if it stops", isOn: Binding(
@@ -89,7 +86,7 @@ struct MemberConnectionView: View {
                     ProView(context: .syncTypes)
                 }
             } footer: {
-                Text("\(record.business) no longer covers this, and the Free plan sends up to \(policy.maximumTypes ?? 0) types. Switch some off, or see Pro.")
+                Text("The Free plan sends up to \(policy.maximumTypes ?? 0) types. Switch some off, or see Pro.")
             }
         } else if record.serverError != nil {
             Section {
