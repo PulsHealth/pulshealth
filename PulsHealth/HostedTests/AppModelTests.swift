@@ -971,6 +971,30 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(h.defaults.bool(forKey: "authorizationRequested"))
     }
 
+    /// Joining a business ends the first run without an Apply: the starter set
+    /// must not stay behind as changes the person never made.
+    func testLeavingTheFirstRunWithoutAnApplyLeavesNoChanges() async throws {
+        let h = try await makeModel()
+        await h.model.start()
+        XCTAssertEqual(h.model.config.enabledTypes, TypePresets.common)
+
+        h.model.completeOnboarding()
+
+        XCTAssertFalse(h.model.hasPendingChanges)
+        XCTAssertFalse(h.model.showsOnboarding)
+    }
+
+    /// Types the person chose are theirs, and stay in the draft.
+    func testLeavingTheFirstRunKeepsChosenTypes() async throws {
+        let h = try await makeModel()
+        await h.model.start()
+        h.model.config.enabledTypes = [steps]
+
+        h.model.completeOnboarding()
+
+        XCTAssertEqual(h.model.config.enabledTypes, [steps])
+    }
+
     /// Start Exploring applies with `syncNewTypes: true`: with a database in
     /// the draft (a replay on a paired install), the newly enabled types
     /// start backfilling at once. The same draft applied without it (as a
