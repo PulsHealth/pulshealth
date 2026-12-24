@@ -50,6 +50,25 @@ changed scope needs a new request and new consent. The creator is the sole
 organizer with access; organization labels do not create shared administrator
 accounts or a multi-user organization workspace.
 
+## From the command line
+
+Whoever runs the server can make a request without the app or the website, and so
+can an AI assistant with a shell on it:
+
+```bash
+make data-request ARGS='--user <uuid> --name Sam --days 62 --time-zone Europe/Rome \
+  --ask StepCount:sum:hour --ask RestingHeartRate:average --ask HeartRate:average:month:watch'
+```
+
+It prints the link. The request belongs to `--user`'s viewer account, so only that
+person sees what arrives, on `/requests`, and closes it there. `--ask` is
+`type:function[:period][:device]`, once for each type: `raw` or a function the type
+allows, `hour`, `day` (the default), `week` or `month`, and `watch` or `iphone`.
+`--optional` asks for a type people may leave out, `--once` collects the last
+`--days` once instead of going on, `--json` prints `{id, link}` for a script, and
+`ARGS=--types` lists every type. It needs accounts mode and access to the server;
+the read-only [AI connection](ai.md) cannot make requests.
+
 ## Joined requests and deletion
 
 Someone who made a request joins it like anyone else, with its link. An

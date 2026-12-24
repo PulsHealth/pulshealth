@@ -37,9 +37,11 @@ RUN mkdir -p /deletion-ledger && chown nextjs:nodejs /deletion-ledger
 # Standalone bundle + static assets (no public/ dir in this project).
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-# The accounts-mode operator commands (`make web-invite`, `make web-demo`);
+# The accounts-mode operator commands (`make web-invite`, `make web-demo`,
+# `make data-request`, which reads the Health types from the catalog);
 # they import pg, which the standalone bundle already carries for the server.
-COPY --from=builder --chown=nextjs:nodejs /app/scripts/invite.mjs /app/scripts/demo.mjs ./scripts/
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/invite.mjs /app/scripts/demo.mjs /app/scripts/data-request.mjs ./scripts/
+COPY --from=builder --chown=nextjs:nodejs /app/lib/catalog.generated.ts ./lib/
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

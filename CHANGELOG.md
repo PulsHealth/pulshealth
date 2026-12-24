@@ -51,6 +51,9 @@ pauses (nothing is lost) until the server is updated.
 
 ### Added
 
+- **`make data-request`** (accounts mode) makes a data request and prints its
+  link, for a script or an AI assistant with a shell on the server. See
+  [`docs/collection-requests.md`](docs/collection-requests.md).
 - **PulsHealth for businesses** (accounts mode, `WEB_BUSINESS`, off by
   default). A public page with a waitlist, approval on `/admin/businesses`, and
   for each approved business its collections, invitations, people and their
