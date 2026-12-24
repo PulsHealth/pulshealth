@@ -185,18 +185,18 @@ struct ExploreView: View {
             Button { toggle(group) } label: {
                 Group {
                     if dynamicTypeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(group.rawValue)
-                                .fontWeight(.semibold)
-                                .fixedSize(horizontal: false, vertical: true)
-                            HStack(spacing: 12) {
-                                TypeIcon(group)
+                        HStack(spacing: 12) {
+                            TypeIcon(group)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(group.rawValue)
+                                    .fontWeight(.semibold)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text("Types: \(types.count)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                Spacer()
-                                categoryDisclosure(expanded: expanded)
                             }
+                            Spacer(minLength: 0)
+                            categoryDisclosure(expanded: expanded)
                         }
                     } else {
                         HStack(spacing: 12) {

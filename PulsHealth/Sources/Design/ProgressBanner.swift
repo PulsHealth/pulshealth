@@ -39,12 +39,7 @@ struct ProgressBanner: View {
             if let fraction {
                 ProgressView(value: min(max(fraction, 0), 1))
             } else {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("In progress…")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                ProgressView().controlSize(.small)
             }
         }
         .padding(.vertical, 4)

@@ -24,7 +24,8 @@ struct ChosenDataRow: View {
                         Text(names.prefix(3).joined(separator: ", ")
                             + (names.count > 3 ? " and \(names.count - 3) more" : "")
                             + (note.map { ", \($0)" } ?? ""))
-                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
