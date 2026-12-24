@@ -153,7 +153,9 @@ Created in App Store Connect on 2026-12-23, Apple ID 6851406038, SKU
 availability are saved, the App Privacy answers are published, and the app is
 declared not to be a regulated medical device. For China mainland both App
 Compliance answers are No (the app has neither encrypted messaging nor AI content)
-and show as Active; no ICP filing number is given. Left: a build.
+and show as Active; no ICP filing number is given. `pulshealth.com/collect-data/` and
+the policy's PulsHealth Share sections are live since 2026-12-24. Builds are in the
+[Release record](README.md#release-record). Not submitted.
 
 ## Before a submission
 

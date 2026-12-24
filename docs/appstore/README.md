@@ -243,6 +243,16 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
+### PulsHealth Share 1.0 (2) internal TestFlight (2026-12-24)
+
+The second app has its own App Store Connect record (see [share.md](share.md)) and
+its own build numbers. Both builds were made with the Xcode on the maintainer's Mac
+from clean committed source and uploaded for TestFlight; neither was submitted.
+
+- 1.0 (2), `a634f58`, uploaded 01:16:50 UTC: the build meant for the store. A long
+  invitation shows categories that open, not one flat list.
+- 1.0 (1), `a7f411c`, uploaded 00:42:47 UTC: superseded.
+
 ### 2.7 (40) internal TestFlight (2026-12-21)
 
 Built from `52de217` on the unmerged setup-link branch (#507), with the version
