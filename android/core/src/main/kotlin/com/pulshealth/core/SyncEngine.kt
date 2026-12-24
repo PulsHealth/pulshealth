@@ -90,6 +90,16 @@ class SyncEngine(
         }
     }
 
+    /**
+     * A path the person has just allowed for this once. It cannot be read
+     * again later, so it is sent from what Android handed over.
+     */
+    suspend fun sendAllowedRoute(route: WorkoutRoute, reason: SyncReason) = turn.withLock {
+        server.requireRecords()
+        if (route.points.isNotEmpty()) server.send(Upload(routes = listOf(route)), reason.wire)
+        store.settleRoute(route.recordID)
+    }
+
     private suspend fun sendWaitingRoutes(reason: SyncReason): Int {
         var sent = 0
         for (id in store.waitingRoutes()) {

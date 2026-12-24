@@ -1,6 +1,6 @@
 # CLAUDE.md — agent guide for Puls
 
-Personal HealthKit → self-hosted Postgres sync. Five components, each with its own README
+Personal HealthKit → self-hosted Postgres sync. Six components, each with its own README
 (architecture, wire format, performance numbers live there — read them before deep work),
 plus three standalone tools and the public website:
 
@@ -9,6 +9,7 @@ plus three standalone tools and the public website:
 | `PulsHealthSync/` | Swift package (iOS 17+, Swift 6 strict concurrency): sync engine, transport, NDJSON encoding | `PulsHealthSync/README.md` |
 | `PulsHealth/` | SwiftUI app wrapping the library: Explore (type pages with analysis charts and an aggregate preview), Export builder (server-less files), Connections (databases, data requests, synced types, activity log), Settings; benchmark | `PulsHealth/README.md` |
 | `PulsHealth/Share/` | PulsHealth Share, a second app in the same project (scheme `PulsHealthShare`): only for people a business or study invited. Join by code or from the list of businesses that chose to be found; two tabs, Inbox (messages, surveys, requests) and Sharing (status, what is shared, pause, leave) | `PulsHealth/README.md`, `docs/appstore/share.md` |
+| `android/` | PulsHealth for Android (Kotlin, Health Connect), not released yet. Sends to `POST /v1/records`, never to `/v1/batches` | `android/README.md` |
 | `server/` | Docker Compose: Go ingest/product APIs + PostgreSQL 17/TimescaleDB + Grafana | `server/README.md` |
 | `server/mcp/` | Go MCP server (stdio + streamable HTTP) giving AI assistants read-only tools over the product API; talks only to the API, never Postgres | `server/mcp/README.md`, `docs/ai.md` |
 | `web/` | Next.js self-hosted viewer, published as the fourth GHCR image. Reads Postgres directly: as the read-only `grafana` role (open, or one HTTP Basic password), or in accounts mode as `web_app`, limited by the database to the signed-in person's records. **Not** `site/`, which is the public marketing site | `web/README.md` |
@@ -41,6 +42,9 @@ cd web && npm run gen:catalog
 
 # App-only tests always regenerate the Xcode project.
 python3 scripts/test-ios.py --ios 27.0 --suite app
+
+# Android (JDK 21 and the Android SDK; core alone needs only the JDK)
+cd android && ./gradlew :core:test lintDebug assembleDebug
 
 # The whole stack from this checkout (docker-compose.yml alone pulls the
 # published images). bootstrap.sh writes server/.env and prints the pairing

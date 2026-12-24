@@ -10,6 +10,9 @@ def scopes(paths: list[str]) -> dict[str, bool]:
         if path.startswith("PulsHealth/"):
             # The app has its own PR workflow.
             continue
+        if path.startswith("android/") or path == ".github/workflows/android.yml":
+            # The Android app has its own workflow too.
+            continue
         if path == ".github/PULL_REQUEST_TEMPLATE.md":
             continue
         if path.startswith(("site/", "blog/")):

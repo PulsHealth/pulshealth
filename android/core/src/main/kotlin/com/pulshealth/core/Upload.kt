@@ -48,7 +48,6 @@ object UploadEncoder {
                     "platform" to JsonPrimitive("health_connect"),
                     "arrival" to JsonPrimitive("phone"),
                 ),
-                "deletions" to JsonPrimitive("keep"),
                 "recordCount" to JsonPrimitive(upload.records.size),
                 "routeCount" to JsonPrimitive(upload.routes.size),
                 "totalCount" to JsonPrimitive(0),

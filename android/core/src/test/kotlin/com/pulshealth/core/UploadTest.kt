@@ -33,7 +33,7 @@ class UploadTest {
         )
         assertEquals(
             """
-            {"recordsVersion":1,"uploadID":"u","deviceID":"device","clientVersion":"1.0 (1)","reason":"manual","timeZoneID":"Europe/Rome","store":{"platform":"health_connect","arrival":"phone"},"deletions":"keep","recordCount":2,"routeCount":1,"totalCount":0,"deletionCount":1}
+            {"recordsVersion":1,"uploadID":"u","deviceID":"device","clientVersion":"1.0 (1)","reason":"manual","timeZoneID":"Europe/Rome","store":{"platform":"health_connect","arrival":"phone"},"recordCount":2,"routeCount":1,"totalCount":0,"deletionCount":1}
             {"record":{"id":"a","type":"WeightRecord","start":1766570400000,"end":1766570400000,"startOffset":3600,"endOffset":3600,"modified":1766570530000,"app":"com.example.scale","device":{"type":"scale","model":"S1"},"method":"automatic","readings":[["weight",1766570400000,1766570400000,72.45]]}}
             {"record":{"id":"b","type":"ExerciseSessionRecord","start":1,"end":2,"method":"unknown","detail":{"exerciseType":"running"}}}
             {"route":{"id":"b","points":[[1,45.4642,9,120.5,null,null]]}}

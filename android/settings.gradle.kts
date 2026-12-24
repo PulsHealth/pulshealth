@@ -28,4 +28,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PulsHealthAndroid"
-include(":core")
+include(":core", ":sync", ":app", ":seeder")

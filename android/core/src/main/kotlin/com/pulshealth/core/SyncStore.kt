@@ -30,7 +30,7 @@ interface SyncStore {
         routesSettled: List<String> = emptyList(),
     )
 
-    /** Workouts whose path still has to be read, newest first. */
+    /** Workouts whose path still has to be read, in the order they came. */
     suspend fun waitingRoutes(): List<String>
 
     suspend fun settleRoute(recordID: String)

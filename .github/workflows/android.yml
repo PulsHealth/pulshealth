@@ -1,0 +1,31 @@
+name: Validate PulsHealth Android
+
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - "docs/protocol/metrics.json"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulshealth-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The JDK and the Android SDK are part of GitHub's image; Gradle fetches
+      # the platform it needs.
+      - name: Test, lint and build
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --console=plain :core:test lintDebug assembleDebug :app:assembleRelease
