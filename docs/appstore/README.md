@@ -242,13 +242,22 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
+### 2.7 (42) internal TestFlight (2026-12-23)
+
+Archived with Xcode 27.3 from `0ed87d1`, the head of #551, whose tree is `main`
+at `47797df`. Uploaded at 5:19 PM Pacific, on internal TestFlight, and attached
+to the 2.7 draft in App Store Connect. The checked IPA's SHA-256 is
+`e24e4f39d7e8d1d189d577ddcf8cea3099f7a31a438a951008c8838c5dae111d`. The full
+signed run of the same commit (iOS 27.0 simulator) finished after the upload:
+692 package tests, 220 hosted and 35 UI tests passed, 3 skipped, none failed.
+Not submitted. **The next upload must use build 43 or higher.**
+
 ### 2.7 (41) internal TestFlight (2026-12-23)
 
 Archived with Xcode 27.3 from clean `main` at `53c1f64`, uploaded at 1:34 PM
 Pacific and added to the internal TestFlight group. The checked IPA's SHA-256 is
 `0e707d4ddcadd364e3876fc588f8474fc1a299a4ef865acf2c7900d0137bffeb`. It will not
-be submitted: later changes go into 2.7 (42). **The next upload must use build
-42 or higher.**
+be submitted: later changes went into 2.7 (42).
 
 ### 2.7 (40) internal TestFlight (2026-12-21)
 
