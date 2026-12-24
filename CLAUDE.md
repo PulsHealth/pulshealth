@@ -206,8 +206,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   repeats its answer. Names and units are `docs/protocol/metrics.json` only:
   edit it and run `scripts/gen-metrics-sql.py`; IDs and keys never change. Every
   statement on `readings` names user, metric and time, or it opens every
-  compressed batch. A deleted record keeps its row with the ID, so that an old
-  page cannot bring it back.
+  compressed batch. A deletion on the phone removes what the record said for
+  good, as on the iPhone; only the row with its ID stays, so that an old page
+  cannot bring it back.
 - **One type vocabulary.** `HealthTypeCatalog.swift` is the only hand-written
   list of types. `CatalogVocabularyTests` renders `docs/protocol/catalog.json`
   from it (and otherwise fails on any byte of drift), and

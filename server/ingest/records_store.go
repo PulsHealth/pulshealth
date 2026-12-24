@@ -660,6 +660,9 @@ func writePlatformTotals(ctx context.Context, tx pgx.Tx, u *recordUpload, storeI
 	return nil
 }
 
+// deleteRecords removes what the source deleted for good, as a deletion in
+// Apple Health does. The row stays with its ID and time of change, so that an
+// old page sent again cannot bring the record back.
 func deleteRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, res *recordResult) error {
 	if len(u.Deletions) == 0 {
 		return nil
@@ -673,41 +676,25 @@ func deleteRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, res *recordR
 		return fmt.Errorf("load deletions: %w", err)
 	}
 	res.UnknownDeletions = len(uuids) - len(stored)
-	var live, all []int64
+	var live []int64
 	for _, s := range stored {
-		all = append(all, s.id)
 		if s.deletedAt == nil {
 			live = append(live, s.id)
 		}
 	}
 	res.Deleted = len(live)
-
-	erase := u.Header.Deletions == "erase"
-	if !erase {
-		if err := keepVersions(ctx, tx, u.UserID, live); err != nil {
-			return err
-		}
-	}
 	if err := dropReadings(ctx, tx, u.UserID, live); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(ctx, `UPDATE records SET deleted_at = now(), revision = revision + 1 WHERE record_id = ANY ($1)`, live); err != nil {
-		return fmt.Errorf("mark deleted: %w", err)
-	}
-	if !erase {
-		return nil
-	}
-	// Also for records deleted earlier under 'keep': a repeated deletion that
-	// asks to erase, erases.
 	for _, sql := range []string{
 		`DELETE FROM record_versions WHERE record_id = ANY ($1)`,
 		`DELETE FROM record_routes WHERE record_id = ANY ($1)`,
-		`UPDATE records SET start_ts = NULL, end_ts = NULL, start_offset_s = NULL, end_offset_s = NULL,
-			method = NULL, client_id = NULL, client_version = NULL, detail = NULL, unmapped = NULL,
-			metric_ids = '{}', content_hash = '' WHERE record_id = ANY ($1)`,
+		`UPDATE records SET deleted_at = now(), revision = revision + 1, start_ts = NULL, end_ts = NULL,
+			start_offset_s = NULL, end_offset_s = NULL, method = NULL, client_id = NULL, client_version = NULL,
+			detail = NULL, unmapped = NULL, metric_ids = '{}', content_hash = '' WHERE record_id = ANY ($1)`,
 	} {
-		if _, err := tx.Exec(ctx, sql, all); err != nil {
-			return fmt.Errorf("erase: %w", err)
+		if _, err := tx.Exec(ctx, sql, live); err != nil {
+			return fmt.Errorf("delete records: %w", err)
 		}
 	}
 	return nil

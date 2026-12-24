@@ -39,7 +39,6 @@ type recordHeader struct {
 	Reason         string         `json:"reason"`
 	TimeZoneID     string         `json:"timeZoneID"`
 	Store          recordStoreKey `json:"store"`
-	Deletions      string         `json:"deletions"`
 	RecordCount    int            `json:"recordCount"`
 	RouteCount     int            `json:"routeCount"`
 	TotalCount     int            `json:"totalCount"`
@@ -319,13 +318,6 @@ func validateRecordHeader(h *recordHeader) error {
 	case "phone", "provider_api", "file":
 	default:
 		return fmt.Errorf("invalid store.arrival %q", h.Store.Arrival)
-	}
-	switch h.Deletions {
-	case "":
-		h.Deletions = "keep"
-	case "keep", "erase":
-	default:
-		return fmt.Errorf("invalid deletions %q", h.Deletions)
 	}
 	for _, n := range []int{h.RecordCount, h.RouteCount, h.TotalCount, h.DeletionCount} {
 		if n < 0 || n > maxRecordLines {

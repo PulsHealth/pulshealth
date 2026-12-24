@@ -55,13 +55,13 @@ CREATE TABLE records (
     -- Made by ingest from user, store and external_id: the same record always
     -- gets the same one, also after a restore or on another server.
     record_uuid      uuid        NOT NULL UNIQUE,
-    -- NULL only once the record has been erased.
+    -- NULL only for a deleted record.
     start_ts         timestamptz,
     end_ts           timestamptz,
     source_modified  timestamptz,
     received_at      timestamptz NOT NULL DEFAULT now(),
-    -- Gone at the source. Its readings are out of the readings table then; with
-    -- deletions 'keep' its last content is the newest row of record_versions.
+    -- Deleted at the source. Everything it said is gone then; the row stays so
+    -- that an old upload sent again cannot bring it back.
     deleted_at       timestamptz,
     client_version   bigint,
     user_id          uuid        NOT NULL REFERENCES users (id),
@@ -86,7 +86,8 @@ CREATE TABLE records (
 );
 CREATE INDEX records_user_type_idx ON records (user_id, external_type_id, start_ts DESC);
 
--- What a record said before it was corrected or deleted at the source.
+-- What a record said before it was corrected at the source. Goes when the record
+-- is deleted.
 CREATE TABLE record_versions (
     record_id   bigint      NOT NULL REFERENCES records ON DELETE CASCADE,
     revision    integer     NOT NULL,

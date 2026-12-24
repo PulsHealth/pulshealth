@@ -12,7 +12,7 @@ import (
 )
 
 // Records as Health Connect sends them, stored as the scoped role: edits,
-// repeats, deletions both ways, and an account deletion at the end.
+// repeats, deletions, and an account deletion at the end.
 func TestIntegration_Records(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
@@ -32,9 +32,9 @@ func TestIntegration_Records(t *testing.T) {
 	}
 	user := newUUID()
 
-	sendAs := func(uploadID, extra string, lines ...string) recordResult {
+	sendAs := func(uploadID string, lines ...string) recordResult {
 		t.Helper()
-		u, err := parseRecords(strings.NewReader(recBody(uploadID, extra, lines...)))
+		u, err := parseRecords(strings.NewReader(recBody(uploadID, lines...)))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -49,7 +49,7 @@ func TestIntegration_Records(t *testing.T) {
 		}
 		return res
 	}
-	send := func(lines ...string) recordResult { t.Helper(); return sendAs(newUUID(), "", lines...) }
+	send := func(lines ...string) recordResult { t.Helper(); return sendAs(newUUID(), lines...) }
 	expect := func(what string, got recordResult, want string) {
 		t.Helper()
 		if g := fmt.Sprintf("added %d revised %d unchanged %d stale %d deleted %d unknown %d routes %d totals %d readings %d rejected %d",
@@ -75,9 +75,9 @@ func TestIntegration_Records(t *testing.T) {
 		old, old+7_200_000, old, old, old+3_600_000, old+3_600_000, old+7_200_000)
 
 	first := newUUID()
-	res := sendAs(first, "", recSteps("walk", old, old, "1200"), night)
+	res := sendAs(first, recSteps("walk", old, old, "1200"), night)
 	expect("first", res, "added 2 revised 0 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 3 rejected 0")
-	res = sendAs(first, "", recSteps("walk", old, old, "1200"), night)
+	res = sendAs(first, recSteps("walk", old, old, "1200"), night)
 	expect("same upload again repeats its answer", res, "added 2 revised 0 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 3 rejected 0")
 	expect("same content in a new upload", send(recSteps("walk", old, old, "1200"), night),
 		"added 0 revised 0 unchanged 2 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 0 rejected 0")
@@ -113,26 +113,20 @@ func TestIntegration_Records(t *testing.T) {
 	send(`{"total":{"type":"StepsRecord","field":"count","date":"2026-12-24","value":9000}}`)
 	value("total", "2026-12-24 9000", `SELECT day || ' ' || value FROM platform_totals WHERE user_id = $1`, user)
 
-	// Gone at the source: out of the readings, last content kept.
+	// Gone at the source: nothing that it said is left, only its ID.
 	del := func(id string) string { return fmt.Sprintf(`{"deleted":{"id":%q}}`, id) }
 	expect("delete", send(del("walk"), del("never")),
 		"added 0 revised 0 unchanged 0 stale 0 deleted 1 unknown 1 routes 0 totals 0 readings 0 rejected 0")
 	value("no steps", "", readings, user, "walk")
-	value("last content", "1300", `SELECT v.content -> 'readings' -> 0 ->> 3 FROM record_versions v JOIN records USING (record_id) WHERE user_id = $1 AND external_id = 'walk' ORDER BY v.revision DESC LIMIT 1`, user)
+	value("nothing left", "0 0 0", `SELECT
+		(SELECT count(*) FROM record_versions v WHERE v.record_id = r.record_id) || ' ' ||
+		(SELECT count(*) FROM record_routes v WHERE v.record_id = r.record_id) || ' ' ||
+		num_nonnulls(start_ts, end_ts, method, detail, unmapped, client_id) FROM records r WHERE user_id = $1 AND external_id = 'walk'`, user)
 	expect("old page after a deletion", send(recSteps("walk", old, old+5, "1300")),
 		"added 0 revised 0 unchanged 0 stale 1 deleted 0 unknown 0 routes 0 totals 0 readings 0 rejected 0")
 	expect("written again", send(recSteps("walk", old, old+9, "1400")),
 		"added 0 revised 1 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 1 rejected 0")
 	value("back", "steps=1400", readings, user, "walk")
-
-	// Erased: nothing that it said is left, and it can't come back by accident.
-	sendAs(newUUID(), `,"deletions":"erase"`, del("walk"))
-	value("erased", "0 0 0", `SELECT
-		(SELECT count(*) FROM record_versions v WHERE v.record_id = r.record_id) || ' ' ||
-		(SELECT count(*) FROM record_routes v WHERE v.record_id = r.record_id) || ' ' ||
-		num_nonnulls(start_ts, end_ts, method, detail, unmapped, client_id) FROM records r WHERE user_id = $1 AND external_id = 'walk'`, user)
-	expect("old page after erasing", send(recSteps("walk", old, old+9, "1400")),
-		"added 0 revised 0 unchanged 0 stale 1 deleted 0 unknown 0 routes 0 totals 0 readings 0 rejected 0")
 
 	// Nothing of it entered the Apple tables or their upload log.
 	value("apple tables", "0", `SELECT ((SELECT count(*) FROM quantity_samples WHERE user_id = $1) + (SELECT count(*) FROM category_samples WHERE user_id = $1)
@@ -167,7 +161,7 @@ func TestIntegration_RecordsConcurrently(t *testing.T) {
 				errs <- err
 				return
 			}
-			u, err := parseRecords(strings.NewReader(recBody(id, "", recSteps("same", 1_760_000_000_000, int64(1000+i), fmt.Sprint(i)))))
+			u, err := parseRecords(strings.NewReader(recBody(id, recSteps("same", 1_760_000_000_000, int64(1000+i), fmt.Sprint(i)))))
 			if err == nil {
 				u.UserID = user
 				_, err = st.StoreRecords(ctx, u, 1)

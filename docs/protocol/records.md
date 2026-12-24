@@ -26,7 +26,7 @@ this order: records, routes, totals, deletions.
 ### 2.1 Header
 
 ```json
-{"recordsVersion":1,"uploadID":"7e3c…","deviceID":"a91f…","clientVersion":"1.0 (1)","reason":"incremental","timeZoneID":"Europe/Rome","store":{"platform":"health_connect","arrival":"phone"},"deletions":"keep","recordCount":2,"routeCount":0,"totalCount":0,"deletionCount":1}
+{"recordsVersion":1,"uploadID":"7e3c…","deviceID":"a91f…","clientVersion":"1.0 (1)","reason":"incremental","timeZoneID":"Europe/Rome","store":{"platform":"health_connect","arrival":"phone"},"recordCount":2,"routeCount":0,"totalCount":0,"deletionCount":1}
 ```
 
 | Field | Required | Meaning |
@@ -37,7 +37,6 @@ this order: records, routes, totals, deletions.
 | `store.platform` | yes | Where the data was read: `health_connect`. |
 | `store.arrival` | yes | `phone`, `provider_api` or `file`. |
 | `store.instance` | no | Tells two stores of one platform apart, such as two accounts with one brand. MUST be absent for Health Connect, so that a reinstalled app or a new phone continues the same store. |
-| `deletions` | no | `keep` (default) or `erase`. See [section 4](#4-deletions). |
 | `timeZoneID` | no | The phone's zone name. Required when there are totals. |
 | `recordCount`, `routeCount`, `totalCount`, `deletionCount` | no | 0 when absent. At most 10,000 records, 100,000 readings and 100,000 route points in one upload. |
 
@@ -115,15 +114,9 @@ corrections anyone would look up.
 
 ## 4. Deletions
 
-A deleted record disappears from every answer at once.
-
-- `keep`: the server holds on to its last content, marked as deleted at the
-  source. Android can be set to delete health data by itself after 3 or 18
-  months, and an app may be unable to tell that from a person's own deletion.
-- `erase`: the content, its older versions and its path are removed. Only the ID
-  and times of change stay, so that a repeated upload cannot bring the record
-  back. A sender that delivers to someone else, such as PulsHealth Share, MUST use
-  `erase`.
+A deleted record is removed for good, as a deletion in Apple Health is: its
+readings, its earlier versions, its path and everything it said. Only its ID and
+time of change stay, so that a repeated upload cannot bring it back.
 
 An unknown ID is counted and otherwise ignored.
 
