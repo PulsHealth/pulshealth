@@ -284,6 +284,48 @@ private struct Phone {
         #expect(record([dailySteps]).trimmed(all).aggregates.count == 1)
     }
 
+    /// "The highest of each hour" is not "one value a day" of the same type.
+    @Test func anAggregateIsAgreedToAsAWhole() {
+        let heart = "HKQuantityTypeIdentifierHeartRate", hourly = "aggregate:\(heart):max:hour"
+        func row(_ function: AggregateFunction, _ unit: AggregateIntervalUnit, _ hour: Int = 0) -> AggregateSampleRow {
+            let start = now.addingTimeInterval(Double(hour) * 3_600)
+            return AggregateSampleRow(
+                type: heart, function: function, intervalValue: 1, intervalUnit: unit, deviceFilter: .all,
+                bucketStart: start, bucketEnd: start.addingTimeInterval(3_600), value: 90, unit: "count/min")
+        }
+        var record = record([hourly])
+        #expect(record.selection.aggregates.map(\.text) == ["\(heart):max:hour"])
+        #expect(record.selection.dailyTypes.isEmpty)
+        let sent = record.trimmed(batch(
+            aggregates: [row(.max, .hour), row(.max, .hour, 1), row(.max, .day), row(.average, .hour), row(.average, .day)]))
+        #expect(sent.aggregates == [row(.max, .hour), row(.max, .hour, 1)])
+
+        record.count(sent, bytes: 60)
+        #expect(record.counts == [hourly: MemberRecord.Count(records: 2, bytes: 60)])
+        record.counts = [:]
+        record.count(sent, bytes: 60)
+        #expect(record.counts.isEmpty, "The same hours again")
+
+        // Both of one type, each under its own key.
+        let daily = "daily:\(heart)"
+        let usual = AggregateConfig.dailyDefault(for: heart)!
+        var both = self.record([hourly, daily])
+        both.count(both.trimmed(batch(aggregates: [row(.max, .hour), row(usual.function, .day)])), bytes: 20)
+        #expect(both.counts.mapValues(\.records) == [hourly: 1, daily: 1])
+    }
+
+    @Test func anItemForAnAggregateKnowsItsTypeAndWhatThisIPhoneCanDo() {
+        let heart = "HKQuantityTypeIdentifierHeartRate"
+        #expect(item("aggregate:\(heart):max:hour").type == heart)
+        #expect(item("aggregate:\(heart):max:hour:watch").isAvailable)
+        for text in ["\(heart):median:hour", "\(heart):sum:hour", "\(heart):max:minute", "\(heart):max", "NoSuchType:max:hour"] {
+            #expect(!item("aggregate:\(text)").isAvailable, "\(text)")
+        }
+        #expect(item(dailySteps).type == steps)
+        #expect(item(dailySteps).isAvailable)
+        #expect(!item("daily:HKCategoryTypeIdentifierSleepAnalysis").isAvailable)
+    }
+
     @Test func aPauseThatWasLeftOutStaysOut() {
         var record = record([weight, dailySteps])
         record.skipped = [DateInterval(start: now, duration: 86_400)]

@@ -40,7 +40,7 @@ echo "Installing the viewer (a minute or two)…"
 ca=()
 if [ -n "${NODE_EXTRA_CA_CERTS:-}" ]; then ca=(-v "$NODE_EXTRA_CA_CERTS:/ca.crt:ro" -e NODE_EXTRA_CA_CERTS=/ca.crt); fi
 # A copy inside the container: nothing is written to this checkout.
-docker create --init --name "$name" --network "$name" -p "127.0.0.1:$port:$port" -w /app \
+docker create --init --name "$name" --network "$name" -p "127.0.0.1:$port:$port" -p "127.0.0.1:$((port + 3)):$((port + 3))" -e WEB_STRIPE_KEY="${WEB_STRIPE_KEY:-}" -w /app \
   -e ADMIN_DATABASE_URL="postgres://postgres:demo@$name-db:5432/postgres" -e NPM_CONFIG_UPDATE_NOTIFIER=false -e WEB_DB_PASSWORD=demo -e BUSINESS_DB_PASSWORD=demo -e DEMO_PORT="$port" \
   ${ca[@]+"${ca[@]}"} \
   "$node_image" sh -c 'npm ci --no-audit --no-fund --loglevel=error && exec node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/business-demo.mjs' >/dev/null

@@ -31,9 +31,9 @@ export async function sendContact(m: { email: string; message: string }): Promis
   return sendMail({ to: config.admin, replyTo: m.email, subject: "PulsHealth: a message about PulsHealth for businesses", text: `From ${m.email}\n\n${m.message}` }, config);
 }
 
-export function businessApprovalText(name: string, inviteToken: string | null, days: number, base = publicBase()): string {
+export function businessApprovalText(name: string, inviteToken: string | null, days: number, pays = false, base = publicBase()): string {
   return [
-    `${name} can now use PulsHealth for businesses. There is nothing to pay.`,
+    `${name} can now use PulsHealth for businesses. ${pays ? "You can set everything up first, and choose and pay for a plan before you invite people." : "There is nothing to pay."}`,
     "",
     ...(inviteToken ? [`Choose a password (this link works once, for ${days} days):`, `${base}/invite/${inviteToken}`, "", "After that, sign in at:"] : ["Sign in with your PulsHealth account at:"]),
     `${base}/business/home`,
@@ -41,10 +41,10 @@ export function businessApprovalText(name: string, inviteToken: string | null, d
     "If you did not ask for this, ignore this email.",
   ].join("\n");
 }
-export async function sendBusinessApproval(to: string, name: string, inviteToken: string | null, days: number): Promise<boolean> {
+export async function sendBusinessApproval(to: string, name: string, inviteToken: string | null, days: number, pays: boolean): Promise<boolean> {
   const config = mailConfig();
   if (!config || !publicBase()) return false;
-  return sendMail({ to, subject: "Your PulsHealth business access is approved", text: businessApprovalText(name, inviteToken, days), replyTo: config.admin ?? undefined }, config);
+  return sendMail({ to, subject: "Your PulsHealth business access is approved", text: businessApprovalText(name, inviteToken, days, pays), replyTo: config.admin ?? undefined }, config);
 }
 
 /** The code that signs the agreement. Without email set up, development prints it; production says it cannot. */

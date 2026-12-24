@@ -8,7 +8,7 @@ import { RequestFacts, RequestFrom, RequestGone, RequestItems, RequestPage } fro
 import styles from "@/components/RequestInvitation.module.css";
 import { typeByIdentifier } from "@/lib/catalog";
 import { businessConfig, clientApp } from "@/lib/business/config";
-import { DAILY, ROUTES } from "@/lib/business/definition";
+import { keyType, ROUTES } from "@/lib/business/definition";
 import { Refusal, readInvitation } from "@/lib/business/phone";
 import { displayCode, normalizeCode } from "@/lib/business/tokens";
 import { requestPreview } from "@/lib/requestPreview";
@@ -57,7 +57,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
         <h1 style={{ overflowWrap: "anywhere" }}>{collection.title}</h1>
         <h2>What they get</h2>
         <RequestItems items={collection.items.map((item) => {
-          const type = item.key.replace(DAILY, "");
+          const type = keyType(item.key);
           return { key: item.key, type, group: item.key === ROUTES ? "workouts" : typeByIdentifier(type)?.group ?? "other", name: item.name, detail: `${item.detail}${item.optional ? ", optional" : ""}` };
         })} />
         <h2>How it works</h2>

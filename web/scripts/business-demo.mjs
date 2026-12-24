@@ -17,6 +17,8 @@ import pg from "pg";
 import { hashPassword } from "../lib/accounts/password.ts";
 import { collectionKey, inviteCode, newPublicId, personToken, sha256 } from "../lib/business/tokens.ts";
 import { PretendIphone } from "./pretend-iphone.mjs";
+import { PretendStripe } from "./pretend-stripe.mjs";
+import { setUp } from "./stripe-setup.mjs";
 
 const ADMIN_URL = process.env.ADMIN_DATABASE_URL;
 if (!ADMIN_URL) throw new Error("ADMIN_DATABASE_URL is not set; start this with scripts/business-demo.sh");
@@ -24,6 +26,10 @@ const PORT = Number(process.env.DEMO_PORT ?? 4000);
 const SERVER_PORT = PORT + 1;
 const NEXT_PORT = PORT + 2;
 const ORIGIN = `http://localhost:${PORT}`;
+// A test key of your own uses Stripe's real test mode instead of the stand-in.
+const OWN_STRIPE = process.env.WEB_STRIPE_KEY;
+const STRIPE_SECRET = "whsec_business_demo";
+const STRIPE_URL = `http://localhost:${PORT + 3}`;
 const PASSWORD = "try pulshealth";
 const SECRET = "business-demo-secret-business-demo-secret";
 const role = (user, password) => {
@@ -41,6 +47,7 @@ const viewer = spawn(process.execPath, [fileURLToPath(new URL("../node_modules/n
   env: {
     ...process.env, NEXT_TELEMETRY_DISABLED: "1", WEB_DEMO_QUIET: "true", WEB_ACCOUNTS: "true", WEB_SIGNUPS: "true", TRUST_PROXY_HEADERS: "true", WEB_PUBLIC_URL: ORIGIN, DATABASE_URL: role("web_app", process.env.WEB_DB_PASSWORD),
     WEB_BUSINESS: "true", WEB_BUSINESS_ALLOW_PRIVATE: "true", WEB_BUSINESS_SECRET: SECRET, WEB_BUSINESS_DATABASE_URL: role("business_app", process.env.BUSINESS_DB_PASSWORD),
+    WEB_STRIPE_KEY: OWN_STRIPE || "sk_test_demo", WEB_STRIPE_WEBHOOK_SECRET: STRIPE_SECRET, WEB_STRIPE_API: OWN_STRIPE ? "" : STRIPE_URL,
   },
 });
 viewer.stdout.on("data", (d) => {
@@ -76,6 +83,13 @@ http
     socket.on("error", () => up.destroy());
   })
   .listen(PORT, "0.0.0.0");
+
+// ── payments ───────────────────────────────────────────────────────────────
+if (!OWN_STRIPE) {
+  const webhook = (body, signature) => fetch(`${ORIGIN}/api/business/stripe`, { method: "POST", body, headers: { "Stripe-Signature": signature } });
+  await new PretendStripe({ url: STRIPE_URL, webhook, secret: STRIPE_SECRET }).listen(PORT + 3);
+}
+await setUp({ key: OWN_STRIPE || "sk_test_demo", api: OWN_STRIPE ? undefined : STRIPE_URL, log: () => {} });
 
 // ── a business's own server: takes readings from people with a good token ──
 http
@@ -214,6 +228,14 @@ const study = await business({
   name: "Harbor Sleep Study", email: "study@example.com", plan: "organization", title: "How sleep changes with age", ethicsRef: "ERB 2026-114", endsAt: new Date(Date.now() + 200 * 86_400_000),
   definition: { types: ["HKQuantityTypeIdentifierRestingHeartRate", "HKQuantityTypeIdentifierHeartRateVariabilitySDNN"], daily: [STEPS], workouts: [], routes: "off", cadence: "ongoing", history: "all", known: "code" },
 });
+
+// Approved to pay, and has not chosen a plan yet.
+const club = await business({
+  name: "Tidewater Runners", email: "club@example.com", plan: "solo", title: "Your training with Tidewater",
+  definition: { types: [WORKOUT], daily: [STEPS], workouts: [], routes: "off", cadence: "ongoing", history: "30d", known: "name" },
+});
+await sql.query("UPDATE business.organizations SET billing = 'paid' WHERE id = $1", [club.org]);
+
 const COUNT = Number(process.env.DEMO_STUDY_PEOPLE ?? 180);
 for (let i = 0; i < COUNT; i += 6) {
   const some = await Promise.all(Array.from({ length: Math.min(6, COUNT - i) }, (_, j) => person(study, "", `HS-${4001 + i + j}`, 2 + Math.floor(((COUNT - i - j) / COUNT) ** 1.6 * 80))));
@@ -228,6 +250,9 @@ console.log(`
   You, approving         admin@example.com   ${ORIGIN}/admin/businesses
   A gym on Team          gym@example.com     ${ORIGIN}/business/home
   A sleep study          study@example.com   ${ORIGIN}/business/home
+
+  A club that pays       club@example.com    ${ORIGIN}/business/settings/plan
+  ${OWN_STRIPE ? "Payments use your Stripe account's test mode: card 4242 4242 4242 4242." : "Payments go to a pretend Stripe. With WEB_STRIPE_KEY=sk_test_… they use Stripe's own test mode."}
 
   A made-up iPhone joins from any invitation link:
     docker exec puls-business-demo node scripts/pretend-iphone.mjs '<link>' --name "Your name"

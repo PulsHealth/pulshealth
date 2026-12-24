@@ -104,6 +104,9 @@ export function isPublicBusinessPath(pathname: string): boolean {
   );
 }
 
+/** Where Stripe sends its events: a machine's call, signed (stripe.ts), with no session. */
+export const STRIPE_PATH = "/api/business/stripe";
+
 /** Every path this feature owns: all of them are a 404 while it is off. */
 export function isBusinessPath(pathname: string): boolean {
   return /^\/(business|api\/business|admin\/businesses|join|fix|v1)(\/|$)/.test(pathname);

@@ -7,7 +7,7 @@
 import { normalizeEmail } from "../accounts/store";
 import type { QueryFn } from "../db";
 import { isUuid } from "../uuid";
-import { type Collection, collectionById, consentVersion, coverage, hasEnded, isOver, isReady, type Org, readOrg, remindersFor, serverKey } from "./collections";
+import { type Collection, collectionById, consentVersion, coverage, hasEnded, isOver, isReady, needsPlan, type Org, readOrg, remindersFor, serverKey } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
 import { asksEmail, asksName, atJoining, type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
@@ -52,7 +52,7 @@ async function load(q: QueryFn, inviteId: string): Promise<Found> {
 }
 
 /** Anyone new can join: the plan runs, the collection is open and the current terms are signed. */
-export const takesPeople = (org: Org, c: Collection): boolean => !hasEnded(org) && !isOver(c) && isReady(org);
+export const takesPeople = (org: Org, c: Collection): boolean => !hasEnded(org) && !isOver(c) && isReady(org) && !needsPlan(org);
 
 /** The business as every screen of the app shows it. */
 export function describeBusiness(org: Org) {
@@ -71,6 +71,7 @@ function describe({ org, collection, invite, ...found }: Found, covered: boolean
       // The same names as a setup link's, for the sync the phone sets up.
       types: definition.types,
       daily: definition.daily,
+      ...(definition.aggregates && { aggregates: definition.aggregates }),
       workouts: definition.workouts,
       cadence: definition.cadence,
       history: definition.history,

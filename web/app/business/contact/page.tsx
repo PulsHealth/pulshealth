@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
 const STARTS: Record<string, string> = {
   team: "We would like the Team plan.",
   organization: "We would like the Organization plan.",
+  custom: "We are interested in Custom. We need: ",
   details: "Please change our name or email to: ",
 };
 

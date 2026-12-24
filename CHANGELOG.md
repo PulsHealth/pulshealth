@@ -58,7 +58,7 @@ pauses (nothing is lost) until the server is updated.
   each iPhone to the business's own server, never to this one. Migration
   `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`,
   `039_business_reminders.sql`, `042_business_solo.sql`, `043_business_inbox.sql`,
-  `045_business_known.sql` and the optional
+  `045_business_known.sql`, `048_business_solo_ten.sql` and the optional
   `business_app` role (`BUSINESS_DB_PASSWORD`). No released app joins a
   collection yet. See
   [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it
@@ -73,6 +73,11 @@ pauses (nothing is lost) until the server is updated.
   PulsHealth Share's first screen (`GET /v1/open`, `046_business_open.sql`). It can send messages, ask people who joined for more data and, on
   Team and Organization, send surveys, also after a workout, a short night or a
   new reading, or as a card people fill in whenever they like.
+- **Payments for business plans, in Stripe's test mode** (`049_business_billing.sql`,
+  off until `WEB_STRIPE_KEY` is set). An administrator chooses whether a business
+  is free or pays. One that pays chooses its plan under Settings, Plan, by month
+  or year, and changes or cancels it there. Every business that exists stays
+  free. Live keys are refused. See `docs/business.md`, "Payments".
 - **Survey answers** (`POST /v1/surveys`, migration `044_survey_answers.sql`).
   People in a business's collection send their answers to the business's own
   server, which stores them in `survey_answers`. The `survey_results` view and a
