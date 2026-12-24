@@ -5,9 +5,11 @@ import argparse
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dev_evidence import IOS_INPUTS, fingerprint, git, state_dir, timestamp, write_json
@@ -45,9 +47,22 @@ def available_runtime(runtimes, version):
     return ordinary if ordinary in found else next(iter(found), None)
 
 
+def screen_tests(root):
+    """Every screen test, as Xcode names it."""
+    found = []
+    for path in sorted((root / "PulsHealth/UITests").glob("*.swift")):
+        name = None
+        for line in path.read_text().splitlines():
+            if match := re.match(r"(?:final )?class (\w+): XCTestCase", line):
+                name = match[1]
+            elif name and (match := re.match(r"    (?:@MainActor )?func (test\w+)\(\)", line)):
+                found.append(f"PulsHealthUITests/{name}/{match[1]}")
+    return found
+
+
 class Runner:
-    def __init__(self, root, artifacts):
-        self.root, self.artifacts = root, artifacts
+    def __init__(self, root, artifacts, label=""):
+        self.root, self.artifacts, self.label = root, artifacts, label
         self.device = None
         self.owned_devices = set()
         self.setup_errors = []
@@ -107,8 +122,8 @@ class Runner:
                     DEVICE_TYPE, runtime,
                 ], text=True, timeout=180).strip()
                 self.owned_devices.add(self.device)
-                self.command(["xcrun", "simctl", "boot", self.device], f"boot-{attempt}")
-                self.command(["xcrun", "simctl", "bootstatus", self.device, "-b"], f"bootstatus-{attempt}",
+                self.command(["xcrun", "simctl", "boot", self.device], f"{self.label}boot-{attempt}")
+                self.command(["xcrun", "simctl", "bootstatus", self.device, "-b"], f"{self.label}bootstatus-{attempt}",
                              timeout=600)
                 return
             except (RuntimeError, subprocess.SubprocessError) as error:
@@ -138,25 +153,73 @@ class Runner:
         self.command(self.xcodebuild("build-for-testing", component, "generic/platform=iOS Simulator", signed),
                      component + "-build", self.root / directory(component), timeout=1200)
 
-    def test(self, component, signed=False, only=None):
-        command = self.xcodebuild("test-without-building", component,
-                                  f"platform=iOS Simulator,id={self.device}", signed)
+    def test(self, component, signed=False, only=None, part=None):
+        """`only` is one identifier to accept on its own; `part` is (name, identifiers), a share of a whole run."""
+        name = component + ("-" + part[0] if part else "")
+        destination = f"platform=iOS Simulator,id={self.device}"
+        if self.label:
+            # Beside another simulator's run: the same built products, but logs
+            # and results of its own, since two runs can't share those.
+            products = self.artifacts / (component + "-derived") / "Build/Products"
+            [run_file] = products.glob("*.xctestrun")
+            command = ["xcodebuild", "test-without-building", "-xctestrun", str(run_file), "-destination", destination,
+                       "-derivedDataPath", str(self.artifacts / (name + "-derived"))]
+        else:
+            command = self.xcodebuild("test-without-building", component, destination, signed)
         # On a busy machine (see `build`) it can take minutes until the simulator
         # answers, and xcodebuild gives up with exit 70 before it has run a test.
         # The app's tests take up to 13 minutes on GitHub's machines.
         command += ["-destination-timeout", "600", "-parallel-testing-enabled", "NO",
-                    "-resultBundlePath", str(self.artifacts / (component + ".xcresult"))]
-        if only:
-            command += ["-only-testing:" + only]
-        self.command(command, component + "-tests", self.root / directory(component), timeout=1800)
+                    "-resultBundlePath", str(self.artifacts / (name + ".xcresult"))]
+        command += ["-only-testing:" + test for test in ([only] if only else part[1] if part else [])]
+        self.command(command, name + "-tests", self.root / directory(component), timeout=1800)
         summary = json.loads(subprocess.check_output([
             "xcrun", "xcresulttool", "get", "test-results", "summary", "--path",
-            str(self.artifacts / (component + ".xcresult")),
+            str(self.artifacts / (name + ".xcresult")),
         ], timeout=600))
-        write_json(self.artifacts / (component + "-summary.json"), summary)
+        write_json(self.artifacts / (name + "-summary.json"), summary)
         require_executed_tests(summary, focused=bool(only))
         return {key: summary.get(key, 0) for key in ("passedTests", "failedTests", "skippedTests", "totalTestCount")}
 
+
+
+def run_shared(runners, runtime, suites, signed):
+    """Run whole suites on several simulators at once: the first takes the
+    package and the hosted tests, and all of them share the screen tests, which
+    are nearly all of a run's time."""
+    tests = screen_tests(runners[0].root)
+    # Neighbours in a file take about as long, so deal them out like cards. The
+    # first simulator has other work too: where they don't divide, it gets fewer.
+    shares = [tests[index::len(runners)] for index in range(len(runners))][::-1]
+
+    def work(index):
+        runner, results = runners[index], []
+        runner.prepare(runtime)
+        if index == 0:
+            for suite in suites:
+                part = ("hosted", ["PulsHealthHostedTests"]) if suite == "app" else None
+                results.append((suite, runner.test(suite, signed, part=part)))
+        if shares[index]:
+            result = runner.test("app", signed, part=(f"screens-{index + 1}", shares[index]))
+            # Xcode passes over a name it doesn't know without a word.
+            if result["totalTestCount"] != len(shares[index]):
+                raise RuntimeError(f"{result['totalTestCount']} of {len(shares[index])} screen tests ran")
+            results.append(("app", result))
+        return results
+
+    # Let every simulator finish: one failure must not hide the others.
+    with ThreadPoolExecutor(len(runners)) as pool:
+        futures = [pool.submit(work, index) for index in range(len(runners))]
+    errors = [str(future.exception()) for future in futures if future.exception()]
+    if errors:
+        raise RuntimeError("; ".join(errors))
+    totals = {}
+    for future in futures:
+        for suite, result in future.result():
+            total = totals.setdefault(suite, dict.fromkeys(result, 0))
+            for key, count in result.items():
+                total[key] += count
+    return totals
 
 
 def require_executed_tests(summary, focused=False):
@@ -173,18 +236,23 @@ def main():
     parser.add_argument("--download-runtime", action="store_true", help="Allow downloading the pinned runtime (CI)")
     parser.add_argument("--signed", action="store_true", help="Ad-hoc signed simulator for StoreKitTest and Keychain acceptance")
     parser.add_argument("--only-testing", help="Focused test identifier, requires --suite app, share or package")
+    parser.add_argument("--simulators", type=int, default=1,
+                        help="Share the app's screen tests between this many simulators (a fast Mac: 3)")
     parser.add_argument("--artifacts", type=Path)
     args = parser.parse_args()
     if args.only_testing and args.suite == "all":
         parser.error("Choose one suite for focused tests")
+    if args.simulators < 1 or args.simulators > 1 and (args.only_testing or args.suite in ("package", "share")):
+        parser.error("Several simulators are for the app's whole suite")
     artifacts = (args.artifacts or state_dir(ROOT) / "ios" / timestamp().replace(":", "-")).resolve()
     artifacts.mkdir(parents=True, exist_ok=False)
     runner = Runner(ROOT, artifacts)
+    runners = [runner] + [Runner(ROOT, artifacts, f"simulator-{number}-") for number in range(2, args.simulators + 1)]
     inputs = fingerprint(ROOT, IOS_INPUTS)
     receipt = {"source_sha": git(ROOT, "rev-parse", "HEAD"), "inputs_sha256": inputs,
                "started_at": timestamp(), "status": "failed", "runtime_version": args.ios,
                "suite": args.suite, "only_testing": args.only_testing,
-               "method": "signed-simulator" if args.signed else "automated", "signed": args.signed, "results": {}}
+               "method": "signed-simulator" if args.signed else "automated", "signed": args.signed, "simulators": args.simulators, "results": {}}
     try:
         runner.command(["xcodebuild", "-version"], "xcode-version")
         runner.command(["xcrun", "simctl", "list", "-j"], "simulator-inventory")
@@ -200,9 +268,12 @@ def main():
         suites = ["package", "app", "share"] if args.suite == "all" else [args.suite]
         for suite in suites:
             runner.build(suite, args.signed)
-        runner.prepare(runtime)
-        for suite in suites:
-            receipt["results"][suite] = runner.test(suite, args.signed, args.only_testing)
+        if len(runners) > 1:
+            receipt["results"] = run_shared(runners, runtime, suites, args.signed)
+        else:
+            runner.prepare(runtime)
+            for suite in suites:
+                receipt["results"][suite] = runner.test(suite, args.signed, args.only_testing)
         if fingerprint(ROOT, IOS_INPUTS) != inputs:
             raise RuntimeError("Source inputs changed during tests; results are not candidate evidence")
         receipt["status"] = "passed"
@@ -210,10 +281,11 @@ def main():
         receipt["error"] = str(error)
         print(error, file=sys.stderr)
     finally:
-        runner.remove_device()
-        receipt["setup_errors"] = runner.setup_errors
-        receipt["cleanup_errors"] = runner.cleanup_errors
-        receipt["leftover_owned_devices"] = sorted(runner.owned_devices)
+        for each in runners:
+            each.remove_device()
+        receipt["setup_errors"] = [error for each in runners for error in each.setup_errors]
+        receipt["cleanup_errors"] = [error for each in runners for error in each.cleanup_errors]
+        receipt["leftover_owned_devices"] = sorted(device for each in runners for device in each.owned_devices)
         receipt["finished_at"] = timestamp()
         write_json(artifacts / "receipt.json", receipt)
         print(f"iOS evidence: {artifacts}")

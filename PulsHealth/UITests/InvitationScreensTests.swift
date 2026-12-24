@@ -33,6 +33,23 @@ final class InvitationScreensTests: XCTestCase {
         picture.name = name; picture.lifetime = .keepAlways; add(picture)
     }
 
+    func testAnInvitationForEverythingOpensByCategory() {
+        let app = launch()
+        open("PREVIEWALL", in: app)
+        let heart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Heart, '")).firstMatch
+        for _ in 0..<5 where !heart.isHittable { app.swipeUp() }
+        capture(app, "Everything, by category")
+        XCTAssertFalse(app.staticTexts["Resting Heart Rate"].exists, "closed until it is tapped")
+        heart.tap()
+        XCTAssertTrue(app.staticTexts["Resting Heart Rate"].waitForExistence(timeout: 5))
+        capture(app, "Everything, a category open")
+        heart.tap()
+        let routes = app.switches.matching(NSPredicate(format: "label CONTAINS 'Workout routes'")).firstMatch
+        for _ in 0..<5 where !routes.isHittable { app.swipeUp() }
+        XCTAssertTrue(routes.isHittable, "the routes' switch is never inside a closed category")
+        capture(app, "Everything, workouts and their routes")
+    }
+
     func testJoiningAGymAndLeavingIt() {
         let app = launch()
         open("PREVIEWGYM", in: app)
