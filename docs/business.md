@@ -415,6 +415,12 @@ privacy policy no longer says that paid plans are not open; then `LIVE_PAYMENTS`
 the live key and the setup above with it. Customers of test mode are ignored
 from then on.
 
+**Sales tax** is not collected. Stripe can be the seller instead and handle it for
+a fee ([Managed Payments](https://docs.stripe.com/payments/managed-payments)). It is
+turned off for these payments even where the account has it on, because it does not
+allow every invoice that changing a plan in the middle of a period makes; decide
+this before real payments.
+
 ## A made-up business to try
 
 For trying the apps against a real viewer, and for App Review:

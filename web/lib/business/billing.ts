@@ -163,6 +163,8 @@ export async function startCheckout({ session, org }: Staff, plan: Plan, yearly:
     subscription_data: { metadata: { puls_org: org.id } },
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
+    // An account can have this on for everything it sells; then Stripe is the seller, not us (docs/business.md, "Payments").
+    managed_payments: { enabled: false },
     customer_update: { name: "auto", address: "auto" },
     success_url: `${page}?from=checkout`,
     cancel_url: page,

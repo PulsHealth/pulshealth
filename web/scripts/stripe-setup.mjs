@@ -14,6 +14,7 @@ import { lookupKey, PLANS, yearly } from "../lib/business/plans.ts";
 import { LIVE_PAYMENTS, stripe, StripeError } from "../lib/business/stripe.ts";
 
 const MARK = "business"; // PORTAL_MARK in lib/business/billing.ts
+const TAX_CODE = "txcd_10103001"; // software as a service, for businesses
 const EVENTS = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "customer.subscription.paused", "customer.subscription.resumed", "invoice.paid", "invoice.payment_failed"];
 
 export async function setUp({ key, api = "https://api.stripe.com", viewer, log = console.log }) {
@@ -24,7 +25,7 @@ export async function setUp({ key, api = "https://api.stripe.com", viewer, log =
   const products = [];
   for (const [plan, { name, people }] of Object.entries(PLANS)) {
     const product = `puls_${plan}`;
-    const about = { name: `PulsHealth ${name}`, description: people === null ? "Any number of people" : `Up to ${people} people`, metadata: { puls_plan: plan } };
+    const about = { name: `PulsHealth ${name}`, description: people === null ? "Any number of people" : `Up to ${people} people`, tax_code: TAX_CODE, metadata: { puls_plan: plan } };
     const there = await call("GET", `/v1/products/${product}`).catch((e) => {
       if (e instanceof StripeError && e.status === 404) return null;
       throw e;
