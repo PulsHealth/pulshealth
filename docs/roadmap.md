@@ -13,7 +13,8 @@ IDs (OSS-4, APP-11, …) refer to [the open-source plan](open-source-plan.md).
 
 **2.7 (43)** is on the store, released on 2026-12-24; read
 [its entry](appstore/README.md#27-43-released-2026-12-24) for source, review
-and release evidence. No next version is prepared. Verify App Store Connect
+and release evidence. An empty 2.8 draft exists
+in App Store Connect, made only to answer the new age rating questions. Verify App Store Connect
 before claiming approval, public availability or choosing another build number.
 
 - **The next upload must use build 44 or higher.** Builds through 43 have all
