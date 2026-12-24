@@ -156,7 +156,7 @@ Compliance answers are No (the app has neither encrypted messaging nor AI conten
 and show as Active; no ICP filing number is given. `pulshealth.com/collect-data/` and
 the policy's PulsHealth Share sections are live since 2026-12-24. Builds are in the
 [Release record](README.md#release-record). 1.0 (2) was submitted on
-2026-12-24 at 01:36 UTC with manual release; it shows **Waiting for Review**.
+2026-12-24 at 01:36 UTC with automatic release; it shows **Waiting for Review**.
 
 ## Before a submission
 

@@ -251,7 +251,7 @@ from clean committed source and uploaded for TestFlight.
 
 - 1.0 (2), `a634f58`, uploaded 01:16:50 UTC: the build meant for the store. A long
   invitation shows categories that open, not one flat list. Submitted at 01:36 UTC
-  with manual release; App Store Connect shows **Waiting for Review**. The Share
+  with automatic release; App Store Connect shows **Waiting for Review**. The Share
   suite passed on this commit: 22 passed, 0 failed, 4 skipped (they need a live
   business).
 - 1.0 (1), `a7f411c`, uploaded 00:42:47 UTC: superseded.
