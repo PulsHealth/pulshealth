@@ -67,6 +67,11 @@ final class InvitationScreensTests: XCTestCase {
         XCTAssertFalse(join.isEnabled)
         name.tap()
         name.typeText("Rosa Klein")
+        let email = app.textFields["invitation.email"]
+        email.tap()
+        email.typeText("rosa@example")
+        XCTAssertFalse(app.buttons["invitation.identity.continue"].isEnabled, "Not an address yet")
+        email.typeText(".com")
         capture(app, "Who you are")
         join.tap()
 

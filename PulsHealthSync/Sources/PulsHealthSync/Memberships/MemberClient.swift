@@ -30,6 +30,7 @@ public struct MemberClient: Sendable {
         var consentVersion: String
         var adult: Bool
         var name: String?
+        var email: String?
         var code: String?
         var selection: [String]
         /// Asked for, and not on this iPhone.
@@ -55,6 +56,16 @@ public struct MemberClient: Sendable {
         try await call("GET", "join/\(code)")
     }
 
+    /// The businesses and studies that chose to be listed. Asked without any
+    /// token or ID. None from a server that has no list yet.
+    public func openInvitations() async throws -> [OpenInvitation] {
+        struct List: Decodable { var open: [OpenInvitation] }
+        do {
+            let list: List = try await call("GET", "open", timeout: 15)
+            return Array(list.open.prefix(50))
+        } catch Failure.refused(status: 404, code: _, message: _) { return [] }
+    }
+
     func join(_ code: String, _ request: JoinRequest) async throws -> (token: String, connection: MemberConnection) {
         let answer = try await data("POST", "join/\(code)", body: JSONEncoder.puls.encode(request))
         return (try Self.decode(Joined.self, answer).memberToken, try Self.decode(MemberConnection.self, answer))
@@ -75,6 +86,24 @@ public struct MemberClient: Sendable {
     func select(_ selection: [String], token: String) async throws -> MemberConnection {
         try await call(
             "POST", "connection/selection", token: token, body: JSONEncoder.puls.encode(["selection": selection]))
+    }
+
+    func inbox(token: String) async throws -> MemberInbox {
+        try await call("GET", "connection/inbox", token: token)
+    }
+
+    /// - Parameter selection: the items the person says yes to. None is a no.
+    func answer(request id: String, selection: [String], token: String) async throws -> MemberConnection {
+        struct Reply: Encodable { var id: String; var accept: Bool; var selection: [String] }
+        return try await call("POST", "connection/request", token: token, body: JSONEncoder.puls.encode(
+            Reply(id: id, accept: !selection.isEmpty, selection: selection)))
+    }
+
+    /// That a round was answered, and never what with.
+    func answered(_ answers: SurveyAnswers, token: String) async throws -> MemberConnection {
+        struct Note: Encodable { var round: String; var answeredAt: Date }
+        return try await call("POST", "connection/surveys/\(answers.survey)/done", token: token, body: JSONEncoder.wholeMilliseconds.encode(
+            Note(round: answers.round, answeredAt: answers.answeredAt)))
     }
 
     private func call<Answer: Decodable>(

@@ -310,7 +310,8 @@ class SimulatorTests(unittest.TestCase):
                 patch.object(ios.Runner, 'prepare', side_effect=lambda runtime: steps.append('boot')), \
                 patch.object(ios.Runner, 'test', side_effect=lambda suite, signed, only: steps.append('test ' + suite)):
             self.assertEqual(ios.main(), 0)
-        self.assertEqual(steps, ['build package', 'build app', 'boot', 'test package', 'test app'])
+        self.assertEqual(steps, ['build package', 'build app', 'build share', 'boot',
+                                 'test package', 'test app', 'test share'])
 
     def test_every_screen_test_is_found(self):
         root = Path(__file__).resolve().parents[1]

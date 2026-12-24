@@ -37,22 +37,32 @@ public actor MemberSync {
     private let facts: @Sendable () async -> Facts
     private let accessPolicy: @Sendable () async -> SyncAccessPolicy
     private let onChange: @Sendable (MemberRecord) -> Void
+    /// Whether this app shows messages and surveys. One that does not leaves
+    /// them on the server.
+    private let receivesInbox: Bool
     /// Whether Health has any reading of a type since a date; nil when it
     /// could not be asked.
     private let hasReadings: @Sendable (String, Date?) async -> Bool?
+    /// What happened lately, for the surveys that wait for something.
+    private let recentHealth: @Sendable ([MemberSurvey.When]) async -> RecentHealth?
 
     private var engine: HealthSyncEngine?
     private var isStarting = false
     private var isSyncing = false
     private var isCheckingIn = false
+    private var isDelivering = false
     private var lastAsked: Date
 
-    /// - Parameter hasReadings: a test's stand-in for asking HealthKit.
+    /// - Parameters:
+    ///   - hasReadings: a test's stand-in for asking HealthKit.
+    ///   - recentHealth: the same.
     public init(
         record: MemberRecord, directory: URL, memberToken: any TokenStore, serverToken: any TokenStore,
         client: MemberClient, facts: @escaping @Sendable () async -> Facts,
         accessPolicy: @escaping @Sendable () async -> SyncAccessPolicy,
+        receivesInbox: Bool = false,
         hasReadings: (@Sendable (String, Date?) async -> Bool?)? = nil,
+        recentHealth: (@Sendable ([MemberSurvey.When]) async -> RecentHealth?)? = nil,
         onChange: @escaping @Sendable (MemberRecord) -> Void
     ) {
         self.record = record
@@ -67,7 +77,9 @@ public actor MemberSync {
         self.facts = facts
         self.accessPolicy = accessPolicy
         self.hasReadings = hasReadings ?? Self.healthHasReadings
+        self.recentHealth = recentHealth ?? { await RecentHealth.read(for: $0) }
         self.onChange = onChange
+        self.receivesInbox = receivesInbox
     }
 
     // MARK: - Joining, and coming back after a launch
@@ -80,8 +92,8 @@ public actor MemberSync {
         let missing = invitation.collection.items.filter { !$0.isAvailable }.map(\.key)
         let answer = try await client.join(application.code, MemberClient.JoinRequest(
             installId: application.id, consentVersion: invitation.consentVersion, adult: true,
-            name: invitation.asksForCode ? nil : application.knownAs,
-            code: invitation.asksForCode ? application.knownAs : nil,
+            name: invitation.asksForName ? application.knownAs : nil,
+            email: application.email, code: invitation.asksForCode ? application.knownAs : nil,
             selection: application.selection, unavailable: missing.isEmpty ? nil : missing))
         // An earlier try may have got through with something that has been
         // switched off since, and the server keeps the first one's choice.
@@ -91,7 +103,8 @@ public actor MemberSync {
             connection = try await client.select(selection, token: answer.token)
         }
         try memberToken.setToken(answer.token)
-        try serverToken.setToken(connection.server.token)
+        // Empty until the business has approved this person.
+        try serverToken.setToken(connection.server.token.isEmpty ? nil : connection.server.token)
         let record = MemberRecord(application, connection: connection)
         try save(record, in: directory)
         return record
@@ -188,6 +201,14 @@ public actor MemberSync {
         guard !isSyncing else { return }
         isSyncing = true
         defer { isSyncing = false }
+        if receivesInbox {
+            // Before the readings, which can take minutes the first time.
+            await ask()
+            // Whoever joined just now is not asked about, and has an inbox too.
+            if let token = try? memberToken.token() { await refreshInbox(token: token) }
+            await noticeEvents()
+            await deliverAnswers()
+        }
         if record.isSending() { await start() } else { await stop() }
         guard let engine else {
             await checkIn()
@@ -232,6 +253,9 @@ public actor MemberSync {
             $0.serverError = nil
             $0.count(batch, bytes: result.bytesSent)
         }
+        // HealthKit started the app for a workout: this may be the only chance
+        // to ask how it was. The first copy is about the past.
+        if record.hasCaughtUp, !batch.samples.isEmpty { await noticeEvents() }
         // In the background this may be all the time there is. Not after the end
         // date, when the answer would stop the last readings on their way.
         if record.lastCheckIn.map({ Date().timeIntervalSince($0) > Self.checkInInterval }) ?? true,
@@ -244,12 +268,15 @@ public actor MemberSync {
     /// The business may have paused or removed this person meanwhile, and what
     /// is about to go is then not meant for it any more. Without an answer the
     /// upload goes on: PulsHealth being away stops nobody's data.
-    private func ask() async {
-        guard record.phase == .active, !isCheckingIn, abs(lastAsked.timeIntervalSinceNow) > Self.askInterval,
+    private func ask(every interval: TimeInterval = MemberSync.askInterval) async {
+        guard record.phase == .active, !isCheckingIn, abs(lastAsked.timeIntervalSinceNow) > interval,
               let token = try? memberToken.token() else { return }
         isCheckingIn = true
         lastAsked = Date()
-        do { await take(try await client.connection(token: token, timeout: 10)) } catch { await take(error) }
+        do {
+            await take(try await client.connection(token: token, timeout: 10))
+            await refreshInbox(token: token)
+        } catch { await take(error) }
         isCheckingIn = false
         // What the person changed while the answer was on its way.
         if record.change != nil || record.untoldSelection != nil { await checkIn() }
@@ -309,7 +336,7 @@ public actor MemberSync {
                 $0.outbox = next
             }
             try await post(next, token: token)
-            if finished { await end() }
+            if finished { await end() } else { await refreshInbox(token: token) }
         } catch { await take(error) }
     }
 
@@ -358,6 +385,15 @@ public actor MemberSync {
             $0.connection = connection
             $0.connection.server.token = ""
             if let selection = $0.untoldSelection { $0.connection.selection = selection }
+            // A request that was accepted, even if its own answer got lost.
+            for item in $0.inbox?.request?.items ?? [] where connection.agreed.contains(item.key)
+                && !$0.invitation.collection.items.contains(where: { $0.key == item.key }) {
+                $0.invitation.collection.items.append(item)
+                if item.key == HealthTypeCatalog.workoutIdentifier {
+                    $0.invitation.collection.workouts = $0.inbox?.request?.workouts ?? []
+                }
+                $0.hasCaughtUp = false // Its history goes as the first copy did.
+            }
         }
         if !record.isSending() || record.readEnd != before.readEnd {
             await stop()
@@ -398,6 +434,131 @@ public actor MemberSync {
         await stop()
         try? serverToken.setToken(nil)
         try? memberToken.setToken(nil)
+    }
+
+    // MARK: - Messages, surveys and requests
+
+    /// Looks for something new while the app is open. There is no push.
+    public func lookForNews() async {
+        guard receivesInbox else { return }
+        await ask(every: 10)
+        await noticeEvents()
+    }
+
+    private func refreshInbox(token: String) async {
+        // Once a day at the least: it lists the coming rounds of a survey, and
+        // the list must not run out.
+        let isFresh = record.inboxReadAt.map { abs($0.timeIntervalSinceNow) < 86_400 } ?? false
+        guard receivesInbox, record.phase == .active,
+              record.connection.inboxAt != record.inbox?.inboxAt || (record.inbox != nil && !isFresh) else { return }
+        guard record.connection.inboxAt != nil else { return update { $0.inbox = nil } }
+        // Without an answer the next check-in asks again.
+        guard let inbox = try? await client.inbox(token: token), record.phase == .active else { return }
+        update {
+            $0.inbox = inbox
+            $0.inboxReadAt = Date()
+        }
+    }
+
+    /// Looks for what a survey waits for. Only here: neither the business nor
+    /// PulsHealth is told before the person answers.
+    func noticeEvents() async {
+        guard receivesInbox, record.isSending() else { return }
+        let awaited = record.awaited
+        guard !awaited.isEmpty else { return update { $0.events = nil } }
+        guard let recent = await recentHealth(awaited), record.isSending() else { return }
+        update { $0.notice(recent) }
+    }
+
+    public func markMessagesRead() {
+        update { $0.readThrough = $0.messages.map(\.sentAt).max() ?? $0.readThrough }
+    }
+
+    /// Answers a request for more data. An empty selection turns it down.
+    public func answer(_ request: MemberInbox.Request, selection: [String]) async throws {
+        guard record.phase == .active, let token = try memberToken.token() else { return }
+        let connection: MemberConnection
+        do { connection = try await client.answer(request: request.id, selection: selection, token: token) } catch {
+            // Withdrawn meanwhile: the next check-in no longer brings it. Any
+            // other 410 is about the connection, and the check-in hears that too.
+            if case MemberClient.Failure.refused(status: 410, code: _, message: _) = error {
+                update { $0.inbox?.request = nil }
+            }
+            throw error
+        }
+        guard record.phase == .active else { return }
+        // The engine observes the types it started with.
+        if !selection.isEmpty { await stop() }
+        await take(connection)
+        update { $0.inbox?.request = nil }
+    }
+
+    /// Sends the answers of a round, now or as soon as the business's server
+    /// can be reached. A pause holds back readings, not what the person sends.
+    public func send(_ answers: SurveyAnswers) async {
+        update {
+            var waiting = $0.outgoing ?? []
+            waiting.removeAll { $0.answers.survey == answers.survey && $0.answers.round == answers.round }
+            $0.outgoing = waiting + [OutgoingAnswers(answers: answers)]
+        }
+        await deliverAnswers()
+    }
+
+    private func deliverAnswers() async {
+        guard !isDelivering, record.phase == .active else { return }
+        isDelivering = true
+        defer { isDelivering = false }
+        // Also what the person answers meanwhile.
+        var tried: Set<UUID> = []
+        while let next = record.outgoing?.first(where: { !tried.contains($0.answers.id) }) {
+            let id = next.answers.id
+            tried.insert(id)
+            if !next.isDelivered {
+                let arrived = await deliver(next.answers)
+                guard record.phase == .active else { return }
+                guard arrived else { continue } // The others may still arrive.
+                update { record in
+                    if let index = record.outgoing?.firstIndex(where: { $0.answers.id == id }) {
+                        record.outgoing?[index].isDelivered = true
+                    }
+                }
+            }
+            if next.answers.about == nil {
+                guard let token = try? memberToken.token() else { return }
+                do { _ = try await client.answered(next.answers, token: token) }
+                catch MemberClient.Failure.refused(status: 400..<410, code: _, message: _) {} // Withdrawn meanwhile. It arrived.
+                catch { return }
+            }
+            update {
+                $0.outgoing?.removeAll { $0.answers.id == id }
+                let round = AnsweredRound(
+                    survey: next.answers.survey, title: next.answers.title, round: next.answers.round,
+                    answeredAt: next.answers.answeredAt)
+                $0.answeredRounds = (($0.answeredRounds ?? []).filter { $0.id != round.id } + [round]).suffix(200)
+            }
+        }
+    }
+
+    /// True once the business's own server confirmed them.
+    private func deliver(_ answers: SurveyAnswers) async -> Bool {
+        guard let body = try? JSONEncoder.wholeMilliseconds.encode(answers) else { return false }
+        for isRetry in [false, true] {
+            guard let token = try? serverToken.token(), !token.isEmpty else { return false }
+            let server = record.connection.server
+            var request = URLRequest(url: server.url.appendingPathComponent("v1/surveys"))
+            request.httpMethod = "POST"
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue(server.user, forHTTPHeaderField: "X-User-ID")
+            // The client's session: it follows no redirect.
+            guard let (_, response) = try? await client.session.data(for: request),
+                  let status = (response as? HTTPURLResponse)?.statusCode else { return false }
+            if (200..<300).contains(status) { return true }
+            guard status == 401, !isRetry else { return false }
+            await checkIn() // The business may have replaced its key.
+        }
+        return false
     }
 
     // MARK: - What the person does

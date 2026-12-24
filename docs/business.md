@@ -264,6 +264,8 @@ participant code never waits.
 
 Ask before sending, at most once a minute, so that a pause or a removal is heard
 before the next reading goes. Without an answer, go on.
+PulsHealth Share also asks every 15 seconds while it is open on the screen, so that a
+message shows up without reopening it.
 
 Send readings to `server` with the sync protocol, only while `sending` is true,
 only what `selection` names, and nothing recorded before `historyStart`.
@@ -297,6 +299,8 @@ there was nothing to send. The answer is the connection, which may have changed.
 - `empty: true` means a query for the type returned nothing **at all**, not only
   nothing new. A type that used to have readings then shows as probably off.
 - `readableSince` is the earliest date iOS lets the app read, when it is limited.
+- `appVersion` is the app's own version. PulsHealth Share puts its name first,
+  `Share 1.0`, so that a help link opens the app the person joined in.
 - `serverError` is `unauthorized`, `unreachable` or `error`.
 - `finished: true` ends a `once` collection.
 - Report no `empty` for an item that is turned off.

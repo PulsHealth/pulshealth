@@ -21,6 +21,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | [`subscriptions.md`](subscriptions.md) | Pro product IDs, US prices, feature limits and release acceptance gates; source preparation only. |
 | [`listing.md`](listing.md) | The App Store Connect record: name, subtitle, promotional text, description, keywords, URLs, category, age-rating answers, the App Privacy answer ("Data Linked to You" since 2026-10-02) and its reasoning, and what to do about screenshots. |
 | [`review-notes.md`](review-notes.md) | The App Review Information → Notes text, ready to paste once its placeholders are filled in (a demo account on the PulsHealth database, and optionally the review backend), plus prepared answers for the questions this app invites. |
+| [`share.md`](share.md) | The whole record of the second app, PulsHealth Share: listing, age rating, privacy answers, review notes and what App Review may object to. 1.0 (2) submitted 2026-12-24. |
 | [`review-backend.md`](review-backend.md) | How to stand up the throwaway public server for the notes' optional your-own-database block, and how to tear it down afterwards. |
 | [`crash-diagnostics.md`](crash-diagnostics.md) | Find Apple's crash stacks, preserve matching symbols, and verify a crash fix before release. |
 | [`../privacy-policy.md`](../privacy-policy.md) | The privacy policy, served at `https://pulshealth.com/privacy` by `site/`. |
@@ -241,6 +242,19 @@ changes, revisit them in the same pull request:
 | What ships to the store | [Release record](#release-record) — these documents describe the shipped binary, not whatever `main` happens to be |
 
 ## Release record
+
+### PulsHealth Share 1.0 (2) submitted for App Review (2026-12-24)
+
+The second app has its own App Store Connect record (see [share.md](share.md)) and
+its own build numbers. Both builds were made with the Xcode on the maintainer's Mac
+from clean committed source and uploaded for TestFlight.
+
+- 1.0 (2), `a634f58`, uploaded 01:16:50 UTC: the build meant for the store. A long
+  invitation shows categories that open, not one flat list. Submitted at 01:36 UTC
+  with automatic release; App Store Connect shows **Waiting for Review**. The Share
+  suite passed on this commit: 22 passed, 0 failed, 4 skipped (they need a live
+  business).
+- 1.0 (1), `a7f411c`, uploaded 00:42:47 UTC: superseded.
 
 ### 2.7 (43) internal TestFlight (2026-12-23)
 

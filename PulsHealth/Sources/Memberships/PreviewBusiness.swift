@@ -15,6 +15,16 @@ final class PreviewBusiness: URLProtocol {
     nonisolated(unsafe) private static var selection: [String] = []
     nonisolated(unsafe) private static var agreed: [String] = []
     nonisolated(unsafe) private static var pausedBy: String?
+    /// The rounds that were answered, and whether the request for more was.
+    nonisolated(unsafe) private static var answered: [String: Int] = [:]
+    nonisolated(unsafe) private static var hasRequest = true
+    /// When the messages were sent is told from here. Told from now, a message
+    /// that was read would be new again with every check-in.
+    private static let started = Date()
+    /// Moves with every change to the inbox.
+    nonisolated(unsafe) private static var inboxAt = 1
+    /// The answers its own server got.
+    nonisolated(unsafe) private(set) static var surveyAnswers: [[String: Any]] = []
     /// The paths asked for, for a test to look at.
     nonisolated(unsafe) private(set) static var requests: [String] = []
     /// In place of the Keychain, which an unsigned build may not use.
@@ -36,15 +46,28 @@ final class PreviewBusiness: URLProtocol {
         }
     }
 
+    /// A run this morning, for the question that waits for a workout.
+    static let recentHealth: @Sendable ([MemberSurvey.When]) async -> RecentHealth? = { _ in
+        // Of today, or nothing is asked about it.
+        let end = max(Date().addingTimeInterval(-40 * 60), Calendar.current.startOfDay(for: Date()))
+        var recent = RecentHealth()
+        recent.workouts = [.init(id: UUID(uuidString: "5EA4D000-0000-4000-8000-000000000002")!, start: end.addingTimeInterval(-31 * 60), end: end, name: "running")]
+        return recent
+    }
+
     static var tokenCount: Int { lock.withLock { stores.values.filter { (try? $0.token()) != nil }.count } }
 
     static func reset() {
-        lock.withLock { (selection, agreed, pausedBy, requests, stores) = ([], [], nil, [], [:]) }
+        lock.withLock {
+            (selection, agreed, pausedBy, requests, stores) = ([], [], nil, [], [:])
+            (answered, hasRequest, inboxAt, surveyAnswers) = ([:], true, 1, [])
+        }
     }
 
     private static func answer(_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any]) {
         lock.withLock {
             requests.append("\(method) \(path)")
+            if path == "/v1/open" { return (200, ["open": listed]) }
             let parts = path.split(separator: "/")
             if parts.count == 3, parts[1] == "join" {
                 guard var invitation = parts[2] == "PREVIEWGYM" ? gymInvitation
@@ -60,7 +83,20 @@ final class PreviewBusiness: URLProtocol {
                 invitation["memberToken"] = "pmt_preview"
                 return (201, invitation)
             }
+            if parts.count == 5, parts[2] == "surveys", let round = body["round"] as? String {
+                answered[round] = body["answeredAt"] as? Int ?? 0
+                inboxAt += 1
+            }
             switch path {
+            case "/v1/connection/inbox": return (200, inbox)
+            case "/v1/connection/request":
+                let more = body["selection"] as? [String] ?? []
+                (selection, agreed) = (selection + more, agreed + more)
+                hasRequest = false
+                inboxAt += 1
+            case "/v1/surveys": // The business's own server.
+                surveyAnswers.append(body)
+                return (200, ["stored": true])
             case "/v1/connection/pause": pausedBy = "person"
             case "/v1/connection/resume": pausedBy = nil
             case "/v1/connection/selection": selection = body["selection"] as? [String] ?? selection
@@ -70,14 +106,114 @@ final class PreviewBusiness: URLProtocol {
         }
     }
 
+    /// For the first screen of PulsHealth Share.
+    private static var listed: [[String: Any]] { [
+        [
+            "business": ["name": "Northside Strength", "verified": true], "title": "Share your training with your coach",
+            "detail": "Gym, workouts and weight", "code": "PREVIEWGYM",
+        ],
+        ["business": ["name": "Harbor Sleep Study", "verified": true], "title": "Sleep and heart rate", "detail": "Study of sleep"],
+    ] }
+
     private static var connection: [String: Any] {
         [
             "status": "active", "sending": pausedBy == nil, "pausedBy": pausedBy ?? NSNull(), "covered": true,
             "selection": selection, "agreed": agreed, "historyStart": yearAgo, "endsAt": NSNull(),
-            "reminders": reminders,
+            "reminders": reminders, "inboxAt": inboxAt,
             "server": [
                 "url": "https://sync.example.test", "user": "5ea4d000-0000-4000-8000-000000000001", "token": "pcm_preview",
             ],
+        ]
+    }
+
+    /// Only PulsHealth Share asks for it.
+    private static var inbox: [String: Any] {
+        let now = Date()
+        func ago(_ hours: Double) -> Int { Int(started.addingTimeInterval(-hours * 3_600).timeIntervalSince1970) * 1_000 }
+        func day(_ days: Double) -> String {
+            let format = DateFormatter()
+            format.locale = Locale(identifier: "en_US_POSIX")
+            format.dateFormat = "yyyy-MM-dd"
+            return format.string(from: now.addingTimeInterval(days * 86_400))
+        }
+        func round(_ days: Double) -> [String: Any] {
+            [
+                "round": day(days), "opens": day(days) + "T00:00", "due": day(days + 2),
+                "answeredAt": answered[day(days)] ?? NSNull(),
+            ]
+        }
+        return [
+            "inboxAt": inboxAt,
+            "messages": [
+                [
+                    "id": "m2", "sentAt": ago(1),
+                    "text": "New plan from Monday: three short runs and one long one. Please weigh in before breakfast this week.",
+                ],
+                ["id": "m1", "sentAt": ago(75), "text": "Welcome! I can see your workouts now."],
+            ],
+            "request": hasRequest ? [
+                "id": "r1", "note": "Your sleep helps me plan your rest days.",
+                "items": [item("HKCategoryTypeIdentifierSleepAnalysis", "Sleep", "Stages and time in bed", optional: true)],
+            ] as [String: Any] : NSNull(),
+            "surveys": [[
+                "id": "s1", "title": "Weekly reflection", "repeats": "Every week",
+                "questions": [
+                    [
+                        "id": "q1", "kind": "scale", "text": "How hard did training feel this week?", "required": true,
+                        "min": 1, "max": 10, "minLabel": "very easy", "maxLabel": "all I had",
+                    ],
+                    ["id": "q2", "kind": "text", "text": "Anything sore or painful?", "required": false],
+                    [
+                        "id": "q3", "kind": "number", "text": "What is your waist measurement?", "unit": "cm",
+                        "help": "Around your belly button, breathing out.", "required": false,
+                    ],
+                    [
+                        "id": "q4", "kind": "choice", "text": "How did you sleep?", "options": ["Well", "OK", "Badly"],
+                        "multiple": false, "required": true,
+                    ],
+                ],
+                "rounds": [round(0), round(7)], "remindedAt": NSNull(),
+            ] as [String: Any], afterWorkout, painLog, energyLog],
+        ]
+    }
+
+    private static var afterWorkout: [String: Any] {
+        [
+            "id": "s2", "title": "After a workout", "rounds": [Any](), "when": ["kind": "workout", "minutes": 10], "lockScreen": true,
+            "questions": [
+                [
+                    "id": "q1", "kind": "choice", "text": "How did it feel?", "options": ["Easy", "Good", "Hard"],
+                    "multiple": false, "required": true,
+                ],
+                ["id": "q2", "kind": "yesno", "text": "Did anything hurt?", "required": false],
+                ["id": "q3", "kind": "text", "text": "Anything to add?", "required": false],
+            ],
+        ]
+    }
+
+    private static var painLog: [String: Any] {
+        [
+            "id": "s3", "title": "Pain or injury", "rounds": [Any](), "when": ["kind": "anytime"],
+            "questions": [
+                [
+                    "id": "q1", "kind": "choice", "text": "Where does it hurt?", "options": ["Foot", "Knee", "Hip", "Back", "Shoulder"],
+                    "multiple": true, "required": true,
+                ],
+                [
+                    "id": "q2", "kind": "scale", "text": "How bad is it?", "required": true, "min": 1, "max": 10,
+                    "minLabel": "hardly there", "maxLabel": "can’t train",
+                ],
+            ],
+        ]
+    }
+
+    private static var energyLog: [String: Any] {
+        [
+            "id": "s4", "title": "Energy today", "rounds": [Any](), "when": ["kind": "anytime"],
+            "questions": [[
+                "id": "q1", "kind": "choice", "text": "How much energy do you have?", "options": ["Low", "Normal", "High"],
+                "multiple": false, "required": true,
+            ]],
         ]
     }
 
@@ -103,7 +239,7 @@ final class PreviewBusiness: URLProtocol {
                 "workouts": ["enhanced"], "cadence": "ongoing", "historyStart": yearAgo, "endsAt": NSNull(),
                 "ethicsRef": NSNull(), "server": "sync.example.test", "reminders": reminders,
             ],
-            "known": "name", "code": NSNull(), "covered": true, "consentText": NSNull(), "consentVersion": "v1",
+            "known": "name", "asksName": true, "asksEmail": true, "code": NSNull(), "covered": true, "consentText": NSNull(), "consentVersion": "v1",
         ]
     }
 
@@ -197,6 +333,10 @@ final class PreviewBusiness: URLProtocol {
             var bytes = [UInt8](repeating: 0, count: 65_536)
             while case let count = stream.read(&bytes, maxLength: bytes.count), count > 0 { body.append(contentsOf: bytes[..<count]) }
             stream.close()
+        }
+        // A test leaves the app meanwhile, to see what is announced.
+        if url.path == "/v1/connection/inbox" {
+            Thread.sleep(forTimeInterval: UserDefaults.standard.double(forKey: "PulsPreviewInboxDelay"))
         }
         let (status, value) = Self.answer(
             request.httpMethod ?? "GET", url.path, (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:])

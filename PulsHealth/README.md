@@ -27,6 +27,33 @@ Published as
 Store (free). The listing material and the record of what shipped are in
 [`docs/appstore/`](../docs/appstore/README.md).
 
+## PulsHealth Share
+
+`Share/` is a second app in this project, for people whom a coach, a team or a
+study invited: free, no account, joined with a code, a QR code or a
+`pulsshare://join` link. It shows whether data arrives, messages, surveys and
+requests for more data, and lets the person pause, change what they share or
+leave. The website's side is in [`docs/business.md`](../docs/business.md), the
+App Store record in [`docs/appstore/share.md`](../docs/appstore/share.md).
+
+<p>
+  <img src="../docs/images/share/01-invitation.jpg" width="200" alt="The invitation: who asks, what they get, and what Continue agrees to">
+  <img src="../docs/images/share/02-home.jpg" width="200" alt="Inbox: a question after a workout, a survey to answer, and things to log anytime">
+  <img src="../docs/images/share/03-survey.jpg" width="200" alt="A survey question with answers from 1 to 10">
+</p>
+
+It compiles the membership, reminder, scanner and design files of `Sources/`
+rather than copies. Where the two differ, each app has its own `AppModel`,
+`MemberPlan`, `MemberPlanLink` and `IncomingCode`.
+
+```bash
+python3 scripts/test-ios.py --ios 27.0 --suite share
+```
+
+To look at it without a server, run the scheme `PulsHealthShare` with
+`-PulsPreviewBusiness YES` and enter the code `PREVIEWGYM` or `PREVIEWSTUDY`
+(debug builds only).
+
 ## Adaptive layouts
 
 Explore uses one selection-driven `NavigationSplitView`: the type catalog and

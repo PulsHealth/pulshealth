@@ -34,7 +34,7 @@ struct ReminderSettingsView: View {
             Section {
                 NotificationSettingsLink()
             } footer: {
-                Text("Notifications are off for PulsHealth.")
+                Text("Notifications are off for \(AppName.current).")
             }
         case .provisional, .notDetermined:
             Section {

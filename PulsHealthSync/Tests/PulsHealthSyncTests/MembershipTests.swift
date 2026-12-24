@@ -48,9 +48,14 @@ private final class Business: @unchecked Sendable {
     private var goodToken = "pcm_1"
     private var refusal: (status: Int, code: String, hasConnection: Bool)?
     private var pausedBy: String?
+    private var isWaiting = false
     private var selection = [weight, dailySteps]
     private var calls: [(path: String, body: [String: Any], token: String?)] = []
     private var uploadCount = 0
+    private var inbox: [String: Any] = [:]
+    private var inboxAt: Int?
+    private var more: [String] = []
+    private var surveyStatus = 200
     /// Runs while PulsHealth answers a check-in, before the answer arrives.
     private var whileAnswering: (@Sendable () -> Void)?
 
@@ -62,9 +67,19 @@ private final class Business: @unchecked Sendable {
     func set(reachable: Bool) { lock.withLock { isReachable = reachable } }
     func whileAnswering(_ action: @escaping @Sendable () -> Void) { lock.withLock { whileAnswering = action } }
     func set(token: String) { lock.withLock { goodToken = token } }
+    func approveEachPersonFirst() { lock.withLock { isWaiting = true } }
+    func approve() { lock.withLock { isWaiting = false } }
+    func pauseForEveryone() { lock.withLock { pausedBy = "business" } }
     func refuse(_ status: Int, _ code: String, connection: Bool = false) {
         lock.withLock { refusal = (status, code, connection) }
     }
+    func send(_ next: [String: Any], at time: Int) {
+        lock.withLock {
+            inboxAt = time
+            inbox = ["inboxAt": time, "messages": [Any](), "request": NSNull(), "surveys": [Any]()].merging(next) { $1 }
+        }
+    }
+    func answerSurveys(with status: Int) { lock.withLock { surveyStatus = status } }
     func acceptAgain() { lock.withLock { refusal = nil } }
     var uploads: Int { lock.withLock { uploadCount } }
     var paths: [String] { lock.withLock { calls.map(\.path) } }
@@ -72,9 +87,10 @@ private final class Business: @unchecked Sendable {
 
     private func connection() -> [String: Any] {
         [
-            "status": "active", "sending": pausedBy == nil, "pausedBy": pausedBy as Any? ?? NSNull(), "covered": true,
-            "selection": selection, "agreed": [weight, dailySteps], "historyStart": NSNull(), "endsAt": NSNull(),
-            "server": ["url": "https://\(sync)", "user": user, "token": goodToken],
+            "status": isWaiting ? "asked" : "active", "sending": pausedBy == nil && !isWaiting, "waiting": isWaiting,
+            "pausedBy": pausedBy as Any? ?? NSNull(), "covered": !isWaiting,
+            "selection": selection, "agreed": [weight, dailySteps] + more, "inboxAt": inboxAt as Any? ?? NSNull(), "historyStart": NSNull(), "endsAt": NSNull(),
+            "server": ["url": "https://\(sync)", "user": user, "token": isWaiting ? "" : goodToken],
         ]
     }
 
@@ -94,9 +110,18 @@ private final class Business: @unchecked Sendable {
                 return json(refusal.status, value)
             }
             switch path {
+            case "/v1/open":
+                return json(200, ["open": [
+                    ["business": ["name": "Northside Strength", "verified": true], "title": "Training", "code": "7KQ2M4XY"],
+                    ["business": ["name": "Harbor Sleep Study", "verified": true], "title": "Sleep", "detail": "Study"],
+                ]])
             case "/v1/connection/pause": pausedBy = "person"
             case "/v1/connection/resume": pausedBy = nil
             case "/v1/connection/selection": selection = body["selection"] as? [String] ?? []
+            case "/v1/connection/inbox": return json(200, inbox)
+            case "/v1/connection/request":
+                more = body["selection"] as? [String] ?? []
+                selection += more
             default: break
             }
             var value = connection()
@@ -110,6 +135,10 @@ private final class Business: @unchecked Sendable {
             guard request.request.value(forHTTPHeaderField: "Authorization") == "Bearer \(goodToken)",
                   request.request.value(forHTTPHeaderField: "X-User-ID") == user else {
                 return .http(401, Data(#"{"error":"unauthorized"}"#.utf8))
+            }
+            if request.request.url?.path == "/v1/surveys" {
+                calls.append(("/v1/surveys", (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any] ?? [:], nil))
+                return .http(surveyStatus, Data(#"{"stored":true}"#.utf8))
             }
             uploadCount += 1
             return .http(200, Data(#"{"ok":true}"#.utf8))
@@ -131,11 +160,12 @@ private struct Phone {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
     init(
-        _ business: Business, _ invitation: MemberInvitation, joinedAt: Date? = nil,
+        _ business: Business, _ invitation: MemberInvitation, knownAs: String = "Rosa Klein", email: String? = nil, joinedAt: Date? = nil, receivesInbox: Bool = false,
+        recentHealth: @escaping @Sendable () -> RecentHealth? = { nil },
         facts: @escaping @Sendable () async -> Void = {}, onChange: @escaping @Sendable (MemberRecord) -> Void = { _ in }
     ) async throws {
         let application = MemberApplication(
-            host: business.host, code: "7KQ2M4XY", review: MemberReview(invitation), knownAs: "Rosa Klein")
+            host: business.host, code: "7KQ2M4XY", review: MemberReview(invitation), knownAs: knownAs, email: email)
         var record = try await MemberSync.join(
             application, client: business.client, memberToken: member, serverToken: server, in: directory)
         if let joinedAt { record.joinedAt = joinedAt }
@@ -145,7 +175,8 @@ private struct Phone {
                 await facts()
                 return .init(appVersion: "2.8", iosVersion: "27.0", backgroundRefresh: true)
             },
-            accessPolicy: { .free }, hasReadings: { _, _ in nil }, onChange: onChange)
+            accessPolicy: { .free }, receivesInbox: receivesInbox, hasReadings: { _, _ in nil },
+            recentHealth: { _ in recentHealth() }, onChange: onChange)
     }
 }
 
@@ -162,12 +193,17 @@ private struct Phone {
         #expect(try parse(" https://App.Example.test/join/7kq2-m4xy/ ") == invitation)
         #expect(try parse("puls://join?code=7KQ2M4XY&host=app.example.test") == invitation)
         #expect(try parse("puls://fix?code=ABCD1234") == .fix)
+        #expect(try parse("https://app.example.test/fix/ABCD1234") == .fix)
+        #expect(try parse("pulsshare://join?code=7KQ2M4XY&host=app.example.test") == invitation)
+        #expect(try parse("pulsshare://fix?code=ABCD1234") == .fix)
+        #expect(MemberLink.typed("7kq2-m4xy", host: "app.example.test") == invitation)
+        #expect(MemberLink.typed("7k", host: "app.example.test") == nil)
     }
 
     @Test func leavesOtherLinksToWhoeverReadsThem() throws {
         for text in [
             "", "puls://pair?url=x", "https://gym.test/join/7KQ2M4XY", "http://app.example.test/join/7KQ2M4XY",
-            "https://app.example.test/", "https://app.example.test/join/7KQ2M4XY/more",
+            "https://app.example.test/", "https://gym.test/fix/ABCD1234", "https://app.example.test/join/7KQ2M4XY/more",
         ] {
             #expect(try parse(text) == nil, "\(text)")
         }
@@ -471,6 +507,59 @@ private struct Phone {
         #expect(await phone.sync.record.outbox == nil)
     }
 
+    @Test func theListAsksWithoutSayingWhoAsks() async throws {
+        let business = Business()
+        let listed = try await business.client.openInvitations()
+        #expect(listed.map(\.business.name) == ["Northside Strength", "Harbor Sleep Study"])
+        #expect(listed[0].link(host: business.host) == .join(host: business.host, code: "7KQ2M4XY"))
+        #expect(listed[1].link(host: business.host) == nil, "Needs a code")
+        #expect(business.paths == ["/v1/open"])
+        business.refuse(404, "not_found")
+        #expect(try await business.client.openInvitations().isEmpty, "A server without a list")
+    }
+
+    /// The business chose what it knows people by, and only that is sent.
+    @Test(arguments: [
+        (nil, nil, "your name or email", ["name": "Rosa Klein"]),
+        (true, false, "your name", ["name": "Rosa Klein"]),
+        (true, true, "your name and email", ["name": "Rosa Klein", "email": "rosa@example.com"]),
+        (false, true, "your email", ["email": "rosa@example.com"]),
+    ] as [(Bool?, Bool?, String, [String: String])])
+    func onlyWhatWasAskedIsSaid(name: Bool?, email: Bool?, sentence: String, sent: [String: String]) async throws {
+        var invitation = asked
+        invitation.asksName = name
+        invitation.asksEmail = email
+        #expect(MemberReview(invitation).privacyNotes.contains { $0.contains("PulsHealth keeps \(sentence), an ID") })
+        let business = Business()
+        let address = "rosa@example.com"
+        let phone = try await Phone(
+            business, invitation, knownAs: invitation.asksForName ? "Rosa Klein" : address, email: address)
+        let body = try #require(business.bodies("/v1/join/7KQ2M4XY").first)
+        #expect(body.filter { ["name", "email", "code"].contains($0.key) } as? [String: String] == sent)
+        #expect(await phone.sync.record.email == (email == true ? address : nil))
+    }
+
+    @Test func nothingGoesOutBeforeTheBusinessApproves() async throws {
+        let business = Business()
+        business.approveEachPersonFirst()
+        let phone = try await Phone(business, asked)
+        #expect(try phone.server.token() == nil)
+        #expect(await phone.sync.record.isWaiting)
+        #expect(await !phone.sync.record.isSending())
+        await phone.sync.checkIn()
+        #expect(await phone.sync.record.isWaiting)
+        #expect(business.uploads == 0)
+
+        business.approve()
+        await phone.sync.checkIn()
+        #expect(await phone.sync.record.isSending())
+        #expect(await phone.sync.record.isCovered)
+        #expect(try phone.server.token() == "pcm_1")
+        _ = try await phone.sync.upload(batch([sample(weight)]))
+        #expect(business.uploads == 1)
+        #expect(await phone.sync.record.skipped.isEmpty, "Waiting is no pause: nothing of that time is left out")
+    }
+
     @Test func nothingOutsideTheSelectionIsUploaded() async throws {
         let business = Business()
         let phone = try await Phone(business, asked)
@@ -636,6 +725,295 @@ private struct Phone {
 }
 
 // MARK: - Reminders
+
+@Suite struct MemberInboxTests {
+    // Not one copy: that would end with its check-in. Nothing here starts an engine.
+    private let asked = invitation([item(weight), item(dailySteps, optional: true)])
+    private let sleep = "HKCategoryTypeIdentifierSleepAnalysis"
+
+    private func survey(_ rounds: [[String: Any]], kind: String = "scale") -> [String: Any] {
+        [
+            "id": "s1", "title": "Weekly reflection", "remindedAt": NSNull(), "rounds": rounds,
+            "questions": [["id": "q1", "kind": kind, "text": "How hard?", "required": true, "min": 1, "max": 10]],
+        ]
+    }
+
+    private func round(_ name: String, _ opens: String, _ due: String, answeredAt: Any = NSNull()) -> [String: Any] {
+        ["round": name, "opens": opens, "due": due, "answeredAt": answeredAt]
+    }
+
+    private func phone(_ business: Business) async throws -> Phone {
+        try await Phone(business, asked, joinedAt: Date(timeIntervalSinceNow: -7_200), receivesInbox: true)
+    }
+
+    @Test func messagesArriveOnceTheInboxChanged() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        await phone.sync.checkIn()
+        #expect(!business.paths.contains("/v1/connection/inbox"))
+
+        business.send(["messages": [["id": "m1", "text": "Hello", "sentAt": 1_797_900_000_000]]], at: 1)
+        await phone.sync.checkIn()
+        await phone.sync.checkIn()
+        #expect(business.paths.filter { $0 == "/v1/connection/inbox" }.count == 1)
+        #expect(await phone.sync.record.unreadMessages.map(\.text) == ["Hello"])
+        await phone.sync.markMessagesRead()
+        let saved = try #require(try MemberSync.load(from: phone.directory))
+        #expect(saved.unreadMessages.isEmpty)
+        #expect(saved.messages.count == 1)
+    }
+
+    /// The first readings can take minutes, and a survey may be due today.
+    @Test func whoeverJustJoinedGetsTheInboxBeforeAnythingElse() async throws {
+        let business = Business()
+        business.send(["messages": [["id": "m1", "text": "Welcome", "sentAt": 1_797_900_000_000]]], at: 1)
+        business.pauseForEveryone() // Or the engine would start, and ask HealthKit.
+        let phone = try await Phone(business, asked, receivesInbox: true)
+        await phone.sync.sync()
+        #expect(business.paths.dropFirst().first == "/v1/connection/inbox", "\(business.paths)")
+        #expect(business.paths.filter { $0 == "/v1/connection/inbox" }.count == 1)
+        #expect(await phone.sync.record.messages.map(\.text) == ["Welcome"])
+    }
+
+    @Test func anAppWithoutAnInboxLeavesItOnTheServer() async throws {
+        let business = Business()
+        let phone = try await Phone(business, asked)
+        business.send([:], at: 1)
+        await phone.sync.checkIn()
+        #expect(!business.paths.contains("/v1/connection/inbox"))
+    }
+
+    @Test func answersGoToTheBusinessAndPulsHealthOnlyHearsOfThem() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        business.send(["surveys": [survey([round("r1", "2020-01-01T00:00", "2100-01-01")])]], at: 1)
+        await phone.sync.checkIn()
+        let open = try #require(await phone.sync.record.openRounds().first)
+        let answers = SurveyAnswers(
+            open, person: "Rosa Klein", answers: [.init(open.survey.questions[0], .number(7))],
+            answeredAt: Date(timeIntervalSince1970: 1_798_055_973.593_638))
+
+        // A server that is too old for surveys: they wait, and count as answered.
+        business.answerSurveys(with: 404)
+        await phone.sync.send(answers)
+        #expect(await phone.sync.record.hasUnsentAnswers)
+        #expect(await phone.sync.record.openRounds().isEmpty)
+        #expect(!business.paths.contains("/v1/connection/surveys/s1/done"))
+
+        business.answerSurveys(with: 200)
+        await phone.sync.send(answers)
+        let sent = try #require(business.bodies("/v1/surveys").last)
+        #expect(sent["person"] as? String == "Rosa Klein")
+        #expect(sent["round"] as? String == "r1")
+        #expect((sent["answers"] as? [[String: Any]])?.first?["value"] as? Int == 7)
+        let note = try #require(business.bodies("/v1/connection/surveys/s1/done").first)
+        #expect(Set(note.keys) == ["round", "answeredAt"], "never an answer")
+        // The server refuses a part of a millisecond, and with it the answers.
+        #expect(sent["answeredAt"] as? Double == 1_798_055_973_593)
+        #expect(note["answeredAt"] as? Double == 1_798_055_973_593)
+        let record = await phone.sync.record
+        #expect(record.outgoing?.isEmpty == true, "the answers are not kept")
+        #expect(record.doneRounds.map(\.round) == ["r1"])
+        #expect(record.openRounds().isEmpty)
+    }
+
+    @Test func aMessageArrivesWhileTheAppIsOpen() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        business.send(["messages": [["id": "m1", "text": "Welcome!", "sentAt": 1_797_600_000_000]]], at: 1)
+        await phone.sync.lookForNews()
+        #expect(await phone.sync.record.messages.map(\.text) == ["Welcome!"])
+        let asked = business.paths.count
+        await phone.sync.lookForNews()
+        #expect(business.paths.count == asked, "not again at once")
+    }
+
+    @Test func aYesToARequestAddsTheItem() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        let wanted: [String: Any] = ["key": sleep, "name": "Sleep", "detail": "Each night", "optional": true]
+        business.send(["request": ["id": "r1", "note": "Please", "items": [wanted]]], at: 1)
+        await phone.sync.pause() // Or the engine would start, and ask HealthKit.
+        await phone.sync.checkIn()
+        let request = try #require(await phone.sync.record.openRequest)
+        try await phone.sync.answer(request, selection: [sleep])
+        let sent = try #require(business.bodies("/v1/connection/request").first)
+        #expect(sent["accept"] as? Bool == true)
+        #expect(sent["selection"] as? [String] == [sleep])
+        let record = await phone.sync.record
+        #expect(record.openRequest == nil)
+        #expect(record.selection.rawTypes == [weight, sleep])
+        let added = try #require(record.invitation.collection.items.last)
+        #expect(added.key == sleep)
+        #expect(record.isOn(added) == true)
+    }
+
+    @Test func workoutsAskedForLaterKeepTheirDetails() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        let key = HealthTypeCatalog.workoutIdentifier
+        let wanted: [String: Any] = ["key": key, "name": "Workouts", "detail": "With heart rate", "optional": true]
+        business.send(["request": ["id": "r1", "note": NSNull(), "items": [wanted], "workouts": ["enhanced"]]], at: 1)
+        await phone.sync.pause()
+        await phone.sync.checkIn()
+        #expect(await phone.sync.record.setup(adding: [key]).includesEnhancedWorkouts)
+        let request = try #require(await phone.sync.record.openRequest)
+        try await phone.sync.answer(request, selection: [key])
+        #expect(await phone.sync.record.selection.includesEnhancedWorkouts)
+    }
+
+    @Test func roundsOpenAtThePhonesOwnTime() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        business.send(["surveys": [survey([
+            round("w1", "2026-12-18T17:00", "2026-12-20", answeredAt: 1_797_600_000_000),
+            round("w2", "2026-12-25T17:00", "2027-01-02"),
+            round("w3", "2027-01-01T17:00", "2027-01-03"),
+        ])]], at: 1)
+        await phone.sync.checkIn()
+        let record = await phone.sync.record
+        let rome = try #require(TimeZone(identifier: "Europe/Rome"))
+        func at(_ text: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: text)) }
+        func open(_ text: String) throws -> [String] { record.openRounds(at: try at(text), timeZone: rome).map(\.name) }
+
+        #expect(try open("2026-12-19T12:00:00Z") == [], "answered")
+        #expect(try open("2026-12-25T15:59:00Z") == [])
+        #expect(try open("2026-12-25T16:00:00Z") == ["w2"], "5 PM in Rome")
+        #expect(try open("2027-01-01T16:00:00Z") == ["w3"], "only the newest")
+        #expect(try open("2027-01-03T22:59:00Z") == ["w3"], "until the end of its last day")
+        #expect(try open("2027-01-03T23:00:00Z") == [])
+        #expect(record.comingRounds(after: try at("2026-12-20T00:00:00Z"), timeZone: rome).map(\.name) == ["w2", "w3"])
+        #expect(record.doneRounds.map(\.round) == ["w1"])
+    }
+
+    // MARK: Questions after something happened
+
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Rome")!
+        return calendar
+    }()
+
+    private func at(_ text: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: text)) }
+
+    private func waiting(_ id: String, _ when: [String: Any]) -> [String: Any] {
+        survey([], kind: "yesno").merging(["id": id, "when": when, "lockScreen": true]) { $1 }
+    }
+
+    /// Someone who shares weight, workouts and sleep, with these surveys.
+    private func record(_ surveys: [[String: Any]], items: [MemberInvitation.Item]? = nil) async throws -> MemberRecord {
+        let business = Business()
+        let invited = invitation(items ?? [item(weight), item(workouts), item(sleep)])
+        let phone = try await Phone(business, invited, joinedAt: try at("2026-12-01T08:00:00Z"), receivesInbox: true)
+        business.send(["surveys": surveys], at: 1)
+        await phone.sync.checkIn()
+        var record = await phone.sync.record
+        record.connection.selection = invited.collection.items.map(\.key)
+        record.connection.agreed = record.connection.selection
+        return record
+    }
+
+    @Test func aWorkoutIsAskedAboutOnceUntilTheNextDayEnds() async throws {
+        var record = try await record([
+            waiting("s1", ["kind": "workout"]), waiting("s2", ["kind": "workout", "activities": ["yoga"], "minutes": 20]),
+        ])
+        let end = try at("2026-12-18T07:00:00Z")
+        let run = RecentHealth.Reading(start: end.addingTimeInterval(-1_800), end: end, name: "running")
+        let yoga = RecentHealth.Reading(start: end.addingTimeInterval(-9_000), end: end.addingTimeInterval(-8_400), name: "yoga")
+        var recent = RecentHealth()
+        recent.workouts = [run, yoga]
+        let now = end.addingTimeInterval(60)
+        record.notice(recent, at: now, calendar: calendar)
+        let open = record.openRounds(at: now)
+        #expect(open.map(\.survey.id) == ["s1"], "ten minutes of yoga are not twenty")
+        let round = try #require(open.first)
+        #expect(round.about?.name == "running")
+        #expect(round.about?.id == UUID(for: user, run.id), "the ID its server knows")
+        #expect(round.name == "event-\(UUID(for: user, run.id).uuidString)")
+        #expect(record.openRounds(at: try at("2026-12-19T22:59:00Z")).count == 1)
+        #expect(record.openRounds(at: try at("2026-12-19T23:00:00Z")).isEmpty)
+
+        record.outgoing = [OutgoingAnswers(answers: SurveyAnswers(round, person: "Rosa Klein", answers: []))]
+        record.notice(recent, at: now, calendar: calendar)
+        #expect(record.openRounds(at: now).isEmpty)
+        #expect(record.events?.isEmpty == true, "nothing of it is kept")
+    }
+
+    @Test func onlyWhatThePersonSharesIsLookedAt() async throws {
+        let record = try await record(
+            [waiting("s1", ["kind": "workout"]), waiting("s2", ["kind": "shortSleep", "hours": 6]),
+             waiting("s3", ["kind": "reading", "type": weight]), waiting("s4", ["kind": "anytime"]),
+             waiting("s5", ["kind": "fullMoon"])],
+            items: [item(weight), item(dailySteps)])
+        #expect(record.awaited.map(\.kind) == ["reading"])
+        #expect(record.logCards.map(\.id) == ["s4"])
+        #expect(record.openRounds().isEmpty)
+    }
+
+    @Test func aShortNightAndDaysWithoutAWorkout() async throws {
+        var record = try await record([
+            waiting("s1", ["kind": "shortSleep", "hours": 6]), waiting("s2", ["kind": "noWorkout", "days": 5]),
+        ])
+        let wake = try at("2026-12-18T06:00:00Z")
+        func night(_ hours: Double) -> SleepNight {
+            SleepNight(
+                day: calendar.startOfDay(for: wake), start: wake.addingTimeInterval(-hours * 3_600), end: wake, inBed: 0,
+                stages: [.core: hours * 3_600])
+        }
+        var recent = RecentHealth()
+        for (hours, asked) in [(5.0, true), (6.5, false), (1.0, false)] {
+            recent.night = night(hours)
+            record.notice(recent, at: wake, calendar: calendar)
+            #expect(record.openRounds(at: wake).isEmpty, "they may fall asleep again")
+            #expect(record.openRounds(at: wake.addingTimeInterval(3_600)).isEmpty != asked, "\(hours) hours")
+        }
+        #expect(record.comingRounds(after: wake).isEmpty, "without any workout nothing is known")
+
+        recent.workouts = [.init(start: wake, end: wake)]
+        record.notice(recent, at: wake, calendar: calendar)
+        #expect(record.comingRounds(after: wake).map(\.opensAt) == [try at("2026-12-23T09:00:00Z")], "10 AM in Rome")
+        // Another workout moves it.
+        recent.workouts.insert(.init(start: wake, end: wake.addingTimeInterval(86_400)), at: 0)
+        record.notice(recent, at: wake, calendar: calendar)
+        #expect(record.comingRounds(after: wake).map(\.opensAt) == [try at("2026-12-24T09:00:00Z")])
+    }
+
+    @Test func onlyTheBusinessHearsOfAnEvent() async throws {
+        let business = Business()
+        var recent = RecentHealth()
+        recent.readings[weight] = .init(start: Date(), end: Date())
+        let seen = recent
+        let phone = try await Phone(
+            business, asked, joinedAt: Date(timeIntervalSinceNow: -7_200), receivesInbox: true, recentHealth: { seen })
+        business.send(["surveys": [waiting("s1", ["kind": "reading", "type": weight]), waiting("s2", ["kind": "anytime"])]], at: 1)
+        await phone.sync.checkIn()
+        await phone.sync.noticeEvents()
+        let record = await phone.sync.record
+        let round = try #require(record.openRounds().first)
+        let log = SurveyRound(logging: try #require(record.logCards.first))
+        business.answerSurveys(with: 503)
+        for round in [round, log] {
+            await phone.sync.send(SurveyAnswers(round, person: "Rosa Klein", answers: [.init(round.survey.questions[0], .yes(true))]))
+        }
+        #expect(await phone.sync.record.hasUnsentAnswers)
+        business.answerSurveys(with: 200)
+        await phone.sync.send(SurveyAnswers(round, person: "Rosa Klein", answers: [.init(round.survey.questions[0], .yes(false))]))
+        #expect(await phone.sync.record.hasUnsentAnswers == false)
+        let abouts = business.bodies("/v1/surveys").suffix(2).compactMap { ($0["about"] as? [String: Any])?["kind"] as? String }
+        #expect(Set(abouts) == ["reading", "anytime"])
+        #expect(!business.paths.contains { $0.hasSuffix("/done") })
+        #expect(await phone.sync.record.openRounds().isEmpty)
+        #expect(await phone.sync.record.logCards.count == 1)
+    }
+
+    @Test func aQuestionOfALaterVersionIsNotAsked() async throws {
+        let business = Business()
+        let phone = try await phone(business)
+        business.send(["surveys": [survey([round("r1", "2020-01-01T00:00", "2100-01-01")], kind: "drawing")]], at: 1)
+        await phone.sync.checkIn()
+        #expect(await phone.sync.record.openRounds().first?.survey.isSupported == false)
+    }
+}
 
 @Suite struct ReminderPolicyTests {
     private struct Holder: Codable, Equatable { var reminders = ReminderPolicy.standard }

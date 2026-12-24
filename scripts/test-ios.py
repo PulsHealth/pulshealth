@@ -22,6 +22,11 @@ def directory(component):
     return "PulsHealthSync" if component == "package" else "PulsHealth"
 
 
+def scheme(component):
+    # PulsHealth Share is a second app of the same Xcode project.
+    return "PulsHealthShare" if component == "share" else directory(component)
+
+
 def runtime_id(version):
     return "com.apple.CoreSimulator.SimRuntime.iOS-" + version.replace(".", "-")
 
@@ -129,7 +134,7 @@ class Runner:
                 print("Simulator setup failed; trying one fresh owned device", flush=True)
 
     def xcodebuild(self, action, component, destination, signed):
-        command = ["xcodebuild", action, "-scheme", directory(component), "-destination", destination,
+        command = ["xcodebuild", action, "-scheme", scheme(component), "-destination", destination,
                    "-derivedDataPath", str(self.artifacts / (component + "-derived")),
                    # A generic destination would otherwise build every architecture.
                    "ARCHS=" + platform.machine()]
@@ -143,7 +148,7 @@ class Runner:
         # small CI machine busy, and on GitHub's xcode-27 image 20261216 it never
         # settles: xcodebuild then stood still before it compiled anything
         # (actions/runner-images#15553).
-        if component == "app":
+        if component != "package":
             self.command(["xcodegen", "generate"], "xcodegen", self.root / directory(component))
         self.command(self.xcodebuild("build-for-testing", component, "generic/platform=iOS Simulator", signed),
                      component + "-build", self.root / directory(component), timeout=1200)
@@ -227,17 +232,17 @@ def require_executed_tests(summary, focused=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ios", default="27.0", help="Pinned runtime version; select Xcode with DEVELOPER_DIR")
-    parser.add_argument("--suite", choices=["all", "package", "app"], default="all")
+    parser.add_argument("--suite", choices=["all", "package", "app", "share"], default="all")
     parser.add_argument("--download-runtime", action="store_true", help="Allow downloading the pinned runtime (CI)")
     parser.add_argument("--signed", action="store_true", help="Ad-hoc signed simulator for StoreKitTest and Keychain acceptance")
-    parser.add_argument("--only-testing", help="Focused test identifier, requires --suite app or package")
+    parser.add_argument("--only-testing", help="Focused test identifier, requires --suite app, share or package")
     parser.add_argument("--simulators", type=int, default=1,
                         help="Share the app's screen tests between this many simulators (a fast Mac: 3)")
     parser.add_argument("--artifacts", type=Path)
     args = parser.parse_args()
     if args.only_testing and args.suite == "all":
         parser.error("Choose one suite for focused tests")
-    if args.simulators < 1 or args.simulators > 1 and (args.only_testing or args.suite == "package"):
+    if args.simulators < 1 or args.simulators > 1 and (args.only_testing or args.suite in ("package", "share")):
         parser.error("Several simulators are for the app's whole suite")
     artifacts = (args.artifacts or state_dir(ROOT) / "ios" / timestamp().replace(":", "-")).resolve()
     artifacts.mkdir(parents=True, exist_ok=False)
@@ -260,7 +265,7 @@ def main():
         if not runtime:
             raise RuntimeError(f"iOS {args.ios} runtime unavailable; install it or use --download-runtime")
         print(f"Simulator: {runtime}", flush=True)
-        suites = ["package", "app"] if args.suite == "all" else [args.suite]
+        suites = ["package", "app", "share"] if args.suite == "all" else [args.suite]
         for suite in suites:
             runner.build(suite, args.signed)
         if len(runners) > 1:
