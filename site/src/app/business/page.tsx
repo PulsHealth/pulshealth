@@ -24,7 +24,7 @@ const steps = [
 const plans = [
   {
     name: "Solo", people: "Up to 10 people", price: "$20", query: "up_to_10",
-    points: ["See who joined and who needs help", "Your verified name and logo", "Teammates and email alerts", "API and webhooks"],
+    points: ["See who joined and who needs help", "Automatic reminders when someone's data stops", "Your verified name and logo", "Teammates and email alerts", "API and webhooks"],
   },
   { name: "Team", people: "Up to 50 people", price: "$49", query: "up_to_50", points: ["Everything in Solo"] },
   {
