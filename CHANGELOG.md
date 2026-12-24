@@ -50,6 +50,12 @@ pauses (nothing is lost) until the server is updated.
 
 ## Unreleased
 
+### Added
+
+- **`make data-request`** (accounts mode) makes a data request and prints its
+  link, for a script or an AI assistant with a shell on the server. See
+  [`docs/collection-requests.md`](docs/collection-requests.md).
+
 ## [0.4.0] - 2026-12-24
 
 **Upgrading:** take `make backup`, check out `v0.4.0`, set

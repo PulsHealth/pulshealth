@@ -8,7 +8,7 @@ COMPOSE       := docker compose --project-directory server -f server/docker-comp
 COMPOSE_BUILD := $(COMPOSE) -f server/compose.build.yml
 ARGS          ?=
 
-.PHONY: help bootstrap up down pull logs ps migrate baseline pairing issue-device devices web-invite web-demo dev-up \
+.PHONY: help bootstrap up down pull logs ps migrate baseline pairing issue-device devices web-invite web-demo data-request dev-up \
         backup backup-list restore site-dev site-build site-lint blog-check deploy-site
 
 help: ## List targets
@@ -71,6 +71,12 @@ web-invite: ## Invite someone to the web viewer (accounts mode): ARGS='--user <u
 web-demo: ## Create the public demo's view-only account (accounts mode): ARGS='--user <uuid> [--email demo@demo.invalid]'
 	@$(if $(strip $(ARGS)),:,echo "usage: make web-demo ARGS='--user <uuid> [--email demo@demo.invalid]'"; exit 2)
 	$(COMPOSE) exec web node scripts/demo.mjs $(ARGS)
+
+# The same request the app's Settings → Request data makes, for a script or an
+# assistant (docs/collection-requests.md, "From the command line").
+data-request: ## Make a data request and print its link (accounts mode): ARGS='--user <uuid> --ask StepCount:sum:hour [...]'
+	@$(if $(strip $(ARGS)),:,echo "usage: make data-request ARGS='--user <uuid> --ask <type>:<function>[:<period>][:<device>]'"; exit 2)
+	$(COMPOSE) exec -T web node scripts/data-request.mjs $(ARGS)
 
 dev-up: ## Build the four app images from this checkout and start the stack
 	DEPLOY_COMMIT=$$(git rev-parse HEAD 2>/dev/null || echo unknown) $(COMPOSE_BUILD) up -d --build $(ARGS)

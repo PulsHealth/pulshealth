@@ -29,6 +29,22 @@ describe.skipIf(!webUrl||!adminUrl)("collection authorization (real web_app role
   expect((await web.query('SELECT collections.discover(null,null) AS result')).rows[0].result).toEqual([]);
   await expect(cmd('review',0,{id:request,decision:'approved'})).rejects.toMatchObject({code:'42501'});
  });
+ it('makes a request from the command, leaving no session, and takes its link',async()=>{
+  const {createRequest,parseArgs}=await import('../../scripts/data-request.mjs');
+  const count=async()=>Number((await admin.query('SELECT count(*) FROM auth.sessions')).rows[0].count);
+  const before=await count();
+  const {options}=parseArgs(['--user',users[0],'--url','https://viewer.example','--days','62','--ask','StepCount:sum:hour','--ask','RestingHeartRate:average']);
+  const made=await createRequest(web,options);
+  expect(await count()).toBe(before);
+  const code=made.link.split('#')[1];expect(made.link).toBe(`https://viewer.example/collect/${made.id}#${code}`);
+  const seen=(await web.query('SELECT collections.discover($1,$2) AS result',[made.id,tokenHash(code)])).rows[0].result;
+  expect(JSON.stringify(seen)).toContain(made.id);
+  expect((await cmd('list',0)).requests.map((r:{id:string})=>r.id)).toContain(made.id);
+  expect((await cmd('list',1)).requests.map((r:{id:string})=>r.id)).not.toContain(made.id);
+  await cmd('close',0,{id:made.id});await admin.query('DELETE FROM collections.requests WHERE id=$1',[made.id]);
+  await expect(createRequest(web,{...options,user:randomUUID()})).rejects.toThrow(/no viewer account/);
+  expect(await count()).toBe(before);
+ });
  it('requires invitation and affirmative scope-specific consent',async()=>{
   await expect(cmd('join',1,{id:request,inviteHash:'',accepted:true,version:1,metrics:[metric],tokenHash:token.toString('hex')})).rejects.toMatchObject({code:'42501'});
   await expect(cmd('join',1,{id:request,inviteHash:invite.toString('hex'),accepted:false,version:1,metrics:[metric],tokenHash:token.toString('hex')})).rejects.toMatchObject({code:'22023'});
