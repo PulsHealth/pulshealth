@@ -13,7 +13,7 @@ IDs (OSS-4, APP-11, …) refer to [the open-source plan](open-source-plan.md).
 
 **2.6 (39)** is on the store, released on 2026-12-12; read
 [its entry](appstore/README.md#26-39-released-2026-12-12) for source, review
-and release evidence. `PulsHealth/project.yml` says 2.7 (42), the next
+and release evidence. `PulsHealth/project.yml` says 2.7 (43), the next
 candidate, prepared in [2.7-copy.md](appstore/2.7-copy.md). Verify App Store Connect before claiming
 approval, public availability or choosing another build number.
 
