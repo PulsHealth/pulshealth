@@ -12,7 +12,8 @@ quantity or category data. They share the Data requests tools with one-time
   when there is none. Your name and a message are optional, and the person asked
   reads "No name given" where there is none
   ([what is stored](requests.md#link-format)). The app asks for raw samples or one
-  number a day, up to 30 types, and sets no time for how long the data is kept.
+  value an hour, day, week or month, from all devices, Apple Watch or iPhone, up to
+  30 of them, and sets no time for how long the data is kept.
   It makes the link and keeps nothing: the request, who joined and what they
   sent are on the website only. The website also collects
   once, sets an end date and retention, takes its own agreement text, and offers
@@ -101,7 +102,7 @@ agreement.
 ## Isolation and collection protocol
 
 Hosted delivery uses a separate JSON protocol at the viewer, not a change to Puls Sync v1.
-It requires accounts mode and migrations 032–035 and 040, privilege reset 098 and repeatable role grants 102.
+It requires accounts mode and migrations 032–035, 040 and 050, privilege reset 098 and repeatable role grants 102.
 The native client uses the existing PulsHealth account service. Custom personal
 sync destinations do not affect it. A separate self-hosted native account/service
 selector is not implemented.
@@ -116,8 +117,13 @@ selector is not implemented.
 - `POST /api/sharing`: enrollment-specific bearer credential; accepts
   `{batchID, records, deletions}`. Each record has `key`, `type`, `function`
   (`raw` or catalog aggregate function), epoch-millisecond `start` and `end`,
-  `value`/`category`, and canonical `unit`. Aggregate buckets are daily and must
-  fit entirely within the approved range. Deletions contain raw record keys.
+  `value`/`category`, and canonical `unit`. An aggregate that is not of a day names
+  its `interval` (`hour`, `week` or `month`), and one that is not of all devices its
+  `devices` (`watch` or `iphone`), as the request's metric does; its key is
+  `type:function[:interval][:devices]:start`. Both are left out for a day and for all
+  devices, which is all that requests and apps from before 2.7 (43) have, so
+  nothing changes for those. Weeks and months count from the first midnight after
+  sharing began. Every bucket must fit entirely within the approved range. Deletions contain raw record keys.
   The receipt returns the exact `batchID` and SHA-256 of the submitted UTF-8
   body. The phone advances anchors only after validating both.
 
@@ -144,10 +150,10 @@ continuous collection means best-effort updates, not a guaranteed real-time feed
 
 ## Retention and operation
 
-Retention counts from when a record first arrives. A phone sends its daily totals
+Retention counts from when a record first arrives. A phone sends its aggregates
 again about once a month; that corrects the ones still stored without restarting
-their clock, and does not bring back deleted ones: a total is no longer stored
-once its day, or joining if later, is past retention (`035_collection_retention.sql`).
+their clock, and does not bring back deleted ones: one is no longer stored
+once its period, or joining if later, is past retention (`035_collection_retention.sql`).
 
 A request can set **no time**: "Not specified" under Kept for in the app, a
 checkbox on the website. Everyone it is sent to reads that no time is set. It is

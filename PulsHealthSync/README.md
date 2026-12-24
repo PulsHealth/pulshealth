@@ -388,6 +388,10 @@ last; and the server's `metric_daily` joins `aggregate_series`, which only an
 aggregate line writes, so until one lands the viewer's daily charts are empty
 however much raw data has arrived. A few dozen buckets per config fixes both.
 
+An app limit on history (`SyncAccessPolicy.historyDays`) still lets the last
+finished bucket through (`earliestDate(reaching:)`): 30 days never hold a whole
+31-day month, so a monthly series would otherwise send nothing.
+
 The pass moves **no watermark**: it records through
 `recordAggregateUploadWithoutWatermark`. Its chunks end near *now*, so
 recording them as progress would push `computedThrough` (and, mid-full-pass,

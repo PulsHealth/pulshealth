@@ -59,6 +59,7 @@ export async function manage(request: NextRequest, native: boolean) {
     const code = (error as { code?: string }).code;
     if (code === "42501") return json({ error: "You no longer have access to this request." }, 403);
     if (code === "P0002") return json({ error: "Request not found." }, 404);
+    if (code === "0A000") return json({ error: "Update PulsHealth in the App Store to join this request. It asks for something this version can’t send." }, 400);
     if (code === "23505") return json({ error: "You have already joined this request. Open it in Sharing." }, 409);
     if (code) return json({ error: code === "22023" ? "This action is outside the request’s approved scope or current state." : "Unable to save this change." }, code === "22023" ? 400 : 500);
     return json({ error: error instanceof Error ? error.message : "Invalid request." }, 400);

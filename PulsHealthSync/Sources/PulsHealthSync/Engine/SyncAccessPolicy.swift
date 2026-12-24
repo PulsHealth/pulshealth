@@ -24,9 +24,20 @@ public struct SyncAccessPolicy: Sendable, Equatable {
 
     /// Keep an unknown HealthKit limit unknown. A known fallback must still
     /// respect today's app limit if Apple cannot refresh its history answer.
-    func limitingRecordedDate(_ recorded: Date?, now: Date = Date(), calendar: Calendar = .current) -> Date? {
+    func limitingRecordedDate(
+        _ recorded: Date?, lastPeriodStart: Date? = nil, now: Date = Date(), calendar: Calendar = .current
+    ) -> Date? {
         guard let recorded else { return nil }
-        return max(recorded, earliestDate(now: now, calendar: calendar) ?? recorded)
+        return max(recorded, earliestDate(reaching: lastPeriodStart, now: now, calendar: calendar) ?? recorded)
+    }
+
+    /// The earliest date an aggregate may read from, given where its last
+    /// finished period starts. A month can be longer than the days a plan
+    /// covers, and then none would ever be read whole and nothing sent.
+    func earliestDate(
+        reaching lastPeriodStart: Date?, now: Date = Date(), calendar: Calendar = .current
+    ) -> Date? {
+        earliestDate(now: now, calendar: calendar).map { min($0, lastPeriodStart ?? $0) }
     }
 
     public func allows(_ configuration: SyncConfiguration) -> Bool {
@@ -66,8 +77,10 @@ extension HealthSyncEngine {
 
     /// Combine app access with HealthKit access only for sync. Explore still
     /// receives HealthKit's own dates, without the app's subscription limit.
-    func syncReadableDates(_ healthDates: [String: Date], for identifiers: Set<String>) async -> [String: Date] {
-        guard let earliest = await accessPolicy().earliestDate() else { return healthDates }
+    func syncReadableDates(
+        _ healthDates: [String: Date], for identifiers: Set<String>, lastPeriodStart: Date? = nil
+    ) async -> [String: Date] {
+        guard let earliest = await accessPolicy().earliestDate(reaching: lastPeriodStart) else { return healthDates }
         var dates = healthDates
         for id in identifiers { dates[id] = max(dates[id] ?? earliest, earliest) }
         return dates

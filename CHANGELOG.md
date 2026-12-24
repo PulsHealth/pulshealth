@@ -93,6 +93,12 @@ pauses (nothing is lost) until the server is updated.
 - **Ingest accepts a business's collection keys** (`PULS_COLLECTION_KEYS`): each
   person who joined sends a token that works for their own `X-User-ID` only.
 
+- **Data requests can ask for hourly, weekly and monthly values** (accounts
+  mode), and for those of Apple Watch or iPhone only. Migration
+  `050_collection_periods.sql`; deploy it with the viewer before an app that
+  offers them. Existing requests, and people who joined them with an earlier app,
+  go on as they were. An earlier app is asked to update when it opens a request
+  for one of these.
 - **A data request can leave open how long its data is kept** (accounts mode).
   Whoever creates one can set no time instead of 1 to 365 days, and the people
   invited read "not specified". Migration `040_collection_open_retention.sql`;
