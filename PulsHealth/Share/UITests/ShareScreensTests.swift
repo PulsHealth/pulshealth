@@ -65,19 +65,27 @@ final class ShareScreensTests: XCTestCase {
                 XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 15))
                 let name = "Design \(design) \(size)"
                 capture(app, "\(name) a")
-                app.swipeUp(velocity: .slow)
-                capture(app, "\(name) b")
                 if size != "short" {
+                    // A choice must survive opening the rest and coming back.
+                    let routes = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Workout routes'")).firstMatch
+                    routes.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+                    XCTAssertEqual(routes.value as? String, "0", name)
                     let more = app.descendants(matching: .any).matching(
                         NSPredicate(format: design == 3 ? "identifier == 'items.all'" : "label BEGINSWITH 'Heart, '")).firstMatch
-                    for _ in 0..<4 where !(more.exists && more.isHittable) { app.swipeUp(velocity: .slow) }
-                    for _ in 0..<4 where !(more.exists && more.isHittable) { app.swipeDown(velocity: .slow) }
                     more.tap()
                     let heartRate = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Resting Heart Rate'")).firstMatch
                     for _ in 0..<8 where !heartRate.waitForExistence(timeout: 2) { app.swipeUp(velocity: .slow) }
-                    XCTAssertTrue(heartRate.exists)
+                    XCTAssertTrue(heartRate.exists, name)
                     capture(app, "\(name) c")
+                    if design == 1 { more.tap() } else { app.navigationBars.buttons.firstMatch.tap() }
+                    XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 5), name)
+                    XCTAssertTrue(heartRate.waitForNonExistence(timeout: 5), name)
+                    XCTAssertEqual(routes.value as? String, "0", name)
+                    routes.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+                    XCTAssertEqual(routes.value as? String, "1", name)
                 }
+                app.swipeUp(velocity: .slow)
+                capture(app, "\(name) b")
                 app.terminate()
             }
         }
