@@ -39,6 +39,18 @@ var ingestGrants = map[string]string{
 	"ingest_rejections":      "INSERT",
 	"survey_answers":         "INSERT UPDATE SELECT",
 	"device_tokens":          "INSERT UPDATE SELECT",
+	"metrics":                "SELECT",
+	"metric_mappings":        "SELECT",
+	"external_types":         "INSERT SELECT",
+	"data_stores":            "INSERT UPDATE SELECT",
+	"data_devices":           "INSERT SELECT",
+	"data_streams":           "INSERT SELECT",
+	"records":                "INSERT UPDATE SELECT",
+	"record_versions":        "DELETE INSERT SELECT",
+	"readings":               "DELETE INSERT SELECT",
+	"record_routes":          "DELETE INSERT UPDATE SELECT",
+	"platform_totals":        "INSERT UPDATE SELECT",
+	"record_uploads":         "INSERT UPDATE SELECT",
 }
 
 // TestIntegration_IngestRoleGrants proves, as the role production connects

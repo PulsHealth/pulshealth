@@ -113,6 +113,9 @@ jobs:
           python3 -m unittest discover -s knowledge-base/tests
           scripts/check-knowledge-json.sh
 
+      - name: Check the metrics migration against metrics.json
+        run: python3 scripts/gen-metrics-sql.py --check
+
       - name: Validate Compose, workflows and shell scripts
         env:
           # Validation-only placeholders: `docker compose config` refuses to

@@ -1718,7 +1718,7 @@ func TestHandleCapabilities(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
 		t.Errorf("Content-Type = %q", ct)
 	}
-	const want = `{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents"],"server":"puls-ingest","version":"dev"}`
+	const want = `{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents","records"],"server":"puls-ingest","version":"dev"}`
 	if got := strings.TrimSpace(rec.Body.String()); got != want {
 		t.Fatalf("body = %s\nwant   %s", got, want)
 	}

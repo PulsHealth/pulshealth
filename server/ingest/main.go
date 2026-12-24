@@ -62,7 +62,7 @@ func serverVersion() string {
 // uploads. Names are protocol vocabulary: keep them stable and append only.
 var capabilityFeatures = []string{
 	"batches", "stats", "digest", "uuids", "aggregates",
-	"activitySummaries", "routes", "series", "profile", "surveys", "surveyEvents",
+	"activitySummaries", "routes", "series", "profile", "surveys", "surveyEvents", "records",
 }
 
 // capabilities is the GET /v1/capabilities body (PROTO-6).
@@ -281,6 +281,7 @@ func connectWithRetry(ctx context.Context, url string, logger *slog.Logger) (*pg
 // ingester abstracts Store so handlers can be unit-tested without a database.
 type ingester interface {
 	InsertBatch(ctx context.Context, b *Batch, bodyBytes int64) (IngestResult, error)
+	StoreRecords(ctx context.Context, u *recordUpload, bodyBytes int64) (json.RawMessage, error)
 	RecordRejection(ctx context.Context, rejection IngestRejection) error
 	Stats(ctx context.Context, userID string) ([]TypeStats, error)
 	Digest(ctx context.Context, userID, identifier string, from, to time.Time) ([]DigestWindow, error)
@@ -344,6 +345,7 @@ func newServer(store ingester, tokens tokenResolver, sharedToken string, allowSh
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/batches", s.auth(s.handleBatch))
+	mux.HandleFunc("POST /v1/records", s.auth(s.handleRecords))
 	mux.HandleFunc("POST /v1/surveys", s.auth(s.handleSurvey))
 	mux.HandleFunc("GET /v1/stats", s.auth(s.handleStats))
 	mux.HandleFunc("GET /v1/digest", s.auth(s.handleDigest))

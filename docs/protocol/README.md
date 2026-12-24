@@ -772,7 +772,7 @@ signal, and `features` in the capabilities body is the explicit one).
 ### 9.1 `GET /v1/capabilities`
 
 ```json
-{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents"],"server":"puls-ingest","version":"3f9c2a1"}
+{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents","records"],"server":"puls-ingest","version":"3f9c2a1"}
 ```
 
 | Field | Meaning |

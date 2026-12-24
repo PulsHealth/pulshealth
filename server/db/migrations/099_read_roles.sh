@@ -215,7 +215,19 @@ GRANT SELECT ON TABLE
   aggregate_samples,
   metric_daily,
   workout_route_points,
-  workout_series_points
+  workout_series_points,
+  metrics,
+  metric_mappings,
+  external_types,
+  data_stores,
+  data_devices,
+  data_streams,
+  records,
+  record_versions,
+  readings,
+  record_routes,
+  platform_totals,
+  record_uploads
 TO api_reader;
 
 -- Prove the direct ACL and role configuration are exact before committing.
@@ -273,11 +285,24 @@ BEGIN
       ('public', 'aggregate_samples', 'SELECT', false),
       ('public', 'metric_daily', 'SELECT', false),
       ('public', 'workout_route_points', 'SELECT', false),
-      ('public', 'workout_series_points', 'SELECT', false)
+      ('public', 'workout_series_points', 'SELECT', false),
+      ('public', 'metrics', 'SELECT', false),
+      ('public', 'metric_mappings', 'SELECT', false),
+      ('public', 'external_types', 'SELECT', false),
+      ('public', 'data_stores', 'SELECT', false),
+      ('public', 'data_devices', 'SELECT', false),
+      ('public', 'data_streams', 'SELECT', false),
+      ('public', 'records', 'SELECT', false),
+      ('public', 'record_versions', 'SELECT', false),
+      ('public', 'readings', 'SELECT', false),
+      ('public', 'record_routes', 'SELECT', false),
+      ('public', 'platform_totals', 'SELECT', false),
+      ('public', 'record_uploads', 'SELECT', false)
     ), allowed_hypertables(hypertable_schema, hypertable_name) AS (VALUES
       ('public', 'quantity_samples'),
       ('public', 'workout_route_points'),
-      ('public', 'workout_series_points')
+      ('public', 'workout_series_points'),
+      ('public', 'readings')
     ),
     -- TimescaleDB copies a hypertable's ACL onto the relations that store
     -- it, so api_reader must hold exactly SELECT on each of them and on
@@ -534,6 +559,21 @@ FROM (VALUES
   ('workout_series_points',  ARRAY['SELECT', 'INSERT', 'DELETE']),
   -- Tombstones for deleted samples.
   ('deleted_samples',        ARRAY['SELECT', 'INSERT']),
+  -- StoreRecords (POST /v1/records): records are updated when the source edits
+  -- them, readings only ever replaced. data_stores is locked per upload, which
+  -- needs UPDATE.
+  ('metrics',                ARRAY['SELECT']),
+  ('metric_mappings',        ARRAY['SELECT']),
+  ('external_types',         ARRAY['SELECT', 'INSERT']),
+  ('data_stores',            ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('data_devices',           ARRAY['SELECT', 'INSERT']),
+  ('data_streams',           ARRAY['SELECT', 'INSERT']),
+  ('records',                ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('record_versions',        ARRAY['SELECT', 'INSERT', 'DELETE']),
+  ('readings',               ARRAY['SELECT', 'INSERT', 'DELETE']),
+  ('record_routes',          ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']),
+  ('platform_totals',        ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('record_uploads',         ARRAY['SELECT', 'INSERT', 'UPDATE']),
   -- The batch reservation (ON CONFLICT (batch_id) DO NOTHING), its insert_ms,
   -- and Stats' last-batch times.
   ('batches',                ARRAY['SELECT', 'INSERT', 'UPDATE']),
