@@ -103,19 +103,14 @@ The server finds a record by its user, store and `id`.
 | An unknown ID | Stored. |
 | The same content | Nothing. |
 | An older `modified` than the stored one | Ignored. |
-| Different content, `modified` equal, newer or absent | Its readings are replaced. |
+| Different content, `modified` equal, newer or absent | The record is replaced. What it said before is not kept. |
 | A deleted record, with a newer `modified` than before | It is back. |
 | A deleted record, with the same or an older `modified` | Ignored, so a repeated old page cannot bring it back. |
-
-The version before the change is kept when the record had already ended two days
-earlier. Until then a change is taken as the record still being written: some
-watches rewrite one record per day all day long, and those steps are not
-corrections anyone would look up.
 
 ## 4. Deletions
 
 A deleted record is removed for good, as a deletion in Apple Health is: its
-readings, its earlier versions, its path and everything it said. Only its ID and
+readings, its path and everything it said. Only its ID and
 time of change stay, so that a repeated upload cannot bring it back.
 
 An unknown ID is counted and otherwise ignored.

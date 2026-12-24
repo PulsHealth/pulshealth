@@ -115,8 +115,8 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('sources_blanked', n);
 
   -- Records from Android and other platforms (052_records.sql). readings is
-  -- segmented by user, so naming the user opens only their batches; versions
-  -- and routes go with their records.
+  -- segmented by user, so naming the user opens only their batches; routes
+  -- go with their records.
   DELETE FROM public.readings              WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('readings', n);
   DELETE FROM public.platform_totals       WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('platform_totals', n);
   DELETE FROM public.records               WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('records', n);

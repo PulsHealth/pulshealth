@@ -1,8 +1,8 @@
 -- Health data from Android and other platforms, beside the Apple tables.
 --
 -- Apple's samples never change; these records do, so they get tables that can
--- replace a record's readings and remember what was there before. Nothing here
--- is read by, or changes, anything that existed before it. The upload format
+-- replace a record's readings. Nothing here is read by, or changes, anything that
+-- existed before it. The upload format
 -- and the rules for edits and deletions are in docs/protocol/records.md; the
 -- measurements' names are in 051_metrics.sql.
 
@@ -85,16 +85,6 @@ CREATE TABLE records (
     CHECK (deleted_at IS NOT NULL OR (start_ts IS NOT NULL AND end_ts IS NOT NULL))
 );
 CREATE INDEX records_user_type_idx ON records (user_id, external_type_id, start_ts DESC);
-
--- What a record said before it was corrected at the source. Goes when the record
--- is deleted.
-CREATE TABLE record_versions (
-    record_id   bigint      NOT NULL REFERENCES records ON DELETE CASCADE,
-    revision    integer     NOT NULL,
-    replaced_at timestamptz NOT NULL DEFAULT now(),
-    content     jsonb       NOT NULL,
-    PRIMARY KEY (record_id, revision)
-);
 
 CREATE TABLE readings (
     user_id   uuid        NOT NULL REFERENCES users (id),

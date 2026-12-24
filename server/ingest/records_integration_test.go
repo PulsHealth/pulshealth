@@ -90,16 +90,14 @@ func TestIntegration_Records(t *testing.T) {
 	expect("edit", send(recSteps("walk", old, old+5, "1300")),
 		"added 0 revised 1 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 1 rejected 0")
 	value("edited steps", "steps=1300", readings, user, "walk")
-	value("version before the edit", "1200", `SELECT v.content -> 'readings' -> 0 ->> 3 FROM record_versions v JOIN records USING (record_id) WHERE user_id = $1 AND external_id = 'walk'`, user)
 	expect("a late old page", send(recSteps("walk", old, old, "1200")),
 		"added 0 revised 0 unchanged 0 stale 1 deleted 0 unknown 0 routes 0 totals 0 readings 0 rejected 0")
 
-	// A record still being written keeps no versions.
+	// A record still being written.
 	now := time.Now().Add(-2 * time.Hour).UnixMilli()
 	send(recSteps("today", now, now, "10"))
 	send(recSteps("today", now, now+1, "20"))
 	value("today", "steps=20", readings, user, "today")
-	value("versions of today", "0", `SELECT count(*)::text FROM record_versions JOIN records USING (record_id) WHERE user_id = $1 AND external_id = 'today'`, user)
 
 	// A path, totals, an unknown field and one bad record beside good ones.
 	odd := fmt.Sprintf(`{"record":{"id":"odd","type":"FutureRecord","start":%d,"end":%d,"readings":[["glow",%d,%d,3]]}}`, now, now, now, now)
@@ -118,8 +116,7 @@ func TestIntegration_Records(t *testing.T) {
 	expect("delete", send(del("walk"), del("never")),
 		"added 0 revised 0 unchanged 0 stale 0 deleted 1 unknown 1 routes 0 totals 0 readings 0 rejected 0")
 	value("no steps", "", readings, user, "walk")
-	value("nothing left", "0 0 0", `SELECT
-		(SELECT count(*) FROM record_versions v WHERE v.record_id = r.record_id) || ' ' ||
+	value("nothing left", "0 0", `SELECT
 		(SELECT count(*) FROM record_routes v WHERE v.record_id = r.record_id) || ' ' ||
 		num_nonnulls(start_ts, end_ts, method, detail, unmapped, client_id) FROM records r WHERE user_id = $1 AND external_id = 'walk'`, user)
 	expect("old page after a deletion", send(recSteps("walk", old, old+5, "1300")),

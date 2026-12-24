@@ -16,11 +16,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// settledAfter is how long after a record's end a change to it counts as a
-// correction whose earlier version is kept. Before that the record is still
-// being written: some watches rewrite one record per day all day.
-const settledAfter = 48 * time.Hour
-
 type recordResult struct {
 	Added            int              `json:"added"`
 	Revised          int              `json:"revised"`
@@ -387,7 +382,7 @@ func ensureStream(ctx context.Context, tx pgx.Tx, userID string, storeID int32, 
 }
 
 func loadStored(ctx context.Context, tx pgx.Tx, uuids []string) (map[string]storedRecord, error) {
-	rows, err := tx.Query(ctx, `SELECT record_uuid::text, record_id, content_hash, source_modified, deleted_at, end_ts
+	rows, err := tx.Query(ctx, `SELECT record_uuid::text, record_id, content_hash, source_modified, deleted_at
 		FROM records WHERE record_uuid = ANY ($1::uuid[])`, uuids)
 	if err != nil {
 		return nil, err
@@ -397,7 +392,7 @@ func loadStored(ctx context.Context, tx pgx.Tx, uuids []string) (map[string]stor
 	for rows.Next() {
 		var uuid string
 		var s storedRecord
-		if err := rows.Scan(&uuid, &s.id, &s.hash, &s.modified, &s.deletedAt, &s.end); err != nil {
+		if err := rows.Scan(&uuid, &s.id, &s.hash, &s.modified, &s.deletedAt); err != nil {
 			return nil, err
 		}
 		out[uuid] = s
@@ -415,8 +410,7 @@ func writeRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, storeID int32
 		return fmt.Errorf("load records: %w", err)
 	}
 
-	now := time.Now()
-	var settled, live []int64 // records whose old version is kept; whose old readings go
+	var live []int64 // records whose old readings go
 	batch := &pgx.Batch{}
 	written := make([]*mappedRecord, 0, len(records))
 	for _, r := range records {
@@ -438,9 +432,6 @@ func writeRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, storeID int32
 			}
 			if old.deletedAt == nil {
 				live = append(live, old.id)
-				if old.end.Before(now.Add(-settledAfter)) {
-					settled = append(settled, old.id)
-				}
 			}
 			res.Revised++
 		} else {
@@ -449,9 +440,6 @@ func writeRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, storeID int32
 		written = append(written, r)
 	}
 
-	if err := keepVersions(ctx, tx, u.UserID, settled); err != nil {
-		return err
-	}
 	if err := dropReadings(ctx, tx, u.UserID, live); err != nil {
 		return err
 	}
@@ -544,30 +532,6 @@ func loadSpans(ctx context.Context, tx pgx.Tx, ids []int64) ([]recordSpan, error
 		out = append(out, s)
 	}
 	return out, rows.Err()
-}
-
-// keepVersions copies what the records say now into record_versions.
-func keepVersions(ctx context.Context, tx pgx.Tx, userID string, ids []int64) error {
-	spans, err := loadSpans(ctx, tx, ids)
-	if err != nil {
-		return fmt.Errorf("load spans: %w", err)
-	}
-	batch := &pgx.Batch{}
-	for _, s := range spans {
-		// Exec mode, as in quantity_delete.go: a cached generic plan would not
-		// leave out the chunks the record is not in.
-		batch.Queue(`
-			INSERT INTO record_versions (record_id, revision, content)
-			SELECT r.record_id, r.revision, jsonb_strip_nulls(jsonb_build_object(
-				'start', r.start_ts, 'end', r.end_ts, 'startOffset', r.start_offset_s, 'endOffset', r.end_offset_s,
-				'modified', r.source_modified, 'streamID', r.stream_id, 'method', r.method, 'clientID', r.client_id,
-				'clientVersion', r.client_version, 'detail', r.detail, 'unmapped', r.unmapped,
-				'readings', (SELECT jsonb_agg(jsonb_build_array(x.metric_id, x.start_ts, x.end_ts, x.value) ORDER BY x.seq)
-					FROM readings x WHERE x.user_id = $2 AND x.metric_id = ANY ($3)
-						AND x.start_ts >= $4 AND x.start_ts <= $5 AND x.record_id = $1)))
-			FROM records r WHERE r.record_id = $1`, s.id, userID, s.metricIDs, s.start, s.end)
-	}
-	return sendExecMode(ctx, tx, batch, "keep versions")
 }
 
 func dropReadings(ctx context.Context, tx pgx.Tx, userID string, ids []int64) error {
@@ -687,7 +651,6 @@ func deleteRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, res *recordR
 		return err
 	}
 	for _, sql := range []string{
-		`DELETE FROM record_versions WHERE record_id = ANY ($1)`,
 		`DELETE FROM record_routes WHERE record_id = ANY ($1)`,
 		`UPDATE records SET deleted_at = now(), revision = revision + 1, start_ts = NULL, end_ts = NULL,
 			start_offset_s = NULL, end_offset_s = NULL, method = NULL, client_id = NULL, client_version = NULL,
