@@ -9,6 +9,7 @@ import { type Definition, InvalidInput, items, parseDefinition } from "./definit
 import { failureReason, parseServerUrl, send } from "./outbound";
 import { type Plan, PLANS } from "./plans";
 import type { Reminders } from "./reminders";
+import { stripeConfig } from "./stripe";
 import { TERMS_VERSION } from "./terms";
 import { collectionKey, displayCode, inviteCode, newPublicId, personToken, sha256 } from "./tokens";
 
@@ -26,10 +27,16 @@ export interface Org {
   alerts: boolean;
   createdAt: number;
   endsAt: number | null;
+  /** Whether an administrator approved it to use its plan free, or to pay for one (billing.ts). */
+  billing: "free" | "paid";
+  /** What Stripe last said about its subscription; null before the first payment. */
+  subscription: { id: string; status: string; yearly: boolean; amount: number | null; periodEnd: number | null; failed: boolean } | null;
   /** The version signed, or null before signing. */
   signed: { version: string; at: number; name: string } | null;
 }
 export const hasEnded = (o: Pick<Org, "endsAt">, now = Date.now()): boolean => o.endsAt !== null && o.endsAt <= now;
+/** Approved to pay, and never has: it can prepare everything, and nobody can join yet. */
+export const needsPlan = (o: Pick<Org, "billing" | "subscription" | "endsAt">): boolean => o.billing === "paid" && o.subscription === null && o.endsAt === null;
 /** Signed the current terms and gave a privacy notice: may invite people. */
 export const isReady = (o: Org): boolean => o.signed?.version === TERMS_VERSION && hasNotice(o);
 export const hasNotice = (o: Pick<Org, "privacyUrl" | "noticeHash">): boolean => o.privacyUrl !== null || o.noticeHash !== null;
@@ -37,9 +44,12 @@ export const readNotice = async (q: QueryFn): Promise<string | null> =>
   (await q<{ privacy_text: string | null }>("SELECT privacy_text FROM organizations"))[0]?.privacy_text ?? null;
 
 export async function readOrg(q: QueryFn): Promise<Org | null> {
-  const [r] = await q<Record<string, unknown>>("SELECT id, name, plan, contact_email, privacy_url, md5(privacy_text) AS notice_hash, consent_text, logo IS NOT NULL AS has_logo, alerts, created_at, ends_at FROM organizations");
+  const [r] = await q<Record<string, unknown>>("SELECT id, name, plan, contact_email, privacy_url, md5(privacy_text) AS notice_hash, consent_text, logo IS NOT NULL AS has_logo, alerts, billing, created_at, ends_at FROM organizations");
   if (!r) return null;
   const [a] = await q<{ version: string; accepted_at: Date; name: string }>("SELECT version, accepted_at, name FROM agreements ORDER BY id DESC LIMIT 1");
+  // Of the mode payments are in; without any, whatever there is.
+  const [b] = await q<{ subscription_id: string; status: string; yearly: boolean; amount: number | null; period_end: Date | null; failed_at: Date | null }>(
+    "SELECT subscription_id, status, yearly, amount, period_end, failed_at FROM billing WHERE subscription_id IS NOT NULL AND ($1::boolean IS NULL OR live = $1) ORDER BY live DESC LIMIT 1", [stripeConfig()?.live ?? null]);
   return {
     id: r.id as string,
     name: r.name as string,
@@ -52,6 +62,8 @@ export async function readOrg(q: QueryFn): Promise<Org | null> {
     alerts: r.alerts as boolean,
     createdAt: (r.created_at as Date).getTime(),
     endsAt: (r.ends_at as Date | null)?.getTime() ?? null,
+    billing: r.billing as Org["billing"],
+    subscription: b ? { id: b.subscription_id, status: b.status, yearly: b.yearly, amount: b.amount, periodEnd: b.period_end?.getTime() ?? null, failed: b.failed_at !== null } : null,
     signed: a ? { version: a.version, at: a.accepted_at.getTime(), name: a.name } : null,
   };
 }
@@ -307,6 +319,7 @@ export function cleanRef(value: string | null | undefined): string | null {
 /** Makes a personal link for each entry; all or none. */
 export async function createInvites(q: QueryFn, org: Org, c: Collection, entries: { label: string; ref: string | null }[]): Promise<Invite[]> {
   if (!isReady(org)) throw new InvalidInput("Finish the agreement first.");
+  if (needsPlan(org)) throw new InvalidInput("Choose a plan first, under Settings.");
   if (isOver(c)) throw new InvalidInput("That collection is closed.");
   if (entries.length === 0 || entries.length > MAX_INVITES_AT_ONCE) throw new InvalidInput(`Add between 1 and ${MAX_INVITES_AT_ONCE.toLocaleString("en-US")} people at a time.`);
   const config = requireBusiness();
@@ -362,6 +375,7 @@ export async function revokeInvite(q: QueryFn, collectionId: string, inviteId: s
 /** The one link for everyone; making another turns the last one off. */
 export async function createGroupLink(q: QueryFn, org: Org, c: Collection): Promise<void> {
   if (!isReady(org)) throw new InvalidInput("Finish the agreement first.");
+  if (needsPlan(org)) throw new InvalidInput("Choose a plan first, under Settings.");
   if (isOver(c)) throw new InvalidInput("That collection is closed.");
   const config = requireBusiness();
   await q("UPDATE invites SET revoked_at = now() WHERE collection_id = $1 AND kind = 'group' AND revoked_at IS NULL", [c.id]);

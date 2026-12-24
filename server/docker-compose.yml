@@ -349,6 +349,9 @@ services:
       WEB_BUSINESS: ${WEB_BUSINESS:-false}
       WEB_BUSINESS_DATABASE_URL: ${WEB_BUSINESS_DATABASE_URL:-}
       WEB_BUSINESS_SECRET: ${WEB_BUSINESS_SECRET:-}
+      # Paying for a plan through Stripe, in its test mode; unset, plans are free.
+      WEB_STRIPE_KEY: ${WEB_STRIPE_KEY:-}
+      WEB_STRIPE_WEBHOOK_SECRET: ${WEB_STRIPE_WEBHOOK_SECRET:-}
       # TEAMID.bundle.id of the app that opens data request links by itself.
       WEB_APP_ID: ${WEB_APP_ID:-}
       WEB_SHARE_APP_URL: ${WEB_SHARE_APP_URL:-}

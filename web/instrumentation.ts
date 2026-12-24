@@ -78,6 +78,11 @@ export async function register() {
       const { startWorker } = await import("./lib/business/worker");
       startWorker();
       console.log("[puls-web] PulsHealth for businesses is ON at /business.");
+      const { stripeConfig, stripeProblem } = await import("./lib/business/stripe");
+      const unpaid = stripeProblem();
+      if (unpaid) console.error(`[puls-web] ${unpaid}, so payments for business plans are OFF.`);
+      const payments = stripeConfig();
+      if (payments) console.log(`[puls-web] Payments for business plans are ON, ${payments.live ? "for real" : "in Stripe's test mode"}.`);
     }
     return;
   }

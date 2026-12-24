@@ -34,7 +34,8 @@ everything on Ctrl+C.
 2. An administrator approves on `/admin/businesses`, choosing the verified name
    and the plan: **Solo** covers 10 people,
    **Team** 50, **Organization** any number. The
-   business gets an invitation to set a password. There is no payment.
+   business gets an invitation to set a password. It uses its plan free, unless
+   the administrator chose that it pays ([Payments](#payments)).
 3. The business accepts the terms with a code sent to its email address, then
    makes a collection: which data types, how often, how far back, its server.
 4. It puts the collection's key on its server, tests the connection, and sends
@@ -362,6 +363,63 @@ pause.
 | 409 `not_agreed` | The person did not choose this item when they joined. |
 | 410 `ended` | The business's plan ended. Keep the connection, within the person's own limits. For 30 days the answer also has `connection`, as above: use its `server` from then on, since the key may have been replaced while the phone was away. After that there is none; keep the last one. |
 | 429, 503 | Wait for `Retry-After`, then try again. |
+
+## Payments
+
+Off unless `WEB_STRIPE_KEY` is set, and **for now in Stripe's test mode only**: a
+live key is refused until `LIVE_PAYMENTS` in `web/lib/business/stripe.ts` is
+turned on. Every business is free unless an administrator chooses **Pays for its
+plan** on `/admin/businesses`, at approval or later.
+
+- **Before paying**, a business can sign, make its collection and connect its
+  server. Nobody can join until it chose a plan in Settings → Plan and paid on
+  Stripe's page, monthly or for a year at the price of ten months. Only the owner
+  can pay.
+- **Changing** happens on Stripe's pages: a bigger plan starts at once for the
+  difference, a smaller one at the next renewal, and cancelling leaves the time
+  that was paid for.
+- **A failed payment** leaves 30 days from the first failure, whatever Stripe
+  does with the subscription meanwhile. Then the plan ends like any other, and
+  paying again opens it again.
+- **A free business asked to pay** keeps its plan for 30 days to choose one.
+- **A deleted business** has its subscription cancelled within about an hour.
+- People who join are never told about a plan, a price or a payment.
+
+Stripe is the only judge of a subscription. An event, a return from one of its
+pages and a daily check all make the viewer ask Stripe and store the answer in
+`business.billing` (`049_business_billing.sql`): the customer and subscription
+number, plan, price, dates and whether paying works. Card details are typed on
+Stripe's pages and never reach this server.
+
+**Try it without an account:** `scripts/business-demo.sh` has a stand-in for
+Stripe. With `WEB_STRIPE_KEY=sk_test_…` before it, it uses the test mode of that
+account.
+
+**Set it up** on a server (Stripe's test mode needs no activated account):
+
+```bash
+# Makes the products, prices, portal settings and webhook, and prints the
+# webhook's secret. Run it again after changing a price in web/lib/business/plans.ts.
+docker run --rm -e WEB_STRIPE_KEY=sk_test_… -v "$PWD/web:/web:ro" node:24-alpine \
+  node /web/scripts/stripe-setup.mjs https://<viewer>
+```
+
+Then set `WEB_STRIPE_KEY` and `WEB_STRIPE_WEBHOOK_SECRET` in `server/.env`. In
+Stripe's own settings, let it email customers about failed payments and cancel a
+subscription when its retries are used up.
+
+**Before real payments:** the seller exists and its Stripe account is activated;
+`terms.ts` names it and says what a plan costs, how it renews, how to cancel and
+what happens after a failed payment (every business then signs again); the
+privacy policy no longer says that paid plans are not open; then `LIVE_PAYMENTS`,
+the live key and the setup above with it. Customers of test mode are ignored
+from then on.
+
+**Sales tax** is not collected. Stripe can be the seller instead and handle it for
+a fee ([Managed Payments](https://docs.stripe.com/payments/managed-payments)). It is
+turned off for these payments even where the account has it on, because it does not
+allow every invoice that changing a plan in the middle of a period makes; decide
+this before real payments.
 
 ## A made-up business to try
 

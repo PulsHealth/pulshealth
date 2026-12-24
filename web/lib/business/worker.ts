@@ -1,10 +1,11 @@
 // The one background job: notices phones that went quiet, closes collections
-// whose end date passed, emails a business about people who need help, and
-// delivers webhooks. Started once per server
+// whose end date passed, emails a business about people who need help, delivers
+// webhooks, and asks Stripe once a day about each plan that is paid for. Started once per server
 // (instrumentation.ts). Two servers running it are harmless: each delivery is
 // claimed before it is sent. Server-only.
 
 import { sendMail } from "../email";
+import { checkBilling } from "./billing";
 import { closeCollection, coverage, hasEnded, readOrg } from "./collections";
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
@@ -20,6 +21,7 @@ export const RETRY_MINUTES = [1, 5, 30, 120, 720, 1440];
 const BATCH = 50;
 
 export async function runOnce(): Promise<void> {
+  await checkBilling().catch((e: unknown) => log("payments", e));
   const due = await lookup<{ due_organizations: string }>("SELECT due_organizations(make_interval(days => $1))", [QUIET_DAYS]);
   for (const { due_organizations: orgId } of due) {
     // One business's trouble must not stop the next one's.
