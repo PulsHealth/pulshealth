@@ -97,7 +97,7 @@ struct LinkDataSection: View {
             if review.items.isEmpty {
                 Text("Nothing this iPhone can send.").foregroundStyle(.secondary)
             }
-            ForEach(review.items) { item in
+            TypeRows(items: review.items, type: \.id, isOn: { review.includes($0.id) }) { item in
                 Toggle(isOn: Binding(
                     get: { review.includes(item.id) },
                     set: { included in edit { $0.set(item.id, included: included) } }
@@ -113,7 +113,7 @@ struct LinkDataSection: View {
                     )) {
                         LinkDataRow(
                             icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
-                            name: "GPS routes", detail: "Where each workout took place, which can show where you live")
+                            name: "GPS routes", detail: "GPS maps")
                     }
                 }
             }
@@ -135,6 +135,60 @@ struct LinkDataRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                 if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
+            }
+        }
+    }
+}
+
+/// A row for each type, or, when there are many, a row for each category that
+/// opens to its types.
+struct TypeRows<Item: Identifiable, Row: View>: View {
+    /// More than this is a list nobody reads.
+    static var longest: Int { 12 }
+
+    let items: [Item]
+    let type: (Item) -> String
+    /// False for one that was switched off, so a closed category says so.
+    var isOn: (Item) -> Bool = { _ in true }
+    @ViewBuilder let row: (Item) -> Row
+
+    private struct Category: Identifiable {
+        let group: HealthTypeDescriptor.Group
+        let items: [Item]
+        let types: Int
+        let count: String
+        var id: String { group.key }
+    }
+
+    private var categories: [Category] {
+        let byGroup = Dictionary(grouping: items) { HealthTypeCatalog.descriptor(for: type($0))?.group ?? .other }
+        return HealthTypeDescriptor.Group.inOrder.compactMap { group in
+            guard let items = byGroup[group] else { return nil }
+            // An average and a maximum of one type are one type.
+            let types = Set(items.map(type)).count, on = Set(items.filter(isOn).map(type)).count
+            return Category(
+                group: group, items: items, types: types,
+                count: (on < types ? "\(on) of " : "") + "\(types) \(types == 1 ? "type" : "types")")
+        }
+    }
+
+    var body: some View {
+        if items.count <= Self.longest {
+            ForEach(items) { row($0) }
+        } else {
+            ForEach(categories) { category in
+                if category.types == 1 {
+                    // Workouts, with their routes right below.
+                    ForEach(category.items) { row($0) }
+                } else {
+                    DisclosureGroup {
+                        ForEach(category.items) { row($0) }
+                    } label: {
+                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.rawValue, detail: category.count)
+                            .accessibilityElement(children: .combine)
+                    }
+                    .accessibilityIdentifier("items.\(category.id)")
+                }
             }
         }
     }

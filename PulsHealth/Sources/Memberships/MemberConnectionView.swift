@@ -106,7 +106,7 @@ struct MemberConnectionView: View {
 
     private func items(_ record: MemberRecord) -> some View {
         Section("What they get") {
-            ForEach(record.invitation.collection.items.filter { record.connection.agreed.contains($0.key) }) { item in
+            MemberItems(items: record.invitation.collection.items.filter { record.connection.agreed.contains($0.key) }) { item in
                 // Until anything was sent, the header says so for all of them.
                 let detail = record.sent[item.key].map { "Last sent \($0.ago)" }
                     ?? (record.lastSent == nil ? item.detail : "Nothing sent yet")

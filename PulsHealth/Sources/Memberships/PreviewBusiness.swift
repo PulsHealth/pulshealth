@@ -48,7 +48,8 @@ final class PreviewBusiness: URLProtocol {
             let parts = path.split(separator: "/")
             if parts.count == 3, parts[1] == "join" {
                 guard var invitation = parts[2] == "PREVIEWGYM" ? gymInvitation
-                    : parts[2] == "PREVIEWSTUDY" ? studyInvitation : nil else {
+                    : parts[2] == "PREVIEWSTUDY" ? studyInvitation : parts[2] == "PREVIEWALL" ? everythingInvitation
+                    : parts[2] == "PREVIEWSOME" ? mediumInvitation : nil else {
                     return (404, ["error": "not_found", "message": "That invitation does not exist."])
                 }
                 guard method == "POST" else { return (200, invitation) }
@@ -95,7 +96,7 @@ final class PreviewBusiness: URLProtocol {
                 "id": "col_gym", "title": "Share your training with your coach",
                 "items": [
                     item("HKWorkoutTypeIdentifier", "Workouts", "With heart rate and splits"),
-                    item("routes", "Workout routes", "Maps, including near your home", optional: true),
+                    item("routes", "Workout routes", "GPS maps", optional: true),
                     item("HKQuantityTypeIdentifierBodyMass", "Body Weight", "Each time you weigh in"),
                     item("daily:HKQuantityTypeIdentifierStepCount", "Steps", "One total a day"),
                 ],
@@ -104,6 +105,47 @@ final class PreviewBusiness: URLProtocol {
             ],
             "known": "name", "code": NSNull(), "covered": true, "consentText": NSNull(), "consentVersion": "v1",
         ]
+    }
+
+    /// The gym, asking for every type the way the website's Everything does.
+    private static var everythingInvitation: [String: Any] {
+        var invitation = gymInvitation
+        guard var collection = invitation["collection"] as? [String: Any] else { return invitation }
+        collection["items"] = HealthTypeCatalog.all.flatMap { type -> [[String: Any]] in
+            if type.identifier == HealthTypeCatalog.workoutIdentifier {
+                return [
+                    item(type.identifier, type.displayName, "With heart rate and splits"),
+                    item("routes", "Workout routes", "GPS maps", optional: true),
+                ]
+            }
+            return type.kind == .quantity && type.estimatedSamplesPerDay > 100
+                ? [item("daily:" + type.identifier, type.displayName, "One value a day")]
+                : [item(type.identifier, type.displayName, "Each reading")]
+        }
+        collection["historyStart"] = NSNull()
+        invitation["collection"] = collection
+        return invitation
+    }
+
+    /// The gym, asking for twenty types.
+    private static var mediumInvitation: [String: Any] {
+        var invitation = gymInvitation
+        guard var collection = invitation["collection"] as? [String: Any], var items = collection["items"] as? [[String: Any]] else {
+            return invitation
+        }
+        let more = [
+            "HKQuantityTypeIdentifierDistanceWalkingRunning", "HKQuantityTypeIdentifierActiveEnergyBurned",
+            "HKQuantityTypeIdentifierAppleExerciseTime", "HKQuantityTypeIdentifierHeartRate", "HKQuantityTypeIdentifierRestingHeartRate",
+            "HKQuantityTypeIdentifierHeartRateVariabilitySDNN", "HKQuantityTypeIdentifierVO2Max",
+            "HKQuantityTypeIdentifierHeartRateRecoveryOneMinute", "HKQuantityTypeIdentifierBodyFatPercentage",
+            "HKQuantityTypeIdentifierLeanBodyMass", "HKQuantityTypeIdentifierRespiratoryRate", "HKQuantityTypeIdentifierOxygenSaturation",
+            "HKCategoryTypeIdentifierSleepAnalysis", "HKQuantityTypeIdentifierDietaryEnergyConsumed",
+            "HKQuantityTypeIdentifierDietaryProtein", "HKQuantityTypeIdentifierDietaryWater",
+        ]
+        items += more.map { item($0, HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0, "Each reading") }
+        collection["items"] = items
+        invitation["collection"] = collection
+        return invitation
     }
 
     private static var studyInvitation: [String: Any] {
