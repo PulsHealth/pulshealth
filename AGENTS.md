@@ -204,7 +204,9 @@ The runner builds first, then boots a simulator of its own, which it also
 removes, and retains logs, result bundles and a receipt outside the source
 tree. Missing
 runtimes fail clearly; `--download-runtime` explicitly permits installation.
-Use `--suite app --only-testing <identifier>` for focused checks. Assertion
+Use `--suite app --only-testing <identifier>` for focused checks, and
+`--simulators 3` on a fast Mac to share the screen tests, most of a full run's
+time, between three simulators. Assertion
 failures are never retried automatically. See CONTRIBUTING.md for signing.
 
 **Compose, shell, the bundled knowledge base and the public-tree gate:**
