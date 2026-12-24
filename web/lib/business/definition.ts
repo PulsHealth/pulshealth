@@ -163,7 +163,7 @@ export function items(d: Definition): Item[] {
       optional: extra.includes(id),
     });
     if (workout && d.routes !== "off") {
-      list.push({ key: ROUTES, name: "Workout routes", detail: "GPS maps, including near home", optional: d.routes === "optional" });
+      list.push({ key: ROUTES, name: "Workout routes", detail: "GPS maps", optional: d.routes === "optional" });
     }
   }
   for (const id of d.daily) {
