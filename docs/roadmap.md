@@ -11,11 +11,11 @@ IDs (OSS-4, APP-11, …) refer to [the open-source plan](open-source-plan.md).
 
 ## 1. The next app release
 
-**2.6 (39)** is on the store, released on 2026-12-12; read
-[its entry](appstore/README.md#26-39-released-2026-12-12) for source, review
-and release evidence. `PulsHealth/project.yml` says 2.7 (43), the next
-candidate, prepared in [2.7-copy.md](appstore/2.7-copy.md). Verify App Store Connect before claiming
-approval, public availability or choosing another build number.
+**2.7 (43)** is on the store, released on 2026-12-24; read
+[its entry](appstore/README.md#27-43-released-2026-12-24) for source, review
+and release evidence. An empty 2.8 draft exists
+in App Store Connect, made only to answer the new age rating questions. Verify App Store Connect
+before claiming approval, public availability or choosing another build number.
 
 - **The next upload must use build 44 or higher.** Builds through 43 have all
   been uploaded; 2.7 (40) was for internal TestFlight only.

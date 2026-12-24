@@ -11,7 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
-| [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (43): setup links and the new store listing. Submitted on 2026-12-23. |
+| [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (43): setup links and the new store listing. Released 2026-12-24. |
 | [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Released 2026-12-12. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
 | [`2.4-copy.md`](2.4-copy.md) | Release notes and reviewer walkthrough for the replacement 2.4 (33) submission. |
@@ -256,7 +256,7 @@ from clean committed source and uploaded for TestFlight.
   business).
 - 1.0 (1), `a7f411c`, uploaded 00:42:47 UTC: superseded.
 
-### 2.7 (43) submitted (2026-12-23)
+### 2.7 (43) released (2026-12-24)
 
 Archived with Xcode 27.3 from `aa60063`, the commit of #555 that sets the build
 number on `main` at `00243ac`. Uploaded at 7:17 PM Pacific, on internal
@@ -271,6 +271,9 @@ signed run of the same commit (iOS 27.0 simulator) passed: 693 package tests,
 Submitted to App Review on 2026-12-23 at 7:29 PM Pacific, with automatic release
 after approval, as submission `36253a2f-33fc-4a0e-8320-d412ee52c20d`. The
 maintainer tried the build on an iPhone first.
+
+Approved and released automatically on 2026-12-24 at 3:15 AM Pacific. Apple's public
+lookup returned 2.7 in all 175 countries and regions later that morning.
 
 ### 2.7 (42) internal TestFlight (2026-12-23)
 
@@ -746,7 +749,8 @@ only are noted under the release that superseded them.
 
 | Version | Released | Notes |
 |---|---|---|
-| 2.6 (39) | 2026-12-12 | Current version on the store. The redesigned Pro paywall (#491): Yearly, Lifetime and Monthly plan cards with the yearly saving; US prices $2/$12/$24, set in App Store Connect on 2026-11-11. Manual release. See the dated entry above. |
+| 2.7 (43) | 2026-12-24 | Current version on the store. What changed is in [2.7-copy.md](2.7-copy.md). Automatic release. 2.7 (40–42) went to TestFlight only. See the dated entry above. |
+| 2.6 (39) | 2026-12-12 | The redesigned Pro paywall (#491): Yearly, Lifetime and Monthly plan cards with the yearly saving; US prices $2/$12/$24, set in App Store Connect on 2026-11-11. Manual release. See the dated entry above. |
 | 2.5 (38) | 2026-12-10 | Connections and Data Requests, partial workout stream reads (#481), medication collection retired (#482). Manual release. 2.5 (34–37) went to TestFlight only. |
 | 2.0–2.4 | 2026-10 | Release dates are not recorded in this table; see the dated entries above (2.2 (28) showed Ready for Distribution on 2026-10-22). |
 | 1.6 (19) | 2026-10-01 | Explore, Export, Sync and Settings tabs; Explore analyses of a type's past year, with summaries kept on the device; an Export builder that needs no database (CSV or JSONL, optionally zipped); iOS 27 limited Health history handled without overwriting what the app cannot read; a four-page first run whose Health page cannot be skipped, calling the sync destination "your database". Also carries 1.5's pairing from a link, the Camera app or the clipboard, and recent-data-first background sync. Built with Xcode 27.0 (iOS 27.0 SDK). Submitted 2026-09-30, approved and released automatically 2026-10-01. Screenshots from the simulator with the demo fixtures (`listing.md` § Screenshots). The review instance received no uploads. 1.5 (16) and 1.6 (17, 18) went to TestFlight only. |
