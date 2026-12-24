@@ -50,6 +50,12 @@ struct AggregateBucketing: Sendable {
         date <= anchor ? anchor : start(ofBucket: index(of: date))
     }
 
+    /// Where the last finished bucket starts, or nil while the first one runs.
+    func lastFinishedStart(now: Date, settleDelay: TimeInterval) -> Date? {
+        let end = floorBoundary(now.addingTimeInterval(-settleDelay))
+        return end > anchor ? start(ofBucket: index(of: end) - 1) : nil
+    }
+
     /// Bucket-aligned chunks covering [from, to), each at most `maxBuckets`
     /// buckets so years of small buckets never become one giant query/upload.
     /// `to` is expected to be a bucket boundary; `from` is floored to one.
@@ -342,7 +348,9 @@ extension HealthSyncEngine {
         // the watermark is a high-water mark that will sit past the buckets
         // left out; and when access has widened since, the series starts
         // over from the start date and computes them.
-        let lookup = await readableLimit(for: typeID, recorded: state.readableSince)
+        let lookup = await readableLimit(
+            for: typeID, recorded: state.readableSince,
+            lastPeriodStart: bucketing.lastFinishedStart(now: now, settleDelay: agg.settleDelay))
         let readable = ReadableLimit(
             since: ReadableHistory.effectiveLimit(lookup.since, readingFrom: anchor),
             isFresh: lookup.isFresh)

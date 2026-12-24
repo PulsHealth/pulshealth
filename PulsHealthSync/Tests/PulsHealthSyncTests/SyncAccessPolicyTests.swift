@@ -48,6 +48,32 @@ import Testing
         #expect(SyncAccessPolicy.unrestricted.limitingRecordedDate(old, now: now) == old)
     }
 
+    /// A 31-day month started before the 30 days a free plan covers, so it was
+    /// never sent. The last finished one is; what came before still is not.
+    @Test func freeHistoryReachesTheLastFinishedMonth() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        func date(_ month: Int, _ day: Int, _ hour: Int = 0) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
+        }
+        func first(_ unit: AggregateIntervalUnit, _ policy: SyncAccessPolicy, now: Date) -> Date? {
+            let bucketing = AggregateBucketing(anchor: date(1, 1), intervalValue: 1, intervalUnit: unit, calendar: calendar)
+            let limit = policy.earliestDate(
+                reaching: bucketing.lastFinishedStart(now: now, settleDelay: 0), now: now, calendar: calendar)
+            return ReadableHistory.clampAggregateWindow(
+                (date(1, 1), bucketing.floorBoundary(now)), readableSince: limit, bucketing: bucketing)?.from
+        }
+        #expect(first(.month, .free, now: date(11, 20, 9)) == date(10, 1))
+        #expect(first(.month, .free, now: date(12, 1, 9)) == date(11, 1))
+        #expect(first(.month, .unrestricted, now: date(11, 20, 9)) == date(1, 1))
+        #expect(first(.day, .free, now: date(11, 20, 9)) == date(10, 21), "days keep the 30")
+        #expect(first(.week, .free, now: date(11, 20, 9)) == date(10, 22), "weeks counted from a Thursday")
+        let started = AggregateBucketing(anchor: date(11, 1), intervalValue: 1, intervalUnit: .month, calendar: calendar)
+        #expect(started.lastFinishedStart(now: date(11, 20), settleDelay: 0) == nil)
+        #expect(started.lastFinishedStart(now: date(12, 1), settleDelay: 3_600) == nil)
+        #expect(started.lastFinishedStart(now: date(12, 1), settleDelay: 0) == date(11, 1))
+    }
+
     @Test func engineChecksLivePolicyWithoutDroppingSavedTypes() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

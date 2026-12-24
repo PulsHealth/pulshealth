@@ -33,7 +33,10 @@ extension CollectionRequest {
                 + " Copies they download are theirs to keep or delete.",
         ]
         if metrics.contains(where: { $0.function != "raw" }) {
-            notes.append("Daily numbers cover finished days only.")
+            notes.append(
+                metrics.allSatisfy { $0.interval == nil }
+                    ? "Daily numbers cover finished days only."
+                    : "Aggregates cover finished hours, days, weeks or months only.")
         }
         return notes
     }

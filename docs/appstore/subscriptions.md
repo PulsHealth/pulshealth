@@ -76,7 +76,8 @@ Existing subscribers and gift recipients can buy Lifetime from their plan page.
 Free: full Explore; unlimited manual file exports in CSV, JSON and JSONL of all
 types from the most recent 30 days; automatic sync of up to five distinct health
 data types from the most recent 30 days. Raw readings and enabled aggregates of
-the same type count once. Pro removes the type and history limits, subject to
+the same type count once. An aggregate also sends its last finished period when
+that began earlier: a 31-day month is longer than 30 days. Pro removes the type and history limits, subject to
 Apple Health permissions. Data Requests follow the manual-export history limit.
 Expiry keeps selections and server data. An over-five selection pauses in full,
 with a visible explanation and a way to reduce it or upgrade. A free server can

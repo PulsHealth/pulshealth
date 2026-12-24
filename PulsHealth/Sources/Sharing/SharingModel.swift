@@ -256,13 +256,27 @@ final class SharingModel {
         config.batchSize = 500; config.maxMergedBatchSamples = 500
         config.aggregates = e.metrics.filter { $0.function != "raw" }.compactMap { metric in
             guard let function = AggregateFunction(rawValue: metric.function) else { return nil }
-            let existing = config.aggregates.first { $0.typeIdentifier == metric.type && $0.function == function }
-            return AggregateConfig(id: existing?.id ?? UUID(), typeIdentifier: metric.type, function: function, startDate: e.start, settleDelay: 0)
+            var wanted = AggregateConfig(
+                typeIdentifier: metric.type, function: function, intervalUnit: metric.interval ?? .day,
+                deviceFilter: metric.devices ?? .all, startDate: e.start, settleDelay: 0)
+            let existing = config.aggregates.first { $0.seriesIdentity == wanted.seriesIdentity }
+            if let existing { wanted.id = existing.id }
+            if [.week, .month].contains(wanted.intervalUnit) {
+                // The engine counts weeks and months from the start of this
+                // day. One from before the sharing began would hold back the
+                // whole first week or month.
+                wanted.startDate = existing?.startDate ?? Self.firstMidnight(from: e.start)
+            }
+            return wanted
         }
         // These are isolated custom-transport stores, not saved personal destinations.
         // configure() switches destinations and resets anchors when the URL is nil.
         await store.setConfiguration(config)
         await store.persistNow()
+    }
+    static func firstMidnight(from date: Date, calendar: Calendar = .current) -> Date {
+        let day = calendar.startOfDay(for: date)
+        return day == date ? day : calendar.date(byAdding: .day, value: 1, to: day) ?? date
     }
     private func disable(_ id: UUID) async {
         activationRevisions[id, default: 0] += 1
