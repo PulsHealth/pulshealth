@@ -780,7 +780,8 @@ opens the form), or the developer invites you. What happens to your data:
 ## PulsHealth for businesses
 
 Businesses can join a waitlist, and we approve each one by hand. Joining a
-business's collection needs version 2.7 of the app or later.
+business's collection needs PulsHealth Share, or version 2.7 or later of the
+PulsHealth app.
 
 - **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
   store your email address, the name you give, the rough number of people, and
