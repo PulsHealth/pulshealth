@@ -71,7 +71,7 @@ final class PreviewBusiness: URLProtocol {
             let parts = path.split(separator: "/")
             if parts.count == 3, parts[1] == "join" {
                 guard var invitation = parts[2] == "PREVIEWGYM" ? gymInvitation
-                    : parts[2] == "PREVIEWSTUDY" ? studyInvitation : nil else {
+                    : parts[2] == "PREVIEWSTUDY" ? studyInvitation : parts[2] == "PREVIEWALL" ? everythingInvitation : nil else {
                     return (404, ["error": "not_found", "message": "That invitation does not exist."])
                 }
                 guard method == "POST" else { return (200, invitation) }
@@ -240,6 +240,26 @@ final class PreviewBusiness: URLProtocol {
             ],
             "known": "name", "asksName": true, "asksEmail": true, "code": NSNull(), "covered": true, "consentText": NSNull(), "consentVersion": "v1",
         ]
+    }
+
+    /// The gym, asking for every type the way the website's Everything does.
+    private static var everythingInvitation: [String: Any] {
+        var invitation = gymInvitation
+        guard var collection = invitation["collection"] as? [String: Any] else { return invitation }
+        collection["items"] = HealthTypeCatalog.all.flatMap { type -> [[String: Any]] in
+            if type.identifier == HealthTypeCatalog.workoutIdentifier {
+                return [
+                    item(type.identifier, type.displayName, "With heart rate and splits"),
+                    item("routes", "Workout routes", "GPS maps, including near home", optional: true),
+                ]
+            }
+            return type.kind == .quantity && type.estimatedSamplesPerDay > 100
+                ? [item("daily:" + type.identifier, type.displayName, "One value a day")]
+                : [item(type.identifier, type.displayName, "Each reading")]
+        }
+        collection["historyStart"] = NSNull()
+        invitation["collection"] = collection
+        return invitation
     }
 
     private static var studyInvitation: [String: Any] {

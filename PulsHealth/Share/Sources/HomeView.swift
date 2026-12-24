@@ -395,7 +395,7 @@ struct RequestView: View {
             MemberHeader(invitation: record.invitation, title: RequestLabel.title(request))
             if let note = request.note, !note.isEmpty { Section { Text(verbatim: "“\(note)”") } }
             Section("What they would get") {
-                ForEach(request.items) { item in
+                MemberItems(items: request.items) { item in
                     if request.items.count == 1 {
                         MemberItemRow(item: item, detail: item.detail)
                     } else {

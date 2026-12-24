@@ -53,6 +53,27 @@ final class ShareScreensTests: XCTestCase {
         XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 10))
     }
 
+    /// A business that asks for every type: categories that open, not 200 rows.
+    func testAnInvitationForEverything() {
+        let app = launch()
+        let field = app.textFields["code.field"]
+        field.tap()
+        field.typeText("PREVIEWALL")
+        app.buttons["code.continue"].tap()
+        func row(_ start: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+        }
+        let heart = row("Heart, ")
+        XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 15))
+        capture(app, "30 Everything")
+        for _ in 0..<4 where !(heart.exists && heart.isHittable) { app.swipeUp(velocity: .slow) }
+        capture(app, "31 Everything, further down")
+        XCTAssertFalse(row("Resting Heart Rate").exists)
+        heart.tap()
+        XCTAssertTrue(row("Resting Heart Rate").waitForExistence(timeout: 5))
+        capture(app, "32 Everything, Heart open")
+    }
+
     /// The first screen and the code page, to look at in dark and with large text.
     func testTheListInDarkAndLargeText() {
         for (style, more) in [("dark", []), ("large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])] {
