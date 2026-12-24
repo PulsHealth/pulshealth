@@ -11,12 +11,21 @@ struct ProgressBanner: View {
     /// 0…1 for a determinate bar; nil for an indeterminate one.
     var fraction: Double?
     var onCancel: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold))
+                    Group {
+                        // The longest step names wrap at the largest text sizes.
+                        if reservesSubtitleSpace, dynamicTypeSize.isAccessibilitySize {
+                            Text(title).lineLimit(2, reservesSpace: true)
+                        } else {
+                            Text(title)
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
                     if let subtitle {
                         Group {
                             if reservesSubtitleSpace {

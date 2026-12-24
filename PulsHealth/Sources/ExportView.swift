@@ -342,9 +342,11 @@ struct ExportView: View {
                 fraction: nil)
             // Always here, so Cancel Export below never moves.
             let started = progress.rowsWritten > 0
-            let columns = Array(
-                repeating: GridItem(.flexible(), alignment: .top), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+            // Not a lazy grid: a list measures one too short at first.
+            let tiles = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            tiles {
                 StatTile(label: model.export.draft.format == .csv && model.export.draft.csvOptions.layout == .dailySummary
                          ? "Records processed" : "Rows written", value: started ? progress.rowsWritten.formatted() : "–")
                 StatTile(label: "File size", value: started ? Int(progress.bytesWritten).byteString : "–")
