@@ -16,15 +16,17 @@ struct MemberInvitationView: View {
     @State private var latest: MembershipModel.Offer?
     @State private var path: [Step] = []
     @State private var knownAs = ""
+    @State private var email = ""
     @State private var joiningAs = ""
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @FocusState private var isTyping: Bool
+    private enum Field { case knownAs, email }
+    @FocusState private var field: Field?
 
     private var memberships: MembershipModel { model.memberships }
     private var offer: MembershipModel.Offer { memberships.offer ?? latest ?? opened }
     /// `join` asks for the current one again before it does anything.
-    private var policy: SyncAccessPolicy { model.subscriptions.hasPro ? .unrestricted : .free }
+    private var policy: SyncAccessPolicy { model.sharingPolicy }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -50,7 +52,8 @@ struct MemberInvitationView: View {
                     case .identity: identity(review)
                     case .reminders: reminders(review)
                     case .privacy:
-                        LinkPrivacyDetails(notes: review.privacyNotes, notice: review.invitation.business.noticeLink)
+                        LinkPrivacyDetails(
+                            notes: review.privacyNotes + MemberPlan.privacyNotes(review.business), notice: review.invitation.business.noticeLink)
                     }
                 }
             }
@@ -139,6 +142,7 @@ struct MemberInvitationView: View {
     private func howItWorks(_ review: MemberReview) -> some View {
         Section {
             if review.invitation.isOnce { LabeledContent("How often", value: "Once, nothing after that") }
+            if MemberPlan.showsDestination { LabeledContent("Goes to", value: review.invitation.collection.server) }
             // What joining confirms, so it stays on the page itself.
             LabeledContent("Age", value: "18 or older")
             LabeledContent("Starts from", value: review.start(policy).map(\.longDay) ?? "Your first reading")
@@ -148,10 +152,10 @@ struct MemberInvitationView: View {
             // Never who pays, or that anyone does. Without a business's plan the
             // person's own limits count, and they have to know those.
             if review.typesOverLimit(policy) > 0 {
-                NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
-            } else if let days = policy.historyDays, review.isShortened(policy) {
-                LabeledContent("Your plan", value: "Free, last \(days) days")
-                NavigationLink("See PulsHealth Pro") { ProView(context: .syncHistory) }
+                MemberPlanLink(limit: .types)
+            } else if let plan = MemberPlan.ownPlan, let days = policy.historyDays, review.isShortened(policy) {
+                LabeledContent("Your plan", value: "\(plan), last \(days) days")
+                MemberPlanLink(limit: .history)
             }
             if !review.invitation.isOnce, let days = review.invitation.collection.reminders.afterDays {
                 LabeledContent("Reminder", value: "After \(days) \(days == 1 ? "day" : "days") without data")
@@ -164,7 +168,7 @@ struct MemberInvitationView: View {
         } footer: {
             let excess = review.typesOverLimit(policy)
             if excess > 0, let limit = policy.maximumTypes {
-                Text("The Free plan sends up to \(limit) types. This needs \(excess) more.")
+                Text(MemberPlan.tooMany(limit: limit, excess: excess))
             }
         }
     }
@@ -216,9 +220,17 @@ struct MemberInvitationView: View {
 
     // MARK: - Who is joining
 
+    private var typedEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Catches a slip, no more: only the business can tell whose it is.
+    static func isEmail(_ text: String) -> Bool {
+        text.count <= 254 && text.wholeMatch(of: /[^\s@]+@[^\s@.]+(\.[^\s@.]+)+/) != nil
+    }
+
     private func identity(_ review: MemberReview) -> some View {
         let asksForCode = review.invitation.asksForCode
-        let typed = knownAs.trimmingCharacters(in: .whitespacesAndNewlines)
+        let asksForEmail = review.invitation.asksForEmail, asksForName = review.invitation.asksForName
+        let typed = !asksForName && !asksForCode ? typedEmail : knownAs.trimmingCharacters(in: .whitespacesAndNewlines)
         return List {
             Section {
                 VStack(spacing: 14) {
@@ -235,25 +247,42 @@ struct MemberInvitationView: View {
                 .listRowBackground(Color.clear)
             }
             Section {
-                TextField(asksForCode ? "Your code" : "Name or email", text: $knownAs)
-                    .textContentType(asksForCode ? nil : .name)
-                    .textInputAutocapitalization(asksForCode ? .characters : .words)
-                    .autocorrectionDisabled()
-                    .focused($isTyping)
-                    .submitLabel(.done)
-                    .disabled(memberships.isJoining)
-                    .accessibilityIdentifier("invitation.knownAs")
+                if asksForCode || asksForName {
+                    TextField(
+                        asksForCode ? "Your code" : review.invitation.asksName == true || asksForEmail ? "Name" : "Name or email",
+                        text: $knownAs)
+                        .textContentType(asksForCode ? nil : .name)
+                        .textInputAutocapitalization(asksForCode ? .characters : .words)
+                        .autocorrectionDisabled()
+                        .focused($field, equals: .knownAs)
+                        .submitLabel(asksForEmail ? .next : .done)
+                        .onSubmit { if asksForEmail { field = .email } }
+                        .disabled(memberships.isJoining)
+                        .accessibilityIdentifier("invitation.knownAs")
+                }
+                if asksForEmail {
+                    TextField("Email", text: $email)
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($field, equals: .email)
+                        .submitLabel(.done)
+                        .disabled(memberships.isJoining)
+                        .accessibilityIdentifier("invitation.email")
+                }
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        .listSectionSpacing(.compact) // Both fields fit above the keyboard.
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(memberships.isJoining)
-        .onAppear { isTyping = true }
+        .onAppear { field = asksForCode || asksForName ? .knownAs : .email }
         .safeAreaInset(edge: .bottom) {
             LinkContinueBar(
                 problem: memberships.joiningProblem, agreement: nil, isBusy: memberships.isJoining,
-                canContinue: !typed.isEmpty, identifier: "invitation.identity"
-            ) { proceed(review, as: String(typed.prefix(120))) }
+                canContinue: !typed.isEmpty && (!asksForEmail || Self.isEmail(typedEmail)), identifier: "invitation.identity"
+            ) { proceed(review, as: String(typed.prefix(asksForName || asksForCode ? 120 : 254))) }
         }
     }
 
@@ -262,20 +291,20 @@ struct MemberInvitationView: View {
     /// The last step, for an iPhone that would not show this business's
     /// reminders. Either answer joins.
     private func proceed(_ review: MemberReview, as name: String) {
-        guard !review.invitation.isOnce, model.reminders.shouldAsk(for: review.invitation.collection.reminders) else {
+        guard model.shouldAskAboutNotifications(for: review.invitation) else {
             return join(as: name)
         }
-        isTyping = false
+        field = nil
         joiningAs = name
         path.append(.reminders)
     }
 
     private func reminders(_ review: MemberReview) -> some View {
         let isDenied = model.reminders.status == .denied
+        let question = MemberPlan.notificationQuestion(review.business)
         return ReminderQuestion(
-            title: "Keep your data flowing",
-            detail: "Get a reminder if \(review.business) stops getting your data.",
-            accept: isDenied ? "Open iPhone Settings" : "Turn On Reminders", decline: isDenied ? "Continue" : "Not Now",
+            title: question.title, detail: question.detail,
+            accept: isDenied ? "Open iPhone Settings" : question.accept, decline: isDenied ? "Continue" : "Not Now",
             problem: memberships.joiningProblem, isBusy: memberships.isJoining
         ) { accepted in
             if accepted, isDenied {
@@ -292,8 +321,8 @@ struct MemberInvitationView: View {
     }
 
     private func join(as knownAs: String) {
-        isTyping = false
-        Task { await model.joinBusiness(as: knownAs) }
+        field = nil
+        Task { await model.joinBusiness(as: knownAs, email: typedEmail) }
     }
 }
 
@@ -314,6 +343,7 @@ struct MemberHeader: View {
                         if invitation.business.verified {
                             // Not a Label: a list spaces its icon like a row's.
                             Text("\(Image(systemName: "checkmark.seal.fill")) \(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified")")
+                                .accessibilityLabel(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified")
                                 .font(.footnote)
                                 .foregroundStyle(.tint)
                         }

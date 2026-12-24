@@ -290,11 +290,39 @@ extension View {
             .padding(.vertical, 12)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
-            .background(.bar)
+            // As a view: as a style it makes a disabled button's gray invisible.
+            .background { Rectangle().fill(.bar).ignoresSafeArea(edges: .bottom) }
             .overlay(alignment: .top) { Divider() }
             // The list runs on underneath. Without this, a tap on the bar's text
             // reaches whatever has scrolled there: a switch, or a link.
             .contentShape(Rectangle())
             .onTapGesture {}
+    }
+}
+
+/// How a request ended, or why it has not yet: an icon, a line in large type
+/// and at most one more.
+struct RequestOutcomeHeader: View {
+    let symbol: String
+    let color: Color
+    let title: String
+    var detail: String? = nil
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 14) {
+                Image(systemName: symbol)
+                    .font(.system(size: 44))
+                    .foregroundStyle(color)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.title2.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                if let detail { Text(detail).foregroundStyle(.secondary) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
+        }
     }
 }

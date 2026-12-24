@@ -1034,8 +1034,8 @@ final class AppModel {
     }
 
     /// The last Continue of an invitation (`MembershipModel.join`).
-    func joinBusiness(as knownAs: String) async {
-        let joined = await memberships.join(as: knownAs) { [weak self] selection in
+    func joinBusiness(as knownAs: String, email: String?) async {
+        let joined = await memberships.join(as: knownAs, email: email) { [weak self] selection in
             #if DEBUG && targetEnvironment(simulator)
             // iOS's own sheet would end a UI test's way through the screens.
             if PreviewBusiness.isInUse { return }

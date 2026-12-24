@@ -29,6 +29,8 @@ final class MembershipModel {
     private(set) var connections: [MemberRecord] = []
     /// Those with a sync under way.
     private(set) var syncing: Set<UUID> = []
+    /// Synced at least once since the app was opened, whether or not it worked.
+    private(set) var tried: Set<UUID> = []
     /// Why the last tap on a connection's page changed nothing.
     var problem: String?
     /// The connection the Connections tab should open.
@@ -39,6 +41,7 @@ final class MembershipModel {
     /// is still closing can come up without its title.
     var pageToOpen: UUID? { isInvitationOnScreen ? nil : connectionToOpen }
 
+    typealias RecentHealthReader = @Sendable ([MemberSurvey.When]) async -> RecentHealth?
     typealias Authorize = @MainActor (ExportSelection) async -> Void
     @ObservationIgnored var accessPolicy: @MainActor @Sendable () async -> SyncAccessPolicy = { .free }
     @ObservationIgnored private let directory: URL
@@ -47,6 +50,8 @@ final class MembershipModel {
     @ObservationIgnored private var syncs: [UUID: MemberSync] = [:]
     @ObservationIgnored private var startup: Task<Void, Never>?
     @ObservationIgnored private var isKeepingAwake = false
+    @ObservationIgnored private let receivesInbox: Bool
+    @ObservationIgnored private let recentHealth: RecentHealthReader?
     /// Runs after any change to a connection, once all of them have been read.
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
     @ObservationIgnored private var hasReadAll = false
@@ -54,11 +59,15 @@ final class MembershipModel {
     init(
         directory: URL = .applicationSupportDirectory.appending(path: "Memberships", directoryHint: .isDirectory),
         tokens: @escaping @Sendable (String) -> any TokenStore = MembershipModel.makeTokenStore,
-        client: @escaping @Sendable (String) -> MemberClient = MembershipModel.makeClient
+        client: @escaping @Sendable (String) -> MemberClient = MembershipModel.makeClient,
+        receivesInbox: Bool = false,
+        recentHealth: RecentHealthReader? = MembershipModel.makeRecentHealth()
     ) {
         self.directory = directory
         self.tokens = tokens
         self.client = client
+        self.receivesInbox = receivesInbox
+        self.recentHealth = recentHealth
     }
 
     /// `scripts/business-demo.sh`, on the Mac that runs the simulator.
@@ -75,6 +84,14 @@ final class MembershipModel {
         return MemberClient(host: host, scheme: host == demoHost ? "http" : "https")
     }
 
+    /// Nil for what HealthKit has.
+    nonisolated static func makeRecentHealth() -> RecentHealthReader? {
+        #if DEBUG && targetEnvironment(simulator)
+        if PreviewBusiness.isInUse { return PreviewBusiness.recentHealth }
+        #endif
+        return nil
+    }
+
     nonisolated static func makeTokenStore(_ account: String) -> any TokenStore {
         #if DEBUG && targetEnvironment(simulator)
         if PreviewBusiness.isInUse { return PreviewBusiness.tokens(account) }
@@ -82,9 +99,15 @@ final class MembershipModel {
         return KeychainTokenStore(account: account)
     }
 
+    /// Under which every PulsHealth server is.
+    nonisolated static let domain = "pulshealth.com"
+
     /// Whose invitations this app opens (`MemberLink`).
     nonisolated static func trusts(_ host: String) -> Bool {
-        host == demoHost || PulsHealthDatabase.isUnderDomain(URL(string: "https://\(host)"))
+        guard host != demoHost else { return true }
+        // Read as an address first, so that a port or an odd spelling can't hide the name.
+        guard let name = URL(string: "https://\(host)")?.host()?.lowercased() else { return false }
+        return name == domain || name.hasSuffix(".\(domain)")
     }
 
     // MARK: - Launch, and catching up
@@ -129,9 +152,10 @@ final class MembershipModel {
             if await sync.record.phase == .left {
                 if await sync.finishLeaving() { forget(id) }
             } else {
-                await BackgroundExecution.run("PulsHealth sharing") { await sync.sync() }
+                await BackgroundExecution.run("\(AppName.current) sharing") { await sync.sync() }
             }
             syncing.remove(id)
+            tried.insert(id)
             keepAwakeForFirstCopy()
         }
     }
@@ -166,8 +190,9 @@ final class MembershipModel {
         let id = record.id
         syncs[id] = MemberSync(
             record: record, directory: folder(id), memberToken: memberToken(id), serverToken: serverToken(id),
-            client: client(record.host), facts: Self.facts,
+            client: client(record.host), facts: Self.facts(ofShare: receivesInbox),
             accessPolicy: { [weak self] in await self?.accessPolicy() ?? .free },
+            receivesInbox: receivesInbox, recentHealth: recentHealth,
             onChange: { [weak self] _ in Task { @MainActor [weak self] in await self?.refresh(id) } })
         show(record)
     }
@@ -197,14 +222,22 @@ final class MembershipModel {
         try? FileManager.default.removeItem(at: folder(id))
     }
 
-    private static let facts: @Sendable () async -> MemberSync.Facts = {
-        await MainActor.run {
-            let info = Bundle.main.infoDictionary
-            return MemberSync.Facts(
-                appVersion: info?["CFBundleShortVersionString"] as? String ?? "",
-                iosVersion: UIDevice.current.systemVersion,
-                backgroundRefresh: UIApplication.shared.backgroundRefreshStatus == .available)
+    private static func facts(ofShare isShare: Bool) -> @Sendable () async -> MemberSync.Facts {
+        {
+            await MainActor.run {
+                MemberSync.Facts(
+                    appVersion: appVersion(ofShare: isShare),
+                    iosVersion: UIDevice.current.systemVersion,
+                    backgroundRefresh: UIApplication.shared.backgroundRefreshStatus == .available)
+            }
         }
+    }
+
+    /// The server tells the two apps apart by "Share ", so that a help link
+    /// opens the one the person joined in.
+    static func appVersion(ofShare isShare: Bool) -> String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        return isShare ? "Share \(version)" : version
     }
 
     // MARK: - Joining
@@ -267,14 +300,14 @@ final class MembershipModel {
 
     /// The last Continue: iOS asks about Health access, PulsHealth and the
     /// business learn who joined, and the first copy is on its way.
-    func join(as knownAs: String, authorize: Authorize) async -> Bool {
+    func join(as knownAs: String, email: String? = nil, authorize: Authorize) async -> Bool {
         guard !isJoining, let offer, case .open(let review) = offer.state else { return false }
         isJoining = true
         defer { isJoining = false }
         joiningProblem = nil
         guard review.canContinue(await accessPolicy()) else { return false }
         await authorize(review.setup.exportSelection)
-        var application = MemberApplication(host: offer.host, code: offer.code, review: review, knownAs: knownAs)
+        var application = MemberApplication(host: offer.host, code: offer.code, review: review, knownAs: knownAs, email: email)
         if let id = unanswered(offer)?.id { application.id = id }
         do {
             try application.save(to: unansweredFile)
@@ -338,6 +371,27 @@ final class MembershipModel {
         forget(id)
     }
 
+    // MARK: - Messages, surveys and requests
+
+    /// Until it is cancelled: what a business sends shows up while the app is open.
+    func watchInboxes() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(15))
+            guard !Task.isCancelled else { return }
+            for sync in syncs.values { await sync.lookForNews() }
+        }
+    }
+
+    func markMessagesRead(_ id: UUID) async { await syncs[id]?.markMessagesRead() }
+
+    /// - Parameter selection: the items the person says yes to. None is a no.
+    func answer(_ request: MemberInbox.Request, selection: [String], in id: UUID) async {
+        await attempt { try await self.syncs[id]?.answer(request, selection: selection) }
+        if problem == nil, !selection.isEmpty { sync(id) }
+    }
+
+    func send(_ answers: SurveyAnswers, in id: UUID) async { await syncs[id]?.send(answers) }
+
     private func attempt(_ change: () async throws -> Void) async {
         problem = nil
         do { try await change() } catch { problem = error.localizedDescription }
@@ -360,10 +414,25 @@ extension MemberRecord {
     func status(isSyncing: Bool, policy: SyncAccessPolicy) -> String {
         if isOver { return invitation.isOnce && hasCaughtUp ? "Sent" : "Ended" }
         if isPausedByPerson || isPausedByBusiness { return "Paused" }
+        if isWaiting { return "Not approved yet" }
         if isOverPlan(policy) { return "Paused by plan" }
         if serverError != nil { return "Needs attention" }
         if !silent.isEmpty { return "Check Health access" }
         return isSyncing && !hasCaughtUp ? "Syncing" : "Active"
+    }
+
+    /// The host of the business's own server, where the readings go.
+    var server: String { connection.server.url.host() ?? invitation.collection.server }
+
+    /// Everything was read, and there was nothing: Health access was probably
+    /// turned down when iOS asked.
+    var foundNothing: Bool { !isOver && lastSent == nil && hasCaughtUp && serverError == nil }
+
+    /// What to turn on in the Health settings. A sync that iOS refused never
+    /// catches up, so nothing sent is enough.
+    var itemsToCheck: [MemberInvitation.Item] {
+        guard silent.isEmpty, !isOver, lastSent == nil, serverError == nil else { return silentItems }
+        return invitation.collection.items.filter { connection.selection.contains($0.key) && !$0.isRoutes }
     }
 
     /// The items Health access is probably off for.

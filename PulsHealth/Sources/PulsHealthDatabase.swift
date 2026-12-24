@@ -22,7 +22,7 @@ enum PulsHealthDatabase {
     /// (`ServerFieldsDraft.fill(fromSignIn:domain:)`): the sheet is a
     /// browser, and any page it reached could have sent a `puls://pair` link.
     /// `PulsHealthDatabaseTests` checks `viewerURL` is under it.
-    static let domain = "pulshealth.com"
+    static let domain = MembershipModel.domain
 
     /// Whether `url`'s host is under `domain`.
     static func isUnderDomain(_ url: URL?) -> Bool {

@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PulsHealth Share store cards</title>
+<!-- One card: ?card=1 to 5 at 1320x2868 (iPhone 6.9"). Without it, all of them side by side.
+     Same look as PulsHealth's cards (app-store-2.7/mac-build/cards-final.html). Pictures: captures/*.png -->
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-synthesis:none;background:#8b9099}
+.all{display:flex;gap:30px;padding:30px}.all .card{width:400px;flex:none}
+.one .card{width:100vw;height:100vh;aspect-ratio:auto}
+.card{aspect-ratio:1320/2868;position:relative;overflow:hidden;container-type:inline-size;isolation:isolate;background:var(--bg);color:#133651}
+.copy{position:absolute;left:8%;right:6%;top:13.5%;z-index:8}
+h3{font-size:11.6cqw;letter-spacing:-.6cqw;line-height:1.035;font-weight:770;margin:0}
+.art{position:absolute;inset:0;z-index:3;transform:translateY(-4%)}
+.halo{position:absolute;border-radius:50%;background:var(--halo);width:127%;aspect-ratio:1;left:-11%;top:43%}
+.phone{position:absolute;border:.7cqw solid #3d454f;border-radius:9cqw;background:#000;overflow:hidden;box-shadow:2cqw 5cqw 8cqw #06284e36;z-index:3;line-height:0}
+.phone img{display:block;width:100%}
+.phone:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 .45cqw #ffffff28;border-radius:8.4cqw}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.box{position:absolute;z-index:7;background:#fff;border-radius:6.5cqw;box-shadow:0 3cqw 8cqw #123a6233}
+/* Invitation code */
+.code{left:6%;top:41%;width:88%;padding:4.6cqw 5cqw 4.6cqw 6cqw;transform:rotate(-3deg);display:flex;align-items:center;justify-content:space-between}
+.code span{display:block;font-size:4cqw;font-weight:550;color:#5b7690}.code b{display:block;font-size:7.7cqw;font-weight:750;margin-top:1.4cqw;white-space:nowrap}.code svg{width:25cqw;height:25cqw;fill:#133651;flex:none}
+/* What you share */
+.pick{left:9%;top:42%;width:82%;padding:2.4cqw 5.4cqw;transform:rotate(-3deg)}
+.pick div{display:flex;align-items:center;gap:3.6cqw;padding:3.3cqw 0;font-size:5.2cqw;font-weight:650}.pick div+div{border-top:.25cqw solid #e6eef3}
+.pick i{width:10cqw;height:10cqw;border-radius:3cqw;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,white)}.pick i svg{width:6cqw;height:6cqw}
+.pick u{margin-left:auto;width:13.4cqw;height:8cqw;border-radius:4cqw;background:#34c759;position:relative}.pick u:after{content:"";position:absolute;width:6.8cqw;height:6.8cqw;border-radius:50%;background:#fff;top:.6cqw;right:.6cqw;box-shadow:0 .4cqw 1cqw #0003}
+.pick .off u{background:#d9dfe5}.pick .off u:after{right:auto;left:.6cqw}
+/* Readings that arrive */
+.mini{position:absolute;z-index:7;display:flex;align-items:center;gap:1.8cqw;background:#fff;border-radius:20cqw;padding:2.3cqw 4.2cqw 2.3cqw 2.5cqw;font-size:4.4cqw;font-weight:550;color:#5b7690;white-space:nowrap;box-shadow:0 2cqw 5cqw #123a6233}
+.mini b{color:#133651;font-weight:750}.mini i{width:7.6cqw;height:7.6cqw;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center}.mini svg{width:4.5cqw;height:4.5cqw}
+/* Message */
+.note{left:7%;top:36.5%;width:86%;padding:4.6cqw 5cqw 5cqw}
+.note .t{display:flex;align-items:center;gap:3.4cqw}.note .t img{width:12cqw;height:12cqw;border-radius:2.9cqw}
+.note .t div{font-size:4.2cqw;color:#5b7690;line-height:1.3}.note .t b{display:block;font-size:5cqw;color:#133651;font-weight:700}.note .t em{margin-left:auto;align-self:flex-start;font-style:normal;font-size:3.6cqw;color:#8396a8}
+.note p{font-size:4.8cqw;line-height:1.35;font-weight:500;margin:3.4cqw 0 0}
+/* Pause or leave */
+.act{right:5%;top:76.6%;width:56%;padding:1.4cqw 6cqw;transform:rotate(3deg);color:#0070d1;font-size:6.4cqw;font-weight:650}.act div{padding:5.2cqw 0}.act div+div{border-top:.25cqw solid #e6eef3}
+</style></head><body><script>
+const P={heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z',moon:'M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z',run:'m13 4 2 1m-4 3 4 3 4-1M5 12l5-5 3 5-5 8m5-8 3 4-1 5',steps:'M4 20V13m5.300 7V8m5.400 12v-9M20 20V4',map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'};
+// Leads to pulshealth.com: the code beside it is made up.
+const QR='M0 0h7v1h-7zM9 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h3v1h-3zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h4v1h-4zM15 2h2v1h-2zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h2v1h-2zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM13 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h4v1h-4zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h5v1h-5zM16 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h2v1h-2zM11 8h1v1h-1zM13 8h2v1h-2zM17 8h2v1h-2zM21 8h3v1h-3zM0 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM10 9h3v1h-3zM14 9h2v1h-2zM17 9h1v1h-1zM19 9h5v1h-5zM1 10h2v1h-2zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM15 10h4v1h-4zM21 10h1v1h-1zM23 10h2v1h-2zM1 11h1v1h-1zM3 11h2v1h-2zM7 11h1v1h-1zM10 11h3v1h-3zM14 11h1v1h-1zM17 11h2v1h-2zM21 11h1v1h-1zM24 11h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h5v1h-5zM15 12h2v1h-2zM18 12h1v1h-1zM24 12h1v1h-1zM0 13h2v1h-2zM3 13h3v1h-3zM8 13h1v1h-1zM10 13h1v1h-1zM13 13h1v1h-1zM15 13h2v1h-2zM19 13h1v1h-1zM23 13h1v1h-1zM0 14h1v1h-1zM2 14h5v1h-5zM8 14h2v1h-2zM11 14h7v1h-7zM19 14h3v1h-3zM23 14h2v1h-2zM0 15h1v1h-1zM2 15h4v1h-4zM7 15h1v1h-1zM10 15h2v1h-2zM18 15h2v1h-2zM21 15h2v1h-2zM24 15h1v1h-1zM0 16h1v1h-1zM4 16h1v1h-1zM6 16h2v1h-2zM9 16h3v1h-3zM13 16h8v1h-8zM22 16h1v1h-1zM8 17h3v1h-3zM12 17h2v1h-2zM16 17h1v1h-1zM20 17h1v1h-1zM0 18h7v1h-7zM9 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM14 19h3v1h-3zM20 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM9 20h2v1h-2zM12 20h1v1h-1zM15 20h6v1h-6zM22 20h3v1h-3zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM16 21h3v1h-3zM23 21h2v1h-2zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM9 22h4v1h-4zM15 22h3v1h-3zM21 22h2v1h-2zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h2v1h-2zM16 23h1v1h-1zM18 23h3v1h-3zM24 23h1v1h-1zM0 24h7v1h-7zM8 24h2v1h-2zM12 24h3v1h-3zM16 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1z';
+const icon=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const phone=(f,s)=>`<div class="phone" style="${s}"><img src="captures/${f}.png" alt=""></div>`;
+const mini=(c,i,v,u,s)=>`<span class="mini" style="--c:${c};${s}"><i>${icon(i)}</i><b>${v}</b> ${u}</span>`;
+const row=(c,i,t,on)=>`<div class="${on?'':'off'}"><i style="--c:${c}">${icon(i)}</i>${t}<u></u></div>`;
+const C=[
+ ['#e5f1ff','#c9e1ff','Share data with<br>your coach<br>or study.',
+  phone('invitation','width:74%;left:17%;top:53%;transform:rotate(5deg)')+`<div class="box code"><div><span>Invitation code</span><b>7KQ2-M4XY</b></div><svg viewBox="0 0 25 25" shape-rendering="crispEdges"><path d="${QR}"/></svg></div>`],
+ ['#f4eeff','#e2d5fb','You see<br>exactly what<br>you share.',
+  phone('sharing-items','width:78%;left:12%;top:49.6%;transform:rotate(4deg)')+`<div class="box pick">${row('#12a5a0','run','Workouts',1)}${row('#5a62e0','moon','Sleep',1)}${row('#e8455f','heart','Heart rate',1)}${row('#8b97a5','map','Workout routes',0)}</div>`],
+ ['#fff5ec','#ffdfc4','Get messages.<br>Answer surveys.',
+  phone('inbox','width:78%;left:11%;top:55%')+`<div class="box note"><div class="t"><img src="captures/icon.png" alt=""><div><b>Northside Strength</b>New message</div></div><p>New plan from Monday: three short runs and one long one.</p></div>`],
+ ['#e4f7f9','#c3eaf0','Pause or leave<br>anytime.',
+  phone('leave','width:78%;left:3%;top:42.5%;transform:rotate(-5deg)')+`<div class="box act"><div>Pause</div><div style="color:#e5342b">Leave</div></div>`],
+ ['#effaf6','#cdeee2','Know that<br>it arrives.',
+  phone('sharing','width:76%;left:-3%;top:40%;transform:rotate(-6deg)')+mini('#f05470','heart','62','bpm','right:5%;top:72%')+mini('#f08a24','steps','8,214','steps','right:9%;top:82.3%')+mini('#14b5a4','moon','7h 42m','asleep','right:4%;top:89.8%')],
+];
+const card=([bg,halo,t,v])=>`<div class="card" style="--bg:${bg};--halo:${halo}"><div class="halo"></div><div class="copy"><h3>${t}</h3></div><div class="art">${v}</div></div>`;
+const n=+new URLSearchParams(location.search).get('card');
+document.body.className=n?'one':'all';document.body.innerHTML=(n?[C[n-1]]:C).map(card).join('');
+</script></body></html>

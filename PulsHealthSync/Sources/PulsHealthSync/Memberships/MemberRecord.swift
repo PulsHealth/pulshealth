@@ -26,6 +26,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     public var invitation: MemberInvitation
     /// The name, email or code the business knows this person by.
     public var knownAs: String
+    public var email: String?
     public var joinedAt: Date
     public internal(set) var connection: MemberConnection
     public internal(set) var phase = Phase.active
@@ -58,6 +59,16 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     /// A check-in whose answer never came. It goes again before the next one.
     var outbox: MemberCheckIn?
     var readableSince: Date?
+    /// What the business sent, in an app that shows it. Optional, like all that
+    /// follows: a connection saved by an earlier build has none of it.
+    public internal(set) var inbox: MemberInbox?
+    var inboxReadAt: Date?
+    /// Up to which message the person has read.
+    var readThrough: Date?
+    var outgoing: [OutgoingAnswers]?
+    var answeredRounds: [AnsweredRound]?
+    /// What happened that a survey asks about, until it is answered or closes.
+    var events: [SurveyEvent]?
 
     init(_ application: MemberApplication, joinedAt: Date = Date(), connection: MemberConnection) {
         id = application.id
@@ -65,6 +76,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
         code = application.code
         invitation = application.invitation
         knownAs = application.knownAs
+        email = application.email
         self.joinedAt = joinedAt
         self.connection = connection
         self.connection.server.token = ""
@@ -76,6 +88,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     public var isOver: Bool { phase == .ended || phase == .left }
 
     public var isPausedByPerson: Bool { pausedAt != nil || connection.pausedBy == "person" }
+    public var isWaiting: Bool { !isOver && connection.waiting == true }
     public var isPausedByBusiness: Bool { connection.pausedBy == "business" }
 
     /// The item's switch: nil for one that has none.
@@ -94,7 +107,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
         // A day longer than the end date, for what was recorded just before it.
         guard change == nil, pausedAt == nil, connection.endsAt.map({ now < $0.addingTimeInterval(86_400) }) ?? true
         else { return false }
-        return phase == .planEnded || (phase == .active && connection.sending)
+        return phase == .planEnded || (phase == .active && connection.sending && !isWaiting)
     }
 
     /// Whether the business's plan covers it, past the person's own limits.
@@ -104,6 +117,15 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     var readEnd: Date? { invitation.isOnce ? joinedAt : connection.endsAt }
 
     public var selection: SetupSelection { invitation.setup(for: connection.selection) }
+
+    /// The same with more items, to ask for Health access before saying yes.
+    public func setup(adding keys: [String]) -> SetupSelection {
+        var invitation = invitation
+        if keys.contains(HealthTypeCatalog.workoutIdentifier), let workouts = inbox?.request?.workouts {
+            invitation.collection.workouts = workouts
+        }
+        return invitation.setup(for: connection.selection + keys.filter { !connection.selection.contains($0) })
+    }
 
     /// Only what was agreed to goes out: no profile, no type that is not in the
     /// selection, no route without its switch, and none of the skipped pauses.
@@ -188,20 +210,28 @@ extension SyncBatch {
     /// one of the two places. It also keeps two businesses from finding out that
     /// they have the same person, by comparing HealthKit's IDs.
     func withIDs(for user: String) -> SyncBatch {
-        let prefix = Data(user.lowercased().utf8)
-        func id(_ uuid: UUID) -> UUID {
-            let hash = SHA256.hash(data: prefix + withUnsafeBytes(of: uuid.uuid) { Data($0) })
-            var id = hash.withUnsafeBytes { $0.loadUnaligned(as: uuid_t.self) }
-            // Version 8 and the usual variant: a well-formed UUID of one's own making.
-            id.6 = id.6 & 0x0F | 0x80
-            id.8 = id.8 & 0x3F | 0x80
-            return UUID(uuid: id)
-        }
+        func id(_ uuid: UUID) -> UUID { UUID(for: user, uuid) }
         var batch = self
         for i in batch.samples.indices { batch.samples[i].uuid = id(batch.samples[i].uuid) }
         for i in batch.deletions.indices { batch.deletions[i].uuid = id(batch.deletions[i].uuid) }
         for i in batch.routes.indices { batch.routes[i].workoutUUID = id(batch.routes[i].workoutUUID) }
         for i in batch.series.indices { batch.series[i].workoutUUID = id(batch.series[i].workoutUUID) }
         return batch
+    }
+}
+
+extension UUID {
+    /// The ID that one member of one collection has `id` under.
+    init(for user: String, _ id: UUID) {
+        self.init(for: user, withUnsafeBytes(of: id.uuid) { Data($0) })
+    }
+
+    init(for user: String, _ data: Data) {
+        let hash = SHA256.hash(data: Data(user.lowercased().utf8) + data)
+        var id = hash.withUnsafeBytes { $0.loadUnaligned(as: uuid_t.self) }
+        // Version 8 and the usual variant: a well-formed UUID of one's own making.
+        id.6 = id.6 & 0x0F | 0x80
+        id.8 = id.8 & 0x3F | 0x80
+        self.init(uuid: id)
     }
 }

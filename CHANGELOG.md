@@ -34,11 +34,12 @@ version. This means the basic v1 upload format is accepted, not that every new a
 feature is available on an older server. Features that need both sides say so
 here; entries under **Unreleased** are not published image releases.
 
-| App ↓ / Server → | 0.1.x | 0.2.x | 0.3.x |
-|---|---|---|---|
-| 1.4 | syncs | syncs; per-device tokens work (the app just sends the token) | syncs |
-| 1.5, 1.6 | syncs; pairing links and QR codes | syncs | syncs; the viewer's "Connect this iPhone" code pairs through a link or the camera |
-| Web sign-in pairing | syncs | syncs | syncs; the sign-in needs a 0.3 viewer in accounts mode with `WEB_INGEST_URL` set |
+| App ↓ / Server → | 0.1.x | 0.2.x | 0.3.x | 0.4.x |
+|---|---|---|---|---|
+| 1.4 | syncs | syncs; per-device tokens work (the app just sends the token) | syncs | syncs |
+| 1.5, 1.6 | syncs; pairing links and QR codes | syncs | syncs; the viewer's "Connect this iPhone" code pairs through a link or the camera | syncs |
+| Web sign-in pairing | syncs | syncs | syncs; the sign-in needs a 0.3 viewer in accounts mode with `WEB_INGEST_URL` set | as in 0.3 |
+| 2.7 | syncs | syncs | syncs | syncs; Settings → Request data can ask for data to this server |
 
 New HealthKit type identifiers (iOS 27's Recovery HRV, for one) reach any
 server: ingest registers types on first sight. What a receiver must accept
@@ -48,6 +49,28 @@ batches it cannot read with 400, which the app does not retry, so syncing
 pauses (nothing is lost) until the server is updated.
 
 ## Unreleased
+
+## [0.4.0] - 2026-12-24
+
+**Upgrading:** take `make backup`, check out `v0.4.0`, set
+`PULS_VERSION=0.4.0`, then `make pull up`.
+
+Nothing new is required in `.env`, and no stored reading changes. `migrate`
+applies the new schema files (019 to 050) before the services start. Device
+tokens, the shared token and existing sign-ins keep working.
+
+- **Check out the release's files, not only its images.** On an older checkout
+  the new `ingest` answers phones that use a device token with 503
+  (`authentication unavailable`), because the schema it needs is not there.
+  Nothing is lost: check out `v0.4.0`, run `make up`, and the phones carry on.
+  An install that follows `latest` meets this when it pulls without updating the
+  checkout.
+- **Going back** means restoring the backup you took before upgrading:
+  migrations only go forward.
+- Grafana moves from 13.0.2 to 13.3.2, and Compose creates one new, empty volume,
+  `deletion_ledger`.
+- `PULS_INVITATIONS=false` turns off asking people for data, which is on by
+  default for the server's owner.
 
 ### Added
 
@@ -62,8 +85,8 @@ pauses (nothing is lost) until the server is updated.
   `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`,
   `039_business_reminders.sql`, `042_business_solo.sql`, `043_business_inbox.sql`,
   `045_business_known.sql`, `048_business_solo_ten.sql` and the optional
-  `business_app` role (`BUSINESS_DB_PASSWORD`). No released app joins a
-  collection yet. See
+  `business_app` role (`BUSINESS_DB_PASSWORD`). Joining a
+  collection needs app version 2.7. See
   [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it
   with made-up people. A business gives its privacy notice as a link or as
   text, and is emailed a copy of what it signed. Data types are picked by
@@ -113,6 +136,16 @@ pauses (nothing is lost) until the server is updated.
   link gets a user and a token of its own, which works from the first phone that
   uploads with it. Migration `041_invitations.sql`; `PULS_INVITATIONS=false`
   turns it off. **Settings → Request data** needs app version 2.7.
+- **AI assistants can connect by signing in** (accounts mode,
+  `PULS_MCP_OAUTH_SECRET` and `PULS_MCP_URL`, off by default). claude.ai, the
+  Claude mobile app and Claude Code sign in through the viewer and read only that
+  person's data. Migration `019_oauth.sql`; see [`docs/ai.md`](docs/ai.md).
+- **Each user can have a time zone of their own**
+  (`026_account_time_zones.sql`). Without one, a user keeps `PULS_TIME_ZONE`, so
+  existing days stay as they were.
+- **People can reset a forgotten password and pair their own iPhone** from the
+  viewer (accounts mode), and can delete their account where the operator allows
+  it. Migrations `021`, `022`, `027`, `028` and `029`.
 - **Product API documentation on pulshealth.com**: a guide
   ([`docs/api.md`](docs/api.md), at `/docs/api/`) and an endpoint-by-endpoint
   reference with examples (`/docs/api-reference/`), rendered from the

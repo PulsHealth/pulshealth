@@ -8,6 +8,7 @@ plus three standalone tools and the public website:
 |---|---|---|
 | `PulsHealthSync/` | Swift package (iOS 17+, Swift 6 strict concurrency): sync engine, transport, NDJSON encoding | `PulsHealthSync/README.md` |
 | `PulsHealth/` | SwiftUI app wrapping the library: Explore (type pages with analysis charts and an aggregate preview), Export builder (server-less files), Connections (databases, data requests, synced types, activity log), Settings; benchmark | `PulsHealth/README.md` |
+| `PulsHealth/Share/` | PulsHealth Share, a second app in the same project (scheme `PulsHealthShare`): only for people a business or study invited. Join by code or from the list of businesses that chose to be found; two tabs, Inbox (messages, surveys, requests) and Sharing (status, what is shared, pause, leave) | `PulsHealth/README.md`, `docs/appstore/share.md` |
 | `server/` | Docker Compose: Go ingest/product APIs + PostgreSQL 17/TimescaleDB + Grafana | `server/README.md` |
 | `server/mcp/` | Go MCP server (stdio + streamable HTTP) giving AI assistants read-only tools over the product API; talks only to the API, never Postgres | `server/mcp/README.md`, `docs/ai.md` |
 | `web/` | Next.js self-hosted viewer, published as the fourth GHCR image. Reads Postgres directly: as the read-only `grafana` role (open, or one HTTP Basic password), or in accounts mode as `web_app`, limited by the database to the signed-in person's records. **Not** `site/`, which is the public marketing site | `web/README.md` |
@@ -452,6 +453,21 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   plan's limits for that connection only, never the app's. Check-ins carry
   counts and dates, never values, and iOS hides read denial, so a silent type is
   a hint. The app never shows a business's plan or price, or that one pays.
+- **PulsHealth Share shares files, not state, with PulsHealth.** Its target compiles
+  the membership, reminder, scanner and design files of `PulsHealth/Sources`
+  (listed in `project.yml`); each app has its own `AppModel`, `MemberPlan`,
+  `MemberPlanLink` and `IncomingCode` under the same names, so a shared file may
+  use only what both have. Only Share passes `receivesInbox: true` to
+  `MembershipModel`: messages, surveys and requests (`MemberInbox.swift`).
+  Answers go to the business's server and leave the phone's file once delivered;
+  PulsHealth's server hears only of the round and the time. Notifications name
+  neither a study, a survey nor a message, except a one-tap question whose survey
+  has `lockScreen`. A survey with a `when` (`SurveyWhen.swift`) is asked after an
+  event that the phone notices itself, only in types the person shares, or is a
+  card to log with anytime; PulsHealth must never hear of those answers
+  (no `/done`), since that would tell it of a short night. No plan, price, export
+  or own server belongs in Share. Its links are `pulsshare://`, because two apps
+  cannot share `puls://`.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before

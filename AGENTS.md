@@ -29,6 +29,7 @@ the self-hosted backend is pre-release.
 |---|---|---|
 | `PulsHealthSync/` | Swift package: sync engine, transport, NDJSON encoding (iOS 17+, Swift 6 strict concurrency, no dependencies) | `PulsHealthSync/README.md` |
 | `PulsHealth/` | SwiftUI app around the package. The Xcode project is **generated** — run `xcodegen` after adding or renaming a file | `PulsHealth/README.md` |
+| `PulsHealth/Share/` | PulsHealth Share, a second app in the same Xcode project, for people a business or study invited. Compiles the main app's membership screens | `PulsHealth/README.md` |
 | `server/ingest/` | Go ingest server: parses batches, writes Postgres | `server/README.md` |
 | `server/api/` | Go product API: read-only JSON + `/v1/export`, OpenAPI at `/openapi.json`, HTML at `/docs` | `docs/api.md`, `server/README.md` |
 | `server/mcp/` | Go MCP server, read-only, over the product API only | `server/mcp/README.md`, `docs/ai.md` |
