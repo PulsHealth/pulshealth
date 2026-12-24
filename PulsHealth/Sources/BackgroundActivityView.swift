@@ -51,7 +51,7 @@ struct BackgroundActivityView: View {
                     Text(error).foregroundStyle(.red).multilineTextAlignment(.trailing)
                 }
             }
-            Text("A pending request confirms the app asked for catch-up time. iOS still decides whether and when to launch it.")
+            Text("Pending means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

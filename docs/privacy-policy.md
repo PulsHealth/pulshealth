@@ -799,6 +799,13 @@ PulsHealth app.
   contact form on the business pages reaches us as an email. If it chooses to
   be listed in PulsHealth Share, anyone can see its name, logo and privacy notice
   and the title and data types of that collection.
+- **Paying for a plan.** Paid plans are not open yet. When they are, a business
+  pays on pages of Stripe, which receives its name, email address, billing
+  address and payment details under
+  [Stripe's privacy policy](https://stripe.com/privacy). We never receive the
+  card number. We store Stripe's number for the business and its subscription,
+  the plan and price, its dates and whether the last payment worked, until the
+  business is deleted. Stripe learns nothing about the people who joined.
 - **People who join a business's collection.** Your readings go from your
   iPhone straight to the business's server. PulsHealth does not receive them.
   We store, for the business, the name and email address you type, as far as it

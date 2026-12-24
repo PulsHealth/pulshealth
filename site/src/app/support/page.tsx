@@ -11,7 +11,7 @@ const GITHUB = "https://github.com/PulsHealth/pulshealth";
 export const metadata = {
   title: "Support - Getting Help with PulsHealth",
   description:
-    "Where to get help with PulsHealth, the app, the PulsHealth database and the self-hosted stack: the FAQ, the documentation, the issue tracker, private vulnerability reporting, and email.",
+    "Where to get help with PulsHealth, the app, the PulsHealth server and the self-hosted stack: the FAQ, the documentation, the issue tracker, private vulnerability reporting, and email.",
   alternates: {
     canonical: "/support/",
   },
@@ -47,7 +47,7 @@ const supportOptions = [
   {
     title: "Email",
     description:
-      "For anything you would rather not discuss in public, including your PulsHealth database account. Answers that would help the next person too are better as an issue.",
+      "For anything you would rather not discuss in public, including your PulsHealth account. Answers that would help the next person too are better as an issue.",
     icon: Mail,
     href: "mailto:support@pulshealth.com",
     cta: "support@pulshealth.com",
@@ -62,7 +62,7 @@ export default function SupportPage() {
       <PageHero
         size="compact"
         title="Getting help"
-        lede="Start with the answers below. Most sync questions turn out to be iOS behaviour, not bugs."
+        lede="Start with the answers below. Most sync questions turn out to be iOS behavior, not bugs."
       />
 
       <section className="container mx-auto max-w-4xl px-4 py-16">

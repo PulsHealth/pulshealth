@@ -40,7 +40,7 @@ export function MetricCard({
   }
 
   return (
-    <Link href={href} className="card" style={{ padding: 18 }}>
+    <Link href={href} className="card" style={{ padding: 18, height: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <span className="dot" style={{ background: color }} />
@@ -55,7 +55,8 @@ export function MetricCard({
               alignItems: "center",
               gap: 2,
               fontSize: 11.5,
-              color: delta >= 0 ? "#30d158" : "#ff6b6b",
+              // One colour for both ways: a lower weight or resting heart rate is not bad news.
+              color: "var(--muted)",
             }}
             className="mono"
           >

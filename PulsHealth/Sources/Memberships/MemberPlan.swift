@@ -22,7 +22,7 @@ enum MemberPlan {
         "The Free plan sends up to \(limit) types. This needs \(excess) more."
     }
     static func uncovered(_ business: String, limit: Int) -> String {
-        "\(business) no longer covers this, and the Free plan sends up to \(limit) types. Switch some off, or see Pro."
+        "The Free plan sends up to \(limit) types. Switch some off, or see Pro."
     }
     static func notificationQuestion(_ business: String) -> (title: String, detail: String, accept: String) {
         ("Keep your data flowing", "Get a reminder if \(business) stops getting your data.", "Turn On Reminders")

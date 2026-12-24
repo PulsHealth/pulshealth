@@ -50,7 +50,6 @@ export default async function BlogPage() {
                 <article className="space-y-3">
                   <p className="text-sm text-muted-foreground">
                     {post.draft ? <Badge variant="outline">Draft preview</Badge> : <time dateTime={post.date}>{formatDate(post.date)}</time>}
-                    {post.updated && <span> · Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></span>}
                     <span aria-hidden="true"> · </span>
                     {post.readingTime} min read
                   </p>

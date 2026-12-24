@@ -76,8 +76,9 @@ export function Sidebar({
           <div className="eyebrow" style={{ padding: "0 2px 8px" }}>
             Categories
           </div>
-          {GROUPS.map((g) => {
-            const href = g === "workouts" ? "/workouts" : `/category/${g}`;
+          {/* Workouts have their own row above. */}
+          {GROUPS.filter((g) => g !== "workouts").map((g) => {
+            const href = `/category/${g}`;
             const active = path === href;
             return (
               <Link key={g} href={href} aria-current={active ? "page" : undefined} className={`nav-link${active ? " active" : ""}`}>

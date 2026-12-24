@@ -2,7 +2,10 @@
 
 import { useUnits } from "./UnitsProvider";
 import { convertMetric } from "@/lib/units";
-import { displayUnit, formatCompact } from "@/lib/format";
+import { displayUnit } from "@/lib/format";
+
+/** Rings count whole calories, minutes and hours. */
+const whole = (value: number) => Math.round(value).toLocaleString();
 
 function useDisplayRings(rings: RingDatum[]): RingDatum[] {
   const { preferences } = useUnits();
@@ -22,8 +25,8 @@ export function RingHighlights({ rings }: { rings: RingDatum[] }) {
         <span className="eyebrow" style={{ color: "var(--muted)" }}>{r.label}</span>
       </div>
       <div className="metric-num" style={{ fontSize: 34, fontWeight: 600, marginTop: 8 }}>
-        {formatCompact(r.value)}
-        <span style={{ fontSize: 14, color: "var(--muted)", fontWeight: 400 }}> / {formatCompact(r.goal)}</span>
+        {whole(r.value)}
+        <span style={{ fontSize: 14, color: "var(--muted)", fontWeight: 400 }}> / {whole(r.goal)}</span>
       </div>
       <div style={{ fontSize: 12, color: "var(--faint)", marginTop: 3 }}>{r.unit}</div>
     </div>

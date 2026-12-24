@@ -149,9 +149,11 @@ struct MemberInvitationView: View {
             if !review.invitation.isOnce {
                 LabeledContent("Ends", value: review.invitation.collection.endsAt.map(\.longDay) ?? "When you leave")
             }
-            if !review.invitation.covered, review.typesOverLimit(policy) > 0 {
+            // Never who pays, or that anyone does. Without a business's plan the
+            // person's own limits count, and they have to know those.
+            if review.typesOverLimit(policy) > 0 {
                 MemberPlanLink(limit: .types)
-            } else if !review.invitation.covered, let plan = MemberPlan.ownPlan, let days = policy.historyDays, review.isShortened(policy) {
+            } else if let plan = MemberPlan.ownPlan, let days = policy.historyDays, review.isShortened(policy) {
                 LabeledContent("Your plan", value: "\(plan), last \(days) days")
                 MemberPlanLink(limit: .history)
             }

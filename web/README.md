@@ -496,7 +496,8 @@ public page with a waitlist at `/business`, approval at `/admin/businesses`,
 and for each approved business its collections, invitations, people, messages, surveys, API
 (`/v1/`) and webhooks. It has its own database role, secret and phone contract:
 [`docs/business.md`](../docs/business.md). `scripts/business-demo.sh` runs it
-with made-up people. `lib/business.integration.test.ts` also needs
+with made-up people. `WEB_STRIPE_KEY` adds paying for a plan through Stripe, in
+its test mode ("Payments" there; `lib/billing.integration.test.ts`). `lib/business.integration.test.ts` also needs
 `BUSINESS_APP_DATABASE_URL`.
 
 ### AI assistants (OAuth)

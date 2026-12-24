@@ -413,7 +413,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   Their preview in Messages is one fixed image and title, and never names a
   person, a message or a type of data.
 - **An invitation is a user and a token of its own, and never the owner's.**
-  Settings → Request data (`RequestDataView.swift`, `server/ingest/invitations.go`,
+  Settings → Request data, also reached from Share with someone (`RequestDataView.swift`, `server/ingest/invitations.go`,
   `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
   setup link, or a one-time link. `PULS_TOKEN` can write as anyone, so the phone's own token never
   goes into a link. `mayInvite` decides both who is told of the feature and who
@@ -452,7 +452,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   no answer from the server may undo them. Being covered by a business lifts the
   plan's limits for that connection only, never the app's. Check-ins carry
   counts and dates, never values, and iOS hides read denial, so a silent type is
-  a hint. The app never shows a business's plan or price.
+  a hint. The app never shows a business's plan or price, or that one pays.
 - **PulsHealth Share shares files, not state, with PulsHealth.** Its target compiles
   the membership, reminder, scanner and design files of `PulsHealth/Sources`
   (listed in `project.yml`); each app has its own `AppModel`, `MemberPlan`,
@@ -666,6 +666,20 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   before it, and an account made for a business can pair no iPhone. Teammates are
   accounts too, made and removed only through the owner-checked functions in `038`. The privacy
   policy lists what is stored: change them together.
+
+- **A paid plan is whatever Stripe says, and a free one is never touched**
+  (`docs/business.md` "Payments", `web/lib/business/billing.ts`, `stripe.ts`,
+  `049_business_billing.sql`). Events only make the viewer ask Stripe again;
+  never act on an event's content, and pass the time the question was asked, which
+  keeps an older answer from replacing a newer one. Only
+  `business.apply_subscription`, as `web_app`, sets a paying business's plan and
+  `ends_at` (30 days after a first failed payment, the paid period's end after a
+  cancellation); `business_app` may read `billing` and write nothing there. A
+  business with `billing = 'free'` is never charged, limited or ended by it.
+  `LIVE_PAYMENTS` stays false until the terms name the seller and the price.
+  Prices live in `plans.ts`; `scripts/stripe-setup.mjs` copies them to Stripe, and
+  a price keeps its plan in its metadata because the lookup key moves on. The
+  iPhone apps and the join page never show a plan, price or payment.
 
 - **AI assistants connect over OAuth, and the token decides whose data.**
   In accounts mode, with `PULS_MCP_OAUTH_SECRET` and `PULS_MCP_URL` set,

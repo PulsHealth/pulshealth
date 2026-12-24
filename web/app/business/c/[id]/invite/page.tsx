@@ -7,7 +7,7 @@ import { ApproveSwitch } from "@/components/business/ApproveSwitch";
 import { Console } from "@/components/business/Frame";
 import { ListedChoice } from "@/components/business/ListedChoice";
 import { param } from "@/lib/accounts/messages";
-import { coverage, isOpenToAll, isOver, listInvites } from "@/lib/business/collections";
+import { coverage, isOpenToAll, isOver, listInvites, needsPlan } from "@/lib/business/collections";
 import { KNOWN_ASKS } from "@/lib/business/definition";
 import { read, requireCollectionPage } from "@/lib/business/staff";
 import { displayCode } from "@/lib/business/tokens";
@@ -35,6 +35,13 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
     return (
       <Console org={org} collections={collections} current={c} tab="invite">
         <p className="biz-msg">This collection is closed. <Link className="biz-link" href="/business/new">Create a new one</Link></p>
+      </Console>
+    );
+  }
+  if (needsPlan(org)) {
+    return (
+      <Console org={org} collections={collections} current={c} tab="invite">
+        <p className="biz-msg">Choose a plan, and you can invite people. <Link className="biz-link" href="/business/settings/plan">See the plans</Link></p>
       </Console>
     );
   }

@@ -23,6 +23,10 @@ final class InvitationScreensTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Northside Strength")).firstMatch
     }
 
+    private func says(_ text: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
     private func capture(_ app: XCUIApplication, _ name: String) {
         Thread.sleep(forTimeInterval: 1) // Let a transition finish first.
         let picture = XCTAttachment(screenshot: app.screenshot())
@@ -34,6 +38,9 @@ final class InvitationScreensTests: XCTestCase {
         open("PREVIEWGYM", in: app)
         XCTAssertTrue(app.staticTexts["Share your training with your coach"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["invitation.agreement"].isHittable, "Continue never shows without what it agrees to")
+        app.swipeUp()
+        XCTAssertFalse(says("Covered by", in: app).exists)
+        app.swipeDown()
         capture(app, "Invitation from a gym")
         app.buttons["invitation.continue"].tap()
 
@@ -58,6 +65,7 @@ final class InvitationScreensTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["What you share"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Northside Strength"].exists)
         capture(app, "What you share")
+        XCTAssertFalse(says("Covered by", in: app).exists, "nobody is told who pays")
         for _ in 0..<5 where !app.buttons["Pause"].isHittable { app.swipeUp() }
         app.buttons["Pause"].tap()
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
