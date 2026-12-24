@@ -505,6 +505,41 @@ told whether you allow them. A reminder can name your server or the business and
 the date data last arrived. It never names a health data type or a reading, and
 it does not name a study.
 
+## PulsHealth Share
+
+PulsHealth Share is a separate, free app for people whom a coach, a team, a
+business or a study invited. Everything here about
+[businesses](#pulshealth-for-businesses), the camera, reminders and what stays on
+the iPhone applies to it too. It has no export, no account and no server of your
+own.
+
+- **Before you join**, the app asks our server which businesses and studies chose
+  to be listed on its first screen, and what the invitation you open says. It
+  sends nothing about you.
+- **Your readings and your answers to surveys** go from your iPhone straight to
+  the server of the business or study. We never receive them. We learn that you
+  answered a survey and when, not what you answered.
+- **Questions after something happens.** A business can have the app ask you
+  something after a workout, a short night, some days without a workout or a new
+  reading, or give you a card to fill in at any time. Your iPhone notices these
+  itself, only from data that you share with that business. Your answer goes to
+  the business's server with the time and kind of what it is about, such as a run
+  this morning. We are not told that you were asked, or that you answered.
+- **Messages.** We store what a business writes to you, so that the app can fetch
+  it. You can't reply in the app, and nobody is told whether you read a message.
+- **On your iPhone**, the app keeps the messages and the questions. It keeps an
+  answer only until the business's server has it. That file is protected and
+  excluded from backups like the rest, and goes when you remove the connection.
+  For a question about a workout, a night or a reading, it also keeps when that
+  was and the kind of workout, until you answer or the question closes, a day or
+  two later.
+- **Notifications** say that something new is there, not what. The exception is a
+  question that the business lets your iPhone show and take an answer to on the
+  lock screen. In iOS's notification settings, Show Previews hides that text while
+  the iPhone is locked. The iPhone makes
+  them itself when it checks in, or ahead of time for a survey. They are not push
+  notifications.
+
 ## Health data and Apple's rules
 
 PulsHealth does not use HealthKit data for advertising, marketing, or
@@ -745,7 +780,8 @@ opens the form), or the developer invites you. What happens to your data:
 ## PulsHealth for businesses
 
 Businesses can join a waitlist, and we approve each one by hand. Joining a
-business's collection needs version 2.7 of the app or later.
+business's collection needs PulsHealth Share, or version 2.7 or later of the
+PulsHealth app.
 
 - **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
   store your email address, the name you give, the rough number of people, and
