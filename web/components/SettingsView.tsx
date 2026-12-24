@@ -64,7 +64,7 @@ export function SettingsView({ profile, user }: { profile: Profile; user: User }
             </label>;
           })}
         </div>
-        <p style={{ fontSize: 12.5, color: "var(--muted)" }}>Distance, speed, pace, elevation, and gait lengths follow the measurement system. Nutrition uses grams and milligrams; heart rate, durations, percentages, and other specialized readings keep their standard units.</p>
+        <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 12 }}>Distance, speed, pace and elevation follow the measurement system. Other readings keep their standard unit.</p>
       </section>
 
       <section style={{ marginTop: 24 }}>

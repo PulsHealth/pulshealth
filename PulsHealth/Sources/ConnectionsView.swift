@@ -52,7 +52,7 @@ struct ConnectionsView: View {
                 NavigationLink(value: SyncRoute.contribution(enrollment.id)) {
                     let status = ConnectionPresentation.sharing(enrollment, running: model.sharing.running.contains(enrollment.id), enabled: model.sharing.isEnabled(enrollment.id))
                     ConnectionRow(title: enrollment.request.title, ownership: DataRequest.given(enrollment.request.organizer).map { "Managed by \($0)" } ?? DataRequest.noName,
-                                  detail: enrollment.lastReceived.map { "Last receipt \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "\(enrollment.metrics.count) metrics · \(enrollment.request.mode == "once" ? "One time" : "Ongoing")",
+                                  detail: enrollment.lastReceived.map { "Last received \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "\(enrollment.metrics.count) metrics · \(enrollment.request.mode == "once" ? "One time" : "Ongoing")",
                                   status: status.label, symbol: status.symbol)
                 }
             }

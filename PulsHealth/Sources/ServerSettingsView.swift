@@ -109,7 +109,7 @@ struct ServerSettingsView: View {
             Button("Create Account & Join Waitlist") { openSheet(on: PulsHealthDatabase.signUpURL) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("PulsHealth hosting is currently full. Create an account request to join the waitlist. We’ll email you when a spot is available so you can finish setting up your account.")
+            Text("The PulsHealth server is full right now. Create an account to join the waitlist, and we’ll email you when there is room.")
         }
         .codeScanner(isPresented: $showScanner) { receive($0) }
     }
@@ -180,7 +180,7 @@ struct ServerSettingsView: View {
             // goes first, so it cannot be missed, with where it leads.
             Section {
                 Label {
-                    Text("Your PulsHealth account sent this iPhone its pairing code. Tap \(applyTitle) to continue.")
+                    Text("Your PulsHealth account is ready. Tap \(applyTitle) to continue.")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
@@ -200,7 +200,7 @@ struct ServerSettingsView: View {
                 Text("Signed In")
             }
             applySection(disabled: signedIn.validatedURL == nil) {
-                Text("No Health data is uploaded until you apply your selection. Testing the connection only asks the server what it supports.")
+                Text("Nothing is sent until you choose your data and tap Apply.")
             }
         } else if !isAdding, model.usesPulsHealthDatabase {
             Section {
@@ -237,7 +237,7 @@ struct ServerSettingsView: View {
                     Text(signInProblem).font(.caption).foregroundStyle(.red)
                 }
             } footer: {
-                Text("Sign in and tap Connect this iPhone in the browser. Then add the server and review your selection on the Connections tab.")
+                Text("Sign in, then tap Connect this iPhone.")
             }
         }
     }

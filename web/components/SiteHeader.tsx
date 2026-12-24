@@ -10,6 +10,7 @@ import { GitHubIcon } from "./GitHubIcon";
 const links = [
   { label: "Dashboard", href: "/" },
   { label: "Knowledge Base", href: "https://pulshealth.com/knowledge-base/" },
+  { label: "Examples", href: "https://pulshealth.com/examples/" },
   { label: "Docs", href: "https://pulshealth.com/docs/" },
   { label: "Consulting", href: "https://pulshealth.com/consulting/" },
 ];

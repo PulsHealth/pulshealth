@@ -112,7 +112,7 @@ struct PendingChangesBar: View {
             Button("Apply & Start Sync") { apply() }
             Button("Not Yet", role: .cancel) {}
         } message: {
-            Text("A large backfill can take a while. Keep PulsHealth open and your iPhone unlocked and plugged in for the best progress. If interrupted, syncing resumes from saved progress. Follow progress on the Connections tab.")
+            Text("Sending a long history can take a while. It goes fastest with PulsHealth open and your iPhone unlocked and plugged in. If it stops, it continues where it left off.")
         }
     }
 

@@ -67,8 +67,7 @@ export function WebAppPreview() {
             <div className={styles.chartHeading}><h4>{selected.title}</h4><span>Last 7 days</span></div>
             <div key={metric} className={styles.bars} role="img" aria-label={`${selected.title}. ${days.map((day, index) => `${day}: ${selected.format(selected.values[index])}`).join(", ")}`}>
               {selected.values.map((value, index) => <div className={styles.barColumn} key={days[index]}>
-                <span className={styles.barValue}>{selected.format(value)}</span>
-                <div className={styles.barTrack}><i style={{ height: `${value / Math.max(...selected.values) * 90}%`, animationDelay: `${index * 65}ms` }} /></div>
+                <div className={styles.barTrack}><span className={styles.barValue}>{selected.format(value)}</span><i style={{ height: `${value / Math.max(...selected.values) * 85}%`, animationDelay: `${index * 65}ms` }} /></div>
                 <span className={styles.day}>{days[index]}</span>
               </div>)}
             </div>

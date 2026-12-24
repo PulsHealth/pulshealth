@@ -32,7 +32,7 @@ const consultingConfig: FormDialogConfig = {
     },
     {
       id: "company",
-      label: "Organisation",
+      label: "Organization",
       type: "text",
       placeholder: "If there is one (optional)",
       required: false,

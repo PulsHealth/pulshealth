@@ -75,7 +75,7 @@ actor CollectionTransport: SyncTransport {
         let (body, response) = try await session.data(for: request)
         guard enabled else { throw CancellationError() }
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw TransportError.serverError(status: (response as? HTTPURLResponse)?.statusCode ?? 500, body: "Contribution upload was not accepted. Check sharing status.")
+            throw TransportError.serverError(status: (response as? HTTPURLResponse)?.statusCode ?? 500, body: "The server did not accept the data.")
         }
         struct Receipt: Decodable { var batchID: UUID; var digest: String }
         let receipt = try JSONDecoder().decode(Receipt.self, from: body)

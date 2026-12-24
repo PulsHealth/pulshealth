@@ -131,7 +131,7 @@ export default function SelfHostingPage() {
               <p className="mt-4 rounded-lg border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
                 Would rather not run it yourself?{" "}
                 <a href={SIGNUP_URL} className="font-medium text-brand underline-offset-4 hover:underline">
-                  The PulsHealth database
+                  The PulsHealth server
                 </a>{" "}
                 is the same stack, hosted for you.
               </p>

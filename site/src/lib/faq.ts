@@ -20,16 +20,16 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Do I need a domain, a VPN or Tailscale?",
-    a: "Not with the PulsHealth database: you connect the app to your account and that is all. For your own database, also no: on the same Wi-Fi the phone can sync to your database over plain HTTP; the app allows that for local-network addresses only. From anywhere else you need HTTPS, which means a TLS proxy or a VPN such as Tailscale in front of the ingest port.",
+    a: "Not with the PulsHealth server: you connect the app to your account and that is all. For your own database, also no: on the same Wi-Fi the phone can sync to your database over plain HTTP; the app allows that for local-network addresses only. From anywhere else you need HTTPS, which means a TLS proxy or a VPN such as Tailscale in front of the ingest port.",
   },
   {
     q: "Where does my data go?",
-    a: "Regular sync goes to the database you set up in the app. One-time requests can send an export to another destination you approve. If it is your own, the developer receives nothing. If it is the PulsHealth database, we store your data there under your account, use it only to show it back to you and to the assistants you connect, never sell it or use it for advertising, and remove stored records through account deletion. The operator and disclosed service providers can process hosted data; hosting is not end-to-end encrypted. Exploring stays on your phone; an ordinary export leaves only when you share it. The app has zero third-party dependencies and no analytics SDK.",
+    a: "Regular sync goes to the database you set up in the app. One-time requests can send an export to another destination you approve. If it is your own, the developer receives nothing. If it is the PulsHealth server, we store your data there under your account, use it only to show it back to you and to the assistants you connect, never sell it or use it for advertising, and remove stored records through account deletion. The operator and disclosed service providers can process hosted data; hosting is not end-to-end encrypted. Exploring stays on your phone; an ordinary export leaves only when you share it. The app has zero third-party dependencies and no analytics SDK.",
     home: true,
   },
   {
     q: "Which AI can I connect?",
-    a: "Any AI agent that speaks MCP: PulsHealth ships an MCP server, so Claude, ChatGPT, Cursor, Qwen and other MCP clients can read your data. On the PulsHealth database, add it as a connector, sign in and allow access; on your own database, run the MCP server that ships with the stack. ChatGPT can also use the product API as a custom GPT Action. Either way the assistant can read your data and change nothing. The AI guide in the documentation has the steps for each client.",
+    a: "Any AI agent that speaks MCP: PulsHealth ships an MCP server, so Claude, ChatGPT, Cursor, Qwen and other MCP clients can read your data. On the PulsHealth server, add it as a connector, sign in and allow access; on your own database, run the MCP server that ships with the stack. ChatGPT can also use the product API as a custom GPT Action. Either way the assistant can read your data and change nothing. The AI guide in the documentation has the steps for each client.",
     home: true,
   },
   {

@@ -24,7 +24,7 @@ export default async function DataPage() {
     <>
       <PageHeader
         title="All Data"
-        subtitle="HealthKit quantity, category, and workout data with supported viewer pages, grouped the way Apple Health organizes it."
+        subtitle="Every type you can open here, grouped the way Apple Health does."
         right={
           <div className="chip">
             {formatCompact(totalRows)} samples · {withData}/{BROWSABLE_CATALOG.length} types

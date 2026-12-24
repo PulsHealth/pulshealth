@@ -144,12 +144,13 @@ export function TrendChart({
       return { y: sy(val), val };
     });
 
-    // About six x labels across the visible window, inside the plot.
+    // About six x labels across the visible window, fewer where they would touch.
     const m = vis.length;
-    const labelEvery = Math.max(1, Math.round(m / 6));
+    const maxLabels = Math.max(2, Math.min(7, Math.floor(innerW / 62)));
+    const labelEvery = Math.max(1, Math.round(m / 6), Math.ceil(m / maxLabels));
     const xlabels = vis
       .map((p, i) => ({ i: from + i, x: sx(p.t), t: p.t }))
-      .filter((d, i) => (i % labelEvery === 0 || i === m - 1) && d.x >= PAD.left && d.x <= w - PAD.right);
+      .filter((d, i) => (m - 1 - i) % labelEvery === 0 && d.x >= PAD.left && d.x <= w - PAD.right);
 
     const barW = isBar ? Math.max(2, (innerW * bucketMs) / spanOf(domain) * 0.62) : 0;
     const base = sy(isBar ? 0 : lo);
@@ -436,7 +437,7 @@ export function TrendChart({
           ) : zoomed ? (
             <span style={{ color: "var(--faint)" }}>Showing {windowText}</span>
           ) : (
-            <span style={{ color: "var(--faint)" }}>Hover, tap or use the arrow keys for a value · scroll or pinch to zoom</span>
+            <span style={{ color: "var(--faint)" }}>Select a point. Scroll or pinch to zoom.</span>
           )}
         </div>
         {zoomed && (
