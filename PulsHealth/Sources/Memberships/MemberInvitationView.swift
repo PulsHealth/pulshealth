@@ -386,11 +386,12 @@ struct MemberItems<Row: View>: View {
     @ViewBuilder let row: (MemberInvitation.Item) -> Row
 
     var body: some View {
-        // A choice among many is not hidden in a category.
-        let choices = items.filter(\.optional)
+        // A choice among many is not hidden in a category. Routes have their
+        // place below Workouts.
+        let choices = items.filter { $0.optional && !$0.isRoutes }
         let staysInSight = choices.count <= 3 && items.count > TypeRows<MemberInvitation.Item, Row>.longest
         if staysInSight { ForEach(choices) { row($0) } }
-        TypeRows(items: staysInSight ? items.filter { !$0.optional } : items, type: \.type, name: \.name, row: row)
+        TypeRows(items: staysInSight ? items.filter { !$0.optional || $0.isRoutes } : items, type: \.type, row: row)
     }
 }
 

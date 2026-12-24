@@ -97,7 +97,7 @@ struct LinkDataSection: View {
             if review.items.isEmpty {
                 Text("Nothing this iPhone can send.").foregroundStyle(.secondary)
             }
-            TypeRows(items: review.items, type: \.id, name: \.name, isOn: { review.includes($0.id) }) { item in
+            TypeRows(items: review.items, type: \.id, isOn: { review.includes($0.id) }) { item in
                 Toggle(isOn: Binding(
                     get: { review.includes(item.id) },
                     set: { included in edit { $0.set(item.id, included: included) } }
@@ -113,7 +113,7 @@ struct LinkDataSection: View {
                     )) {
                         LinkDataRow(
                             icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
-                            name: "GPS routes", detail: "Where each workout took place, which can show where you live")
+                            name: "GPS routes", detail: "GPS maps")
                     }
                 }
             }
@@ -140,70 +140,46 @@ struct LinkDataRow: View {
     }
 }
 
-/// A row for each type, or, when there are many, something shorter that leads
-/// to all of them.
+/// A row for each type, or, when there are many, a row for each category that
+/// opens to its types.
 struct TypeRows<Item: Identifiable, Row: View>: View {
     /// More than this is a list nobody reads.
     static var longest: Int { 12 }
 
     let items: [Item]
     let type: (Item) -> String
-    let name: (Item) -> String
     /// False for one that was switched off, so a closed category says so.
     var isOn: (Item) -> Bool = { _ in true }
     @ViewBuilder let row: (Item) -> Row
-
-    /// The three designs to pick from; two of them go once one is picked.
-    private var design: Int { UserDefaults.standard.integer(forKey: "PulsListDesign") }
 
     private struct Category: Identifiable {
         let group: HealthTypeDescriptor.Group
         let items: [Item]
         let types: Int
-        let typesOn: Int
+        let count: String
         var id: String { group.key }
-        var count: String { (typesOn < types ? "\(typesOn) of " : "") + "\(types) \(types == 1 ? "type" : "types")" }
     }
 
     private var categories: [Category] {
         let byGroup = Dictionary(grouping: items) { HealthTypeCatalog.descriptor(for: type($0))?.group ?? .other }
         return HealthTypeDescriptor.Group.inOrder.compactMap { group in
+            guard let items = byGroup[group] else { return nil }
             // An average and a maximum of one type are one type.
-            byGroup[group].map {
-                Category(group: group, items: $0, types: Set($0.map(type)).count, typesOn: Set($0.filter(isOn).map(type)).count)
-            }
+            let types = Set(items.map(type)).count, on = Set(items.filter(isOn).map(type)).count
+            return Category(
+                group: group, items: items, types: types,
+                count: (on < types ? "\(on) of " : "") + "\(types) \(types == 1 ? "type" : "types")")
         }
     }
 
     var body: some View {
         if items.count <= Self.longest {
             ForEach(items) { row($0) }
-        } else if design == 3 {
-            ForEach(items.prefix(4)) { row($0) }
-            NavigationLink("See all \(Set(items.map(type)).count) types") {
-                List {
-                    ForEach(categories) { category in
-                        Section(category.group.rawValue) { ForEach(category.items) { row($0) } }
-                    }
-                }
-                .navigationTitle("What they get")
-                .navigationBarTitleDisplayMode(.inline)
-            }
-            .foregroundStyle(.tint)
-            .accessibilityIdentifier("items.all")
         } else {
             ForEach(categories) { category in
-                if category.items.count == 1 {
-                    row(category.items[0])
-                } else if design == 2 {
-                    NavigationLink {
-                        List { ForEach(category.items) { row($0) } }
-                            .navigationTitle(category.group.rawValue)
-                            .navigationBarTitleDisplayMode(.inline)
-                    } label: {
-                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.rawValue, detail: names(category))
-                    }
-                    .accessibilityIdentifier("items.\(category.id)")
+                if category.types == 1 {
+                    // Workouts, with their routes right below.
+                    ForEach(category.items) { row($0) }
                 } else {
                     DisclosureGroup {
                         ForEach(category.items) { row($0) }
@@ -215,14 +191,6 @@ struct TypeRows<Item: Identifiable, Row: View>: View {
                 }
             }
         }
-    }
-
-    /// The first two by name, and how many more.
-    private func names(_ category: Category) -> String {
-        var seen = Set<String>()
-        let names = category.items.filter { seen.insert(type($0)).inserted }.map(name)
-        guard names.count > 3 else { return names.formatted(.list(type: .and)) }
-        return "\(names[0]), \(names[1]) and \(names.count - 2) more"
     }
 }
 

@@ -232,7 +232,7 @@ final class PreviewBusiness: URLProtocol {
                 "id": "col_gym", "title": "Share your training with your coach",
                 "items": [
                     item("HKWorkoutTypeIdentifier", "Workouts", "With heart rate and splits"),
-                    item("routes", "Workout routes", "Maps, including near your home", optional: true),
+                    item("routes", "Workout routes", "GPS maps", optional: true),
                     item("HKQuantityTypeIdentifierBodyMass", "Body Weight", "Each time you weigh in"),
                     item("daily:HKQuantityTypeIdentifierStepCount", "Steps", "One total a day"),
                 ],
@@ -251,7 +251,7 @@ final class PreviewBusiness: URLProtocol {
             if type.identifier == HealthTypeCatalog.workoutIdentifier {
                 return [
                     item(type.identifier, type.displayName, "With heart rate and splits"),
-                    item("routes", "Workout routes", "GPS maps, including near home", optional: true),
+                    item("routes", "Workout routes", "GPS maps", optional: true),
                 ]
             }
             return type.kind == .quantity && type.estimatedSamplesPerDay > 100

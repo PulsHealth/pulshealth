@@ -24,7 +24,7 @@ struct RequestedDataSection: View {
 
     var body: some View {
         Section("What it asks for") {
-            TypeRows(items: items, type: \.type, name: \.name, isOn: { $0.isNeeded || includes($0.id) }) { item in
+            TypeRows(items: items, type: \.type, isOn: { $0.isNeeded || includes($0.id) }) { item in
                 if item.isNeeded {
                     row(item, detail: "\(item.detail), needed to join").accessibilityElement(children: .combine)
                 } else {
