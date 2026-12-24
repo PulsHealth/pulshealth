@@ -225,6 +225,7 @@ struct CollectionReviewFixtureView: View {
             metrics: [
                 CollectionMetric(type: "HKCategoryTypeIdentifierSleepAnalysis", function: "raw", required: true),
                 CollectionMetric(type: "HKQuantityTypeIdentifierRestingHeartRate", function: "average", required: false),
+                CollectionMetric(type: "HKQuantityTypeIdentifierRespiratoryRate", function: "average", required: false, interval: .month),
             ],
             version: 1, status: "open", listing: "private", startAt: milliseconds(today),
             endAt: hasNoEnd ? CollectionRequest.noEnd : milliseconds(end))
