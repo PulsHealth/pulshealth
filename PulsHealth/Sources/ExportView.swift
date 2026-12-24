@@ -116,10 +116,8 @@ struct ExportView: View {
     /// Workouts are their own thing to export: one row that says what is in.
     private var workoutsRow: some View {
         let draft = model.export.draft
-        let extras = [
-            draft.includeWorkoutRoutes ? "routes" : nil,
-            draft.includeWorkoutEnhancedData ? "heart rate and laps" : nil,
-        ].compactMap { $0 }
+        let extras = (draft.includeWorkoutRoutes ? ["routes"] : [])
+            + (draft.includeWorkoutEnhancedData ? ["heart rate", "laps"] : [])
         let included = draft.types.contains(HealthTypeCatalog.workoutIdentifier)
         return HStack(spacing: 14) {
             TypeIcon(symbol: "figure.run", color: .teal, size: .small)
@@ -333,23 +331,25 @@ struct ExportView: View {
                     .font(.title3.weight(.semibold))
                 Text("\(model.export.draft.format.title)\(model.export.draft.zipped ? " · ZIP" : "") · \(model.export.draft.rangeLabel())")
                     .font(.subheadline).foregroundStyle(.secondary)
-                Text("\(model.exportSelection.typeCount) raw types · \(model.exportSelection.aggregateCount) aggregates")
-                    .font(.caption).foregroundStyle(.secondary)
             }
             .padding(.vertical, 6)
-        }
-        CardSection("Progress") {
             ProgressBanner(
                 title: progress.phase.label,
                 subtitle: progress.currentType.map {
                     HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0
-                } ?? "Working on your data",
+                } ?? "",
                 reservesSubtitleSpace: true,
                 fraction: nil)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+            // Always here, so Cancel Export below never moves.
+            let started = progress.rowsWritten > 0
+            // Not a lazy grid: a list measures one too short at first.
+            let tiles = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            tiles {
                 StatTile(label: model.export.draft.format == .csv && model.export.draft.csvOptions.layout == .dailySummary
-                         ? "Records processed" : "Rows written", value: progress.rowsWritten.formatted())
-                StatTile(label: "File size", value: Int(progress.bytesWritten).byteString)
+                         ? "Records processed" : "Rows written", value: started ? progress.rowsWritten.formatted() : "–")
+                StatTile(label: "File size", value: started ? Int(progress.bytesWritten).byteString : "–")
             }
         }
         Section {
@@ -532,11 +532,15 @@ private struct ExportDetailsView: View {
         List {
             Section("Chosen") {
                 LabeledContent("Range", value: finished.rangeLabel)
-                LabeledContent("Data types", value: "\(selection.types.count)")
+                let rawTypes = selection.types.subtracting([HealthTypeCatalog.workoutIdentifier])
+                if !rawTypes.isEmpty {
+                    LabeledContent("Raw Samples", value: "\(rawTypes.count)")
+                }
                 if !selection.aggregates.isEmpty {
                     LabeledContent("Aggregates", value: "\(selection.aggregates.count)")
                 }
                 if selection.types.contains(HealthTypeCatalog.workoutIdentifier) {
+                    LabeledContent("Workouts", value: "Included")
                     if selection.includeWorkoutRoutes { LabeledContent("Workout route", value: "Included") }
                     if selection.includeWorkoutEnhancedData {
                         LabeledContent("Heart rate, speed and laps", value: "Included")

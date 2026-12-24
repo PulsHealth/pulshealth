@@ -276,7 +276,7 @@ struct ConnectionSyncSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Sync") {
+            Section {
                 DatePicker(
                     // "Sync", not "Export": the Export tab has its own time
                     // range, and this date is not it.
