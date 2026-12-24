@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,11 +57,11 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPrivacy: () -> Unit) {
         app.scope.launch { app.sync.sync(SyncReason.MANUAL) }
     }
 
+    var askedAt by rememberSaveable { mutableLongStateOf(0) }
     val permissions = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
-        granted ->
-        if (granted.isEmpty()) {
-            // Refused twice, Android no longer shows its screen and answers at
-            // once; its settings are then the only way left.
+        // Refused twice, Android no longer shows its screen and answers at
+        // once; its settings are then the only way left.
+        if (System.currentTimeMillis() - askedAt < 1_000) {
             context.startActivity(
                 Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
                     .putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName),
@@ -69,7 +70,10 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPrivacy: () -> Unit) {
             sync()
         }
     }
-    val allow = { permissions.launch(HealthConnectSource.permissions) }
+    val allow = {
+        askedAt = System.currentTimeMillis()
+        permissions.launch(HealthConnectSource.permissions)
+    }
 
     var askedRoute by rememberSaveable { mutableStateOf<String?>(null) }
     val route = rememberLauncherForActivityResult(ExerciseRouteRequestContract()) { path ->

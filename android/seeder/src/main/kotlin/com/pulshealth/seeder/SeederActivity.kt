@@ -12,21 +12,28 @@ import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseLap
 import androidx.health.connect.client.records.ExerciseRoute
+import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Mass
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.reflect.KClass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /**
  * A button for each thing a health app does to its records. From a script:
@@ -45,6 +52,7 @@ class SeederActivity : ComponentActivity() {
         "runs" to ("Add 3 runs with maps" to { addRuns() }),
         "edit" to ("Edit a weight and a run" to { edit() }),
         "delete" to ("Delete a weight" to { delete() }),
+        "dump" to ("Write all records to a file" to { dump() }),
         "auto" to ("Add a weight from 5 years ago" to { addWeights(count = 1, firstDaysAgo = 1_826) }),
     )
 
@@ -170,6 +178,32 @@ class SeederActivity : ComponentActivity() {
         client.insertRecords(listOf(weight(2, 99.9, version)))
         client.insertRecords(listOf(run(3, "Renamed run", version)))
         return "edited"
+    }
+
+    /** What Health Connect holds, for a script to compare with a server. */
+    private suspend fun dump(): String {
+        val lines = all(WeightRecord::class).map {
+            JSONObject().put("type", "WeightRecord").put("start", it.time.toEpochMilli())
+                .put("end", it.time.toEpochMilli()).put("offset", it.zoneOffset?.totalSeconds)
+                .put("kilograms", it.weight.inKilograms)
+        } + all(ExerciseSessionRecord::class).map {
+            JSONObject().put("type", "ExerciseSessionRecord").put("start", it.startTime.toEpochMilli())
+                .put("end", it.endTime.toEpochMilli()).put("offset", it.startZoneOffset?.totalSeconds)
+                .put("title", it.title).put("laps", it.laps.size)
+                .put("points", (it.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute?.route?.size ?: 0)
+        }
+        File(getExternalFilesDir(null), "records.jsonl").writeText(lines.joinToString("\n"))
+        return "${lines.size} records written"
+    }
+
+    private suspend fun <T : Record> all(type: KClass<T>): List<T> = buildList {
+        var page: String? = null
+        do {
+            val end = TimeRangeFilter.before(Instant.now().plus(1, ChronoUnit.DAYS))
+            val response = client.readRecords(ReadRecordsRequest(type, end, pageToken = page))
+            addAll(response.records)
+            page = response.pageToken
+        } while (!page.isNullOrEmpty())
     }
 
     private suspend fun delete(): String {

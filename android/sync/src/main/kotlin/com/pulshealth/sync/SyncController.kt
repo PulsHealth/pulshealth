@@ -1,6 +1,7 @@
 package com.pulshealth.sync
 
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.records.ExerciseRoute
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HttpRecordsServer
@@ -168,6 +169,8 @@ class SyncController(context: Context, private val clientVersion: String) {
         problem: SyncProblem?,
         detail: String?,
     ) = withContext(Dispatchers.IO) {
+        // Counts only; e2e/run.py reads this line.
+        Log.i("PulsSync", "${reason.wire}: sent ${report.sent}, deleted ${report.deleted}, problem ${problem?.name}")
         database.add(
             server,
             RunEntry(
