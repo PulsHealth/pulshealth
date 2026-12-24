@@ -35,7 +35,7 @@ export async function PublicFrame({ children }: { children: React.ReactNode }) {
       <footer className="biz-footer">
         <nav aria-label="More">
           <Link href="/business/docs">Developers</Link>
-          <Link href="/business/link">Free link</Link>
+          <a href="https://pulshealth.com/link-builder/">Free link</a>
           <Link href="/business/terms">Terms</Link>
           <Link href="/business/data-agreement">Data agreement</Link>
           <a href="https://pulshealth.com/privacy">Privacy</a>
