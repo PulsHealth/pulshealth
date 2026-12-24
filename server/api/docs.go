@@ -173,6 +173,11 @@ const productAPIDocsHTML = `<!doctype html>
       <tr><td><code>GET</code></td><td><code>/v1/samples</code></td><td><code>type</code>, <code>start=ms&amp;end=ms</code>, <code>limit?</code>, <code>offset?</code></td><td>Raw samples of one quantity or category type.</td></tr>
       <tr><td><code>GET</code></td><td><code>/v1/state-of-mind</code></td><td><code>start=ms&amp;end=ms</code></td><td>State of Mind entries: valence, labels, associations.</td></tr>
       <tr><td><code>GET</code></td><td><code>/v1/summary</code></td><td><code>range?</code> (<code>7d</code>, <code>14d</code>, <code>30d</code>, <code>90d</code>), <code>format?</code> (<code>markdown</code>, <code>json</code>)</td><td>The last N days as one short markdown page &mdash; activity, heart, sleep, workouts, body, coverage &mdash; for pasting into a chat.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/v1/readings/metrics</code></td><td></td><td>Metrics with readings from Android or another platform.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/v1/readings</code></td><td><code>metric</code>, <code>start=ms&amp;end=ms</code>, <code>limit?</code>, <code>offset?</code></td><td>Readings of one metric, not deduplicated; at most 31 days.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/v1/records</code></td><td><code>type?</code>, <code>start=ms&amp;end=ms</code>, <code>limit?</code>, <code>offset?</code></td><td>Whole items from Android or another platform: nights, workouts, weigh-ins.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/v1/records/{uuid}</code></td><td></td><td>One record with its readings and path.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/v1/platform-totals</code></td><td><code>start=ms&amp;end=ms</code></td><td>The platform's own daily totals, with the overlap between devices removed.</td></tr>
       <tr><td><code>GET</code></td><td><code>/v1/export</code></td><td><code>format</code>, <code>dataset</code>, <code>start=ms&amp;end=ms</code>, plus that dataset's filters</td><td>A whole range as a streamed CSV or JSONL download.</td></tr>
     </tbody>
   </table>

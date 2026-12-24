@@ -35,6 +35,10 @@ text.
 "the sender" mean the PulsHealth client; "the reference server" means
 `server/ingest`.
 
+Data from Android and other platforms takes a path of its own, `POST /v1/records`:
+see [`records.md`](records.md). Nothing in this document applies to it unless it
+says so.
+
 ## Contents
 
 1. [Overview](#1-overview)

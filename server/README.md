@@ -744,6 +744,9 @@ as or read for, defaulting to the seeded default user.
   declared count ≤ 100,000, all declared lines ≤ 200,000, route and series
   points ≤ 100,000 each per batch, one NDJSON line ≤ 4 MB (real lines peak
   around 400 KB).
+- `POST /v1/records` — records from Android and other platforms, which can be
+  edited and deleted at the source. Format: `docs/protocol/records.md`. They go
+  into tables of their own (`052_records.sql`), never into the Apple ones.
 - `GET /v1/stats` — per-type row counts and bounds, plus batch bookkeeping.
 - `GET /v1/digest?type=&from=&to=` — per-UTC-month `{window, rows, digest}`,
   the digest being the XOR of all sample UUID bytes; the app uses it to

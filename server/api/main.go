@@ -84,6 +84,13 @@ type apiStore interface {
 	SampleType(context.Context, string) (SampleMeta, error)
 	StreamSamples(context.Context, string, SampleMeta, SampleFilters, func(Sample) error) error
 	StreamWorkouts(context.Context, string, WorkoutFilters, func(WorkoutSummary) error) error
+	// Android and other platforms (see records.go).
+	ReadingMetrics(ctx context.Context, userID string) ([]ReadingMetric, error)
+	ReadingMetric(ctx context.Context, key string) (ReadingMetric, error)
+	StreamReadings(context.Context, string, ReadingMetric, RecordFilters, func(Reading) error) error
+	StreamRecords(context.Context, string, RecordFilters, func(Record) error) error
+	Record(ctx context.Context, userID, uuid string) (*RecordDetail, error)
+	PlatformTotals(context.Context, string, time.Time, time.Time) ([]PlatformTotal, error)
 }
 
 type Server struct {
@@ -397,6 +404,11 @@ func (s *Server) apiRoutes() []route {
 		{"GET /v1/samples", "/v1/samples", s.handleSamples, true},
 		{"GET /v1/state-of-mind", "/v1/state-of-mind", s.handleStateOfMind, true},
 		{"GET /v1/summary", "/v1/summary", s.handleSummary, true},
+		{"GET /v1/readings/metrics", "/v1/readings/metrics", s.handleReadingMetrics, true},
+		{"GET /v1/readings", "/v1/readings", s.handleReadings, true},
+		{"GET /v1/records", "/v1/records", s.handleRecords, true},
+		{"GET /v1/records/{uuid}", "/v1/records/{uuid}", s.handleRecord, true},
+		{"GET /v1/platform-totals", "/v1/platform-totals", s.handlePlatformTotals, true},
 		{"GET /v1/export", "/v1/export", s.handleExport, true},
 	}
 }

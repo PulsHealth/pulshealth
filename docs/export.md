@@ -57,6 +57,7 @@ curl -fL -H "Authorization: Bearer $PULS_API_TOKEN" -OJ \
 | `types` | `daily_metrics` only | comma-separated HealthKit identifiers |
 | `type` | `samples` only | exactly one HealthKit identifier |
 | `activityType` | `workouts` only | keep one activity type |
+| `metric` | `readings` only | one metric from `/v1/readings/metrics`; required there |
 | `user` | no | the user to export, a UUID (see *Whose data* below) |
 
 `limit` and `offset` do not apply: an export is bounded by its range, not by a
@@ -102,6 +103,11 @@ path.
 | `sleep` | `/v1/sleep/daily` | `date`, `start`, `end`, `inBedMinutes`, `asleepMinutes`, `stages.core`, `stages.deep`, `stages.rem`, `stages.unspecified`, `stages.awake`, `sources` |
 | `activity` | `/v1/activity/summary` | `date`, `moveKcal`, `moveGoalKcal`, `exerciseMin`, `exerciseGoalMin`, `standHours`, `standGoalHours`, `moveMode`, `moveTimeMin`, `moveTimeGoalMin` |
 | `state_of_mind` | `/v1/state-of-mind` | `uuid`, `date`, `timestamp`, `kind`, `valence`, `valenceClassification`, `labels`, `associations` |
+| `readings` (Android) | `/v1/readings` | `metric`, `unit`, `start`, `end`, `value`, `state`, `record`, `platform`, `app`, `deviceType`, `manufacturer`, `model` |
+| `records` (Android) | `/v1/records` | `uuid`, `type`, `start`, `end`, `startOffset`, `endOffset`, `revision`, `method`, `hasRoute`, `detail`, `unmapped`, `platform`, `app`, `deviceType`, `manufacturer`, `model` |
+
+`readings` takes one `metric` (from `/v1/readings/metrics`) and at most 31 days;
+`records` takes an optional `type`. `detail` and `unmapped` are JSON in one cell.
 
 Values follow the same rules as the JSON endpoints — epoch milliseconds for
 instants, `YYYY-MM-DD` calendar days in the selected account's reporting
@@ -173,7 +179,7 @@ with the endpoint.
 | `--dataset` | — | required |
 | `--format` | `csv` | `csv` or `jsonl` |
 | `--start`, `--end` | — | `YYYY-MM-DD` or epoch milliseconds; the range is half-open |
-| `--types`, `--type`, `--activity-type` | — | the per-dataset filters above |
+| `--types`, `--type`, `--activity-type`, `--metric` | — | the per-dataset filters above |
 | `--time-zone` | `$PULS_TIME_ZONE`, else UTC | the zone a `YYYY-MM-DD` bound is read in |
 | `--user` | `$PULS_USER_ID`, else none | the user to export; none leaves it to the server's default |
 | `-o` | standard output | write to this file |

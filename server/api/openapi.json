@@ -73,6 +73,10 @@
     {
       "name": "Export",
       "description": "Whole ranges streamed as CSV or JSONL files."
+    },
+    {
+      "name": "Records",
+      "description": "Data from Android and other platforms, apart from Apple Health's."
     }
   ],
   "paths": {
@@ -1002,7 +1006,7 @@
           "Summary"
         ],
         "summary": "Get a recent summary",
-        "description": "The last range calendar days (7d by default; ending today in the selected account's reporting zone) as one markdown page of under sixty lines, meant to be pasted into a chat that has no MCP connection: a header naming the user, the days and the zone, then a section for each kind of data that exists \u2014 activity (steps, active energy, exercise minutes, stand hours as daily means and totals), heart (resting heart rate, HRV), sleep (time asleep per night), workouts (count, total time, distance, most frequent activities), body (newest weight and body fat) \u2014 and a coverage line (last sync, days with data, and the reminder that daily figures are already deduplicated across devices). Every figure comes from the daily surfaces the other endpoints serve, never from raw samples. `format=json` returns the same numbers as a Summary object.",
+        "description": "The last range calendar days (7d by default; ending today in the selected account's reporting zone) as one markdown page of under sixty lines, meant to be pasted into a chat that has no MCP connection: a header naming the user, the days and the zone, then a section for each kind of data that exists — activity (steps, active energy, exercise minutes, stand hours as daily means and totals), heart (resting heart rate, HRV), sleep (time asleep per night), workouts (count, total time, distance, most frequent activities), body (newest weight and body fat) — and a coverage line (last sync, days with data, and the reminder that daily figures are already deduplicated across devices). Every figure comes from the daily surfaces the other endpoints serve, never from raw samples. `format=json` returns the same numbers as a Summary object.",
         "parameters": [
           {
             "$ref": "#/components/parameters/User"
@@ -1082,6 +1086,356 @@
         }
       }
     },
+    "/v1/readings/metrics": {
+      "get": {
+        "operationId": "getReadingMetrics",
+        "tags": [
+          "Records"
+        ],
+        "summary": "List metrics with Android readings",
+        "description": "The metrics that hold readings from Android or another platform. Apple Health types are in `/v1/catalog/types`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metrics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadingMetric"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/readings": {
+      "get": {
+        "operationId": "getReadings",
+        "tags": [
+          "Records"
+        ],
+        "summary": "List readings of one metric",
+        "description": "Single numbers from Android or another platform, ordered by start time, not deduplicated: a phone and a watch can both have counted the same steps. The range is `[start, end)` on the start time, at most 31 days.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "One key from `/v1/readings/metrics`, such as `heart_rate`."
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1000,
+              "maximum": 5000
+            },
+            "description": "Rows per page; larger values are clamped."
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Readings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown metric or a range over 31 days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/records": {
+      "get": {
+        "operationId": "getRecords",
+        "tags": [
+          "Records"
+        ],
+        "summary": "List records",
+        "description": "Whole items from Android or another platform (a night, a workout, a weigh-in) without their readings. Records deleted at the source are left out. At most 366 days.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Keep one platform type, such as `ExerciseSessionRecord`."
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1000,
+              "maximum": 5000
+            },
+            "description": "Rows per page; larger values are clamped."
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A range over 366 days or another invalid parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/records/{uuid}": {
+      "get": {
+        "operationId": "getRecord",
+        "tags": [
+          "Records"
+        ],
+        "summary": "Get one record",
+        "description": "One record with its readings and, for a workout, its path.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The record's `uuid`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such record, or it was deleted at the source.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/platform-totals": {
+      "get": {
+        "operationId": "getPlatformTotals",
+        "tags": [
+          "Records"
+        ],
+        "summary": "List a platform's own daily totals",
+        "description": "Health Connect's total for each local day, in which the overlap between phone and watch is already removed. The days from `start` to `end` in the user's time zone, at most 366.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Totals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlatformTotal"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
     "/v1/export": {
       "get": {
         "operationId": "exportDataset",
@@ -1089,7 +1443,7 @@
           "Export"
         ],
         "summary": "Export a dataset",
-        "description": "Streams a whole range as a file (`Transfer-Encoding: chunked`, `Content-Disposition: attachment`) instead of a JSON document. CSV opens the file with a header row; JSONL writes one JSON object per line whose keys are the same column names. Field names match the JSON endpoints; where an endpoint nests (a metric's days, a night's stages) the export flattens, repeating the identifying fields on every row and naming a nested field by its path. Ranges are capped at 31 days for samples (as `/v1/samples` is) and 366 days for every other dataset \u2014 the same cap `/v1/sleep/daily` and `/v1/state-of-mind` apply, and deliberately stricter than `/v1/metrics/daily` and `/v1/workouts`, which are bounded by a page size rather than by their range, and `/v1/activity/summary`, which is one small row per day. The `daily_metrics` and workouts datasets return the whole range (workouts newest first); `limit` and `offset` are not used here. At most 2 exports run at once, because each holds a database connection for the length of the download; over that is a 503 with `Retry-After`. An export ends after 30 minutes, and one whose client stops reading for a minute is dropped; either way the connection is aborted, so the file is a visibly failed download rather than a short one. The 30-second query limit of the other routes does not apply.",
+        "description": "Streams a whole range as a file (`Transfer-Encoding: chunked`, `Content-Disposition: attachment`) instead of a JSON document. CSV opens the file with a header row; JSONL writes one JSON object per line whose keys are the same column names. Field names match the JSON endpoints; where an endpoint nests (a metric's days, a night's stages) the export flattens, repeating the identifying fields on every row and naming a nested field by its path. Ranges are capped at 31 days for samples (as `/v1/samples` is) and 366 days for every other dataset — the same cap `/v1/sleep/daily` and `/v1/state-of-mind` apply, and deliberately stricter than `/v1/metrics/daily` and `/v1/workouts`, which are bounded by a page size rather than by their range, and `/v1/activity/summary`, which is one small row per day. The `daily_metrics` and workouts datasets return the whole range (workouts newest first); `limit` and `offset` are not used here. At most 2 exports run at once, because each holds a database connection for the length of the download; over that is a 503 with `Retry-After`. An export ends after 30 minutes, and one whose client stops reading for a minute is dropped; either way the connection is aborted, so the file is a visibly failed download rather than a short one. The 30-second query limit of the other routes does not apply.",
         "parameters": [
           {
             "$ref": "#/components/parameters/User"
@@ -1119,7 +1473,9 @@
                 "workouts",
                 "sleep",
                 "activity",
-                "state_of_mind"
+                "state_of_mind",
+                "readings",
+                "records"
               ]
             },
             "description": "Which rows to export. Each dataset's columns are the matching JSON endpoint's field names."
@@ -1146,7 +1502,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "samples only, and required there: exactly one HealthKit identifier."
+            "description": "`samples`: required, exactly one HealthKit identifier. `records`: optional, one platform type."
           },
           {
             "name": "activityType",
@@ -1156,6 +1512,15 @@
               "type": "string"
             },
             "description": "workouts only: keep one activity type."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "`readings` only, and required there: one key from `/v1/readings/metrics`."
           }
         ],
         "responses": {
@@ -2612,6 +2977,345 @@
             "examples": [
               "Europe/Berlin"
             ]
+          }
+        }
+      },
+      "ReadingMetric": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quantity",
+              "state"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "daily": {
+            "type": "string",
+            "description": "How a day is summarised: `sum`, `mean`, `last`, `max`, `duration` or `none`."
+          },
+          "first": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "last": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          }
+        }
+      },
+      "RecordSource": {
+        "type": "object",
+        "description": "What wrote a record.",
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "app": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deviceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manufacturer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Reading": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "end": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "value": {
+            "type": "number"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The state's name, for a metric of kind `state`."
+          },
+          "record": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RecordSource"
+          }
+        }
+      },
+      "ReadingsPage": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "readings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reading"
+            }
+          },
+          "nextOffset": {
+            "type": "integer"
+          }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "description": "The platform's own type name, such as `SleepSessionRecord`."
+          },
+          "start": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "end": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "startOffset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Seconds east of UTC as recorded; null when the source gave none."
+          },
+          "endOffset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "description": "How often the source changed it, counting from 1."
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/RecordSource"
+          },
+          "hasRoute": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "What else the record says, as the platform names it: exercise type, title, laps."
+          },
+          "unmapped": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "array",
+              "items": {}
+            },
+            "description": "Fields this server doesn't know yet, as `[field, start, end, value]`."
+          }
+        }
+      },
+      "RecordsPage": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            }
+          },
+          "nextOffset": {
+            "type": "integer"
+          }
+        }
+      },
+      "RecordDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Record"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "readings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "metric": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "start": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Epoch milliseconds."
+                    },
+                    "end": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Epoch milliseconds."
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "state": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The state's name, for a metric of kind `state`."
+                    }
+                  }
+                }
+              },
+              "route": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Epoch milliseconds."
+                    },
+                    "latitude": {
+                      "type": "number"
+                    },
+                    "longitude": {
+                      "type": "number"
+                    },
+                    "altitude": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "horizontalAccuracy": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "verticalAccuracy": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PlatformTotal": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "type": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "metric": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "installation": {
+            "type": "string",
+            "description": "The app installation that sent it. Two phones have a total each; never add those up."
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
           }
         }
       }

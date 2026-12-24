@@ -118,8 +118,8 @@ corrections anyone would look up.
 A deleted record disappears from every answer at once.
 
 - `keep`: the server holds on to its last content, marked as deleted at the
-  source. Android can delete old health data by itself, after 3 or 18 months, and
-  an app cannot tell that apart from a person's own deletion.
+  source. Android can be set to delete health data by itself after 3 or 18
+  months, and an app may be unable to tell that from a person's own deletion.
 - `erase`: the content, its older versions and its path are removed. Only the ID
   and times of change stay, so that a repeated upload cannot bring the record
   back. A sender that delivers to someone else, such as PulsHealth Share, MUST use

@@ -196,6 +196,18 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   devices. Anything that changes where the token can rest, removing this
   fallback included, changes `docs/privacy-policy.md`, `SECURITY.md` and the
   site's `/privacy` page with it.
+- **Android data has a path and tables of its own** (`docs/protocol/records.md`,
+  `server/ingest/records*.go`, `052_records.sql`, `server/api/records.go`). Its
+  records are edited and deleted at the source, Apple's samples never are, so
+  neither ever enters the other's tables or log, and no answer adds them up. A
+  record's UUID is made from user, store and the platform's ID (`recordUUID`,
+  pinned by a test): changing how duplicates everything stored. Uploads of one
+  store run in turn (its `data_stores` row is locked); a repeated `uploadID`
+  repeats its answer. Names and units are `docs/protocol/metrics.json` only:
+  edit it and run `scripts/gen-metrics-sql.py`; IDs and keys never change. Every
+  statement on `readings` names user, metric and time, or it opens every
+  compressed batch. A deleted record keeps its row with the ID, so that an old
+  page cannot bring it back.
 - **One type vocabulary.** `HealthTypeCatalog.swift` is the only hand-written
   list of types. `CatalogVocabularyTests` renders `docs/protocol/catalog.json`
   from it (and otherwise fails on any byte of drift), and
