@@ -105,6 +105,10 @@ final class RequestDataScreensTests: XCTestCase {
         let activity = app.buttons["Activity"].firstMatch
         for _ in 0..<5 where !activity.exists || !activity.isHittable { app.swipeUp() }
         activity.tap()
+        let steps = app.buttons["Steps"].firstMatch
+        XCTAssertTrue(steps.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !steps.isHittable { app.swipeUp() }
+        steps.tap()
         let menu = app.buttons["Steps aggregates"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
         for _ in 0..<5 where !menu.isHittable { app.swipeUp() }
@@ -112,6 +116,11 @@ final class RequestDataScreensTests: XCTestCase {
         let monthly = app.buttons["Monthly total"].firstMatch
         XCTAssertTrue(monthly.waitForExistence(timeout: 5))
         monthly.tap()
+        app.buttons["Daily total"].firstMatch.tap()
+        app.buttons["More Options…"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Steps"].waitForExistence(timeout: 5))
+        app.navigationBars["Steps"].buttons["BackButton"].tap()
+        XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
         app.navigationBars["Aggregates"].buttons["BackButton"].tap()
         XCTAssertTrue(says("one total a month", in: app).waitForExistence(timeout: 5))
 
