@@ -195,18 +195,22 @@ struct ConnectionChoice: View {
     }
 }
 struct AddConnectionView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var body: some View {
         ConnectionPage {
             NavigationLink(value: SyncRoute.server(scan: false, choice: .own)) { ConnectionChoice(title: "Your server", symbol: "server.rack") }.accessibilityLabel("Your server")
             NavigationLink(value: SyncRoute.managedDatabase) { ConnectionChoice(title: "PulsHealth server", symbol: "cloud") }.accessibilityLabel("PulsHealth server")
             NavigationLink(value: SyncRoute.share) { ConnectionChoice(title: "Share with someone", symbol: "person.2") }.accessibilityLabel("Share with someone")
         }.buttonStyle(.plain).navigationTitle("Add a connection")
+            // A large title is cut off, not wrapped, at the largest text sizes.
+            .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
     }
 }
 /// Sharing starts with a code or link from the other person. Either row takes
 /// every kind of PulsHealth code, because people cannot tell which they have.
 struct ShareWithSomeoneView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var scanning = false
     @State private var problem: String?
     var body: some View {
@@ -219,6 +223,7 @@ struct ShareWithSomeoneView: View {
         }
         .buttonStyle(.plain)
         .navigationTitle("Share with someone")
+        .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
         .codeScanner(isPresented: $scanning) { code in
             do { try model.open(code); problem = nil }
             catch { problem = error.localizedDescription }

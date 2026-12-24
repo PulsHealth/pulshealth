@@ -11,16 +11,29 @@ struct ProgressBanner: View {
     /// 0…1 for a determinate bar; nil for an indeterminate one.
     var fraction: Double?
     var onCancel: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold))
+                    Group {
+                        // The longest step names wrap at the largest text sizes.
+                        if reservesSubtitleSpace, dynamicTypeSize.isAccessibilitySize {
+                            Text(title).lineLimit(2, reservesSpace: true)
+                        } else {
+                            Text(title)
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
                     if let subtitle {
                         Group {
                             if reservesSubtitleSpace {
-                                Text(subtitle).lineLimit(2, reservesSpace: true)
+                                // An empty text gives up its reserved lines,
+                                // so a hidden one holds the height.
+                                Text(verbatim: "A\nA").hidden()
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .overlay(alignment: .topLeading) { Text(subtitle).lineLimit(2) }
                             } else {
                                 Text(subtitle)
                             }
@@ -39,12 +52,7 @@ struct ProgressBanner: View {
             if let fraction {
                 ProgressView(value: min(max(fraction, 0), 1))
             } else {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("In progress…")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                ProgressView().controlSize(.small)
             }
         }
         .padding(.vertical, 4)
