@@ -23,7 +23,7 @@ const steps = [
 
 const plans = [
   {
-    name: "Solo", people: "Up to 15 people", price: "$10", query: "up_to_15",
+    name: "Solo", people: "Up to 10 people", price: "$20", query: "up_to_10",
     points: ["See who joined and who needs help", "Your verified name and logo", "Teammates and email alerts", "API and webhooks"],
   },
   { name: "Team", people: "Up to 50 people", price: "$49", query: "up_to_50", points: ["Everything in Solo"] },
@@ -78,6 +78,18 @@ export default function BusinessPage() {
             </section>
           ))}
         </div>
+        <section className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 rounded-2xl border bg-card p-6">
+          <div className="min-w-64 flex-1">
+            <h3 className="text-xl font-semibold">Custom</h3>
+            <p className="mt-1 text-muted-foreground">Planned. Talk to us if you need:</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>Your own brand in place of ours</li>
+              <li>Servers and data managed for you</li>
+            </ul>
+          </div>
+          <p><span className="text-muted-foreground">From</span> <span className="text-3xl font-semibold tracking-tight">$500</span> <span className="text-muted-foreground">a month</span></p>
+          <Button asChild variant="outline"><a href={`${APP}/contact?about=custom`}>Contact us</a></Button>
+        </section>
         <p className="mt-8 text-muted-foreground">
           Sharing with your own server without a dashboard? <Link href="/link-builder/" className="text-brand underline-offset-4 hover:underline">Build a link</Link> for free. Looking for the app? See <Link href="/pricing/" className="text-brand underline-offset-4 hover:underline">app pricing</Link>.
         </p>

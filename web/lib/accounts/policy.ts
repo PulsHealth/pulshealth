@@ -3,7 +3,7 @@
 // every route class through it.
 
 import { APP_STORE_NOTIFICATION_PATHS } from "../appStore/paths";
-import { isPublicBusinessPath } from "../business/config";
+import { isPublicBusinessPath, STRIPE_PATH } from "../business/config";
 import { OAUTH_MACHINE_PATHS } from "../oauth/config";
 
 export type RouteClass =
@@ -21,7 +21,8 @@ export type RouteClass =
    * /api/native/profile is also a cookie-free machine endpoint: a PKCE code
    * exchange or a live bearer session, independently of OAuth configuration.
    * /v1/ is the business API (docs/business.md): an API key or a joined
-   * iPhone's token, and a 404 unless WEB_BUSINESS is on.
+   * iPhone's token, and a 404 unless WEB_BUSINESS is on. So are Stripe's
+   * signed events (/api/business/stripe), and a 404 unless payments are on.
    */
   | "oauth"
   /** Everything else: a valid session or nothing. */
@@ -51,7 +52,7 @@ export function classifyPath(pathname: string, development = false): RouteClass 
   }
   if ((APP_STORE_NOTIFICATION_PATHS as readonly string[]).includes(pathname)) return "oauth";
   if (pathname === "/api/native/profile" || pathname === "/api/native/collections" || pathname === "/api/sharing" || pathname.startsWith("/api/health/") || (OAUTH_MACHINE_PATHS as readonly string[]).includes(pathname)) return "oauth";
-  if (pathname.startsWith("/v1/")) return "oauth";
+  if (pathname.startsWith("/v1/") || pathname === STRIPE_PATH) return "oauth";
   if (isPublicBusinessPath(pathname)) return "public";
   if (pathname === "/opportunities" || /^\/collect\/[0-9a-f-]{36}$/.test(pathname)) return "public";
   if ((PUBLIC_PAGES as readonly string[]).includes(pathname)) return "public";

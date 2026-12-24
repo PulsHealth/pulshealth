@@ -20,7 +20,7 @@ export function LinkBuilder() {
     <div className="biz-cols" style={{ alignItems: "flex-start", gap: 24 }}>
       <div className="biz-panel" style={{ flex: "1 1 460px" }}>
         <h2>What to ask for</h2>
-        <AskAi onLoad={({ types, daily, workouts, routes }) => setAsked({ types, daily, workouts, routes: routes === "required" ? "optional" : routes })} />
+        <AskAi onLoad={({ types, daily, aggregates, workouts, routes }) => setAsked({ types, daily, aggregates, workouts, routes: routes === "required" ? "optional" : routes })} />
         <TypePicker value={asked} onChange={setAsked} routesRequired={false} />
       </div>
       <div className="biz-stack" style={{ flex: "1 1 360px" }}>

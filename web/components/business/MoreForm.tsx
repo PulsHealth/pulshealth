@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { askMore } from "@/app/business/actions";
 import { type Asked, NOTHING } from "@/lib/business/choose";
+import { typesOf } from "@/lib/business/definition";
 import { persons } from "@/lib/business/surveys";
 import { TypePicker } from "./TypePicker";
 
@@ -34,7 +35,7 @@ export function MoreForm({ collection, shared, people }: { collection: string; s
         <label className="biz-field"><span>Why (optional)</span><input className="biz-input" value={note} maxLength={300} placeholder="Your sleep helps me plan your rest days." onChange={(e) => setNote(e.target.value)} /></label>
         <p className="biz-soft">Each person can say no and stay connected. New people are asked when they join.</p>
         <div className="biz-row">
-          <button type="button" className="biz-btn primary" disabled={pending || more.types.length + more.daily.length === 0} onClick={send}>{pending ? "Asking…" : `Ask ${persons(people)}`}</button>
+          <button type="button" className="biz-btn primary" disabled={pending || typesOf(more).length === 0} onClick={send}>{pending ? "Asking…" : `Ask ${persons(people)}`}</button>
           {error && <p className="biz-msg error" role="alert" style={{ margin: 0 }}>{error}</p>}
         </div>
       </section>

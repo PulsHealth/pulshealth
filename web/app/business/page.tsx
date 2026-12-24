@@ -8,7 +8,7 @@ import { OrgTile } from "@/components/business/OrgTile";
 import { Avatar, Spark, StatusMark } from "@/components/business/parts";
 import { USUAL } from "@/lib/business/choose";
 import { REQUESTABLE } from "@/lib/business/definition";
-import { HOLDS, type Plan, PLANS } from "@/lib/business/plans";
+import { CUSTOM, HOLDS, type Plan, PLANS } from "@/lib/business/plans";
 import { currentStaff } from "@/lib/business/staff";
 import type { Status } from "@/lib/business/status";
 
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   description: "Collect Apple Health data from the people you work with, on your own server. See who is connected and who needs help.",
 };
 
-const PEOPLE_QUERY = { solo: "up_to_15", team: "up_to_50", organization: "51_to_1000" };
+const PEOPLE_QUERY = { solo: "up_to_10", team: "up_to_50", organization: "51_to_1000" };
 const COMPARE = [
   ["What people can share", "What their own plan allows", "Everything you ask for"],
   ["Who joined and who is connected", "Only what your server receives", "Yes"],
@@ -113,13 +113,22 @@ export default async function BusinessPage() {
                     <h3 className="name">{p.name}</h3>
                     <p className="biz-soft">{p.for}</p>
                   </div>
-                  <div className="price">{p.price}<span>a month</span></div>
+                  <div className="price">${p.monthly}<span>a month</span></div>
                   <Link className={`biz-btn block ${key === "team" ? "primary" : ""}`} href={`/business/waitlist?people=${PEOPLE_QUERY[key]}`}>Join the waitlist</Link>
                   <ul className="biz-ticks">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
                 </section>
               );
             })}
           </div>
+          <section className="biz-panel biz-custom">
+            <div>
+              <h3 className="name">{CUSTOM.name}</h3>
+              <p className="biz-soft">Planned. Talk to us if you need:</p>
+              <ul>{CUSTOM.points.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+            <div className="price"><span>From</span> {CUSTOM.price} <span>a month</span></div>
+            <Link className="biz-btn" href="/business/contact?about=custom">Contact us</Link>
+          </section>
           <p className="biz-soft" style={{ textAlign: "center" }}>Need only the data, without a dashboard? <Link className="biz-link" href="/business/link">Free links</Link> send it to your own server.</p>
           <details>
             <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>Compare with free links</summary>

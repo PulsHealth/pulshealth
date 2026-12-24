@@ -401,6 +401,17 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect((await c()).definition.types).not.toContain(HEART);
     expect((await rosa.call("GET", "/connection")).selection).toContain(SLEEP);
     expect(await refusal(theo.call("POST", "/connection/request", { id: randomUUID(), accept: false }))).toBe("410 closed");
+
+    // Another value than one a day is an item of its own, reported under its own key.
+    const weekly = `${HEART}:min:week`;
+    const key = `aggregate:${weekly}`;
+    await db.inOrg(b.org.id, async (q) => inbox.askForMore(q, b.org, await c(), { types: [], daily: [], aggregates: [weekly], workouts: [], routes: "off" }, ""));
+    const second = (await rosa.inbox()).request;
+    expect(second).toMatchObject({ types: [], daily: [], aggregates: [weekly], items: [{ key, detail: "The lowest of each week", optional: true }] });
+    expect((await rosa.call("POST", "/connection/request", { id: second.id, accept: true, selection: [key] })).agreed).toContain(key);
+    const report = { id: randomUUID(), types: [{ type: key, records: 3, bytes: 90, lastSent: Date.now() }] };
+    expect((await rosa.call("POST", "/connection", report)).selection).toContain(key);
+    expect(await refusal(theo.call("POST", "/connection", { ...report, id: randomUUID() }))).toBe("400 invalid");
   });
 
   it("shows a privacy notice given as text, and asks people to read a changed one", async () => {
@@ -557,17 +568,17 @@ describe.skipIf(!WEB_URL || !ADMIN_URL || !BUSINESS_URL)("PulsHealth for busines
     expect(await covered()).toBe(51);
   }, 60_000);
 
-  it("covers 15 on Solo, and the next ones once the plan grows", async () => {
-    const b = await business("Fifteen", "solo");
+  it("covers 10 on Solo, and the next ones once the plan grows", async () => {
+    const b = await business("Ten", "solo");
     const link = await groupLink(b);
-    await Promise.all(Array.from({ length: 17 }, (_, i) => phone(link).join({ name: `Client ${i}` })));
+    await Promise.all(Array.from({ length: 12 }, (_, i) => phone(link).join({ name: `Client ${i}` })));
     const covered = () => db.inOrg(b.org.id, async (q) => collections.coverage(q, (await collections.readOrg(q))!.plan));
-    expect(await covered()).toEqual({ people: 17, covered: 15, limit: 15 });
+    expect(await covered()).toEqual({ people: 12, covered: 10, limit: 10 });
     await expect(db.inOrg(b.org.id, (q) => collections.createCollection(q, b.org, { title: "Study", serverUrl: receiverUrl, definition: { ...definition, known: "code" }, ethicsRef: "", endsAt: null } as never))).rejects.toThrow("part of Organization");
-    await admin.updateOrganization(adminSession, b.org.id, "Fifteen", "team", null);
-    expect(await covered()).toEqual({ people: 17, covered: 17, limit: 50 });
-    await admin.updateOrganization(adminSession, b.org.id, "Fifteen", "solo", null);
-    expect(await covered()).toEqual({ people: 17, covered: 15, limit: 15 });
+    await admin.updateOrganization(adminSession, b.org.id, "Ten", "team", null);
+    expect(await covered()).toEqual({ people: 12, covered: 12, limit: 50 });
+    await admin.updateOrganization(adminSession, b.org.id, "Ten", "solo", null);
+    expect(await covered()).toEqual({ people: 12, covered: 10, limit: 10 });
   }, 60_000);
 
   it("knows people in a study by code only", async () => {

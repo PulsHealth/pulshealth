@@ -651,6 +651,20 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   accounts too, made and removed only through the owner-checked functions in `038`. The privacy
   policy lists what is stored: change them together.
 
+- **A paid plan is whatever Stripe says, and a free one is never touched**
+  (`docs/business.md` "Payments", `web/lib/business/billing.ts`, `stripe.ts`,
+  `049_business_billing.sql`). Events only make the viewer ask Stripe again;
+  never act on an event's content, and pass the time the question was asked, which
+  keeps an older answer from replacing a newer one. Only
+  `business.apply_subscription`, as `web_app`, sets a paying business's plan and
+  `ends_at` (30 days after a first failed payment, the paid period's end after a
+  cancellation); `business_app` may read `billing` and write nothing there. A
+  business with `billing = 'free'` is never charged, limited or ended by it.
+  `LIVE_PAYMENTS` stays false until the terms name the seller and the price.
+  Prices live in `plans.ts`; `scripts/stripe-setup.mjs` copies them to Stripe, and
+  a price keeps its plan in its metadata because the lookup key moves on. The
+  iPhone apps and the join page never show a plan, price or payment.
+
 - **AI assistants connect over OAuth, and the token decides whose data.**
   In accounts mode, with `PULS_MCP_OAUTH_SECRET` and `PULS_MCP_URL` set,
   the viewer is the OAuth authorization server (`web/lib/oauth/`,

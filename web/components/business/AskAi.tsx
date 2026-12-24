@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { aiPrompt, type Loaded, readAnswer } from "@/lib/business/choose";
-import { InvalidInput } from "@/lib/business/definition";
+import { InvalidInput, typesOf } from "@/lib/business/definition";
 import { CopyButton } from "./client";
 
 /** Let an AI assistant choose: copy a prompt out, paste its answer back. */
@@ -15,7 +15,7 @@ export function AskAi({ collection = false, studies = false, onLoad }: { collect
       const { loaded, skipped } = readAnswer(answer);
       onLoad(loaded);
       setAnswer("");
-      const n = loaded.types.length + loaded.daily.length;
+      const n = typesOf(loaded).length;
       setMessage({ ok: true, text: `Loaded ${n} data type${n === 1 ? "" : "s"}. Check them below.${skipped.length ? ` Left out, not known: ${skipped.slice(0, 5).join(", ")}.` : ""}` });
     } catch (e) {
       setMessage({ ok: false, text: e instanceof InvalidInput ? e.message : "That did not work. Copy the whole code block from the answer." });

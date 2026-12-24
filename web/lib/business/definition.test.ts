@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { atJoining, type Definition, historyStart, InvalidInput, items, parseDefinition, parseSelection, WORKOUT } from "./definition";
+import { atJoining, type Definition, historyStart, InvalidInput, itemName, items, narrow, parseDefinition, parseSelection, widen, WORKOUT } from "./definition";
 import { setupLink } from "./setupLink";
 
 const WEIGHT = "HKQuantityTypeIdentifierBodyMass";
@@ -28,6 +28,20 @@ describe("what a collection asks for", () => {
     expect(later.later).toEqual([WEIGHT]);
     expect(atJoining(later).types).toEqual([WORKOUT]);
     expect(atJoining(asked)).toBe(asked);
+  });
+  it("asks for any value and period the app offers", () => {
+    const HEART = "HKQuantityTypeIdentifierHeartRate";
+    const hourly = parseDefinition({ ...asked, aggregates: [`${HEART}:max:hour`] });
+    expect(items(hourly).at(-1)).toEqual({ key: `aggregate:${HEART}:max:hour`, name: "Heart Rate", detail: "The highest of each hour", optional: false });
+    expect(itemName(`aggregate:${HEART}:max:hour`)).toBe("Heart Rate");
+    // Without any, the definition is what it was, and so is consentVersion.
+    expect(parseDefinition({ ...asked, aggregates: [] })).not.toHaveProperty("aggregates");
+    for (const bad of [`${HEART}:sum:hour`, `${HEART}:max:minute`, `${HEART}:duration:day`, `${HEART}:max`, `${HEART}:max:hour:watch`, `${HEART}:average:day`, `${WEIGHT}:max:week`, "HKx:max:hour", 5]) {
+      expect(() => parseDefinition({ ...asked, aggregates: [bad] }), String(bad)).toThrow(InvalidInput);
+    }
+    const wide = widen(asked, { types: [], daily: [], aggregates: [`${HEART}:min:month`], workouts: [], routes: "off" });
+    expect(wide.keys).toEqual([`aggregate:${HEART}:min:month`]);
+    expect(narrow(wide.definition, wide.keys)).toEqual(parseDefinition(asked));
   });
   it("lets a person leave out only what is optional", () => {
     const keys = items(asked).map((i) => i.key);
