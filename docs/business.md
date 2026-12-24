@@ -202,7 +202,7 @@ listed for anyone to join.
   "collection": {
     "id": "col_…", "title": "Share your training with your coach",
     "items": [{ "key": "HKWorkoutTypeIdentifier", "name": "Workouts", "detail": "With heart rate and splits", "optional": false },
-              { "key": "routes", "name": "Workout routes", "detail": "GPS maps, including near home", "optional": true }],
+              { "key": "routes", "name": "Workout routes", "detail": "GPS maps", "optional": true }],
     "types": ["HKWorkoutTypeIdentifier"], "daily": ["HKQuantityTypeIdentifierStepCount"], "workouts": ["enhanced"],
     "cadence": "ongoing", "history": "12m", "historyStart": 1766361600000, "endsAt": null, "ethicsRef": null, "server": "sync.example.com",
     "reminders": { "afterDays": 7, "repeatDays": null }
