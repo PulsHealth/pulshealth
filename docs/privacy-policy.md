@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-22**
+**Last updated: 2026-12-23**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -189,6 +189,32 @@ confirm and then treats like any database's. (Versions up to 1.6 have no
 sign-in sheet: there, the account page's pairing code is scanned or opened
 like any other.)
 
+**Invitations from a business or a study.** A link or QR code from a business or
+a study asks to share some of your Health data with it, once or over time.
+Opening it asks PulsHealth's server who is inviting you and what they ask for;
+nothing about you or your health is sent. The app then shows the business, its
+server's address, each type, how often and until when, and you can switch off
+what it marks as optional. A study also shows its own consent form. Until your
+last Continue nothing is joined, read or sent. That Continue asks iOS for access
+to the types you left on and joins. From then on your readings go from your
+iPhone **straight to the business's server**. PulsHealth does not receive them.
+
+So that the business can see who is connected, the app also tells PulsHealth's
+server: the name, email address or both that the business asks for (or only the code a study gave you),
+that you agreed and are 18 or older, the types you left on, those your iPhone
+does not have, and, about once a day, how many readings of each type were sent
+and when, types with no readings, a date before which iOS lets the app read
+nothing, an error from the business's server, whether Background App Refresh is
+on, and the app and iOS versions. These messages never hold a reading. Your
+readings carry the name of the app or device that recorded them. The name, email
+address, date of birth and sex you may have entered for another database are not
+sent. Your own sync, its database and your plan do not change.
+
+You can switch off optional items, pause or leave at any time in Connections.
+Leaving stops new data and removes the tokens from your iPhone. What the
+business already has stays with it, under its own policies, and the app cannot
+take it back: ask the business to delete it.
+
 Plain `http://` is permitted **only** for hosts on your local network
 (`localhost`, `*.local`, and the private IP ranges `10.x`, `172.16–31.x`,
 `192.168.x`), because a self-hosted database commonly lives on a home network
@@ -217,6 +243,14 @@ uploaded server data or revoke credentials on the server.
   removes it. That file carries the same protection as the rest of the app's
   data: unreadable until the first unlock after a restart, and excluded from
   device and iCloud backups, so a parked token is never carried off the phone.
+- **Connections to a business or a study** — for each one, the invitation as you
+  accepted it (its wording, types and dates), the name, email address or code you
+  gave, the server's address, when it last sent and how far it got, any pauses,
+  and what is waiting to be reported. Its two tokens are in the Keychain, as
+  above. It holds no readings, has the same file protection as the sync state and
+  is excluded from backups. If joining got no answer, what you entered is kept
+  until a later try gets one. A connection that ended stays in Connections →
+  Connection history until you remove it.
 - **Sync state** — one file, `sync-state.json`, in the app's private container,
   holding your saved database configurations, optional connection names and their separate sync progress. Connection names stay on this iPhone and are never uploaded.
   Only the selected active database receives automatic uploads. Each saved
@@ -391,12 +425,64 @@ with the recipient under their own policies.
 
 ## Camera
 
-The app uses the camera to read database pairing and Data Request QR codes.
+The app uses the camera to read QR codes for database pairing, Data Requests
+and invitations.
 The camera runs only while the scanning screen is open. No photo or video frame
 is recorded, stored, or transmitted. Only the decoded text leaves the scanner.
 If you decline camera access you can enter or paste a link instead. A pairing
-link asks for confirmation before filling database fields; a request link shows
+link asks for confirmation before filling database fields; an invitation shows
+the business, its server and the data before you join; a request link shows
 its data, dates and destination before you choose to generate or send anything.
+
+## Reminders
+
+If a connection has had no data for a while, the app can show a notification.
+By default that is one, after 7 days, delivered quietly to Notification Center;
+iOS shows it with sound and banners only if you allow that. Settings → Reminders
+changes it or turns it off. A business or study you joined sets its own; the
+invitation says after how many days, and you can turn it off on the connection's
+page.
+
+The iPhone sets these notifications itself, ahead of time. They are not push
+notifications: nothing is sent to us, to Apple or to a business, and nobody is
+told whether you allow them. A reminder can name your server or the business and
+the date data last arrived. It never names a health data type or a reading, and
+it does not name a study.
+
+## PulsHealth Share
+
+PulsHealth Share is a separate, free app for people whom a coach, a team, a
+business or a study invited. Everything here about
+[businesses](#pulshealth-for-businesses), the camera, reminders and what stays on
+the iPhone applies to it too. It has no export, no account and no server of your
+own.
+
+- **Before you join**, the app asks our server which businesses and studies chose
+  to be listed on its first screen, and what the invitation you open says. It
+  sends nothing about you.
+- **Your readings and your answers to surveys** go from your iPhone straight to
+  the server of the business or study. We never receive them. We learn that you
+  answered a survey and when, not what you answered.
+- **Questions after something happens.** A business can have the app ask you
+  something after a workout, a short night, some days without a workout or a new
+  reading, or give you a card to fill in at any time. Your iPhone notices these
+  itself, only from data that you share with that business. Your answer goes to
+  the business's server with the time and kind of what it is about, such as a run
+  this morning. We are not told that you were asked, or that you answered.
+- **Messages.** We store what a business writes to you, so that the app can fetch
+  it. You can't reply in the app, and nobody is told whether you read a message.
+- **On your iPhone**, the app keeps the messages and the questions. It keeps an
+  answer only until the business's server has it. That file is protected and
+  excluded from backups like the rest, and goes when you remove the connection.
+  For a question about a workout, a night or a reading, it also keeps when that
+  was and the kind of workout, until you answer or the question closes, a day or
+  two later.
+- **Notifications** say that something new is there, not what. The exception is a
+  question that the business lets your iPhone show and take an answer to on the
+  lock screen. In iOS's notification settings, Show Previews hides that text while
+  the iPhone is locked. The iPhone makes
+  them itself when it checks in, or ahead of time for a survey. They are not push
+  notifications.
 
 ## Health data and Apple's rules
 
@@ -637,8 +723,9 @@ opens the form), or the developer invites you. What happens to your data:
 
 ## PulsHealth for businesses
 
-Businesses can join a waitlist, and we approve each one by hand. No released
-version of the app joins a business's collection yet.
+Businesses can join a waitlist, and we approve each one by hand. Joining a
+business's collection needs PulsHealth Share, or version 2.7 or later of the
+PulsHealth app.
 
 - **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
   store your email address, the name you give, the rough number of people, and
@@ -649,19 +736,31 @@ version of the app joins a business's collection yet.
   support@pulshealth.com to be removed at any time.
 - **Businesses.** For an approved business we store its name, email address,
   logo, privacy notice, what it collects and its server's address, and the
-  name, email address, time and version when it accepted the terms.
+  name, email address, time and version when it accepted the terms. If it adds
+  teammates, we store their email addresses and when they last signed in, until
+  the business removes them. We email the business when someone needs help, with
+  numbers and no names, unless it turns that off. A message sent through the
+  contact form on the business pages reaches us as an email. If it chooses to
+  be listed in PulsHealth Share, anyone can see its name, logo and privacy notice
+  and the title and data types of that collection.
 - **People who join a business's collection.** Your readings go from your
   iPhone straight to the business's server. PulsHealth does not receive them.
-  We store, for the business, the name or email you type (or only the code it
-  gave you), its own ID for you, what you agreed to share and the text you
+  We store, for the business, the name and email address you type, as far as it
+  asks for them (or only the code it gave you), whether it approved you, its own ID for you, what you agreed to share and the text you
   agreed to, when your iPhone last connected and sent, how many records and
   bytes of each data type, which types stopped arriving, were turned off or are
   not on your iPhone, and your iOS and app
-  versions. The business sees all of this. It is responsible for your data and
+  versions. The business sees all of this. We also store the messages it
+  sends you, the questions of its surveys, that you answered one and when (not for a question your iPhone
+  asks after something happens, such as a workout, or one you log yourself), and
+  whether you agreed when it asked for more data. Your answers to a survey go
+  straight to the business's server, like your readings, and never to us. It is responsible for your data and
   for its server, and its own privacy notice applies there.
 - **How long.** Those details are deleted 30 days after you leave, the business
   closes the collection or its plan ends. Counts for each day are deleted after
-  60 days, and the history of events after 180.
+  60 days, and the history of events after 180. Messages, and the note that you
+  answered a survey, are deleted after a year; a survey, a year after the
+  business stops it.
 - **Leaving.** You can leave at any time, and your iPhone stops sending. What
   the business already has stays with it: ask the business to delete it.
 
