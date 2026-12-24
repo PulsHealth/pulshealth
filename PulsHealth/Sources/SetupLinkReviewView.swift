@@ -95,20 +95,23 @@ struct SetupLinkReviewView: View {
 private struct SetupLinkReviewModifier: ViewModifier {
     @Environment(AppModel.self) private var model
     let canPresent: Bool
+    @Binding var isShown: Bool
 
     func body(content: Content) -> some View {
         content.sheet(item: Binding(
             get: { canPresent ? model.setupReview : nil },
             // Swiping the sheet away is Cancel.
             set: { if $0 == nil { model.dismissSetup() } }
-        )) { review in
+        ), onDismiss: { isShown = false }) { review in
             SetupLinkReviewView(opened: review).environment(model)
+                .onAppear { isShown = true }
         }
     }
 }
 
 extension View {
-    func setupLinkReview(canPresent: Bool) -> some View {
-        modifier(SetupLinkReviewModifier(canPresent: canPresent))
+    /// `isShown` stays true until the sheet has finished closing.
+    func setupLinkReview(canPresent: Bool, isShown: Binding<Bool> = .constant(false)) -> some View {
+        modifier(SetupLinkReviewModifier(canPresent: canPresent, isShown: isShown))
     }
 }

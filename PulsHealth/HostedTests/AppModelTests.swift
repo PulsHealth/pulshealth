@@ -2065,7 +2065,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(server.requestProblem, "Paused")
     }
 
-    /// PulsHealth's own server keeps readings and daily values only.
+    /// PulsHealth's own server keeps readings and aggregates, not workouts.
     func testAPulsHealthRequestSaysWhatItCannotTake() throws {
         var draft = RequestDraft()
         draft.raw = [heartRate]
@@ -2073,8 +2073,16 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(draft.pulsHealthProblem)
         XCTAssertEqual(draft.metrics.map(\.function), ["raw", "sum"])
         draft.aggregates.append(AggregateConfig(typeIdentifier: heartRate, function: .max))
-        XCTAssertNil(draft.pulsHealthProblem, "any kind of value, but one a day")
-        draft.aggregates.append(AggregateConfig(typeIdentifier: heartRate, function: .average, intervalUnit: .hour))
+        for unit in [AggregateIntervalUnit.hour, .week, .month] {
+            for devices in AggregateDeviceFilter.allCases {
+                draft.aggregates.append(AggregateConfig(
+                    typeIdentifier: heartRate, function: .average, intervalUnit: unit, deviceFilter: devices))
+            }
+        }
+        XCTAssertNil(draft.pulsHealthProblem, "any kind of value, period and device")
+        XCTAssertEqual(Set(draft.metrics.map(\.id)).count, 12)
+        draft.aggregates.append(AggregateConfig(
+            typeIdentifier: heartRate, function: .average, intervalValue: 5, intervalUnit: .minute))
         XCTAssertEqual(draft.pulsHealthProblem?.contains("Heart Rate"), true)
         draft.aggregates.removeLast()
         draft.raw.insert(HealthTypeCatalog.workoutIdentifier)

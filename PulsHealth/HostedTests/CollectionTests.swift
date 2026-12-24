@@ -226,6 +226,86 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(CollectionRequest.consentText(purpose: nil), kept)
         XCTAssertEqual(CollectionRequest.consentText(purpose: "A walk together"), "What it’s for: A walk together\n" + kept)
     }
+    /// Every kind of value, period and device, written as the server's own tests
+    /// expect them (`web/lib/collections/periods.fixture.json`).
+    func testEveryPeriodAndDeviceIsWrittenAsTheServerReadsIt() throws {
+        let file = URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../../web/lib/collections/periods.fixture.json").standardized
+        let data = try Data(contentsOf: file)
+        struct Fixture: Decodable { var metrics: [CollectionMetric] }
+        let metrics = try JSONDecoder().decode(Fixture.self, from: data).metrics
+        let expected = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: [NSDictionary]])
+        func written(_ value: some Encodable) throws -> Any {
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(value))
+        }
+        XCTAssertEqual(metrics.count, 96)
+        XCTAssertEqual(try written(metrics) as? [NSDictionary], expected["metrics"], "agreed to as it was asked")
+
+        let start = Date(timeIntervalSince1970: 1_772_323_200)
+        let aggregates = metrics.map {
+            AggregateConfig(
+                typeIdentifier: $0.type, function: AggregateFunction(rawValue: $0.function)!,
+                intervalUnit: $0.interval ?? .day, deviceFilter: $0.devices ?? .all)
+        }
+        XCTAssertEqual(aggregates.map { CollectionMetric($0) }, metrics)
+        let request = fixture(metrics)
+        let e = CollectionEnrollment(id: UUID(), request: request, status: "active", metrics: metrics, start: start, end: Date(timeIntervalSince1970: 1_900_000_000), generation: 1, consentedAt: start)
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .gmt
+        let rows = aggregates.enumerated().map { index, a in
+            AggregateSampleRow(
+                type: a.typeIdentifier, function: a.function, intervalValue: 1, intervalUnit: a.intervalUnit,
+                deviceFilter: a.deviceFilter, bucketStart: start,
+                bucketEnd: calendar.date(byAdding: a.intervalComponents, to: start)!,
+                value: Double(index) + 1.5, unit: a.unitString)
+        }
+        let batch = SyncBatch(deviceID: "PRIVATE", type: metrics[0].type, reason: .backfill, samples: [], deletions: [], aggregates: rows)
+        XCTAssertEqual(try written(CollectionBatch(batch, enrollment: e).records) as? [NSDictionary], expected["records"])
+
+        // Only what was agreed to leaves: not another period, device or length.
+        var narrow = e
+        narrow.metrics = metrics.filter { $0.id == "HKQuantityTypeIdentifierRespiratoryRate:average:month" }
+        XCTAssertEqual(CollectionBatch(batch, enrollment: narrow).records.map(\.interval), [.month])
+        var two = batch
+        two.aggregates = rows.map { var row = $0; row.intervalValue = 2; return row }
+        XCTAssertTrue(CollectionBatch(two, enrollment: e).records.isEmpty)
+    }
+    func testWeeksAndMonthsCountFromTheFirstWholeDay() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let calendar = Calendar.current
+        let midnight = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000))
+        let next = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: midnight))
+        XCTAssertEqual(SharingModel.firstMidnight(from: midnight), midnight)
+        let joined = midnight.addingTimeInterval(9 * 3_600)
+        let metrics = [AggregateIntervalUnit.hour, .day, .week, .month].map {
+            CollectionMetric(AggregateConfig(typeIdentifier: "HKQuantityTypeIdentifierRespiratoryRate", function: .average, intervalUnit: $0))
+        }
+        let e = CollectionEnrollment(id: UUID(), request: fixture(metrics), status: "active", metrics: metrics, start: joined, end: .distantFuture, generation: 1, consentedAt: joined)
+        let store = SyncStateStore(directory: folder, tokenStore: InMemoryTokenStore())
+        await SharingModel.configureStore(store, enrollment: e)
+        let first = await store.configuration.aggregates
+        XCTAssertEqual(first.map(\.intervalUnit), [.hour, .day, .week, .month])
+        XCTAssertEqual(first.map(\.startDate), [joined, joined, next, next], "a month from before joining would never be sent")
+        await SharingModel.configureStore(store, enrollment: e)
+        let second = await store.configuration.aggregates
+        XCTAssertEqual(second, first, "each period keeps its own progress")
+    }
+    /// What 2.6 stored for someone who joined, which has no period or device.
+    func testEarlierRequestsStayDailyWithoutNewFields() throws {
+        let json = #"{"function":"sum","required":true,"type":"HKQuantityTypeIdentifierStepCount","unit":"count"}"#
+        let metric = try JSONDecoder().decode(CollectionMetric.self, from: Data(json.utf8))
+        XCTAssertEqual(metric.id, "HKQuantityTypeIdentifierStepCount:sum")
+        XCTAssertEqual(metric.detail, "One total a day")
+        let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+        XCTAssertEqual(String(decoding: try encoder.encode(metric), as: UTF8.self), json)
+        XCTAssertEqual(fixture([metric]).privacyNotes.last, "Daily numbers cover finished days only.")
+        let monthly = CollectionMetric(AggregateConfig(typeIdentifier: metric.type, function: .sum, intervalUnit: .month, deviceFilter: .watch))
+        XCTAssertEqual(monthly.detail, "One total a month from Apple Watch")
+        XCTAssertEqual(fixture([metric, monthly]).privacyNotes.last, "Aggregates cover finished hours, days, weeks or months only.")
+    }
+    private func fixture(_ metrics: [CollectionMetric]) -> CollectionRequest {
+        CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "group", purpose: "Test", contact: "contact@example.test", consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 30, retentionDays: 30, metrics: metrics, version: 1, status: "open", listing: "private")
+    }
     func testRestartPreservesRawAndAggregateProgress() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

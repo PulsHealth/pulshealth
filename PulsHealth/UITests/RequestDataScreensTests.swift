@@ -92,6 +92,48 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     }
 
+    /// The PulsHealth server takes a month's value like one's own server does.
+    func testAskingThePulsHealthServerForMonthlyValues() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsPreviewRequestData", "YES", "-onboardingCompleted", "YES"]
+        app.launch()
+        let request = app.buttons["settings.requestData"]
+        XCTAssertTrue(request.waitForExistence(timeout: 15))
+        request.tap()
+        app.buttons["requestData.aggregates"].tap()
+        XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        let activity = app.buttons["Activity"].firstMatch
+        for _ in 0..<5 where !activity.exists || !activity.isHittable { app.swipeUp() }
+        activity.tap()
+        let steps = app.buttons["Steps"].firstMatch
+        XCTAssertTrue(steps.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !steps.isHittable { app.swipeUp() }
+        steps.tap()
+        let menu = app.buttons["Steps aggregates"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !menu.isHittable { app.swipeUp() }
+        menu.tap()
+        let monthly = app.buttons["Monthly total"].firstMatch
+        XCTAssertTrue(monthly.waitForExistence(timeout: 5))
+        monthly.tap()
+        app.buttons["Daily total"].firstMatch.tap()
+        app.buttons["More Options…"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Steps"].waitForExistence(timeout: 5))
+        app.navigationBars["Steps"].buttons["BackButton"].tap()
+        XCTAssertTrue(app.navigationBars["Aggregates"].waitForExistence(timeout: 5))
+        app.navigationBars["Aggregates"].buttons["BackButton"].tap()
+        XCTAssertTrue(says("one total a month", in: app).waitForExistence(timeout: 5))
+
+        app.buttons["requestData.destination"].tap()
+        XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
+        says("PulsHealth server", in: app).tap()
+        if app.navigationBars["Destination"].exists { app.navigationBars["Destination"].buttons["BackButton"].tap() }
+        XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
+        capture(app, "Request data, monthly to the PulsHealth server")
+        XCTAssertFalse(says("The PulsHealth server takes", in: app).exists)
+        XCTAssertTrue(app.buttons["requestData.continue"].isEnabled)
+    }
+
     /// Share with someone opens the page Settings opens, and Done comes back.
     func testRequestingDataFromShareWithSomeone() {
         let app = XCUIApplication()

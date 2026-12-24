@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { batch, definition, metrics, NO_END, NO_NAME, NOT_GIVEN, OPEN_RETENTION, periodText, requestWords, retentionText, type CollectionRequest } from "./model";
+import { batch, COLLECTION_TYPES, definition, DEVICES, INTERVALS, metricKey, metrics, metricText, NO_END, NO_NAME, NOT_GIVEN, OPEN_RETENTION, periodText, requestWords, retentionText, type CollectionRequest } from "./model";
+import fixture from "./periods.fixture.json";
 import { classifyPath, decideAccounts } from "../accounts/policy";
 const step = "HKQuantityTypeIdentifierStepCount";
 const id = "70000000-0000-4000-8000-000000000001";
@@ -19,6 +20,53 @@ describe("collection contract",()=>{
   const aggregate={key:`${step}:sum:100`,type:step,function:"sum",start:100,end:86_400_100,value:3,unit:"count"};
   expect(()=>batch({batchID:id,records:[{...aggregate,end:60_100}],deletions:[]})).toThrow();
   for(const hours of [23,24,25]) expect(batch({batchID:id,records:[{...aggregate,end:100+hours*3_600_000}],deletions:[]}).records).toHaveLength(1);
+ });
+ it("takes every value of every type for every period and device",()=>{
+  const hours={hour:1,day:24,week:168,month:744};
+  for(const t of COLLECTION_TYPES) for(const fn of t.allowedAggregateFunctions) for(const interval of [undefined,...INTERVALS]) for(const devices of [undefined,...DEVICES]) {
+   const asked={type:t.identifier,function:fn,...(interval&&{interval}),...(devices&&{devices})};
+   const [m]=metrics([{...asked,required:true}]);
+   expect(m).toEqual({...asked,required:true,unit:fn==="duration"?"s":t.unit});
+   const row={...asked,key:`${metricKey(m)}:0`,start:0,end:hours[interval??"day"]*3_600_000,value:1,unit:m.unit};
+   expect(batch({batchID:id,records:[row],deletions:[]}).records).toEqual([{...row,category:null}]);
+  }
+ });
+ it("reads every period as the app writes it (CollectionTests.swift)",()=>{
+  expect(fixture.metrics).toHaveLength(96);
+  for(const m of fixture.metrics) expect(metrics([m])).toEqual([m]);
+  expect(batch({batchID:id,records:fixture.records,deletions:[]}).records).toEqual(fixture.records);
+ });
+ it("writes a day and all devices as requests from before the others did",()=>{
+  expect(metrics([{type:step,function:"sum",required:true,interval:"day",devices:"all"}])).toEqual([{type:step,function:"sum",required:true,unit:"count"}]);
+  expect(metricKey({type:step,function:"sum"})).toBe(`${step}:sum`);
+ });
+ it("asks one type for several values but never twice for the same",()=>{
+  const sum={type:step,function:"sum",required:true};
+  expect(metrics([sum,{...sum,interval:"month"},{...sum,interval:"month",devices:"watch"}])).toHaveLength(3);
+  expect(()=>metrics([sum,{...sum,interval:"day"}])).toThrow("duplicate");
+  for(const change of [{interval:"minute"},{interval:"year"},{interval:1},{devices:"ipad"},{function:"raw",interval:"month"},{function:"raw",devices:"watch"}])
+   expect(()=>metrics([{...sum,...change}])).toThrow("Unsupported");
+ });
+ it("refuses a value of another period than it says",()=>{
+  const start=1_800_000_000_000,row=(interval:string|undefined,hours:number)=>({key:`${[step,"sum",interval].filter(Boolean).join(":")}:${start}`,type:step,function:"sum",...(interval&&{interval}),start,end:start+hours*3_600_000,value:1,unit:"count"});
+  const send=(r:object)=>batch({batchID:id,records:[r],deletions:[]});
+  for(const [interval,hours] of [["hour",24],["week",24],["month",168],[undefined,1],[undefined,744],["month",24*27],["month",24*32]] as const) expect(()=>send(row(interval,hours))).toThrow("complete period");
+  for(const [interval,hours] of [["week",167],["week",169],["month",24*28-1],["month",24*31+1]] as const) expect(send(row(interval,hours)).records).toHaveLength(1);
+  expect(()=>send({...row("month",744),key:`${step}:sum:${start}`})).toThrow("key");
+ });
+ it("needs dates that can hold the longest period",()=>{
+  const d={title:"A",organizer:"B",kind:"general",purpose:"C",contact:"D",consentText:"E",mode:"once",historyDays:30,durationDays:90,retentionDays:90,metrics:[{type:step,function:"sum",required:true,interval:"month"}]};
+  expect(()=>definition(d)).toThrow("at least 32 days for a monthly value");
+  expect(definition({...d,historyDays:32}).metrics[0].interval).toBe("month");
+  const startAt=Date.now(); expect(definition({...d,mode:"ongoing",startAt,endAt:NO_END}).endAt).toBe(NO_END);
+  expect(()=>definition({...d,mode:"ongoing",startAt,endAt:startAt+7*86400000,metrics:[{...d.metrics[0],interval:"week"}]})).toThrow("weekly");
+ });
+ it("says what is sent as the app does",()=>{
+  expect(metricText({function:"raw"})).toBe("Every reading");
+  expect(metricText({function:"average"})).toBe("One average a day");
+  expect(metricText({function:"average",interval:"month"})).toBe("One average a month");
+  expect(metricText({function:"max",interval:"hour",devices:"watch"})).toBe("The highest of each hour from Apple Watch");
+  expect(metricText({function:"duration",interval:"week"})).toBe("Time covered each week");
  });
  it("requires purpose, consent and finite bounds",()=>{
   expect(()=>definition({title:"",metrics:[]})).toThrow();

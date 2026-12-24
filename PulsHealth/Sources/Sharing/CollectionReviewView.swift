@@ -33,7 +33,10 @@ extension CollectionRequest {
                 + " Copies they download are theirs to keep or delete.",
         ]
         if metrics.contains(where: { $0.function != "raw" }) {
-            notes.append("Daily numbers cover finished days only.")
+            notes.append(
+                metrics.allSatisfy { $0.interval == nil }
+                    ? "Daily numbers cover finished days only."
+                    : "Aggregates cover finished hours, days, weeks or months only.")
         }
         return notes
     }
@@ -222,6 +225,7 @@ struct CollectionReviewFixtureView: View {
             metrics: [
                 CollectionMetric(type: "HKCategoryTypeIdentifierSleepAnalysis", function: "raw", required: true),
                 CollectionMetric(type: "HKQuantityTypeIdentifierRestingHeartRate", function: "average", required: false),
+                CollectionMetric(type: "HKQuantityTypeIdentifierRespiratoryRate", function: "average", required: false, interval: .month),
             ],
             version: 1, status: "open", listing: "private", startAt: milliseconds(today),
             endAt: hasNoEnd ? CollectionRequest.noEnd : milliseconds(end))

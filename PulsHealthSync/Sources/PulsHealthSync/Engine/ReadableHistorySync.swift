@@ -64,13 +64,14 @@ extension HealthSyncEngine {
     /// answer now, or — when it cannot give one — `recorded`, the date the
     /// pass last ran under, so a pass that was clamped stays clamped. A
     /// widening HealthKit reports stands only once it has returned a sample
-    /// older than `recorded` (`confirmedLimit`).
-    func readableLimit(for identifier: String, recorded: Date?) async -> ReadableLimit {
+    /// older than `recorded` (`confirmedLimit`). `lastPeriodStart` is an
+    /// aggregate's (`SyncAccessPolicy.earliestDate(reaching:)`).
+    func readableLimit(for identifier: String, recorded: Date?, lastPeriodStart: Date? = nil) async -> ReadableLimit {
         guard let healthDates = await currentReadableHistory(for: [identifier]) else {
             let policy = await accessPolicy()
-            return ReadableLimit(since: policy.limitingRecordedDate(recorded), isFresh: false)
+            return ReadableLimit(since: policy.limitingRecordedDate(recorded, lastPeriodStart: lastPeriodStart), isFresh: false)
         }
-        let dates = await syncReadableDates(healthDates, for: [identifier])
+        let dates = await syncReadableDates(healthDates, for: [identifier], lastPeriodStart: lastPeriodStart)
         return ReadableLimit(
             since: await confirmedLimit(for: identifier, recorded: recorded, reported: dates[identifier]),
             isFresh: true,

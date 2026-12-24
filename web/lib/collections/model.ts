@@ -1,7 +1,38 @@
+import { amount, type Fn } from "../business/definition";
 import { CATALOG, typeByIdentifier } from "../catalog";
 
 export const COLLECTION_TYPES = CATALOG.filter(t => t.kind === "quantity" || t.kind === "category");
-export interface CollectionMetric { type: string; function: string; required: boolean; unit: string | null }
+/**
+ * How long each value of an aggregate is for, and of which device. A day and all
+ * devices are never written out: requests and apps from before the others have
+ * neither field, and what they send and store stays the same.
+ */
+export const INTERVALS = ["hour", "week", "month"] as const;
+export const DEVICES = ["watch", "iphone"] as const;
+interface Series { interval?: (typeof INTERVALS)[number]; devices?: (typeof DEVICES)[number] }
+export interface CollectionMetric extends Series { type: string; function: string; required: boolean; unit: string | null }
+/** Tells apart two values asked of one type. */
+export const metricKey = (m: Pick<CollectionMetric, "type" | "function"> & Series): string =>
+  [m.type, m.function, m.interval, m.devices].filter(Boolean).join(":");
+/** What is sent of a type, as the app says it. */
+export function metricText(m: Pick<CollectionMetric, "function"> & Series): string {
+  if (m.function === "raw") return "Every reading";
+  const period = m.interval ?? "day";
+  const text = m.function === "duration" ? `Time covered each ${period}` : amount({ fn: m.function as Fn, period });
+  return text + (m.devices ? ` from ${m.devices === "watch" ? "Apple Watch" : "iPhone"}` : "");
+}
+function series(v: Record<string, unknown>): Series {
+  const read = <T extends string>(value: unknown, name: string, known: readonly T[], usual: string): T | undefined => {
+    if (value === undefined || value === null || (value === usual && v.function !== "raw")) return undefined;
+    if (v.function === "raw" || !known.includes(value as T)) throw new Error(`Unsupported ${name}.`);
+    return value as T;
+  };
+  const interval = read(v.interval, "period", INTERVALS, "day"), devices = read(v.devices, "device", DEVICES, "all");
+  return { ...(interval && { interval }), ...(devices && { devices }) };
+}
+const HOUR = 3_600_000;
+/** The shortest and longest an aggregate's period can be, with slack for a clock change. */
+const SPANS = { hour: [HOUR / 2, 2 * HOUR], day: [23 * HOUR, 25 * HOUR], week: [167 * HOUR, 169 * HOUR], month: [671 * HOUR, 745 * HOUR] } as const;
 export interface RequestDefinition {
   title: string; organizer: string; kind: "general" | "group" | "study";
   purpose: string; contact: string; consentText: string;
@@ -60,9 +91,9 @@ export function metrics(value: unknown): CollectionMetric[] {
     if (!t || !COLLECTION_TYPES.includes(t)) throw new Error("Unsupported metric.");
     if (m.function !== "raw" && !t.allowedAggregateFunctions.some(f => f === m.function)) throw new Error("Unsupported aggregate.");
     if (typeof m.required !== "boolean") throw new Error("Choose required or optional.");
-    return { type: t.identifier, function: String(m.function), required: m.required, unit: m.function === "duration" ? "s" : t.unit };
+    return { type: t.identifier, function: String(m.function), required: m.required, unit: m.function === "duration" ? "s" : t.unit, ...series(m) };
   });
-  if (new Set(result.map(m => `${m.type}:${m.function}`)).size !== result.length) throw new Error("Remove duplicate metrics.");
+  if (new Set(result.map(metricKey)).size !== result.length) throw new Error("Remove duplicate metrics.");
   return result;
 }
 export function definition(value: unknown): RequestDefinition {
@@ -73,6 +104,12 @@ export function definition(value: unknown): RequestDefinition {
     || Number(v.endAt) <= Number(v.startAt) || Number(v.endAt) <= Date.now())) {
     throw new Error("Choose a start and end date, with the end after the start and in the future.");
   }
+  const asked = metrics(v.metrics);
+  // Only whole periods are sent, and the first starts at the first midnight inside the dates.
+  const days = dated ? (Number(v.endAt) - Number(v.startAt)) / (24 * HOUR) : Number(v.historyDays) + (v.mode === "ongoing" ? Number(v.durationDays) : 0);
+  for (const [interval, least, word] of [["month", 32, "monthly"], ["week", 8, "weekly"]] as const) {
+    if (days < least && asked.some(m => m.interval === interval)) throw new Error(`Choose at least ${least} days for a ${word} value.`);
+  }
   return {
     ...(dated ? { startAt: Number(v.startAt), endAt: Number(v.endAt) } : {}),
     title: string(v.title, "title", 120), organizer: string(v.organizer, "organizer", 120),
@@ -81,7 +118,7 @@ export function definition(value: unknown): RequestDefinition {
     consentText: string(v.consentText, "consent details", 5000),
     historyDays: integer(v.historyDays, "history days", 3650), durationDays: integer(v.durationDays, "duration days", 365),
     retentionDays: v.retentionDays === OPEN_RETENTION ? OPEN_RETENTION : integer(v.retentionDays, "retention days", 365),
-    metrics: metrics(v.metrics),
+    metrics: asked,
   };
 }
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -95,19 +132,20 @@ export function batch(value: unknown) {
   const records = v.records.map(input => {
     const r = object(input), t = typeByIdentifier(String(r.type));
     if (!t || !COLLECTION_TYPES.includes(t)) throw new Error("Unsupported record type.");
-    if (Object.keys(r).some(k => !["key", "type", "function", "start", "end", "value", "category", "unit"].includes(k))) throw new Error("Unexpected record field.");
+    if (Object.keys(r).some(k => !["key", "type", "function", "start", "end", "value", "category", "unit", "interval", "devices"].includes(k))) throw new Error("Unexpected record field.");
     if (r.function !== "raw" && !t.allowedAggregateFunctions.some(f => f === r.function)) throw new Error("Unsupported function.");
     if (![r.start, r.end].every(n => typeof n === "number" && Number.isSafeInteger(n) && n >= 0) || Number(r.end) < Number(r.start)) throw new Error("Invalid dates.");
-    if (r.function !== "raw" && (Number(r.end) - Number(r.start) < 23 * 3_600_000 || Number(r.end) - Number(r.start) > 25 * 3_600_000)) throw new Error("Aggregates must contain a complete daily bucket.");
+    const of = series(r), [least, most] = SPANS[of.interval ?? "day"], span = Number(r.end) - Number(r.start);
+    if (r.function !== "raw" && (span < least || span > most)) throw new Error("Aggregates must contain a complete period.");
     const unit = r.function === "duration" ? "s" : t.unit;
     if ((r.unit ?? null) !== unit) throw new Error("Non-canonical unit.");
     if (t.kind === "category") {
       if (r.function !== "raw" || !Number.isSafeInteger(r.category) || r.value != null) throw new Error("Invalid category.");
     } else if (r.category != null || !(typeof r.value === "number" && Number.isFinite(r.value) || r.value === null && r.function !== "raw")) throw new Error("Invalid quantity.");
-    const key = r.function === "raw" ? uuid(r.key).toLowerCase() : `${t.identifier}:${r.function}:${r.start}`;
+    const key = r.function === "raw" ? uuid(r.key).toLowerCase() : `${metricKey({ type: t.identifier, function: String(r.function), ...of })}:${r.start}`;
     if (r.key !== key) throw new Error("Invalid record key.");
     return { key, type: t.identifier, function: r.function, start: r.start, end: r.end,
-      value: r.value ?? null, category: r.category ?? null, unit };
+      value: r.value ?? null, category: r.category ?? null, unit, ...of };
   });
   return { batchID, records, deletions: v.deletions.map(d => uuid(d).toLowerCase()) };
 }

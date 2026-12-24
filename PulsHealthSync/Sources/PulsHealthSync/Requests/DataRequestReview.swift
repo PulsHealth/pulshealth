@@ -4,9 +4,15 @@ import Foundation
 
 extension DataRequest {
     /// How much of a type is asked for, in the words the setup link uses.
-    public static func detail(type: String, function: AggregateFunction?) -> String {
+    public static func detail(
+        type: String, function: AggregateFunction?, interval: AggregateIntervalUnit = .day,
+        devices: AggregateDeviceFilter = .all
+    ) -> String {
         if let function {
-            return SetupSelection.sentence([AggregateConfig(typeIdentifier: type, function: function).amount])
+            return SetupSelection.sentence([
+                AggregateConfig(
+                    typeIdentifier: type, function: function, intervalUnit: interval, deviceFilter: devices).amount,
+            ])
         }
         return type == HealthTypeCatalog.workoutIdentifier ? "Every workout, without its route"
             : HealthTypeCatalog.isActivitySummary(type) ? "Every day" : "Every reading"
