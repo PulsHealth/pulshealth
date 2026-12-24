@@ -620,7 +620,15 @@ final class AppModel {
 
     /// Marks the first run done and leaves the flow. Durable, so the flow is
     /// shown exactly once per install; Settings → About can replay it.
+    /// Leaving without an Apply takes the starter set back out of the draft:
+    /// someone who joined a business during the first run chose none of it, and
+    /// it would wait on the Connections tab as changes of theirs.
     func completeOnboarding() {
+        if draftIsPreselected, !isSettingUpInitialSync, appliedConfig.enabledTypes.isEmpty,
+           config.enabledTypes == TypePresets.common, config.aggregates.isEmpty {
+            config.enabledTypes = []
+        }
+        draftIsPreselected = false
         defaults.set(true, forKey: Self.onboardingCompletedKey)
         showsOnboarding = false
         onboardingIsRerun = false
@@ -640,6 +648,7 @@ final class AppModel {
             lastErrorMessage = "Finish setting up your server on the Connections tab and tap Apply to start its first sync."
             return
         }
+        draftIsPreselected = false
         defaults.set(true, forKey: Self.onboardingCompletedKey)
         await applyConfiguration(syncNewTypes: true, wholeHistory: true)
         showsOnboarding = false
@@ -662,7 +671,11 @@ final class AppModel {
     private func preselectCommonTypesIfUnset() {
         guard config.enabledTypes.isEmpty, config.aggregates.isEmpty else { return }
         config.enabledTypes = TypePresets.common
+        draftIsPreselected = true
     }
+
+    /// Whether the draft's types are the flow's own choice, not the user's.
+    @ObservationIgnored private var draftIsPreselected = false
 
     /// Requests Health access for the current draft without applying anything
     /// else — the flow's Health page, run before the selection reaches the

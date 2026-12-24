@@ -312,6 +312,51 @@ class SimulatorTests(unittest.TestCase):
             self.assertEqual(ios.main(), 0)
         self.assertEqual(steps, ['build package', 'build app', 'boot', 'test package', 'test app'])
 
+    def test_every_screen_test_is_found(self):
+        root = Path(__file__).resolve().parents[1]
+        written = sum(path.read_text().count('func test') for path in (root / 'PulsHealth/UITests').glob('*.swift'))
+        tests = ios.screen_tests(root)
+        self.assertGreater(written, 0)
+        self.assertEqual((len(tests), len(set(tests))), (written, written))
+
+    def shared(self, count, outcome):
+        runners = [ios.Runner(Path('.'), Path('.'), f'simulator-{n}-' if n else '') for n in range(count)]
+        ran = []
+
+        def test(runner, suite, signed, only=None, part=None):
+            ran.append((runner.label, suite, part))
+            return outcome(suite, part)
+        with patch.object(ios, 'screen_tests', return_value=['a', 'b', 'c', 'd', 'e']), \
+                patch.object(ios.Runner, 'prepare'), patch.object(ios.Runner, 'test', test):
+            try:
+                return ran, ios.run_shared(runners, 'r', ['package', 'app'], True)
+            except RuntimeError as error:
+                return ran, error
+
+    @staticmethod
+    def passed(count):
+        return {'passedTests': count, 'failedTests': 0, 'skippedTests': 0, 'totalTestCount': count}
+
+    def test_simulators_share_every_screen_test_once(self):
+        ran, results = self.shared(3, lambda suite, part: self.passed(
+            len(part[1]) if part and part[0] != 'hosted' else 10))
+        self.assertEqual(sorted(test for _, _, part in ran if part and part[0] != 'hosted' for test in part[1]),
+                         ['a', 'b', 'c', 'd', 'e'])
+        self.assertEqual([suite for label, suite, part in ran if not part or part[0] == 'hosted'], ['package', 'app'])
+        self.assertEqual((results['package']['passedTests'], results['app']['passedTests']), (10, 15))
+
+    def test_a_failure_on_one_simulator_does_not_hide_another(self):
+        def outcome(suite, part):
+            if part and part[0].startswith('screens'):
+                raise RuntimeError(part[0] + ' failed')
+            return self.passed(1)
+        _, error = self.shared(2, outcome)
+        self.assertEqual(str(error), 'screens-1 failed; screens-2 failed')
+
+    def test_a_screen_test_that_did_not_run_is_not_a_pass(self):
+        _, error = self.shared(2, lambda suite, part: self.passed(1))
+        self.assertIn('of 3 screen tests ran', str(error))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -111,7 +111,7 @@ struct MemberInvitationView: View {
             Group {
                 MemberHeader(invitation: review.invitation, title: "Share your data with \(review.business)?")
                 Section("What they get") {
-                    ForEach(items) { MemberItemRow(item: $0) }
+                    MemberItems(items: items) { MemberItemRow(item: $0) }
                 }
             }
             .disabled(memberships.isJoining)
@@ -123,7 +123,7 @@ struct MemberInvitationView: View {
 
     private func items(_ review: MemberReview) -> some View {
         Section("What they get") {
-            ForEach(review.invitation.collection.items) { item in
+            MemberItems(items: review.invitation.collection.items) { item in
                 let detail = item.isAvailable ? item.detail : "Not available on this iPhone"
                 if let isOn = review.isOn(item) {
                     Toggle(isOn: Binding(
@@ -349,6 +349,21 @@ struct MemberLogo: View {
         .frame(width: side, height: side)
         .clipShape(RoundedRectangle(cornerRadius: side * 0.28, style: .continuous))
         .accessibilityHidden(true)
+    }
+}
+
+/// The items of an invitation, as short as `TypeRows` makes them.
+struct MemberItems<Row: View>: View {
+    let items: [MemberInvitation.Item]
+    @ViewBuilder let row: (MemberInvitation.Item) -> Row
+
+    var body: some View {
+        // A choice among many is not hidden in a category. Routes have their
+        // place below Workouts.
+        let choices = items.filter { $0.optional && !$0.isRoutes }
+        let staysInSight = choices.count <= 3 && items.count > TypeRows<MemberInvitation.Item, Row>.longest
+        if staysInSight { ForEach(choices) { row($0) } }
+        TypeRows(items: staysInSight ? items.filter { !$0.optional || $0.isRoutes } : items, type: \.type, row: row)
     }
 }
 
