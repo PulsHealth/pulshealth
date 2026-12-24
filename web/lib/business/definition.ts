@@ -8,7 +8,7 @@ import { CATALOG, typeByIdentifier, type HealthType } from "../catalog";
 
 export const WORKOUT = "HKWorkoutTypeIdentifier";
 export const ROUTES = "routes";
-const DAILY = "daily:";
+export const DAILY = "daily:";
 
 export interface Definition {
   types: string[];

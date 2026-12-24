@@ -82,6 +82,27 @@ export const UserIcon = (p: P) => (
   </Svg>
 );
 
+export const PeopleIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="9" cy="8" r="3.6" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.3a6.5 6.5 0 0 1 3.5 5.7" />
+  </Svg>
+);
+
+export const WarningIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 4 2.8 20h18.4L12 4ZM12 10v4.5M12 17.2v.1" />
+  </Svg>
+);
+
+/** The app's `checkmark.seal.fill`, for a business PulsHealth checked. */
+export const VerifiedIcon = ({ size = 18 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" data-verified="">
+    <path fill="currentColor" d="m12 1.5 2.6 2 3.3-.2 1 3.1 2.7 1.9-1.1 3.2 1.1 3.1-2.7 1.9-1 3.2-3.3-.2L12 21.5l-2.6-2-3.3.2-1-3.2-2.7-1.9 1.1-3.1-1.1-3.2 2.7-1.9 1-3.1 3.3.2z" />
+    <path d="m8 11.8 2.8 2.8 5.2-5.4" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 export const SignOutIcon = (p: P) => (
   <Svg {...p}>
     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
@@ -177,5 +198,40 @@ const GROUP_ICONS: Record<Group, (p: P) => React.ReactNode> = {
 
 export function GroupIcon({ group, ...p }: P & { group: Group }) {
   const C = GROUP_ICONS[group];
+  return <C {...p} />;
+}
+
+const Flame = (p: P) => (
+  <Svg {...p}>
+    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+  </Svg>
+);
+const Footprints = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" />
+    <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0ZM16 17h4M4 13h4" />
+  </Svg>
+);
+const Route = (p: P) => (
+  <Svg {...p}>
+    <circle cx="6" cy="19" r="3" />
+    <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+    <circle cx="18" cy="5" r="3" />
+  </Svg>
+);
+
+/** The most asked-for types that would otherwise share one glyph in a list. */
+const TYPE_ICONS: Partial<Record<string, (p: P) => React.ReactNode>> = {
+  HKQuantityTypeIdentifierActiveEnergyBurned: Flame,
+  HKQuantityTypeIdentifierBasalEnergyBurned: Flame,
+  HKQuantityTypeIdentifierStepCount: Footprints,
+  HKQuantityTypeIdentifierDistanceWalkingRunning: Route,
+  HKQuantityTypeIdentifierDistanceCycling: Route,
+  // A business's "Workout routes" (`ROUTES` in lib/business/definition.ts).
+  routes: Route,
+};
+
+export function TypeIcon({ identifier, group, ...p }: P & { identifier: string; group: Group }) {
+  const C = TYPE_ICONS[identifier] ?? GROUP_ICONS[group];
   return <C {...p} />;
 }

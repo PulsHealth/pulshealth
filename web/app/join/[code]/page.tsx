@@ -3,16 +3,20 @@ import { notFound } from "next/navigation";
 
 import { OrgTile } from "@/components/business/OrgTile";
 import { Opened } from "@/components/business/client";
-import { BrandMark } from "@/components/BrandMark";
+import { VerifiedIcon } from "@/components/Icons";
+import { RequestFacts, RequestFrom, RequestGone, RequestItems, RequestPage } from "@/components/RequestParts";
+import styles from "@/components/RequestInvitation.module.css";
+import { typeByIdentifier } from "@/lib/catalog";
 import { businessConfig, clientApp } from "@/lib/business/config";
+import { DAILY, ROUTES } from "@/lib/business/definition";
 import { Refusal, readInvitation } from "@/lib/business/phone";
 import { displayCode, normalizeCode } from "@/lib/business/tokens";
-import { qrSvg } from "@/lib/qr";
+import { requestPreview } from "@/lib/requestPreview";
 
 // An invitation, for someone who opens the link in a browser. The app opens
 // the same link itself once it is installed.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Invitation — PulsHealth" };
+export const generateMetadata = (): Metadata => requestPreview("You’re invited to share health data");
 
 export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
   const config = businessConfig();
@@ -23,41 +27,43 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
     throw e;
   });
   if (found instanceof Refusal) {
-    return (
-      <div className="biz"><main className="biz-invite">
-        <BrandMark size={36} />
-        <h1>{found.code === "used" ? "This link was used" : "This link does not work"}</h1>
-        <p className="biz-soft">{found.message}</p>
-      </main></div>
-    );
+    return <main className="auth-shell"><RequestGone title={found.code === "used" ? "This link was used" : "This link does not work"}>{found.message}</RequestGone></main>;
   }
-  const app = clientApp();
-  const url = `${config.base}/join/${code}`;
-  const orgId = found.business.logoUrl?.split("/").pop() ?? "";
+  const app = clientApp(code);
+  const { business, collection } = found;
+  const orgId = business.logoUrl?.split("/").pop() ?? "";
+  // The reader's own day is the app's to say: here it is the server's, in UTC.
+  const day = (at: number) => new Date(at).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const once = collection.cadence === "once";
+  const facts: [string, string][] = [
+    ["Goes to", collection.server],
+    ["Age", "18 or older"],
+    ["Starts from", collection.historyStart === null ? "Your first reading" : day(collection.historyStart)],
+    once ? ["How often", "Once"] : ["Ends", collection.endsAt === null ? "When you leave" : day(collection.endsAt)],
+  ];
+  // The business typed this itself, so it stays apart from "Verified business".
+  if (collection.ethicsRef) facts.push(["Ethics approval", collection.ethicsRef]);
   return (
-    <div className="biz"><main className="biz-invite">
+    <main className="auth-shell">
       <Opened code={code} />
-      <div className="biz-stack" style={{ alignItems: "center", textAlign: "center" }}>
-        <OrgTile org={{ id: orgId, name: found.business.name, hasLogo: orgId !== "" }} size={64} />
-        <div><strong>{found.business.name}</strong><div className="biz-small biz-muted">Verified</div></div>
-        <h1 style={{ overflowWrap: "anywhere" }}>{found.collection.title}</h1>
-      </div>
-      <div className="biz-panel">
-        {found.collection.items.map((i) => <div className="biz-item" key={i.key}><h3 className="grow">{i.name}</h3><span className="biz-muted">{i.detail}</span></div>)}
-        {/* The business typed this itself, so it stays apart from "Verified". */}
-        {found.collection.ethicsRef ? <div className="biz-item"><h3 className="grow">Ethics approval</h3><span className="biz-muted" style={{ overflowWrap: "anywhere" }}>{found.collection.ethicsRef}</span></div> : null}
-      </div>
-      <a className="biz-btn primary block" href={`${app.scheme}://join?code=${code}&host=${encodeURIComponent(new URL(config.base).host)}`}>Open in {app.name}</a>
-      <a className="biz-btn block" href={app.store}>Get {app.name} first</a>
-      <details>
-        <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>On a computer?</summary>
-        <div className="biz-stack" style={{ alignItems: "center", paddingTop: 16 }}>
-          {/* Our own SVG of our own URL (lib/qr.ts). */}
-          <div style={{ width: 180, background: "#fff", borderRadius: 12, padding: 10 }} dangerouslySetInnerHTML={{ __html: qrSvg(url) }} />
-          <p className="biz-muted biz-small">Scan it with your iPhone{code.length <= 12 ? <>, or type <span className="biz-mono">{displayCode(code)}</span> in the app</> : null}.</p>
-        </div>
-      </details>
-      <p className="biz-small biz-muted" style={{ textAlign: "center" }}>Nothing is shared until you review it in the app and tap Continue.</p>
-    </main></div>
+      <RequestPage
+        app={app}
+        appLink={`${app.scheme}://join?code=${code}&host=${encodeURIComponent(new URL(config.base).host)}`}
+        scanHint={code.length <= 12 && <>, or type <span className="mono">{displayCode(code)}</span> in the app</>}
+      >
+        <RequestFrom picture={<OrgTile org={{ id: orgId, name: business.name, hasLogo: orgId !== "" }} size={56} />} name={business.name}>
+          <VerifiedIcon size={16} />Verified business
+        </RequestFrom>
+        <h1 style={{ overflowWrap: "anywhere" }}>{collection.title}</h1>
+        <h2>What they get</h2>
+        <RequestItems items={collection.items.map((item) => {
+          const type = item.key.replace(DAILY, "");
+          return { key: item.key, type, group: item.key === ROUTES ? "workouts" : typeByIdentifier(type)?.group ?? "other", name: item.name, detail: `${item.detail}${item.optional ? ", optional" : ""}` };
+        })} />
+        <h2>How it works</h2>
+        <RequestFacts facts={facts} />
+        <p className={styles.notice}>Nothing is shared until you tap Continue in the app.{business.privacyUrl && <> <a href={business.privacyUrl}>Privacy notice</a></>}</p>
+      </RequestPage>
+    </main>
   );
 }

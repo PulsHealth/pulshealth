@@ -246,6 +246,9 @@ checkout and rejects missing/stale manifests and modified output, including with
 the build. Add `--verify-path blog/<slug>/index.html` for changed routes.
 Use the same `NEXT_PUBLIC_*` environment overrides when building and deploying;
 explicit `bun --env-file` injection must also be reproduced for validation.
+`NEXT_PUBLIC_IOS_APP_ID` (`TEAMID.bundle.id`) is required to deploy: it goes into
+`/.well-known/apple-app-site-association`, which lets iOS open `/setup/` and
+`/once/` links in the app. Keep it in `site/.env.local`, not in the repository.
 A private receipt records the source, build fingerprint, invalidation and checked
 files. `--no-invalidation` deliberately leaves status `uploaded-unverified`.
 See [CONTRIBUTING.md](../CONTRIBUTING.md#task-status-and-release-evidence).
