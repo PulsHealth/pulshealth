@@ -3,8 +3,8 @@
 Everything for the App Store Connect record of **PulsHealth Share**
 (`PulsHealth/Share/`, bundle ID `com.pulsHealth.PulsHealthShare`), the app for
 people whom a coach, a team, a business or a study invited. A record of its own
-next to [PulsHealth's](listing.md), prepared for 1.0 (1). Nothing here has been
-submitted. Counts in brackets are the text's length and Apple's limit.
+next to [PulsHealth's](listing.md), as submitted
+with 1.0 (2) on 2026-12-24. Counts in brackets are the text's length and Apple's limit.
 
 ## Listing
 
@@ -155,7 +155,8 @@ declared not to be a regulated medical device. For China mainland both App
 Compliance answers are No (the app has neither encrypted messaging nor AI content)
 and show as Active; no ICP filing number is given. `pulshealth.com/collect-data/` and
 the policy's PulsHealth Share sections are live since 2026-12-24. Builds are in the
-[Release record](README.md#release-record). Not submitted.
+[Release record](README.md#release-record). 1.0 (2) was submitted on
+2026-12-24 at 01:36 UTC with manual release; it shows **Waiting for Review**.
 
 ## Before a submission
 
