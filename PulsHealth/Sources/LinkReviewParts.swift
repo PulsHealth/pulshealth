@@ -97,7 +97,7 @@ struct LinkDataSection: View {
             if review.items.isEmpty {
                 Text("Nothing this iPhone can send.").foregroundStyle(.secondary)
             }
-            ForEach(review.items) { item in
+            TypeRows(items: review.items, type: \.id, name: \.name, isOn: { review.includes($0.id) }) { item in
                 Toggle(isOn: Binding(
                     get: { review.includes(item.id) },
                     set: { included in edit { $0.set(item.id, included: included) } }
@@ -149,6 +149,8 @@ struct TypeRows<Item: Identifiable, Row: View>: View {
     let items: [Item]
     let type: (Item) -> String
     let name: (Item) -> String
+    /// False for one that was switched off, so a closed category says so.
+    var isOn: (Item) -> Bool = { _ in true }
     @ViewBuilder let row: (Item) -> Row
 
     /// The three designs to pick from; two of them go once one is picked.
@@ -158,15 +160,18 @@ struct TypeRows<Item: Identifiable, Row: View>: View {
         let group: HealthTypeDescriptor.Group
         let items: [Item]
         let types: Int
+        let typesOn: Int
         var id: String { group.key }
-        var count: String { "\(types) \(types == 1 ? "type" : "types")" }
+        var count: String { (typesOn < types ? "\(typesOn) of " : "") + "\(types) \(types == 1 ? "type" : "types")" }
     }
 
     private var categories: [Category] {
         let byGroup = Dictionary(grouping: items) { HealthTypeCatalog.descriptor(for: type($0))?.group ?? .other }
         return HealthTypeDescriptor.Group.inOrder.compactMap { group in
             // An average and a maximum of one type are one type.
-            byGroup[group].map { Category(group: group, items: $0, types: Set($0.map(type)).count) }
+            byGroup[group].map {
+                Category(group: group, items: $0, types: Set($0.map(type)).count, typesOn: Set($0.filter(isOn).map(type)).count)
+            }
         }
     }
 
