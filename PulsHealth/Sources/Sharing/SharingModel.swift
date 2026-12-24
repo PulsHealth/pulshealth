@@ -297,7 +297,7 @@ final class SharingModel {
             try persist(); notices[e.id] = nil; problem = nil
         } catch {
             problem = error.localizedDescription
-            if action == "pause" || action == "stop" { notices[e.id] = "Stopped on this iPhone. Server update pending; reopen Connections when online." }
+            if action == "pause" || action == "stop" { notices[e.id] = "Stopped on this iPhone. Open Connections when you’re online to tell the server." }
         }
     }
     func send(_ id: UUID) {
@@ -312,7 +312,7 @@ final class SharingModel {
             defer { if runIDs[id] == runID { tasks[id] = nil; runIDs[id] = nil; running.remove(id) } }
             let completed = await BackgroundExecution.run("PulsHealth sharing") { await engine.syncAllEnabled(reason: .backfill); await engine.store.persistNow() }
             guard runIDs[id] == runID else { return }
-            guard completed, !Task.isCancelled else { notices[id] = "Paused by iOS; open Connections to continue."; return }
+            guard completed, !Task.isCancelled else { notices[id] = "Paused by iOS. Open Connections to continue."; return }
             let status = await engine.snapshot()
             let config = await engine.store.configuration
             var errors = status.compactMap { $0.state.lastError }
@@ -320,7 +320,7 @@ final class SharingModel {
                 if let error = await engine.store.aggregateState(for: aggregate.id).lastError { errors.append(error) }
             }
             let rawComplete = status.allSatisfy { $0.state.backfillComplete }
-            notices[id] = errors.isEmpty && rawComplete ? "Sharing pass finished. Check the last server receipt below; permissions can limit or hide records." : "Some data could not be sent. Try again when connected."
+            notices[id] = errors.isEmpty && rawComplete ? "Sent. Data you haven’t allowed in Apple Health isn’t included." : "Some data could not be sent. Try again when connected."
             if !(await engine.isHealthDataAccessible()) { notices[id] = "Health data is locked. Unlock this iPhone and try again." }
             await refresh()
         }

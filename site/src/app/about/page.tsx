@@ -28,7 +28,7 @@ const points = [
   {
     icon: Unlock,
     title: "Open by default",
-    body: "The app, the database stack, the sync protocol and the knowledge base are Apache-2.0. The hosted PulsHealth database runs the same code, so you can always run it yourself.",
+    body: "The app, the database stack, the sync protocol and the knowledge base are Apache-2.0. The hosted PulsHealth server runs the same code, so you can always run it yourself.",
   },
 ];
 

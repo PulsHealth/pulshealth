@@ -13,10 +13,10 @@ export function Breadcrumbs({ items }: { items: { name: string; href: string }[]
         })),
       }) }} />
       <nav aria-label="Breadcrumb" className="mb-5 text-sm text-muted-foreground">
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {trail.map((item, index) => <li key={item.href} className="inline-flex items-center gap-2">
+        <ol className="flex items-center gap-x-2">
+          {trail.map((item, index) => <li key={item.href} className={`inline-flex items-center gap-2 ${index === trail.length - 1 ? "min-w-0" : "shrink-0"}`}>
             {index > 0 && <span aria-hidden="true">/</span>}
-            {index === trail.length - 1 ? <span aria-current="page">{item.name}</span> : <Link className="inline-block py-2 underline underline-offset-4 hover:text-foreground" href={item.href}>{item.name}</Link>}
+            {index === trail.length - 1 ? <span aria-current="page" className="truncate">{item.name}</span> : <Link className="inline-block py-2 underline underline-offset-4 hover:text-foreground" href={item.href}>{item.name}</Link>}
           </li>)}
         </ol>
       </nav>

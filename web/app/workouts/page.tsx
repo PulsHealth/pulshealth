@@ -35,7 +35,7 @@ export default async function WorkoutsPage() {
     <>
       <PageHeader
         title="Workouts"
-        subtitle="Latest 120 logged training sessions, newest first. Summary totals cover this list."
+        subtitle="Your latest 120 workouts. The totals cover this list."
       />
 
       <div className="rise" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 22 }}>

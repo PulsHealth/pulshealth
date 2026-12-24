@@ -18,7 +18,7 @@ export function PageHeader({
         </h1>
         {subtitle && <p style={{ margin: "10px 0 0", color: "var(--muted)", fontSize: 16, maxWidth: 620, lineHeight: 1.6 }}>{subtitle}</p>}
       </div>
-      {right && <div>{right}</div>}
+      {right && <div className="page-header-right">{right}</div>}
     </header>
   );
 }
