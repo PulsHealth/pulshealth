@@ -71,6 +71,7 @@ function describe({ org, collection, invite, ...found }: Found, covered: boolean
       // The same names as a setup link's, for the sync the phone sets up.
       types: definition.types,
       daily: definition.daily,
+      ...(definition.aggregates && { aggregates: definition.aggregates }),
       workouts: definition.workouts,
       cadence: definition.cadence,
       history: definition.history,

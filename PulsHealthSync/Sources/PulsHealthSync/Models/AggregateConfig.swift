@@ -171,7 +171,14 @@ public struct AggregateConfig: Codable, Sendable, Equatable, Hashable, Identifia
     /// Changing any of them makes this a different series: the editor resets
     /// the local watermark so the new series backfills from scratch.
     public var seriesIdentity: String {
-        "\(typeIdentifier)|\(function.rawValue)|\(intervalValue)|\(intervalUnit.rawValue)|\(deviceFilter.rawValue)"
+        Self.identity(typeIdentifier, function, intervalValue, intervalUnit, deviceFilter)
+    }
+
+    fileprivate static func identity(
+        _ type: String, _ function: AggregateFunction, _ value: Int, _ unit: AggregateIntervalUnit,
+        _ devices: AggregateDeviceFilter
+    ) -> String {
+        "\(type)|\(function.rawValue)|\(value)|\(unit.rawValue)|\(devices.rawValue)"
     }
 
     /// Canonical wire unit: the catalog unit for the type, or seconds for duration.
@@ -223,5 +230,12 @@ public extension HealthTypeCatalog {
         @unknown default:
             return []
         }
+    }
+}
+
+extension AggregateSampleRow {
+    /// The same as that of the `AggregateConfig` it was computed for.
+    var seriesIdentity: String {
+        AggregateConfig.identity(type, function, intervalValue, intervalUnit, deviceFilter)
     }
 }

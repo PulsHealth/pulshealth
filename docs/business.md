@@ -32,7 +32,7 @@ everything on Ctrl+C.
 1. Someone joins the waitlist at `/business/waitlist`. That stores an email
    address, a name, a rough number of people and a note, and creates nothing.
 2. An administrator approves on `/admin/businesses`, choosing the verified name
-   and the plan: **Solo** covers 15 people,
+   and the plan: **Solo** covers 10 people,
    **Team** 50, **Organization** any number. The
    business gets an invitation to set a password. There is no payment.
 3. The business accepts the terms with a code sent to its email address, then
@@ -210,7 +210,10 @@ listed for anyone to join.
 }
 ```
 
-`types`, `daily` and `workouts` mean what they do in a setup link. `cadence` is
+`types`, `daily`, `aggregates` and `workouts` mean what they do in a setup link. An
+item's `key` is a type for its readings as recorded, `daily:<type>` for its usual
+value a day, `aggregate:<type>:<function>:<period>` for any other one, or `routes`.
+An app that does not know a key reports it as `unavailable`. `cadence` is
 `ongoing` or `once`. `known` is `name` or `code` (ask for the participant code,
 unless `code` is filled in). With `name`, `asksName` and `asksEmail` say which
 fields to show, and every one shown must be filled in; an app that does not know

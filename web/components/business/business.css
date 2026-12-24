@@ -93,6 +93,9 @@ textarea.biz-input { resize: vertical; }
 .biz-item:first-child { border-top: 0; }
 .biz-item > .grow { flex: 1 1 200px; min-width: 0; }
 .biz-item.sub { padding-left: 24px; }
+.biz-amount { display: flex; gap: 8px; }
+.biz-amount .biz-input { width: auto; min-height: 38px; padding: 6px 10px; font-size: 14px; }
+@media (max-width: 640px) { .biz-amount { order: 1; width: 100%; } }
 .biz-group { border-top: 1px solid var(--border); }
 .biz-fold { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .biz-fold > span:first-child { width: 12px; color: var(--faint); }
@@ -157,6 +160,12 @@ button.biz-pill { background: none; cursor: pointer; font-family: inherit; }
 .biz-plan .price { font-size: 44px; line-height: 52px; font-weight: 600; letter-spacing: -0.03em; }
 .biz-plan .price span { font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
 .biz-plan .price { min-height: 58px; }
+.biz-custom { padding: 26px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.biz-custom > div:first-child { flex: 1 1 300px; }
+.biz-custom .name { font-size: 20px; font-weight: 600; }
+.biz-custom ul { list-style: disc; margin-top: 8px; padding-left: 20px; }
+.biz-custom .price { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
+.biz-custom .price span { font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 .biz-ticks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .biz-ticks li { display: flex; gap: 10px; }
 .biz-ticks li::before { content: "✓"; color: var(--accent); }

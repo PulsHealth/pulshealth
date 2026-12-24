@@ -6,7 +6,7 @@ import { Check, Copy, QrCode, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  buildLink, defaultDetail, isUsableServer, isUserID, qrRows, readPairing, WORKOUTS, type Detail, type LinkDraft, type LinkType,
+  buildLink, defaultDetail, FUNCTIONS, isUsableServer, isUserID, PERIODS, qrRows, readPairing, WORKOUTS, type Detail, type Fn, type LinkDraft, type LinkType, type Period,
 } from "@/lib/link-builder";
 
 /** The ones most links ask for. Everything else is in the list below them. */
@@ -263,6 +263,7 @@ function TypeRow({ type, detail, removable = false, onChange, children }: {
   onChange: (detail: Detail | null) => void;
   children?: ReactNode;
 }) {
+  const value = detail && detail !== "readings" ? detail : null;
   return (
     <li className="space-y-2 px-4 py-3">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -270,13 +271,21 @@ function TypeRow({ type, detail, removable = false, onChange, children }: {
           <Toggle checked={!!detail} onChange={(on) => onChange(on ? defaultDetail(type) : null)}>{type.name}</Toggle>
         )}
         <span className="flex items-center gap-2">
-          {detail && type.daily && (
+          {detail && type.functions.length > 0 && (
             <select
-              className={control} aria-label={`How much of ${type.name}`} value={detail}
-              onChange={(event) => onChange(event.target.value as Detail)}
+              className={control} aria-label={`What is sent of ${type.name}`} value={value ? value.fn : "readings"}
+              onChange={({ target }) => onChange(target.value === "readings" ? target.value : { fn: target.value as Fn, period: value?.period ?? "day" })}
             >
               <option value="readings">Every reading</option>
-              <option value="daily">One {type.daily} a day</option>
+              {type.functions.map((fn) => <option key={fn} value={fn}>{FUNCTIONS[fn]}</option>)}
+            </select>
+          )}
+          {value && (
+            <select
+              className={control} aria-label={`How often for ${type.name}`} value={value.period}
+              onChange={({ target }) => onChange({ fn: value.fn, period: target.value as Period })}
+            >
+              {(Object.keys(PERIODS) as Period[]).map((period) => <option key={period} value={period}>{PERIODS[period]}</option>)}
             </select>
           )}
           {removable && (

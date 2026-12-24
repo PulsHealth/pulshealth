@@ -6,7 +6,7 @@
 import type { QueryFn } from "../db";
 import { isUuid } from "../uuid";
 import { type Collection, collectionById, isOver, type Org } from "./collections";
-import { type Definition, InvalidInput, items, type More, narrow, parseDefinition, widen, WORKOUT } from "./definition";
+import { type Definition, InvalidInput, items, type More, narrow, parseDefinition, typesOf, widen, WORKOUT } from "./definition";
 import { askedRounds, canNotice, dayOver, hasSurveys, isOneTap, joinedRound, parseQuestions, parseSchedule, type Question, type Round, roundsFor, type Schedule, scheduleLabel } from "./surveys";
 
 const HERE = "('joined', 'paused', 'done')";
@@ -226,7 +226,7 @@ export async function askForMore(q: QueryFn, org: Org, c: Collection, more: More
   const definition = parseDefinition(c.definition);
   if (definition.cadence !== "ongoing") throw new InvalidInput("People sent this collection one copy. Create a new collection to ask for more.");
   if (c.members === 0) throw new InvalidInput("Nobody has joined yet, so you can change what is collected.");
-  if (more.types.length + more.daily.length === 0) throw new InvalidInput("Choose at least one data type.");
+  if (typesOf(more).length === 0) throw new InvalidInput("Choose at least one data type.");
   const clean = note.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   if (clean.length > 300) throw new InvalidInput("Keep the reason under 300 characters.");
   // As an edit to the collection does: a join in progress finishes first.
@@ -275,12 +275,14 @@ export async function requestFor(q: QueryFn, member: { id: string; collectionId:
   const { id, note, keys } = rows[0];
   const asked = items(definition).filter((i) => keys.includes(i.key));
   const has = (key: string) => asked.some((i) => i.key === key);
+  const aggregates = (definition.aggregates ?? []).filter((a) => has(`aggregate:${a}`));
   return {
     id,
     note,
     items: asked,
     types: definition.types.filter(has),
     daily: definition.daily.filter((t) => has(`daily:${t}`)),
+    ...(aggregates.length > 0 && { aggregates }),
     // How to send workouts, when they are among what is asked.
     workouts: has(WORKOUT) ? definition.workouts : [],
   };
