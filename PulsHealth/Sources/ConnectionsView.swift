@@ -214,6 +214,8 @@ struct ShareWithSomeoneView: View {
             Button { scanning = true } label: { ConnectionChoice(title: "Scan a code", symbol: "qrcode.viewfinder") }.accessibilityLabel("Scan a code")
             NavigationLink(value: SyncRoute.pasteLink) { ConnectionChoice(title: "Paste a link", symbol: "link") }.accessibilityLabel("Paste a link")
             if let problem { Text(problem).font(.subheadline).foregroundStyle(.red) }
+            NavigationLink("Ask someone for their data", value: SyncRoute.requestData)
+                .foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain)
         .navigationTitle("Share with someone")
@@ -239,6 +241,8 @@ struct ConnectionRouteView: View {
         case .managedDatabase: PulsHealthConnectionSetupView()
         case .share: ShareWithSomeoneView()
         case .pasteLink: PasteLinkView()
+        // The page Settings opens too, never a second one.
+        case .requestData: RequestDataView { path.removeAll { $0 == .requestData } }
         case .history: ConnectionsView(path: $path, history: true)
         case .contribution(let id): SharingDetailView(enrollmentID: id)
         case .member(let id): MemberConnectionView(id: id)

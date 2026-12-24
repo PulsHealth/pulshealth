@@ -145,9 +145,9 @@ struct MemberInvitationView: View {
             if !review.invitation.isOnce {
                 LabeledContent("Ends", value: review.invitation.collection.endsAt.map(\.longDay) ?? "When you leave")
             }
-            if review.invitation.covered {
-                LabeledContent("Cost", value: "Covered by \(review.business)")
-            } else if review.typesOverLimit(policy) > 0 {
+            // Never who pays, or that anyone does. Without a business's plan the
+            // person's own limits count, and they have to know those.
+            if review.typesOverLimit(policy) > 0 {
                 NavigationLink("See PulsHealth Pro") { ProView(context: .syncTypes) }
             } else if let days = policy.historyDays, review.isShortened(policy) {
                 LabeledContent("Your plan", value: "Free, last \(days) days")

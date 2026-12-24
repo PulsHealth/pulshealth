@@ -412,7 +412,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   Their preview in Messages is one fixed image and title, and never names a
   person, a message or a type of data.
 - **An invitation is a user and a token of its own, and never the owner's.**
-  Settings → Request data (`RequestDataView.swift`, `server/ingest/invitations.go`,
+  Settings → Request data, also reached from Share with someone (`RequestDataView.swift`, `server/ingest/invitations.go`,
   `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
   setup link, or a one-time link. `PULS_TOKEN` can write as anyone, so the phone's own token never
   goes into a link. `mayInvite` decides both who is told of the feature and who
@@ -451,7 +451,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   no answer from the server may undo them. Being covered by a business lifts the
   plan's limits for that connection only, never the app's. Check-ins carry
   counts and dates, never values, and iOS hides read denial, so a silent type is
-  a hint. The app never shows a business's plan or price.
+  a hint. The app never shows a business's plan or price, or that one pays.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before
