@@ -2,17 +2,55 @@
 // the phone; no secrets and no database here, so the browser may import it.
 //
 // `types` and `daily` mean what they do in a setup link (docs/setup-links.md):
-// identifiers sent as recorded, and identifiers sent as one value a day.
+// identifiers sent as recorded, and identifiers sent as one value a day. So do
+// `aggregates`: any other kind of value or period.
 
 import { CATALOG, typeByIdentifier, type HealthType } from "../catalog";
 
 export const WORKOUT = "HKWorkoutTypeIdentifier";
 export const ROUTES = "routes";
 const DAILY = "daily:";
+const AGGREGATE = "aggregate:";
+
+// ── one value for a while ──────────────────────────────────────────────────
+// The kinds and periods the app's own menus offer (AggregateChoices.swift).
+
+export const FUNCTIONS = { sum: "Total", average: "Average", min: "Minimum", max: "Maximum", mostRecent: "Latest" } as const;
+export const PERIODS = { hour: "Hourly", day: "Daily", week: "Weekly", month: "Monthly" } as const;
+export type Fn = keyof typeof FUNCTIONS;
+export type Period = keyof typeof PERIODS;
+export const functionsOf = (t: HealthType): Fn[] => (Object.keys(FUNCTIONS) as Fn[]).filter((f) => t.allowedAggregateFunctions.includes(f));
+/** What `daily` sends: a total of what adds up, an average of the rest. */
+export const usualFunction = (t: HealthType): Fn => (t.aggregationStyle === "cumulative" ? "sum" : "average");
+
+export interface Aggregate {
+  type: string;
+  fn: Fn;
+  period: Period;
+}
+/** Reads `type:function:period`; null for one the app does not offer. */
+export function readAggregate(text: string): Aggregate | null {
+  const [type, fn, period, ...rest] = text.split(":");
+  const t = typeByIdentifier(type);
+  if (!t || rest.length > 0 || !functionsOf(t).includes(fn as Fn) || !Object.hasOwn(PERIODS, period ?? "")) return null;
+  return { type, fn: fn as Fn, period: period as Period };
+}
+const typeOf = (aggregate: string): string => aggregate.split(":")[0];
+/** As the app says it to the person who is asked. */
+export function amount({ fn, period }: Pick<Aggregate, "fn" | "period">): string {
+  const every = `${period === "hour" ? "an" : "a"} ${period}`;
+  return { sum: `One total ${every}`, average: `One average ${every}`, min: `The lowest of each ${period}`, max: `The highest of each ${period}`, mostRecent: `The latest of each ${period}` }[fn];
+}
+/** The type an item's key is about. */
+export const keyType = (key: string): string => (key.startsWith(AGGREGATE) ? typeOf(key.slice(AGGREGATE.length)) : key.replace(DAILY, ""));
+/** Every type asked for, however it is sent. */
+export const typesOf = (d: Pick<Definition, "types" | "daily" | "aggregates">): string[] => [...d.types, ...d.daily, ...(d.aggregates ?? []).map(typeOf)];
 
 export interface Definition {
   types: string[];
   daily: string[];
+  /** Any other value of a type, as `type:function:period` (docs/setup-links.md, "Other aggregates"); absent when there are none. */
+  aggregates?: string[];
   /** `enhanced`: heart rate, pace and splits during each workout. */
   workouts: "enhanced"[];
   routes: "off" | "optional" | "required";
@@ -61,20 +99,35 @@ function identifiers(value: unknown, name: string, ok: (t: HealthType) => boolea
   return ids as string[];
 }
 
+function parseAggregates(value: unknown): string[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw new InvalidInput("aggregates must be a list.");
+  return value.map((text) => {
+    const a = typeof text === "string" ? readAggregate(text) : null;
+    if (!a || !hasDaily(typeByIdentifier(a.type)!)) throw new InvalidInput(`${JSON.stringify(String(text).slice(0, 80))} is not a value PulsHealth can send.`);
+    // One spelling for each: the phone would take these for two.
+    if (a.period === "day" && a.fn === usualFunction(typeByIdentifier(a.type)!)) throw new InvalidInput(`Put ${a.type} in daily.`);
+    return text as string;
+  });
+}
+
 /** Checks a definition from the form or a stored row; throws InvalidInput with a sentence to show. */
 export function parseDefinition(value: unknown): Definition {
   if (!value || typeof value !== "object") throw new InvalidInput("Choose what to collect.");
   const v = value as Record<string, unknown>;
   const types = identifiers(v.types, "types", () => true);
   const daily = identifiers(v.daily, "daily", hasDaily);
-  if (types.length + daily.length === 0) throw new InvalidInput("Choose at least one data type.");
-  if (types.some((t) => daily.includes(t))) throw new InvalidInput("Choose each reading or one value a day, not both.");
+  const aggregates = parseAggregates(v.aggregates);
+  const all = typesOf({ types, daily, aggregates });
+  if (all.length === 0) throw new InvalidInput("Choose at least one data type.");
+  if (new Set(all).size < all.length) throw new InvalidInput("Choose one way of sending for each data type.");
   const workouts = types.includes(WORKOUT);
-  const optional = Array.isArray(v.optional) ? v.optional.filter((k): k is string => typeof k === "string" && (types.includes(k) || daily.includes(k.replace(DAILY, "")))) : [];
+  const optional = Array.isArray(v.optional) ? v.optional.filter((k): k is string => typeof k === "string" && (types.includes(k) || daily.some((id) => k === DAILY + id) || aggregates.some((a) => k === AGGREGATE + a))) : [];
   const later = Array.isArray(v.later) ? optional.filter((k) => (v.later as unknown[]).includes(k)) : [];
   return {
     types,
     daily,
+    ...(aggregates.length > 0 && { aggregates }),
     workouts: workouts && Array.isArray(v.workouts) && v.workouts.includes("enhanced") ? ["enhanced"] : [],
     routes: workouts ? oneOf(v.routes, ["off", "optional", "required"], "routes") : "off",
     cadence: oneOf(v.cadence, ["ongoing", "once"], "cadence"),
@@ -115,7 +168,11 @@ export function items(d: Definition): Item[] {
   }
   for (const id of d.daily) {
     const type = typeByIdentifier(id);
-    if (type) list.push({ key: DAILY + id, name: type.name, detail: type.aggregationStyle === "cumulative" ? "One total a day" : "One average a day", optional: extra.includes(DAILY + id) });
+    if (type) list.push({ key: DAILY + id, name: type.name, detail: amount({ fn: usualFunction(type), period: "day" }), optional: extra.includes(DAILY + id) });
+  }
+  for (const text of d.aggregates ?? []) {
+    const a = readAggregate(text);
+    if (a) list.push({ key: AGGREGATE + text, name: typeByIdentifier(a.type)!.name, detail: amount(a), optional: extra.includes(AGGREGATE + text) });
   }
   return list;
 }
@@ -141,18 +198,19 @@ export function parseSelection(d: Definition, value: unknown, unavailable: reado
 }
 
 /** What is asked of people who already joined, as the form and the phone have it. */
-export type More = Pick<Definition, "types" | "daily" | "workouts" | "routes">;
+export type More = Pick<Definition, "types" | "daily" | "aggregates" | "workouts" | "routes">;
 
 /** The collection with more in it, all of that optional, and the keys that are new. */
 export function widen(d: Definition, more: More): { definition: Definition; keys: string[] } {
-  if ([...more.types, ...more.daily].some((id) => d.types.includes(id) || d.daily.includes(id))) throw new InvalidInput("People share some of that already.");
+  if (typesOf(more).some((id) => typesOf(d).includes(id))) throw new InvalidInput("People share some of that already.");
   const workouts = more.types.includes(WORKOUT);
   const definition = parseDefinition({
     ...d,
     types: [...d.types, ...more.types],
     daily: [...d.daily, ...more.daily],
+    aggregates: [...(d.aggregates ?? []), ...(more.aggregates ?? [])],
     ...(workouts && { workouts: more.workouts, routes: more.routes === "off" ? "off" : "optional" }),
-    optional: [...(d.optional ?? []), ...more.types, ...more.daily.map((id) => DAILY + id)],
+    optional: [...(d.optional ?? []), ...more.types, ...more.daily.map((id) => DAILY + id), ...(more.aggregates ?? []).map((a) => AGGREGATE + a)],
   });
   const before = items(d).map((i) => i.key);
   return { definition, keys: items(definition).map((i) => i.key).filter((key) => !before.includes(key)) };
@@ -164,6 +222,7 @@ export function narrow(d: Definition, keys: readonly string[]): Definition {
     ...d,
     types: d.types.filter((id) => !keys.includes(id)),
     daily: d.daily.filter((id) => !keys.includes(DAILY + id)),
+    aggregates: d.aggregates?.filter((a) => !keys.includes(AGGREGATE + a)),
     routes: keys.includes(ROUTES) ? "off" : d.routes,
     optional: (d.optional ?? []).filter((key) => !keys.includes(key)),
   });
@@ -185,5 +244,5 @@ export function historyStart(history: Definition["history"], joined: number): nu
 
 export function itemName(key: string): string {
   if (key === ROUTES) return "Workout routes";
-  return typeByIdentifier(key.replace(DAILY, ""))?.name ?? key;
+  return typeByIdentifier(keyType(key))?.name ?? key;
 }

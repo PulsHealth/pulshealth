@@ -58,7 +58,7 @@ pauses (nothing is lost) until the server is updated.
   each iPhone to the business's own server, never to this one. Migration
   `036_business.sql`, `037_business_notice.sql`, `038_business_team.sql`,
   `039_business_reminders.sql`, `042_business_solo.sql`, `043_business_inbox.sql`,
-  `045_business_known.sql` and the optional
+  `045_business_known.sql`, `048_business_solo_ten.sql` and the optional
   `business_app` role (`BUSINESS_DB_PASSWORD`). No released app joins a
   collection yet. See
   [`docs/business.md`](docs/business.md); `scripts/business-demo.sh` runs it

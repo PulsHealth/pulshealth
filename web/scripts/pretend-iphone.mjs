@@ -123,7 +123,8 @@ export class PretendIphone {
   /** The readings of one item over the last `days` days, as sync protocol lines. */
   readings(key, days, now) {
     const daily = key.startsWith("daily:");
-    const type = key.replace("daily:", "");
+    // One value of an hour, week or month stands for the rest: this phone sends one a day.
+    const [type, fn, period] = key.startsWith("aggregate:") ? key.split(":").slice(1) : [key.replace("daily:", "")];
     const [middle, spread, unit] = READINGS[type] ?? [50, 10, "count"];
     const lines = [];
     for (let d = days; d >= 1; d -= 1) {
@@ -133,8 +134,8 @@ export class PretendIphone {
       const value = middle + spread * (hash[0] / 128 - 1);
       const uuid = [hash.toString("hex", 0, 4), hash.toString("hex", 4, 6), `4${hash.toString("hex", 6, 8).slice(1)}`, `8${hash.toString("hex", 8, 10).slice(1)}`, hash.toString("hex", 10, 16)].join("-");
       const at = Math.min(start + 7 * 3_600_000, now - 60_000);
-      if (daily) {
-        lines.push({ aggregate: { type, func: type.endsWith("StepCount") ? "sum" : "average", intervalValue: 1, intervalUnit: "day", deviceFilter: "all", bucketStart: start, bucketEnd: start + DAY, value: Math.round(value), unit } });
+      if (daily || fn) {
+        lines.push({ aggregate: { type, func: fn ?? (type.endsWith("StepCount") ? "sum" : "average"), intervalValue: 1, intervalUnit: period ?? "day", deviceFilter: "all", bucketStart: start, bucketEnd: start + (period === "hour" ? DAY / 24 : DAY), value: Math.round(value), unit } });
       } else if (type === WORKOUT) {
         if (hash[1] % 3 === 0) continue;
         const duration = 1800 + hash[2] * 10;
@@ -155,7 +156,7 @@ export class PretendIphone {
     const report = [];
     let serverError = null;
     for (const key of sending ? selection : []) {
-      const type = key.replace("daily:", "");
+      const type = key.split(":").find((part) => part.startsWith("HK")) ?? key;
       if (key === "routes") continue; // a route travels with its workout, below
       if (silent.includes(key) || silent.includes(type)) {
         report.push({ type: key, empty: true });

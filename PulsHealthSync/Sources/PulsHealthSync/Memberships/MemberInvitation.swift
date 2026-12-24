@@ -15,7 +15,8 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
     }
 
     public struct Item: Codable, Sendable, Equatable, Identifiable {
-        /// A type identifier, `daily:` and one, or `routes`.
+        /// A type identifier, `daily:` and one, `aggregate:` and a
+        /// `RequestedAggregate`, or `routes`.
         public var key: String
         public var name: String
         public var detail: String
@@ -24,14 +25,11 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
         public var isRoutes: Bool { key == MemberInvitation.routes }
 
         /// The type whose icon and Health access this item stands for.
-        public var type: String {
-            key == MemberInvitation.routes ? HealthTypeCatalog.workoutIdentifier
-                : key.hasPrefix(MemberInvitation.daily) ? String(key.dropFirst(MemberInvitation.daily.count)) : key
-        }
+        public var type: String { MemberInvitation.type(of: key) }
         /// False for a type that this iOS version, or this app, does not have.
         public var isAvailable: Bool {
-            key.hasPrefix(MemberInvitation.daily)
-                ? AggregateConfig.dailyDefault(for: type) != nil : HealthTypeCatalog.descriptor(for: type) != nil
+            MemberInvitation.isAggregate(key)
+                ? MemberInvitation.series(of: key) != nil : HealthTypeCatalog.descriptor(for: type) != nil
         }
     }
 
@@ -67,7 +65,25 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
     public var consentVersion: String
 
     static let daily = "daily:"
+    static let aggregate = "aggregate:"
     static let routes = "routes"
+
+    static func isAggregate(_ key: String) -> Bool { key.hasPrefix(daily) || key.hasPrefix(aggregate) }
+
+    static func type(of key: String) -> String {
+        if key == routes { return HealthTypeCatalog.workoutIdentifier }
+        if key.hasPrefix(daily) { return String(key.dropFirst(daily.count)) }
+        guard key.hasPrefix(aggregate) else { return key }
+        return String(key.dropFirst(aggregate.count).prefix { $0 != ":" })
+    }
+
+    /// The one series an item stands for. Nil for readings as recorded, and for
+    /// what this iPhone can't compute.
+    static func series(of key: String) -> AggregateConfig? {
+        if key.hasPrefix(daily) { return AggregateConfig.dailyDefault(for: type(of: key)) }
+        guard key.hasPrefix(aggregate) else { return nil }
+        return RequestedAggregate(text: String(key.dropFirst(aggregate.count)))?.config
+    }
 
     public var isOnce: Bool { collection.cadence == "once" }
     public var asksForCode: Bool { known == "code" }
@@ -93,13 +109,15 @@ public struct MemberInvitation: Codable, Sendable, Equatable {
     /// is left out, and so is the day it is asked for.
     func setup(for keys: [String]) -> SetupSelection {
         let types = keys.filter { $0 != Self.routes }
-        let raw = types.filter { !$0.hasPrefix(Self.daily) && HealthTypeCatalog.descriptor(for: $0) != nil }
+        let raw = types.filter { !Self.isAggregate($0) && HealthTypeCatalog.descriptor(for: $0) != nil }
         let daily = types.filter { $0.hasPrefix(Self.daily) }
             .map { String($0.dropFirst(Self.daily.count)) }
             .filter { AggregateConfig.dailyDefault(for: $0) != nil }
+        let others = types.filter { $0.hasPrefix(Self.aggregate) }
+            .compactMap { RequestedAggregate(text: String($0.dropFirst(Self.aggregate.count))) }
         let hasWorkouts = raw.contains(HealthTypeCatalog.workoutIdentifier)
         return SetupSelection(
-            rawTypes: Set(raw), dailyTypes: Set(daily),
+            rawTypes: Set(raw), dailyTypes: Set(daily), aggregates: Set(others),
             includesEnhancedWorkouts: hasWorkouts && collection.workouts.contains("enhanced"),
             includesRoutes: hasWorkouts && keys.contains(Self.routes))
     }

@@ -71,6 +71,7 @@ function describe({ org, collection, invite, ...found }: Found, covered: boolean
       // The same names as a setup link's, for the sync the phone sets up.
       types: definition.types,
       daily: definition.daily,
+      ...(definition.aggregates && { aggregates: definition.aggregates }),
       workouts: definition.workouts,
       cadence: definition.cadence,
       history: definition.history,
@@ -434,14 +435,14 @@ export function checkIn(token: string, body: unknown, now = Date.now()) {
 }
 
 /** What the page behind a fix-it link shows: which types, for which business. Never who. */
-export async function readFix(code: string): Promise<{ business: string; types: string[]; status: string } | null> {
+export async function readFix(code: string): Promise<{ business: string; types: string[]; status: string; appVersion: string | null } | null> {
   const [row] = await lookup<{ org_id: string; member_id: string }>("SELECT * FROM find_fix($1)", [sha256(normalizeCode(code))]);
   if (!row) return null;
   return inOrg(row.org_id, async (q) => {
     const org = await readOrg(q);
-    const [m] = await q<{ status: string; state: string }>("SELECT status, state FROM members WHERE id = $1", [row.member_id]);
+    const [m] = await q<{ status: string; state: string; app_version: string | null }>("SELECT status, state, app_version FROM members WHERE id = $1", [row.member_id]);
     if (!org || !m || hasEnded(org) || m.state === "left" || m.state === "removed") return null;
     const types = await q<{ type: string }>("SELECT type FROM member_types WHERE member_id = $1 AND empty_since IS NOT NULL ORDER BY type", [row.member_id]);
-    return { business: org.name, types: types.map((t) => t.type), status: m.status };
+    return { business: org.name, types: types.map((t) => t.type), status: m.status, appVersion: m.app_version };
   });
 }

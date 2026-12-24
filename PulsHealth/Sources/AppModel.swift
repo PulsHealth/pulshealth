@@ -1048,11 +1048,22 @@ final class AppModel {
         }
     }
 
+    /// The web addresses iOS opens here instead of in the browser, beside a data
+    /// request's (`RequestInvitation.isRequest`). They are also what the
+    /// associated domains in `project.yml` name.
+    private static func isWebLink(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "https", let host = url.host()?.lowercased() else { return false }
+        let page = url.pathComponents.dropFirst().first
+        return host == "pulshealth.com" && ["setup", "once"].contains(page)
+            || host == PulsHealthDatabase.viewerURL.host() && page == "join"
+    }
+
     /// Entry point for `onOpenURL`: a tapped `puls://pair?…` link, or the same
     /// string read from the server's QR code by the iOS Camera app. A link that
     /// also says which data to send opens its own review (`offerSetup`), and so
     /// do a one-time link, `puls://once?…` (`OneTimeModel`), and a business's
-    /// invitation, `puls://join?…` (`MembershipModel`).
+    /// invitation, `puls://join?…` (`MembershipModel`). The web address of each
+    /// arrives here too (`isWebLink`).
     ///
     /// **A link is untrusted input.** Any web page or app can fire one, so this
     /// never touches the configuration, the draft or the fields. It parses the
@@ -1066,7 +1077,7 @@ final class AppModel {
             catch { dataRequests.error = error.localizedDescription }
             return
         }
-        guard url.scheme?.lowercased() == PairingPayload.scheme else { return }
+        guard url.scheme?.lowercased() == PairingPayload.scheme || Self.isWebLink(url) else { return }
         Task {
             // A link can be what launches the app. Both things the prompt
             // depends on are only known once `start()` has read the stored

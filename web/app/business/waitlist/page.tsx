@@ -41,7 +41,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
           <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
             <legend className="biz-label" style={{ marginBottom: 6 }}>How many people would share with you?</legend>
             <div className="biz-seg">
-              {Object.entries(PEOPLE_LABELS).map(([key, label]) => (
+              {Object.entries(PEOPLE_LABELS).filter(([key]) => key !== "up_to_15").map(([key, label]) => (
                 <label key={key}><input type="radio" name="people" value={key} required defaultChecked={key === (param(search.people) ?? "up_to_50")} />{label}</label>
               ))}
             </div>

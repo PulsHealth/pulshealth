@@ -131,15 +131,18 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     /// selection, no route without its switch, and none of the skipped pauses.
     func trimmed(_ batch: SyncBatch) -> SyncBatch {
         let selection = selection
+        let series = Set(selection.series.map(\.seriesIdentity))
         func isSkipped(_ date: Date) -> Bool { skipped.contains { $0.start <= date && date < $0.end } }
         var batch = batch
         batch.profile = nil
         batch.activitySummaries = []
         batch.samples.removeAll { !selection.rawTypes.contains($0.type) || isSkipped($0.start) }
         batch.deletions.removeAll { !selection.rawTypes.contains($0.type) }
-        // A total of a day that was partly paused holds the paused part too.
+        // The whole series, not only its type: who agreed to an hourly maximum
+        // did not agree to a daily average. And a total of a day that was partly
+        // paused holds the paused part too.
         batch.aggregates.removeAll { row in
-            !selection.dailyTypes.contains(row.type)
+            !series.contains(row.seriesIdentity)
                 || skipped.contains { $0.start < row.bucketEnd && row.bucketStart < $0.end }
         }
         batch.routes.removeAll { route in
@@ -153,7 +156,7 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
 
     /// Notes what the server confirmed. `bytes` is the whole upload's.
     ///
-    /// Each day and each route counts once. The engine sends them oldest first,
+    /// Each day, or other period, and each route counts once. The engine sends them oldest first,
     /// and the last week's again every time, for what reached Health late.
     mutating func count(_ batch: SyncBatch, bytes: Int, at now: Date = Date()) {
         var confirmed: [String: Int] = [:]
@@ -163,8 +166,11 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
             confirmed[sample.type, default: 0] += 1
             new[sample.type, default: 0] += 1
         }
+        let keys = Dictionary(
+            connection.selection.compactMap { key in MemberInvitation.series(of: key).map { ($0.seriesIdentity, key) } },
+            uniquingKeysWith: { first, _ in first })
         for row in batch.aggregates.sorted(by: { $0.bucketStart < $1.bucketStart }) where row.value != nil {
-            let key = MemberInvitation.daily + row.type
+            guard let key = keys[row.seriesIdentity] else { continue }
             confirmed[key, default: 0] += 1
             guard row.bucketStart > through[key] ?? .distantPast else { continue }
             new[key, default: 0] += 1

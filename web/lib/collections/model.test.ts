@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batch, definition, metrics, NO_END, NOT_GIVEN, OPEN_RETENTION, periodText, retentionText } from "./model";
+import { batch, definition, metrics, NO_END, NO_NAME, NOT_GIVEN, OPEN_RETENTION, periodText, requestWords, retentionText, type CollectionRequest } from "./model";
 import { classifyPath, decideAccounts } from "../accounts/policy";
 const step = "HKQuantityTypeIdentifierStepCount";
 const id = "70000000-0000-4000-8000-000000000001";
@@ -50,5 +50,27 @@ describe("collection contract",()=>{
   expect(classifyPath('/api/sharing')).toBe('oauth');
   expect(classifyPath('/api/sharing/extra')).toBe('protected');
   expect(decideAccounts({pathname:'/api/collections',secure:true,sameOrigin:false,development:false})).toBe('cross-origin');
+ });
+});
+
+describe("what someone without the app reads",()=>{
+ const app:CollectionRequest={id,version:1,status:"open",listing:"private",title:"Request from Tim",organizer:"Tim",kind:"general",purpose:"Join my server!",contact:NOT_GIVEN,consentText:"",mode:"ongoing",historyDays:30,durationDays:90,retentionDays:OPEN_RETENTION,startAt:Date.UTC(2026,11,23,12),endAt:NO_END,metrics:[]};
+ it("names who asks and leaves out what they left out",()=>{
+  const words=requestWords(app);
+  expect(words.name).toBe("Tim");
+  expect(words.heading).toBe("Share your health data?");
+  expect(requestWords({...app,mode:"once"}).heading).toBe("Share a copy of your health data?");
+  expect(requestWords({...app,kind:"study"}).heading).toBe("Share your health data with this study?");
+  expect(words.message).toBe("Join my server!");
+  expect(words.facts.map(([name])=>name)).toEqual(["How often","Dates","Kept for"]);
+  expect(words.facts[1][1]).toMatch(/2026, until you stop$/);
+ });
+ it("never shows the words the app writes for a missing name or message",()=>{
+  const words=requestWords({...app,organizer:NO_NAME,title:"Request for health data",purpose:NOT_GIVEN});
+  expect(JSON.stringify(words)).not.toMatch(/No name given|Not given/);
+ });
+ it("shows a title of its own, the contact and the days",()=>{
+  const facts=Object.fromEntries(requestWords({...app,title:"Sleep study",contact:"lab@example.org",retentionDays:90}).facts);
+  expect(facts).toMatchObject({Request:"Sleep study",Contact:"lab@example.org","Kept for":"90 days"});
  });
 });

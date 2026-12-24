@@ -406,6 +406,12 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   additive. `https://pulshealth.com/setup/` (`site/src/lib/setup-link.ts`, the
   same rules in TypeScript) reads the link after the `#` in the browser and must
   stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
+- **A request's web link opens the app, or one page with one job.** iOS opens
+  `/collect/` and `/join/` (viewer, `WEB_APP_ID`) and `/setup/` and `/once/` (site,
+  `NEXT_PUBLIC_IOS_APP_ID`) in the app through `associated-domains`
+  (`project.yml`, `AppModel.isWebLink`); the team ID stays out of the repository.
+  Their preview in Messages is one fixed image and title, and never names a
+  person, a message or a type of data.
 - **An invitation is a user and a token of its own, and never the owner's.**
   Settings → Request data (`RequestDataView.swift`, `server/ingest/invitations.go`,
   `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
