@@ -67,7 +67,7 @@ coach,client,trainer,healthkit,sync,team,training,survey,research,study,workout,
 | Category | Health & Fitness. No second one: Medical would promise what the app does not do |
 | Price | Free, no in-app purchase |
 | Availability | All territories |
-| Release | Manual |
+| Release | Automatic after approval |
 | Devices | iPhone, iOS 17 and later |
 | Encryption | `ITSAppUsesNonExemptEncryption = false`: only HTTPS through iOS |
 | Sign in | None. No account exists in the app, so the account deletion rule (5.1.1(v)) has nothing to apply to; Leave stops the connection |
