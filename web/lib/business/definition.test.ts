@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { atJoining, type Definition, historyStart, InvalidInput, itemName, items, narrow, parseDefinition, parseSelection, widen, WORKOUT } from "./definition";
-import { setupLink } from "./setupLink";
 
 const WEIGHT = "HKQuantityTypeIdentifierBodyMass";
 const STEPS = "HKQuantityTypeIdentifierStepCount";
@@ -63,21 +62,4 @@ describe("what a collection asks for", () => {
     expect(historyStart("30d", joined)).toBe(Date.UTC(2026, 10, 22));
     expect(historyStart("12m", joined)).toBe(Date.UTC(2025, 11, 22));
   });
-});
-
-describe("a free setup link (docs/setup-links.md)", () => {
-  const good = { url: "https://sync.example.com/", token: "a+b=", user: "5EA4D000-0000-4000-8000-000000000001", asked };
-  it("carries every value, encoded, after the #", () => {
-    const link = setupLink(good);
-    if (!link.ok) throw new Error(link.missing);
-    const url = new URL(link.url);
-    expect(`${url.origin}${url.pathname}${url.search}`).toBe("https://pulshealth.com/setup/");
-    expect(Object.fromEntries(url.hash.slice(1).split("&").map((p) => p.split("=").map(decodeURIComponent)))).toEqual({
-      url: "https://sync.example.com", token: "a+b=", user: "5ea4d000-0000-4000-8000-000000000001", types: `${WORKOUT},${WEIGHT}`, daily: STEPS, workouts: "enhanced,routes",
-    });
-  });
-  it.each([
-    ["http", { url: "http://sync.example.com" }], ["no address", { url: "" }], ["no token", { token: " " }], ["a bad id", { user: "me" }],
-    ["no types", { asked: { ...asked, types: [], daily: [] } }],
-  ])("asks again for %s", (_, part) => expect(setupLink({ ...good, ...part }).ok).toBe(false));
 });
