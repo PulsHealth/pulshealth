@@ -140,6 +140,87 @@ struct LinkDataRow: View {
     }
 }
 
+/// A row for each type, or, when there are many, something shorter that leads
+/// to all of them.
+struct TypeRows<Item: Identifiable, Row: View>: View {
+    /// More than this is a list nobody reads.
+    static var longest: Int { 12 }
+
+    let items: [Item]
+    let type: (Item) -> String
+    let name: (Item) -> String
+    @ViewBuilder let row: (Item) -> Row
+
+    /// The three designs to pick from; two of them go once one is picked.
+    private var design: Int { UserDefaults.standard.integer(forKey: "PulsListDesign") }
+
+    private struct Category: Identifiable {
+        let group: HealthTypeDescriptor.Group
+        let items: [Item]
+        let types: Int
+        var id: String { group.key }
+        var count: String { "\(types) \(types == 1 ? "type" : "types")" }
+    }
+
+    private var categories: [Category] {
+        let byGroup = Dictionary(grouping: items) { HealthTypeCatalog.descriptor(for: type($0))?.group ?? .other }
+        return HealthTypeDescriptor.Group.inOrder.compactMap { group in
+            // An average and a maximum of one type are one type.
+            byGroup[group].map { Category(group: group, items: $0, types: Set($0.map(type)).count) }
+        }
+    }
+
+    var body: some View {
+        if items.count <= Self.longest {
+            ForEach(items) { row($0) }
+        } else if design == 3 {
+            ForEach(items.prefix(4)) { row($0) }
+            NavigationLink("See all \(Set(items.map(type)).count) types") {
+                List {
+                    ForEach(categories) { category in
+                        Section(category.group.rawValue) { ForEach(category.items) { row($0) } }
+                    }
+                }
+                .navigationTitle("What they get")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .foregroundStyle(.tint)
+            .accessibilityIdentifier("items.all")
+        } else {
+            ForEach(categories) { category in
+                if category.items.count == 1 {
+                    row(category.items[0])
+                } else if design == 2 {
+                    NavigationLink {
+                        List { ForEach(category.items) { row($0) } }
+                            .navigationTitle(category.group.rawValue)
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.rawValue, detail: names(category))
+                    }
+                    .accessibilityIdentifier("items.\(category.id)")
+                } else {
+                    DisclosureGroup {
+                        ForEach(category.items) { row($0) }
+                    } label: {
+                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.rawValue, detail: category.count)
+                            .accessibilityElement(children: .combine)
+                    }
+                    .accessibilityIdentifier("items.\(category.id)")
+                }
+            }
+        }
+    }
+
+    /// The first two by name, and how many more.
+    private func names(_ category: Category) -> String {
+        var seen = Set<String>()
+        let names = category.items.filter { seen.insert(type($0)).inserted }.map(name)
+        guard names.count > 3 else { return names.formatted(.list(type: .and)) }
+        return "\(names[0]), \(names[1]) and \(names.count - 2) more"
+    }
+}
+
 /// The page "Privacy details" above Continue opens, in the same sheet.
 struct LinkPrivacyDetails: View {
     let notes: [String]

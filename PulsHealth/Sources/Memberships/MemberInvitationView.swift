@@ -380,40 +380,17 @@ struct MemberLogo: View {
     }
 }
 
-/// A row for each item, or, when there are many, a row for each category that
-/// opens to its items.
+/// The items of an invitation, as short as `TypeRows` makes them.
 struct MemberItems<Row: View>: View {
-    /// More than this is a list nobody reads.
-    static var longest: Int { 12 }
-
     let items: [MemberInvitation.Item]
     @ViewBuilder let row: (MemberInvitation.Item) -> Row
 
-    private var groups: [(group: HealthTypeDescriptor.Group, items: [MemberInvitation.Item])] {
-        let byGroup = Dictionary(grouping: items) { HealthTypeCatalog.descriptor(for: $0.type)?.group ?? .other }
-        return HealthTypeDescriptor.Group.inOrder.compactMap { group in byGroup[group].map { (group, $0) } }
-    }
-
     var body: some View {
-        if items.count <= Self.longest {
-            ForEach(items) { row($0) }
-        } else {
-            ForEach(groups, id: \.group) { group, items in
-                if items.count == 1 {
-                    row(items[0])
-                } else {
-                    DisclosureGroup {
-                        ForEach(items) { row($0) }
-                    } label: {
-                        // A route is its own kind of data; an average and a maximum are not.
-                        let types = Set(items.map { $0.isRoutes ? $0.key : $0.type }).count
-                        LinkDataRow(icon: TypeIcon(group), name: group.rawValue, detail: "\(types) \(types == 1 ? "type" : "types")")
-                            .accessibilityElement(children: .combine)
-                    }
-                    .accessibilityIdentifier("items.\(group.key)")
-                }
-            }
-        }
+        // A choice among many is not hidden in a category.
+        let choices = items.filter(\.optional)
+        let staysInSight = choices.count <= 3 && items.count > TypeRows<MemberInvitation.Item, Row>.longest
+        if staysInSight { ForEach(choices) { row($0) } }
+        TypeRows(items: staysInSight ? items.filter { !$0.optional } : items, type: \.type, name: \.name, row: row)
     }
 }
 

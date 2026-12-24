@@ -71,7 +71,8 @@ final class PreviewBusiness: URLProtocol {
             let parts = path.split(separator: "/")
             if parts.count == 3, parts[1] == "join" {
                 guard var invitation = parts[2] == "PREVIEWGYM" ? gymInvitation
-                    : parts[2] == "PREVIEWSTUDY" ? studyInvitation : parts[2] == "PREVIEWALL" ? everythingInvitation : nil else {
+                    : parts[2] == "PREVIEWSTUDY" ? studyInvitation : parts[2] == "PREVIEWALL" ? everythingInvitation
+                    : parts[2] == "PREVIEWSOME" ? mediumInvitation : nil else {
                     return (404, ["error": "not_found", "message": "That invitation does not exist."])
                 }
                 guard method == "POST" else { return (200, invitation) }
@@ -258,6 +259,27 @@ final class PreviewBusiness: URLProtocol {
                 : [item(type.identifier, type.displayName, "Each reading")]
         }
         collection["historyStart"] = NSNull()
+        invitation["collection"] = collection
+        return invitation
+    }
+
+    /// The gym, asking for twenty types.
+    private static var mediumInvitation: [String: Any] {
+        var invitation = gymInvitation
+        guard var collection = invitation["collection"] as? [String: Any], var items = collection["items"] as? [[String: Any]] else {
+            return invitation
+        }
+        let more = [
+            "HKQuantityTypeIdentifierDistanceWalkingRunning", "HKQuantityTypeIdentifierActiveEnergyBurned",
+            "HKQuantityTypeIdentifierAppleExerciseTime", "HKQuantityTypeIdentifierHeartRate", "HKQuantityTypeIdentifierRestingHeartRate",
+            "HKQuantityTypeIdentifierHeartRateVariabilitySDNN", "HKQuantityTypeIdentifierVO2Max",
+            "HKQuantityTypeIdentifierHeartRateRecoveryOneMinute", "HKQuantityTypeIdentifierBodyFatPercentage",
+            "HKQuantityTypeIdentifierLeanBodyMass", "HKQuantityTypeIdentifierRespiratoryRate", "HKQuantityTypeIdentifierOxygenSaturation",
+            "HKCategoryTypeIdentifierSleepAnalysis", "HKQuantityTypeIdentifierDietaryEnergyConsumed",
+            "HKQuantityTypeIdentifierDietaryProtein", "HKQuantityTypeIdentifierDietaryWater",
+        ]
+        items += more.map { item($0, HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0, "Each reading") }
+        collection["items"] = items
         invitation["collection"] = collection
         return invitation
     }

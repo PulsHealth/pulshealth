@@ -55,23 +55,32 @@ final class ShareScreensTests: XCTestCase {
 
     /// A business that asks for every type: categories that open, not 200 rows.
     func testAnInvitationForEverything() {
-        let app = launch()
-        let field = app.textFields["code.field"]
-        field.tap()
-        field.typeText("PREVIEWALL")
-        app.buttons["code.continue"].tap()
-        func row(_ start: String) -> XCUIElement {
-            app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+        for design in 1...3 {
+            for (size, code) in [("short", "PREVIEWGYM"), ("medium", "PREVIEWSOME"), ("everything", "PREVIEWALL")] where design == 1 || size != "short" {
+                let app = launch(["-PulsListDesign", "\(design)"])
+                let field = app.textFields["code.field"]
+                field.tap()
+                field.typeText(code)
+                app.buttons["code.continue"].tap()
+                XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 15))
+                let name = "Design \(design) \(size)"
+                capture(app, "\(name) a")
+                app.swipeUp(velocity: .slow)
+                capture(app, "\(name) b")
+                if size != "short" {
+                    let more = app.descendants(matching: .any).matching(
+                        NSPredicate(format: design == 3 ? "identifier == 'items.all'" : "label BEGINSWITH 'Heart, '")).firstMatch
+                    for _ in 0..<4 where !(more.exists && more.isHittable) { app.swipeUp(velocity: .slow) }
+                    for _ in 0..<4 where !(more.exists && more.isHittable) { app.swipeDown(velocity: .slow) }
+                    more.tap()
+                    let heartRate = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Resting Heart Rate'")).firstMatch
+                    for _ in 0..<8 where !heartRate.waitForExistence(timeout: 2) { app.swipeUp(velocity: .slow) }
+                    XCTAssertTrue(heartRate.exists)
+                    capture(app, "\(name) c")
+                }
+                app.terminate()
+            }
         }
-        let heart = row("Heart, ")
-        XCTAssertTrue(app.buttons["invitation.continue"].waitForExistence(timeout: 15))
-        capture(app, "30 Everything")
-        for _ in 0..<4 where !(heart.exists && heart.isHittable) { app.swipeUp(velocity: .slow) }
-        capture(app, "31 Everything, further down")
-        XCTAssertFalse(row("Resting Heart Rate").exists)
-        heart.tap()
-        XCTAssertTrue(row("Resting Heart Rate").waitForExistence(timeout: 5))
-        capture(app, "32 Everything, Heart open")
     }
 
     /// The first screen and the code page, to look at in dark and with large text.
