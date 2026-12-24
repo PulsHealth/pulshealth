@@ -31,6 +31,10 @@ struct RootView: View {
     /// The height of the bar with unapplied changes, zero while there is none.
     @State private var pendingBarHeight: CGFloat = 0
     @State private var exportNavigationID = UUID()
+    @State private var showsSetupReview = false
+    /// The server page a finished setup link opens, once its sheet has closed:
+    /// pushed under a closing sheet, a page can come up without its title.
+    @State private var opensServerAfterReview = false
     /// Owned here rather than by SyncView so an accepted pairing link can pop
     /// whatever the Connections tab had pushed and land on its Database screen.
     @State private var syncPath: [SyncRoute] = {
@@ -165,7 +169,12 @@ struct RootView: View {
         // Chosen in Settings or Explore: a page left open here was about another.
         .onChange(of: model.server.id) { if selection != .sync { syncPath = [] } }
         .onChange(of: model.initialSyncReviewRequested) {
-            syncPath = [.personal]; selection = .sync
+            if showsSetupReview { opensServerAfterReview = true } else { openServerPage() }
+        }
+        .onChange(of: showsSetupReview) { _, shown in
+            guard !shown, opensServerAfterReview else { return }
+            opensServerAfterReview = false
+            openServerPage()
         }
         .onChange(of: syncPath) { _, _ in model.reviews.cancelPending() }
         .onChange(of: model.wakeRecords) { _, _ in offerSyncReviewOnReturn() }
@@ -185,7 +194,8 @@ struct RootView: View {
         .pairingLinkPrompt(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
         // A link that also says which data to send is reviewed, and applied,
         // on a screen of its own, under the same two conditions.
-        .setupLinkReview(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
+        .setupLinkReview(
+            canPresent: !model.showsOnboarding && model.pendingServerChange == nil, isShown: $showsSetupReview)
         .oneTimeLink(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
         .memberInvitation(canPresent: !model.showsOnboarding && model.pendingServerChange == nil)
         // Accepted: take the user to the fields the link filled in, the same
@@ -208,6 +218,10 @@ struct RootView: View {
         .fullScreenCover(isPresented: $model.showsOnboarding) {
             OnboardingView().environment(model)
         }
+    }
+    private func openServerPage() {
+        syncPath = [.personal]
+        selection = .sync
     }
     private var tabContent: some View {
             TabView(selection: $selection) {

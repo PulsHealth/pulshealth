@@ -77,12 +77,16 @@ struct PastePairingCodeRow: View {
     let onCode: (IncomingCode) -> Void
     /// Why the last paste was not a usable code.
     @State private var problem: String?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        // The largest text sizes leave no room for the button beside the text.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout())
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            layout {
                 Label("Paste Pairing Code", systemImage: "doc.on.clipboard")
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 PasteButton(payloadType: String.self) { strings in
                     paste(strings)
                 }

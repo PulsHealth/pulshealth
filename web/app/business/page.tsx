@@ -129,7 +129,7 @@ export default async function BusinessPage() {
             <div className="price"><span>From</span> {CUSTOM.price} <span>a month</span></div>
             <Link className="biz-btn" href="/business/contact?about=custom">Contact us</Link>
           </section>
-          <p className="biz-soft" style={{ textAlign: "center" }}>Need only the data, without a dashboard? <Link className="biz-link" href="/business/link">Free links</Link> send it to your own server.</p>
+          <p className="biz-soft" style={{ textAlign: "center" }}>Need only the data, without a dashboard? <a className="biz-link" href="https://pulshealth.com/link-builder/">Free links</a> send it to your own server.</p>
           <details>
             <summary className="biz-link" style={{ cursor: "pointer", textAlign: "center" }}>Compare with free links</summary>
             <div className="biz-panel flush biz-scroll" style={{ marginTop: 16 }}><table className="biz-table" style={{ minWidth: 620 }}>
