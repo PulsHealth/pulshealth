@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { PublicFrame } from "@/components/business/Frame";
 import { param } from "@/lib/accounts/messages";
@@ -24,7 +23,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
         <div className="biz-page narrow">
           <h1>You are on the list</h1>
           <p className="biz-soft">We will email you when you can start.</p>
-          <p className="biz-muted">Free links work with your own server today. <Link className="biz-link" href="/business/link">Build a link</Link></p>
+          <p className="biz-muted">Free links work with your own server today. <a className="biz-link" href="https://pulshealth.com/link-builder/">Build a link</a></p>
         </div>
       </PublicFrame>
     );
