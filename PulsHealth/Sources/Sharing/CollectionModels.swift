@@ -6,15 +6,31 @@ struct CollectionMetric: Codable, Hashable, Identifiable, Sendable {
     var function: String
     var required: Bool
     var unit: String?
-    var id: String { type + ":" + function }
+    /// How long each value is for, and of which device. Nil for a day and for
+    /// all devices, which are never written: requests, apps and stored values
+    /// from before the others have neither.
+    var interval: AggregateIntervalUnit?
+    var devices: AggregateDeviceFilter?
+    /// Tells apart two values asked of one type; the server builds the same.
+    var id: String {
+        [type, function, interval?.rawValue, devices?.rawValue].compactMap { $0 }.joined(separator: ":")
+    }
     var name: String { HealthTypeCatalog.descriptor(for: type)?.displayName ?? type }
-    var detail: String { DataRequest.detail(type: type, function: AggregateFunction(rawValue: function)) }
+    var detail: String {
+        DataRequest.detail(
+            type: type, function: AggregateFunction(rawValue: function), interval: interval ?? .day,
+            devices: devices ?? .all)
+    }
 }
 extension CollectionMetric {
-    init(type: String, function: AggregateFunction?) {
+    init(raw type: String) {
+        self.init(type: type, function: "raw", required: true, unit: HealthTypeCatalog.descriptor(for: type)?.unitString)
+    }
+    init(_ aggregate: AggregateConfig) {
         self.init(
-            type: type, function: function?.rawValue ?? "raw", required: true,
-            unit: function == .duration ? "s" : HealthTypeCatalog.descriptor(for: type)?.unitString)
+            type: aggregate.typeIdentifier, function: aggregate.function.rawValue, required: true,
+            unit: aggregate.unitString, interval: aggregate.intervalUnit == .day ? nil : aggregate.intervalUnit,
+            devices: aggregate.deviceFilter == .all ? nil : aggregate.deviceFilter)
     }
 }
 struct CollectionRequest: Codable, Identifiable, Sendable {

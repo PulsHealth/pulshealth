@@ -6,7 +6,7 @@ import { ChevronRight, PeopleIcon, WarningIcon } from "@/components/Icons";
 import { RequestFacts, RequestFrom, RequestGone, RequestItems, RequestPage } from "@/components/RequestParts";
 import { APP_STORE_URL } from "@/lib/appStore/paths";
 import { typeByIdentifier } from "@/lib/catalog";
-import { requestWords, type CollectionRequest } from "@/lib/collections/model";
+import { metricKey, metricText, requestWords, type CollectionRequest } from "@/lib/collections/model";
 import styles from "./RequestInvitation.module.css";
 
 const never = () => () => {};
@@ -59,11 +59,11 @@ export function RequestInvitation({ id }: { id: string }) {
           <RequestItems items={request.metrics.map((metric) => {
             const type = typeByIdentifier(metric.type);
             return {
-              key: `${metric.type}:${metric.function}`,
+              key: metricKey(metric),
               type: metric.type,
               group: type?.group ?? "other",
               name: type?.name ?? "Health data",
-              detail: `${metric.function === "raw" ? "Raw samples" : `Daily ${metric.function}`}${metric.required ? "" : ", optional"}`,
+              detail: `${metricText(metric)}${metric.required ? "" : ", optional"}`,
             };
           })} />
 

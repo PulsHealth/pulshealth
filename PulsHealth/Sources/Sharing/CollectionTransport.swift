@@ -8,12 +8,16 @@ struct CollectionRecord: Encodable, Sendable {
     var key: String; var type: String; var function: String
     var start: Int64; var end: Int64
     var value: Double?; var category: Int?; var unit: String?
-    enum CodingKeys: String, CodingKey { case key, type, function, start, end, value, category, unit }
+    /// Left out for a day and for all devices, as in `CollectionMetric`.
+    var interval: AggregateIntervalUnit? = nil
+    var devices: AggregateDeviceFilter? = nil
+    enum CodingKeys: String, CodingKey { case key, type, function, start, end, value, category, unit, interval, devices }
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(key, forKey: .key); try c.encode(type, forKey: .type); try c.encode(function, forKey: .function)
         try c.encode(start, forKey: .start); try c.encode(end, forKey: .end)
         try c.encode(value, forKey: .value); try c.encode(category, forKey: .category); try c.encode(unit, forKey: .unit)
+        try c.encodeIfPresent(interval, forKey: .interval); try c.encodeIfPresent(devices, forKey: .devices)
     }
 }
 struct CollectionBatch: Encodable, Sendable {
@@ -37,13 +41,16 @@ struct CollectionBatch: Encodable, Sendable {
             CollectionRecord(key: Self.key(s.uuid, enrollment: e.id), type: s.type, function: "raw",
                 start: Self.milliseconds(s.start), end: Self.milliseconds(s.end), value: s.value, category: s.category, unit: s.unit)
         }
-        records += batch.aggregates.filter {
-            allowed.contains($0.type + ":" + $0.function.rawValue) && $0.bucketStart >= e.start && $0.bucketEnd <= e.end
-                && $0.intervalValue == 1 && $0.intervalUnit == .day && $0.deviceFilter == .all
-        }.map { a in
+        records += batch.aggregates.compactMap { a in
+            let metric = CollectionMetric(AggregateConfig(
+                typeIdentifier: a.type, function: a.function, intervalUnit: a.intervalUnit, deviceFilter: a.deviceFilter))
+            guard allowed.contains(metric.id), a.intervalValue == 1, a.bucketStart >= e.start, a.bucketEnd <= e.end else {
+                return nil
+            }
             let start = Self.milliseconds(a.bucketStart)
-            return CollectionRecord(key: "\(a.type):\(a.function.rawValue):\(start)", type: a.type, function: a.function.rawValue,
-                start: start, end: Self.milliseconds(a.bucketEnd), value: a.value, category: nil, unit: a.unit)
+            return CollectionRecord(key: "\(metric.id):\(start)", type: a.type, function: a.function.rawValue,
+                start: start, end: Self.milliseconds(a.bucketEnd), value: a.value, category: nil, unit: a.unit,
+                interval: metric.interval, devices: metric.devices)
         }
         deletions = batch.deletions.map { Self.key($0.uuid, enrollment: e.id) }
     }

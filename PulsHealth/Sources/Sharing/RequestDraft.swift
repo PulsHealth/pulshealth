@@ -68,11 +68,10 @@ struct RequestDraft: Equatable {
         aggregates.sorted { $0.seriesIdentity < $1.seriesIdentity }
     }
 
-    /// The same in the terms of a request that PulsHealth collects, which has
-    /// one value a day (`pulsHealthProblem`).
+    /// The same in the terms of a request that PulsHealth collects.
     var metrics: [CollectionMetric] {
-        raw.sorted().map { CollectionMetric(type: $0, function: AggregateFunction?.none) }
-            + sortedAggregates.map { CollectionMetric(type: $0.typeIdentifier, function: $0.function) }
+        raw.sorted().map { CollectionMetric(raw: $0) }
+            + sortedAggregates.map { CollectionMetric($0) }
     }
 
     /// And in a file's.
@@ -90,15 +89,15 @@ struct RequestDraft: Equatable {
     }
 
     /// Why PulsHealth's own server can't take this. It stores readings and
-    /// daily values, not workouts, and up to 30 of them.
+    /// values of an hour, day, week or month, not workouts, and up to 30 of them.
     var pulsHealthProblem: String? {
         let refused = HealthTypeCatalog.all.first {
             selection.typeIdentifiers.contains($0.identifier) && ![.quantity, .category].contains($0.kind)
         }
         if let refused { return "The PulsHealth server can’t take \(refused.displayName)." }
-        if let other = sortedAggregates.first(where: { $0.intervalUnit != .day || $0.deviceFilter != .all }) {
+        if let other = sortedAggregates.first(where: { RequestedAggregate($0) == nil }) {
             let name = HealthTypeCatalog.descriptor(for: other.typeIdentifier)?.displayName ?? other.typeIdentifier
-            return "The PulsHealth server takes one value a day, from all devices. Change \(name) in Aggregates."
+            return "The PulsHealth server takes one value an hour, day, week or month. Change \(name) in Aggregates."
         }
         return metrics.count > 30 ? "The PulsHealth server takes up to 30 types at a time." : nil
     }

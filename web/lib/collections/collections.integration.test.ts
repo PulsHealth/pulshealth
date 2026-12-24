@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { requireIntegrationDatabases } from "../integrationEnv";
 import { newToken, tokenHash } from "../accounts/session";
-import { definition, NO_END, OPEN_RETENTION } from "./model";
+import { COLLECTION_TYPES, definition, DEVICES, INTERVALS, metricKey, NO_END, OPEN_RETENTION, type CollectionMetric } from "./model";
 const {webUrl,adminUrl}=requireIntegrationDatabases();
 describe.skipIf(!webUrl||!adminUrl)("collection authorization (real web_app role)",()=>{
  let admin:Client,web:Client;
@@ -122,6 +122,67 @@ describe.skipIf(!webUrl||!adminUrl)("collection authorization (real web_app role
    expect((await cmd('stop',1,{id:e.id})).status).toBe('stopped');
    await expect(upload()).rejects.toMatchObject({code:'42501'});
   }finally{await admin.query('DELETE FROM collections.requests WHERE id=$1',[r.id]);}
+ });
+ it('stores every kind of value for every period and device, from the request to the download',async()=>{
+  const {NextRequest}=await import('next/server');const {manage,upload,discover}=await import('./http');
+  const day=86400000,start=Date.UTC(2026,0,1),startAt=start,endAt=NO_END,spans={hour:3600000,day,week:7*day,month:31*day};
+  const native=async(who:number,body:object)=>{const r=await manage(new NextRequest('https://example.test/api/native/collections',{method:'POST',headers:{authorization:`Bearer ${sessionTokens[who]}`},body:JSON.stringify(body)}),true);return {status:r.status,...await r.json()};};
+  // One that adds up and one that does not have every kind of value between them.
+  const types=['HKQuantityTypeIdentifierStepCount','HKQuantityTypeIdentifierRespiratoryRate'].map(id=>COLLECTION_TYPES.find(t=>t.identifier===id)!);
+  const all=types.flatMap(t=>t.allowedAggregateFunctions.flatMap(fn=>[undefined,...INTERVALS].flatMap(interval=>[undefined,...DEVICES].map(devices=>({type:t.identifier,function:String(fn),required:true,...(interval&&{interval}),...(devices&&{devices})})))));
+  expect(new Set(all.map(m=>m.function))).toEqual(new Set(['sum','average','min','max','mostRecent','duration']));
+  const ids:string[]=[];let stored=0;
+  try{
+   for(let i=0;i<all.length;i+=30){
+    const asked=all.slice(i,i+30);
+    const made=await native(0,{action:'create',definition:{...def,metrics:asked,startAt,endAt,retentionDays:OPEN_RETENTION}});
+    expect(made.status).toBe(200);const request=made.result.id;ids.push(request);
+    const seen=(await (await discover(new NextRequest(`https://example.test/api/sharing?id=${request}`,{headers:{'x-collection-invite':made.invite}}))).json()).result[0];
+    expect(seen.metrics).toEqual(made.result.metrics);
+    const joined=await native(1,{action:'join',id:request,invite:made.invite,accepted:true,version:1,metrics:seen.metrics,startAt,endAt});
+    expect(joined.status).toBe(200);
+    const send=async(records:object[])=>(await upload(new NextRequest('https://example.test/api/sharing',{method:'POST',headers:{authorization:`Bearer ${joined.token}`},body:JSON.stringify({batchID:randomUUID(),records,deletions:[]})}))).status;
+    const row=(m:CollectionMetric,value:number|null)=>({type:m.type,function:m.function,...(m.interval&&{interval:m.interval}),...(m.devices&&{devices:m.devices}),key:`${metricKey(m)}:${start}`,start,end:start+spans[m.interval??'day'],value,unit:m.unit});
+    // Sent twice: the second corrects the first, and nothing takes another's place.
+    expect(await send(seen.metrics.map((m:CollectionMetric)=>row(m,null)))).toBe(200);
+    expect(await send(seen.metrics.map((m:CollectionMetric,n:number)=>row(m,n+0.5)))).toBe(200);
+    const got=(await cmd('export',0,{id:request})).map((r:{data:object})=>r.data);
+    expect(got).toHaveLength(asked.length);
+    expect(got).toEqual(expect.arrayContaining(seen.metrics.map((m:CollectionMetric,n:number)=>({...row(m,n+0.5),category:null}))));
+    stored+=got.length;
+   }
+   expect(stored).toBe(all.length);expect(stored).toBe(96);
+  }finally{for(const id of ids)await admin.query('DELETE FROM collections.requests WHERE id=$1',[id]);}
+ });
+ it('takes only the periods agreed to',async()=>{
+  const day=86400000,startAt=Date.UTC(2026,0,1),endAt=NO_END,sum={...metric,function:'sum'},month={...sum,interval:'month'};
+  for(const bad of [{...sum,interval:'day'},{...sum,interval:'minute'},{...sum,interval:null},{...sum,devices:'all'},{...metric,interval:'month'},{...metric,devices:'watch'}])
+   await expect(cmd('create',0,{definition:{...def,metrics:[bad]},inviteHash:invite.toString('hex')})).rejects.toMatchObject({code:'22023'});
+  const r=await cmd('create',0,{definition:{...def,metrics:[month],startAt,endAt},inviteHash:invite.toString('hex')});
+  try{
+   const hash=tokenHash(newToken())!,join={id:r.id,inviteHash:invite.toString('hex'),accepted:true,version:1,startAt,endAt,tokenHash:hash.toString('hex')};
+   // An app from before periods leaves them out of what it sends back.
+   await expect(cmd('join',1,{...join,metrics:[sum]})).rejects.toMatchObject({code:'0A000'});
+   await expect(cmd('join',1,{...join,metrics:[{...sum,interval:'week'}]})).rejects.toMatchObject({code:'22023'});
+   await cmd('join',1,{...join,metrics:[month]});
+   const row={key:'k',type:metric.type,function:'sum',unit:'count',start:startAt,end:startAt+31*day,value:5};
+   const upload=(v:object)=>web.query('SELECT collections.upload($1,$2,$3,$4,$5)',[hash,randomUUID(),'7'.repeat(64),JSON.stringify([v]),'[]']);
+   for(const v of [row,{...row,end:startAt+day},{...row,interval:'month',end:startAt+day},{...row,interval:'week',end:startAt+7*day},{...row,interval:'month',devices:'watch'}])
+    await expect(upload(v)).rejects.toMatchObject({code:'22023'});
+   await upload({...row,interval:'month'});
+   expect(await cmd('export',0,{id:r.id})).toHaveLength(1);
+  }finally{await admin.query('DELETE FROM collections.requests WHERE id=$1',[r.id]);}
+ });
+ it('tells an app from before periods to update, and says nothing else new to it',async()=>{
+  const {NextRequest}=await import('next/server');const {manage}=await import('./http');
+  const native=async(who:number,body:object)=>{const r=await manage(new NextRequest('https://example.test/api/native/collections',{method:'POST',headers:{authorization:`Bearer ${sessionTokens[who]}`},body:JSON.stringify(body)}),true);return {status:r.status,...await r.json()};};
+  const sum={...metric,function:'sum'},startAt=Date.now(),endAt=NO_END;
+  const made=await native(0,{action:'create',definition:{...def,metrics:[{...sum,interval:'month'}],startAt,endAt}});
+  try{
+   const old=await native(1,{action:'join',id:made.result.id,invite:made.invite,accepted:true,version:1,metrics:[sum],startAt,endAt});
+   expect(old.status).toBe(400);expect(old.error).toMatch(/^Update PulsHealth/);
+   expect((await cmd('participants',0,{id:made.result.id}))).toEqual([]);
+  }finally{await admin.query('DELETE FROM collections.requests WHERE id=$1',[made.result.id]);}
  });
  it('deletes daily totals on time however often the phone sends them again',async()=>{
   const day=86400000,sum={...metric,function:'sum'},today=Math.floor(Date.now()/day)*day,startAt=today-120*day,endAt=NO_END;
