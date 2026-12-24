@@ -242,6 +242,18 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
+### 2.7 (43) internal TestFlight (2026-12-23)
+
+Archived with Xcode 27.3 from `aa60063`, the commit of #555 that sets the build
+number on `main` at `00243ac`. Uploaded at 7:17 PM Pacific, on internal
+TestFlight, and attached to the 2.7 draft in App Store Connect. The checked
+IPA's SHA-256 is
+`bc480896567f58c91890513712f97efd5b4a4e5baa2af231d5a72ed2a569c8b5`. The full
+signed run of the same commit (iOS 27.0 simulator) passed: 693 package tests,
+223 hosted and 36 UI tests, 3 skipped, none failed. The maintainer's server ran
+`00243ac` with migration 050 before the upload. Not submitted. **The next upload
+must use build 44 or higher.**
+
 ### 2.7 (42) internal TestFlight (2026-12-23)
 
 Archived with Xcode 27.3 from `0ed87d1`, the head of #551, whose tree is `main`
@@ -250,7 +262,7 @@ to the 2.7 draft in App Store Connect. The checked IPA's SHA-256 is
 `e24e4f39d7e8d1d189d577ddcf8cea3099f7a31a438a951008c8838c5dae111d`. The full
 signed run of the same commit (iOS 27.0 simulator) finished after the upload:
 692 package tests, 220 hosted and 35 UI tests passed, 3 skipped, none failed.
-Not submitted. **The next upload must use build 43 or higher.**
+It will not be submitted: later changes went into 2.7 (43).
 
 ### 2.7 (41) internal TestFlight (2026-12-23)
 

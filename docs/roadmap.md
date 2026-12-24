@@ -17,7 +17,7 @@ and release evidence. `PulsHealth/project.yml` says 2.7 (43), the next
 candidate, prepared in [2.7-copy.md](appstore/2.7-copy.md). Verify App Store Connect before claiming
 approval, public availability or choosing another build number.
 
-- **The next upload must use build 43 or higher.** Builds through 42 have all
+- **The next upload must use build 44 or higher.** Builds through 43 have all
   been uploaded; 2.7 (40) was for internal TestFlight only.
 - The sandbox purchase on a physical device listed in
   [2.6-copy.md](appstore/2.6-copy.md#acceptance-before-submitting) (buy
