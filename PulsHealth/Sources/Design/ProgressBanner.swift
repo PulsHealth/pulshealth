@@ -20,7 +20,11 @@ struct ProgressBanner: View {
                     if let subtitle {
                         Group {
                             if reservesSubtitleSpace {
-                                Text(subtitle).lineLimit(2, reservesSpace: true)
+                                // An empty text gives up its reserved lines,
+                                // so a hidden one holds the height.
+                                Text(verbatim: "A\nA").hidden()
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .overlay(alignment: .topLeading) { Text(subtitle).lineLimit(2) }
                             } else {
                                 Text(subtitle)
                             }
