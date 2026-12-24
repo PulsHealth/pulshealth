@@ -1,0 +1,165 @@
+# Records: uploads from Android and other platforms
+
+**Status: draft, not in any released server.** It ships together with the
+Android app.
+
+[`README.md`](README.md) describes how the iPhone app sends Apple Health data.
+Apple's samples never change once written. Records on other platforms do: Health
+Connect edits a record under the same ID, one record can hold hundreds of
+readings, and a deletion names only an ID. This document describes a second
+upload path for such data. It changes nothing in the first one: an iPhone app
+never uses it, and Android data never enters the tables that hold Apple data.
+
+## 1. When a sender may use it
+
+`GET /v1/capabilities` lists `records` in `features`. A sender MUST check this
+before it uploads, and MUST tell the person to update their server when it is
+missing. It MUST NOT fall back to `POST /v1/batches`.
+
+## 2. Request
+
+`POST /v1/records`, with the same authentication, `X-User-ID`, gzip and size
+rules as [`POST /v1/batches`](README.md#2-transport). The body is NDJSON: one
+header line, then exactly as many lines of each kind as the header declares, in
+this order: records, routes, totals, deletions.
+
+### 2.1 Header
+
+```json
+{"recordsVersion":1,"uploadID":"7e3c…","deviceID":"a91f…","clientVersion":"1.0 (1)","reason":"incremental","timeZoneID":"Europe/Rome","store":{"platform":"health_connect","arrival":"phone"},"deletions":"keep","recordCount":2,"routeCount":0,"totalCount":0,"deletionCount":1}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `recordsVersion` | yes | `1`. Any other number is a 400. |
+| `uploadID` | yes | A UUID for this upload. The same upload sent again MUST reuse it: the server then changes nothing and repeats its first answer. |
+| `deviceID` | yes | The sending installation, as in a batch. |
+| `store.platform` | yes | Where the data was read: `health_connect`. |
+| `store.arrival` | yes | `phone`, `provider_api` or `file`. |
+| `store.instance` | no | Tells two stores of one platform apart, such as two accounts with one brand. MUST be absent for Health Connect, so that a reinstalled app or a new phone continues the same store. |
+| `deletions` | no | `keep` (default) or `erase`. See [section 4](#4-deletions). |
+| `timeZoneID` | no | The phone's zone name. Required when there are totals. |
+| `recordCount`, `routeCount`, `totalCount`, `deletionCount` | no | 0 when absent. At most 10,000 records, 100,000 readings and 100,000 route points in one upload. |
+
+### 2.2 Record
+
+```json
+{"record":{"id":"0f6b…","type":"HeartRateRecord","start":1766570400000,"end":1766570520000,"startOffset":3600,"endOffset":3600,"modified":1766570530000,"app":"com.sec.android.app.shealth","device":{"type":"watch","manufacturer":"Samsung","model":"SM-R930"},"method":"automatic","readings":[["beatsPerMinute",1766570400000,1766570400000,61],["beatsPerMinute",1766570460000,1766570460000,63]]}}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | The platform's ID for the record, 1 to 200 characters. An ID appears at most once in an upload, counting deletions too. |
+| `type` | yes | The platform's own type name, from [`metrics.json`](metrics.json). An unknown name is stored. |
+| `start`, `end` | yes | Epoch milliseconds. Equal for an instant. |
+| `startOffset`, `endOffset` | no | Seconds east of UTC, as the platform recorded them. Absent when it recorded none: never the phone's present offset. |
+| `modified` | no | When the platform last changed the record. Health Connect always has it. |
+| `clientID`, `clientVersion` | no | The writing app's own ID and version for the record. |
+| `app` | no | The package or program that wrote it. |
+| `device` | no | `type`, `manufacturer`, `model`; each optional. |
+| `method` | no | `unknown`, `active`, `automatic` or `manual`. |
+| `readings` | no | An array of `[field, start, end, value]`. The value is a number in the field's `unit` from `metrics.json`, or a state's name (`"deep"`). Never an enumeration's number: Health Connect's two libraries number the same names differently. All readings lie between the record's `start` and `end`. |
+| `detail` | no | An object with whatever else the record says: exercise type, title, laps, segments, meal name. |
+
+The server converts each reading to its metric's unit. A field it does not know
+is kept with the record as it came, so a newer app never loses data on an older
+server.
+
+### 2.3 Route
+
+```json
+{"route":{"id":"4c1d…","points":[[1766570400000,45.4642,9.19,120.5,4.0,null]]}}
+```
+
+The whole path of a workout record, replacing any path it had. Each point is
+`[time, latitude, longitude, altitude, horizontal accuracy, vertical accuracy]`;
+the last three may be `null`. The record may be in the same upload or an earlier
+one. Android shows an app another app's path only while the person has the app
+open, so paths often arrive later than their workouts.
+
+### 2.4 Total
+
+```json
+{"total":{"type":"StepsRecord","field":"count","date":"2026-12-24","value":8421}}
+```
+
+The platform's own total for one local day, with the overlap between a phone and
+a watch already removed. Sent again whenever it changes. `null` clears it. A
+total belongs to the installation that sent it.
+
+### 2.5 Deletion
+
+```json
+{"deleted":{"id":"0f6b…"}}
+```
+
+Health Connect names nothing but the ID, so nothing else is asked for.
+
+## 3. Edits
+
+The server finds a record by its user, store and `id`.
+
+| What arrives | What happens |
+|---|---|
+| An unknown ID | Stored. |
+| The same content | Nothing. |
+| An older `modified` than the stored one | Ignored. |
+| Different content, `modified` equal, newer or absent | Its readings are replaced. |
+| A deleted record, with a newer `modified` than before | It is back. |
+| A deleted record, with the same or an older `modified` | Ignored, so a repeated old page cannot bring it back. |
+
+The version before the change is kept when the record had already ended two days
+earlier. Until then a change is taken as the record still being written: some
+watches rewrite one record per day all day long, and those steps are not
+corrections anyone would look up.
+
+## 4. Deletions
+
+A deleted record disappears from every answer at once.
+
+- `keep`: the server holds on to its last content, marked as deleted at the
+  source. Android can delete old health data by itself, after 3 or 18 months, and
+  an app cannot tell that apart from a person's own deletion.
+- `erase`: the content, its older versions and its path are removed. Only the ID
+  and times of change stay, so that a repeated upload cannot bring the record
+  back. A sender that delivers to someone else, such as PulsHealth Share, MUST use
+  `erase`.
+
+An unknown ID is counted and otherwise ignored.
+
+## 5. Order
+
+A sender sends one upload at a time per store, in the order it read the data, and
+moves its place forward only after a 2xx answer. It takes its change token
+*before* it reads history, so nothing written in between is missed.
+
+## 6. Answer
+
+```json
+{"added":1,"revised":1,"unchanged":0,"stale":0,"deleted":1,"unknownDeletions":0,"routes":0,"totals":0,"readings":14,"rejected":[]}
+```
+
+A malformed upload is a 400 and nothing of it is stored. A record that is
+well formed but cannot be stored (a time outside the record, an unknown state
+name) is listed in `rejected` as `{"id","error"}` while the others are stored: one
+odd record from one app must not stop a phone. A sender logs those and goes on.
+Other statuses are as in [section 7.2](README.md#72-errors).
+
+## 7. Vocabulary
+
+[`metrics.json`](metrics.json) is the only list of what PulsHealth calls each
+measurement, independent of platform, and of which platform type and field
+belongs to it. `scripts/gen-metrics-sql.py` renders it into
+`server/db/migrations/051_metrics.sql`. IDs and keys never change and are never
+reused.
+
+`relation` says how an Apple type compares:
+
+- `exact`: the same measurement.
+- `convertible`: the same after a table of values.
+- `related`: near, but not the same. Never shown or added together as one. Examples
+  are Apple's walking distance and Android's distance by any movement.
+
+A metric without `apple` has no Apple counterpart, and heart rate variability has
+two metrics on purpose: Apple Watch history is SDNN, Android's is RMSSD, and no
+formula turns one into the other.
