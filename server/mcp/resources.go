@@ -78,23 +78,18 @@ func (s *service) addResources(server *mcp.Server) {
 
 const weeklySummaryPrompt = `Summarise my health for the week %s to %s (both inclusive; dates are calendar days in the selected person's time zone).
 
-Do it in this order, and skip a step if list_available_types shows there is no data for it:
-1. Call list_available_types once, to see which metrics exist and how current the data is.
-2. Call get_activity_rings for the range.
-3. Call get_daily_metrics for the range with whichever of these exist: HKQuantityTypeIdentifierStepCount, HKQuantityTypeIdentifierActiveEnergyBurned, HKQuantityTypeIdentifierAppleExerciseTime, HKQuantityTypeIdentifierRestingHeartRate, HKQuantityTypeIdentifierHeartRateVariabilitySDNN, HKQuantityTypeIdentifierBodyMass.
-4. Call list_workouts for the range.
-5. Call get_sleep for the range if HKCategoryTypeIdentifierSleepAnalysis has data. Each row is one night, dated by the day of waking, in minutes; ignore short daytime naps for the headline figure.
-6. Optionally call get_daily_metrics once more for the seven days before the range, so trends have a baseline.
+1. Call list_available_types once, and skip any step below that has no data.
+2. For the range, call get_activity_rings, get_workout_totals and get_sleep, and get_daily_metrics with steps, active energy, exercise minutes, resting heart rate, heart rate variability and weight, leaving out those without data.
+3. Call get_daily_metrics once more for the seven days before, so trends have a baseline.
 
-Then write a short summary: how many days closed each ring, the average daily steps with the best and worst day, workouts (count, total time, total distance, the longest one), average time asleep in hours with the best and worst night and the usual deep/REM share, resting heart rate and HRV compared with the previous week if you fetched it, and weight if present. Name the days that have no data rather than treating them as zero, and quote units. Keep it under 250 words.`
+Then write a short summary from the figures in the answers: days each ring was closed, average daily steps with the best and worst day, workouts (count, time, distance, the longest), average time asleep in hours with the shortest and longest night and the deep and REM share, resting heart rate and HRV against the week before, and weight if present. Name the days that have no data rather than treating them as zero, and quote units. Keep it under 250 words.`
 
 const compareWorkoutsPrompt = `Compare my %s workouts in %s with those in %s (calendar months in the selected person's time zone; today is %s).
 
-1. Call list_workouts with activity_type "%s" for each month (start_date the first of the month, end_date the last; page with offset if next_offset is returned).
-2. For each month compute: number of workouts, total and average duration (duration_s), total and average distance (distance_m, report in km and mi), total energy (energy_kcal), and average pace (duration divided by distance) where distance exists.
-3. If the workouts list HKQuantityTypeIdentifierHeartRate in available_metrics, call get_workout for the two or three most recent workouts of each month and report the average heart rate from statistics.
+1. Call get_workout_totals with activity_type "%s", group_by "month", start_date the first of the earlier month and end_date today. Each period has the count, time, distance, energy and pace.
+2. Call list_workouts for the same range; if they list HKQuantityTypeIdentifierHeartRate in available_metrics, call get_workout for the two or three most recent of each month and report the average heart rate.
 
-Present a side-by-side table, then two or three sentences on what changed. If a month has no workouts, say so. Quote units.`
+Present a side-by-side table with distance in km and mi, then two or three sentences on what changed. The current month is not over: say so when comparing totals. If a month has no workouts, say so. Quote units.`
 
 func (s *service) addPrompts(server *mcp.Server) {
 	server.AddPrompt(&mcp.Prompt{

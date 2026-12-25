@@ -35,8 +35,6 @@ const (
 	defaultAPIURL   = "http://127.0.0.1:8081"
 	shutdownTimeout = 15 * time.Second
 	healthzTimeout  = 2 * time.Second
-	// Idle HTTP sessions (no request from the client) are dropped after this.
-	sessionTimeout = 30 * time.Minute
 	// What server/.env.example ships every secret as; see refusePlaceholder.
 	placeholderSecret = "change-me"
 )
@@ -150,6 +148,12 @@ func main() {
 		os.Exit(runHealthcheck(os.Args[2:], ":8082", os.Stderr))
 	}
 
+	// `mcp check` says in plain words whether a question would be answered
+	// (check.go).
+	if len(os.Args) > 1 && os.Args[1] == "check" {
+		os.Exit(runCheck(os.Getenv, os.Stdout))
+	}
+
 	httpAddr := flag.String("http", "", "serve the streamable HTTP transport on this address (e.g. 127.0.0.1:8082) instead of stdio; requires PULS_MCP_TOKEN or OAuth (PULS_MCP_OAUTH_SECRET, PULS_MCP_URL, PULS_MCP_OAUTH_ISSUER)")
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	flag.Parse()
@@ -208,7 +212,8 @@ func run(httpAddr string, logger *slog.Logger) error {
 		Handler:           svc.httpHandler(server, authenticator{staticToken: cfg.mcpToken, oauth: cfg.oauth, now: time.Now}, cfg.trustProxyHeaders, logger),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
-		// No WriteTimeout: the streamable transport holds SSE streams open.
+		// No WriteTimeout: an answer waits on the product API, which has
+		// its own limits.
 	}
 
 	errCh := make(chan error, 1)
@@ -262,8 +267,13 @@ func zoneLogValue(loc *time.Location) string {
 // plus, with OAuth on, the protected-resource metadata (also without it).
 func (s *service) httpHandler(server *mcp.Server, authn authenticator, trustProxyHeaders bool, logger *slog.Logger) http.Handler {
 	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{
-		SessionTimeout: sessionTimeout,
-		Logger:         logger,
+		// Every request stands alone: no session is kept, so restarting or
+		// updating this server disconnects nobody (a session id from before
+		// is ignored, not refused), and each request acts only for the token
+		// it carries. The server never calls the client, so nothing is lost.
+		// The 2026-07-28 protocol, which has no sessions, needs this too.
+		Stateless: true,
+		Logger:    logger,
 		// The SDK's DNS-rebinding guard rejects requests that reach a
 		// loopback listener with a non-loopback Host header — which is
 		// exactly what a TLS reverse proxy on the same host (Tailscale

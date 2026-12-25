@@ -221,7 +221,8 @@ when starting updated application code. A plain `docker compose up -d` or
 Do not delete `.env`, reset the database or run `docker compose down -v` to fix a
 connection problem.
 
-Once phone sync and read-back work, [connect an AI assistant](ai.md) if wanted.
+Once phone sync and read-back work, [connect an AI assistant](ai.md) if wanted:
+`make connect-ai` checks the server and prints what to paste.
 That is a separate step: the setup assistant does not need health-data access
 just to install the server.
 

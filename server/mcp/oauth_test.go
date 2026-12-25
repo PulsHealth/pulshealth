@@ -536,45 +536,36 @@ func postMCP(t *testing.T, url, token, sessionID, body string) *http.Response {
 	return resp
 }
 
-// A session belongs to the identity that opened it: neither another
-// signed-in person nor the static token can ride it, and a static-token
-// session is closed to signed-in people.
-func TestSessionBoundToIdentity(t *testing.T) {
+// No session is kept: each request is answered for the token it carries and
+// nothing else. A session id, someone else's or one from before a restart,
+// neither grants anything nor gets a request refused.
+func TestRequestsActOnlyForTheirOwnToken(t *testing.T) {
 	f := newFakeAPI(t)
 	f.respond("/v1/catalog/types", http.StatusOK, fixtureCatalog)
 	ts, _ := oauthHarness(t, f.service(t, "UTC"))
 	const initialize = `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`
-	const listTools = `{"jsonrpc":"2.0","id":2,"method":"tools/list"}`
-	const initialized = `{"jsonrpc":"2.0","method":"notifications/initialized"}`
-
-	open := func(token string) string {
-		resp := postMCP(t, ts.URL, token, "", initialize)
-		id := resp.Header.Get("Mcp-Session-Id")
-		if resp.StatusCode != http.StatusOK || id == "" {
-			t.Fatalf("initialize = %d, session %q", resp.StatusCode, id)
-		}
-		if r := postMCP(t, ts.URL, token, id, initialized); r.StatusCode/100 != 2 {
-			t.Fatalf("initialized = %d", r.StatusCode)
-		}
-		return id
-	}
+	const call = `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_available_types","arguments":{}}}`
 	alice, bob := tokenFor(otherUserID), tokenFor(defaultUserID)
 
-	aliceSession := open(alice)
-	if r := postMCP(t, ts.URL, alice, aliceSession, listTools); r.StatusCode != http.StatusOK {
-		t.Fatalf("owner on her session = %d", r.StatusCode)
+	resp := postMCP(t, ts.URL, alice, "", initialize)
+	if resp.StatusCode != http.StatusOK || resp.Header.Get("Mcp-Session-Id") != "" {
+		t.Fatalf("initialize = %d, session %q; want 200 and no session", resp.StatusCode, resp.Header.Get("Mcp-Session-Id"))
 	}
-	for name, token := range map[string]string{"another person": bob, "the static token": "mcp-secret"} {
-		if r := postMCP(t, ts.URL, token, aliceSession, listTools); r.StatusCode != http.StatusForbidden {
-			t.Errorf("%s on a signed-in session = %d, want 403", name, r.StatusCode)
+	for _, c := range []struct{ name, token, user string }{
+		{"alice", alice, otherUserID},
+		{"bob, with the same session id", bob, defaultUserID},
+		{"the static token, with the same session id", "mcp-secret", ""},
+	} {
+		if r := postMCP(t, ts.URL, c.token, "a-session-from-before-a-restart", call); r.StatusCode != http.StatusOK {
+			t.Errorf("%s = %d, want 200", c.name, r.StatusCode)
+			continue
+		}
+		if got := f.lastQuery(t, "/v1/catalog/types").Get("user"); got != c.user {
+			t.Errorf("%s read user %q, want %q", c.name, got, c.user)
 		}
 	}
-	staticSession := open("mcp-secret")
-	if r := postMCP(t, ts.URL, alice, staticSession, listTools); r.StatusCode != http.StatusForbidden {
-		t.Errorf("a signed-in person on the static token's session = %d, want 403", r.StatusCode)
-	}
-	if r := postMCP(t, ts.URL, "mcp-secret", staticSession, listTools); r.StatusCode != http.StatusOK {
-		t.Errorf("static token on its own session = %d", r.StatusCode)
+	if r := postMCP(t, ts.URL, "", "a-session-from-before-a-restart", call); r.StatusCode != http.StatusUnauthorized {
+		t.Errorf("a session id without a token = %d, want 401", r.StatusCode)
 	}
 }
 

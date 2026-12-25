@@ -23,13 +23,16 @@ for a local stdio client or development.
 | `list_available_types` | Every HealthKit type with data: unit, row counts, earliest/latest, plus today's date and the time zone. The natural first call for anything specific. |
 | `get_profile` | Name, email, date of birth, age, biological sex. |
 | `get_latest_metrics(types)` | Newest raw sample per quantity type. |
-| `get_daily_metrics(types, start_date, end_date)` | One deduplicated value per local day: sums for cumulative types, averages for discrete ones. |
-| `get_activity_rings(start_date, end_date)` | Move / Exercise / Stand values and goals per day. |
+| `get_daily_metrics(types, start_date, end_date, group_by?)` | One deduplicated value per local day (sums for cumulative types, averages for discrete ones), or figures per week or month, with a summary and the days without data. |
+| `get_activity_rings(start_date, end_date)` | Move / Exercise / Stand values and goals per day, and how many days each ring was closed. |
+| `get_workout_totals(start_date?, end_date?, activity_type?, group_by?)` | Count, time, distance, energy and pace over every workout in the range, by activity and per week, month or year. |
 | `list_workouts(start_date?, end_date?, activity_type?, limit?, offset?)` | Workout summaries, newest first. |
 | `get_workout(uuid)` | Per-type statistics, events, and multi-sport parts of one workout. |
 | `get_workout_series(uuid, types?, max_points?)` | The second-by-second streams inside one workout, downsampled. |
-| `get_sleep(start_date, end_date)` | One row per night — asleep, in bed and stage minutes — dated by the day of waking. |
+| `get_sleep(start_date, end_date, group_by?)` | One row per night (asleep, in bed and stage minutes, dated by the day of waking) or averages per week or month, with a summary. |
 | `get_samples(type, start_date, end_date, limit?, offset?)` | Individual records of one type, raw and undeduplicated. At most 31 days. |
+| `get_ecgs(start_date, end_date)` | ECG recordings: classification, average heart rate, symptoms. No voltage trace. |
+| `get_medications(start_date, end_date)` | Logged medication doses, with counts per medication and status. |
 | `get_state_of_mind(start_date, end_date)` | Logged moods: valence, classification, labels, associations. |
 
 Resources: `pulshealth://guide` (the embedded [`guide.md`](guide.md), written
@@ -45,6 +48,12 @@ error. Per-user answers carry `user_id` whenever a user was named or the
 instance is pinned. Every tool is annotated read-only and idempotent.
 `get_summary` is the one tool whose answer is markdown rather than JSON: the
 product API renders the page and the tool passes it on verbatim.
+
+Types are accepted as full HealthKit identifiers, shortened (`StepCount`) or
+in plain words (`resting heart rate`; `types.go` has the everyday names). A name
+that matches nothing is an error with the nearest matches, never "missing".
+Daily and sleep ranges over 92 days come back by week unless `group_by` says
+otherwise, so an answer stays small enough for clients to accept.
 
 Tool inputs and outputs use `YYYY-MM-DD` calendar days and ISO 8601 instants
 in the selected person's reporting time zone. The server translates them to the product API's
@@ -64,6 +73,16 @@ PULS_API_URL=https://<api-host>:8444 PULS_API_TOKEN=... ./pulshealth-mcp
 # streamable HTTP at /mcp, for remote connectors; refuses to start without
 # PULS_MCP_TOKEN or OAuth
 PULS_API_URL=http://127.0.0.1:8081 PULS_API_TOKEN=... PULS_MCP_TOKEN=... ./pulshealth-mcp --http 127.0.0.1:8082
+```
+
+The published image does both, so on the server's own computer nothing needs
+building: `docker exec -i pulshealth-mcp-1 /mcp` is a stdio server with the
+container's own settings. `make connect-ai` (`scripts/connect-ai.sh`) prints
+that as each client's configuration. `mcp check` walks the chain a question
+takes (settings, product API, token, person, data) and names the broken link:
+
+```bash
+docker exec pulshealth-mcp-1 /mcp check
 ```
 
 Build from the same checkout as your server with Go 1.26 or newer:
@@ -97,11 +116,12 @@ mode, pointed at `http://api:8081` over the internal network.
 
 ### HTTP endpoints (`--http`)
 
-- `POST/GET/DELETE /mcp` — the streamable HTTP transport, behind
+- `POST /mcp` — the streamable HTTP transport, behind
   `Authorization: Bearer <PULS_MCP_TOKEN or an OAuth access token>`.
-  Sessions idle for 30 minutes are dropped. A session belongs to the
-  identity that opened it (the static token, or one signed-in person): a
-  request on it with any other credential is a 403. With OAuth on, a 401
+  It keeps no sessions: every request stands alone and acts only for the
+  credential it carries, so restarting or updating the server disconnects
+  nobody. An `Mcp-Session-Id` from an older version is ignored, and `GET` and
+  `DELETE` answer 405. With OAuth on, a 401
   carries `WWW-Authenticate: Bearer resource_metadata="<origin>/.well-known/oauth-protected-resource/mcp"`
   (plus `error="invalid_token"` when a token was presented), which is how
   a client finds where to sign in. Failed guesses are throttled per client address exactly

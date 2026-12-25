@@ -26,6 +26,8 @@ type fakeStore struct {
 	samples  *SamplesPage
 	series   *WorkoutSeriesResponse
 	moods    []StateOfMindEntry
+	ecgs     []ECGEntry
+	doses    []MedicationDose
 	users    []User
 	summary  *SummaryData
 	calls    struct {
@@ -135,6 +137,16 @@ func (f *fakeStore) StateOfMind(_ context.Context, user string, _, _ time.Time) 
 		return nil, f.err
 	}
 	return f.moods, nil
+}
+
+func (f *fakeStore) ECGs(_ context.Context, user string, _, _ time.Time) ([]ECGEntry, error) {
+	f.lastUser = user
+	return f.ecgs, f.err
+}
+
+func (f *fakeStore) Medications(_ context.Context, user string, _, _ time.Time) ([]MedicationDose, error) {
+	f.lastUser = user
+	return f.doses, f.err
 }
 
 func (f *fakeStore) Summary(_ context.Context, user string, days int) (*SummaryData, error) {
@@ -343,13 +355,13 @@ func TestOpenAPIWithoutAuthAdvertisesProductPaths(t *testing.T) {
 	for _, path := range []string{
 		"/v1/profile", "/v1/catalog/types", "/v1/metrics/latest", "/v1/metrics/daily", "/v1/activity/summary",
 		"/v1/workouts", "/v1/workouts/{uuid}", "/v1/workouts/{uuid}/series", "/v1/sleep/daily", "/v1/samples", "/v1/state-of-mind",
-		"/v1/users",
+		"/v1/ecg", "/v1/medications", "/v1/users",
 	} {
 		if _, ok := body.Paths[path]; !ok {
 			t.Fatalf("openapi paths missing %s", path)
 		}
 	}
-	for _, schema := range []string{"WorkoutDetail", "SleepNight", "SamplesPage", "WorkoutSeriesResponse", "StateOfMindEntry", "User"} {
+	for _, schema := range []string{"WorkoutDetail", "SleepNight", "SamplesPage", "WorkoutSeriesResponse", "StateOfMindEntry", "ECGEntry", "MedicationDose", "User"} {
 		if _, ok := body.Components.Schemas[schema]; !ok {
 			t.Fatalf("openapi schemas missing %s", schema)
 		}
@@ -357,7 +369,7 @@ func TestOpenAPIWithoutAuthAdvertisesProductPaths(t *testing.T) {
 
 	// The HTML reference lists the same endpoints.
 	docs := serveAuthorized(t, srv, http.MethodGet, "/docs", nil)
-	for _, path := range []string{"/v1/sleep/daily", "/v1/samples", "/v1/workouts/{uuid}/series", "/v1/state-of-mind"} {
+	for _, path := range []string{"/v1/sleep/daily", "/v1/samples", "/v1/workouts/{uuid}/series", "/v1/state-of-mind", "/v1/ecg", "/v1/medications"} {
 		if !strings.Contains(docs.Body.String(), path) {
 			t.Errorf("docs page does not mention %s", path)
 		}
@@ -417,6 +429,8 @@ var storeBackedTargets = []string{
 	"/v1/sleep/daily?start=1751328000000&end=1751414400000",
 	"/v1/samples?type=HKQuantityTypeIdentifierHeartRate&start=1751328000000&end=1751414400000",
 	"/v1/state-of-mind?start=1751328000000&end=1751414400000",
+	"/v1/ecg?start=1751328000000&end=1751414400000",
+	"/v1/medications?start=1751328000000&end=1751414400000",
 	"/v1/summary",
 }
 

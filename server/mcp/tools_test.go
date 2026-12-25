@@ -191,7 +191,7 @@ func TestGetDailyMetrics_MapsInclusiveDatesToAPIRange(t *testing.T) {
 	if len(out.Metrics) != 1 || len(out.Metrics[0].Days) != 2 {
 		t.Fatalf("metrics = %+v", out.Metrics)
 	}
-	if d := out.Metrics[0].Days[1]; d.Date != "2026-03-29" || *d.Value != 10456 {
+	if d := out.Metrics[0].Days[1]; d.Date != "2026-03-29" || d.Value != 10456 {
 		t.Errorf("day = %+v (value should be rounded)", d)
 	}
 	if len(out.Missing) != 1 || out.Missing[0] != "HKQuantityTypeIdentifierBodyMass" {
@@ -425,7 +425,7 @@ func TestGetSleep(t *testing.T) {
 	ctx := context.Background()
 
 	var out sleepOutput
-	res, _, err := s.getSleep(ctx, nil, rangeInput{StartDate: "2026-09-21", EndDate: "2026-09-21"})
+	res, _, err := s.getSleep(ctx, nil, sleepInput{StartDate: "2026-09-21", EndDate: "2026-09-21"})
 	resultJSON(t, res, err, &out)
 
 	// One inclusive local day maps to that day's [midnight, midnight) range.
@@ -470,10 +470,10 @@ func TestGetSleep_ValidatesBeforeCalling(t *testing.T) {
 	s := f.service(t, "UTC")
 	ctx := context.Background()
 
-	_, _, err := s.getSleep(ctx, nil, rangeInput{StartDate: "2026-09-08", EndDate: "2026-09-07"})
+	_, _, err := s.getSleep(ctx, nil, sleepInput{StartDate: "2026-09-08", EndDate: "2026-09-07"})
 	wantToolError(t, err, "end_date 2026-09-07 is before start_date 2026-09-08")
 
-	_, _, err = s.getSleep(ctx, nil, rangeInput{StartDate: "2025-01-01", EndDate: "2026-09-07"})
+	_, _, err = s.getSleep(ctx, nil, sleepInput{StartDate: "2025-01-01", EndDate: "2026-09-07"})
 	wantToolError(t, err, "at most 366 days")
 
 	if calls := f.callsTo("/v1/sleep/daily"); len(calls) != 0 {
@@ -481,7 +481,7 @@ func TestGetSleep_ValidatesBeforeCalling(t *testing.T) {
 	}
 
 	f.respond("/v1/sleep/daily", http.StatusBadRequest, map[string]string{"error": "range covers 400 days; at most 366 days per request"})
-	_, _, err = s.getSleep(ctx, nil, rangeInput{StartDate: "2026-09-01", EndDate: "2026-09-07"})
+	_, _, err = s.getSleep(ctx, nil, sleepInput{StartDate: "2026-09-01", EndDate: "2026-09-07"})
 	wantToolError(t, err, "400", "at most 366 days per request")
 }
 
@@ -499,7 +499,7 @@ func TestGetSamples(t *testing.T) {
 		resultJSON(t, res, err, &out)
 
 		q := f.lastQuery(t, "/v1/samples")
-		if q.Get("type") != "HKCategoryTypeIdentifierSleepAnalysis" || q.Get("limit") != "500" || q.Get("offset") != "0" {
+		if q.Get("type") != "HKCategoryTypeIdentifierSleepAnalysis" || q.Get("limit") != "200" || q.Get("offset") != "0" {
 			t.Errorf("query = %v", q)
 		}
 		if out.Kind != "category" || out.StartDate != "2026-09-20" || out.EndDate != "2026-09-21" {
@@ -548,7 +548,7 @@ func TestGetSamples_ValidatesBeforeCalling(t *testing.T) {
 	const typ = "HKQuantityTypeIdentifierHeartRate"
 
 	_, _, err := s.getSamples(ctx, nil, samplesInput{Type: "  ", StartDate: "2026-09-01", EndDate: "2026-09-07"})
-	wantToolError(t, err, "type must name one HealthKit identifier")
+	wantToolError(t, err, "type must name one data type")
 
 	// The 31-day cap is the API's; the tool rejects a longer span itself.
 	_, _, err = s.getSamples(ctx, nil, samplesInput{Type: typ, StartDate: "2026-08-01", EndDate: "2026-09-07"})
@@ -586,7 +586,7 @@ func TestGetWorkoutSeries(t *testing.T) {
 		resultJSON(t, res, err, &out)
 
 		q := f.lastQuery(t, "/v1/workouts/"+workoutUUID+"/series")
-		if q.Get("maxPoints") != "500" || q.Has("types") {
+		if q.Get("maxPoints") != "150" || q.Has("types") {
 			t.Errorf("query = %v", q)
 		}
 		if out.UUID != workoutUUID || out.Start != "2026-09-06T07:30:00+02:00" {
@@ -776,7 +776,7 @@ func perUserCalls() []perUserCall {
 			return r, err
 		}},
 		{"get_sleep", "/v1/sleep/daily", func(s *service, u string) (*mcp.CallToolResult, error) {
-			r, _, err := s.getSleep(ctx, nil, rng(u))
+			r, _, err := s.getSleep(ctx, nil, sleepInput{StartDate: "2026-09-06", EndDate: "2026-09-06", User: u})
 			return r, err
 		}},
 		{"get_samples", "/v1/samples", func(s *service, u string) (*mcp.CallToolResult, error) {
@@ -785,6 +785,18 @@ func perUserCalls() []perUserCall {
 		}},
 		{"get_workout_series", "/v1/workouts/" + workoutUUID + "/series", func(s *service, u string) (*mcp.CallToolResult, error) {
 			r, _, err := s.getWorkoutSeries(ctx, nil, workoutSeriesInput{UUID: workoutUUID, User: u})
+			return r, err
+		}},
+		{"get_workout_totals", "/v1/workouts", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.getWorkoutTotals(ctx, nil, workoutTotalsInput{User: u})
+			return r, err
+		}},
+		{"get_ecgs", "/v1/ecg", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.getECGs(ctx, nil, rng(u))
+			return r, err
+		}},
+		{"get_medications", "/v1/medications", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.getMedications(ctx, nil, rng(u))
 			return r, err
 		}},
 		{"get_state_of_mind", "/v1/state-of-mind", func(s *service, u string) (*mcp.CallToolResult, error) {
@@ -809,6 +821,8 @@ func fakeAPIWithEveryRoute(t *testing.T) *fakeAPI {
 	f.respond("/v1/samples", http.StatusOK, fixtureSamples)
 	f.respond("/v1/workouts/"+workoutUUID+"/series", http.StatusOK, fixtureSeries())
 	f.respond("/v1/state-of-mind", http.StatusOK, fixtureStateOfMind)
+	f.respond("/v1/ecg", http.StatusOK, map[string]any{"entries": []ECGEntry{}})
+	f.respond("/v1/medications", http.StatusOK, map[string]any{"doses": []MedicationDose{}})
 	return f
 }
 
@@ -908,7 +922,7 @@ func TestTools_ForbiddenUserIsExplained(t *testing.T) {
 	f := newFakeAPI(t)
 	f.respond("/v1/sleep/daily", http.StatusForbidden, map[string]string{"error": "multi-user reads are disabled"})
 	s := f.service(t, "UTC")
-	_, _, err := s.getSleep(context.Background(), nil, rangeInput{StartDate: "2026-09-06", EndDate: "2026-09-06", User: otherUserID})
+	_, _, err := s.getSleep(context.Background(), nil, sleepInput{StartDate: "2026-09-06", EndDate: "2026-09-06", User: otherUserID})
 	wantToolError(t, err, "403", "multi-user reads are disabled", "PULS_MULTI_USER", "list_users")
 }
 

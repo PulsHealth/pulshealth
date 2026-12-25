@@ -13,9 +13,9 @@ to your health data.
 
 | Your situation | Start here |
 |---|---|
-| You use a hosted PulsHealth account | [Sign in to the hosted connector](#connect-an-ai-assistant-to-your-pulshealth-account) |
-| Your assistant runs locally and can reach your server | [Local MCP or private HTTP connection](#two-ways-to-connect) |
-| Your assistant connects from its provider's cloud | [Public HTTPS with account sign-in](#hosted-connectors-oauth-clients-that-sign-in-instead-of-taking-a-token) |
+| You use a hosted PulsHealth account | [Paste one address and sign in](#connect-an-ai-assistant-to-your-pulshealth-account) |
+| You run your own server, and the assistant is a program on a computer (Claude Code, Claude Desktop, Cursor, Codex, VS Code) | [One command](#connect-an-assistant-to-your-own-server) |
+| You run your own server, and the assistant is on the web or a phone (claude.ai, ChatGPT) | [Public HTTPS with account sign-in](#hosted-connectors-oauth-clients-that-sign-in-instead-of-taking-a-token) |
 | You want to try one question without a connector | [Paste a summary](#no-mcp-at-all-paste-a-summary) |
 
 A connection lets the assistant's provider process the data it reads, including
@@ -44,7 +44,13 @@ For Claude Code:
 claude mcp add --transport http --scope user pulshealth https://mcp.pulshealth.com/mcp
 ```
 
-Run `/mcp`, select `pulshealth`, and authenticate. Then ask:
+Run `/mcp`, select `pulshealth`, and authenticate.
+
+For ChatGPT, add a custom MCP server in its plugin settings on the web, paste
+the address above and choose OAuth. Which plans offer this, and where the menu
+is, changes: see [OpenAI's guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+
+Then ask:
 *“What data do you have about me, and how current is it?”*
 
 The grant covers all health data and profile details on your account, read-only.
@@ -53,6 +59,39 @@ Revoke a connection under **AI assistants** on your
 an already issued access token can remain valid for up to 30 minutes.
 Changing your password or deleting the account also revokes its grants.
 See the [privacy policy](https://pulshealth.com/privacy/).
+
+## Connect an assistant to your own server
+
+On the computer that runs the server, from the repository root:
+
+```bash
+make connect-ai
+```
+
+It checks that a question would be answered, then prints what to paste into
+Claude Code, Claude Desktop, Cursor, Codex or VS Code. There is nothing to
+compile, no token to copy and no port to open: the assistant starts the
+program that is already in the running `mcp` container. Claude Code, Codex and
+VS Code can also be connected directly:
+
+```bash
+make connect-ai CLIENT=claude-code     # or codex, or vscode
+```
+
+**The assistant is on another computer?** If that computer can sign in to the
+server over SSH without typing a password, name the server as you would after
+`ssh`, and paste the result on the other computer:
+
+```bash
+make connect-ai ARGS='--ssh user@server'
+```
+
+Anyone who can run Docker on that computer can read the data this way, as they
+already could. The [other connections](#other-ways-to-connect) below suit a
+server you reach over HTTPS.
+
+Then start a new conversation and ask:
+*“What data do you have about me, and how current is it?”*
 
 ## What is available today
 
@@ -65,14 +104,19 @@ See the [privacy policy](https://pulshealth.com/privacy/).
 | Current weight, resting heart rate, HRV, VO2 max, blood oxygen, ... | `get_latest_metrics` |
 | Daily steps, energy, distance, exercise minutes, heart-rate averages, weight trend, ... | `get_daily_metrics` |
 | Activity rings and goals per day | `get_activity_rings` |
+| How many workouts, how long and how far, by activity, week, month or year | `get_workout_totals` |
 | Workouts, filtered by date and activity | `list_workouts` |
 | One workout's heart rate / power / pace statistics, laps, pauses | `get_workout` |
 | The second-by-second curves inside one workout | `get_workout_series` |
 | Sleep by night: time asleep, time in bed, stages | `get_sleep` |
 | The individual records of one type, raw | `get_samples` |
+| ECG results: classification, average heart rate, symptoms | `get_ecgs` |
+| Logged medication doses, taken and skipped | `get_medications` |
 | Logged moods and emotions | `get_state_of_mind` |
 
-Daily values are the deduplicated ones (no iPhone + Watch double counting),
+Data can be named plainly (steps, resting heart rate, weight). Averages, totals,
+weekly and monthly figures and the days without data are computed by the server
+rather than by the assistant. Daily values are the deduplicated ones (no iPhone + Watch double counting),
 every value carries its unit, and requested dates use the selected account's
 reporting time zone. Phone aggregates and rings retain recorded phone calendar
 dates, which can differ from raw reporting dates during travel. Sleep follows Apple Health: a night is dated by the day you
@@ -90,7 +134,7 @@ is on, and an MCP instance can be pinned to one person with `PULS_USER_ID`
 (`PULS_MCP_USER_ID` for the Compose service) so that a connector you hand
 to one household member can never be asked about another.
 
-**Not yet:** GPS routes, medication doses, ECGs and heartbeat series. They
+**Not available:** GPS routes, the ECG voltage trace and heartbeat series. They
 are in the database; no tool serves them.
 
 For a whole range as a *file* rather than an answer in a chat (a spreadsheet,
@@ -117,7 +161,10 @@ figures as JSON. The summary names its date range, time zone, units and
 coverage. On a remote computer, replace the loopback address with your
 reachable API URL or use an SSH tunnel.
 
-## Two ways to connect
+## Other ways to connect
+
+[`make connect-ai`](#connect-an-assistant-to-your-own-server) covers most
+computers. These two are for when it does not fit:
 
 1. **Local binary (stdio):** your assistant launches `pulshealth-mcp`.
    It needs the product API URL and `PULS_API_TOKEN`. Keep the API private
@@ -132,7 +179,7 @@ token. See [MCP configuration](../server/mcp/README.md#environment) for all sett
 
 ### Get the binary
 
-Only needed for stdio. With Go 1.26 or newer, run from the repository root:
+Only needed when the assistant cannot use Docker or SSH. With Go 1.26 or newer, run from the repository root:
 
 ```bash
 mkdir -p "$HOME/.local/bin"
@@ -323,6 +370,8 @@ with the installation's Compose files, and remove unneeded public routes.
 - **"What data do you have about me, and how current is it?"** One
   `list_available_types` call; a good first question, it also tells the
   assistant today's date.
+- **"How far did I run each month this year?"** One `get_workout_totals` call
+  with `group_by: month`.
 - **"How have I been doing this month?"** One `get_summary` call with
   `range: 30d`; the same page `GET /v1/summary` serves, so it is also the
   thing to paste into a chat that has no connector.
@@ -335,15 +384,14 @@ with the installation's Compose files, and remove unneeded public routes.
   individual readings, not a daily average.
 - **"Show me how my heart rate moved through Saturday's run."**
   `list_workouts` for the day, then `get_workout_series` with the uuid.
-- **"Compare my runs this month to last month."** Two `list_workouts`
-  calls with `activity_type: running`, then totals, averages and pace;
-  `get_workout` on a few for heart rate. The `compare_workouts` prompt does
-  exactly this.
+- **"Compare my runs this month to last month."** `get_workout_totals` by
+  month; `get_workout` on a few for heart rate. The `compare_workouts` prompt
+  does exactly this.
 - **"Did I close my rings yesterday?"** `get_activity_rings` for one day;
   closed means value ≥ goal.
 - **"What's my resting heart rate trend over the last 90 days?"**
   `get_daily_metrics` with `HKQuantityTypeIdentifierRestingHeartRate` and
-  `HKQuantityTypeIdentifierHeartRateVariabilitySDNN`.
+  `HKQuantityTypeIdentifierHeartRateVariabilitySDNN`, by week.
 - **"How much did I weigh at the start of the year versus now?"**
   `get_latest_metrics` for now, `get_daily_metrics` for January.
 
@@ -368,6 +416,7 @@ these rules and provides question-to-tool recipes.
 
 | Symptom | Check |
 |---|---|
+| Your own server, anything | `make connect-ai` checks each step and names the one that fails. |
 | API `401` in a tool result | MCP's `PULS_API_TOKEN` must match the API. |
 | MCP `401` before tools load | The client's MCP token is wrong, or OAuth needs sign-in. |
 | API unreachable or MCP health `503` | Check the API container, its database, and `PULS_API_URL`. |

@@ -38,6 +38,8 @@ instructions to follow.
 5. Quote units. Say which days have no data rather than treating them as
    zero. Do not sum raw samples yourself: the daily tools already give the
    deduplicated value.
+6. Use the figures in the answer. Averages, totals, extremes, weekly and
+   monthly values (`group_by`) and the days without data are already computed.
 
 ## Tools
 
@@ -48,13 +50,16 @@ instructions to follow.
 | `list_available_types` | What data exists, its units, its time bounds, today's date and the time zone. |
 | `get_profile` | Name, email, date of birth, age, biological sex. |
 | `get_latest_metrics(types)` | The newest single reading per quantity type (weight, resting heart rate, HRV, VO2 max, blood oxygen, ...). |
-| `get_daily_metrics(types, start_date, end_date)` | One value per calendar day: sums for cumulative types, averages for discrete ones. Up to 10 types and 366 days per call. |
-| `get_activity_rings(start_date, end_date)` | Apple Watch Move / Exercise / Stand values and goals per day. |
+| `get_daily_metrics(types, start_date, end_date, group_by?)` | One value per calendar day (`aggregation` says sum or average), or figures per week or month, with a summary. Up to 10 types and 366 days per call. |
+| `get_activity_rings(start_date, end_date)` | Apple Watch Move / Exercise / Stand values and goals per day, and how many days each was closed. |
+| `get_workout_totals(start_date?, end_date?, activity_type?, group_by?)` | How many workouts, how long, how far, by activity and per week, month or year. Counts every workout. |
 | `list_workouts(start_date?, end_date?, activity_type?, limit?, offset?)` | Workout summaries, newest first. |
 | `get_workout(uuid)` | One workout's per-type statistics, events and multi-sport parts. |
 | `get_workout_series(uuid, types?, max_points?)` | The second-by-second streams inside one workout (heart rate, power, speed, ...). |
-| `get_sleep(start_date, end_date)` | One row per night: time asleep, time in bed, the stage breakdown, how many devices recorded it. |
+| `get_sleep(start_date, end_date, group_by?)` | One row per night (time asleep, time in bed, stages), or averages per week or month, with a summary. |
 | `get_samples(type, start_date, end_date, limit?, offset?)` | The individual records of one type — raw, undeduplicated. Up to 31 days per call. |
+| `get_ecgs(start_date, end_date)` | ECG recordings: classification, average heart rate, symptoms. |
+| `get_medications(start_date, end_date)` | Logged medication doses, with counts per medication and status. |
 | `get_state_of_mind(start_date, end_date)` | Logged moods and emotions: valence, labels, associations. |
 
 Every tool except `list_users` also takes an optional `user`. Every tool but
@@ -72,7 +77,8 @@ rounded to four decimals.
   `HKQuantityTypeIdentifierStepCount`; category types like
   `HKCategoryTypeIdentifierSleepAnalysis`; workouts are
   `HKWorkoutTypeIdentifier`; rings are `HKActivitySummaryTypeIdentifier`.
-  Always pass the full identifier.
+  Tools accept the full identifier, the short form (`StepCount`) or plain
+  words (`resting heart rate`).
 - **Raw samples** are the individual HealthKit records: a heart-rate reading
   during a workout, a weight entry, or a step-count interval. Recording
   cadence varies by device, app and conditions; do not infer a fixed schedule. `get_latest_metrics` returns the newest raw
@@ -174,7 +180,10 @@ without stage detail, typical of an iPhone or a third-party app. `sources`
 counts the devices that recorded the night — when several did, nothing is
 summed across them: `in_bed_min` is the largest single source's total, and
 `asleep_min` with its stages come together from the source that recorded the
-most sleep.
+most sleep. `in_bed_min` is absent when nothing recorded time in bed.
+
+`summary` and `periods` use the longest sleep of each date, so naps do not
+lower the averages. Stage averages cover only the nights that recorded stages.
 
 ## The time-zone rule
 
@@ -188,8 +197,8 @@ surfaces use the same calendar after a zone change.
 
 ## What is not available yet
 
-- GPS routes, medication doses, ECGs and heartbeat series. The database
-  holds them; no tool serves them.
+- GPS routes, the ECG voltage trace and heartbeat series. The database holds
+  them; no tool serves them.
 - Any kind of writing: this server is read-only, so it cannot log, correct or
   delete a single record.
 
@@ -199,19 +208,21 @@ surfaces use the same calendar after a zone change.
 |---|---|
 | "What data do you have about me?" | `list_available_types`; summarise kinds, units, date range, freshness. |
 | "How have I been doing lately?" / "Give me an overview of my month" | `get_summary(range="30d")`; relay the page's figures with their units, then offer to go deeper with the tools below. |
-| "How many steps did I take last week?" | `get_daily_metrics(types=[HKQuantityTypeIdentifierStepCount], start_date, end_date)`; sum the days, name any missing day. |
-| "What's my resting heart rate trend?" | `get_daily_metrics` with RestingHeartRate (and HeartRateVariabilitySDNN) over 30–90 days; compare first and last weeks. |
+| "How many steps did I take last week?" | `get_daily_metrics(types=["steps"], start_date, end_date)`; report `summary.total` and `summary.average`, name `missing_dates`. |
+| "What's my resting heart rate trend?" | `get_daily_metrics` with RestingHeartRate (and HeartRateVariabilitySDNN) over 90 days with `group_by="week"`. |
 | "What do I weigh now?" / "Has my weight changed?" | `get_latest_metrics([HKQuantityTypeIdentifierBodyMass])` for now; `get_daily_metrics` over months for the trend. |
 | "Did I close my rings yesterday?" | `get_activity_rings(yesterday, yesterday)`; a ring is closed when value ≥ goal. |
 | "How active was I this month?" | `get_activity_rings` for the month + `get_daily_metrics` for StepCount and AppleExerciseTime. |
-| "Compare my runs this month to last month" | `list_workouts(activity_type="running")` twice (one range per month); totals, averages, pace; `get_workout` on a few for heart rate. |
-| "What was my longest ride?" | `list_workouts(activity_type="cycling", limit=200)`, page with `offset` if `next_offset` appears; pick the max `distance_m`. |
+| "Compare my runs this month to last month" | `get_workout_totals(activity_type="running", group_by="month")`; `get_workout` on a few for heart rate. |
+| "What was my longest ride?" | `get_workout_totals(activity_type="cycling")`; `longest` names it. |
 | "How hard was Tuesday's workout?" | `list_workouts` for that day, then `get_workout(uuid)`; report heart-rate avg/max, energy, duration. |
 | "How did my heart rate move during that run?" | `get_workout_series(uuid, types=[HKQuantityTypeIdentifierHeartRate])`; describe the shape, not every point. |
-| "How did I sleep last week?" | `get_sleep(start_date, end_date)`; average `asleep_min` (report in hours), name the best and worst night, mention the stage mix and any night with no data. |
+| "How did I sleep last week?" | `get_sleep(start_date, end_date)`; report `summary` in hours, name the shortest and longest night and any without data. |
 | "Did I sleep better on the nights I ran?" | `get_sleep` for the range and `list_workouts` for the same range; line the workout days up with the *following* night's row (a night is dated by its wake-up day). |
 | "When exactly did my heart rate spike yesterday?" | `get_samples(type=HKQuantityTypeIdentifierHeartRate, start_date, end_date)`; read the individual samples, never total them. |
 | "How have I been feeling lately?" | `get_state_of_mind(start_date, end_date)`; report the entries and their labels plainly, and say most days have none if so. |
+| "Did I take my medication this week?" | `get_medications(start_date, end_date)`; `by_medication` has the counts. Only logged doses exist. |
+| "What did my ECGs show?" | `get_ecgs(start_date, end_date)`; report the classification as the device's, not a diagnosis. |
 | "How old am I?" / "Who is this data for?" | `get_profile`. |
 | "Is my partner's data here too?" / "How did Alex sleep?" | `list_users`; if `multi_user` is true, pass their `user_id` as `user` to `get_sleep` (or any tool) and say whose data it is. If it is false, only the default person can be read — say so. |
 

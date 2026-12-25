@@ -46,11 +46,8 @@ const (
 	jwtLeeway = 60 * time.Second
 	// The protected-resource metadata document's well-known prefix (RFC 9728).
 	protectedResourcePath = "/.well-known/oauth-protected-resource"
-	// The SDK binds an MCP session to the TokenInfo.UserID that created it
-	// and refuses the session to any other. The static PULS_MCP_TOKEN gets
-	// this identity — not a UUID, so it can never equal a token's sub — so a
-	// session opened with it cannot be taken over by a signed-in person, and
-	// the reverse.
+	// Who the static PULS_MCP_TOKEN is to the SDK. Not a UUID, so it can
+	// never equal an access token's sub.
 	staticTokenIdentity = "puls-mcp-token"
 )
 
@@ -320,9 +317,9 @@ type tokenInfoCtxKey struct{}
 // withSDKTokenInfo hands an already-authenticated request's TokenInfo to the
 // SDK. Its context key is unexported, so the SDK's own RequireBearerToken is
 // the only way in; here its verifier just returns what bearerAuth decided.
-// The SDK then records TokenInfo.UserID on the session a request creates and
-// refuses that session (403) to any request carrying another identity, and
-// passes TokenInfo to every tool call as req.Extra.TokenInfo.
+// The SDK passes TokenInfo to every tool call as req.Extra.TokenInfo, which
+// is what decides whose data a request reads. No session is kept (main.go),
+// so nothing carries over from one request to another.
 func withSDKTokenInfo(next http.Handler) http.Handler {
 	verifier := func(ctx context.Context, _ string, _ *http.Request) (*auth.TokenInfo, error) {
 		if ti, ok := ctx.Value(tokenInfoCtxKey{}).(*auth.TokenInfo); ok && ti != nil {

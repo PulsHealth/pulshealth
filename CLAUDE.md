@@ -695,7 +695,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   disabling, deleting or a password change/reset revokes grants. A JWT
   request acts only for its `sub`: every API call names it, a `user`
   argument naming anyone else is refused, `list_users` shows that person
-  alone, and an MCP session stays bound to the identity that opened it.
+  alone, and the MCP keeps no sessions (`Stateless`): each request acts only
+  for the token it carries, so a restart disconnects nobody.
   Reading anyone but the API's default user needs `PULS_MULTI_USER=true`,
   so pin the static `PULS_MCP_TOKEN` path with `PULS_MCP_USER_ID` then.
   The secret is used byte for byte on both sides (never trimmed). Changing

@@ -76,6 +76,8 @@ type apiStore interface {
 	Samples(context.Context, string, SampleFilters) (*SamplesPage, error)
 	WorkoutSeries(context.Context, string, string, []string, int) (*WorkoutSeriesResponse, error)
 	StateOfMind(context.Context, string, time.Time, time.Time) ([]StateOfMindEntry, error)
+	ECGs(context.Context, string, time.Time, time.Time) ([]ECGEntry, error)
+	Medications(context.Context, string, time.Time, time.Time) ([]MedicationDose, error)
 	// The last N calendar days as one small document (see summary.go).
 	Summary(context.Context, string, int) (*SummaryData, error)
 	// The export's paths: the type behind /v1/samples resolved on its own,
@@ -415,6 +417,8 @@ func (s *Server) apiRoutes() []route {
 		{"GET /v1/sleep/daily", "/v1/sleep/daily", s.handleSleepDaily, true},
 		{"GET /v1/samples", "/v1/samples", s.handleSamples, true},
 		{"GET /v1/state-of-mind", "/v1/state-of-mind", s.handleStateOfMind, true},
+		{"GET /v1/ecg", "/v1/ecg", s.handleECG, true},
+		{"GET /v1/medications", "/v1/medications", s.handleMedications, true},
 		{"GET /v1/summary", "/v1/summary", s.handleSummary, true},
 		{"GET /v1/export", "/v1/export", s.handleExport, true},
 	}
@@ -1071,10 +1075,17 @@ func (s *Server) refreshCatalogTypes(user string) {
 // values (with PULS_MULTI_USER on, any UUID is a valid selector); at the
 // bound, entries past their stale window go first, then the one expiring
 // soonest.
+//
+// An empty answer is not kept: it costs nothing to compute, and someone
+// setting up would be told "no data" for minutes after their first sync.
 func (s *Server) storeCatalogTypes(user string, types []CatalogType) {
 	s.catalogMu.Lock()
 	defer s.catalogMu.Unlock()
 
+	if len(types) == 0 {
+		delete(s.catalog, user)
+		return
+	}
 	if s.catalog == nil {
 		s.catalog = make(map[string]catalogEntry, 1)
 	}

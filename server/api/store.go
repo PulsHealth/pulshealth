@@ -66,9 +66,12 @@ type DailyPoint struct {
 }
 
 type DailyMetric struct {
-	Identifier string       `json:"identifier"`
-	Unit       *string      `json:"unit"`
-	Days       []DailyPoint `json:"days"`
+	Identifier string  `json:"identifier"`
+	Unit       *string `json:"unit"`
+	// What a day's value is: "sum" for a cumulative type (steps), "average"
+	// for a discrete one (heart rate). Only a sum may be added across days.
+	Aggregation string       `json:"aggregation,omitempty"`
+	Days        []DailyPoint `json:"days"`
 }
 
 // DailyFilters is one GET /v1/metrics/daily query. The page is counted in
@@ -229,7 +232,9 @@ func (st *Store) CatalogTypes(ctx context.Context, userID string) ([]CatalogType
 			FROM aggregate_samples a
 			JOIN aggregate_series s USING (series_id)
 			JOIN sample_types st USING (type_id)
-			WHERE a.user_id = $1
+			-- The phone writes an empty bucket for every day it checked, so a
+			-- type it only looked for would otherwise appear to hold data.
+			WHERE a.user_id = $1 AND a.value IS NOT NULL
 			GROUP BY st.identifier, st.kind, st.unit
 		)
 		SELECT identifier, kind, unit,
@@ -302,6 +307,35 @@ func (st *Store) LatestMetrics(ctx context.Context, userID string, types []strin
 	return out, nil
 }
 
+// dailyAggregations says how metric_daily computes each type's day, by the
+// rule the view itself uses: a sum series anywhere makes the type cumulative.
+// It is a query of its own, not a join, so it cannot change metric_daily's
+// plan.
+func (st *Store) dailyAggregations(ctx context.Context, identifiers []string) (map[string]string, error) {
+	out := make(map[string]string, len(identifiers))
+	if len(identifiers) == 0 {
+		return out, nil
+	}
+	rows, err := st.pool.Query(ctx, `
+		SELECT t.identifier, CASE WHEN bool_or(s.agg_func = 'sum') THEN 'sum' ELSE 'average' END
+		FROM aggregate_series s
+		JOIN sample_types t USING (type_id)
+		WHERE t.identifier = ANY($1::text[]) AND s.agg_func IN ('sum', 'average')
+		GROUP BY t.identifier`, identifiers)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var identifier, aggregation string
+		if err := rows.Scan(&identifier, &aggregation); err != nil {
+			return nil, err
+		}
+		out[identifier] = aggregation
+	}
+	return out, rows.Err()
+}
+
 func (st *Store) DailyMetrics(ctx context.Context, userID string, f DailyFilters) ([]DailyMetric, error) {
 	loc, err := st.UserLocation(ctx, userID)
 	if err != nil {
@@ -352,6 +386,15 @@ func (st *Store) DailyMetrics(ctx context.Context, userID string, f DailyFilters
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
+	}
+	rows.Close()
+
+	semantics, err := st.dailyAggregations(ctx, order)
+	if err != nil {
+		return nil, err
+	}
+	for identifier, aggregation := range semantics {
+		byType[identifier].Aggregation = aggregation
 	}
 
 	out := make([]DailyMetric, 0, len(order))
