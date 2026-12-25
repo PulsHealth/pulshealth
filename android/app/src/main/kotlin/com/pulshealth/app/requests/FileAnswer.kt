@@ -48,7 +48,7 @@ class FileAnswer(private val app: PulsHealthApp, val request: FileRequest) {
     private var shared = false
     private var job: Job? = null
 
-    private fun query() = ExportQuery(request.selection(types), period.first, period.last + 1, onlyWhole = true)
+    private fun query() = ExportQuery(request.selection(types), period.first, period.last + 1, onlyWhole = true, countedFrom = request.firstDay)
 
     /** [ask] is called with the types to ask the person about first, and [make] is next. */
     fun start(ask: (Set<RecordType>) -> Unit) {

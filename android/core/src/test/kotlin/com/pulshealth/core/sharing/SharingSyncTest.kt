@@ -16,7 +16,10 @@ import com.pulshealth.core.SourceRecord
 import com.pulshealth.core.SyncReason
 import com.pulshealth.core.RouteAnswer
 import java.security.MessageDigest
+import com.pulshealth.core.export.AggregateUnit
+import com.pulshealth.core.export.BucketGrid
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -308,6 +311,25 @@ class SharingSyncTest {
         sync.sync(SyncReason.MANUAL)
         assertEquals(listOf(72.0), server.numbers())
         assertNull(average.copy(function = "duration").source(RecordType.entries))
+    }
+
+    @Test
+    fun `weeks and months count from the first day of the request`() = runTest {
+        val zone = ZoneId.systemDefault()
+        fun day(year: Int, month: Int, day: Int) = LocalDate.of(year, month, day).atStartOfDay(zone).toInstant().toEpochMilli()
+        val month = BucketGrid(AggregateUnit.MONTH, zone, LocalDate.of(2026, 1, 31))
+        assertEquals(listOf(day(2026, 1, 31), day(2026, 2, 28), day(2026, 3, 31)), month.starts(day(2026, 1, 31), day(2026, 4, 30)))
+        assertEquals(day(2025, 12, 31), month.floor(day(2026, 1, 30)))
+        assertEquals(day(2026, 1, 28), BucketGrid(AggregateUnit.WEEK, zone, LocalDate.of(2026, 2, 4)).floor(day(2026, 2, 3)))
+
+        val weekly = SharedMetric(WEIGHT, "average", required = true, unit = "kg", interval = "week")
+        join(metrics = listOf(weekly))
+        val first = server.enrollment.start
+        source.put("a", 70.0, first + 2 * DAY)
+        source.put("b", 72.0, first + 6 * DAY)
+        sync.sync(SyncReason.MANUAL)
+        val start = server.rows.values.first { it.getValue("value") !is JsonNull }.getValue("start").jsonPrimitive.long
+        assertTrue(start - first in 0 until DAY)
     }
 
     @Test

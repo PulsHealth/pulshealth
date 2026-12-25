@@ -5,6 +5,7 @@ import com.pulshealth.core.FileRequest
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncEngine
 import java.io.File
+import java.time.LocalDate
 import java.time.ZoneId
 
 enum class ExportFormat(val wire: String) { CSV("csv"), JSON("json"), JSONL("jsonl") }
@@ -99,6 +100,8 @@ data class ExportQuery(
     val now: Long = System.currentTimeMillis(),
     /** Leaves out the week or month that began before [start], which whoever asked for certain days didn't ask for. */
     val onlyWhole: Boolean = false,
+    /** Weeks and months count from this day, and by the calendar without it. */
+    val countedFrom: LocalDate? = null,
 )
 
 /** The files an export is written to. */

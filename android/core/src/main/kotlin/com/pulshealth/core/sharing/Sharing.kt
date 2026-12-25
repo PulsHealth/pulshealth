@@ -48,7 +48,7 @@ data class Sharing(
 
     fun choice(now: Long) =
         if (!isSending(now)) Choice(emptySet())
-        else Choice(recorded.mapTo(LinkedHashSet()) { it.wire }, maps = false, from = enrollment.start, aggregates = values)
+        else Choice(recorded.mapTo(LinkedHashSet()) { it.wire }, maps = false, from = enrollment.start, aggregates = values, countsFromStart = true)
 }
 
 private const val WEEK = 7 * 86_400_000L

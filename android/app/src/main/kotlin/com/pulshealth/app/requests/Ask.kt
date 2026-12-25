@@ -110,13 +110,13 @@ class Ask(private val app: PulsHealthApp) {
     fun onlyAndroid(): List<RecordType> = draft.types.filter { type -> Asked.records(type).all { it.onlyAndroid } } +
         draft.aggregates.filter { (type, amounts) -> type !in draft.types && amounts.all { a -> Asked.values(type, a.function, a.unit).all { it.onlyAndroid } } }.keys
 
-    /** Why [to] can't take what was chosen, or the days can't hold it. */
+    /** Why [to] can't take what was chosen, or the days can't hold it: weeks and months count from the first, and only whole ones are sent. */
     fun misfit(to: Destination?): String? {
         val units = draft.aggregates.values.flatten().map { it.unit }
         val end = draft.lastDay.plusDays(1)
         return when {
-            once && AggregateUnit.MONTH in units && firstMonth(draft.firstDay).plusMonths(1) > end -> app.getString(R.string.ask_need_month)
-            once && AggregateUnit.WEEK in units && firstWeek(draft.firstDay).plusWeeks(1) > end -> app.getString(R.string.ask_need_week)
+            once && AggregateUnit.MONTH in units && draft.firstDay.plusMonths(1) > end -> app.getString(R.string.ask_need_month)
+            once && AggregateUnit.WEEK in units && draft.firstDay.plusWeeks(1) > end -> app.getString(R.string.ask_need_week)
             to == Destination.PulsHealth -> {
                 val refused = (draft.types + draft.aggregates.keys).firstOrNull { type ->
                     val asked = (if (type in draft.types) Asked.records(type) else emptyList()) +
@@ -133,10 +133,6 @@ class Ask(private val app: PulsHealthApp) {
             else -> null
         }
     }
-
-    // Weeks and months are the calendar's, and only whole ones are sent.
-    private fun firstWeek(day: LocalDate) = day.plusDays((8L - day.dayOfWeek.value) % 7)
-    private fun firstMonth(day: LocalDate) = if (day.dayOfMonth == 1) day else day.withDayOfMonth(1).plusMonths(1)
 
     /** [signIn] is called when the PulsHealth server needs to know first who asks. */
     fun create(to: Destination, signIn: () -> Unit) {

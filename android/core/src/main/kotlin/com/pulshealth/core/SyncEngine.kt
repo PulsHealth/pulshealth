@@ -48,6 +48,8 @@ data class Choice(
     val from: Long? = null,
     /** Values worked out on the phone, whether or not the records behind them are sent. */
     val aggregates: Set<AggregateSeries> = emptySet(),
+    /** Their weeks and months count from [from], for whoever asked for the days since then. */
+    val countsFromStart: Boolean = false,
 )
 
 /**
@@ -145,7 +147,7 @@ class SyncEngine(
         others.associateWithTo(outcomes) { TypeOutcome(noAccess = true) }
         for (together in allowed.groupBy { Triple(it.type, it.unit, aggregates.progress(it)) }.values) {
             together.associateWithTo(outcomes) { TypeOutcome() }
-            val run = AggregateRun(source, access, aggregates, from, now(), asked = reason == SyncReason.MANUAL) { lines ->
+            val run = AggregateRun(source, access, aggregates, from, choice().countsFromStart, now(), asked = reason == SyncReason.MANUAL) { lines ->
                 for (part in lines.chunked(limits.records)) {
                     val now = choice()
                     if (!now.aggregates.containsAll(together) || now.from != from) throw SwitchedOff()

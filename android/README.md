@@ -40,6 +40,10 @@ with the server; the Android workflow does it on each change. Its step `signin`
 runs alone: `e2e/website.sh` puts a copy of the website beside the server, and the
 step signs in to it through the phone's browser, under the real addresses.
 
+`e2e/requests.sh` tries asking for data and answering without a phone: it starts a
+website, a database and an upload server from a checkout, and `RealServerTest` asks
+and answers through all three ways a request can go.
+
 `e2e/export.py` does the same for the Export tab: it fills Health Connect with
 months of an invented person, exports through the screens and compares every value
 in the files. It needs no server.
@@ -88,6 +92,7 @@ its pages, a strings file, and routes that begin with its name:
 | `explore` | `strings_explore.xml` | Types, charts |
 | `export` | `strings_export.xml` | Files without a server |
 | `connections` | `strings.xml` | Servers, links, what each one gets |
+| `requests` | `strings_requests.xml`, `strings_join.xml`, `strings_sharing.xml` | Request data, and the pages that answer: a file, a business, the PulsHealth server |
 | `settings` | `strings.xml` | Pro, history, help, privacy |
 | `reminders` | `strings_reminders.xml` | A notification when a server stops getting data |
 | `introduction` | `strings_introduction.xml` | The pages of the first start |
@@ -179,6 +184,18 @@ What to keep when changing it:
 - **A link does nothing until Continue** (`docs/setup-links.md`). `connections/Review.kt`
   holds a setup or one-time link while the person looks at it, in memory only. A
   one-time link (`OneCopy`) shares no progress with any server and saves no connection.
+- **Each answer is a sync of its own.** A business (`core/member`, `docs/business.md`)
+  and a request that PulsHealth collects (`core/sharing`, `docs/collection-requests.md`)
+  have their own progress and token, share nothing with a server of the person's, and
+  send only what was agreed to. IDs are made anew for each, so two receivers can't
+  match them. Pause, stop and leave count on the phone before the server knows.
+- **The PulsHealth server knows single values in Apple's words**, not records.
+  `SharedServer` turns one into the other, and `sent_rows` remembers how many values a
+  record became, so that a correction replaces them. A type that Android only has
+  something near, such as distance without walking or cycling, is "Not available on
+  this phone" rather than sent under a wrong name (`Metric.related`).
+- **A request's weeks and months count from its first day**, as on the iPhone; those of
+  a person's own server and of Export are the calendar's.
 - **A pause, a type switched off and a removed server count at once**, also in the
   middle of a run: `SyncEngine` asks for the `Choice` before each upload.
 

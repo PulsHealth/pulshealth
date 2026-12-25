@@ -122,11 +122,11 @@ class RequestsPicturesTest(private val look: String) {
         ask.change(ask.draft.copy(types = types - RecordType.ELEVATION_GAINED, aggregates = mapOf(RecordType.STEPS to setOf(Amount.DAILY_SUM))))
         ask.change(ask.draft.copy(firstDay = LocalDate.of(2026, 11, 25), lastDay = LocalDate.of(2026, 12, 24)))
         ask("42-request-a-file")
-        // December has not been whole, and November was not asked for from its first day.
+        // A month counts from the first day, and these are one too few.
         val monthly = ask.draft.copy(aggregates = mapOf(RecordType.STEPS to setOf(Amount.MONTHLY_SUM)))
-        ask.change(monthly)
+        ask.change(monthly.copy(lastDay = LocalDate.of(2026, 12, 23)))
         assertNotNull(ask.misfit(Destination.AFile))
-        ask.change(monthly.copy(firstDay = LocalDate.of(2026, 11, 1)))
+        ask.change(monthly)
         assertNull(ask.misfit(Destination.AFile))
         ask.change(ask.draft.copy(types = RecordType.entries.toSet()))
         assertNotNull(ask.misfit(Destination.AFile))

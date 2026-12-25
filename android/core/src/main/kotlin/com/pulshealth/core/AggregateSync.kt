@@ -11,6 +11,7 @@ import com.pulshealth.core.export.ExportQuery
 import com.pulshealth.core.export.ExportReader
 import com.pulshealth.core.export.ExportSelection
 import com.pulshealth.core.export.ExportSource
+import java.time.Instant
 import java.time.ZonedDateTime
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -62,6 +63,8 @@ internal class AggregateRun(
     private val access: HealthAccess,
     private val store: AggregateStore,
     private val from: Long?,
+    /** Weeks and months count from the first whole day after [from]. */
+    private val counted: Boolean,
     private val now: ZonedDateTime,
     /** Asked by the person, so nothing is skipped for having been checked a moment ago. */
     private val asked: Boolean,
@@ -69,6 +72,12 @@ internal class AggregateRun(
     private val send: suspend (List<AggregateValue>) -> Unit,
 ) {
     private val time = now.toInstant().toEpochMilli()
+    private val first = if (counted && from != null) {
+        Instant.ofEpochMilli(from).atZone(now.zone).toLocalDate().let { if (it.atStartOfDay(now.zone).toInstant().toEpochMilli() < from) it.plusDays(1) else it }
+    } else {
+        null
+    }
+
     /** Without access to older data this is as far as "nothing" means that nothing is there. */
     private val limit = if (access.history) null else time - MONTH
 
@@ -76,7 +85,7 @@ internal class AggregateRun(
     suspend fun run(together: List<AggregateSeries>) {
         val type = together.first().type
         val unit = together.first().unit
-        val grid = BucketGrid(unit, now.zone)
+        val grid = BucketGrid(unit, now.zone, first)
         fun wholeFrom(time: Long) = grid.floor(time).let { if (it < time) grid.next(it) else it }
 
         val end = grid.floor(time)
@@ -127,7 +136,7 @@ internal class AggregateRun(
     /** Sends the values from [start] to [end], and says that there is none where one was sent before. */
     private suspend fun work(series: List<AggregateSeries>, grid: BucketGrid, start: Long, end: Long, sentBefore: (Long) -> Boolean) {
         val found = Values()
-        val query = ExportQuery(ExportSelection(aggregates = series.toSet()), start, end, now.zone, time)
+        val query = ExportQuery(ExportSelection(aggregates = series.toSet()), start, end, now.zone, time, countedFrom = first)
         val outcome = try {
             ExportReader(Strict(source), query, found).read()
         } catch (e: ExportException.NotWritten) {

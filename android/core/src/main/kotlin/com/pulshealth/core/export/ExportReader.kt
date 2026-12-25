@@ -84,7 +84,7 @@ class ExportReader(
 
     private suspend fun readRecords(type: String, wanted: Boolean, averages: List<AggregateSeries>, limit: Long?) {
         val stats = averages.groupBy { it.field to it.unit }.map { (key, series) ->
-            val grid = BucketGrid(key.second, query.zone)
+            val grid = BucketGrid(key.second, query.zone, query.countedFrom)
             val from = firstBucket(grid, limit)
             Stats(series, grid, from, BucketStats(grid, from ?: Long.MIN_VALUE, end))
         }
@@ -200,12 +200,12 @@ class ExportReader(
                 val first = patiently(type) { source.page(type, null, end, null, 1) }.records.firstOrNull()?.record?.start
                     ?: return@attempt
                 for (series in all) {
-                    val grid = BucketGrid(series.unit, query.zone)
+                    val grid = BucketGrid(series.unit, query.zone, query.countedFrom)
                     val field = field(type, series.field) ?: continue
                     var from = maxOf(firstBucket(grid, limit) ?: grid.floor(first), grid.floor(first))
                     val values = HashMap<Long, Double>()
                     while (true) {
-                        val starts = grid.starts(from, end, BUCKETS_PER_READ)
+                        val starts = grid.starts(from, end, if (grid.isUneven) 1 else BUCKETS_PER_READ)
                         if (starts.isEmpty()) break
                         val to = grid.next(starts.last())
                         report(ExportProgress.Phase.AGGREGATES, type)

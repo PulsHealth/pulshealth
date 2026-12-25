@@ -135,7 +135,7 @@ data class Membership(
 
     fun choice(now: Long): Choice =
         if (!isSending(now)) Choice(emptySet())
-        else Choice(recorded.keys.mapTo(LinkedHashSet()) { it.wire }, routes, connection.historyStart, values.keys)
+        else Choice(recorded.keys.mapTo(LinkedHashSet()) { it.wire }, routes, connection.historyStart, values.keys, countsFromStart = true)
 
     /** Only what was agreed to: nothing else of a record that holds more, no map without its switch, no skipped pause. */
     internal fun trimmed(upload: Upload, zone: ZoneId): Upload {
