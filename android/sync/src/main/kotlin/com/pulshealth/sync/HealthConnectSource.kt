@@ -87,6 +87,9 @@ class HealthConnectSource(context: Context) : RecordSource {
     private val manager by lazy { context.applicationContext.getSystemService(HealthConnectManager::class.java) }
     private val offered by lazy { offered(context) }
 
+    // Android 14 came without either.
+    override val tellsAllDeletions by lazy { HISTORY !in needUpdate(context) }
+
     override suspend fun access(): HealthAccess = asking {
         val granted = client.permissionController.getGrantedPermissions()
         HealthAccess(

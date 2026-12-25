@@ -65,6 +65,21 @@ Before the release, look whether a stable `connect-client` has
 `FEATURE_EXERCISE_SESSION_IMPROVEMENTS` (a set's weight and effort). Until then this
 uses 1.2.0-alpha06.
 
+### The bundle for Google Play
+
+`./gradlew :app:bundleRelease` writes `app/build/outputs/bundle/release/app-release.aab`.
+Make the upload key once, on the maintainer's computer, and keep a copy of it
+and its password somewhere safe:
+
+```sh
+keytool -genkeypair -keystore ~/puls-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then name it in `~/.gradle/gradle.properties`: `pulsUploadKey=/path/to/puls-upload.jks`
+and `pulsUploadKeyPassword=…`. Google keeps the key that signs what people
+install, so a lost upload key can be replaced. `versionCode` goes up with every
+upload.
+
 ### Before a release, without owning a phone
 
 1. **Emulators:** `e2e/run.py` on every Android version the app supports, from 14
@@ -153,6 +168,11 @@ What to keep when changing it:
   between can't be asked for any more. A record is deleted only when Health Connect
   says that its ID doesn't exist, and never when it may be older than the oldest
   record on the phone: Android can be set to delete old data by itself.
+- **The Health Connect that Android 14 came with leaves things out**: records of a
+  large page of changes (`WholeChanges.kt`), and every deletion by the day or of
+  all data at once, so there the last 29 days are compared with the server each
+  hour the app is open. It has no background access and no older data either;
+  the app then offers Android's own update instead of Allow.
 - **A deletion doesn't say which day it was on**, so the last 30 days are summed
   again at once and all days within a day. An empty day clears its total on the
   server only where empty can't mean "not allowed to read". Health Connect counts

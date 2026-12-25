@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The upload key stays on the maintainer's computer, named in
+// ~/.gradle/gradle.properties. Without it the release is built unsigned.
+val uploadKey = providers.gradleProperty("pulsUploadKey").orNull
+
 android {
     namespace = "com.pulshealth.app"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -12,11 +16,19 @@ android {
         // 37 needs a permission of its own to reach a server at home.
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1"
+        versionName = "1.0"
     }
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    signingConfigs {
+        if (uploadKey != null) create("upload") {
+            storeFile = file(uploadKey)
+            storePassword = providers.gradleProperty("pulsUploadKeyPassword").get()
+            keyAlias = "upload"
+            keyPassword = storePassword
+        }
     }
     buildTypes {
         // The store version speaks https only, also on the home network (Google
@@ -32,6 +44,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("upload")
         }
         // The store version's code, shrunk the same way, for e2e/run.py: with
         // every type, and http to the server beside the emulator.
