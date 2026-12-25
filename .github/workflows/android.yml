@@ -65,12 +65,22 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$tools/sdkmanager" emulator platform-tools "$AVD_IMAGE" > /dev/null
+          # Both tools must look in the same place; avdmanager follows XDG_CONFIG_HOME, the emulator does not.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd -n test -k "$AVD_IMAGE" -d pixel_6
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 > /tmp/emulator.log 2>&1 &
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
-            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          emulator=$!
+          for _ in $(seq 150); do
+            kill -0 "$emulator" 2> /dev/null || break
+            booted=$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2> /dev/null || true)
+            [ "$booted" = 1 ] && exit 0
+            sleep 2
+          done
+          tail -50 /tmp/emulator.log
+          exit 1
       - name: Run the app
         run: |
           set -a; . server-branch/server/.env; set +a
