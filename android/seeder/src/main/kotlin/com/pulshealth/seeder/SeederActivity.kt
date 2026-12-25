@@ -100,12 +100,13 @@ class SeederActivity : ComponentActivity() {
         }
         list.addView(status)
         setContentView(list)
-        intent.getStringExtra("do")?.let(::start)
+        intent.getStringExtra("do")?.let(::run)
     }
 
+    /** A script grants what it needs itself; nobody would answer a question. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra("do")?.let(::start)
+        intent.getStringExtra("do")?.let(::run)
     }
 
     private fun start(name: String) {
