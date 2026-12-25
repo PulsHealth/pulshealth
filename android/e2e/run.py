@@ -236,16 +236,63 @@ def step_killed() -> None:
     compare()
 
 
+def tap_in_row(row: str, button: str) -> None:
+    """Taps the button that is level with a text, for a button there are several of."""
+    wait_for(row)
+    nodes = screen()
+    _, top, _, bottom = map(int, re.findall(r"\d+", find(row, nodes)["bounds"]))
+    for node in nodes:
+        left, upper, right, lower = map(int, re.findall(r"\d+", node["bounds"]))
+        if node["text"] == button and upper < bottom and lower > top:
+            shell(f"input tap {(left + right) // 2} {(upper + lower) // 2}")
+            return
+    raise SystemExit(f"no {button!r} beside {row!r}")
+
+
+def show_screen() -> None:
+    print("  screen:", [n["text"] or n["content-desc"] for n in screen() if n["text"] or n["content-desc"]])
+
+
 def step_maps() -> None:
+    """Android itself asks about each map, and offers to allow all of them."""
     open_app()
-    grant(APP, "READ_EXERCISE_ROUTES")
+    wait_for("Workout maps")
+    picture("5-access")
+    tap_in_row("Workout maps", "Allow")
+    time.sleep(5 * SLOW)
+    show_screen()
+    picture("6-map-question")
+    tap("(?i)(allow all|always allow).*")
+    wait_for("PulsHealth Pro")
     sync()
     compare(maps=True)
-    picture("5-maps")
+
+
+def step_pro() -> None:
+    open_app()
     tap("PulsHealth Pro")
     wait_for("Plans")
-    picture("6-pro")
+    picture("7-pro")
     shell("input keyevent BACK")
+
+
+def step_sheet() -> None:
+    """Android's own permission screens, as a person meets them the first time."""
+    shell(f"pm clear {APP}")
+    step_connect()
+    tap("Allow Health Access")
+    for number in range(1, 4):
+        time.sleep(5 * SLOW)
+        nodes = screen()
+        show_screen()
+        if find("PulsHealth Pro", nodes):
+            break
+        picture(f"8-sheet-{number}")
+        if find("Allow all", nodes):
+            tap("Allow all")
+        tap("Allow")
+    compare()
+    picture("9-first-sync")
 
 
 def step_background() -> None:
@@ -266,7 +313,7 @@ def step_background() -> None:
     compare(maps=True)
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "background"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "pro", "background", "sheet"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -274,7 +321,14 @@ if __name__ == "__main__":
     parser.add_argument("steps", nargs="*")
     options = parser.parse_args()
     pictures = options.pictures
+    failed = []
     for name in options.steps or STEPS:
         print(name, flush=True)
-        globals()[f"step_{name}"]()
+        try:
+            globals()[f"step_{name}"]()
+        except (SystemExit, OSError, subprocess.TimeoutExpired) as problem:
+            print(f"  FAILED: {problem}", flush=True)
+            failed.append(name)
+    if failed:
+        raise SystemExit(f"failed: {', '.join(failed)}")
     print("passed")
