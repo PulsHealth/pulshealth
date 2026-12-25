@@ -2,8 +2,7 @@
 
 Draft for the first release. The answers assume an https-only store version
 without purchases, analytics or crash reporting code, and with the requests of
-#579. Without #579, the account answers still stand, because the app has a sign-in
-to the PulsHealth server.
+#579. Compared on 2026-12-25 with the combined branch (#560 at `8394591`).
 
 ## Data safety
 
@@ -55,7 +54,7 @@ pick, and holds times, counts and errors.
 
 Google requires it in the app, right before the permission sheet, with a button
 the person taps. The app has it as the last of four pages at first start, and as a
-sheet before every later question. Its words, with #579:
+sheet before every later question. Its words:
 
 ```
 PulsHealth reads the health data you choose from Health Connect to show it to you, export it, and send it to the servers you connect and the people whose request you accept.

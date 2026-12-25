@@ -110,9 +110,8 @@ Differences:
 - **Phone:** an Android screen with an Android status bar. Google advises
   against phone frames, because they date; that is advice, not a rule, so the
   frame of the App Store cards stays, without any maker's look.
-- **Card 7 needs #579**, which lets the Android app make such a request. Leave the
-  card out if that is not in the released build.
-- Take the screens again from the final build before the submission.
+- The screens come from the combined branch (#560 at `8394591`). Take them again if
+  a screen changes before the submission.
 - **Card 4 shows the "PulsHealth Android" dashboard**, with daily steps where the
   App Store card has resting heart rate. That dashboard is part of the server
   update for Android (#559): release it before the listing goes live.

@@ -609,7 +609,7 @@ what the sender typed; we have not checked it.
   [Data Requests](#data-requests).
 - **A business or a study.** Your readings go straight to the server of the business
   or study, and never to us. We store for it your name and email address, or the
-  code it gave you; what you agreed to share and when; and how many records of each
+  code it gave you; a random ID for this connection; what you agreed to share and when; and how many records of each
   type were sent, on which days, with the app's and Android's version. See
   [PulsHealth for businesses](#pulshealth-for-businesses). Its messages and surveys
   are not in the Android app.
@@ -628,9 +628,10 @@ requests you make.
 their tokens encrypted by a key in the Android Keystore; which types you chose and from which day; how far syncing
 got, for each type and summary; when it ran, how many records it sent and what went
 wrong; your reminder settings; your profile, if you typed one in; the IDs of workouts whose map was
-not sent; for each business or request you share with, what you agreed to and, for each
-record sent, its ID, type and start time, and for a request collected on the
-PulsHealth server also when it was last changed and how many values it had; and, for each copy you sent once through a
+not sent; for each business or request you share with, what you agreed to, and for a business
+also the name, email address or code you gave it; for each record sent to a request
+collected on the PulsHealth server, its ID, type, start time, when it was last
+changed and how many values it had; and, for each copy you sent once through a
 link, the server, the user ID in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
 reading. An export is written to the app's private temporary storage. It is deleted
 when you start another export or tap New Export, and otherwise about a day later.
