@@ -777,6 +777,8 @@ def step_links() -> None:
     recent = {r for r in phone if r[1] >= midnight - 30 * 86_400_000}
 
     friend = "5ea4d000-0000-4000-8000-0000000000aa"
+    # The link also asks for a daily value, which needs access of its own.
+    grant(APP, "READ_STEPS")
     open_link("pair", friend, **asks, daily="HKQuantityTypeIdentifierStepCount", name="Sam", message="For your training plan")
     if Receiver.got:
         raise SystemExit("something was sent before Continue")
