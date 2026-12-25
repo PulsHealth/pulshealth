@@ -144,8 +144,14 @@ def on_phone(maps: bool) -> set[tuple]:
     return found
 
 
-def compare(maps: bool = False) -> None:
+def compare(maps: bool = False, waiting: bool = False) -> None:
+    """[waiting]: a map of another app may be missing, because it can be read only while ours is on screen and allowed."""
     phone, server = on_phone(maps), on_server()
+    if waiting:
+        without = {r[:-1] for r in server if r[0] == "ExerciseSessionRecord" and r[-1] == 0}
+        missing = {r for r in phone if r[-1] and r[0] == "ExerciseSessionRecord" and r[:-1] in without}
+        print(f"  {len(missing)} maps wait")
+        phone = phone - missing | {(*r[:-1], 0) for r in missing}
     if phone != server:
         raise SystemExit(
             f"DIFFERENT: only on the phone {sorted(phone - server, key=str)[:5]}, only on the server {sorted(server - phone, key=str)[:5]}"
@@ -640,7 +646,7 @@ def step_sheet() -> None:
     # The first run reads weeks of every type; this waits until it is over.
     wait_for_run("manual", 600, tapping="Sync Now")
     # The server has the maps from before the app was cleared.
-    compare(maps=True)
+    compare(maps=True, waiting=True)
     picture("9-first-sync")
 
 
@@ -662,7 +668,7 @@ def step_background() -> None:
     shell("settings put global auto_time 0; date @$(($(date +%s) + 7200))")
     print("  the job:", shell(f"cmd jobscheduler run -f {place} {APP} {job.group(2)}").strip())
     wait_for_run("periodic")
-    compare(maps=True)
+    compare(maps=True, waiting=True)
 
 
 STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet", "dense"]
