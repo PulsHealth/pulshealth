@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { AppStorePlacement } from "@/lib/analytics-preferences";
 
 export const APP_STORE_URL = "https://apps.apple.com/us/app/pulshealth/id6757657354";
+export const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.pulshealth.app";
 
 /**
  * Apple's official "Download on the App Store" badge, in the black-on-light and

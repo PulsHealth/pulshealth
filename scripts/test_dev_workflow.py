@@ -46,6 +46,7 @@ class Fixture(unittest.TestCase):
         (self.root / 'site/out/index.html').write_text('built')
         (self.root / 'site/out/.well-known').mkdir()
         (self.root / 'site/out' / site.APP_LINKS).write_text('{}')
+        (self.root / 'site/out' / site.ANDROID_LINKS).write_text('[]')
         subprocess.run(['git', '-C', str(self.root), 'add', '.'], check=True)
         subprocess.run(['git', '-C', str(self.root), 'commit', '-qm', 'fixture'], check=True)
 
@@ -117,12 +118,13 @@ class Fixture(unittest.TestCase):
         self.assertFalse((self.root / '.git/pulshealth/deployments').exists())
 
     def test_deploy_refuses_a_build_that_would_drop_the_app_links(self):
-        (self.root / 'site/out' / site.APP_LINKS).unlink()
-        self.manifest()
         args = SimpleNamespace(skip_build=True, dry_run=True, no_invalidation=False, verify_path=[])
-        with patch.object(site.subprocess, 'run', side_effect=mock_build_commands):
-            with self.assertRaisesRegex(RuntimeError, 'NEXT_PUBLIC_IOS_APP_ID'):
-                site.deploy(self.root, args)
+        for file, setting in ((site.ANDROID_LINKS, 'ANDROID_CERT_SHA256'), (site.APP_LINKS, 'NEXT_PUBLIC_IOS_APP_ID')):
+            (self.root / 'site/out' / file).unlink()
+            self.manifest()
+            with patch.object(site.subprocess, 'run', side_effect=mock_build_commands):
+                with self.assertRaisesRegex(RuntimeError, setting):
+                    site.deploy(self.root, args)
 
     def test_failed_invalidation_never_reports_verified(self):
         record = self.manifest()

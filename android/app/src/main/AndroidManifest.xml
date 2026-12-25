@@ -45,6 +45,18 @@
                 <data android:host="pair" />
                 <data android:host="once" />
             </intent-filter>
+            <!-- The same links as web pages. Android asks pulshealth.com whether
+                 they are this app's (site/scripts/app-links.ts); without a yes
+                 the page opens in the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="pulshealth.com" />
+                <data android:pathPrefix="/setup" />
+                <data android:pathPrefix="/once" />
+            </intent-filter>
         </activity>
 
         <service

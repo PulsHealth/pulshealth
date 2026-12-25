@@ -78,6 +78,7 @@ REVALIDATE = "public,max-age=0,must-revalidate"
 IMMUTABLE = "public,max-age=31536000,immutable"
 MEDIA_CACHE = "public,max-age=86400,must-revalidate"
 APP_LINKS = ".well-known/apple-app-site-association"
+ANDROID_LINKS = ".well-known/assetlinks.json"
 MEDIA_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".avif", ".svg", ".ico", ".woff", ".woff2")
 
 
@@ -149,6 +150,8 @@ def deploy(root, args):
     if APP_LINKS not in record["files"]:
         # The upload deletes what the build lacks, and links would stop opening the app.
         raise RuntimeError("Set NEXT_PUBLIC_IOS_APP_ID (TEAMID.bundle.id) and build again")
+    if ANDROID_LINKS not in record["files"]:
+        raise RuntimeError("Set ANDROID_CERT_SHA256 (Google Play's app signing key) and build again")
     with tempfile.TemporaryDirectory(prefix="puls-site-deploy-") as temporary:
         snapshot = Path(temporary) / "out"
         shutil.copytree(root / "site/out", snapshot)
