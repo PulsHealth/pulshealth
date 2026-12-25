@@ -95,9 +95,13 @@ def picture(name: str) -> None:
         (pictures / f"{name}-{look}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
-def seed(action: str, seconds: float = 60) -> None:
+def start_seeder(action: str) -> None:
     shell("logcat -c")
     shell(f"am start -n {SEEDER}/.SeederActivity --es do {action}")
+
+
+def seed(action: str, seconds: float = 60) -> None:
+    start_seeder(action)
     end = time.time() + seconds * SLOW
     while time.time() < end:
         if found := re.search(rf"Seeder *: {action}: (.*)", shell("logcat -d -s Seeder")):
@@ -245,9 +249,30 @@ def grant(app: str, *names: str) -> None:
         shell(f"pm grant {app} {READ}{name}")
 
 
+def allow_in_health_connect() -> None:
+    """Allows the seeder's last permission on Health Connect's own screen.
+
+    Its sums of a day count only apps that someone allowed there to write."""
+    start_seeder("allow")
+    end = time.time() + 90 * SLOW
+    while time.time() < end:
+        time.sleep(3)
+        if re.search(r"Seeder *: allow", shell("logcat -d -s Seeder")):
+            break
+        nodes = screen()
+        for button in ("Get started", "Allow all", "Allow"):
+            if node := find(button, nodes):
+                tap_node(node)
+                time.sleep(1)
+    if "granted=true" not in shell(f"dumpsys package {SEEDER} | grep 'health.WRITE_STEPS: granted'"):
+        raise SystemExit(f"Health Connect did not allow it; the screen has {[n['text'] for n in screen() if n['text']]}")
+
+
 def step_seed() -> None:
     manifest = (ROOT / "android/seeder/src/main/AndroidManifest.xml").read_text()
-    grant(SEEDER, *re.findall(rf'"{re.escape(READ)}(\w+)"', manifest))
+    names = re.findall(rf'"{re.escape(READ)}(\w+)"', manifest)
+    grant(SEEDER, *(name for name in names if name != "WRITE_STEPS"))
+    allow_in_health_connect()
     seed("weights")
     seed("old")
     seed("runs")
