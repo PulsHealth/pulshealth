@@ -24,6 +24,8 @@ import { DAY_MS, metricDailyUsable } from "./metricDaily";
 import { liveRead } from "./source";
 import { getStats } from "./stats";
 
+const HEART_RATE = "HKQuantityTypeIdentifierHeartRate";
+
 // ── per-type time series ─────────────────────────────────────────────────
 interface SeriesRow {
   t: string;
@@ -219,6 +221,36 @@ export async function getSeries(userId: string, identifier: string, range: Range
             ORDER BY time_bucket($1::interval, truth_bucket, $6::text)`,
           params,
         );
+      } else if (identifier === HEART_RATE && bucketMs >= DAY_MS) {
+        // A workout has a reading every few seconds and the rest of the day one
+        // every few minutes, so a mean of readings is mostly the workout's.
+        // Average the hours into days, and days into the bucket, as
+        // metric_daily does (055_heart_rate_by_time.sql).
+        const params: unknown[] = [bucket, identifier, from, userId, timeZone];
+        rows = await q<SeriesRow>(
+          `WITH hours AS (
+             SELECT time_bucket('1 day', q.start_ts, $5::text) AS day,
+                    avg(q.value) AS value, min(q.value) AS low, max(q.value) AS high, count(*) AS n
+               FROM quantity_samples q
+              WHERE q.type_id = (SELECT type_id FROM sample_types WHERE identifier = $2)
+                AND q.start_ts >= time_bucket($1::interval, $3::timestamptz, $5::text)
+                AND q.user_id = $4::uuid
+              GROUP BY 1, time_bucket('1 hour', q.start_ts)
+           ), days AS (
+             SELECT day, avg(value) AS value, min(low) AS low, max(high) AS high, sum(n) AS n
+               FROM hours
+              GROUP BY day
+           )
+           SELECT (extract(epoch from time_bucket($1::interval, day, $5::text)) * 1000)::bigint AS t,
+                  NULL::float8 AS sum,
+                  avg(value)::float8 AS avg,
+                  min(low)::float8 AS min,
+                  max(high)::float8 AS max,
+                  sum(n)::int AS n
+             FROM days
+            GROUP BY 1 ORDER BY 1`,
+          params,
+        );
       } else {
         const params: unknown[] = [bucket, identifier, from, userId, timeZone];
         rows = await q<SeriesRow>(
@@ -405,16 +437,24 @@ export async function getDailySparklines(userId: string, identifiers: string[], 
         const rows = await q<{ identifier: string; value: number }>(
           `SELECT st.identifier, d.value
              FROM (
-               SELECT q.type_id, time_bucket('1 day', q.start_ts, $4::text) AS day, avg(q.value)::float8 AS value
-                 FROM quantity_samples q
-                WHERE q.type_id = ANY (ARRAY(SELECT type_id FROM sample_types WHERE identifier = ANY($1::text[])))
-                  AND q.user_id = $3::uuid
-                  AND q.start_ts >= (((now() AT TIME ZONE $4::text)::date - $2::int)::timestamp AT TIME ZONE $4::text)
-                GROUP BY q.type_id, day
+               SELECT h.type_id, h.day, avg(h.value)::float8 AS value
+                 FROM (
+                   -- Heart rate by the hour first, as in getSeries; every
+                   -- other type is one group a day, a plain mean.
+                   SELECT q.type_id, time_bucket('1 day', q.start_ts, $4::text) AS day, avg(q.value) AS value
+                     FROM quantity_samples q
+                    WHERE q.type_id = ANY (ARRAY(SELECT type_id FROM sample_types WHERE identifier = ANY($1::text[])))
+                      AND q.user_id = $3::uuid
+                      AND q.start_ts >= (((now() AT TIME ZONE $4::text)::date - $2::int)::timestamp AT TIME ZONE $4::text)
+                    GROUP BY q.type_id, 2,
+                             CASE WHEN q.type_id = (SELECT type_id FROM sample_types WHERE identifier = $5)
+                                  THEN time_bucket('1 hour', q.start_ts) END
+                 ) h
+                GROUP BY h.type_id, h.day
              ) d
              JOIN sample_types st ON st.type_id = d.type_id
             ORDER BY st.identifier, d.day`,
-          [rawDiscIds, days, userId, timeZone],
+          [rawDiscIds, days, userId, timeZone, HEART_RATE],
         );
         for (const r of rows) {
           const arr = byId.get(r.identifier) ?? [];
