@@ -688,7 +688,33 @@ def step_background() -> None:
     compare(maps=True, waiting=True)
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet", "dense"]
+def step_autodelete() -> None:
+    """Android can delete old data by itself. This finds out whether apps are told; either answer passes."""
+    before = on_phone(False)
+    shell("am start -a android.health.connect.action.HEALTH_HOME_SETTINGS")
+    for text in ("Manage data", "Auto-delete", "After 3 months", "Set auto-delete"):
+        time.sleep(3)
+        show_screen()
+        scroll_to(text)
+        tap(text)
+    time.sleep(3)
+    show_screen()
+    # What deletes is a job that runs once a day.
+    jobs = re.findall(r"JOB (?:(\S+?):|#)(\S+)/(\d+): .*(?i:healthconnect|healthfitness)", shell("dumpsys jobscheduler"))
+    print(f"  Health Connect's jobs: {jobs}")
+    for namespace, _, number in jobs:
+        shell(f"cmd jobscheduler run -f {f'-n {namespace}' if namespace else ''} android {number}")
+    end = time.time() + 60 * SLOW
+    while len(after := on_phone(False)) == len(before) and time.time() < end:
+        time.sleep(5)
+    if len(after) == len(before):
+        raise SystemExit("Android deleted nothing")
+    print(f"  Android deleted {len(before) - len(after)} of {len(before)} records")
+    sync()
+    print(f"  the server has {len(on_server())} of them; {'apps are not told' if len(on_server()) >= len(before) else 'apps are told'}")
+
+
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet", "dense", "autodelete"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
