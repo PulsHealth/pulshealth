@@ -1,8 +1,6 @@
 package com.pulshealth.sync
 
 import android.content.Context
-import android.os.Build
-import android.os.ext.SdkExtensions
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.DistanceRecord
@@ -160,7 +158,7 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                 val range = TimeRangeFilter.between(slots.first().start.instant(), slots.last().end.instant())
                 client.aggregateGroupByDuration(
                     AggregateGroupByDurationRequest(setOf(metric.metric), range, Duration.ofHours(1)),
-                ).filter { !calories || !namesSources || it.result.dataOrigins.isNotEmpty() }.mapNotNull { group ->
+                ).mapNotNull { group ->
                     metric.read(group.result)?.let { group.startTime.atZone(zone()).toLocalDateTime() to it }
                 }.toMap()
             }
@@ -174,22 +172,19 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                     AggregateGroupByPeriodRequest(
                         setOf(metric.metric), TimeRangeFilter.between(slots.first().start, slots.last().end), period,
                     ),
-                ).filter { !calories || !namesSources || it.result.dataOrigins.isNotEmpty() }
-                    .mapNotNull { group -> metric.read(group.result)?.let { group.startTime to it } }.toMap()
+                ).mapNotNull { group -> metric.read(group.result)?.let { group.startTime to it } }.toMap()
             }
         }
         val values = slots.map { it.copy(value = found[it.start]) }
-        return if (calories && !namesSources) values.withRecords(field) else values
+        return if (calories) values.withRecords(field) else values
     }
 
     /**
-     * Health Connect fills days without a record of total calories with an
-     * estimate of what a body at rest burns. Nobody recorded those. The sources
-     * of a day tell them apart, but an older Health Connect doesn't name them.
+     * Only the values of stretches that have a record. Health Connect fills
+     * days without a record of total calories with an estimate of what a body
+     * at rest burns, which nobody recorded. The sources it names don't tell
+     * those days apart when it is asked for several at once.
      */
-    private val namesSources = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 10
-
-    /** Only the values of stretches that have a record. */
     private suspend fun List<Bucket>.withRecords(field: HealthField): List<Bucket> {
         val records = readings(field.type, field.field, first().start.instant()).readings
         return map { bucket ->
