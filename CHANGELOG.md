@@ -67,6 +67,9 @@ pauses (nothing is lost) until the server is updated.
   history. Postgres spent most of a minute compiling the query (JIT) before
   running it for half a second; the API now turns JIT off for its connections,
   as the viewer already did.
+- The product API's workout list and 90-day summary no longer time out for
+  someone with years of GPS routes. Checking whether a workout has a route now
+  looks only around the time of that workout.
 
 ## [0.4.0] - 2026-12-24
 

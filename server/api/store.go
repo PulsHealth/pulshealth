@@ -409,13 +409,23 @@ func (st *Store) ActivitySummary(ctx context.Context, userID string, start, end 
 	return out, rows.Err()
 }
 
+// workoutHasRouteSQL says whether workout w has GPS points. The time bounds
+// are for speed only: without them Postgres scans every monthly chunk of
+// workout_route_points in turn, for each workout. They reach a day past the
+// workout on both sides, so that a point recorded just outside it still counts.
+const workoutHasRouteSQL = `EXISTS (
+	         SELECT 1 FROM workout_route_points r
+	         WHERE r.workout_uuid = w.uuid AND r.user_id = w.user_id
+	           AND r.ts >= w.start_ts - interval '1 day'
+	           AND r.ts <= w.end_ts + interval '1 day')`
+
 // workoutSummarySQL is the one query behind both /v1/workouts and the
 // workouts export. LIMIT takes NULL for "no limit" (nullableLimit), which is
 // what the export passes.
 const workoutSummarySQL = `
 	SELECT w.uuid::text, w.activity_type, w.start_ts, w.end_ts,
 	       w.duration_s::float8, w.distance_m::float8, w.energy_kcal::float8,
-	       EXISTS (SELECT 1 FROM workout_route_points r WHERE r.workout_uuid = w.uuid AND r.user_id = w.user_id) AS has_route,
+	       ` + workoutHasRouteSQL + ` AS has_route,
 	       COALESCE(metric_streams.available_metrics, ARRAY[]::text[]) AS available_metrics
 	FROM workouts w
 	LEFT JOIN LATERAL (
@@ -487,7 +497,7 @@ func (st *Store) Workout(ctx context.Context, userID, uuid string) (*WorkoutDeta
 	row := st.pool.QueryRow(ctx, `
 		SELECT w.uuid::text, w.activity_type, w.start_ts, w.end_ts,
 		       w.duration_s::float8, w.distance_m::float8, w.energy_kcal::float8,
-		       EXISTS (SELECT 1 FROM workout_route_points r WHERE r.workout_uuid = w.uuid AND r.user_id = w.user_id) AS has_route,
+		       `+workoutHasRouteSQL+` AS has_route,
 		       COALESCE(metric_streams.available_metrics, ARRAY[]::text[]) AS available_metrics,
 		       w.stats_detail, w.events, w.activities
 		FROM workouts w
