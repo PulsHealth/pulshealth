@@ -580,6 +580,30 @@ def step_explore() -> None:
     shell("input keyevent BACK")
 
 
+def step_dense() -> None:
+    """How long a page takes with a year of heart rate, one reading a minute."""
+    grant(SEEDER, "READ_HEART_RATE", "WRITE_HEART_RATE")
+    grant(APP, "READ_HEART_RATE", "READ_HEALTH_DATA_HISTORY")
+    seed("dense", 600)
+    shell(f"am force-stop {APP}")
+    shell("logcat -c")
+    open_app()
+    tap("Explore")
+    tap("Heart")
+    tap("Heart Rate")
+    wait_for("Usually every", 120)
+    picture("18-dense")
+    tap("1 year")
+    wait_for("Weekly average", 120)
+    end = time.time() + 120 * SLOW
+    while "values YEAR" not in (log := shell("logcat -d -v raw -s Explore")) and time.time() < end:
+        time.sleep(1)
+    print("  " + log.strip().replace("\n", "\n  "))
+    slow = [line for line in log.splitlines() if (took := re.search(r": (\d+) ms", line)) and int(took.group(1)) > 5_000 * SLOW]
+    if slow or "values YEAR" not in log:
+        raise SystemExit("a page took longer than 5 seconds")
+
+
 def step_pro() -> None:
     open_app()
     tap("Settings")
@@ -636,7 +660,7 @@ def step_background() -> None:
     compare(maps=True)
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet", "dense"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
