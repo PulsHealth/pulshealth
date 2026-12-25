@@ -219,7 +219,6 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
 
     /** For the types Health Connect has no aggregates for. A state counts as the time it lasted, in seconds. */
     private suspend fun averages(field: HealthField, value: BucketValue, slots: List<Bucket>): Map<LocalDateTime, Double> {
-        val starts = slots.map { it.start }
         val readings = readings(field.type, field.field, slots.first().start.instant()).readings
         return readings
             .mapNotNull { reading ->
@@ -227,10 +226,8 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                     .takeIf { value == BucketValue.TOTAL }
                 number?.let { reading.start to it }
             }
-            .groupBy({ (time, _) ->
-                val place = starts.binarySearch(time.atZone(zone()).toLocalDateTime())
-                starts[if (place >= 0) place else maxOf(-place - 2, 0)]
-            }, { it.second })
+            .mapNotNull { (time, number) -> slots.startAround(time.atZone(zone()).toLocalDateTime())?.let { it to number } }
+            .groupBy({ it.first }, { it.second })
             .mapValues { (_, numbers) ->
                 when (value) {
                     BucketValue.TOTAL -> numbers.sum()
@@ -449,4 +446,11 @@ fun HealthReader.bucketsNewestFirst(
         days = minOf(days * 2, 28)
         emit(all.toList())
     }
+}
+
+/** The start of the slot that holds [time]. Null after the last one, whose later readings belong to another part of the chart. */
+internal fun List<Bucket>.startAround(time: LocalDateTime): LocalDateTime? {
+    if (time >= last().end) return null
+    val place = binarySearchBy(time) { it.start }
+    return this[if (place >= 0) place else maxOf(-place - 2, 0)].start
 }
