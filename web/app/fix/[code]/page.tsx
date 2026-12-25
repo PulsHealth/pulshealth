@@ -14,11 +14,10 @@ import { needsHelp, type Status } from "@/lib/business/status";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Turn sharing back on — PulsHealth" };
 
-// Where Health Connect and the battery page are differs between phones; the search
-// in Settings finds the first on all of them.
+// Settings differ between phone makers, so these name no exact page for the battery.
 const androidSteps = (types: string[]) => types.length
   ? ["Open Settings and search for Health Connect.", "Tap App permissions, then PulsHealth.", `Turn on ${types.map(itemName).join(", ")}.`, "Open PulsHealth. It sends what was missed."]
-  : ["Open PulsHealth and leave it open for a minute.", "In Settings, tap Apps, then PulsHealth, then Battery, and allow it to run in the background.", "If you deleted the app, install it again and ask for a new link."];
+  : ["Open PulsHealth and leave it open for a minute.", "In Settings, find PulsHealth under Apps and let it use the battery in the background.", "If you deleted the app, install it again and ask for a new link."];
 
 export default async function FixPage({ params }: { params: Promise<{ code: string }> }) {
   if (!businessConfig()) notFound();
@@ -43,8 +42,7 @@ export default async function FixPage({ params }: { params: Promise<{ code: stri
       {!working && (
         <>
           <ol className="biz-panel" style={{ listStyle: "none" }}>{steps.map((s, i) => <li className="biz-item" key={s}><span className="biz-avatar" aria-hidden="true">{i + 1}</span><span className="grow">{s}</span></li>)}</ol>
-          {/* The Android app has no page for this link. */}
-          {!android && <a className="biz-btn primary block" href={`${app.scheme}://fix?code=${encodeURIComponent(code)}`}>Open {app.name}</a>}
+          <a className="biz-btn primary block" href={`${app.scheme}://fix?code=${encodeURIComponent(code)}`}>Open {app.name}</a>
         </>
       )}
     </main></div>
