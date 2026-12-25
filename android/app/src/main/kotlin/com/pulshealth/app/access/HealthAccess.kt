@@ -1,8 +1,10 @@
 package com.pulshealth.app.access
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -104,10 +106,17 @@ internal fun rememberAndroidHealthAccess(onAnswer: () -> Unit): (Set<RecordType>
     return { types ->
         asked = types.map { it.wire }
         askedAt = System.currentTimeMillis()
-        android.launch(HealthConnectSource.permissions(types))
+        android.launch(HealthConnectSource.permissions(context, types))
     }
 }
 
 fun Context.openHealthSettings() = startActivity(
     Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS).putExtra(Intent.EXTRA_PACKAGE_NAME, packageName),
 )
+
+/** Health Connect is a part of Android that updates by itself, or here. */
+fun Context.openSystemUpdate() = try {
+    startActivity(Intent("android.settings.MODULE_UPDATE_SETTINGS"))
+} catch (_: ActivityNotFoundException) {
+    startActivity(Intent(Settings.ACTION_SETTINGS))
+}

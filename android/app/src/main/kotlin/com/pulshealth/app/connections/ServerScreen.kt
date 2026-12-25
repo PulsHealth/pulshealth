@@ -2,6 +2,7 @@ package com.pulshealth.app.connections
 
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
+import com.pulshealth.app.access.openSystemUpdate
 import com.pulshealth.app.access.rememberHealthAccess
 import com.pulshealth.app.export.AggregatesPicker
 import com.pulshealth.app.export.ExportDraft
@@ -57,6 +60,7 @@ import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncReason
+import com.pulshealth.sync.HealthConnectSource
 import com.pulshealth.sync.RunEntry
 import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
@@ -144,14 +148,27 @@ fun ServerScreen(
             (missing.isNotEmpty() || !state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
             Group(stringResource(R.string.access)) {
+                val context = LocalContext.current
                 if (missing.isNotEmpty()) {
                     Item(
                         pluralStringResource(R.plurals.types_missing, missing.size, missing.size),
-                        trailing = allowButton(allow),
+                        trailing = allowButton(onAllow = allow),
                     )
                 }
-                if (!state.access.background) Item(stringResource(R.string.access_background), trailing = allowButton(allow))
-                if (!state.access.history) Item(stringResource(R.string.access_history), trailing = allowButton(allow))
+                val old = remember { HealthConnectSource.needUpdate(context) }
+                val update = allowButton(R.string.update) { context.openSystemUpdate() }
+                if (!state.access.background) {
+                    Item(
+                        stringResource(R.string.access_background),
+                        trailing = if (HealthConnectSource.BACKGROUND in old) update else allowButton(onAllow = allow),
+                    )
+                }
+                if (!state.access.history) {
+                    Item(
+                        stringResource(R.string.access_history),
+                        trailing = if (HealthConnectSource.HISTORY in old) update else allowButton(onAllow = allow),
+                    )
+                }
                 if (waiting.isNotEmpty()) {
                     Item(
                         stringResource(R.string.access_maps),
@@ -340,8 +357,8 @@ internal fun headline(state: SyncState, server: ServerState): String = stringRes
 private val ServerState.isSendingHistory
     get() = server.types.any { progress[it]?.historyComplete != true }
 
-private fun allowButton(onAllow: () -> Unit): @Composable () -> Unit = {
-    TextButton(onAllow) { Text(stringResource(R.string.allow)) }
+private fun allowButton(@StringRes text: Int = R.string.allow, onAllow: () -> Unit): @Composable () -> Unit = {
+    TextButton(onAllow) { Text(stringResource(text)) }
 }
 
 private enum class Question { RENAME, DISCONNECT }
