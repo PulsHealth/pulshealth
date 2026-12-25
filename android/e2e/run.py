@@ -951,13 +951,20 @@ def step_dense() -> None:
 def timed_year(visit: str) -> str:
     """Opens the year on a type's page, and returns what the app logged until it was complete."""
     tap("1 year")
+    waited = False
     end = time.time() + 120 * SLOW
     while not re.search(r"values YEAR.*: \d+ ms", log := shell("logcat -d -v raw -s Explore")) and time.time() < end:
+        # Two years of readings one after the other can use up what Android 14 allows.
+        if first_health_connect() and not waited and (again := find("Try Again", screen())):
+            print("  busy; again in 5 minutes")
+            time.sleep(300)
+            tap_node(again)
+            waited, end = True, time.time() + 120 * SLOW
         time.sleep(1)
     shell("logcat -c")
     print(f"  {visit}\n    " + log.strip().replace("\n", "\n    "))
     if not re.search(r"values YEAR.*: \d+ ms", log):
-        raise SystemExit("the year was not complete after 2 minutes")
+        raise SystemExit(f"the year was not complete after 2 minutes; the screen has {[n['text'] for n in screen() if n['text']]}")
     return log + "\n"
 
 
