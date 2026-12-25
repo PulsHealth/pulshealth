@@ -1,16 +1,24 @@
 package com.pulshealth.app.connections
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -24,16 +32,25 @@ import androidx.navigation.navArgument
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.Tab
+import com.pulshealth.app.types.label
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.sync.SentCopy
 import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncState
 import java.net.URI
+import kotlinx.coroutines.launch
 
 const val YOUR_SERVER = "connections/your-server"
+
+/** A setup or one-time link, held by [ConnectForm.review]. */
+const val REQUEST = "connections/request"
+
+private const val ADD = "connections/add"
+private const val SHARE = "connections/share"
 
 private const val SERVER = "connections/server/{id}"
 private const val SAMPLES = "connections/server/{id}/raw-samples"
@@ -46,13 +63,49 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
     composable(Tab.CONNECTIONS.home) {
         val state by app.sync.state.collectAsState()
         if (state.loaded) {
-            ConnectionsScreen(state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(YOUR_SERVER) })
+            ConnectionsScreen(state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(ADD) }, onForget = { app.scope.launch { app.sync.forget(it) } })
+        }
+    }
+    val connected = { id: Long -> nav.navigate(SERVER.of(id)) { popUpTo(Tab.CONNECTIONS.home) } }
+    composable(ADD) {
+        Screen(stringResource(R.string.connections_add_title), onBack = nav::popBackStack) {
+            Group {
+                Item(stringResource(R.string.connect_title), onClick = { form.forgetError(); nav.navigate(YOUR_SERVER) })
+                Line()
+                Item(stringResource(R.string.share_title), onClick = { form.forgetError(); nav.navigate(SHARE) })
+            }
         }
     }
     composable(YOUR_SERVER) {
-        ConnectScreen(app, form, onBack = nav::popBackStack, onConnected = {
-            nav.navigate(SERVER.of(it)) { popUpTo(Tab.CONNECTIONS.home) }
-        })
+        ConnectScreen(app, form, onBack = nav::popBackStack, onLink = nav::navigate, onConnected = connected)
+    }
+    composable(SHARE) {
+        val clipboard = rememberClipboardText()
+        Screen(stringResource(R.string.share_title), onBack = nav::popBackStack) {
+            Button({ form.open(app, clipboard())?.let(nav::navigate) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.share_paste))
+            }
+            form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+        }
+    }
+    composable(REQUEST) {
+        val state by app.sync.state.collectAsState()
+        val review = form.review
+        if (review != null) {
+            val close = {
+                review.stop()
+                nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false)
+                form.review = null
+            }
+            BackHandler { close() }
+            ReviewScreen(app, state, review, onClose = close, onConnected = {
+                connected(it)
+                form.review = null
+            })
+        } else {
+            // Android ended the app meanwhile. A link is never written down, so it is gone.
+            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+        }
     }
     server(app, nav, SERVER) { state, server ->
         ServerScreen(
@@ -82,23 +135,57 @@ private fun NavGraphBuilder.server(
 val Server.title: String get() = name ?: URI(url).host
 
 @Composable
-private fun ConnectionsScreen(state: SyncState, onServer: (Server) -> Unit, onAdd: () -> Unit) = Screen(
-    stringResource(R.string.tab_connections),
-    actions = {
-        if (state.servers.isNotEmpty()) {
-            IconButton(onAdd) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.connections_add)) }
-        }
-    },
+private fun ConnectionsScreen(
+    state: SyncState,
+    onServer: (Server) -> Unit,
+    onAdd: () -> Unit,
+    onForget: (SentCopy) -> Unit,
 ) {
-    if (state.servers.isEmpty()) {
-        Text(stringResource(R.string.connections_none), style = MaterialTheme.typography.titleLarge)
-        Button(onAdd, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.connections_add)) }
-    } else {
-        Group {
-            state.servers.forEachIndexed { index, it ->
-                if (index > 0) Line()
-                Item(it.server.title, value = headline(state, it), onClick = { onServer(it.server) })
+    var opened by rememberSaveable { mutableStateOf<Long?>(null) }
+    Screen(
+        stringResource(R.string.tab_connections),
+        actions = {
+            if (state.servers.isNotEmpty()) {
+                IconButton(onAdd) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.connections_add)) }
+            }
+        },
+    ) {
+        if (state.servers.isEmpty()) {
+            Text(stringResource(R.string.connections_none), style = MaterialTheme.typography.titleLarge)
+            Button(onAdd, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.connections_add)) }
+        } else {
+            Group {
+                state.servers.forEachIndexed { index, it ->
+                    if (index > 0) Line()
+                    Item(it.server.title, value = headline(state, it), onClick = { onServer(it.server) })
+                }
+            }
+        }
+        if (state.copies.isNotEmpty()) {
+            Group(stringResource(R.string.copies)) {
+                state.copies.forEachIndexed { index, copy ->
+                    if (index > 0) Line()
+                    Item(URI(copy.url).host, value = day(copy.time), onClick = { opened = copy.id })
+                }
             }
         }
     }
+    state.copies.find { it.id == opened }?.let { copy ->
+        CopyDialog(copy, onClose = { opened = null }, onForget = { opened = null; onForget(copy) })
+    }
 }
+
+@Composable
+private fun CopyDialog(copy: SentCopy, onClose: () -> Unit, onForget: () -> Unit) = AlertDialog(
+    onDismissRequest = onClose,
+    title = { Text(URI(copy.url).host) },
+    text = {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(copy.types.map { stringResource(it.label) }.joinToString(", "))
+            Text("${day(copy.period.first)} – ${day(copy.period.last)}")
+            Text(stringResource(R.string.copy_stays), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    },
+    confirmButton = { TextButton(onClose) { Text(stringResource(R.string.done)) } },
+    dismissButton = { TextButton(onForget) { Text(stringResource(R.string.copy_forget)) } },
+)

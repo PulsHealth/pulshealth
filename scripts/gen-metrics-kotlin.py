@@ -28,10 +28,12 @@ def text(value: str | None) -> str:
 
 
 def metric(m: dict) -> str:
+    apple = "".join(f", {text(a['identifier'])}" for a in m.get("apple", []))[2:]
     states = ", ".join(f"{text(k)} to {v}" for k, v in m.get("values", {}).items())
     return (
         f"    {constant(m['key'])}({m['id']}, {text(m['key'])}, {text(m['name'])}, {text(m['unit'])}, "
-        f"DailyRule.{m['daily'].upper()}, MetricGroup.{m['group'].upper()}" + (f", mapOf({states})" if states else "") + "),"
+        f"DailyRule.{m['daily'].upper()}, MetricGroup.{m['group'].upper()}" + (f", mapOf({states})" if states else "")
+        + (f", apple = setOf({apple})" if apple else "") + "),"
     )
 
 
@@ -75,6 +77,8 @@ def render() -> str:
         "    val group: MetricGroup,",
         "    /** The number the server keeps for each state's name. */",
         "    val states: Map<String, Int> = emptyMap(),",
+        "    /** Apple Health's names for the same measurement, or for its nearest one. */",
+        "    val apple: Set<String> = emptySet(),",
         ") {",
         *(metric(m) for m in source["metrics"]),
         "}",

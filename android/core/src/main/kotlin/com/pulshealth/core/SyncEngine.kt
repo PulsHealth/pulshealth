@@ -29,6 +29,15 @@ data class TypeOutcome(
     val failure: Throwable? = null,
 )
 
+/** What one server gets, as the person chose it. */
+data class Choice(
+    /** Empty while the server is paused. */
+    val types: Set<String>,
+    val maps: Boolean = true,
+    /** Records that started earlier stay on the phone. */
+    val from: Long? = null,
+)
+
 /**
  * Sends one server what Health Connect holds and what changes there.
  *
@@ -45,13 +54,13 @@ class SyncEngine(
     private val store: SyncStore,
     private val server: RecordsServer,
     private val limits: UploadLimits = UploadLimits(),
-    /** Asked before every upload: the person can pause, or switch a type off, during a run. */
-    private val maySend: suspend (type: String) -> Boolean = { true },
+    /** Asked again before every upload: the person can pause, or change it, during a run. */
+    private val choice: suspend () -> Choice,
 ) {
     /** The server wants one upload at a time from one phone, in order. */
     private val turn = Mutex()
 
-    suspend fun sync(types: List<String>, reason: SyncReason): SyncReport = turn.withLock {
+    suspend fun sync(reason: SyncReason): SyncReport = turn.withLock {
         val outcomes = linkedMapOf<String, TypeOutcome>()
         try {
             val access = source.access()
@@ -61,8 +70,9 @@ class SyncEngine(
                 return SyncReport(needsBackgroundAccess = true)
             }
             server.requireRecords()
-            for (type in types) {
-                val run = TypeRun(type, reason, access)
+            val choice = choice()
+            for (type in choice.types) {
+                val run = TypeRun(type, choice.from, reason, access)
                 try {
                     run.sync()
                 } catch (e: CancellationException) {
@@ -82,7 +92,7 @@ class SyncEngine(
                 outcomes[type] = run.outcome
             }
             // Another app's path can be read only while ours is on screen.
-            if (reason != SyncReason.PERIODIC && WORKOUT in types && WORKOUT in access.types) {
+            if (reason != SyncReason.PERIODIC && WORKOUT in choice.types && WORKOUT in access.types) {
                 val sent = sendWaitingRoutes(reason)
                 outcomes.computeIfPresent(WORKOUT) { _, it -> it.copy(routes = it.routes + sent) }
             }
@@ -107,7 +117,8 @@ class SyncEngine(
     private suspend fun sendWaitingRoutes(reason: SyncReason): Int {
         var sent = 0
         for (id in store.waitingRoutes()) {
-            if (!maySend(WORKOUT)) break
+            val choice = choice()
+            if (!choice.maps || WORKOUT !in choice.types) break
             when (val answer = source.route(id)) {
                 is RouteAnswer.Available -> {
                     if (answer.route.points.isNotEmpty()) {
@@ -127,6 +138,7 @@ class SyncEngine(
 
     private inner class TypeRun(
         private val type: String,
+        private val from: Long?,
         private val reason: SyncReason,
         private val access: HealthAccess,
     ) {
@@ -152,13 +164,32 @@ class SyncEngine(
                     ),
                 )
             }
+            if (from != progress.historyFrom) moveStart()
             followChanges()
             if (!progress.historyComplete) readHistory()
+        }
+
+        /**
+         * The person chose another first day. An earlier one opens the history
+         * again below what was reached. After a later one, changes to what lies
+         * before it are no longer followed, so it counts as not read.
+         */
+        private suspend fun moveStart() {
+            val old = progress.historyFrom
+            val earlier = old != null && (from == null || from < old)
+            save(
+                progress.copy(
+                    historyFrom = from,
+                    historyComplete = progress.historyComplete && !earlier,
+                    readBackTo = progress.readBackTo?.let { maxOf(it, from ?: it) },
+                ),
+            )
         }
 
         private suspend fun startOver() {
             save(
                 TypeProgress(
+                    historyFrom = from,
                     changesToken = source.changesToken(type),
                     hadHistoryAccess = access.history,
                     recordsSent = progress.recordsSent,
@@ -190,7 +221,7 @@ class SyncEngine(
             val before = progress.readBackTo?.plus(1)
             var pageToken: String? = null
             do {
-                val page = source.history(type, before, pageToken)
+                val page = source.history(type, before, pageToken, from)
                 pageToken = page.nextPageToken
                 val oldest = page.records.minOfOrNull { it.record.start }
                 send(page.records.distinctBy { it.record.id }, emptyList()) {
@@ -201,22 +232,29 @@ class SyncEngine(
 
         /** Uploads one page and, once all of it is confirmed, saves [advance]. */
         private suspend fun send(
-            records: List<SourceRecord>,
+            page: List<SourceRecord>,
             deletions: List<String>,
             advance: (TypeProgress) -> TypeProgress,
         ) {
-            val routes = records.mapNotNull { (it.route as? RouteAnswer.Available)?.route }
-                .filter { it.points.isNotEmpty() }
+            val records = page.filter { from == null || it.record.start >= from }
+            val maps = choice().maps
+            val routes = if (!maps) emptyList() else {
+                records.mapNotNull { (it.route as? RouteAnswer.Available)?.route }.filter { it.points.isNotEmpty() }
+            }
             val rejected = mutableListOf<RejectedRecord>()
             for (upload in splitIntoUploads(records.map { it.record }, routes, deletions, limits)) {
-                if (!maySend(type)) throw SwitchedOff()
+                val now = choice()
+                if (type !in now.types || (upload.routes.isNotEmpty() && !now.maps)) throw SwitchedOff()
                 rejected += server.send(upload, reason.wire).rejected
             }
             store.commit(
                 type,
                 advance(progress).let { it.copy(recordsSent = it.recordsSent + records.size - rejected.size) }
                     .also { progress = it },
-                routesToSend = records.filter { it.route == RouteAnswer.NeedsConsent }.map { it.record.id },
+                // With maps switched off, all of them wait until it is on again.
+                routesToSend = records.filter {
+                    it.route == RouteAnswer.NeedsConsent || (!maps && it.route is RouteAnswer.Available)
+                }.map { it.record.id },
                 routesSettled = deletions + records.map { it.record.id },
             )
             outcome = outcome.copy(

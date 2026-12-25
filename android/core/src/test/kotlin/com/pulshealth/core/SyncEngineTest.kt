@@ -46,10 +46,10 @@ private class FakeSource(private val pageSize: Int = 10) : RecordSource {
         )
     }
 
-    override suspend fun history(type: String, before: Long?, pageToken: String?): HistoryPage {
+    override suspend fun history(type: String, before: Long?, pageToken: String?, from: Long?): HistoryPage {
         beforeHistoryPage()
         val all = records.values
-            .filter { it.record.type == type && it.record.start < (before ?: Long.MAX_VALUE) }
+            .filter { it.record.type == type && it.record.start < (before ?: Long.MAX_VALUE) && it.record.start >= (from ?: 0) }
             .filter { access.history || it.record.start >= oldestWithoutHistory }
             .sortedByDescending { it.record.start }
         val from = pageToken?.toInt() ?: 0
@@ -94,9 +94,10 @@ class SyncEngineTest {
     private val source = FakeSource()
     private val store = MemorySyncStore()
     private val server = FakeServer()
-    private val engine = SyncEngine(source, store, server)
+    private var choice = Choice(setOf(WEIGHT, WORKOUT))
+    private val engine = SyncEngine(source, store, server) { choice }
 
-    private suspend fun sync(reason: SyncReason = SyncReason.MANUAL) = engine.sync(listOf(WEIGHT, WORKOUT), reason)
+    private suspend fun sync(reason: SyncReason = SyncReason.MANUAL) = engine.sync(reason)
 
     private fun assertSame() = assertEquals(source.records.mapValues { it.value.record }, server.stored)
 
@@ -129,13 +130,13 @@ class SyncEngineTest {
         for (lost in listOf(false, true)) for (n in 0..4) {
             val source = FakeSource()
             val server = FakeServer()
-            val engine = SyncEngine(source, MemorySyncStore(), server)
+            val engine = SyncEngine(source, MemorySyncStore(), server) { Choice(setOf(WEIGHT)) }
             repeat(42) { source.put("w$it", 1.0, start = (it / 3).toLong()) }
             if (lost) server.loseAnswerAt = n else server.failAt = n
-            assertTrue(engine.sync(listOf(WEIGHT), SyncReason.MANUAL).stopped is ServerException)
+            assertTrue(engine.sync(SyncReason.MANUAL).stopped is ServerException)
             source.put("w3", 2.0, start = 1)
             source.delete("w40")
-            assertNull(engine.sync(listOf(WEIGHT), SyncReason.MANUAL).failure)
+            assertNull(engine.sync(SyncReason.MANUAL).failure)
             assertEquals("upload $n, lost $lost", source.records.mapValues { it.value.record }, server.stored)
         }
     }
@@ -255,15 +256,71 @@ class SyncEngineTest {
     @Test
     fun `a pause stops a run before its next upload, and it goes on later`() = runTest {
         repeat(35) { source.put("w$it", it.toDouble(), start = 1_000L - it) }
-        var allowed = 2
-        val engine = SyncEngine(source, store, server, maySend = { allowed-- > 0 })
-        val report = engine.sync(listOf(WEIGHT), SyncReason.MANUAL)
-        assertNull(report.failure)
+        val on = Choice(setOf(WEIGHT))
+        var uploads = 2
+        val engine = SyncEngine(source, store, server) { if (server.uploads.size < uploads) on else Choice(emptySet()) }
+        assertNull(engine.sync(SyncReason.MANUAL).failure)
         assertEquals(20, server.stored.size)
 
-        allowed = Int.MAX_VALUE
+        uploads = 100
         // The other 15, and the last one again: others could have started in the same millisecond.
-        assertEquals(16, engine.sync(listOf(WEIGHT), SyncReason.MANUAL).sent)
+        assertEquals(16, engine.sync(SyncReason.MANUAL).sent)
         assertSame()
+    }
+
+    @Test
+    fun `the first day can move either way without a gap`() = runTest {
+        repeat(40) { source.put("w$it", 70.0, start = it.toLong()) }
+        fun assertFrom(start: Long) =
+            assertEquals(source.records.filterValues { it.record.start >= start }.keys, server.stored.keys)
+
+        choice = choice.copy(from = 30)
+        sync()
+        assertFrom(30)
+        source.put("w3", 71.0, start = 3) // too early to be sent
+        sync()
+        assertFrom(30)
+        choice = choice.copy(from = 20)
+        sync()
+        assertFrom(20)
+
+        choice = choice.copy(from = 35)
+        sync()
+        source.put("w25", 72.0, start = 25) // changed while it was out of reach
+        sync()
+        choice = choice.copy(from = null)
+        sync()
+        assertSame()
+    }
+
+    @Test
+    fun `maps switched off wait until they are on`() = runTest {
+        val route = WorkoutRoute("run", listOf(RoutePoint(1, 1.0, 2.0)))
+        source.put("run", 1.0, type = WORKOUT, route = RouteAnswer.Available(route))
+        choice = choice.copy(maps = false)
+        sync()
+        assertEquals(setOf("run"), server.stored.keys)
+        assertTrue(server.routes.isEmpty())
+        choice = choice.copy(maps = true)
+        sync()
+        assertEquals(route, server.routes["run"])
+    }
+
+    @Test
+    fun `one copy holds its days and nothing else, also after a failure`() = runTest {
+        repeat(45) { source.put("w$it", 70.0, start = it / 2L) }
+        val route = WorkoutRoute("run", listOf(RoutePoint(1, 1.0, 2.0)))
+        source.put("run", 1.0, start = 12, type = WORKOUT, route = RouteAnswer.Available(route))
+        source.put("other", 1.0, start = 13, type = WORKOUT, route = RouteAnswer.NeedsConsent)
+        for (n in 0..3) {
+            val server = FakeServer().apply { failAt = n }
+            val copy = OneCopy(source, server, listOf(WEIGHT, WORKOUT), maps = true, period = 5L until 20L)
+            assertTrue(runCatching { copy.send() }.exceptionOrNull() is ServerException)
+            copy.send()
+            assertEquals(source.records.filterValues { it.record.start in 5L..19L }.keys, server.stored.keys)
+            assertEquals(mapOf(WEIGHT to 30, WORKOUT to 2), copy.sent)
+            assertEquals(setOf("run"), server.routes.keys)
+            assertEquals(setOf("other"), copy.waitingRoutes)
+        }
     }
 }

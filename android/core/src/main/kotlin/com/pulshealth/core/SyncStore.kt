@@ -7,6 +7,8 @@ data class TypeProgress(
     /** History is confirmed from now back to this start time. */
     val readBackTo: Long? = null,
     val historyComplete: Boolean = false,
+    /** Where that history began, when the person asked for less than all of it. */
+    val historyFrom: Long? = null,
     /** Whether that history was read with access to more than 30 days. */
     val hadHistoryAccess: Boolean = false,
     val recordsSent: Long = 0,
@@ -14,7 +16,7 @@ data class TypeProgress(
 
 /**
  * Where progress for one server is kept: bookmarks, dates and the IDs of
- * workouts whose map is still to be sent. Never a health reading.
+ * workouts whose map the server does not have. Never a health reading.
  */
 interface SyncStore {
     suspend fun progress(type: String): TypeProgress
@@ -30,7 +32,7 @@ interface SyncStore {
         routesSettled: List<String> = emptyList(),
     )
 
-    /** Workouts whose path still has to be read, in the order they came. */
+    /** Workouts whose path the server does not have, in the order they came. */
     suspend fun waitingRoutes(): List<String>
 
     suspend fun settleRoute(recordID: String)

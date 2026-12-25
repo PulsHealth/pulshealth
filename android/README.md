@@ -96,8 +96,11 @@ What to keep when changing it:
   refuses it, because Android's own setting can't express that.
 - **Every page asks for Health Connect through `rememberHealthAccess`**, which first
   shows our own sheet. Google Play requires it.
+- **A link does nothing until Continue** (`docs/setup-links.md`). `connections/Review.kt`
+  holds a setup or one-time link while the person looks at it, in memory only. A
+  one-time link (`OneCopy`) shares no progress with any server and saves no connection.
 - **A pause, a type switched off and a removed server count at once**, also in the
-  middle of a run: `SyncEngine` asks `maySend` before each upload.
+  middle of a run: `SyncEngine` asks for the `Choice` before each upload.
 
 Libraries: only Kotlin's and Android's own (JetBrains and Google). No analytics,
 no Play Services, no third party.
