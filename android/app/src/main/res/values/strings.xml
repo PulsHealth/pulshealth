@@ -21,6 +21,14 @@
     <string name="account_manage">Manage account</string>
     <string name="account_delete">Delete account</string>
     <string name="share_title">Share with someone</string>
+    <string name="scan_button">Scan a Code</string>
+    <string name="scan_pairing">Scan Pairing Code</string>
+    <string name="scan_title">Scan a code</string>
+    <string name="scan_point">Point the camera at a PulsHealth QR code.</string>
+    <string name="scan_not_ours">This is not a PulsHealth code.</string>
+    <string name="scan_no_camera">The camera can’t be used. Go back and paste the link instead.</string>
+    <string name="scan_off">Allow the camera in Android’s settings, or go back and paste the link instead.</string>
+    <string name="scan_settings">Open Settings</string>
     <string name="share_paste">Paste a Link</string>
 
     <string name="request">Request</string>

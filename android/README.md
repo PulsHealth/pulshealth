@@ -172,4 +172,5 @@ What to keep when changing it:
   middle of a run: `SyncEngine` asks for the `Choice` before each upload.
 
 Libraries: only Kotlin's and Android's own (JetBrains and Google). No analytics,
-no Play Services, no third party.
+no Play Services, no third party. That is why the app reads QR codes itself
+(`core/qr`); CameraX, which gives it the pictures, is part of Android's libraries.

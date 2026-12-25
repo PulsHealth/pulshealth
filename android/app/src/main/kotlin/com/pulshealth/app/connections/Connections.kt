@@ -2,6 +2,8 @@ package com.pulshealth.app.connections
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -13,8 +15,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -45,6 +49,7 @@ const val REQUEST = "connections/request"
 
 private const val ADD = "connections/add"
 private const val SHARE = "connections/share"
+private const val SCAN = "connections/scan"
 
 private const val SERVER = "connections/server/{id}"
 private const val SAMPLES = "connections/server/{id}/raw-samples"
@@ -79,7 +84,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
         }
     }
     composable(YOUR_SERVER) {
-        ConnectScreen(app, form, onBack = nav::popBackStack, onLink = nav::navigate, onConnected = connected)
+        ConnectScreen(app, form, onBack = nav::popBackStack, onScan = { nav.navigate(SCAN) }, onLink = nav::navigate, onConnected = connected)
     }
     composable(PULSHEALTH_SERVER) {
         PulsHealthServerScreen(
@@ -89,8 +94,21 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
     composable(SHARE) {
         val clipboard = rememberClipboardText()
         Screen(stringResource(R.string.share_title), onBack = nav::popBackStack) {
-            MainButton(stringResource(R.string.share_paste), { form.open(app, clipboard())?.let(nav::navigate) })
+            if (LocalContext.current.hasCamera()) {
+                MainButton(stringResource(R.string.scan_button), { nav.navigate(SCAN) }, icon = R.drawable.ic_qr_code_scanner)
+            }
+            FilledTonalButton(
+                { form.open(app, clipboard())?.let(nav::navigate) },
+                Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text(stringResource(R.string.share_paste)) }
             form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+        }
+    }
+    composable(SCAN) {
+        ScanScreen(app, form, onBack = nav::popBackStack) { page ->
+            // Back from what a code opened is the page before the camera.
+            nav.popBackStack()
+            nav.navigate(page) { launchSingleTop = true }
         }
     }
     composable(REQUEST) {

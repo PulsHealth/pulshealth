@@ -188,11 +188,15 @@ fun ConnectScreen(
     app: PulsHealthApp,
     form: ConnectForm,
     onBack: () -> Unit,
+    onScan: () -> Unit,
     onLink: (String) -> Unit,
     onConnected: (Long) -> Unit,
 ) {
     val clipboard = rememberClipboardText()
     Screen(stringResource(R.string.connect_title), onBack) {
+        if (LocalContext.current.hasCamera()) {
+            FilledTonalButton(onScan, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.scan_pairing)) }
+        }
         FilledTonalButton(
             onClick = { form.open(app, clipboard())?.takeIf { it != YOUR_SERVER }?.let(onLink) },
             Modifier.fillMaxWidth().heightIn(min = 52.dp),

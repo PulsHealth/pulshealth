@@ -10,6 +10,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.pulshealth.app.connections.ActivityScreen
+import com.pulshealth.app.connections.CameraIsOff
 import com.pulshealth.app.connections.ConnectForm
 import com.pulshealth.app.connections.ConnectScreen
 import com.pulshealth.app.connections.ConnectionsScreen
@@ -18,6 +19,7 @@ import com.pulshealth.app.connections.PULSHEALTH_SERVER
 import com.pulshealth.app.connections.PulsHealthServerScreen
 import com.pulshealth.app.connections.Review
 import com.pulshealth.app.connections.ReviewScreen
+import com.pulshealth.app.connections.ScanPage
 import com.pulshealth.app.connections.SamplesScreen
 import com.pulshealth.app.connections.ServerScreen
 import com.pulshealth.app.connections.ServerSettingsScreen
@@ -133,7 +135,7 @@ class ConnectionsPicturesTest(private val look: String) {
     @Test fun activity() = picture("05-activity") { ActivityScreen(home, home.runs) {} }
     @Test fun connect() {
         val form = ConnectForm()
-        picture("06-your-server") { ConnectScreen(app, form, {}, {}, {}) }
+        picture("06-your-server") { ConnectScreen(app, form, {}, {}, {}, {}) }
     }
     @Test fun signIn() {
         val form = ConnectForm()
@@ -165,6 +167,9 @@ class ConnectionsPicturesTest(private val look: String) {
     @Test fun introductionExport() = picture("20-introduction-2") { Introduction({}, firstPage = 1) }
     @Test fun introductionSync() = picture("20-introduction-3") { Introduction({}, firstPage = 2) }
     @Test fun introductionHealth() = picture("20-introduction-4") { Introduction({}, firstPage = 3) }
+    @Test fun scan() = picture("21-scan") { ScanPage(null, {}) {} }
+    @Test fun scanOther() = picture("22-scan-other-code") { ScanPage(R.string.scan_not_ours, {}) {} }
+    @Test fun scanOff() = picture("23-scan-camera-off") { CameraIsOff({}, {}) }
     @Test fun pro() = picture("09-pro") { ProScreen {} }
 
     companion object {
