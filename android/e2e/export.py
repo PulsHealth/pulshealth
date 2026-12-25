@@ -5,7 +5,7 @@ put into Health Connect.
     e2e/export.py --sample FILE [--pictures DIR] [--files DIR] [step …]
 
 Needs both debug apps installed and no server. FILE is what
-`scripts/demo-data/records.py --out` writes, best for half a year: `--days 182`.
+`scripts/demo-data/records.py --out` writes, best for months: `--days 112`.
 """
 
 import argparse
@@ -343,7 +343,7 @@ def step_first() -> None:
 
 def step_formats() -> None:
     """The same choice as JSONL, zipped JSON and one combined table."""
-    wanted = {r["id"] for r in since(midnight(29))}
+    wanted = {f"sample-{r['id']}" for r in since(midnight(29))}
     for name in "JSONL", "JSON":
         open_export()
         choose("Raw Samples", "All Types")
