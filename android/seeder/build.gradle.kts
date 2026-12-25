@@ -19,6 +19,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":madeup"))
     implementation(libs.health.connect)
     implementation(libs.activity.compose)
     implementation(libs.coroutines.core)
