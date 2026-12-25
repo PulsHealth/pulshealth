@@ -153,6 +153,39 @@ func TestIntegration_Records(t *testing.T) {
 			WHERE x.user_id = $1 AND r.external_id LIKE 'every-type-%') || ' ' ||
 		(SELECT count(*) FROM records WHERE user_id = $1 AND external_id LIKE 'every-type-%' AND unmapped IS NOT NULL)`, user)
 
+	// What a phone can ask for: its own records, without deleted ones.
+	expect("one more, deleted", send(recSteps("gone", old+60_000, old, "5")),
+		"added 1 revised 0 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 1 rejected 0")
+	send(del("gone"))
+	ids := func(device string, from, to int64) string {
+		t.Helper()
+		got, err := st.RecordIDs(ctx, user, "health_connect", "StepsRecord", device, time.UnixMilli(from), time.UnixMilli(to))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, _ := json.Marshal(got)
+		return string(out)
+	}
+	same := func(what, got, want string) {
+		t.Helper()
+		if got != want {
+			t.Fatalf("%s: got %s, want %s", what, got, want)
+		}
+	}
+	walk := fmt.Sprintf(`[["walk",%d]]`, old+9)
+	same("this phone's", ids(recDevice, old, old+100_000), walk)
+	same("the end is not included", ids(recDevice, old-1000, old), "[]")
+	same("another phone's", ids("new-phone", old, old+100_000), "[]")
+	u, err := parseRecords(strings.NewReader(strings.Replace(recBody(newUUID(), recSteps("walk", old, old+9, "1400")), recDevice, "new-phone", 1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	u.UserID = user
+	if _, err := st.StoreRecords(ctx, u, 1); err != nil {
+		t.Fatal(err)
+	}
+	same("the phone that sent it last has it", ids("new-phone", old, old+100_000)+ids(recDevice, old, old+100_000), walk+"[]")
+
 	// Nothing of it entered the Apple tables or their upload log.
 	value("apple tables", "0", `SELECT ((SELECT count(*) FROM quantity_samples WHERE user_id = $1) + (SELECT count(*) FROM category_samples WHERE user_id = $1)
 		+ (SELECT count(*) FROM workouts WHERE user_id = $1) + (SELECT count(*) FROM batches WHERE user_id = $1))::text`, user)

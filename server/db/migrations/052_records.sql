@@ -74,6 +74,9 @@ CREATE TABLE records (
     end_offset_s     integer,
     method           text        CHECK (method IN ('unknown', 'active', 'automatic', 'manual')),
     external_id      text        NOT NULL,
+    -- The installation that sent it last. A person's phones share one store, so
+    -- only this tells whose records are missing on a phone.
+    installation_id  text        NOT NULL DEFAULT '',
     client_id        text,
     content_hash     bytea       NOT NULL,
     -- The metrics its readings are in: with start_ts and end_ts, what a delete

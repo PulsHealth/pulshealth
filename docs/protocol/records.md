@@ -188,6 +188,29 @@ name) is listed in `rejected` as `{"id","error"}` while the others are stored: o
 odd record from one app must not stop a phone. A sender logs those and goes on.
 Other statuses are as in [section 7.2](README.md#72-errors).
 
+### 6.1 Which records the server has
+
+`GET /v1/records/ids?platform=health_connect&type=StepsRecord&deviceID=…&from=…&to=…`
+lists the records of one type that start in `[from, to)` (epoch milliseconds, at most
+35 days), each with its `modified` or `null`. Deleted ones are not in it. An unknown
+type has none.
+
+```json
+{"ids":[["4c1d…",1766570530000],["9a2e…",null]]}
+```
+
+Only records that this installation (`deviceID`, as in the header) was the last to
+send are listed. A person's phones share one store, so without that a new phone
+would take the old phone's records for left over. More than 50,000 is a 400: ask for a
+shorter range.
+
+It is for what a sender could not follow, such as changes older than its change
+token. A record the server lacks, or has with an older `modified`, is sent. One that
+only the server has is **not** thereby deleted: an edit may have moved it to another
+time, and a platform answers a read it does not allow with nothing. A sender looks up
+each such ID by itself, and sends a deletion only when the platform says that the
+record does not exist while the sender may read that type and that time.
+
 ## 7. Vocabulary
 
 [`metrics.json`](metrics.json) is the only list of what PulsHealth calls each

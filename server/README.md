@@ -747,6 +747,8 @@ as or read for, defaulting to the seeded default user.
 - `POST /v1/records` — records from Android and other platforms, which can be
   edited and deleted at the source. Format: `docs/protocol/records.md`. They go
   into tables of their own (`052_records.sql`), never into the Apple ones.
+- `GET /v1/records/ids?platform=&type=&deviceID=&from=&to=` — the IDs of the
+  records one installation sent, for finding missing ones (at most 35 days).
 - `GET /v1/stats` — per-type row counts and bounds, plus batch bookkeeping.
 - `GET /v1/digest?type=&from=&to=` — per-UTC-month `{window, rows, digest}`,
   the digest being the XOR of all sample UUID bytes; the app uses it to

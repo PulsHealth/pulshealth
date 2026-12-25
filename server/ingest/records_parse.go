@@ -23,6 +23,7 @@ const (
 	// A route is one line whatever its length: 100,000 points of about 60 bytes.
 	maxRecordLine = 8 * 1024 * 1024
 	maxRecordID   = 200
+	maxRecordIDs  = 50_000 // in one answer of /v1/records/ids, about 3 MB
 )
 
 type recordStoreKey struct {

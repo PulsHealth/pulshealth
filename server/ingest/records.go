@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -82,4 +83,45 @@ func (s *Server) handleRecords(w http.ResponseWriter, r *http.Request) {
 		"records", len(upload.Records), "deletions", len(upload.Deletions), "result", json.RawMessage(result),
 		"bytes", cr.n, "ms", time.Since(start).Milliseconds())
 	writeJSON(w, http.StatusOK, result)
+}
+
+var errTooManyRecordIDs = fmt.Errorf("more than %d records: ask for a shorter range", maxRecordIDs)
+
+func (s *Server) handleRecordIDs(w http.ResponseWriter, r *http.Request) {
+	userID, ok := readUserID(w, r)
+	if !ok {
+		return
+	}
+	refuse := func(message string) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": message})
+	}
+	typ, from, to, err := typeRangeParams(r)
+	if err != nil {
+		refuse(err.Error())
+		return
+	}
+	q := r.URL.Query()
+	platform, deviceID := q.Get("platform"), q.Get("deviceID")
+	switch {
+	case platform == "":
+		refuse("missing platform")
+		return
+	case deviceID == "":
+		refuse("missing deviceID")
+		return
+	case to.Sub(from) > maxUUIDRange:
+		refuse("range exceeds 35 days")
+		return
+	}
+	ids, err := s.store.RecordIDs(r.Context(), userID, platform, typ, deviceID, from, to)
+	if errors.Is(err, errTooManyRecordIDs) {
+		refuse(err.Error())
+		return
+	}
+	if err != nil {
+		s.log.Error("record ids query failed", "type", typ, "err", err.Error())
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "record ids failed"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string][][2]any{"ids": ids})
 }

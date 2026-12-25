@@ -57,11 +57,12 @@ type mappedRecord struct {
 }
 
 type storedRecord struct {
-	id        int64
-	hash      []byte
-	modified  *time.Time
-	deletedAt *time.Time
-	end       *time.Time
+	id           int64
+	hash         []byte
+	modified     *time.Time
+	deletedAt    *time.Time
+	end          *time.Time
+	installation string
 }
 
 // recordUUID names a record by what identifies it at the source, so the same
@@ -386,7 +387,7 @@ func ensureStream(ctx context.Context, tx pgx.Tx, userID string, storeID int32, 
 }
 
 func loadStored(ctx context.Context, tx pgx.Tx, uuids []string) (map[string]storedRecord, error) {
-	rows, err := tx.Query(ctx, `SELECT record_uuid::text, record_id, content_hash, source_modified, deleted_at
+	rows, err := tx.Query(ctx, `SELECT record_uuid::text, record_id, content_hash, source_modified, deleted_at, installation_id
 		FROM records WHERE record_uuid = ANY ($1::uuid[])`, uuids)
 	if err != nil {
 		return nil, err
@@ -396,7 +397,7 @@ func loadStored(ctx context.Context, tx pgx.Tx, uuids []string) (map[string]stor
 	for rows.Next() {
 		var uuid string
 		var s storedRecord
-		if err := rows.Scan(&uuid, &s.id, &s.hash, &s.modified, &s.deletedAt); err != nil {
+		if err := rows.Scan(&uuid, &s.id, &s.hash, &s.modified, &s.deletedAt, &s.installation); err != nil {
 			return nil, err
 		}
 		out[uuid] = s
@@ -432,6 +433,9 @@ func writeRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, storeID int32
 					batch.Queue(`UPDATE records SET source_modified = $2, client_version = $3 WHERE record_id = $1`,
 						old.id, r.modified, r.ClientVersion)
 				}
+				if old.installation != u.Header.DeviceID {
+					batch.Queue(`UPDATE records SET installation_id = $2 WHERE record_id = $1`, old.id, u.Header.DeviceID)
+				}
 				continue
 			}
 			if old.deletedAt == nil {
@@ -460,19 +464,20 @@ func writeRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, storeID int32
 		batch.Queue(`
 			INSERT INTO records (record_uuid, start_ts, end_ts, source_modified, client_version, user_id, store_id,
 				stream_id, external_type_id, start_offset_s, end_offset_s, method, external_id, client_id,
-				content_hash, metric_ids, detail, unmapped)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+				content_hash, metric_ids, detail, unmapped, installation_id)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
 			ON CONFLICT (record_uuid) DO UPDATE SET
 				start_ts = excluded.start_ts, end_ts = excluded.end_ts, source_modified = excluded.source_modified,
 				client_version = excluded.client_version, stream_id = excluded.stream_id,
 				external_type_id = excluded.external_type_id, start_offset_s = excluded.start_offset_s,
 				end_offset_s = excluded.end_offset_s, method = excluded.method, client_id = excluded.client_id,
 				content_hash = excluded.content_hash, metric_ids = excluded.metric_ids, detail = excluded.detail,
-				unmapped = excluded.unmapped, received_at = now(), deleted_at = NULL,
+				unmapped = excluded.unmapped, installation_id = excluded.installation_id, received_at = now(), deleted_at = NULL,
 				revision = records.revision + 1
 			RETURNING record_id`,
 			r.uuid, r.start, r.end, r.modified, r.ClientVersion, u.UserID, storeID, r.streamID, r.typeID,
 			r.StartOffset, r.EndOffset, r.Method, r.ID, r.ClientID, r.hash, r.metricIDs, detail, unmapped,
+			u.Header.DeviceID,
 		).QueryRow(func(row pgx.Row) error {
 			var id int64
 			err := row.Scan(&id)
@@ -665,4 +670,38 @@ func deleteRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, res *recordR
 		}
 	}
 	return nil
+}
+
+// RecordIDs lists the records of one type that an installation sent last and
+// that start in [from, to), as [id, modified in epoch ms or null], oldest first.
+func (st *Store) RecordIDs(ctx context.Context, userID, platform, typ, deviceID string, from, to time.Time) ([][2]any, error) {
+	rows, err := st.pool.Query(ctx, `
+		SELECT r.external_id, r.source_modified
+		FROM records r JOIN data_stores s USING (store_id)
+		WHERE r.user_id = $1 AND s.platform = $2 AND r.installation_id = $4 AND r.deleted_at IS NULL
+			AND r.external_type_id = (SELECT external_type_id FROM external_types WHERE platform = $2 AND name = $3)
+			AND r.start_ts >= $5 AND r.start_ts < $6
+		ORDER BY r.start_ts, r.external_id LIMIT $7`,
+		userID, platform, typ, deviceID, from, to, maxRecordIDs+1)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := [][2]any{}
+	for rows.Next() {
+		var id string
+		var modified *time.Time
+		if err := rows.Scan(&id, &modified); err != nil {
+			return nil, err
+		}
+		if len(out) == maxRecordIDs {
+			return nil, errTooManyRecordIDs
+		}
+		var ms any
+		if modified != nil {
+			ms = modified.UnixMilli()
+		}
+		out = append(out, [2]any{id, ms})
+	}
+	return out, rows.Err()
 }

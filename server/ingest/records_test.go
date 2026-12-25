@@ -18,6 +18,7 @@ func (f *fakeStore) StoreRecords(_ context.Context, u *recordUpload, _ int64) (j
 }
 
 const recUpload = "6b1c7a52-1f0e-4a3e-9d58-0f6f1d3b7a10"
+const recDevice = "phone-1"
 
 // recBody builds an upload; its counts come from the lines.
 func recBody(uploadID string, lines ...string) string {
@@ -25,7 +26,7 @@ func recBody(uploadID string, lines ...string) string {
 	for _, l := range lines {
 		n[l[2:strings.Index(l[2:], `"`)+2]]++
 	}
-	return fmt.Sprintf(`{"recordsVersion":1,"uploadID":%q,"deviceID":"phone-1","timeZoneID":"America/Los_Angeles","store":{"platform":"health_connect","arrival":"phone"},"recordCount":%d,"routeCount":%d,"totalCount":%d,"deletionCount":%d}`+"\n",
+	return fmt.Sprintf(`{"recordsVersion":1,"uploadID":%q,"deviceID":"`+recDevice+`","timeZoneID":"America/Los_Angeles","store":{"platform":"health_connect","arrival":"phone"},"recordCount":%d,"routeCount":%d,"totalCount":%d,"deletionCount":%d}`+"\n",
 		uploadID, n["record"], n["route"], n["total"], n["deleted"]) + strings.Join(lines, "\n")
 }
 
@@ -102,5 +103,28 @@ func TestHandleRecords(t *testing.T) {
 		if w.Code != c.status {
 			t.Errorf("%q: %d %s", c.body[:2], w.Code, w.Body)
 		}
+	}
+}
+
+func TestHandleRecordIDs_Refusals(t *testing.T) {
+	fs := &fakeStore{}
+	srv := newTestServer(fs)
+	const day = 24 * 3600 * 1000
+	for query, want := range map[string]string{
+		"type=StepsRecord&deviceID=d&from=0&to=1":                                                 "missing platform",
+		"platform=health_connect&type=StepsRecord&from=0&to=1":                                    "missing deviceID",
+		"platform=health_connect&deviceID=d&from=0&to=1":                                          "missing type",
+		fmt.Sprintf("platform=health_connect&type=StepsRecord&deviceID=d&from=0&to=%d", 35*day+1): "range exceeds 35 days",
+	} {
+		req := httptest.NewRequest(http.MethodGet, "/v1/records/ids?"+query, nil)
+		req.Header.Set("Authorization", "Bearer secret")
+		rec := httptest.NewRecorder()
+		srv.routes().ServeHTTP(rec, req)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), want) {
+			t.Errorf("%s: %d %s, want 400 %s", query, rec.Code, rec.Body.String(), want)
+		}
+	}
+	if fs.rangeCalls != 0 {
+		t.Error("the store was asked despite a refusal")
 	}
 }
