@@ -34,8 +34,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun App(
     app: PulsHealthApp,
-    link: String?,
-    onLinkRead: () -> Unit,
+    form: ConnectForm,
     showsPrivacy: Boolean,
     onPrivacy: (Boolean) -> Unit,
 ) {
@@ -46,8 +45,7 @@ fun App(
             PrivacyScreen(onBack = { onPrivacy(false) })
         }
         !state.loaded -> Unit
-        state.server == null || link != null ->
-            ConnectScreen(app, link, canClose = state.server != null, onClose = onLinkRead)
+        state.server == null || form.isOpen -> ConnectScreen(app, form, canClose = state.server != null)
         else -> HomeScreen(app, state, onPrivacy = { onPrivacy(true) })
     }
 }

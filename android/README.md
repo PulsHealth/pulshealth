@@ -27,6 +27,22 @@ adb install seeder/build/outputs/apk/debug/seeder-debug.apk
 adb shell am start -n com.pulshealth.seeder/.SeederActivity --es do weights   # or old, runs, edit, delete, auto
 ```
 
+`e2e/run.py` runs the real app this way and compares every record on the phone
+with the server; the Android workflow does it on each change.
+
+### Before a release, without owning a phone
+
+1. **Emulators:** `e2e/run.py` on every Android version the app supports, from 14
+   on, plus a night with the background job left alone.
+2. **Rented real phones:** [Firebase Test Lab](https://firebase.google.com/docs/test-lab/usage-quotas-pricing)
+   and [Android Device Streaming](https://developer.android.com/studio/run/android-device-streaming),
+   at least one Pixel and one Samsung: install, permission screens, a sync, a
+   deletion, and a sync with the screen off. Made-up records only, on a throwaway
+   server with its own token. Not tried yet: Health Connect should be there,
+   because it is part of Android since version 14.
+3. **Only a phone in daily use can show** what a real watch or Samsung Health
+   writes, and how background syncs hold up over days. That comes after the release.
+
 ## How a sync runs
 
 For each type, `SyncEngine`:
