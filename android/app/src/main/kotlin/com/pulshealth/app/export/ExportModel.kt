@@ -153,22 +153,10 @@ class ExportModel(private val context: Context, private val exporter: Exporter) 
         val finished = state as? State.Finished ?: return
         state = State.Choosing
         if (finished.result.isComplete) clearSelection()
-        scope.launch(Dispatchers.IO) { Exporter.deleteFiles(context) }
+        scope.launch(Dispatchers.IO) { Exporter.deleteFiles(context, Exporter.Folder.EXPORTS) }
     }
 
-    fun shareIntent(result: ExportResult): Intent {
-        val files = result.files.map { FileProvider.getUriForFile(context, "${context.packageName}.exports", it) }
-        val intent = if (files.size == 1) {
-            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, files.single())
-        } else {
-            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files))
-        }
-        intent.type = result.files.map(::mimeType).distinct().singleOrNull() ?: "*/*"
-        // The permission to read goes with the clip, to the app the person picks.
-        intent.clipData = ClipData.newRawUri(null, files.first()).apply { files.drop(1).forEach { addItem(ClipData.Item(it)) } }
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        return Intent.createChooser(intent, context.getString(R.string.export_share))
-    }
+    fun shareIntent(result: ExportResult): Intent = context.shareIntent(result.files)
 
     fun save(result: ExportResult) {
         scope.launch {
@@ -203,15 +191,30 @@ class ExportModel(private val context: Context, private val exporter: Exporter) 
         }
     }
 
-    private fun mimeType(file: File) = when (file.extension) {
-        "csv" -> "text/csv"
-        "json" -> "application/json"
-        "zip" -> "application/zip"
-        // Android has no type for .jsonl, and would add an ending of its own to a text.
-        else -> "application/octet-stream"
-    }
-
     private companion object {
         const val THIRTY_DAYS = 30L * 86_400_000
     }
+}
+
+/** Hands files to the app the person picks, which may read these and nothing else. */
+internal fun Context.shareIntent(all: List<File>): Intent {
+    val files = all.map { FileProvider.getUriForFile(this, "$packageName.exports", it) }
+    val intent = if (files.size == 1) {
+        Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, files.single())
+    } else {
+        Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files))
+    }
+    intent.type = all.map(::mimeType).distinct().singleOrNull() ?: "*/*"
+    // The permission to read goes with the clip, to the app the person picks.
+    intent.clipData = ClipData.newRawUri(null, files.first()).apply { files.drop(1).forEach { addItem(ClipData.Item(it)) } }
+    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    return Intent.createChooser(intent, getString(R.string.export_share))
+}
+
+private fun mimeType(file: File) = when (file.extension) {
+    "csv" -> "text/csv"
+    "json" -> "application/json"
+    "zip" -> "application/zip"
+    // Android has no type for .jsonl, and would add an ending of its own to a text.
+    else -> "application/octet-stream"
 }

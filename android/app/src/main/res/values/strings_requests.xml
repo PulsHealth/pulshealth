@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ask_title">Request data</string>
+    <string name="ask_sync">Sync</string>
+    <string name="ask_once">One time</string>
+    <string name="ask_days">Days</string>
+    <string name="ask_from">From</string>
+    <string name="ask_through">Through</string>
+    <string name="ask_destination">Destination</string>
+    <string name="ask_server">Server</string>
+    <string name="ask_choose">Choose</string>
+    <string name="ask_file">A file</string>
+    <string name="ask_other_server">Another server</string>
+    <string name="ask_local">%1$s works only on your home network.</string>
+    <string name="ask_not_on_iphone">iPhones don’t have %1$s.</string>
+    <string name="ask_values_from_iphone">Only an iPhone sends aggregates to your own server.</string>
+    <string name="ask_paused">Paused</string>
+    <string name="ask_unreachable">Can’t be reached, or needs an update</string>
+    <string name="ask_needs_update">Needs a server update</string>
+    <string name="ask_not_owner">Only the server’s owner can ask</string>
+    <string name="ask_sent_to">Sent to</string>
+    <string name="ask_they_choose">They choose</string>
+    <string name="ask_web_address">A web address</string>
+    <string name="ask_address">Address that takes the file</string>
+    <string name="ask_address_needs">What the address needs</string>
+    <string name="ask_address_bad">Enter an address on your server that starts with https://.</string>
+    <string name="ask_what_they_see">What they see</string>
+    <string name="ask_name">Your name (optional)</string>
+    <string name="ask_message">Message (optional)</string>
+    <string name="ask_create">Create Link</string>
+    <string name="ask_too_much_file">That’s too much for one file. Choose fewer types.</string>
+    <string name="ask_too_much_server">That’s too much for one request. Choose fewer types.</string>
+    <string name="ask_server_refuses">The PulsHealth server can’t take %1$s.</string>
+    <string name="ask_need_week">A weekly value needs a whole week. Choose more days.</string>
+    <string name="ask_need_month">A monthly value needs a whole month. Choose more days.</string>
+    <string name="ask_failed">The link couldn’t be made. Try again.</string>
+    <string name="ask_ready">Your request is ready</string>
+    <string name="ask_share_link">Share Link</string>
+    <string name="ask_share_code">Share QR Code</string>
+    <string name="ask_code">QR code of your request</string>
+    <string name="ask_open_with">Open this with PulsHealth (https://pulshealth.com):</string>
+
+    <string name="sign_in_failed">Signing in didn’t work. Try again.</string>
+    <string name="sign_out">Sign out</string>
+
+    <string name="file_title">Share a copy of your data?</string>
+    <string name="file_title_named">Share a copy of your data with %1$s?</string>
+    <string name="file_every">Every record</string>
+    <string name="file_goes_to">Goes to</string>
+    <string name="file_you_choose">Wherever you choose</string>
+    <string name="file_create">Create File</string>
+    <string name="file_creating">Creating your file</string>
+    <plurals name="file_creating_rows">
+        <item quantity="one">Creating your file: %1$s row</item>
+        <item quantity="other">Creating your file: %1$s rows</item>
+    </plurals>
+    <string name="file_sending">Sending your file</string>
+    <string name="file_ready">Your file is ready</string>
+    <string name="file_ready_missing">Your file is ready, with something missing</string>
+    <string name="file_share">Share File</string>
+    <string name="file_send_anyway">Send What’s There</string>
+    <string name="file_try_again">Try Again</string>
+    <string name="file_delete">Delete File</string>
+    <string name="file_sent">%1$s confirmed it has your file.</string>
+    <string name="file_receipt">Receipt</string>
+    <string name="file_not_confirmed">Your file wasn’t confirmed</string>
+    <string name="file_not_confirmed_why">It may have arrived all the same. Trying again sends the same file.</string>
+    <string name="file_details_server">The file goes straight from this phone to %1$s. PulsHealth can’t get it back. Continue only if you know who sent you the request.</string>
+    <string name="file_details_unchecked">PulsHealth hasn’t checked who wrote this request.</string>
+    <string name="file_details_contact">Contact: %1$s</string>
+    <string name="file_details_kept">It is a ZIP file, made on this phone and deleted from it afterwards.</string>
+    <string name="file_details_after">Once you send it, only whoever has it can delete it.</string>
+
+    <string name="file_request_broken">This request is damaged. Ask for a new link.</string>
+    <string name="file_request_expired">This request has expired. Ask for a new link.</string>
+    <string name="file_request_update">This request needs a newer version of PulsHealth.</string>
+    <string name="file_request_nothing">This phone has none of the data this request asks for.</string>
+</resources>

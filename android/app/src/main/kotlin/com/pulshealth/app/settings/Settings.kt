@@ -13,26 +13,35 @@ import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.Tab
 import com.pulshealth.app.connections.PulsHealthServer
+import com.pulshealth.app.connections.YOUR_SERVER
 import com.pulshealth.app.connections.openPage
+import com.pulshealth.app.open
+import com.pulshealth.app.requests.ask
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.Screen
+import kotlinx.coroutines.launch
 
 const val PRO = "settings/pro"
 const val PRIVACY = "settings/privacy"
+private const val ASK = "settings/ask"
 
 /** The pages of the Settings tab. Every route starts with `settings/`. */
-@Suppress("UNUSED_PARAMETER") // for the pages to come
 fun NavGraphBuilder.settings(app: PulsHealthApp, nav: NavHostController) {
     composable(Tab.SETTINGS.home) {
         val context = LocalContext.current
         Screen(stringResource(R.string.tab_settings)) {
             Group { Item(stringResource(R.string.pro), value = freeText(), onClick = { nav.navigate(PRO) }) }
+            Group { Item(stringResource(R.string.ask_title), onClick = { nav.navigate(ASK) }) }
             Group(stringResource(R.string.account)) {
                 Item(stringResource(R.string.account_manage), onClick = { context.openPage(PulsHealthServer.ACCOUNT) })
                 Line()
                 Item(stringResource(R.string.account_delete), onClick = { context.openPage(PulsHealthServer.DELETE_ACCOUNT) })
+                if (app.account.session != null) {
+                    Line()
+                    Item(stringResource(R.string.sign_out), onClick = { app.scope.launch { app.account.signOut() } })
+                }
             }
             Group {
                 Item(stringResource(R.string.privacy), onClick = { nav.navigate(PRIVACY) })
@@ -41,6 +50,10 @@ fun NavGraphBuilder.settings(app: PulsHealthApp, nav: NavHostController) {
             }
         }
     }
+    ask(app, nav, ASK, onServer = {
+        nav.open(Tab.CONNECTIONS)
+        nav.navigate(YOUR_SERVER)
+    })
     composable(PRO) { ProScreen(onBack = nav::popBackStack) }
     composable(PRIVACY) { PrivacyScreen(onBack = nav::popBackStack) }
 }

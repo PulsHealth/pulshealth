@@ -74,11 +74,25 @@ class HttpRecordsServer(
 ) : RecordsServer {
 
     override suspend fun requireRecords() {
+        if ("records" !in features()) throw ServerException(ServerException.Problem.NEEDS_UPDATE)
+    }
+
+    /** Whether this phone may make invitations: only the server's owner is told of them. */
+    suspend fun takesRequests(): Boolean = "invitations" in features()
+
+    /** A new user of this server with a token of their own, for one person who is asked for data. */
+    suspend fun invite(): PairingCode {
+        val json = parse(withRetries { request("POST", "v1/invitations", ByteArray(0)) }) as? JsonObject
+        val token = (json?.get("token") as? JsonPrimitive)?.contentOrNull
+        val user = (json?.get("userID") as? JsonPrimitive)?.contentOrNull?.let(PairingCode::parseUser)
+        if (token.isNullOrEmpty() || user == null) throw ServerException(ServerException.Problem.NEEDS_UPDATE)
+        return PairingCode(baseURL, token, user)
+    }
+
+    private suspend fun features(): Set<String> {
         val answer = withRetries { request("GET", "v1/capabilities", null) }
         val features = (parse(answer) as? JsonObject)?.get("features") as? JsonArray
-        if (features?.any { (it as? JsonPrimitive)?.contentOrNull == "records" } != true) {
-            throw ServerException(ServerException.Problem.NEEDS_UPDATE)
-        }
+        return features.orEmpty().mapNotNullTo(HashSet()) { (it as? JsonPrimitive)?.contentOrNull }
     }
 
     override suspend fun send(upload: Upload, reason: String): UploadAnswer {
@@ -143,8 +157,10 @@ class HttpRecordsServer(
             connection.setRequestProperty("X-Puls-Protocol", "1")
             uploadID?.let { connection.setRequestProperty("X-Batch-ID", it) }
             if (body != null) {
-                connection.setRequestProperty("Content-Type", "application/x-ndjson")
-                connection.setRequestProperty("Content-Encoding", "gzip")
+                if (body.isNotEmpty()) {
+                    connection.setRequestProperty("Content-Type", "application/x-ndjson")
+                    connection.setRequestProperty("Content-Encoding", "gzip")
+                }
                 connection.doOutput = true
                 connection.setFixedLengthStreamingMode(body.size)
                 connection.outputStream.use { it.write(body) }

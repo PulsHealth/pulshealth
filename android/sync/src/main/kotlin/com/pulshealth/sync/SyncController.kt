@@ -209,6 +209,40 @@ class SyncController(context: Context, private val clientVersion: String) {
         }
     }
 
+    /** Whether this phone may ask others to send their data to a server. */
+    suspend fun canAsk(server: Server): CanAsk = withContext(Dispatchers.IO) {
+        if (server.paused) return@withContext CanAsk.PAUSED
+        val token = database.token(server) ?: return@withContext CanAsk.UNREACHABLE
+        try {
+            when {
+                http(server.url, token, server.userID, retries = 0).takesRequests() -> CanAsk.YES
+                server.userID == PairingCode.OWNER -> CanAsk.NEEDS_UPDATE
+                else -> CanAsk.NOT_OWNER
+            }
+        } catch (_: ServerException) {
+            CanAsk.UNREACHABLE
+        }
+    }
+
+    enum class CanAsk { YES, PAUSED, UNREACHABLE, NEEDS_UPDATE, NOT_OWNER }
+
+    sealed interface Invitation {
+        /** Of a new user of the server, never this phone's own. */
+        data class Made(val code: PairingCode) : Invitation
+        data class Failed(val problem: SyncProblem) : Invitation
+    }
+
+    /** Has a server make a user and a token for one person who is asked for data. */
+    suspend fun invite(server: Server): Invitation = withContext(Dispatchers.IO) {
+        val token = database.token(server) ?: return@withContext Invitation.Failed(SyncProblem.TOKEN_LOST)
+        try {
+            // Once: a second try would make a second person.
+            Invitation.Made(http(server.url, token, server.userID, retries = 0).invite())
+        } catch (e: ServerException) {
+            Invitation.Failed(problem(e))
+        }
+    }
+
     /** A copy for a one-time link, which sends nothing until its `send`. */
     suspend fun copy(link: Link.Once, types: Set<RecordType>, maps: Boolean, period: LongRange) =
         withContext(Dispatchers.IO) {

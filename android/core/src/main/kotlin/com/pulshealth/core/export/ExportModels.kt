@@ -1,6 +1,7 @@
 package com.pulshealth.core.export
 
 import com.pulshealth.core.Field
+import com.pulshealth.core.FileRequest
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncEngine
 import java.io.File
@@ -96,6 +97,8 @@ data class ExportQuery(
     val end: Long? = null,
     val zone: ZoneId = ZoneId.systemDefault(),
     val now: Long = System.currentTimeMillis(),
+    /** Leaves out the week or month that began before [start], which whoever asked for certain days didn't ask for. */
+    val onlyWhole: Boolean = false,
 )
 
 /** The files an export is written to. */
@@ -106,6 +109,8 @@ data class ExportFiles(
     val csv: CsvOptions = CsvOptions(),
     val zipped: Boolean = false,
     val clientVersion: String = "",
+    /** The request these files answer. */
+    val answer: FileRequest.Answer? = null,
 )
 
 data class ExportProgress(

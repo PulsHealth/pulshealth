@@ -84,7 +84,7 @@ fun NavGraphBuilder.export(app: PulsHealthApp, nav: NavHostController) {
         }
     }
     composable(SAMPLES) { SamplesPicker(app.export, back) }
-    composable(AGGREGATES) { AggregatesPicker(app.export, back) }
+    composable(AGGREGATES) { AggregatesPicker(app.export.draft, { app.export.change { it } }, back) }
     composable(WORKOUTS) { WorkoutsScreen(app.export, back) }
     composable(OPTIONS) { OptionsScreen(app.export, back) }
     composable(DETAILS) {
@@ -178,7 +178,7 @@ internal fun ChoosingScreen(model: ExportModel, nav: NavHostController) {
     }
 }
 
-private val ExportFormat.label
+internal val ExportFormat.label
     get() = when (this) {
         ExportFormat.CSV -> R.string.export_csv
         ExportFormat.JSON -> R.string.export_json
@@ -214,7 +214,7 @@ private fun DataRow(
 }
 
 @Composable
-private fun ChosenRow(
+internal fun ChosenRow(
     @StringRes title: Int,
     chosen: List<RecordType>,
     @DrawableRes icon: Int,
@@ -248,7 +248,7 @@ private fun WorkoutsRow(draft: ExportDraft, onClick: () -> Unit) {
 
 /** One of a few, side by side. */
 @Composable
-private fun <T> Choice(all: List<T>, chosen: T, label: (T) -> Int, onChange: (T) -> Unit) =
+internal fun <T> Choice(all: List<T>, chosen: T, label: (T) -> Int, onChange: (T) -> Unit) =
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
         all.forEachIndexed { index, item ->
             SegmentedButton(
@@ -268,7 +268,7 @@ internal fun Note(text: String, color: Color = MaterialTheme.colorScheme.onSurfa
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DayItem(@StringRes title: Int, day: LocalDate, first: LocalDate?, last: LocalDate, onChange: (LocalDate) -> Unit) {
+internal fun DayItem(@StringRes title: Int, day: LocalDate, first: LocalDate?, last: LocalDate, onChange: (LocalDate) -> Unit) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     Item(stringResource(title), value = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)), onClick = { choosing = true })
     if (!choosing) return
@@ -295,7 +295,7 @@ private fun Long.day(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset
 
 /** How the last export ended without files. */
 @Composable
-private fun Ending(ending: Throwable) {
+internal fun Ending(ending: Throwable) {
     if (ending is CancellationException) return Note(stringResource(R.string.export_cancelled))
     val context = LocalContext.current
     val (title, why) = when (ending) {

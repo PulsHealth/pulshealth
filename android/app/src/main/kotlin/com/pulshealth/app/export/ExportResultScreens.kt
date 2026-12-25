@@ -135,24 +135,7 @@ internal fun FinishedScreen(model: ExportModel, finished: ExportModel.State.Fini
             Text(stringResource(if (result.isComplete) R.string.export_new else R.string.export_again))
         }
 
-        if (!result.isComplete) {
-            Group(stringResource(R.string.export_missing)) {
-                result.onlySince?.let {
-                    Issue(
-                        stringResource(R.string.export_only_since, DateUtils.formatDateTime(context, it, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)),
-                        stringResource(R.string.export_only_since_why),
-                    )
-                    if (result.failures.isNotEmpty()) Line()
-                }
-                Issues(result.failures)
-            }
-            if (result.onlySince != null || result.failures.any { it.kind == ExportIssue.Kind.NO_ACCESS }) {
-                OutlinedButton({ context.openHealthSettings() }) { Text(stringResource(R.string.allow_health)) }
-            }
-        }
-        if (result.warnings.isNotEmpty()) {
-            Group(stringResource(R.string.export_omissions)) { Issues(result.warnings) }
-        }
+        NotInTheFiles(result)
         Group { Item(stringResource(R.string.export_details), onClick = { nav.navigate(DETAILS) }) }
     }
 
@@ -186,6 +169,29 @@ private fun summary(result: ExportResult): String {
     val files = if (result.zippedFiles.isEmpty()) pluralStringResource(R.plurals.export_file_count, result.files.size, result.files.size)
     else stringResource(R.string.export_one_zip)
     return listOf(rows, files, size(result.bytes)).joinToString(" · ")
+}
+
+@Composable
+internal fun NotInTheFiles(result: ExportResult) {
+    val context = LocalContext.current
+    if (!result.isComplete) {
+        Group(stringResource(R.string.export_missing)) {
+            result.onlySince?.let {
+                Issue(
+                    stringResource(R.string.export_only_since, DateUtils.formatDateTime(context, it, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)),
+                    stringResource(R.string.export_only_since_why),
+                )
+                if (result.failures.isNotEmpty()) Line()
+            }
+            Issues(result.failures)
+        }
+        if (result.onlySince != null || result.failures.any { it.kind == ExportIssue.Kind.NO_ACCESS }) {
+            OutlinedButton({ context.openHealthSettings() }) { Text(stringResource(R.string.allow_health)) }
+        }
+    }
+    if (result.warnings.isNotEmpty()) {
+        Group(stringResource(R.string.export_omissions)) { Issues(result.warnings) }
+    }
 }
 
 @Composable

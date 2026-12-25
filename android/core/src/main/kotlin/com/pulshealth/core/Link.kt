@@ -12,6 +12,9 @@ data class PairingCode(val serverURL: String, val token: String, val userID: Str
     override fun toString() = "PairingCode($serverURL, user $userID)"
 
     companion object {
+        /** The user every server starts with, the person it was set up for. */
+        const val OWNER = "5ea4d000-0000-4000-8000-000000000001"
+
         fun parseUser(text: String): String? =
             if (Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}").matches(text)) {
                 UUID.fromString(text).toString()
@@ -76,6 +79,8 @@ sealed interface Link {
 
     companion object {
         const val DEFAULT_DAYS = 30L
+        const val NAME_LIMIT = 60
+        const val MESSAGE_LIMIT = 300
 
         private val openers = setOf('<', '(', '[', '"', '\'', '`', '“', '‘', '«')
         private val closers = setOf('>', ')', ']', '"', '\'', '`', '”', '’', '»')
@@ -154,15 +159,10 @@ sealed interface Link {
                 types = types,
                 maps = RecordType.WORKOUT in types && entries("workouts").any { it.lowercase() == "routes" },
                 unavailable = found.count { it.value.isEmpty() } + (daily.size - sentDaily) + aggregates.size,
-                name = oneLine(values["name"], 60),
-                message = oneLine(values["message"], 300),
+                name = oneLine(values["name"], NAME_LIMIT),
+                message = oneLine(values["message"], MESSAGE_LIMIT),
             )
         }
-
-        /** Links name types as Apple Health does; one for Android alone can use Health Connect's names. */
-        private fun RecordType.holds(name: String) = name == wire ||
-            (this == RecordType.WORKOUT && name == "HKWorkoutTypeIdentifier") ||
-            fields.any { name in it.metric.apple }
 
         private fun day(text: String): LocalDate? {
             if (!Regex("(19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}").matches(text)) return null

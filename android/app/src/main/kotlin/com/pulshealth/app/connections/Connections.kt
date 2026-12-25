@@ -29,6 +29,8 @@ import androidx.navigation.navArgument
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.Tab
+import com.pulshealth.app.requests.FileAnswerScreen
+import com.pulshealth.app.requests.ask
 import com.pulshealth.app.types.label
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
@@ -48,8 +50,12 @@ const val PULSHEALTH_SERVER = "connections/pulshealth-server"
 /** A setup or one-time link, held by [ConnectForm.review]. */
 const val REQUEST = "connections/request"
 
+/** A request for a file, held by [ConnectForm.fileAnswer]. */
+const val FILE_REQUEST = "connections/file-request"
+
+private const val ASK = "connections/ask"
 private const val ADD = "connections/add"
-private const val SHARE = "connections/share"
+const val SHARE = "connections/share"
 
 private const val SERVER = "connections/server/{id}"
 private const val SAMPLES = "connections/server/{id}/raw-samples"
@@ -90,6 +96,22 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
         Screen(stringResource(R.string.share_title), onBack = nav::popBackStack) {
             MainButton(stringResource(R.string.share_paste), { form.open(app, clipboard())?.let(nav::navigate) })
             form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            Group { Item(stringResource(R.string.ask_title), onClick = { nav.navigate(ASK) }) }
+        }
+    }
+    ask(app, nav, ASK, onServer = { form.forgetError(); nav.navigate(YOUR_SERVER) })
+    composable(FILE_REQUEST) {
+        val answer = form.fileAnswer
+        if (answer != null) {
+            val close = {
+                answer.close()
+                nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false)
+                form.fileAnswer = null
+            }
+            BackHandler { close() }
+            FileAnswerScreen(answer) { close() }
+        } else {
+            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
         }
     }
     composable(REQUEST) {

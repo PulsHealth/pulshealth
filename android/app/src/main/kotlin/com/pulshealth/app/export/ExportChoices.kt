@@ -64,15 +64,15 @@ internal fun SamplesPicker(model: ExportModel, onBack: () -> Unit) {
 }
 
 @Composable
-internal fun AggregatesPicker(model: ExportModel, onBack: () -> Unit) {
+internal fun AggregatesPicker(draft: ExportDraft, onChange: (ExportDraft) -> Unit, onBack: () -> Unit) {
     val types = rememberOfferedTypes().filter { Amount.of(it).isNotEmpty() }
-    val change = { chosen: Set<RecordType> -> model.change { aggregating(chosen) } }
-    val aggregates = model.draft.aggregates
+    val change = { chosen: Set<RecordType> -> onChange(draft.aggregating(chosen)) }
+    val aggregates = draft.aggregates
     Screen(stringResource(R.string.export_aggregates), onBack, actions = { QuickChoices(types, aggregates.keys, change) }) {
         TypePicker(
             aggregates.keys, change, types,
             summary = { type -> summary(aggregates[type].orEmpty()) },
-            trailing = { type -> AmountMenu(type, aggregates[type].orEmpty()) { model.change { toggling(type, it) } } },
+            trailing = { type -> AmountMenu(type, aggregates[type].orEmpty()) { onChange(draft.toggling(type, it)) } },
         )
     }
 }
@@ -214,7 +214,7 @@ internal fun SwitchItem(
 
 /** The choice stands at the end of the row, and a tap on the row changes it. */
 @Composable
-private fun <T> MenuItem(@StringRes title: Int, all: List<T>, chosen: T, label: @Composable (T) -> String, onChange: (T) -> Unit) = Box {
+internal fun <T> MenuItem(@StringRes title: Int, all: List<T>, chosen: T, label: @Composable (T) -> String, onChange: (T) -> Unit) = Box {
     var open by rememberSaveable { mutableStateOf(false) }
     Item(stringResource(title), value = label(chosen), onClick = { open = true })
     Box(Modifier.align(Alignment.BottomEnd)) {

@@ -10,9 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.pulshealth.app.connections.ConnectForm
+import com.pulshealth.app.connections.SHARE
 import com.pulshealth.app.connections.YOUR_SERVER
 import com.pulshealth.app.settings.PRIVACY
 import com.pulshealth.app.ui.PulsTheme
+import com.pulshealth.core.FileRequest
 import com.pulshealth.core.SyncReason
 import kotlinx.coroutines.launch
 
@@ -45,7 +47,7 @@ class MainActivity : ComponentActivity() {
     private fun read(intent: Intent) {
         when (intent.action) {
             // Shows what the link asks for, and does nothing else.
-            Intent.ACTION_VIEW -> page = form.open(app, intent.dataString.orEmpty()) ?: YOUR_SERVER
+            Intent.ACTION_VIEW -> page = form.open(app, intent.dataString.orEmpty()) ?: if (FileRequest.isOne(intent.dataString.orEmpty())) SHARE else YOUR_SERVER
             Intent.ACTION_VIEW_PERMISSION_USAGE -> page = PRIVACY
         }
     }

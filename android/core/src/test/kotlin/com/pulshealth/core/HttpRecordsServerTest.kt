@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HttpRecordsServerTest {
@@ -20,7 +21,8 @@ class HttpRecordsServerTest {
         createContext("/base/") { exchange ->
             requests += exchange
             if (exchange.requestMethod == "POST") {
-                bodies += GZIPInputStream(exchange.requestBody).reader().readText()
+                val body = exchange.requestBody.readBytes()
+                bodies += if (body.isEmpty()) "" else GZIPInputStream(body.inputStream()).reader().readText()
             }
             val (status, body, headers) = answers.removeFirst()
             headers.forEach { (name, value) -> exchange.responseHeaders.add(name, value) }
@@ -113,5 +115,21 @@ class HttpRecordsServerTest {
         }
         web.stop(0)
         assertEquals(Problem.UNREACHABLE, problem { server.requireRecords() }.problem)
+    }
+
+    @Test
+    fun `an invitation is a new person with a token of their own`() {
+        answer(200, """{"features":["records","invitations"]}""")
+        assertTrue(runBlocking { server.takesRequests() })
+        answer(200, """{"features":["records"]}""")
+        assertFalse(runBlocking { server.takesRequests() })
+        answer(201, """{"userID":"5EA4D000-0000-4000-8000-000000000002","token":"theirs"}""")
+        val code = runBlocking { server.invite() }
+        assertEquals(PairingCode("http://127.0.0.1:${web.address.port}/base", "theirs", "5ea4d000-0000-4000-8000-000000000002"), code)
+        assertEquals("POST /base/v1/invitations", requests.last().let { "${it.requestMethod} ${it.requestURI.path}" })
+        answer(200, "{}")
+        assertEquals(Problem.NEEDS_UPDATE, problem { server.invite() }.problem)
+        answer(403)
+        assertEquals(Problem.WRONG_USER, problem { server.invite() }.problem)
     }
 }

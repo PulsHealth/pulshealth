@@ -100,6 +100,7 @@ fun Item(
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
+    detail: String? = null,
 ) = Row(
     modifier
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -109,7 +110,10 @@ fun Item(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     leading?.invoke()
-    Text(title, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
+    Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     if (value != null) Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (onClick != null) {
         Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

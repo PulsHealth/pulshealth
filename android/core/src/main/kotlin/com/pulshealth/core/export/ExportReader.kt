@@ -173,7 +173,8 @@ class ExportReader(
     private fun firstBucket(grid: BucketGrid, limit: Long?): Long? {
         val start = query.start ?: limit ?: return null
         val floor = grid.floor(start)
-        return if (limit != null && floor < limit) grid.floor(maxOf(limit, floor)).let { if (it < limit) grid.next(it) else it } else floor
+        val earliest = maxOf(limit ?: Long.MIN_VALUE, if (query.onlyWhole) start else Long.MIN_VALUE)
+        return if (floor < earliest) grid.floor(earliest).let { if (it < earliest) grid.next(it) else it } else floor
     }
 
     /**
