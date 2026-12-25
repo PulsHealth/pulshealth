@@ -1255,6 +1255,8 @@ def step_night() -> None:
         print(f"  hour {hour + 1}: arrived after {arrived} minutes, doze {doze}, bucket {bucket}, runs {new}", flush=True)
     if any(not run.startswith("periodic") for new in runs for run in new):
         raise SystemExit("something other than the hourly job synced")
+    # The seeder may read only while it is on screen.
+    shell("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
     compare(maps=True, waiting=True)
 
 
