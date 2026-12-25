@@ -24,8 +24,14 @@ enum class ExportRange(@StringRes val label: Int, @StringRes val title: Int) {
     CUSTOM(R.string.export_range_custom, R.string.export_range_custom),
 }
 
-/** One value per hour, day, week or month. */
-enum class Amount(val function: AggregateFunction, val unit: AggregateUnit, @StringRes val label: Int) {
+/** One value per hour, day, week or month. The ones many want come first. */
+enum class Amount(
+    val function: AggregateFunction,
+    val unit: AggregateUnit,
+    @StringRes val label: Int,
+    /** Offered at once; the others are under Custom. */
+    val isCommon: Boolean = true,
+) {
     DAILY_SUM(AggregateFunction.SUM, AggregateUnit.DAY, R.string.export_daily_sum),
     HOURLY_SUM(AggregateFunction.SUM, AggregateUnit.HOUR, R.string.export_hourly_sum),
     WEEKLY_SUM(AggregateFunction.SUM, AggregateUnit.WEEK, R.string.export_weekly_sum),
@@ -37,6 +43,15 @@ enum class Amount(val function: AggregateFunction, val unit: AggregateUnit, @Str
     DAILY_LATEST(AggregateFunction.LATEST, AggregateUnit.DAY, R.string.export_daily_latest),
     WEEKLY_AVERAGE(AggregateFunction.AVERAGE, AggregateUnit.WEEK, R.string.export_weekly_average),
     MONTHLY_AVERAGE(AggregateFunction.AVERAGE, AggregateUnit.MONTH, R.string.export_monthly_average),
+    HOURLY_MIN(AggregateFunction.MIN, AggregateUnit.HOUR, R.string.export_hourly_min, isCommon = false),
+    HOURLY_MAX(AggregateFunction.MAX, AggregateUnit.HOUR, R.string.export_hourly_max, isCommon = false),
+    HOURLY_LATEST(AggregateFunction.LATEST, AggregateUnit.HOUR, R.string.export_hourly_latest, isCommon = false),
+    WEEKLY_MIN(AggregateFunction.MIN, AggregateUnit.WEEK, R.string.export_weekly_min, isCommon = false),
+    WEEKLY_MAX(AggregateFunction.MAX, AggregateUnit.WEEK, R.string.export_weekly_max, isCommon = false),
+    WEEKLY_LATEST(AggregateFunction.LATEST, AggregateUnit.WEEK, R.string.export_weekly_latest, isCommon = false),
+    MONTHLY_MIN(AggregateFunction.MIN, AggregateUnit.MONTH, R.string.export_monthly_min, isCommon = false),
+    MONTHLY_MAX(AggregateFunction.MAX, AggregateUnit.MONTH, R.string.export_monthly_max, isCommon = false),
+    MONTHLY_LATEST(AggregateFunction.LATEST, AggregateUnit.MONTH, R.string.export_monthly_latest, isCommon = false),
     ;
 
     companion object {
@@ -49,6 +64,19 @@ enum class Amount(val function: AggregateFunction, val unit: AggregateUnit, @Str
         }
     }
 }
+
+/** Every number of these types, by what was chosen for each. */
+internal fun Map<RecordType, Set<Amount>>.series(): Set<AggregateSeries> = flatMapTo(LinkedHashSet()) { (type, amounts) ->
+    type.fields.filter { it.metric.unit != null }.flatMap { field ->
+        amounts.map { AggregateSeries(type.wire, field.name, it.function, it.unit) }
+    }
+}
+
+/** The same the other way round. */
+internal fun Set<AggregateSeries>.amounts(): Map<RecordType, Set<Amount>> =
+    groupBy { RecordType.named(it.type) }.mapNotNull { (type, all) ->
+        type?.let { it to all.mapNotNullTo(LinkedHashSet()) { one -> Amount.entries.find { it.function == one.function && it.unit == one.unit } } }
+    }.toMap()
 
 /** What the Export tab is about to export. Each launch starts with nothing chosen. */
 data class ExportDraft(
@@ -104,11 +132,7 @@ data class ExportDraft(
 
     private fun selection() = ExportSelection(
         types = types.mapTo(HashSet()) { it.wire },
-        aggregates = aggregates.flatMapTo(LinkedHashSet()) { (type, amounts) ->
-            type.fields.filter { it.metric.unit != null }.flatMap { field ->
-                amounts.map { AggregateSeries(type.wire, field.name, it.function, it.unit) }
-            }
-        },
+        aggregates = aggregates.series(),
         routes = routes && RecordType.WORKOUT in types,
         workoutDetails = workoutDetails && RecordType.WORKOUT in types,
     )

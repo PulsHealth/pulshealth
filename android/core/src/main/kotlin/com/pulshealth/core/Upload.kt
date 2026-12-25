@@ -1,6 +1,7 @@
 package com.pulshealth.core
 
 import java.io.ByteArrayOutputStream
+import java.time.LocalDate
 import java.util.UUID
 import java.util.zip.GZIPOutputStream
 import kotlinx.serialization.json.JsonArray
@@ -16,15 +17,29 @@ data class Sender(
     val timeZoneID: String,
 )
 
+/** What the person wrote about themselves. All of it can be empty. */
+data class Profile(
+    val name: String? = null,
+    val email: String? = null,
+    val dateOfBirth: LocalDate? = null,
+    val sex: Sex? = null,
+) {
+    enum class Sex(val wire: String) { FEMALE("female"), MALE("male"), OTHER("other") }
+}
+
 /** One `POST /v1/records` body, before encoding. */
 data class Upload(
     val records: List<HealthRecord> = emptyList(),
     val routes: List<WorkoutRoute> = emptyList(),
     val deletions: List<String> = emptyList(),
     val totals: List<DayTotal> = emptyList(),
+    val aggregates: List<AggregateValue> = emptyList(),
+    val profile: Profile? = null,
     val uploadID: String = UUID.randomUUID().toString(),
 ) {
-    val isEmpty get() = records.isEmpty() && routes.isEmpty() && deletions.isEmpty() && totals.isEmpty()
+    val isEmpty
+        get() = records.isEmpty() && routes.isEmpty() && deletions.isEmpty() && totals.isEmpty() &&
+            aggregates.isEmpty() && profile == null
 }
 
 /** The limits a server puts on one upload (`docs/protocol/records.md` 2.1). */
@@ -35,7 +50,7 @@ data class UploadLimits(
 )
 
 object UploadEncoder {
-    /** The body as NDJSON: the header, records, routes, totals, deletions. */
+    /** The body as NDJSON: the header, records, routes, totals, deletions, aggregates, profile. */
     fun encode(upload: Upload, sender: Sender, reason: String): String = buildString {
         line(
             obj(
@@ -53,12 +68,17 @@ object UploadEncoder {
                 "routeCount" to JsonPrimitive(upload.routes.size),
                 "totalCount" to JsonPrimitive(upload.totals.size),
                 "deletionCount" to JsonPrimitive(upload.deletions.size),
+                // Only a server that says so knows these two.
+                "aggregateCount" to upload.aggregates.size.takeIf { it > 0 }?.let(::JsonPrimitive),
+                "profileCount" to upload.profile?.let { JsonPrimitive(1) },
             ),
         )
         upload.records.forEach { line(obj("record" to encode(it))) }
         upload.routes.forEach { line(obj("route" to encode(it))) }
         upload.totals.forEach { line(obj("total" to encode(it))) }
         upload.deletions.forEach { line(obj("deleted" to obj("id" to JsonPrimitive(it)))) }
+        upload.aggregates.forEach { line(obj("aggregate" to encode(it))) }
+        upload.profile?.let { line(obj("profile" to encode(it))) }
     }
 
     fun gzip(text: String): ByteArray {
@@ -125,6 +145,24 @@ object UploadEncoder {
         "field" to JsonPrimitive(total.field),
         "date" to JsonPrimitive(total.date.toString()),
         "value" to (total.value?.let(::number) ?: JsonNull),
+    )
+
+    private fun encode(aggregate: AggregateValue) = obj(
+        "type" to JsonPrimitive(aggregate.series.type),
+        "field" to JsonPrimitive(aggregate.series.field),
+        "func" to JsonPrimitive(aggregate.series.function.wire),
+        "intervalValue" to JsonPrimitive(1),
+        "intervalUnit" to JsonPrimitive(aggregate.series.unit.wire),
+        "start" to JsonPrimitive(aggregate.start),
+        "end" to JsonPrimitive(aggregate.end),
+        "value" to (aggregate.value?.let(::number) ?: JsonNull),
+    )
+
+    private fun encode(profile: Profile) = obj(
+        "name" to JsonPrimitive(profile.name),
+        "email" to JsonPrimitive(profile.email),
+        "dateOfBirth" to JsonPrimitive(profile.dateOfBirth?.toString()),
+        "biologicalSex" to JsonPrimitive(profile.sex?.wire),
     )
 
     /** Whole numbers without a decimal point, as other senders write them. */

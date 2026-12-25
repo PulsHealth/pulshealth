@@ -79,7 +79,7 @@ class ExportPicturesTest(private val look: String) {
 
     @Test fun aggregates() {
         choose()
-        picture("33-export-aggregates") { AggregatesPicker(model) {} }
+        picture("33-export-aggregates") { AggregatesPicker(model.draft, {}, {}) }
     }
 
     @Test fun workouts() {

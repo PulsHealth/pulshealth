@@ -46,6 +46,10 @@ import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.access.openSystemUpdate
 import com.pulshealth.app.access.rememberHealthAccess
+import com.pulshealth.app.export.AggregatesPicker
+import com.pulshealth.app.export.ExportDraft
+import com.pulshealth.app.export.amounts
+import com.pulshealth.app.export.series
 import com.pulshealth.app.types.QuickChoices
 import com.pulshealth.app.types.TypePicker
 import com.pulshealth.app.types.rememberOfferedTypes
@@ -62,6 +66,8 @@ import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncProblem
 import com.pulshealth.sync.SyncState
+import com.pulshealth.sync.aggregateSeries
+import com.pulshealth.sync.key
 import java.net.URI
 import java.text.NumberFormat
 import java.time.Instant
@@ -76,17 +82,21 @@ fun ServerScreen(
     server: ServerState,
     onBack: () -> Unit,
     onSamples: () -> Unit,
+    onAggregates: () -> Unit,
     onActivity: () -> Unit,
+    onSettings: () -> Unit,
+    onType: (RecordType) -> Unit,
 ) {
     val id = server.server.id
     val types = server.server.types
-    val missing = types.filterTo(LinkedHashSet()) { it.wire !in state.access.types }
+    val wanted = server.server.typesToRead
+    val missing = wanted.filterTo(LinkedHashSet()) { it.wire !in state.access.types }
 
     fun sync() {
         app.scope.launch { app.sync.sync(SyncReason.MANUAL, only = id) }
     }
     val askAccess = rememberHealthAccess(onAnswer = ::sync)
-    val allow = { askAccess(types) }
+    val allow = { askAccess(wanted) }
 
     // Ends with the page, which the question about a map needs.
     val scope = rememberCoroutineScope()
@@ -105,7 +115,7 @@ fun ServerScreen(
         Status(
             state, server,
             onSync = ::sync,
-            onAllow = if (types.isNotEmpty() && missing.size == types.size) allow else null,
+            onAllow = if (wanted.isNotEmpty() && missing.size == wanted.size) allow else null,
             onResume = { app.scope.launch { app.sync.update(id) { it.copy(paused = false) }; app.sync.sync(SyncReason.MANUAL, id) } },
         )
 
@@ -114,14 +124,27 @@ fun ServerScreen(
                 stringResource(R.string.raw_samples),
                 value = pluralStringResource(R.plurals.types, types.size, types.size), onClick = onSamples,
             )
-            Line()
+            TypeRows(state, server, onType)
+        }
+        if (server.server.takesAggregates) {
+            val summed = server.server.aggregates.distinctBy { it.type }.size
+            Group {
+                Item(
+                    stringResource(R.string.export_aggregates),
+                    value = pluralStringResource(R.plurals.types, summed, summed), onClick = onAggregates,
+                )
+            }
+        }
+        Group {
             FirstDay(server.server) { from -> app.scope.launch { change(app, id) { it.copy(from = from) } } }
             Line()
             Item(stringResource(R.string.activity), onClick = onActivity)
+            Line()
+            Item(stringResource(R.string.connection_settings), onClick = onSettings)
         }
 
         val waiting = if (server.server.maps) server.waitingRoutes else emptyList()
-        if (missing.size < types.size &&
+        if (missing.size < wanted.size &&
             (missing.isNotEmpty() || !state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
             Group(stringResource(R.string.access)) {
@@ -209,6 +232,10 @@ private fun FirstDay(server: Server, onChange: (Long?) -> Unit) {
     ) { DatePicker(picker) }
 }
 
+/** Everything of which something is sent, whole or worked out. */
+private val Server.typesToRead: Set<RecordType>
+    get() = types + aggregates.mapNotNull { RecordType.named(it.type) }
+
 /** What this server gets. Nothing changes until Apply. */
 @Composable
 fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
@@ -247,17 +274,30 @@ fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
     }
 }
 
+/** The values this server gets, worked out on the phone. Nothing changes until Apply. */
 @Composable
-fun ActivityScreen(server: ServerState, onBack: () -> Unit) = Screen(stringResource(R.string.activity), onBack) {
-    if (server.runs.isEmpty()) {
-        Text(stringResource(R.string.activity_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        return@Screen
+internal fun ServerAggregatesScreen(app: PulsHealthApp, state: SyncState, server: ServerState, onBack: () -> Unit) {
+    val before = server.server.aggregates
+    // Kept by name, for when the phone is turned or the app is put aside.
+    var keys by rememberSaveable { mutableStateOf(before.map { it.key }) }
+    val chosen = keys.mapNotNullTo(LinkedHashSet(), ::aggregateSeries)
+
+    fun apply() {
+        app.scope.launch { change(app, server.server.id) { it.copy(aggregates = chosen) } }
+        onBack()
     }
-    Group {
-        server.runs.forEachIndexed { index, run ->
-            if (index > 0) Line()
-            Item(reason(run), value = "${result(run)} · ${ago(run.time)}")
-        }
+    val askAccess = rememberHealthAccess(onAnswer = ::apply)
+    AggregatesPicker(
+        ExportDraft(aggregates = chosen.amounts()), { draft -> keys = draft.aggregates.series().map { it.key } }, onBack,
+        match = server.server.types,
+    ) {
+        TextButton(
+            {
+                val types = (chosen - before).mapNotNull { RecordType.named(it.type) }.filterTo(LinkedHashSet()) { it.wire !in state.access.types }
+                if (types.isEmpty()) apply() else askAccess(types)
+            },
+            enabled = chosen != before,
+        ) { Text(stringResource(R.string.apply)) }
     }
 }
 
@@ -269,7 +309,6 @@ private fun Status(
     onAllow: (() -> Unit)?,
     onResume: () -> Unit,
 ) = Group {
-    val last = server.runs.firstOrNull()
     val paused = server.server.paused
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val failed = !server.syncing && !paused && onAllow == null && server.problem != null
@@ -284,7 +323,8 @@ private fun Status(
         if (sent > 0) {
             Text(pluralStringResource(R.plurals.sent, sent.toInt(), NumberFormat.getIntegerInstance().format(sent)), color = quiet)
         }
-        if (last != null && !server.syncing) Text(stringResource(R.string.last_sync, ago(last.time)), color = quiet)
+        val synced = server.syncedAt
+        if (synced != null && !server.syncing) Text(stringResource(R.string.last_sync, ago(synced)), color = quiet)
         if (server.syncing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
         MainButton(
             stringResource(
@@ -296,7 +336,7 @@ private fun Status(
             ),
             if (paused) onResume else onAllow ?: onSync,
             Modifier.padding(top = 12.dp),
-            enabled = state.healthConnect && !server.syncing && server.server.types.isNotEmpty(),
+            enabled = state.healthConnect && !server.syncing && server.server.typesToRead.isNotEmpty(),
         )
     }
 }
@@ -308,11 +348,14 @@ internal fun headline(state: SyncState, server: ServerState): String = stringRes
     when {
         !state.healthConnect -> R.string.health_connect_missing
         server.server.paused -> R.string.status_paused
-        server.syncing -> R.string.status_syncing
-        server.runs.isEmpty() || server.server.types.none { it.wire in state.access.types } -> R.string.status_ready
+        server.syncing -> if (server.isSendingHistory) R.string.status_history else R.string.status_syncing
+        server.runs.isEmpty() || server.server.typesToRead.none { it.wire in state.access.types } -> R.string.status_ready
         else -> server.problem?.text ?: R.string.status_current
     },
 )
+
+private val ServerState.isSendingHistory
+    get() = server.types.any { progress[it]?.historyComplete != true }
 
 private fun allowButton(@StringRes text: Int = R.string.allow, onAllow: () -> Unit): @Composable () -> Unit = {
     TextButton(onAllow) { Text(stringResource(text)) }
@@ -368,29 +411,9 @@ private fun Menu(app: PulsHealthApp, server: Server) {
     }
 }
 
-private fun ago(time: Long): String =
+internal fun ago(time: Long): String =
     DateUtils.getRelativeTimeSpanString(time, maxOf(time, System.currentTimeMillis()), DateUtils.MINUTE_IN_MILLIS)
         .toString()
-
-@Composable
-private fun reason(run: RunEntry) = stringResource(
-    when (run.reason) {
-        SyncReason.FOREGROUND.wire -> R.string.run_foreground
-        SyncReason.PERIODIC.wire -> R.string.run_periodic
-        else -> R.string.run_manual
-    },
-)
-
-@Composable
-private fun result(run: RunEntry): String {
-    SyncProblem.entries.find { it.name == run.problem }?.let { return stringResource(it.text) }
-    val parts = buildList {
-        if (run.sent > 0) add(pluralStringResource(R.plurals.run_sent, run.sent, run.sent))
-        if (run.deleted > 0) add(pluralStringResource(R.plurals.run_deleted, run.deleted, run.deleted))
-        if (run.maps > 0) add(pluralStringResource(R.plurals.run_maps, run.maps, run.maps))
-    }
-    return parts.joinToString(", ").ifEmpty { stringResource(R.string.run_nothing) }
-}
 
 val SyncProblem.text: Int
     get() = when (this) {

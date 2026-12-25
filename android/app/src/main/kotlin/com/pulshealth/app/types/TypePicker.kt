@@ -163,7 +163,13 @@ fun ColumnScope.TypePicker(
 
 /** The menu at the top of a page with a [TypePicker]. */
 @Composable
-fun QuickChoices(types: List<RecordType>, chosen: Set<RecordType>, onChange: (Set<RecordType>) -> Unit) {
+fun QuickChoices(
+    types: List<RecordType>,
+    chosen: Set<RecordType>,
+    onChange: (Set<RecordType>) -> Unit,
+    /** The Raw Samples of the same server, on its Aggregates page. */
+    match: Set<RecordType> = emptySet(),
+) {
     var open by remember { mutableStateOf(false) }
 
     @Composable
@@ -174,6 +180,7 @@ fun QuickChoices(types: List<RecordType>, chosen: Set<RecordType>, onChange: (Se
         Icon(painterResource(R.drawable.ic_more), stringResource(R.string.types_quick))
     }
     DropdownMenu(open, { open = false }) {
+        if (match.isNotEmpty()) choice(R.string.types_match, enabled = types.any { it in match && it !in chosen }) { chosen + types.filter { it in match } }
         choice(R.string.types_common_set) { chosen + types.filter { it in commonTypes } }
         choice(R.string.types_every) { chosen + types }
         choice(R.string.types_clear_all, enabled = types.any { it in chosen }) { chosen - types.toSet() }

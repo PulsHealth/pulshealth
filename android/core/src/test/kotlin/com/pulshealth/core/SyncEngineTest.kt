@@ -98,7 +98,8 @@ private class FakeServer : RecordsServer {
 
     var listsAtOnce = 1_000
 
-    override suspend fun requireRecords() = Unit
+    override suspend fun requireRecords() = features
+    var features = setOf("records", RecordsServer.AGGREGATES)
 
     override suspend fun recordIDs(type: String, from: Long, until: Long): Set<String> {
         check(until - from <= 35 * 86_400_000L)
@@ -311,6 +312,32 @@ class SyncEngineTest {
         server.problem = ServerException.Problem.UNREACHABLE
         source.put("run", 2.0, type = WORKOUT)
         assertFalse(WORKOUT in sync().types)
+    }
+
+    @Test
+    fun `one type can be synced alone, and its newest record is kept`() = runTest {
+        source.put("w1", 1.0, start = 100)
+        source.put("w2", 1.0, start = 300)
+        source.put("run", 1.0, type = WORKOUT)
+        assertEquals(setOf(WEIGHT), engine.sync(SyncReason.MANUAL, only = WEIGHT).types.keys)
+        assertEquals(setOf("w1", "w2"), server.stored.keys)
+        source.put("w3", 1.0, start = 200)
+        sync()
+        assertEquals(300L, store.progress(WEIGHT).newest)
+        assertSame()
+    }
+
+    @Test
+    fun `started over, everything is sent again and leftovers are deleted`() = runTest {
+        val now = System.currentTimeMillis()
+        repeat(12) { source.put("w$it", 1.0, start = now - it * 1_000) }
+        sync()
+        source.records -= "w4"
+        store.commit(WEIGHT, TypeProgress(compareBefore = 0))
+        val report = sync()
+        assertEquals(11, report.types.getValue(WEIGHT).sent)
+        assertEquals(1, report.deleted)
+        assertSame()
     }
 
     @Test

@@ -23,6 +23,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from zoneinfo import ZoneInfo
 
 ADB = os.environ.get("ADB", "adb")
@@ -182,6 +183,14 @@ def compare(maps: bool = False, waiting: bool = False) -> None:
     print(f"  the same {len(phone)} records on the phone and the server")
 
 
+def clear_app() -> None:
+    """As after installing. A link, even a broken one, passes the introduction; reminders are allowed, or the app would ask."""
+    shell(f"pm clear {APP}")
+    shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
+    shell(f"am start -a android.intent.action.VIEW -d 'puls://pair' {APP}")
+    wait_for("Your server")
+
+
 def open_app() -> None:
     shell(f"am start -n {APP}/.MainActivity")
 
@@ -189,11 +198,17 @@ def open_app() -> None:
 def open_server() -> None:
     """The server's page, from wherever the app is."""
     open_app()
-    end = time.time() + 60 * SLOW
+    end, scrolled = time.time() + 60 * SLOW, 0
     while time.time() < end:
         nodes = screen()
         if find("Sync Now|Allow Health Access", nodes):
             return
+        if scrolled < 3:
+            # It may be open already, further down.
+            shell("input swipe 500 700 500 1900 200")
+            scrolled += 1
+            time.sleep(1)
+            continue
         if find(r"10\.0\.2\.2", nodes):
             tap(r"10\.0\.2\.2", 5)
         elif find("Back", nodes):
@@ -209,6 +224,21 @@ def sync() -> None:
     wait_for_run("manual", tapping="Sync Now")
 
 
+def when_not_busy(run: Callable[[], None]) -> None:
+    """Android limits how often an app may read, and on 14 the steps before can use that up.
+    What was refused has to follow with a later sync."""
+    for _ in range(4):
+        try:
+            return run()
+        except SystemExit as problem:
+            if "HEALTH_CONNECT_BUSY" not in str(problem):
+                raise
+        print("  busy; again in 5 minutes")
+        time.sleep(300)
+        run = sync
+    raise SystemExit("Health Connect stayed busy")
+
+
 def wait_for_run(reason: str, seconds: float = 120, tapping: str | None = None) -> None:
     """Until the app logs the end of a run that went well.
 
@@ -220,7 +250,7 @@ def wait_for_run(reason: str, seconds: float = 120, tapping: str | None = None) 
                 print(f"  app: {run.strip()}")
             shell("logcat -c")
             if not found.group(1).strip().endswith("problem null"):
-                raise SystemExit("the sync failed")
+                raise SystemExit(f"the sync failed: {found.group(1).strip()}")
             return
         if tapping and time.time() - tapped > 8 * SLOW:
             tap(tapping)
@@ -233,7 +263,7 @@ def step_connect() -> None:
     link = "puls://pair?" + urllib.parse.urlencode(
         {"url": "http://10.0.2.2:8080", "token": os.environ["PULS_TOKEN"], "user": USER}, quote_via=urllib.parse.quote
     )
-    open_app()
+    clear_app()
     tap("Connections", 60)
     tap("Add a Connection")
     wait_for("Share with someone")
@@ -307,7 +337,6 @@ def step_changes() -> None:
 
 def step_killed() -> None:
     """A reinstalled app reads everything again; killed on the way, it still catches up."""
-    shell(f"pm clear {APP}")
     step_connect()
     grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY")
     shell(f"am force-stop {APP}")
@@ -454,6 +483,10 @@ def step_types() -> None:
     compare_totals()
 
 
+# How much later the sample lies on the phone than in its file.
+sample_shift = 0
+
+
 def step_sample() -> None:
     """Four weeks of an invented person, as a watch would leave them."""
     if not sample:
@@ -462,6 +495,8 @@ def step_sample() -> None:
     adb("push", str(sample), f"/sdcard/Android/data/{SEEDER}/files/sample.ndjson.gz")
     answer = seeded("sample", r"(\d+) records, shift (-?\d+), until (\d+)", 300)
     shift, until = int(answer.group(2)), int(answer.group(3))
+    global sample_shift
+    sample_shift = shift
     open_server()
     wait_for_run("manual", 600, tapping="Sync Now")
     records = [r["record"] for r in lines(sample) if "record" in r and r["record"]["end"] + shift <= until]
@@ -475,6 +510,87 @@ def step_sample() -> None:
     shell(f"am force-stop {APP}")
     sync()
     compare_totals()
+
+
+def step_aggregates() -> None:
+    """Values worked out on the phone, and the profile."""
+    if not sample:
+        print("  skipped: no --sample")
+        return
+    open_server()
+    scroll_to("Aggregates")
+    tap("Aggregates")
+    wait_for("Search data types")
+    tap_node(open_menu("Quick choices", "Match Raw Samples"))
+    time.sleep(1)
+    tap("Heart")
+    time.sleep(2)
+    picture("24-aggregates")
+    shell("logcat -c")
+    tap("Apply")
+    when_not_busy(lambda: wait_for_run("manual", 300))
+
+    day = 86_400_000
+    now = int(time.time() * 1000)
+    rows, offset = [], 0
+    while page := api("platform-aggregates", start=now - 45 * day, end=now, limit=500, offset=offset)["aggregates"]:
+        rows += page
+        offset += len(page)
+    print(f"  {len(rows)} values of {len({r['type'] for r in rows})} types")
+
+    # Sums are Health Connect's own, which the seeder asks for too.
+    seed("totals", 180)
+    totals = {
+        (r["type"], r["date"]): r["value"]
+        for r in map(json.loads, shell(f"cat /sdcard/Android/data/{SEEDER}/files/totals.jsonl").splitlines())
+    }
+    today = shell("date +%Y-%m-%d").strip()
+    wanted = {k: v for k, v in totals.items() if k[1] < today}
+    found = {(r["type"], r["date"]): r["value"] for r in rows if r["func"] == "sum" and r["type"] in {k[0] for k in wanted}}
+    differ = [k for k in wanted.keys() | found.keys() if not math.isclose(wanted.get(k, -1), found.get(k, -1), rel_tol=1e-6)]
+    if differ or not wanted:
+        raise SystemExit(f"{len(differ)} sums differ: {[(k, wanted.get(k), found.get(k)) for k in sorted(differ)[:8]]}")
+    print(f"  the same {len(wanted)} daily sums")
+
+    # The average of a day by the server's rule, from what was made up: the
+    # busiest device, and every five minutes count the same.
+    beats = [r["record"] for r in lines(sample) if "record" in r and r["record"]["type"] == "HeartRateRecord"]
+    averages = [r for r in rows if r["type"] == "HeartRateRecord" and r["func"] == "average" and r["end"] < now - day]
+    for row in averages:
+        streams: dict[str, list] = {}
+        for record in beats:
+            for _, start, _, value in record["readings"]:
+                if row["start"] <= start + sample_shift < row["end"]:
+                    streams.setdefault(json.dumps(record.get("device")), []).append((start + sample_shift, value))
+        if not streams:
+            continue
+        slots: dict[int, list] = {}
+        for start, value in max(streams.values(), key=len):
+            slots.setdefault(start // 300_000, []).append(value)
+        mean = sum(sum(v) / len(v) for v in slots.values()) / len(slots)
+        if not math.isclose(mean, row["value"], rel_tol=1e-6):
+            raise SystemExit(f"the average heart rate of {row['date']} is {row['value']}, not {mean}")
+    if len(averages) < 20:
+        raise SystemExit(f"only {len(averages)} daily averages of the heart rate")
+    print(f"  the same {len(averages)} average heart rates")
+    before = len(rows)
+    when_not_busy(sync)
+    if len(api("platform-aggregates", start=now - 45 * day, end=now, limit=500)["aggregates"]) != min(500, before):
+        raise SystemExit("a second sync changed the values")
+
+    tap("Settings")
+    tap("Profile")
+    tap("Name")
+    shell("input text Alex")
+    shell("input keyevent KEYCODE_BACK")
+    tap(r"10\.0\.2\.2|Home")
+    picture("25-profile")
+    shell("logcat -c")
+    tap("Save")
+    when_not_busy(lambda: wait_for_run("manual", 120))
+    if (name := api("profile").get("name")) != "Alex":
+        raise SystemExit(f"the server calls the person {name!r}")
+    print("  the profile arrived")
 
 
 def tap_in_row(row: str, button: str) -> None:
@@ -501,8 +617,10 @@ def step_maps() -> None:
     """Android itself asks about each map. A newer one also offers to allow all of them."""
     global all_maps
     open_server()
-    wait_for("Workout maps")
+    scroll_to("Workout maps")
     picture("5-access")
+    # A picture changes between light and dark, which can move the page.
+    scroll_to("Workout maps")
     tap_in_row("Workout maps", "Allow")
     time.sleep(5 * SLOW)
     show_screen()
@@ -516,8 +634,9 @@ def step_maps() -> None:
     for _ in range(5):
         time.sleep(5 * SLOW)
         sync()
-        scroll_to("Workout maps")
-        if not find("Workout maps", screen()):
+        try:
+            scroll_to("Workout maps")
+        except SystemExit:
             break
         all_maps = False
         tap_in_row("Workout maps", "Allow")
@@ -525,8 +644,6 @@ def step_maps() -> None:
         if question := find(".*this exercise route.*", nodes := screen()) and find("Allow this route|Allow", nodes):
             tap_node(question)
     print("  allowed:", "all at once" if all_maps else "one by one")
-    open_server()
-    wait_for("Sync Now")
     sync()
     compare(maps=True)
 
@@ -603,7 +720,7 @@ def step_signin() -> None:
     print("  browser:", shell("dumpsys package com.android.chrome | grep versionName").split() or "none")
     shell("echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
     shell("am set-debug-app --persistent com.android.chrome")
-    shell(f"pm clear {APP}")
+    clear_app()
     grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY")
 
     open_app()
@@ -698,7 +815,7 @@ def step_links() -> None:
     wait_for("Sent, and finished", 120)
     picture("13-copy-sent")
     tap("Done")
-    wait_for("Sent once")
+    wait_for("Connection history")
     picture("14-connections")
     wanted = {r for r in phone if midnight - 60 * 86_400_000 <= r[1] < midnight - 86_400_000}
     if (found := Receiver.of(once)) != wanted:
@@ -707,11 +824,12 @@ def step_links() -> None:
 
 
 def scroll_to(pattern: str) -> None:
-    for _ in range(5):
-        if find(pattern, screen()):
+    for _ in range(6):
+        if find(pattern, nodes := screen()):
             return
         shell("input swipe 500 1700 500 700 300")
         time.sleep(1)
+    raise SystemExit(f"no {pattern!r} further down; the screen has {[n['text'] for n in nodes if n['text']]}")
 
 
 def step_explore() -> None:
@@ -840,7 +958,6 @@ def step_pro() -> None:
 
 def step_sheet() -> None:
     """Android's own permission screens, as a person meets them the first time."""
-    shell(f"pm clear {APP}")
     step_connect()
     tap("Allow Health Access")
     wait_for("Your Health Data")
@@ -933,7 +1050,7 @@ def step_autodelete() -> None:
     print(f"  the server has {len(on_server())} of them; {'apps are not told' if len(on_server()) >= len(before) else 'apps are told'}")
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "calories", "background", "sheet", "dense", "autodelete"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "aggregates", "calories", "background", "sheet", "dense", "autodelete"]
 # Needs e2e/website.sh, and an emulator that nothing was synced from.
 ALONE = ["signin"]
 

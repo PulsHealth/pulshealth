@@ -47,6 +47,7 @@ import com.pulshealth.core.PairingCode
 import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
 import com.pulshealth.sync.HealthConnectSource
+import com.pulshealth.sync.Server
 import com.pulshealth.sync.SyncController
 import java.net.URI
 import kotlinx.coroutines.launch
@@ -72,6 +73,13 @@ class ConnectForm : ViewModel() {
         private set
     private var signingIn = false
     val host: String get() = URI(address.text.toString()).host.orEmpty()
+
+    /** The person changes a server that is there already, by a new token for the same address. */
+    fun edit(server: Server) {
+        clear()
+        address.setTextAndPlaceCursorAtEnd(server.url)
+        user.setTextAndPlaceCursorAtEnd(server.userID)
+    }
 
     fun startSignIn() {
         signingIn = true
@@ -155,8 +163,10 @@ class ConnectForm : ViewModel() {
         val name = if (signedIn) app.getString(R.string.pulshealth_server) else null
         viewModelScope.launch {
             val code = PairingCode(url, token.text.trim().toString(), userID)
-            val types = HealthConnectSource.offered(app).filterTo(LinkedHashSet()) { it in commonTypes }
-            val result = app.sync.connect(code, types, maps = true, from = null)
+            // A server that is there already keeps what it gets.
+            val known = app.sync.state.value.servers.map { it.server }.find { it.url == url && it.userID == userID }
+            val types = known?.types ?: HealthConnectSource.offered(app).filterTo(LinkedHashSet()) { it in commonTypes }
+            val result = app.sync.connect(code, types, known?.maps ?: true, from = null)
             connecting = false
             when (result) {
                 is SyncController.Connection.Failed -> error = result.problem.text
@@ -178,11 +188,15 @@ fun ConnectScreen(
     app: PulsHealthApp,
     form: ConnectForm,
     onBack: () -> Unit,
+    onScan: () -> Unit,
     onLink: (String) -> Unit,
     onConnected: (Long) -> Unit,
 ) {
     val clipboard = rememberClipboardText()
     Screen(stringResource(R.string.connect_title), onBack) {
+        if (LocalContext.current.hasCamera()) {
+            FilledTonalButton(onScan, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.scan_pairing)) }
+        }
         FilledTonalButton(
             onClick = { form.open(app, clipboard())?.takeIf { it != YOUR_SERVER }?.let(onLink) },
             Modifier.fillMaxWidth().heightIn(min = 52.dp),

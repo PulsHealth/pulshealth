@@ -56,6 +56,7 @@ import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.app.ui.SwitchItem
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.export.ExportException
 import com.pulshealth.core.export.ExportFormat
@@ -84,7 +85,7 @@ fun NavGraphBuilder.export(app: PulsHealthApp, nav: NavHostController) {
         }
     }
     composable(SAMPLES) { SamplesPicker(app.export, back) }
-    composable(AGGREGATES) { AggregatesPicker(app.export, back) }
+    composable(AGGREGATES) { AggregatesPicker(app.export.draft, { app.export.change { it } }, back) }
     composable(WORKOUTS) { WorkoutsScreen(app.export, back) }
     composable(OPTIONS) { OptionsScreen(app.export, back) }
     composable(DETAILS) {

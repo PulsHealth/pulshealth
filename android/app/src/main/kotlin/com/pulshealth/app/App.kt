@@ -54,7 +54,7 @@ fun NavHostController.open(tab: Tab) = navigate(tab.route) {
 
 /** [page] is where a link or Android itself wants to go. */
 @Composable
-fun App(app: PulsHealthApp, form: ConnectForm, page: String?, onPageOpened: () -> Unit) {
+fun App(app: PulsHealthApp, form: ConnectForm, page: String?, onPageOpened: () -> Unit, onIntroduction: () -> Unit) {
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     Scaffold(
@@ -82,13 +82,13 @@ fun App(app: PulsHealthApp, form: ConnectForm, page: String?, onPageOpened: () -
             navigation(Tab.EXPLORE.home, Tab.EXPLORE.route) { explore(app, nav) }
             navigation(Tab.EXPORT.home, Tab.EXPORT.route) { export(app, nav) }
             navigation(Tab.CONNECTIONS.home, Tab.CONNECTIONS.route) { connections(app, nav, form) }
-            navigation(Tab.SETTINGS.home, Tab.SETTINGS.route) { settings(app, nav) }
+            navigation(Tab.SETTINGS.home, Tab.SETTINGS.route) { settings(app, nav, onIntroduction) }
         }
     }
     LaunchedEffect(page) {
         if (page == null) return@LaunchedEffect
         nav.open(Tab.entries.first { page.startsWith("${it.route}/") })
-        nav.navigate(page) { launchSingleTop = true }
+        if (page.endsWith("/home")) nav.popBackStack(page, inclusive = false) else nav.navigate(page) { launchSingleTop = true }
         onPageOpened()
     }
 }
