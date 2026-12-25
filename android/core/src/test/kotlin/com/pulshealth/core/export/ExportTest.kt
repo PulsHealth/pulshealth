@@ -51,25 +51,6 @@ private const val MINUTE = 60_000L
 private const val HOUR = 60 * MINUTE
 private const val DAY = 24 * HOUR
 
-private object Vocabulary : ExportVocabulary {
-    private val metrics = mapOf(
-        HEART to mapOf("beatsPerMinute" to ExportMetric("heart_rate", "Heart rate", "count/min")),
-        STEPS to mapOf("count" to ExportMetric("steps", "Steps", "count", sums = true)),
-        WEIGHT to mapOf("weight" to ExportMetric("weight", "Weight", "kg")),
-        FAT to mapOf("percentage" to ExportMetric("body_fat", "Body fat", "%", scale = 0.01)),
-        SLEEP to mapOf("stage" to ExportMetric("sleep_stage", "Sleep stage", null, states = mapOf("asleep" to 2, "deep" to 5))),
-        PRESSURE to mapOf(
-            "systolic" to ExportMetric("blood_pressure_systolic", "Blood pressure, systolic", "mmHg"),
-            "diastolic" to ExportMetric("blood_pressure_diastolic", "Blood pressure, diastolic", "mmHg"),
-        ),
-        DISTANCE to mapOf("distance" to ExportMetric("distance", "Distance", "m", sums = true)),
-        ENERGY to mapOf("energy" to ExportMetric("active_energy", "Active calories", "kcal", sums = true)),
-    )
-
-    override fun metric(type: String, field: String) = metrics[type]?.get(field)
-    override fun typeName(type: String) = if (type == WORKOUT) "Workouts" else type
-}
-
 /** Health Connect in memory. */
 private class FakeSource(records: List<HealthRecord>) : ExportSource {
     val records = records.sortedBy { it.start }
@@ -137,7 +118,7 @@ class ExportTest {
         zipped: Boolean = false,
         progress: (ExportProgress) -> Unit = {},
     ) = ExportRun(
-        source, Vocabulary, ExportQuery(selection, start, end, zone, now),
+        source, ExportQuery(selection, start, end, zone, now),
         ExportFiles(File(folder.root, "one").also { it.mkdirs() }, format, csv, zipped, "1.0 (1)"),
         appName = { if (it == "com.watch") "Watch, Inc" else it }, onProgress = progress,
     ).run()

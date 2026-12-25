@@ -24,7 +24,6 @@ internal fun manifest(
     files: List<ExportedFile>,
     rows: Map<ExportDataset, Long>,
     batches: Int,
-    vocabulary: ExportVocabulary,
     outcome: ExportOutcome,
 ): String {
     val types = (query.selection.types + query.selection.aggregates.map { it.type }).sorted()
@@ -43,7 +42,7 @@ internal fun manifest(
             "aggregates",
             buildJsonArray {
                 query.selection.aggregates.map {
-                    val key = vocabulary.metric(it.type, it.field)?.key ?: "${it.type}.${it.field}"
+                    val key = field(it.type, it.field)?.metric?.key ?: "${it.type}.${it.field}"
                     "$key|${it.function.wire}|1|${it.unit.wire}|$ALL_DEVICES"
                 }.sorted().forEach { add(it) }
             },

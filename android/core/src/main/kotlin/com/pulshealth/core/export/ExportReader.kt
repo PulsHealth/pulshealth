@@ -1,5 +1,6 @@
 package com.pulshealth.core.export
 
+import com.pulshealth.core.DailyRule
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HealthRecord
 import com.pulshealth.core.HistoryPage
@@ -40,7 +41,6 @@ interface ExportSource {
  */
 class ExportReader(
     private val source: ExportSource,
-    private val vocabulary: ExportVocabulary,
     private val query: ExportQuery,
     private val destination: ExportDestination,
     private val onProgress: (ExportProgress) -> Unit = {},
@@ -93,8 +93,8 @@ class ExportReader(
         var missingMaps = 0
         read(type, start, end, if (wanted) ExportProgress.Phase.SAMPLES else ExportProgress.Phase.AGGREGATES) { page ->
             for (stat in stats) {
-                val metric = vocabulary.metric(type, stat.series.first().field) ?: continue
-                page.forEach { stat.stats.add(it.record, stat.series.first().field, metric::convert) }
+                val field = field(type, stat.series.first().field) ?: continue
+                page.forEach { stat.stats.add(it.record, field.name, field::convert) }
             }
             if (!wanted) return@read
             val chosen = page.filter { query.start == null || it.record.start >= query.start }
@@ -191,7 +191,7 @@ class ExportReader(
                     ?: return@attempt
                 for (series in all) {
                     val grid = BucketGrid(series.unit, query.zone)
-                    val metric = vocabulary.metric(type, series.field) ?: continue
+                    val field = field(type, series.field) ?: continue
                     var from = maxOf(firstBucket(grid, limit) ?: grid.floor(first), grid.floor(first))
                     val values = HashMap<Long, Double>()
                     while (true) {
@@ -200,7 +200,7 @@ class ExportReader(
                         val to = grid.next(starts.last())
                         report(ExportProgress.Phase.AGGREGATES, type)
                         patiently(type) { source.sums(type, series.field, series.unit, from, to) }
-                            .mapValuesTo(values) { metric.convert(it.value) }
+                            .mapValuesTo(values) { field.convert(it.value) }
                         from = to
                     }
                     writeBuckets(series, grid, null, values)
@@ -211,7 +211,7 @@ class ExportReader(
 
     /** From the first bucket with a value to the end; the empty ones between are rows too. */
     private suspend fun writeBuckets(series: AggregateSeries, grid: BucketGrid, from: Long?, values: Map<Long, Double>) {
-        val metric = vocabulary.metric(series.type, series.field) ?: return
+        val metric = field(series.type, series.field)?.metric ?: return
         val first = values.keys.minOrNull() ?: return
         for (starts in grid.starts(maxOf(first, from ?: first), end).chunked(5_000)) {
             currentCoroutineContext().ensureActive()
@@ -273,14 +273,14 @@ class ExportReader(
 
     private suspend fun close(workout: Workout, type: String, measured: HashMap<String, Measured>) {
         val all = measured.remove(workout.id)?.apps ?: return
-        val metricOf = all.values.flatMap { it.keys }.distinct().mapNotNull { field -> vocabulary.metric(type, field)?.let { field to it } }
-        for ((field, metric) in metricOf) {
-            val points = all[workout.app]?.get(field) ?: all.values.mapNotNull { it[field] }.maxBy { points ->
-                if (metric.sums) points.sumOf { it.second } else points.size.toDouble()
+        for (field in all.values.flatMap { it.keys }.distinct().mapNotNull { field(type, it) }) {
+            val sums = field.metric.daily == DailyRule.SUM
+            val points = all[workout.app]?.get(field.name) ?: all.values.mapNotNull { it[field.name] }.maxBy { points ->
+                if (sums) points.sumOf { it.second } else points.size.toDouble()
             }
-            val total = if (metric.sums) metric.convert(points.sumOf { it.second }) else null
-            val converted = if (metric.sums) emptyList() else points.sortedBy { it.first }.map { it.first to metric.convert(it.second) }
-            writing { destination.measurements(listOf(WorkoutMeasurement(workout.id, metric, total, converted))) }
+            val total = if (sums) field.convert(points.sumOf { it.second }) else null
+            val converted = if (sums) emptyList() else points.sortedBy { it.first }.map { it.first to field.convert(it.second) }
+            writing { destination.measurements(listOf(WorkoutMeasurement(workout.id, field.metric, total, converted))) }
         }
     }
 

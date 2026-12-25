@@ -1,6 +1,8 @@
 package com.pulshealth.core.export
 
+import com.pulshealth.core.Field
 import com.pulshealth.core.HealthRecord
+import com.pulshealth.core.Metric
 import com.pulshealth.core.Reading
 import com.pulshealth.core.ReadingValue
 import com.pulshealth.core.Sender
@@ -23,7 +25,7 @@ import kotlinx.serialization.json.put
 /** What was measured during one workout. */
 data class WorkoutMeasurement(
     val workoutID: String,
-    val metric: ExportMetric,
+    val metric: Metric,
     /** Distance and energy: one total. */
     val total: Double? = null,
     /** Everything else: each reading, when details were asked for. */
@@ -68,7 +70,7 @@ internal abstract class FileWriter : ExportDestination {
 }
 
 /** From the unit a record is read in to the metric's, without 57 % becoming 0.5700000000000001. */
-internal fun ExportMetric.convert(value: Double): Double =
+internal fun Field.convert(value: Double): Double =
     if (scale == 1.0 || !value.isFinite()) value
     else BigDecimal(value * scale).round(MathContext(15)).toDouble()
 
@@ -183,7 +185,6 @@ internal class CsvWriter(
     private val query: ExportQuery,
     private val files: ExportFiles,
     private val name: String,
-    private val vocabulary: ExportVocabulary,
     /** An app's name for its package, or the package when it has none. */
     private val appName: (String) -> String,
 ) : FileWriter() {
@@ -241,11 +242,12 @@ internal class CsvWriter(
     }
 
     private fun sample(record: HealthRecord, reading: Reading?, details: List<String>) {
-        val metric = when {
-            reading != null -> vocabulary.metric(record.type, reading.field)
-            record.type == SLEEP -> vocabulary.metric(record.type, "stage")
+        val field = when {
+            reading != null -> field(record.type, reading.field)
+            record.type == SLEEP -> field(record.type, "stage")
             else -> null
         }
+        val metric = field?.metric
         val state = when (val value = reading?.value) {
             is ReadingValue.State -> value.name
             // A night without stages is one of sleep, as on the server.
@@ -253,11 +255,11 @@ internal class CsvWriter(
             is ReadingValue.Number -> ""
         }
         val value = when (val value = reading?.value) {
-            is ReadingValue.Number -> CsvField.number(metric?.convert(value.value) ?: value.value)
+            is ReadingValue.Number -> CsvField.number(field?.convert(value.value) ?: value.value)
             else -> metric?.states?.get(state)?.toString().orEmpty()
         }
         val type = metric?.key ?: if (reading == null) record.type else "${record.type}.${reading.field}"
-        if (options.readableNames) names.getOrPut(type) { metric?.name ?: vocabulary.typeName(record.type) }
+        if (options.readableNames) names.getOrPut(type) { metric?.label ?: typeName(record.type) }
         write(
             ExportDataset.SAMPLES, type,
             buildList {
@@ -406,11 +408,11 @@ internal class CsvWriter(
         tables.getOrPut(key) { CsvTable(files.directory, "$name-$key", dataset, columns, options.rowsPerFile, type) }
 
     /** The key, whose name [readable] then knows. */
-    private fun name(metric: ExportMetric): String = metric.key.also { names.getOrPut(it, metric::name) }
+    private fun name(metric: Metric): String = metric.key.also { names.getOrPut(it, metric::label) }
 
     private fun readable(type: String): String = when {
         !options.readableNames -> type
-        type == WORKOUT -> vocabulary.typeName(SyncEngine.WORKOUT)
+        type == WORKOUT -> typeName(SyncEngine.WORKOUT)
         else -> names[type] ?: type
     }
 

@@ -1,6 +1,7 @@
 package com.pulshealth.core.export
 
 import com.pulshealth.core.HealthRecord
+import com.pulshealth.core.Metric
 import com.pulshealth.core.ReadingValue
 import java.time.DayOfWeek
 import java.time.Instant
@@ -12,7 +13,7 @@ import java.util.TreeMap
 
 /** One value of an [AggregateSeries]; null when there was nothing in that time. */
 data class AggregateBucket(
-    val metric: ExportMetric,
+    val metric: Metric,
     val function: AggregateFunction,
     val unit: AggregateUnit,
     val start: Long,

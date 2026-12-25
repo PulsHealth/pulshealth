@@ -17,7 +17,6 @@ import kotlinx.coroutines.ensureActive
 /** One export to files: reads, writes, adds the manifest and zips. */
 class ExportRun(
     private val source: ExportSource,
-    private val vocabulary: ExportVocabulary,
     private val query: ExportQuery,
     private val files: ExportFiles,
     private val appName: (String) -> String = { it },
@@ -37,14 +36,14 @@ class ExportRun(
     private suspend fun write(): ExportResult {
         val began = System.nanoTime()
         val writer = when (files.format) {
-            ExportFormat.CSV -> CsvWriter(query, files, name, vocabulary, appName)
+            ExportFormat.CSV -> CsvWriter(query, files, name, appName)
             else -> {
                 // An ID of this export's own: the files are not this phone's sync.
                 val sender = Sender(UUID.randomUUID().toString(), files.clientVersion, query.zone.id)
                 JsonWriter(files.directory, name, files.format, sender)
             }
         }
-        val outcome = ExportReader(source, vocabulary, query, writer, onProgress).read()
+        val outcome = ExportReader(source, query, writer, onProgress).read()
         report(ExportProgress.Phase.FINISHING, writer)
         val written = writing { writer.finish() }
         if (writer.rows.isEmpty()) {
@@ -53,7 +52,7 @@ class ExportRun(
         }
         val manifest = File(files.directory, "$name-manifest.json")
         val batches = (writer as? JsonWriter)?.batches ?: 0
-        writing { manifest.writeText(manifest(query, files, written, writer.rows, batches, vocabulary, outcome)) }
+        writing { manifest.writeText(manifest(query, files, written, writer.rows, batches, outcome)) }
         val all = written.map { it.file } + manifest
         val size = all.sumOf { it.length() }
         val zip = if (files.zipped) {

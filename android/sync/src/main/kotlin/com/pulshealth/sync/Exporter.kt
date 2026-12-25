@@ -24,7 +24,7 @@ import com.pulshealth.core.export.ExportQuery
 import com.pulshealth.core.export.ExportResult
 import com.pulshealth.core.export.ExportRun
 import com.pulshealth.core.export.ExportSource
-import com.pulshealth.core.export.ExportVocabulary
+import com.pulshealth.sync.HealthConnectSource.Companion.asking
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -40,7 +40,6 @@ import kotlinx.coroutines.withContext
 class Exporter(
     private val context: Context,
     private val onScreen: OnScreen,
-    private val vocabulary: ExportVocabulary,
     private val clientVersion: String,
 ) {
     /** A new source for each export, because it keeps the first answer about access. */
@@ -57,7 +56,7 @@ class Exporter(
         val directory = File(folder(context), UUID.randomUUID().toString()).apply { mkdirs() }
         val names = HashMap<String, String>()
         val result = ExportRun(
-            source(), vocabulary, query, ExportFiles(directory, format, csv, zipped, clientVersion),
+            source(), query, ExportFiles(directory, format, csv, zipped, clientVersion),
             appName = { names.getOrPut(it) { appName(it) } }, onProgress = onProgress,
         ).run()
         CleanUp.schedule(context)
@@ -123,7 +122,7 @@ private class HealthConnectExportSource(context: Context, private val onScreen: 
         val until = Instant.ofEpochMilli(end)
         val response = client.readRecords(
             ReadRecordsRequest(
-                recordType = recordClass(type),
+                recordType = HealthConnectSource.recordClass(type),
                 timeRangeFilter = if (start == null) TimeRangeFilter.before(until) else TimeRangeFilter.between(Instant.ofEpochMilli(start), until),
                 ascendingOrder = true,
                 pageSize = pageSize,

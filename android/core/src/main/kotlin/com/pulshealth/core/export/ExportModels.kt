@@ -1,5 +1,8 @@
 package com.pulshealth.core.export
 
+import com.pulshealth.core.Field
+import com.pulshealth.core.RecordType
+import com.pulshealth.core.SyncEngine
 import java.io.File
 import java.time.ZoneId
 
@@ -63,25 +66,15 @@ data class AggregateSeries(
     val unit: AggregateUnit = AggregateUnit.DAY,
 )
 
-/** What a field of a Health Connect type measures (`docs/protocol/metrics.json`). */
-data class ExportMetric(
-    val key: String,
-    val name: String,
-    val unit: String?,
-    /** From the unit a record is read in to [unit]. */
-    val scale: Double = 1.0,
-    /** The number behind each state's name; empty for a measurement. */
-    val states: Map<String, Int> = emptyMap(),
-    /** A day of it is a sum, as for steps, and not an average. */
-    val sums: Boolean = false,
-)
+internal fun field(type: String, name: String): Field? = RecordType.named(type)?.fields?.find { it.name == name }
 
-interface ExportVocabulary {
-    fun metric(type: String, field: String): ExportMetric?
-
-    /** The app's name for a Health Connect type. */
-    fun typeName(type: String): String
-}
+/** In the files, which are in English whatever the phone's language: "Heart rate", "Menstruation period". */
+internal fun typeName(type: String): String =
+    if (type == SyncEngine.WORKOUT) {
+        "Workouts"
+    } else {
+        type.removeSuffix("Record").replace(Regex("(?<=[a-z])[A-Z]")) { " " + it.value.lowercase() }
+    }
 
 data class ExportSelection(
     /** Health Connect's type names. */
