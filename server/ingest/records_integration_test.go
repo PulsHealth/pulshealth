@@ -74,6 +74,11 @@ func TestIntegration_Records(t *testing.T) {
 	night := fmt.Sprintf(`{"record":{"id":"night","type":"SleepSessionRecord","start":%d,"end":%d,"startOffset":3600,"modified":%d,"app":"com.example.watch","readings":[["stage",%d,%d,"deep"],["stage",%d,%d,"rem"]],"detail":{"title":"Night"}}}`,
 		old, old+7_200_000, old, old, old+3_600_000, old+3_600_000, old+7_200_000)
 
+	// Someone with only an Android phone: their calendar comes from it.
+	if _, err := admin.Exec(ctx, `INSERT INTO users (id, time_zone_auto_initialize) VALUES ($1, true)`, user); err != nil {
+		t.Fatal(err)
+	}
+
 	first := newUUID()
 	res := sendAs(first, recSteps("walk", old, old, "1200"), night)
 	expect("first", res, "added 2 revised 0 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 3 rejected 0")
@@ -81,6 +86,7 @@ func TestIntegration_Records(t *testing.T) {
 	expect("same upload again repeats its answer", res, "added 2 revised 0 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 3 rejected 0")
 	expect("same content in a new upload", send(recSteps("walk", old, old, "1200"), night),
 		"added 0 revised 0 unchanged 2 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 0 rejected 0")
+	value("calendar", "America/Los_Angeles", `SELECT time_zone FROM users WHERE id = $1`, user)
 	value("steps", "steps=1200", readings, user, "walk")
 
 	// Three-month-old readings are compressed; an edit must still replace them.

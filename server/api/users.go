@@ -22,6 +22,9 @@ type User struct {
 	// Epoch milliseconds of the most recent batch; null when nothing has
 	// ever been uploaded for this user.
 	LastSync *int64 `json:"lastSync"`
+	// The same for uploads from Android and other platforms. Apart, so that one
+	// phone still syncing never hides that the other has stopped.
+	LastRecordsSync *int64 `json:"lastRecordsSync"`
 	// Batches received, and the samples they declared (the sum of their
 	// sampleCount headers).
 	Batches         int64 `json:"batches"`
@@ -45,6 +48,7 @@ func (st *Store) Users(ctx context.Context) ([]User, error) {
 		SELECT u.id::text, u.name, u.email,
 		       (extract(epoch FROM u.created_at) * 1000)::bigint,
 		       (extract(epoch FROM b.last_sync) * 1000)::bigint,
+		       (extract(epoch FROM r.last_sync) * 1000)::bigint,
 		       COALESCE(b.batches, 0)::bigint,
 		       COALESCE(b.samples, 0)::bigint, puls_user_time_zone(u.id)
 		FROM users u
@@ -56,6 +60,11 @@ func (st *Store) Users(ctx context.Context) ([]User, error) {
 			FROM batches
 			GROUP BY user_id
 		) b ON b.user_id = u.id
+		LEFT JOIN (
+			SELECT user_id, max(received_at) AS last_sync
+			FROM record_uploads
+			GROUP BY user_id
+		) r ON r.user_id = u.id
 		ORDER BY u.created_at, u.id`)
 	if err != nil {
 		return nil, err
@@ -71,6 +80,7 @@ func (st *Store) Users(ctx context.Context) ([]User, error) {
 			&u.Email,
 			&u.CreatedAt,
 			&u.LastSync,
+			&u.LastRecordsSync,
 			&u.Batches,
 			&u.UploadedSamples,
 			&u.TimeZone,

@@ -199,7 +199,10 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
 - **Android data has a path and tables of its own** (`docs/protocol/records.md`,
   `server/ingest/records*.go`, `052_records.sql`, `server/api/records.go`). Its
   records are edited and deleted at the source, Apple's samples never are, so
-  neither ever enters the other's tables or log, and no answer adds them up. A
+  neither ever enters the other's tables or log, and no answer adds them up.
+  Each works alone: someone with only Android needs no iPhone data. Whatever
+  later combines them reads both, writes only tables of its own and can be
+  rebuilt; it never changes a source table. A
   record's UUID is made from user, store and the platform's ID (`recordUUID`,
   pinned by a test): changing how duplicates everything stored. Uploads of one
   store run in turn (its `data_stores` row is locked); a repeated `uploadID`

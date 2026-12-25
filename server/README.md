@@ -791,7 +791,7 @@ unless the query carries `user=<uuid>`. Naming anyone else needs
 default user. A non-UUID value is a `400`. Neither counts against the
 failed-authentication limit, and an unknown id reads as a user with no
 data. `GET /v1/users` lists every user (only the default with the gate off)
-with name, e-mail, `createdAt`, `lastSync`, `batches` and
+with name, e-mail, `createdAt`, `lastSync` (iPhone), `lastRecordsSync` (Android), `batches` and
 `uploadedSamples`, plus `default` and `multiUser` flags and `timeZone`, the
 user's reporting zone (falling back to `PULS_TIME_ZONE`). **Turning the gate
 on widens what the one `PULS_API_TOKEN` reads from one person to everyone

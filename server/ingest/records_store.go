@@ -160,6 +160,10 @@ func (st *Store) storeRecordsOnce(ctx context.Context, u *recordUpload, bodyByte
 		return earlier, err
 	}
 
+	if err := initializeTimeZone(ctx, tx, u.UserID, h.TimeZoneID); err != nil {
+		return nil, err
+	}
+
 	res := recordResult{Rejected: slices.Clone(u.Rejected)}
 	if res.Rejected == nil {
 		res.Rejected = []rejectedRecord{}

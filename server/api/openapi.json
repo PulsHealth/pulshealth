@@ -1833,7 +1833,15 @@
               "null"
             ],
             "format": "int64",
-            "description": "Epoch milliseconds of the most recent batch; null when nothing has been uploaded."
+            "description": "Epoch milliseconds of the most recent upload from an iPhone; null when there was none."
+          },
+          "lastRecordsSync": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The same for uploads from Android and other platforms."
           },
           "batches": {
             "type": "integer",

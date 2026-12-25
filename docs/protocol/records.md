@@ -10,6 +10,11 @@ readings, and a deletion names only an ID. This document describes a second
 upload path for such data. It changes nothing in the first one: an iPhone app
 never uses it, and Android data never enters the tables that hold Apple data.
 
+Either path works without the other: a server that has only ever seen this one
+stores, reads and exports the data in full. Whatever later combines both reads
+them, keeps its results in tables of its own that can be dropped and rebuilt,
+and never changes what a phone sent.
+
 ## 1. When a sender may use it
 
 `GET /v1/capabilities` lists `records` in `features`. A sender MUST check this
