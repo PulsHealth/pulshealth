@@ -2,6 +2,7 @@ package com.pulshealth.core
 
 import com.pulshealth.core.export.AggregateSeries
 import com.pulshealth.core.export.ExportSource
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -79,6 +80,9 @@ class SyncEngine(
 ) {
     /** The server wants one upload at a time from one phone, in order. */
     private val turn = Mutex()
+
+    /** When each type was last compared by [TypeRun.deleteUntold]; forgotten with the app, which costs one more. */
+    private val compared = HashMap<String, Instant>()
 
     /** [only] one type, or everything the server gets. */
     suspend fun sync(reason: SyncReason, only: String? = null): SyncReport = turn.withLock {
@@ -237,6 +241,7 @@ class SyncEngine(
             followChanges()
             if (!progress.historyComplete) readHistory()
             if (progress.compareBefore != null) deleteLeftOvers()
+            if (!source.tellsAllDeletions) deleteUntold()
             RecordType.named(type)?.totalField?.let { sendTotals(it.name) }
         }
 
@@ -318,10 +323,27 @@ class SyncEngine(
          */
         private suspend fun deleteLeftOvers() {
             val oldest = progress.readBackTo ?: Long.MAX_VALUE
+            val all = deleteGone(oldest, progress.compareBefore ?: return) { save(progress.copy(compareBefore = it)) }
+            if (all) save(progress.copy(compareBefore = null))
+        }
+
+        /**
+         * The same for the last days, again and again, where changes don't tell.
+         * Only so far back as the app can read under any permission it has now.
+         */
+        private suspend fun deleteUntold() {
+            val now = now()
+            val last = compared[type]?.let { Duration.between(it, now.toInstant()) }
+            if (reason != SyncReason.MANUAL && last != null && last < Duration.ofHours(1)) return
+            val readable = now.minusDays(READABLE_DAYS).toInstant().toEpochMilli()
+            if (deleteGone(maxOf(progress.readBackTo ?: return, readable), comparisonEnd()) {}) compared[type] = now.toInstant()
+        }
+
+        /** Newest first; everything after [reached] is done. False when the access ended on the way. */
+        private suspend fun deleteGone(oldest: Long, before: Long, reached: suspend (Long) -> Unit): Boolean {
+            var end = before
             var length = COMPARED_AT_ONCE
-            while (true) {
-                val end = progress.compareBefore ?: return
-                if (end <= oldest) return save(progress.copy(compareBefore = null))
+            while (end > oldest) {
                 val start = maxOf(oldest, end - length)
                 val left = try {
                     server.recordIDs(type, start, end).toMutableSet()
@@ -339,11 +361,13 @@ class SyncEngine(
                 }
                 for (some in left.chunked(LOOKED_UP_AT_ONCE)) {
                     val gone = some.filter { source.isGone(type, it) }
-                    if (type !in source.access().types) return
+                    if (type !in source.access().types) return false
                     send(emptyList(), gone) { it }
                 }
-                save(progress.copy(compareBefore = start))
+                end = start
+                reached(end)
             }
+            return true
         }
 
         /** Uploads one page and, once all of it is confirmed, saves [advance]. */

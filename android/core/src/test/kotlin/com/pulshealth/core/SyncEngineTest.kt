@@ -36,9 +36,11 @@ internal class FakeSource(private val pageSize: Int = 10) : RecordSource {
         log += type to id
     }
 
+    override var tellsAllDeletions = true
+
     fun delete(id: String) {
         records.remove(id)
-        log += typeOf.getValue(id) to id
+        if (tellsAllDeletions) log += typeOf.getValue(id) to id
     }
 
     override suspend fun access() = access
@@ -228,6 +230,28 @@ class SyncEngineTest {
         source.expired = true
         assertNull(sync().failure)
         assertSame()
+    }
+
+    @Test
+    fun `an older Health Connect does not tell of every deletion, so the last days are compared`() = runTest {
+        val day = 86_400_000L
+        var now = Instant.ofEpochMilli(100 * day).atZone(ZoneOffset.UTC)
+        val engine = SyncEngine(source, store, server, now = { now }) { Choice(setOf(WEIGHT)) }
+        source.tellsAllDeletions = false
+        for (age in listOf(1, 2, 3, 28, 40)) source.put("$age days", 70.0, start = (100 - age) * day)
+        engine.sync(SyncReason.FOREGROUND)
+        assertEquals(5, server.stored.size)
+
+        // What lies further back may not be readable, so it stays.
+        for (age in listOf(1, 28, 40)) source.delete("$age days")
+        engine.sync(SyncReason.FOREGROUND)
+        assertEquals(5, server.stored.size)
+        now = now.plusHours(1)
+        assertEquals(2, engine.sync(SyncReason.FOREGROUND).deleted)
+        assertEquals(setOf("2 days", "3 days", "40 days"), server.stored.keys.toSet())
+
+        source.delete("2 days")
+        assertEquals(1, engine.sync(SyncReason.MANUAL).deleted)
     }
 
     @Test

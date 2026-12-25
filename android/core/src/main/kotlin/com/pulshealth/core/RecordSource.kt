@@ -16,6 +16,9 @@ data class HealthAccess(
  * answers "nothing there" for "could not look".
  */
 interface RecordSource {
+    /** False for an older Health Connect, whose [changes] leave out what was deleted by the day or all at once. */
+    val tellsAllDeletions: Boolean get() = true
+
     suspend fun access(): HealthAccess
 
     /** A bookmark: [changes] from here reports whatever is written after now. */
