@@ -34,6 +34,7 @@ jobs:
         working-directory: android
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: exit 1
       - name: The list of types is the protocol's
         run: python3 ../scripts/gen-metrics-kotlin.py --check
       # The JDK and the Android SDK are part of GitHub's image; Gradle fetches
