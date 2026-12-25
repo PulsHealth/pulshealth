@@ -13,6 +13,8 @@ const client = vi.hoisted(() => ({ userAgent: "" }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": client.userAgent }) }));
 const lookups = vi.hoisted(() => ({ listSessions: vi.fn(), myDevices: vi.fn(), listConnectedApps: vi.fn() }));
 vi.mock("@/lib/viewer", () => viewer);
+const data = vi.hoisted(() => ({ platforms: { android: false, iphone: true } }));
+vi.mock("@/lib/queries", () => ({ getPlatforms: async () => data.platforms }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`redirect:${to}`);
@@ -54,6 +56,7 @@ beforeEach(() => {
   for (const fn of Object.values(lookups)) fn.mockReset();
   delete process.env.WEB_SIGNUPS;
   client.userAgent = "";
+  data.platforms = { android: false, iphone: true };
 });
 
 async function render(query: Record<string, string> = {}): Promise<string> {
@@ -127,4 +130,41 @@ it("returns directly to the app from the account page on an iPhone, for older ap
   const html = await render();
   expect(html).toContain('action="/api/auth/connect-iphone"');
   expect(html).toContain("return to PulsHealth");
+});
+
+describe("an Android phone", () => {
+  const ANDROID = "Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36";
+  const account = async (userAgent: string, platforms: typeof data.platforms) => {
+    client.userAgent = userAgent;
+    data.platforms = platforms;
+    viewer.currentSession.mockResolvedValue({ ...DEMO, demo: false, selfService: true, canDelete: true });
+    lookups.listSessions.mockResolvedValue([]);
+    lookups.myDevices.mockResolvedValue([]);
+    lookups.listConnectedApps.mockResolvedValue([]);
+    return render();
+  };
+
+  it("connects itself from its own browser and returns to the app", async () => {
+    const html = await account(ANDROID, { android: false, iphone: true });
+    expect(html).toContain('action="/api/auth/connect-android"');
+    expect(html).toContain("Connect this phone");
+    expect(html).not.toContain("iPhone");
+  });
+
+  it("is named on a computer only for someone who has one", async () => {
+    expect(await account("", { android: true, iphone: true })).not.toContain("iPhone");
+    const iphoneOnly = await account("", { android: false, iphone: true });
+    expect(iphoneOnly).toContain("Your iPhones");
+    expect(iphoneOnly).not.toContain("Android");
+  });
+
+  it("has a page of its own to connect from the app", async () => {
+    viewer.currentSession.mockResolvedValue({ ...DEMO, demo: false });
+    const { default: ConnectPage } = await import("@/app/connect/android/page");
+    const element = await ConnectPage({ searchParams: Promise.resolve({}) });
+    const html = renderToStaticMarkup(createElement(() => element));
+    expect(html).toContain('action="/api/auth/connect-android"');
+    expect(html).toContain('name="next" value="/connect/android"');
+    expect(html).not.toContain("iPhone");
+  });
 });

@@ -373,7 +373,10 @@ including an administrator or an account created with `make web-invite`.
 `/connect/iphone` is the app's focused connection page: after signing in
 (or using an existing browser session), **Connect this iPhone** posts once
 and returns the `puls://pair` callback directly to the app. The app reviews
-and tests the connection; **Apply** starts syncing. For older app versions, `/account` also returns directly on an iPhone;
+and tests the connection; **Apply** starts syncing. `/connect/android` is
+the same page for the Android app, and the account page speaks of phones only
+in an Android browser or to someone with Android data. For older app versions,
+`/account` also returns directly on an iPhone;
 on a desktop it provides the pairing link and QR code.
 
 Account deletion and purge cover approved sign-up users

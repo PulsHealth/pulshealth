@@ -203,11 +203,13 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("sign-up with approval (integration)", (
     expect((await admin.query("SELECT status FROM device_tokens WHERE id = $1", [minted.id])).rows[0].status).toBe("revoked");
   });
 
-  it("returns a session-scoped pairing callback directly to the app", async () => {
+  it.each(["iphone", "android"] as const)("returns a session-scoped pairing callback directly to the app (%s)", async (phone) => {
     process.env.WEB_INGEST_URL = "https://ingest.example.test";
-    const { POST } = await import("@/app/api/auth/connect-iphone/route");
+    const { POST } = phone === "iphone"
+      ? await import("@/app/api/auth/connect-iphone/route")
+      : await import("@/app/api/auth/connect-android/route");
     // Caller-supplied identities cannot change whose token is issued.
-    const response = await POST(post("/api/auth/connect-iphone", { name: "Connection flow", user: personUser }, { cookie: adminCookie }));
+    const response = await POST(post(`/api/auth/connect-${phone}`, { name: "Connection flow", user: personUser }, { cookie: adminCookie }));
     expect(response.status).toBe(303);
     expect(response.headers.get("cache-control")).toBe("no-store");
     const link = new URL(response.headers.get("location")!);

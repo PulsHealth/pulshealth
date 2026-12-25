@@ -20,6 +20,7 @@ export function isBarePage(pathname: string | null | undefined): boolean {
     || (pathname ?? "").startsWith("/reset-password/")
     || pathname === "/connect/account"
     || pathname === "/connect/iphone"
+    || pathname === "/connect/android"
     || pathname === "/oauth"
     || (pathname ?? "").startsWith("/oauth/");
 }

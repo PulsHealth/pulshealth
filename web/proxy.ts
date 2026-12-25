@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { decideAccounts, unauthenticatedAnswer } from "@/lib/accounts/policy";
+import { PHONES } from "@/lib/accounts/phones";
 import { isSameOriginRequest, isSecureRequest, publicOrigin } from "@/lib/accounts/request";
 import { findSession, SESSION_COOKIE, sessionCookieAttributes } from "@/lib/accounts/session";
 import { AUTH_REALM, authorize } from "@/lib/auth";
@@ -13,6 +14,10 @@ import { redirectOrigin } from "@/lib/oauth/validate";
 import { contentSecurityPolicy, newNonce } from "@/lib/securityHeaders";
 import { PATH_HEADER } from "@/lib/shell";
 import { safeReturnPath, USER_COOKIE, userCookieOptions } from "@/lib/viewer";
+
+// Whose forms end in a puls:// link.
+const PAIRING_PATHS = new Set(["/account", "/connect/account", "/api/auth/connect-account",
+  ...Object.values(PHONES).flatMap(({ page, route }) => [page, route])]);
 
 // The gate in front of every request, in all three modes (lib/mode.ts).
 //
@@ -68,7 +73,7 @@ export default async function proxy(request: NextRequest) {
   const formActions = consentTarget ? [consentTarget] : [];
   // The phone connection form returns to the fixed puls://pair callback.
   // Browsers apply form-action to the POST's redirect too.
-  if (viewerMode() === "accounts" && (pathname === "/connect/account" || pathname === "/api/auth/connect-account" || pathname === "/connect/iphone" || pathname === "/api/auth/connect-iphone" || pathname === "/account")) {
+  if (viewerMode() === "accounts" && PAIRING_PATHS.has(pathname)) {
     formActions.push("puls:");
   }
   const csp = contentSecurityPolicy(nonce, development, formActions);

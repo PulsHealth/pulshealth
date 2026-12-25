@@ -210,7 +210,7 @@ try {
   const pair = (port, env) => Promise.all([start(base, port, env), start(head, port + 1, env)]);
   const accounts = {
     DATABASE_URL: WEB_APP_DATABASE_URL, WEB_ACCOUNTS: "true", WEB_SIGNUPS: "true", TRUST_PROXY_HEADERS: "true",
-    WEB_PUBLIC_URL: "https://viewer.example", PULS_PUBLIC_INGEST_URL: "https://sync.example",
+    WEB_PUBLIC_URL: "https://viewer.example", WEB_INGEST_URL: "https://sync.example",
     WEB_BUSINESS: "true", WEB_BUSINESS_DATABASE_URL: BUSINESS_APP_DATABASE_URL, WEB_BUSINESS_SECRET: "made-up".repeat(6),
   };
   const https = { host: "viewer.example", "x-forwarded-proto": "https", "x-forwarded-for": "198.51.100.1" };

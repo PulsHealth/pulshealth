@@ -632,7 +632,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   Basic and open mode never mint one. All enabled personal accounts, including
   invited accounts and administrators, can pair their own iPhones. The app's
   `/connect/iphone` form POST returns the pairing callback directly; GET never
-  mints a token. The configured public demo cannot issue/list/revoke phone
+  mints a token. `/connect/android` is the same page for the Android app
+  (`lib/accounts/phones.ts`). The configured public demo cannot issue/list/revoke phone
   tokens, enforced also by operator-owned `auth.device_pairing_policy`
   (021/022; `WEB_DEMO_USER` passed to migrate and web). **Sign-up requests create nothing until an
   administrator approves** (`WEB_SIGNUPS`, `/signup` → `/admin`): no user, no
