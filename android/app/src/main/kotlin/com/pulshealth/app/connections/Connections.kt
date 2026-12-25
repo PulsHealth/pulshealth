@@ -43,6 +43,7 @@ import java.net.URI
 import kotlinx.coroutines.launch
 
 const val YOUR_SERVER = "connections/your-server"
+const val PULSHEALTH_SERVER = "connections/pulshealth-server"
 
 /** A setup or one-time link, held by [ConnectForm.review]. */
 const val REQUEST = "connections/request"
@@ -70,12 +71,19 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
             Group {
                 Item(stringResource(R.string.connect_title), onClick = { form.forgetError(); nav.navigate(YOUR_SERVER) })
                 Line()
+                Item(stringResource(R.string.pulshealth_server), onClick = { form.forgetError(); nav.navigate(PULSHEALTH_SERVER) })
+                Line()
                 Item(stringResource(R.string.share_title), onClick = { form.forgetError(); nav.navigate(SHARE) })
             }
         }
     }
     composable(YOUR_SERVER) {
         ConnectScreen(app, form, onBack = nav::popBackStack, onLink = nav::navigate, onConnected = connected)
+    }
+    composable(PULSHEALTH_SERVER) {
+        PulsHealthServerScreen(
+            app, form, onBack = nav::popBackStack, onOther = { nav.navigate(YOUR_SERVER) }, onConnected = connected,
+        )
     }
     composable(SHARE) {
         val clipboard = rememberClipboardText()

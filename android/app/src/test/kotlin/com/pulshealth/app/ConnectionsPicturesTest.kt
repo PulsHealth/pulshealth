@@ -13,10 +13,13 @@ import com.pulshealth.app.connections.ActivityScreen
 import com.pulshealth.app.connections.ConnectForm
 import com.pulshealth.app.connections.ConnectScreen
 import com.pulshealth.app.connections.ConnectionsScreen
+import com.pulshealth.app.connections.PULSHEALTH_SERVER
+import com.pulshealth.app.connections.PulsHealthServerScreen
 import com.pulshealth.app.connections.Review
 import com.pulshealth.app.connections.ReviewScreen
 import com.pulshealth.app.connections.SamplesScreen
 import com.pulshealth.app.connections.ServerScreen
+import com.pulshealth.app.connections.YOUR_SERVER
 import com.pulshealth.app.settings.ProScreen
 import com.pulshealth.app.types.commonTypes
 import com.pulshealth.app.ui.PulsTheme
@@ -30,6 +33,7 @@ import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncState
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,6 +104,22 @@ class ConnectionsPicturesTest(private val look: String) {
     @Test fun connect() {
         val form = ConnectForm()
         picture("06-your-server") { ConnectScreen(app, form, {}, {}, {}) }
+    }
+    @Test fun signIn() {
+        val form = ConnectForm()
+        picture("10-pulshealth-server") { PulsHealthServerScreen(app, form, {}, {}, {}) }
+    }
+    @Test fun signedIn() {
+        val form = ConnectForm()
+        form.startSignIn()
+        val code = "puls://pair?url=https%3A%2F%2Fsync.pulshealth.com&token=t&user=5ea4d000-0000-4000-8000-000000000001"
+        assertEquals(PULSHEALTH_SERVER, form.open(app, code))
+        picture("11-signed-in") { PulsHealthServerScreen(app, form, {}, {}, {}) }
+        // The same code from anywhere else, and another server's from the same page, show their address.
+        form.forgetSignIn()
+        assertEquals(YOUR_SERVER, form.open(app, code))
+        form.startSignIn()
+        assertEquals(YOUR_SERVER, form.open(app, code.replace("pulshealth.com", "pulshealth.com.example.org")))
     }
     @Test fun setupLink() = picture("07-setup-link") { ReviewScreen(app, state, review("pair"), {}, {}) }
     @Test fun oneTimeLink() = picture("08-one-time-link") { ReviewScreen(app, state, review("once"), {}, {}) }
