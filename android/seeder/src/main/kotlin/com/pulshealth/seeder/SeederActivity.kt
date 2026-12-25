@@ -24,7 +24,6 @@ import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
-import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.records.metadata.Device
@@ -313,7 +312,6 @@ class SeederActivity : ComponentActivity() {
             "WheelchairPushesRecord" to (WheelchairPushesRecord.COUNT_TOTAL to { (it as Long).toDouble() }),
             "ActiveCaloriesBurnedRecord" to
                 (ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL to { (it as Energy).inKilocalories }),
-            "TotalCaloriesBurnedRecord" to (TotalCaloriesBurnedRecord.ENERGY_TOTAL to { (it as Energy).inKilocalories }),
         )
         val lines = metrics.flatMap { (type, metric) ->
             (0L..40L).mapNotNull { before ->

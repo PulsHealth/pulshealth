@@ -111,7 +111,7 @@ For each type, `SyncEngine`:
    got after the server has confirmed each page;
 3. follows changes from the bookmark, and saves the next bookmark after the
    server has confirmed them;
-4. sends Health Connect's own total of each changed day, for the seven types
+4. sends Health Connect's own total of each changed day, for the six types
    where it counts once what a phone and a watch both measured (`DayTotals.kt`).
 
 What to keep when changing it:
