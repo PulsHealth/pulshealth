@@ -154,6 +154,9 @@ class HealthConnectSource(context: Context) : RecordSource {
         )
             .filter { !namesSources || it.result.dataOrigins.isNotEmpty() }
             .mapNotNull { day -> value(day.result)?.let { day.startTime.toLocalDate() to it } }
+            // Without sources, 0 can also mean that no app counts. No total is
+            // better then: the server adds up the records itself.
+            .filter { (_, total) -> namesSources || total > 0 }
             .toMap()
     }
 
