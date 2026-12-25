@@ -116,6 +116,8 @@ Differences:
 - **Card 4 shows the "PulsHealth Android" dashboard**, with daily steps where the
   App Store card has resting heart rate. That dashboard is part of the server
   update for Android (#559): release it before the listing goes live.
+  It is off until someone sets `GRAFANA_ANDROID=true` in `server/.env`, so the
+  Android setup help must say so.
 
 ## Release notes, first version
 
