@@ -113,9 +113,9 @@ Differences:
 - **Card 7, "Ask for data with a link", is left out:** the Android app can answer
   such a request but not make one.
 - Take the screens again from the final build before the submission.
-- **Card 4 waits for a dashboard.** The Grafana dashboards read only the Apple
-  tables so far. Without one for Android data, leave out this card and
-  "and Grafana dashboards" in the description.
+- **Card 4 shows the "PulsHealth Android" dashboard**, with daily steps where the
+  App Store card has resting heart rate. That dashboard is part of the server
+  update for Android (#559): release it before the listing goes live.
 
 ## Release notes, first version
 
