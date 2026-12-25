@@ -33,7 +33,8 @@ def metric(m: dict) -> str:
     return (
         f"    {constant(m['key'])}({m['id']}, {text(m['key'])}, {text(m['name'])}, {text(m['unit'])}, "
         f"DailyRule.{m['daily'].upper()}, MetricGroup.{m['group'].upper()}" + (f", mapOf({states})" if states else "")
-        + (f", apple = setOf({apple})" if apple else "") + "),"
+        + (f", apple = setOf({apple})" if apple else "")
+        + (", related = true" if any(a["relation"] == "related" for a in m.get("apple") or []) else "") + "),"
     )
 
 
@@ -79,6 +80,8 @@ def render() -> str:
         "    val states: Map<String, Int> = emptyMap(),",
         "    /** Apple Health's names for the same measurement, or for its nearest one. */",
         "    val apple: Set<String> = emptySet(),",
+        "    /** Apple's are only the nearest: a value of one is not a value of the other. */",
+        "    val related: Boolean = false,",
         ") {",
         *(metric(m) for m in source["metrics"]),
         "}",

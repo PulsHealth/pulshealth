@@ -1,10 +1,20 @@
 package com.pulshealth.core
 
 import com.pulshealth.core.export.AggregateUnit
-import java.net.URI
+import com.pulshealth.core.sharing.Enrollment
+import com.pulshealth.core.sharing.SharedLink
+import com.pulshealth.core.sharing.SharedMetric
+import com.pulshealth.core.sharing.SharedRequest
+import com.pulshealth.core.sharing.SharingAccount
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -40,7 +50,7 @@ class SignIn(val state: String, val verifier: String) {
 }
 
 /** What a signed-in person can do on the PulsHealth server. Its session is not a sync token, and sends no data. */
-class Account(private val site: String) {
+class Account(val site: String) {
     private val server = JsonServer(site)
 
     /** The session is over, or was never there: sign in again. */
@@ -102,6 +112,57 @@ class Account(private val site: String) {
         return "$site/collect/$id#$invite"
     }
 
+    /** What a request asks for, without telling who wants to know. Null when it is closed, or the link was replaced. */
+    suspend fun open(link: SharedLink): SharedRequest? {
+        val headers = link.invite?.let { mapOf("X-Collection-Invite" to it) }.orEmpty()
+        val answer = server.ask("GET", "api/sharing?id=${link.id}", headers = headers)
+        if (!answer.ok) throw Refused(answer.error)
+        return read(ListSerializer(SharedRequest.serializer()), answer.json["result"]).firstOrNull()
+    }
+
+    /** Everything this account said yes to, from any phone. */
+    suspend fun enrollments(session: String): List<Enrollment> {
+        val result = command(session, buildJsonObject { put("action", "list") })["result"] as? JsonObject
+        return read(ListSerializer(Enrollment.serializer()), result?.get("enrollments"))
+    }
+
+    /** Says yes to [metrics] of [request], under the very dates that were shown. */
+    suspend fun join(session: String, link: SharedLink, request: SharedRequest, metrics: List<SharedMetric>): SharingAccount.Granted =
+        granted(
+            command(
+                session,
+                buildJsonObject {
+                    put("action", "join")
+                    put("id", request.id)
+                    put("invite", link.invite)
+                    put("accepted", true)
+                    put("version", request.version)
+                    put("metrics", json.encodeToJsonElement(ListSerializer(SharedMetric.serializer()), metrics))
+                    request.startAt?.let { put("startAt", it) }
+                    request.endAt?.let { put("endAt", it) }
+                },
+            ),
+        )
+
+    /** `pause`, `resume`, `stop`, `finish`, or `credential` for a phone that takes over. */
+    suspend fun change(session: String, id: String, action: String): SharingAccount.Granted =
+        granted(command(session, buildJsonObject { put("action", action); put("id", id) }))
+
+    /** Also stops it. Whoever asked confirms that it is deleted. */
+    suspend fun requestDeletion(session: String, id: String): Enrollment = granted(
+        command(session, buildJsonObject { put("action", "request-deletion"); put("id", id); put("withdraw", true) }),
+    ).enrollment
+
+    private fun granted(answer: JsonObject) = SharingAccount.Granted(
+        read(Enrollment.serializer(), answer["result"]), (answer["token"] as? JsonPrimitive)?.contentOrNull,
+    )
+
+    private fun <T> read(reads: DeserializationStrategy<T>, from: JsonElement?): T = try {
+        json.decodeFromJsonElement(reads, from ?: JsonNull)
+    } catch (e: SerializationException) {
+        throw ServerException(ServerException.Problem.NEEDS_UPDATE, cause = e)
+    }
+
     private suspend fun command(session: String, body: JsonObject): JsonObject {
         val answer = server.ask("POST", "api/native/collections", session, body.toString())
         if (answer.status == 401) throw SignedOut()
@@ -114,6 +175,8 @@ class Account(private val site: String) {
     }
 
     companion object {
+        private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
         /** The last moment the service knows, which every app shows as no end. */
         const val NO_END = 253_402_300_799_999
         const val NO_RETENTION = 36_500
