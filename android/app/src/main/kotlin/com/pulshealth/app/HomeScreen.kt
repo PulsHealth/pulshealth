@@ -4,6 +4,7 @@ import android.content.Intent
 import android.health.connect.HealthConnectManager
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +50,7 @@ import java.text.NumberFormat
 import kotlinx.coroutines.launch
 
 @Composable
-fun HomeScreen(app: PulsHealthApp, state: SyncState, onPrivacy: () -> Unit) {
+fun HomeScreen(app: PulsHealthApp, state: SyncState, onPage: (Page) -> Unit) {
     val context = LocalContext.current
     val missing = RecordType.entries.filter { it.wire !in state.access.types }
 
@@ -86,7 +87,7 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPrivacy: () -> Unit) {
         }
     }
 
-    Screen(stringResource(R.string.app_name), actions = { Menu(app, onPrivacy) }) {
+    Screen(stringResource(R.string.app_name), actions = { Menu(app, onPage) }) {
         Status(state, onSync = ::sync, onAllow = if (missing.size == RecordType.entries.size) allow else null)
 
         Group(stringResource(R.string.data)) {
@@ -95,7 +96,7 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPrivacy: () -> Unit) {
                 val sent = state.progress[type]?.recordsSent ?: 0
                 val name = stringResource(if (type == RecordType.WEIGHT) R.string.type_weight else R.string.type_workouts)
                 if (type in missing) {
-                    Item(name, stringResource(R.string.no_access), if (missing.size == 1) allow else null)
+                    Item(name, stringResource(R.string.no_access), onAllow = if (missing.size == 1) allow else null)
                 } else {
                     val count = NumberFormat.getIntegerInstance().format(sent)
                     Item(name, pluralStringResource(R.plurals.sent, sent.toInt(), count))
@@ -108,18 +109,23 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPrivacy: () -> Unit) {
             (!state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
             Group(stringResource(R.string.access)) {
-                if (!state.access.background) Item(stringResource(R.string.access_background), null, allow)
-                if (!state.access.history) Item(stringResource(R.string.access_history), null, allow)
+                if (!state.access.background) Item(stringResource(R.string.access_background), null, onAllow = allow)
+                if (!state.access.history) Item(stringResource(R.string.access_history), null, onAllow = allow)
                 if (waiting.isNotEmpty()) {
                     Item(
                         stringResource(R.string.access_maps),
                         pluralStringResource(R.plurals.maps_waiting, waiting.size, waiting.size),
-                    ) {
-                        askedRoute = waiting.first()
-                        route.launch(waiting.first())
-                    }
+                        onAllow = {
+                            askedRoute = waiting.first()
+                            route.launch(waiting.first())
+                        },
+                    )
                 }
             }
+        }
+
+        Group {
+            Item(stringResource(R.string.pro), freeText(), modifier = Modifier.clickable { onPage(Page.PRO) })
         }
 
         if (state.runs.isNotEmpty()) {
@@ -169,8 +175,13 @@ private fun Status(state: SyncState, onSync: () -> Unit, onAllow: (() -> Unit)?)
 }
 
 @Composable
-private fun Item(title: String, value: String?, onAllow: (() -> Unit)? = null) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = if (onAllow == null) 16.dp else 4.dp),
+private fun Item(
+    title: String,
+    value: String?,
+    modifier: Modifier = Modifier,
+    onAllow: (() -> Unit)? = null,
+) = Row(
+    modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = if (onAllow == null) 16.dp else 4.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -180,12 +191,12 @@ private fun Item(title: String, value: String?, onAllow: (() -> Unit)? = null) =
 }
 
 @Composable
-private fun Menu(app: PulsHealthApp, onPrivacy: () -> Unit) {
+private fun Menu(app: PulsHealthApp, onPage: (Page) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var asks by rememberSaveable { mutableStateOf(false) }
     IconButton({ open = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
     DropdownMenu(open, { open = false }) {
-        DropdownMenuItem({ Text(stringResource(R.string.privacy)) }, { open = false; onPrivacy() })
+        DropdownMenuItem({ Text(stringResource(R.string.privacy)) }, { open = false; onPage(Page.PRIVACY) })
         DropdownMenuItem({ Text(stringResource(R.string.disconnect)) }, { open = false; asks = true })
     }
     if (asks) {

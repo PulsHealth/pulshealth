@@ -82,6 +82,26 @@
     <string name="disconnect_title">Disconnect this server?</string>
     <string name="disconnect_text">Your phone stops sending. What the server already has stays there.</string>
 
+    <string name="pro">PulsHealth Pro</string>
+    <string name="pro_free">Free for now</string>
+    <string name="pro_free_until">Free until %1$s</string>
+    <string name="pro_free_detail">Everything is included. You pay only if you choose a plan later.</string>
+    <string name="pro_included">Included</string>
+    <string name="pro_history">Every year, not just 30 days</string>
+    <string name="pro_history_detail">Sync your full history</string>
+    <string name="pro_types">Every data type</string>
+    <string name="pro_types_detail">Sync as many as you like</string>
+    <string name="pro_future">Every future app feature</string>
+    <string name="pro_future_detail">Hosting is sold separately</string>
+    <string name="pro_plans">Plans</string>
+    <string name="pro_yearly">Yearly</string>
+    <string name="pro_yearly_detail">$1.00/month, billed yearly</string>
+    <string name="pro_save">Save 50%%</string>
+    <string name="pro_lifetime">Lifetime</string>
+    <string name="pro_lifetime_detail">Pay once, yours forever</string>
+    <string name="pro_monthly">Monthly</string>
+    <string name="pro_monthly_detail">Cancel anytime</string>
+
     <string name="privacy">Privacy</string>
     <string name="privacy_what">PulsHealth reads the data you allow and sends it to the server you connect, and to nobody else.</string>
     <string name="privacy_maps">A workout’s map is sent only if you allow it.</string>

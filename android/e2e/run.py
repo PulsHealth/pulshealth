@@ -238,6 +238,10 @@ def step_maps() -> None:
     sync()
     compare(maps=True)
     picture("5-maps")
+    tap("PulsHealth Pro")
+    wait_for("Plans")
+    picture("6-pro")
+    shell("input keyevent BACK")
 
 
 def step_background() -> None:

@@ -31,22 +31,28 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
+/** What opens over the first screen. */
+enum class Page { PRO, PRIVACY }
+
 @Composable
 fun App(
     app: PulsHealthApp,
     form: ConnectForm,
-    showsPrivacy: Boolean,
-    onPrivacy: (Boolean) -> Unit,
+    page: Page?,
+    onPage: (Page?) -> Unit,
 ) {
     val state by app.sync.state.collectAsState()
     when {
-        showsPrivacy -> {
-            BackHandler { onPrivacy(false) }
-            PrivacyScreen(onBack = { onPrivacy(false) })
+        page != null -> {
+            BackHandler { onPage(null) }
+            when (page) {
+                Page.PRO -> ProScreen(onBack = { onPage(null) })
+                Page.PRIVACY -> PrivacyScreen(onBack = { onPage(null) })
+            }
         }
         !state.loaded -> Unit
         state.server == null || form.isOpen -> ConnectScreen(app, form, canClose = state.server != null)
-        else -> HomeScreen(app, state, onPrivacy = { onPrivacy(true) })
+        else -> HomeScreen(app, state, onPage)
     }
 }
 

@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as PulsHealthApp
 
     private val form by viewModels<ConnectForm>()
-    private var showsPrivacy by mutableStateOf(false)
+    private var page by mutableStateOf<Page?>(null)
     private var openedAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,11 +24,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
+        else page = savedInstanceState.getString(PAGE)?.let(Page::valueOf)
         setContent {
             PulsTheme {
-                App(app, form, showsPrivacy, onPrivacy = { showsPrivacy = it })
+                App(app, form, page, onPage = { page = it })
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(PAGE, page?.name)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -39,7 +45,7 @@ class MainActivity : ComponentActivity() {
     private fun read(intent: Intent) {
         // A pairing link only fills in the form.
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(form::open)
-        showsPrivacy = intent.action == Intent.ACTION_VIEW_PERMISSION_USAGE
+        page = if (intent.action == Intent.ACTION_VIEW_PERMISSION_USAGE) Page.PRIVACY else null
     }
 
     override fun onStart() {
@@ -54,5 +60,9 @@ class MainActivity : ComponentActivity() {
                 app.sync.sync(SyncReason.FOREGROUND)
             }
         }
+    }
+
+    private companion object {
+        const val PAGE = "page"
     }
 }
