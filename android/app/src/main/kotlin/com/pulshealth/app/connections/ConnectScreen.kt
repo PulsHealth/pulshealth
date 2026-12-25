@@ -31,13 +31,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pulshealth.app.BuildConfig
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.PairingCode
+import com.pulshealth.core.RecordType
 import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
+import com.pulshealth.sync.SyncController
 import kotlinx.coroutines.launch
 
 /** The one user of a server that has no others, in every PulsHealth server and app. */
@@ -57,7 +60,7 @@ class ConnectForm : ViewModel() {
         private set
 
     fun fill(text: String) {
-        when (val result = PairingCode.parse(text)) {
+        when (val result = PairingCode.parse(text, BuildConfig.PLAIN_HTTP)) {
             is PairingCode.Result.Valid -> {
                 address.setTextAndPlaceCursorAtEnd(result.code.serverURL)
                 token.setTextAndPlaceCursorAtEnd(result.code.token)
@@ -75,8 +78,8 @@ class ConnectForm : ViewModel() {
         error = null
     }
 
-    fun connect(app: PulsHealthApp, onConnected: () -> Unit) {
-        val url = when (val result = ServerAddress.validate(address.text.toString())) {
+    fun connect(app: PulsHealthApp, onConnected: (Long) -> Unit) {
+        val url = when (val result = ServerAddress.validate(address.text.toString(), BuildConfig.PLAIN_HTTP)) {
             is ServerAddress.Result.Valid -> result.url
             is ServerAddress.Result.Invalid -> {
                 error = message(result.reason)
@@ -91,23 +94,25 @@ class ConnectForm : ViewModel() {
         error = null
         connecting = true
         viewModelScope.launch {
-            val problem = app.sync.connect(PairingCode(url, token.text.trim().toString(), userID))
+            val code = PairingCode(url, token.text.trim().toString(), userID)
+            val result = app.sync.connect(code, RecordType.entries.toSet())
             connecting = false
-            if (problem != null) {
-                error = problem.text
-                return@launch
-            }
-            clear()
-            onConnected()
-            if (app.sync.state.value.access.types.isNotEmpty()) {
-                app.scope.launch { app.sync.sync(SyncReason.MANUAL) }
+            when (result) {
+                is SyncController.Connection.Failed -> error = result.problem.text
+                is SyncController.Connection.Made -> {
+                    clear()
+                    onConnected(result.server)
+                    if (app.sync.state.value.access.types.isNotEmpty()) {
+                        app.scope.launch { app.sync.sync(SyncReason.MANUAL, only = result.server) }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun ConnectScreen(app: PulsHealthApp, form: ConnectForm, onBack: () -> Unit, onConnected: () -> Unit) {
+fun ConnectScreen(app: PulsHealthApp, form: ConnectForm, onBack: () -> Unit, onConnected: (Long) -> Unit) {
     val context = LocalContext.current
     Screen(stringResource(R.string.connect_title), onBack) {
         FilledTonalButton(
@@ -156,6 +161,7 @@ private fun message(failure: PairingCode.Failure): Int = when (failure) {
     PairingCode.Failure.NOT_A_PAIRING_CODE -> R.string.connect_nothing
     PairingCode.Failure.INCOMPLETE -> R.string.connect_incomplete
     PairingCode.Failure.BAD_ADDRESS -> R.string.connect_bad_address
+    PairingCode.Failure.NOT_ENCRYPTED -> R.string.connect_not_encrypted
     PairingCode.Failure.BAD_USER -> R.string.connect_bad_user
     PairingCode.Failure.ONE_TIME_LINK -> R.string.connect_once
     PairingCode.Failure.SETUP_LINK -> R.string.connect_setup

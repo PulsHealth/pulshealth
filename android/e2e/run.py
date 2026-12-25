@@ -299,6 +299,9 @@ def step_sheet() -> None:
     shell(f"pm clear {APP}")
     step_connect()
     tap("Allow Health Access")
+    wait_for("Your Health Data")
+    picture("8-before-the-sheet")
+    tap("Continue")
     for number in range(1, 4):
         time.sleep(5 * SLOW)
         nodes = screen()

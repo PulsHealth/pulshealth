@@ -45,6 +45,8 @@ class SyncEngine(
     private val store: SyncStore,
     private val server: RecordsServer,
     private val limits: UploadLimits = UploadLimits(),
+    /** Asked before every upload: the person can pause, or switch a type off, during a run. */
+    private val maySend: suspend (type: String) -> Boolean = { true },
 ) {
     /** The server wants one upload at a time from one phone, in order. */
     private val turn = Mutex()
@@ -65,6 +67,8 @@ class SyncEngine(
                     run.sync()
                 } catch (e: CancellationException) {
                     throw e
+                } catch (_: SwitchedOff) {
+                    // What was confirmed until now is saved.
                 } catch (e: Exception) {
                     run.outcome = run.outcome.copy(failure = e)
                     // One type can be refused, or unreadable, on its own. A
@@ -103,6 +107,7 @@ class SyncEngine(
     private suspend fun sendWaitingRoutes(reason: SyncReason): Int {
         var sent = 0
         for (id in store.waitingRoutes()) {
+            if (!maySend(WORKOUT)) break
             when (val answer = source.route(id)) {
                 is RouteAnswer.Available -> {
                     if (answer.route.points.isNotEmpty()) {
@@ -117,6 +122,8 @@ class SyncEngine(
         }
         return sent
     }
+
+    private class SwitchedOff : Exception()
 
     private inner class TypeRun(
         private val type: String,
@@ -202,6 +209,7 @@ class SyncEngine(
                 .filter { it.points.isNotEmpty() }
             val rejected = mutableListOf<RejectedRecord>()
             for (upload in splitIntoUploads(records.map { it.record }, routes, deletions, limits)) {
+                if (!maySend(type)) throw SwitchedOff()
                 rejected += server.send(upload, reason.wire).rejected
             }
             store.commit(

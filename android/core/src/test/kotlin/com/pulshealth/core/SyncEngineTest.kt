@@ -251,4 +251,19 @@ class SyncEngineTest {
         assertEquals(route, server.routes["run"])
         assertEquals(1, server.uploads.size)
     }
+
+    @Test
+    fun `a pause stops a run before its next upload, and it goes on later`() = runTest {
+        repeat(35) { source.put("w$it", it.toDouble(), start = 1_000L - it) }
+        var allowed = 2
+        val engine = SyncEngine(source, store, server, maySend = { allowed-- > 0 })
+        val report = engine.sync(listOf(WEIGHT), SyncReason.MANUAL)
+        assertNull(report.failure)
+        assertEquals(20, server.stored.size)
+
+        allowed = Int.MAX_VALUE
+        // The other 15, and the last one again: others could have started in the same millisecond.
+        assertEquals(16, engine.sync(listOf(WEIGHT), SyncReason.MANUAL).sent)
+        assertSame()
+    }
 }

@@ -95,7 +95,7 @@ class HealthConnectSource(context: Context) : RecordSource {
         const val HISTORY = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
 
         /** What the app asks for in Android's own screen, all at once. */
-        val permissions: Set<String> = RecordType.entries.mapTo(HashSet(), ::permission) + BACKGROUND + HISTORY
+        fun permissions(types: Set<RecordType>): Set<String> = types.mapTo(HashSet(), ::permission) + BACKGROUND + HISTORY
 
         private const val PAGE = 1_000
         private const val TEN_YEARS = 10L * 366 * 86_400
