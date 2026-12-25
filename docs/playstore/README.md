@@ -7,7 +7,7 @@ uploaded.
 
 | File | What |
 |---|---|
-| [listing.md](listing.md) | Name, texts, pictures, category |
+| [listing.md](listing.md) | Name, texts, pictures, category: a copy of the App Store listing, with every difference |
 | [health-declaration.md](health-declaration.md) | The Health apps form, with a reason for each permission |
 | [data-safety.md](data-safety.md) | The Data safety form and the other App content answers |
 | [memberships.md](memberships.md) | Plans, free period, product setup |
@@ -56,7 +56,7 @@ least one round of questions.
 | Question | Answer |
 |---|---|
 | Why so many types? | The app's purpose is to show and keep a person's own health record. Every type has a page of its own in Explore, and the person picks each one. Reasons per type are in the declaration. |
-| Which approved use is this? | Fitness and wellness: the person monitors and analyzes their own activity, sleep, nutrition and measurements. Never describe the app as only an export tool or a data pipe. Google's list does not mention export. |
+| Which approved use is this? | Fitness and wellness: the person monitors and analyzes their own activity, sleep, nutrition and measurements. Never describe the app as only an export tool or a data pipe. Google's list does not mention export. The description opens with export and sync, like the App Store's; if review objects, move "Explore what you have" to the top. |
 | Who receives the data? | The server whose address the person enters. The developer receives none. It is not sold, and not used for ads, credit, insurance or employment. |
 | Why background access? | A chosen server stays up to date without opening the app. It is asked for separately and the app works without it. |
 | Why more than 30 days? | Trends over months and years, and a full export. Asked for separately. |
