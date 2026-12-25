@@ -79,14 +79,16 @@ func runCheck(getenv func(string) string, stdout io.Writer) int {
 		}
 	}
 	if latest == 0 {
-		return fail("this person has no data yet",
-			"Connect the iPhone app to this server and let it sync, then ask again.")
+		// Not a failure: the connection works, and may well be made before
+		// the phone's first sync.
+		fmt.Fprintln(stdout, "note  this person has no data yet: connect the iPhone app to this server and let it sync")
+	} else {
+		ok("%d data types, the newest reading at %s", len(types), formatInstant(latest, loc))
 	}
-	ok("%d data types, the newest reading at %s", len(types), formatInstant(latest, loc))
 	if cfg.oauth != nil {
 		ok("signing in is on for %s", cfg.oauth.resource)
 	}
-	fmt.Fprintln(stdout, "Ready: an assistant connected to this server will get answers.")
+	fmt.Fprintln(stdout, "Ready to connect an assistant.")
 	return 0
 }
 

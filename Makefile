@@ -8,7 +8,7 @@ COMPOSE       := docker compose --project-directory server -f server/docker-comp
 COMPOSE_BUILD := $(COMPOSE) -f server/compose.build.yml
 ARGS          ?=
 
-.PHONY: help bootstrap up down pull logs ps migrate baseline pairing issue-device devices web-invite web-demo data-request dev-up \
+.PHONY: help bootstrap up down pull logs ps migrate baseline pairing connect-ai issue-device devices web-invite web-demo data-request dev-up \
         backup backup-list restore site-dev site-build site-lint blog-check deploy-site
 
 help: ## List targets
@@ -40,6 +40,9 @@ baseline: ## Adopt a database created before the migrate service existed (one-ti
 
 pairing: ## Re-print the pairing block (URL, token, user ID, QR) from server/.env
 	scripts/bootstrap.sh --print-pairing
+
+connect-ai: ## Connect an AI assistant to this server: CLIENT=claude-code|codex|vscode, or none to see every way (ARGS='--ssh user@server')
+	@scripts/connect-ai.sh $(CLIENT) $(ARGS)
 
 issue-device: ## Issue a per-device token and print its pairing QR: NAME='My iPhone' (ARGS='--user <uuid>' for a non-default user)
 	@$(if $(strip $(NAME)),:,echo "usage: make issue-device NAME='<label, e.g. My iPhone>' [ARGS='--user <uuid>']"; exit 2)

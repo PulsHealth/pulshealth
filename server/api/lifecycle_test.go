@@ -298,6 +298,17 @@ func TestCatalogTypesServesStaleWhileOneRefreshRuns(t *testing.T) {
 	}
 }
 
+// "No data yet" is asked again every time, so the first sync shows at once.
+func TestEmptyCatalogIsNotCached(t *testing.T) {
+	t.Parallel()
+	srv := testServer(t, &fakeStore{})
+	srv.storeCatalogTypes(defaultUserID, []CatalogType{{Identifier: "HKQuantityTypeIdentifierStepCount"}})
+	srv.storeCatalogTypes(defaultUserID, nil)
+	if _, _, ok := srv.cachedCatalogTypes(defaultUserID, time.Now()); ok {
+		t.Error("an empty catalog was kept, or left an older answer in place")
+	}
+}
+
 // ageCatalog moves user's cached catalog age into the past.
 func ageCatalog(srv *Server, user string, age time.Duration) {
 	srv.catalogMu.Lock()

@@ -1075,10 +1075,17 @@ func (s *Server) refreshCatalogTypes(user string) {
 // values (with PULS_MULTI_USER on, any UUID is a valid selector); at the
 // bound, entries past their stale window go first, then the one expiring
 // soonest.
+//
+// An empty answer is not kept: it costs nothing to compute, and someone
+// setting up would be told "no data" for minutes after their first sync.
 func (s *Server) storeCatalogTypes(user string, types []CatalogType) {
 	s.catalogMu.Lock()
 	defer s.catalogMu.Unlock()
 
+	if len(types) == 0 {
+		delete(s.catalog, user)
+		return
+	}
 	if s.catalog == nil {
 		s.catalog = make(map[string]catalogEntry, 1)
 	}

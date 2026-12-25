@@ -277,6 +277,22 @@ jobs:
           count=$(jq '.samples | length' <<<"$body")
           test "$count" -ge 1
 
+      # What `make connect-ai` tells people to paste, run as a client would:
+      # the check passes, and the command it prints answers over stdio.
+      - name: Connect an assistant the documented way
+        shell: bash
+        run: |
+          set -euo pipefail
+          scripts/connect-ai.sh | tee connect.txt
+          command=$(sed -n 's/^  claude mcp add .* pulshealth -- //p' connect.txt)
+          { printf '%s\n' \
+              '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+              '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+              '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_available_types","arguments":{}}}'
+            sleep 5
+          } | $command 2>/dev/null | jq -e 'select(.id == 2) | .result.isError != true'
+          rm connect.txt
+
       # The restore drill on synthetic data: compressed chunks and a
       # continuous aggregate, dumped by the backup service, restored by
       # restore.sh over the live database and again into a wiped volume, with

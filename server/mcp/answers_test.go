@@ -304,7 +304,7 @@ func TestCheck(t *testing.T) {
 		t.Errorf("a working server = %d\n%s", code, out)
 	}
 	f.respond("/v1/catalog/types", http.StatusOK, map[string]any{"types": []CatalogType{}})
-	if code, out := run(); code != 1 || !strings.Contains(out, "no data yet") {
+	if code, out := run(); code != 0 || !strings.Contains(out, "no data yet") || !strings.Contains(out, "Ready") {
 		t.Errorf("an empty server = %d\n%s", code, out)
 	}
 	f.respond("/v1/users", http.StatusUnauthorized, map[string]string{"error": "unauthorized"})

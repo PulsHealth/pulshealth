@@ -685,6 +685,14 @@ func (s *service) getSummary(ctx context.Context, req *mcp.CallToolRequest, in s
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: page}}}, nil, nil
 }
 
+func dayOnly(ms *int64) *string {
+	if ms == nil {
+		return nil
+	}
+	d := formatInstant(*ms, time.UTC)[:len(dateLayout)]
+	return &d
+}
+
 // catalog is shared by list_available_types and the pulshealth://types
 // resource (which reads the default or pinned person's).
 func (s *service) catalog(ctx context.Context, api *APIClient, userID string) (catalogOutput, error) {
@@ -700,6 +708,12 @@ func (s *service) catalog(ctx context.Context, api *APIClient, userID string) (c
 		Types:    make([]catalogEntry, 0, len(types)),
 	}
 	for _, t := range types {
+		earliest, latest := formatInstantPtr(t.Earliest, s.location()), formatInstantPtr(t.Latest, s.location())
+		if t.Kind == "activitySummary" {
+			// Rings are calendar days, which the API sends as UTC midnights:
+			// in a zone west of UTC they would read as the evening before.
+			earliest, latest = dayOnly(t.Earliest), dayOnly(t.Latest)
+		}
 		out.Types = append(out.Types, catalogEntry{
 			Identifier:    t.Identifier,
 			Kind:          t.Kind,
@@ -707,8 +721,8 @@ func (s *service) catalog(ctx context.Context, api *APIClient, userID string) (c
 			Rows:          t.Rows,
 			RawRows:       t.RawRows,
 			AggregateRows: t.AggregateRows,
-			Earliest:      formatInstantPtr(t.Earliest, s.location()),
-			Latest:        formatInstantPtr(t.Latest, s.location()),
+			Earliest:      earliest,
+			Latest:        latest,
 		})
 	}
 	return out, nil

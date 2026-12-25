@@ -230,8 +230,9 @@ services:
     # Read-only MCP server for AI assistants (docs/ai.md). It talks only to
     # the product API over the internal network — never to Postgres — and
     # serves the streamable HTTP transport at /mcp behind PULS_MCP_TOKEN.
-    # The same binary runs in stdio mode on a laptop for Claude Desktop,
-    # Claude Code or Cursor; this service is the remote-connector path.
+    # An assistant on this host, or one with SSH here, needs neither the port
+    # nor the token: `docker exec -i <this container> /mcp` is the same
+    # server over stdio (`make connect-ai` prints each client's settings).
     image: ghcr.io/pulshealth/mcp:${PULS_VERSION:-latest}
     restart: unless-stopped
     logging: *app-logging

@@ -197,7 +197,7 @@ with no data.
 - **Daily metrics use the canonical daily view.** It prefers supported
   phone aggregates and falls back to server rollups for raw types with known
   sum/average semantics in `aggregate_series`.
-  `aggregateRows` counts uploaded aggregates; it is not a complete test of
+  `aggregateRows` counts uploaded aggregates that have a value; it is not a complete test of
   daily-metric availability. See the [database guide](database-guide.md).
 
 ## Pagination

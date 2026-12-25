@@ -66,7 +66,7 @@ Everything in this repository is in scope, in particular:
   With OAuth on, the MCP server in particular: accepting an access token
   whose signature, `alg`, `typ`, issuer, audience, expiry or scope is wrong;
   acting for anyone but the token's `sub` (a tool's `user` argument, a
-  `list_users` answer naming someone else, or an MCP session reused under
+  `list_users` answer naming someone else, or one request answered with
   another identity); and any write.
 - **iOS app and `PulsHealthSync`**: handling of the server URL and bearer
   token, including a pairing link (`puls://pair`) changing the server without

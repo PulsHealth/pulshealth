@@ -252,7 +252,7 @@ func TestCatalogCacheIsPerUser(t *testing.T) {
 func TestCatalogCacheIsBounded(t *testing.T) {
 	t.Parallel()
 
-	store := &fakeStore{catalog: []CatalogType{}}
+	store := &fakeStore{catalog: []CatalogType{{Identifier: "HKQuantityTypeIdentifierStepCount"}}}
 	srv := scopedServer(t, store, configuredUserID, true)
 	for i := range catalogCacheMaxUsers * 3 {
 		user := fmt.Sprintf("00000000-0000-4000-8000-%012d", i)

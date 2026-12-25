@@ -55,9 +55,33 @@ pauses (nothing is lost) until the server is updated.
 - **`make data-request`** (accounts mode) makes a data request and prints its
   link, for a script or an AI assistant with a shell on the server. See
   [`docs/collection-requests.md`](docs/collection-requests.md).
+- **`make connect-ai`** connects an AI assistant to your own server with
+  nothing to compile and no token to copy. It checks the server first, then
+  prints what to paste into Claude Code, Claude Desktop, Cursor, Codex or VS
+  Code. See [`docs/ai.md`](docs/ai.md).
+- Assistants can read ECG results and logged medication doses (`get_ecgs`,
+  `get_medications`; `GET /v1/ecg`, `GET /v1/medications`) and workout totals
+  over any period (`get_workout_totals`). **Assistants already connected gain
+  these too**, within the read access to all health data they were given.
+- `GET /v1/metrics/daily` says whether a day's value is a sum or an average
+  (`aggregation`).
+
+### Changed
+
+- The MCP server's answers are smaller and carry the averages, totals, weekly
+  and monthly figures and missing days, so the assistant does no arithmetic.
+  Types can be named plainly ("steps"). For a script that reads the MCP
+  tools' JSON: daily and sleep ranges over 92 days come back by week unless
+  `group_by` is `day`, days without a value are named in the summary instead
+  of listed as null, `get_samples` has no `uuid`, and its default page is 200
+  (`get_workout_series`: 150 points).
+- The MCP server keeps no sessions, so restarting or updating it no longer
+  disconnects assistants. `GET` and `DELETE /mcp` answer 405. Neither MCP change touches the database.
 
 ### Fixed
 
+- `GET /v1/catalog/types` no longer lists types the phone only looked for and
+  found empty, and shows a first sync at once instead of up to minutes later.
 - A day's average heart rate no longer reads far too high on workout days when
   the phone sent no daily average of its own. It counted readings, and a watch
   takes most of them in the workout; it now averages the day's hours.
