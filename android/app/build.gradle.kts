@@ -38,9 +38,9 @@ android {
         isIncludeAndroidResources = true
         all {
             it.maxHeapSize = "2g"
-            // They draw pictures from a file and check nothing. Even skipped, they
+            // It draws pictures from a file and checks nothing. Even skipped, it
             // would download all of Android first.
-            if (System.getenv("PULS_SAMPLE_RECORDS") == null) it.exclude("**/*PicturesTest*")
+            if (System.getenv("PULS_SAMPLE_RECORDS") == null) it.exclude("**/explore/PicturesTest*")
         }
     }
     lint {
@@ -56,6 +56,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.navigation.compose)
+    implementation(libs.browser)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

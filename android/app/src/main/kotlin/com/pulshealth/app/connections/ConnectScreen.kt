@@ -11,18 +11,22 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -32,7 +36,10 @@ import com.pulshealth.app.BuildConfig
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.types.commonTypes
+import com.pulshealth.app.types.label
+import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
+import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.Link
@@ -41,6 +48,7 @@ import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
 import com.pulshealth.sync.HealthConnectSource
 import com.pulshealth.sync.SyncController
+import java.net.URI
 import kotlinx.coroutines.launch
 
 /** The one user of a server that has no others, in every PulsHealth server and app. */
@@ -59,6 +67,28 @@ class ConnectForm : ViewModel() {
     var connecting by mutableStateOf(false)
         private set
 
+    /** The form holds a code from signing in to the PulsHealth server. */
+    var signedIn by mutableStateOf(false)
+        private set
+    private var signingIn = false
+    val host: String get() = URI(address.text.toString()).host.orEmpty()
+
+    fun startSignIn() {
+        signingIn = true
+        error = null
+    }
+
+    fun noBrowser() {
+        error = R.string.no_browser
+    }
+
+    /** The person left the page. A code for a server that isn't connected is of no use. */
+    fun forgetSignIn() {
+        signingIn = false
+        if (signedIn) clear()
+        error = null
+    }
+
     /**
      * Reads a link and says which page shows it. A pairing code fills in the
      * form; the other two are reviewed first, whichever way they came.
@@ -73,7 +103,11 @@ class ConnectForm : ViewModel() {
                     address.setTextAndPlaceCursorAtEnd(link.code.serverURL)
                     token.setTextAndPlaceCursorAtEnd(link.code.token)
                     user.setTextAndPlaceCursorAtEnd(link.code.userID)
-                    YOUR_SERVER
+                    // Only an answer to signing in is called the PulsHealth server.
+                    // Any other link shows the address and user it came with.
+                    signedIn = signingIn && PulsHealthServer.runs(link.code.serverURL)
+                    signingIn = false
+                    if (signedIn) PULSHEALTH_SERVER else YOUR_SERVER
                 }
                 is Link.Setup, is Link.Once -> {
                     review?.stop()
@@ -99,6 +133,7 @@ class ConnectForm : ViewModel() {
         address.clearText()
         token.clearText()
         user.setTextAndPlaceCursorAtEnd(DEFAULT_USER)
+        signedIn = false
         error = null
     }
 
@@ -117,6 +152,7 @@ class ConnectForm : ViewModel() {
         }
         error = null
         connecting = true
+        val name = if (signedIn) app.getString(R.string.pulshealth_server) else null
         viewModelScope.launch {
             val code = PairingCode(url, token.text.trim().toString(), userID)
             val types = HealthConnectSource.offered(app).filterTo(LinkedHashSet()) { it in commonTypes }
@@ -126,6 +162,7 @@ class ConnectForm : ViewModel() {
                 is SyncController.Connection.Failed -> error = result.problem.text
                 is SyncController.Connection.Made -> {
                     clear()
+                    if (name != null) app.sync.update(result.server) { it.copy(name = it.name ?: name) }
                     onConnected(result.server)
                     if (app.sync.state.value.access.types.isNotEmpty()) {
                         app.scope.launch { app.sync.sync(SyncReason.MANUAL, only = result.server) }
@@ -164,13 +201,36 @@ fun ConnectScreen(
                 Field(R.string.connect_user, form.user, KeyboardType.Ascii)
             }
         }
+        Group { FirstTypes() }
         form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        MainButton(
-            stringResource(if (form.connecting) R.string.connect_connecting else R.string.connect_button),
-            { form.connect(app, onConnected) },
-            enabled = !form.connecting && form.address.text.isNotBlank() && form.token.text.isNotBlank(),
-        )
+        ConnectButton(app, form, onConnected)
     }
+}
+
+@Composable
+internal fun ConnectButton(app: PulsHealthApp, form: ConnectForm, onConnected: (Long) -> Unit) = MainButton(
+    stringResource(if (form.connecting) R.string.connect_connecting else R.string.connect_button),
+    { form.connect(app, onConnected) },
+    enabled = !form.connecting && form.address.text.isNotBlank() && form.token.text.isNotBlank(),
+)
+
+/** What a new server gets until the person chooses, because sending can start with Connect. */
+@Composable
+internal fun FirstTypes() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val types = rememberOfferedTypes().filter { it in commonTypes }
+    Item(
+        stringResource(R.string.raw_samples),
+        value = pluralStringResource(R.plurals.types, types.size, types.size),
+        onClick = { open = true },
+    )
+    if (!open) return
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.raw_samples)) },
+        text = { Text(types.map { stringResource(it.label) }.joinToString(", ")) },
+        confirmButton = { TextButton({ open = false }) { Text(stringResource(R.string.done)) } },
+    )
 }
 
 /** Reads the clipboard when it is called, which Android shows to the person. */

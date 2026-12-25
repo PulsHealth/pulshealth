@@ -150,14 +150,19 @@ class HealthConnectSource(context: Context) : RecordSource {
     }
 
     override suspend fun route(recordID: String): RouteAnswer = asking {
-        val session = try {
-            client.readRecord(ExerciseSessionRecord::class, recordID).record
-        } catch (e: RemoteException) {
-            // What the library throws for an ID that is not there.
-            if (e.message == "No records") return@asking RouteAnswer.RecordGone
-            throw e
-        }
-        session.routeAnswer()
+        find(ExerciseSessionRecord::class, recordID)?.routeAnswer() ?: RouteAnswer.RecordGone
+    }
+
+    override suspend fun isGone(type: String, recordID: String): Boolean = asking {
+        find(recordClass(type), recordID) == null
+    }
+
+    /** Null when Health Connect has no such record. Throws when it doesn't let the app look. */
+    private suspend fun <T : Record> find(type: KClass<T>, recordID: String): T? = try {
+        client.readRecord(type, recordID).record
+    } catch (e: RemoteException) {
+        // What the library throws for an ID that is not there.
+        if (e.message == "No records") null else throw e
     }
 
     companion object {

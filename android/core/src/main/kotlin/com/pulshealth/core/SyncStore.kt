@@ -12,6 +12,8 @@ data class TypeProgress(
     /** Whether that history was read with access to more than 30 days. */
     val hadHistoryAccess: Boolean = false,
     val recordsSent: Long = 0,
+    /** Deletions may have been missed: what the server holds from before this time is still to be compared. */
+    val compareBefore: Long? = null,
 )
 
 /**
