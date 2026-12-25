@@ -93,7 +93,7 @@ private class FakePulsHealth(var connection: Connection) : MemberClient {
     fun reported(key: String) = checkIns.sumOf { it.types.find { type -> type.type == key }?.records ?: 0 }
 }
 
-private class MemoryMemberStore(membership: Membership, override var memberToken: String?, override var serverToken: String?) : MemberStore {
+internal class MemoryMemberStore(membership: Membership, override var memberToken: String?, override var serverToken: String?) : MemberStore {
     // As text, as on the phone.
     private var text = Json.encodeToString(Membership.serializer(), membership)
     override fun read() = Json.decodeFromString(Membership.serializer(), text)

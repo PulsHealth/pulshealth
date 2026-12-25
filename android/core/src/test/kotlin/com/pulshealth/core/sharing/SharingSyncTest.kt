@@ -113,7 +113,7 @@ internal class MemorySentRows : SentRows {
         entries.values.filter { it.type == type && it.start >= from && it.start < until }.mapTo(HashSet()) { it.id }
 }
 
-private class MemorySharingStore(private var sharing: Sharing, override var token: String?) : SharingStore {
+internal class MemorySharingStore(private var sharing: Sharing, override var token: String?) : SharingStore {
     override fun read() = sharing
     override fun write(sharing: Sharing) {
         this.sharing = sharing
