@@ -93,7 +93,7 @@ fun NavGraphBuilder.export(app: PulsHealthApp, nav: NavHostController) {
 }
 
 @Composable
-private fun ChoosingScreen(model: ExportModel, nav: NavHostController) {
+internal fun ChoosingScreen(model: ExportModel, nav: NavHostController) {
     val draft = model.draft
     val offered = rememberOfferedTypes()
     var clearing by rememberSaveable { mutableStateOf(false) }
