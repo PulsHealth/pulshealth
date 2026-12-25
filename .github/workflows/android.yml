@@ -18,10 +18,16 @@ permissions:
 concurrency:
   group: pulshealth-android-${{ github.sha }}
 
+# On a draft a failed job shows red on the pull request, but doesn't fail the
+# run: GitHub would send an email for every push of work in progress. A pull
+# request that is ready for review fails as usual.
 jobs:
   build:
     name: Test, lint and build
     runs-on: ubuntu-latest
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
+    outputs:
+      built: ${{ steps.built.outputs.built }}
     timeout-minutes: 30
     defaults:
       run:
@@ -42,10 +48,14 @@ jobs:
             android/app/build/outputs/apk/shrunk/app-shrunk.apk
             android/seeder/build/outputs/apk/debug/seeder-debug.apk
           retention-days: 7
+      - id: built
+        run: echo built=true >> "$GITHUB_OUTPUT"
 
   emulator:
     name: App against a real server, Android ${{ matrix.android }}
     needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 80
     strategy:
@@ -96,8 +106,9 @@ jobs:
   # Takes five hours, so only for a pull request with this label.
   night:
     name: Background sync, left alone for hours
-    if: contains(github.event.pull_request.labels.*.name, 'android night test')
     needs: build
+    if: needs.build.outputs.built && contains(github.event.pull_request.labels.*.name, 'android night test')
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -128,6 +139,8 @@ jobs:
   signin:
     name: Signing in, asking for data and joining a business
     needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -176,6 +189,8 @@ jobs:
   requests:
     name: Asking for data and answering, against a real website and servers
     needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -197,6 +212,8 @@ jobs:
   export:
     name: Export of ${{ matrix.days }} days against the records on the phone
     needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
