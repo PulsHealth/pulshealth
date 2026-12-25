@@ -592,7 +592,15 @@ got; when it ran and how many records it sent; the IDs of workouts whose map was
 not sent; and, for each copy you sent once through a link, the server, the user ID
 in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
 reading. An export is written to the app's private temporary storage. It is deleted
-when you start another export and when the app starts again.
+when you start another export or tap New Export, and otherwise about a day later.
+Copies you share or save stay where you put them.
+
+**What is in an export.** The records you chose, with Health Connect's record IDs and
+the names of the apps that recorded them, your time zone and the app's version.
+JSON and JSONL also hold the model of the recording device and a random ID made
+for that one export; CSV holds the model only if you ask for it. Workout maps are
+included only if you switch them on. The files hold no name, user ID or ID of
+this phone.
 
 **Changing and deleting.**
 
