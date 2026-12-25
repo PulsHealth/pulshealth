@@ -207,6 +207,31 @@ def create() -> None:
     tap("Create Export")
 
 
+def answer_android(names: list[str] = []) -> None:
+    """Says yes to all that Android itself asks, until the export runs."""
+    wanted = dict(zip(("sheet", "map"), names))
+    for _ in range(12):
+        time.sleep(3 * SLOW)
+        nodes = screen()
+        if find("Cancel Export|Share", nodes):
+            return
+        show_screen()
+        if find("Get started", nodes):
+            tap("Get started")
+        elif route := find("(?i)(allow all .*route.*|always allow.*)", nodes):
+            if name := wanted.pop("map", None):
+                picture(name)
+            tap(re.escape(route["text"] or route["content-desc"]))
+        elif find("Allow", nodes):
+            if name := wanted.pop("sheet", None):
+                picture(name)
+            for switch in ("Allow all", "Access past data", "Access data in the background"):
+                if find(switch, nodes):
+                    tap(switch)
+            tap("Allow")
+    fail("Android's questions never ended")
+
+
 def finish(name: str, expects: str = "Export complete", seconds: float = 900) -> pathlib.Path:
     began, most, over = time.time(), 0, threading.Event()
 
@@ -286,24 +311,13 @@ def step_first() -> None:
     time.sleep(1)
     picture("export-06-more-options")
     down()
-    picture("export-07-more-options-end")
+    picture("export-06-more-options-end")
     back()
     create()
     wait_for("Your Health Data")
-    picture("export-08-before-the-sheet")
+    picture("export-07-before-the-sheet")
     tap("Continue")
-    for _ in range(4):
-        time.sleep(5 * SLOW)
-        nodes = screen()
-        show_screen()
-        if find("Cancel Export|Share|.*workout.*route.*", nodes) or not find("Allow", nodes):
-            break
-        if find("Allow all", nodes):
-            tap("Allow all")
-        tap("Allow")
-    if find("(?i)(allow all|always allow).*", screen()):
-        picture("export-09-map-question")
-        tap("(?i)(allow all|always allow).*")
+    answer_android(["export-08-health-connect", "export-09-map-question"])
     folder = finish("first", expects="Export complete")
     picture("export-10-complete")
     tap("Details")
@@ -386,7 +400,7 @@ def step_large() -> None:
         tap(row)
     back()
     create()
-    wait_for("Cancel Export", 60)
+    answer_android()
     picture("export-15-running")
     for _ in range(3):
         shell("input keyevent HOME")
@@ -407,6 +421,9 @@ def step_cancelled() -> None:
     choose("Raw Samples", "All Types")
     tap("All")
     create()
+    if wait_for("Cancel Export|Your Health Data", 60)["text"] == "Your Health Data":
+        tap("Continue")
+        answer_android()
     tap("Cancel Export", 60)
     wait_for("Export cancelled.*")
     picture("export-16-cancelled")
@@ -415,7 +432,7 @@ def step_cancelled() -> None:
     print("  nothing is left")
 
 
-STEPS = ["fill", "first", "formats", "missing", "large", "cancelled"]
+STEPS = ["fill", "first", "formats", "missing", "cancelled", "large"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
