@@ -14,6 +14,11 @@ data class DayTotal(val type: String, val field: String, val date: LocalDate, va
  * The field Health Connect sums over a day without counting a phone and a watch
  * twice, or null. It does so only for these types; for the others its sum is a
  * plain one, which the server can work out from the records.
+ *
+ * Total calories are not among them: Health Connect fills every hour nobody
+ * recorded with its estimate for a body at rest, so its number is partly made
+ * up, and today's changes by the minute. The server adds up one source's
+ * records instead.
  */
 val RecordType.totalField: Field?
     get() = when (this) {
@@ -23,7 +28,6 @@ val RecordType.totalField: Field?
         RecordType.FLOORS_CLIMBED,
         RecordType.WHEELCHAIR_PUSHES,
         RecordType.ACTIVE_CALORIES_BURNED,
-        RecordType.TOTAL_CALORIES_BURNED,
         -> fields.single()
         else -> null
     }

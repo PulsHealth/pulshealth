@@ -135,15 +135,7 @@ class HealthConnectSource(context: Context) : RecordSource {
         return (READINGS_AT_ONCE / maxOf(readings, 1)).coerceIn(SMALLEST_PAGE, PAGE)
     }
 
-    /**
-     * Health Connect fills days without any record with an estimate of the
-     * calories a body at rest burns. Those are nobody's data, and only the
-     * sources of a day tell them apart. An older Health Connect doesn't name
-     * the sources, so there the calories' totals are left out.
-     */
     override suspend fun dayTotals(type: String, from: LocalDate, until: LocalDate): Map<LocalDate, Double> = asking {
-        val namesSources = namesSources()
-        if (!namesSources && type == RecordType.TOTAL_CALORIES_BURNED.wire) return@asking emptyMap()
         val (metric, value) = totals.getValue(RecordType.named(type)!!)
         client.aggregateGroupByPeriod(
             AggregateGroupByPeriodRequest(
@@ -152,12 +144,11 @@ class HealthConnectSource(context: Context) : RecordSource {
                 timeRangeSlicer = Period.ofDays(1),
             ),
         )
-            .filter { !namesSources || it.result.dataOrigins.isNotEmpty() }
             .mapNotNull { day -> value(day.result)?.let { day.startTime.toLocalDate() to it } }
-            // Without sources, 0 can also mean that no app counts. No total is
-            // better then: the server adds up the records itself.
-            .filter { (_, total) -> namesSources || total > 0 }
             .toMap()
+            // 0 can also mean that the person lets no app count. No total is
+            // better then: the server adds up the records itself.
+            .filterValues { it > 0 }
     }
 
     override suspend fun route(recordID: String): RouteAnswer = asking {
@@ -226,7 +217,6 @@ class HealthConnectSource(context: Context) : RecordSource {
             RecordType.WHEELCHAIR_PUSHES to Total(WheelchairPushesRecord.COUNT_TOTAL) { it.toDouble() },
             RecordType.ACTIVE_CALORIES_BURNED to
                 Total(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL) { it.inKilocalories },
-            RecordType.TOTAL_CALORIES_BURNED to Total(TotalCaloriesBurnedRecord.ENERGY_TOTAL) { it.inKilocalories },
         )
 
         private val severalReadings = setOf(RecordShape.SERIES, RecordShape.SESSION)
