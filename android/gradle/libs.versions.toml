@@ -7,6 +7,7 @@ junit = "4.13.2"
 health-connect = "1.2.0-alpha06"
 work = "2.12.0"
 activity = "1.13.1"
+navigation = "2.10.2"
 compose-bom = "2026.12.00"
 androidx-test = "1.7.0"
 androidx-junit = "1.3.0"
@@ -19,6 +20,7 @@ serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-jso
 health-connect = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
 work = { module = "androidx.work:work-runtime", version.ref = "work" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test" }

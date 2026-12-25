@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PulsHealth</string>
+    <string name="tab_explore">Explore</string>
+    <string name="tab_export">Export</string>
+    <string name="tab_connections">Connections</string>
+    <string name="tab_settings">Settings</string>
+    <string name="version">Version</string>
+
+    <string name="connections_none">Where should your data go?</string>
+    <string name="connections_add">Add a Connection</string>
+
     <string name="more">More</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
@@ -42,8 +51,6 @@
     <string name="health_connect_missing">Health Connect isn’t available on this phone</string>
 
     <string name="data">Data</string>
-    <string name="type_weight">Weight</string>
-    <string name="type_workouts">Workouts</string>
     <string name="no_access">No access</string>
     <plurals name="sent">
         <item quantity="one">%1$s sent</item>

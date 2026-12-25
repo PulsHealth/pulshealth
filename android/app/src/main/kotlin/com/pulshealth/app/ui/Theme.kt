@@ -1,4 +1,4 @@
-package com.pulshealth.app
+package com.pulshealth.app.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

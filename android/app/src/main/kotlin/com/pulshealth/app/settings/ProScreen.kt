@@ -1,4 +1,4 @@
-package com.pulshealth.app
+package com.pulshealth.app.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.pulshealth.app.R
+import com.pulshealth.app.ui.Group
+import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.Screen
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -34,7 +37,7 @@ enum class Plan(@StringRes val label: Int, @StringRes val detail: Int, val price
 
 /**
  * The last free day, or null while no end is set. An update sets it well ahead,
- * so that everyone sees the date here and on the first screen before it comes.
+ * so that everyone sees the date here and in Settings before it comes.
  */
 private val freeUntil: LocalDate? = null
 
@@ -53,14 +56,14 @@ fun ProScreen(onBack: () -> Unit) = Screen(stringResource(R.string.pro), onBack)
     }
     Group(stringResource(R.string.pro_included)) {
         Lines(R.string.pro_history, R.string.pro_history_detail)
-        HorizontalDivider(Modifier.padding(start = 16.dp))
+        Line()
         Lines(R.string.pro_types, R.string.pro_types_detail)
-        HorizontalDivider(Modifier.padding(start = 16.dp))
+        Line()
         Lines(R.string.pro_future, R.string.pro_future_detail)
     }
     Group(stringResource(R.string.pro_plans)) {
         Plan.entries.forEachIndexed { index, plan ->
-            if (index > 0) HorizontalDivider(Modifier.padding(start = 16.dp))
+            if (index > 0) Line()
             Lines(plan.label, plan.detail, plan.price, if (plan == Plan.YEARLY) R.string.pro_save else null)
         }
     }

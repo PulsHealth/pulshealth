@@ -1,7 +1,6 @@
-package com.pulshealth.app
+package com.pulshealth.app.connections
 
 import android.content.ClipboardManager
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +31,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pulshealth.app.PulsHealthApp
+import com.pulshealth.app.R
+import com.pulshealth.app.ui.Group
+import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
@@ -53,15 +56,6 @@ class ConnectForm : ViewModel() {
     var connecting by mutableStateOf(false)
         private set
 
-    /** A pairing link was tapped while the app already has a server. */
-    var isOpen by mutableStateOf(false)
-        private set
-
-    fun open(link: String) {
-        isOpen = true
-        fill(link)
-    }
-
     fun fill(text: String) {
         when (val result = PairingCode.parse(text)) {
             is PairingCode.Result.Valid -> {
@@ -74,15 +68,14 @@ class ConnectForm : ViewModel() {
         }
     }
 
-    fun close() {
-        isOpen = false
+    private fun clear() {
         address.clearText()
         token.clearText()
         user.setTextAndPlaceCursorAtEnd(DEFAULT_USER)
         error = null
     }
 
-    fun connect(app: PulsHealthApp) {
+    fun connect(app: PulsHealthApp, onConnected: () -> Unit) {
         val url = when (val result = ServerAddress.validate(address.text.toString())) {
             is ServerAddress.Result.Valid -> result.url
             is ServerAddress.Result.Invalid -> {
@@ -104,7 +97,8 @@ class ConnectForm : ViewModel() {
                 error = problem.text
                 return@launch
             }
-            close()
+            clear()
+            onConnected()
             if (app.sync.state.value.access.types.isNotEmpty()) {
                 app.scope.launch { app.sync.sync(SyncReason.MANUAL) }
             }
@@ -113,11 +107,9 @@ class ConnectForm : ViewModel() {
 }
 
 @Composable
-fun ConnectScreen(app: PulsHealthApp, form: ConnectForm, canClose: Boolean) {
+fun ConnectScreen(app: PulsHealthApp, form: ConnectForm, onBack: () -> Unit, onConnected: () -> Unit) {
     val context = LocalContext.current
-    if (canClose) BackHandler(onBack = form::close)
-
-    Screen(stringResource(R.string.connect_title), onBack = form::close.takeIf { canClose }) {
+    Screen(stringResource(R.string.connect_title), onBack) {
         FilledTonalButton(
             onClick = {
                 val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
@@ -141,7 +133,7 @@ fun ConnectScreen(app: PulsHealthApp, form: ConnectForm, canClose: Boolean) {
         }
         form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Button(
-            { form.connect(app) },
+            { form.connect(app, onConnected) },
             Modifier.fillMaxWidth().heightIn(min = 52.dp),
             enabled = !form.connecting && form.address.text.isNotBlank() && form.token.text.isNotBlank(),
         ) {
