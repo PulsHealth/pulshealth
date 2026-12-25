@@ -218,7 +218,9 @@ class SyncEngineTest {
         var now = Instant.ofEpochMilli(100 * day).atZone(ZoneOffset.UTC)
         val engine = SyncEngine(source, store, server, now = { now }) { Choice(setOf(WEIGHT)) }
         source.tellsAllDeletions = false
-        for (age in listOf(1, 2, 3, 28, 40)) source.put("$age days", 70.0, start = (100 - age) * day)
+        source.put("1 days", 70.0, start = 99 * day)
+        engine.sync(SyncReason.FOREGROUND)
+        for (age in listOf(2, 3, 28, 40)) source.put("$age days", 70.0, start = (100 - age) * day)
         engine.sync(SyncReason.FOREGROUND)
         assertEquals(5, server.stored.size)
 

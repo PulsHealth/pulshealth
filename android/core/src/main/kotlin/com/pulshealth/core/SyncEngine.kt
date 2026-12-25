@@ -272,7 +272,9 @@ class SyncEngine(
             val last = compared[type]?.let { Duration.between(it, now.toInstant()) }
             if (reason != SyncReason.MANUAL && last != null && last < Duration.ofHours(1)) return
             val readable = now.minusDays(READABLE_DAYS).toInstant().toEpochMilli()
-            if (deleteGone(maxOf(progress.readBackTo ?: return, readable), comparisonEnd()) {}) compared[type] = now.toInstant()
+            // Once history is complete, older records can still have come as changes.
+            val oldest = if (progress.historyComplete) from ?: 0 else progress.readBackTo ?: return
+            if (deleteGone(maxOf(oldest, readable), comparisonEnd()) {}) compared[type] = now.toInstant()
         }
 
         /** Newest first; everything after [reached] is done. False when the access ended on the way. */

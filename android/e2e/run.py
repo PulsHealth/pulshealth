@@ -505,18 +505,25 @@ def step_maps() -> None:
     time.sleep(5 * SLOW)
     show_screen()
     picture("6-map-question")
-    if all_maps := find("Allow all routes", screen()) is not None:
+    if find("Allow all routes", screen()):
         tap("Allow all routes")
     else:
         tap("Allow")
-        for _ in range(sum(r[-1] > 0 for r in on_phone(maps=True)) - 1):
-            open_server()
-            scroll_to("Workout maps")
-            tap_in_row("Workout maps", "Allow")
-            time.sleep(5 * SLOW)
-            tap("Allow")
-            time.sleep(5 * SLOW)
-        open_server()
+    # Android 14 asks about each map, and 15 as it first came may offer all of
+    # them and then still hand over only one.
+    for _ in range(5):
+        time.sleep(5 * SLOW)
+        sync()
+        scroll_to("Workout maps")
+        if not find("Workout maps", screen()):
+            break
+        all_maps = False
+        tap_in_row("Workout maps", "Allow")
+        time.sleep(5 * SLOW)
+        if question := find(".*this exercise route.*", nodes := screen()) and find("Allow this route|Allow", nodes):
+            tap_node(question)
+    print("  allowed:", "all at once" if all_maps else "one by one")
+    open_server()
     wait_for("Sync Now")
     sync()
     compare(maps=True)
@@ -536,7 +543,12 @@ class Receiver(http.server.BaseHTTPRequestHandler):
         self.wfile.write(text)
 
     def do_GET(self) -> None:
-        self.answer({"features": ["records"]})
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != "/v1/records/ids":
+            return self.answer({"features": ["records"]})
+        asked = dict(urllib.parse.parse_qsl(url.query))
+        mine = self.got.get(self.headers["X-User-ID"], {})
+        self.answer({"ids": [[i] for i, r in mine.items() if r["type"] == asked["type"] and int(asked["from"]) <= r["start"] < int(asked["to"])]})
 
     def do_POST(self) -> None:
         lines = gzip.decompress(self.rfile.read(int(self.headers["Content-Length"]))).decode().splitlines()
@@ -856,9 +868,9 @@ def step_sheet() -> None:
     picture("9-first-sync")
 
 
-def knows(permission: str) -> bool:
-    """Whether this phone's Health Connect is new enough for it."""
-    return f"android.permission.health.{permission}" in shell("pm list permissions")
+def first_health_connect() -> bool:
+    """Android 14's own, before any update: without older data and background access."""
+    return shell("getprop ro.build.version.sdk").strip() == "34"
 
 
 def step_background() -> None:
@@ -881,7 +893,7 @@ def step_background() -> None:
     try:
         wait_for_run("periodic")
     except SystemExit:
-        if knows("READ_HEALTH_DATA_IN_BACKGROUND"):
+        if not first_health_connect():
             raise
         print("  this Health Connect lets no app read in the background")
         shell("logcat -c")
@@ -891,7 +903,7 @@ def step_background() -> None:
 
 def step_autodelete() -> None:
     """Android can delete old data by itself. This finds out whether apps are told; either answer passes."""
-    if not knows("READ_HEALTH_DATA_HISTORY"):
+    if first_health_connect():
         # Its page looks different, and what it deletes is older than what is compared.
         print("  skipped: this Health Connect tells no app of it")
         return
