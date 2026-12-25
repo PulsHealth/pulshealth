@@ -69,6 +69,7 @@
     <string name="connect_token">Token</string>
     <string name="connect_user">User ID</string>
     <string name="connect_button">Connect</string>
+    <string name="connect_connecting">Connecting…</string>
     <string name="connect_nothing">There is no PulsHealth code or link on the clipboard.</string>
     <string name="connect_incomplete">This isn’t complete. Copy the whole code or link, or ask for a new one.</string>
     <string name="connect_bad_user">The user ID isn’t valid.</string>
@@ -138,7 +139,7 @@
     <string name="activity_none">Nothing yet</string>
     <string name="run_nothing">Nothing new</string>
     <string name="run_manual">Sync Now</string>
-    <string name="run_foreground">App opened</string>
+    <string name="run_foreground">Opened</string>
     <string name="run_periodic">Background</string>
     <plurals name="run_sent">
         <item quantity="one">%1$d sent</item>
@@ -171,7 +172,7 @@
     <string name="pro_plans">Plans</string>
     <string name="pro_yearly">Yearly</string>
     <string name="pro_yearly_detail">$1.00/month, billed yearly</string>
-    <string name="pro_save">Save 50%%</string>
+    <string name="pro_save" formatted="false">Save 50%</string>
     <string name="pro_lifetime">Lifetime</string>
     <string name="pro_lifetime_detail">Pay once, yours forever</string>
     <string name="pro_monthly">Monthly</string>

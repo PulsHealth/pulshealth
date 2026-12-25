@@ -449,7 +449,7 @@ def step_maps() -> None:
     time.sleep(5 * SLOW)
     show_screen()
     picture("6-map-question")
-    tap("(?i)(allow all|always allow).*")
+    tap("Allow all routes")
     wait_for("Sync Now")
     sync()
     compare(maps=True)
@@ -568,13 +568,16 @@ def step_sheet() -> None:
     wait_for("Your Health Data")
     picture("8-before-the-sheet")
     tap("Continue")
-    for number in range(1, 4):
+    for number in range(1, 6):
         time.sleep(5 * SLOW)
         nodes = screen()
         show_screen()
         if find("Sync Now", nodes):
             break
         picture(f"8-sheet-{number}")
+        if find("Get started", nodes):
+            tap("Get started")
+            continue
         if find("Allow all", nodes):
             tap("Allow all")
         tap("Allow")
@@ -587,15 +590,18 @@ def step_background() -> None:
     grant(APP, "READ_HEALTH_DATA_IN_BACKGROUND")
     seed("auto")
     shell("input keyevent HOME")
-    job = re.search(rf"JOB #\S+?/(\d+): \S+ {re.escape(APP)}/androidx.work", shell(f"dumpsys jobscheduler {APP}"))
+    jobs = shell("dumpsys jobscheduler")
+    job = re.search(rf"JOB (?:(\S+?):|#)u\w+/(\d+): .*{re.escape(APP)}/androidx.work", jobs)
     if not job:
-        raise SystemExit("no background job is scheduled")
+        ours = [line.strip() for line in jobs.splitlines() if "JOB " in line and "puls" in line]
+        raise SystemExit(f"no background job is scheduled: {ours[:5]}")
+    place = f"-n {job.group(1)}" if job.group(1) else ""
     # Its next run is an hour away, and WorkManager keeps to that even when the
     # job is forced, so the phone's clock goes ahead.
     adb("root")
     adb("wait-for-device")
     shell("settings put global auto_time 0; date @$(($(date +%s) + 7200))")
-    print("  the job:", shell(f"cmd jobscheduler run -f {APP} {job.group(1)}").strip())
+    print("  the job:", shell(f"cmd jobscheduler run -f {place} {APP} {job.group(2)}").strip())
     wait_for_run("periodic")
     compare(maps=True)
 
