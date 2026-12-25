@@ -9,6 +9,7 @@ import com.pulshealth.core.RecordType
 import com.pulshealth.core.Sender
 import com.pulshealth.core.ServerException
 import com.pulshealth.core.SyncReason
+import com.pulshealth.core.export.ExportSource
 import com.pulshealth.core.member.Application
 import com.pulshealth.core.member.HttpMemberClient
 import com.pulshealth.core.member.Invitation
@@ -36,6 +37,7 @@ class Memberships internal constructor(
     private val context: Context,
     private val database: SyncDatabase,
     private val source: RecordSource,
+    private val values: () -> ExportSource,
     private val turn: Mutex,
     private val clientVersion: String,
     private val onChange: suspend () -> Unit,
@@ -47,8 +49,9 @@ class Memberships internal constructor(
     private fun sync(id: Long): MemberSync = syncs.getOrPut(id) {
         val store = Store(id)
         MemberSync(
-            store, HttpMemberClient(store.read().host), source, database.store(id), database.totals(id), database.deviceID(),
-            MemberSync.Facts(clientVersion, "Android ${Build.VERSION.RELEASE}"),
+            store, HttpMemberClient(store.read().host), source, database.store(id), database.totals(id), database.aggregates(id),
+            database.deviceID(),
+            MemberSync.Facts(clientVersion, "Android ${Build.VERSION.RELEASE}"), values = values,
         ) { server, device ->
             HttpRecordsServer(server.url, server.token, server.user, Sender(device, clientVersion, TimeZone.getDefault().id))
         }
@@ -141,7 +144,7 @@ class Memberships internal constructor(
     private suspend fun forget(id: Long) = withContext(Dispatchers.IO) {
         database.removeMember(id)
         syncs.remove(id)
-        if (database.servers().isEmpty() && database.members().isEmpty()) SyncWorker.cancel(context)
+        if (database.isUnused()) SyncWorker.cancel(context)
     }
 
     internal fun states(): List<MemberState> = database.members().filterValues { it.phase != Membership.Phase.LEFT }

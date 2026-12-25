@@ -88,9 +88,11 @@ its pages, a strings file, and routes that begin with its name:
 | `explore` | `strings_explore.xml` | Types, charts |
 | `export` | `strings_export.xml` | Files without a server |
 | `connections` | `strings.xml` | Servers, links, what each one gets |
-| `settings` | `strings.xml` | Pro, privacy |
+| `settings` | `strings.xml` | Pro, history, help, privacy |
+| `reminders` | `strings_reminders.xml` | A notification when a server stops getting data |
+| `introduction` | `strings_introduction.xml` | The pages of the first start |
 | `types` | `strings_types.xml` | Every type's name and category, and the one `TypePicker` that all tabs use |
-| `ui` | | Colors, `Screen`, `Group`, `Item` |
+| `ui` | | Colors, `Screen`, `Group`, `Item`, `SwitchItem`, `MenuItem` |
 
 Explore and Export read Health Connect themselves and never touch
 `SyncController` or its database: what was exported was not sent.
@@ -105,6 +107,17 @@ and fills in, and past days are remembered while the app is open. Total
 calories come from the records themselves: Health Connect's sum fills every gap
 with an estimate.
 
+## Reminders
+
+The rules are the iPhone's (`core/Reminders.kt`): at 10 in the morning, once a
+server has had nothing for 3, 7 or 14 days. Nothing comes from the internet.
+`SyncController` tells `Reminders` after every sync and every change of a server,
+and that moves the date; `ReminderWorker` runs on the date itself, tries to sync,
+and only then speaks. A notification names a server and a day, never a type of data.
+
+Android shows nothing before the person allowed notifications, so the app asks once,
+after the first data has arrived, and after that only on the Reminders page.
+
 ## How a sync runs
 
 For each type, `SyncEngine`:
@@ -116,6 +129,14 @@ For each type, `SyncEngine`:
    server has confirmed them;
 4. sends Health Connect's own total of each changed day, for the six types
    where it counts once what a phone and a watch both measured (`DayTotals.kt`).
+
+Then come the aggregates the person chose for this server, by `AggregateSync.kt`:
+values for each hour, day, week or month, with or without the records behind them.
+They are the numbers of an export, read by the same code (`core/export`), and follow
+the iPhone's rules: only stretches that are over, the last month first, the last week
+again every time, and all of it every 30 days. A server that takes neither these nor
+a profile says so in `GET /v1/capabilities`, and the app then doesn't offer them.
+Last comes the profile, to the servers the person switched it on for, when it changed.
 
 What to keep when changing it:
 
@@ -141,8 +162,13 @@ What to keep when changing it:
   the person allowed it. Such workouts wait in `waiting_route`.
 - **One upload at a time**, for all of the app: `SyncController` owns the engine,
   for the screen and for background work.
+- **Send Everything Again** forgets a type's progress (`SyncDatabase.startOver`), but not
+  that something was sent: the comparison with the server's IDs then follows.
+- **`null` clears a value on the server**, so it is sent only for a stretch that had one
+  or may have had, that may be read in full, and not before the oldest record.
 - **The phone keeps no health reading**: bookmarks, dates, counts, and the IDs of
-  workouts whose map is still to come. Nothing is in Android's backup.
+  workouts whose map is still to come. The profile is the one thing about a person in
+  its database. Nothing is in Android's backup.
 - **The token is encrypted with a key in the Android Keystore.** If the key is lost
   the person connects again; the token is never kept readable instead.
 - **The store build speaks https only** (`PLAIN_HTTP` in `app/build.gradle.kts`).
@@ -157,4 +183,5 @@ What to keep when changing it:
   middle of a run: `SyncEngine` asks for the `Choice` before each upload.
 
 Libraries: only Kotlin's and Android's own (JetBrains and Google). No analytics,
-no Play Services, no third party.
+no Play Services, no third party. That is why the app reads QR codes itself
+(`core/qr`); CameraX, which gives it the pictures, is part of Android's libraries.

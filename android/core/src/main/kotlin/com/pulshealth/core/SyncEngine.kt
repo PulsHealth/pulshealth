@@ -1,5 +1,7 @@
 package com.pulshealth.core
 
+import com.pulshealth.core.export.AggregateSeries
+import com.pulshealth.core.export.ExportSource
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -15,11 +17,16 @@ data class SyncReport(
     val stopped: Throwable? = null,
     /** Android does not let the app read in the background, so nothing was tried. */
     val needsBackgroundAccess: Boolean = false,
+    val aggregates: Map<AggregateSeries, TypeOutcome> = emptyMap(),
+    /** What the server says it takes, or null when it was not asked. */
+    val features: Set<String>? = null,
 ) {
     val sent get() = types.values.sumOf { it.sent }
     val deleted get() = types.values.sumOf { it.deleted }
+    /** Values of [aggregates]. */
+    val values get() = aggregates.values.sumOf { it.sent }
     val rejected get() = types.values.flatMap { it.rejected }
-    val failure get() = stopped ?: types.values.firstNotNullOfOrNull { it.failure }
+    val failure get() = stopped ?: (types.values + aggregates.values).firstNotNullOfOrNull { it.failure }
 }
 
 data class TypeOutcome(
@@ -39,6 +46,8 @@ data class Choice(
     val maps: Boolean = true,
     /** Records that started earlier stay on the phone. */
     val from: Long? = null,
+    /** Values worked out on the phone, whether or not the records behind them are sent. */
+    val aggregates: Set<AggregateSeries> = emptySet(),
 )
 
 /**
@@ -60,14 +69,20 @@ class SyncEngine(
     private val limits: UploadLimits = UploadLimits(),
     private val totals: DayTotalsStore = MemoryDayTotalsStore(),
     private val now: () -> ZonedDateTime = ZonedDateTime::now,
+    /** Where the values of [Choice.aggregates] are read, anew for each run. */
+    private val values: (() -> ExportSource)? = null,
+    private val aggregates: AggregateStore = MemoryAggregateStore(),
     /** Asked again before every upload: the person can pause, or change it, during a run. */
     private val choice: suspend () -> Choice,
 ) {
     /** The server wants one upload at a time from one phone, in order. */
     private val turn = Mutex()
 
-    suspend fun sync(reason: SyncReason): SyncReport = turn.withLock {
+    /** [only] one type, or everything the server gets. */
+    suspend fun sync(reason: SyncReason, only: String? = null): SyncReport = turn.withLock {
         val outcomes = linkedMapOf<String, TypeOutcome>()
+        val values = linkedMapOf<AggregateSeries, TypeOutcome>()
+        var features: Set<String>? = null
         try {
             val access = source.access()
             // Without this permission a background read shows only our own
@@ -75,9 +90,10 @@ class SyncEngine(
             if (reason == SyncReason.PERIODIC && !access.background) {
                 return SyncReport(needsBackgroundAccess = true)
             }
-            server.requireRecords()
+            features = server.requireRecords()
             val choice = choice()
             for (type in choice.types) {
+                if (only != null && type != only) continue
                 val run = TypeRun(type, choice.from, reason, access)
                 try {
                     run.sync()
@@ -92,22 +108,67 @@ class SyncEngine(
                     // for every type.
                     if (e is SourceBusyException || (e is ServerException && !e.onlyThisUpload)) {
                         outcomes[type] = run.outcome
-                        return SyncReport(outcomes, stopped = e)
+                        return SyncReport(outcomes, stopped = e, features = features)
                     }
                 }
                 outcomes[type] = run.outcome
             }
             // Another app's path can be read only while ours is on screen.
-            if (reason != SyncReason.PERIODIC && WORKOUT in choice.types && WORKOUT in access.types) {
+            if (reason != SyncReason.PERIODIC && (only == null || only == WORKOUT) && WORKOUT in choice.types && WORKOUT in access.types) {
                 val sent = sendWaitingRoutes(reason)
                 outcomes.computeIfPresent(WORKOUT) { _, it -> it.copy(routes = it.routes + sent) }
             }
-            SyncReport(outcomes)
+            if (RecordsServer.AGGREGATES in features) {
+                val chosen = choice.aggregates.filter { only == null || it.type == only }
+                sendAggregates(chosen, choice.from, access, reason, values)?.let {
+                    return SyncReport(outcomes, stopped = it, aggregates = values, features = features)
+                }
+            }
+            SyncReport(outcomes, aggregates = values, features = features)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            SyncReport(outcomes, stopped = e)
+            SyncReport(outcomes, stopped = e, aggregates = values, features = features)
         }
+    }
+
+    /** What ended it early, if that concerns more than one upload. */
+    private suspend fun sendAggregates(
+        chosen: List<AggregateSeries>,
+        from: Long?,
+        access: HealthAccess,
+        reason: SyncReason,
+        outcomes: MutableMap<AggregateSeries, TypeOutcome>,
+    ): Exception? {
+        val source = values?.invoke() ?: return null
+        val (allowed, others) = chosen.partition { it.type in access.types }
+        others.associateWithTo(outcomes) { TypeOutcome(noAccess = true) }
+        for (together in allowed.groupBy { Triple(it.type, it.unit, aggregates.progress(it)) }.values) {
+            together.associateWithTo(outcomes) { TypeOutcome() }
+            val run = AggregateRun(source, access, aggregates, from, now(), asked = reason == SyncReason.MANUAL) { lines ->
+                for (part in lines.chunked(limits.records)) {
+                    val now = choice()
+                    if (!now.aggregates.containsAll(together) || now.from != from) throw SwitchedOff()
+                    server.send(Upload(aggregates = part), reason.wire)
+                }
+                for ((series, sent) in lines.groupBy { it.series }) outcomes.computeIfPresent(series) { _, it -> it.copy(sent = it.sent + sent.size) }
+            }
+            try {
+                run.run(together)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SwitchedOff) {
+                // What was confirmed until now is saved.
+            } catch (e: Exception) {
+                for (series in together) outcomes.computeIfPresent(series) { _, it -> it.copy(failure = e) }
+                if (e is SourceBusyException || (e is ServerException && !e.onlyThisUpload)) return e
+            }
+        }
+        return null
+    }
+
+    suspend fun sendProfile(profile: Profile, reason: SyncReason) = turn.withLock {
+        server.send(Upload(profile = profile), reason.wire)
     }
 
     /**
@@ -202,7 +263,8 @@ class SyncEngine(
                     changesToken = source.changesToken(type),
                     hadHistoryAccess = access.history,
                     recordsSent = progress.recordsSent,
-                    compareBefore = if (progress.recordsSent > 0) comparisonEnd() else null,
+                    newest = progress.newest,
+                    compareBefore = if (progress.recordsSent > 0 || progress.compareBefore != null) comparisonEnd() else null,
                 ),
             )
         }
@@ -308,7 +370,12 @@ class SyncEngine(
             }
             store.commit(
                 type,
-                advance(progress).let { it.copy(recordsSent = it.recordsSent + records.size - rejected.size) }
+                advance(progress).let {
+                    it.copy(
+                        recordsSent = it.recordsSent + records.size - rejected.size,
+                        newest = (records.map { one -> one.record.start } + listOfNotNull(it.newest)).maxOrNull(),
+                    )
+                }
                     .also { progress = it },
                 // With maps switched off, all of them wait until it is on again.
                 routesToSend = records.filter {

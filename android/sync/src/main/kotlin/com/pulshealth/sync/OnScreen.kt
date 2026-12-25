@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
  */
 class OnScreen(app: Application) : Application.ActivityLifecycleCallbacks {
     private val inFront = MutableStateFlow(false)
+    val isInFront get() = inFront.value
     private val departures = AtomicInteger()
 
     init {

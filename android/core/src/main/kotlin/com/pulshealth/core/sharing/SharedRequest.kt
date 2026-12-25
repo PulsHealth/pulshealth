@@ -1,8 +1,13 @@
 package com.pulshealth.core.sharing
 
 import com.pulshealth.core.Account
+import com.pulshealth.core.Asked
 import com.pulshealth.core.Field
 import com.pulshealth.core.RecordType
+import com.pulshealth.core.export.AggregateFunction
+import com.pulshealth.core.export.AggregateSeries
+import com.pulshealth.core.export.AggregateUnit
+import com.pulshealth.core.series
 import java.net.URI
 import java.util.UUID
 import kotlinx.serialization.Serializable
@@ -78,7 +83,16 @@ data class SharedMetric(
      * the wrong name.
      */
     fun source(offered: Iterable<RecordType>): RecordType? =
-        if (isValue || devices != null) null else offered.find { type -> type.fields.any(::holds) }
+        if (devices != null) null else offered.find { type -> type.fields.any(::holds) && (!isValue || series(type).isNotEmpty()) }
+
+    /** What this phone works out for it. Nothing for a value Android's apps don't count, such as the time covered. */
+    fun series(): List<AggregateSeries> = source(RecordType.entries)?.let(::series).orEmpty()
+
+    private fun series(type: RecordType): List<AggregateSeries> {
+        val function = AggregateFunction.entries.find { it.wire == function } ?: return emptyList()
+        val unit = AggregateUnit.entries.find { it.wire == (interval ?: "day") } ?: return emptyList()
+        return Asked(this.type, function, unit).series(type).filter { series -> type.fields.any { it.name == series.field && holds(it) } }
+    }
 
     fun holds(field: Field) = !field.metric.related && type in field.metric.apple && field.metric.unit == unit
 }

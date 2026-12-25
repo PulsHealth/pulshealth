@@ -47,11 +47,51 @@ const val PRIVACY_POLICY = "https://pulshealth.com/privacy/"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rememberHealthAccess(onAnswer: () -> Unit): (Set<RecordType>) -> Unit {
-    val context = LocalContext.current
-    val links = LocalUriHandler.current
-    val resources = LocalResources.current
-    val answered by rememberUpdatedState(onAnswer)
     var asking by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val android = rememberAndroidHealthAccess(onAnswer)
+    if (asking.isNotEmpty()) {
+        val types = RecordType.entries.filterTo(LinkedHashSet()) { it.wire in asking }
+        ModalBottomSheet({ asking = emptyList() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(stringResource(R.string.access_title), style = MaterialTheme.typography.headlineSmall)
+                HealthAccessText(types)
+                MainButton(stringResource(R.string.access_continue), {
+                    asking = emptyList()
+                    android(types)
+                })
+                PrivacyPolicyButton(Modifier.align(Alignment.CenterHorizontally))
+            }
+        }
+    }
+    return { types -> asking = types.map { it.wire } }
+}
+
+/** What our own page or sheet has to say before Android's: what is read, and where it goes. */
+@Composable
+internal fun HealthAccessText(types: Set<RecordType>) {
+    val resources = LocalResources.current
+    Text(stringResource(R.string.access_what), style = MaterialTheme.typography.bodyLarge)
+    Text(stringResource(R.string.access_when), style = MaterialTheme.typography.bodyLarge)
+    Text(
+        types.map { resources.getString(it.label) }.sorted().joinToString(", "),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+internal fun PrivacyPolicyButton(modifier: Modifier = Modifier) {
+    val links = LocalUriHandler.current
+    TextButton({ links.openUri(PRIVACY_POLICY) }, modifier) { Text(stringResource(R.string.privacy_policy)) }
+}
+
+/** Only for a page that shows [HealthAccessText] itself; every other one uses [rememberHealthAccess]. */
+@Composable
+internal fun rememberAndroidHealthAccess(onAnswer: () -> Unit): (Set<RecordType>) -> Unit {
+    val context = LocalContext.current
+    val answered by rememberUpdatedState(onAnswer)
     var asked by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var askedAt by rememberSaveable { mutableLongStateOf(0) }
     val android = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
@@ -61,34 +101,11 @@ fun rememberHealthAccess(onAnswer: () -> Unit): (Set<RecordType>) -> Unit {
         if (refused && System.currentTimeMillis() - askedAt < 1_000) context.openHealthSettings()
         answered()
     }
-
-    if (asking.isNotEmpty()) {
-        val types = RecordType.entries.filter { it.wire in asking }
-        ModalBottomSheet({ asking = emptyList() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(stringResource(R.string.access_title), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.access_what), style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(R.string.access_when), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    types.map { resources.getString(it.label) }.sorted().joinToString(", "),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                MainButton(stringResource(R.string.access_continue), {
-                    asked = asking
-                    asking = emptyList()
-                    askedAt = System.currentTimeMillis()
-                    android.launch(HealthConnectSource.permissions(types.toSet()))
-                })
-                TextButton({ links.openUri(PRIVACY_POLICY) }, Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(stringResource(R.string.privacy_policy))
-                }
-            }
-        }
+    return { types ->
+        asked = types.map { it.wire }
+        askedAt = System.currentTimeMillis()
+        android.launch(HealthConnectSource.permissions(types))
     }
-    return { types -> asking = types.map { it.wire } }
 }
 
 fun Context.openHealthSettings() = startActivity(

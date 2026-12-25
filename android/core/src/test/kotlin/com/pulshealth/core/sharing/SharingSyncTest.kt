@@ -1,9 +1,11 @@
 package com.pulshealth.core.sharing
 
 import com.pulshealth.core.Account
+import com.pulshealth.core.FakeExport
 import com.pulshealth.core.FakeSource
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HealthRecord
+import com.pulshealth.core.MemoryAggregateStore
 import com.pulshealth.core.MemorySyncStore
 import com.pulshealth.core.Metric
 import com.pulshealth.core.Reading
@@ -14,11 +16,13 @@ import com.pulshealth.core.SourceRecord
 import com.pulshealth.core.SyncReason
 import com.pulshealth.core.RouteAnswer
 import java.security.MessageDigest
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -55,15 +59,21 @@ private class FakeCollection(var enrollment: Enrollment) : SharingAccount {
         val json = Json.parseToJsonElement(body).jsonObject
         assertEquals(setOf("batchID", "records", "deletions"), json.keys)
         for (row in json.getValue("records").jsonArray.map { it.jsonObject }) {
-            assertEquals(setOf("key", "type", "function", "start", "end", "value", "category", "unit"), row.keys)
-            val metric = enrollment.metrics.find { it.type == row.getValue("type").jsonPrimitive.content }
+            fun text(name: String) = row[name]?.jsonPrimitive?.content
+            assertEquals(setOf("key", "type", "function", "start", "end", "value", "category", "unit"), row.keys - "interval")
+            val metric = enrollment.metrics.find { it.type == text("type") && it.function == text("function") && it.interval == text("interval") }
             assertNotNull(metric)
             assertEquals(metric!!.unit, row.getValue("unit").jsonPrimitive.takeIf { it !is JsonNull }?.content)
             val start = row.getValue("start").jsonPrimitive.long
             assertTrue(start >= enrollment.start && start < enrollment.end && row.getValue("end").jsonPrimitive.long in start..enrollment.end)
+            if (metric.isValue) {
+                assertEquals("${metric.key}:$start", text("key"))
+                rows[text("key")!!] = row
+                continue
+            }
             assertTrue((row["value"] is JsonNull) != (row["category"] is JsonNull))
             // The first one stays.
-            rows.putIfAbsent(row.getValue("key").jsonPrimitive.content, row)
+            rows.putIfAbsent(text("key")!!, row)
         }
         json.getValue("deletions").jsonArray.forEach { rows.remove(it.jsonPrimitive.content) }
         if (loseAnswer) throw ServerException(ServerException.Problem.UNREACHABLE).also { loseAnswer = false }
@@ -91,7 +101,7 @@ private class FakeCollection(var enrollment: Enrollment) : SharingAccount {
         return enrollment
     }
 
-    fun numbers() = rows.values.map { it.getValue("value").jsonPrimitive.double }.sorted()
+    fun numbers() = rows.values.mapNotNull { it.getValue("value").jsonPrimitive.doubleOrNull }.sorted()
 }
 
 internal class MemorySentRows : SentRows {
@@ -133,7 +143,7 @@ class SharingSyncTest {
         )
         server = FakeCollection(enrollment)
         store = MemorySharingStore(Sharing(enrollment), "t1")
-        sync = SharingSync(store, server, source, MemorySyncStore(), sent, { time }, server::poster)
+        sync = SharingSync(store, server, source, MemorySyncStore(), sent, MemoryAggregateStore(), { time }, { FakeExport(source) }, server::poster)
     }
 
     private fun put(id: String, type: RecordType, start: Long, end: Long, vararg readings: Reading) {
@@ -279,6 +289,25 @@ class SharingSyncTest {
         assertTrue(sync.settle())
         assertEquals(listOf("request-deletion"), server.told)
         assertEquals("requested", sync.sharing.enrollment.deletionStatus)
+    }
+
+    @Test
+    fun `values are worked out here, and their records stay here`() = runTest {
+        val average = SharedMetric(WEIGHT, "average", required = true, unit = "kg")
+        val monthly = SharedMetric(WEIGHT, "max", required = true, unit = "kg", interval = "month")
+        join(metrics = listOf(average, monthly, average.copy(function = "duration")))
+        val day = Instant.ofEpochMilli(NOW).atZone(ZoneId.systemDefault()).toLocalDate().minusDays(2)
+        val noon = day.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        source.put("a", 70.0, noon)
+        source.put("b", 72.0, noon + 1000)
+        assertNull(sync.sync(SyncReason.MANUAL)!!.failure)
+        // The month isn't over, and nobody agreed to the two readings.
+        assertEquals(listOf(71.0), server.numbers())
+        assertTrue(server.rows.keys.single().startsWith("$WEIGHT:average:"))
+        source.put("b", 74.0, noon + 1000)
+        sync.sync(SyncReason.MANUAL)
+        assertEquals(listOf(72.0), server.numbers())
+        assertNull(average.copy(function = "duration").source(RecordType.entries))
     }
 
     @Test

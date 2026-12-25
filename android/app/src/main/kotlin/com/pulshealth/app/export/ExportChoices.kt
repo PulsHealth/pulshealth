@@ -1,15 +1,13 @@
 package com.pulshealth.app.export
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -17,8 +15,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +43,11 @@ import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.MenuItem
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.app.ui.SwitchItem
 import com.pulshealth.core.RecordType
+import com.pulshealth.core.export.AggregateUnit
 import com.pulshealth.core.export.CsvDates
 import com.pulshealth.core.export.CsvLayout
 import com.pulshealth.core.export.CsvOptions
@@ -64,11 +68,18 @@ internal fun SamplesPicker(model: ExportModel, onBack: () -> Unit) {
 }
 
 @Composable
-internal fun AggregatesPicker(draft: ExportDraft, onChange: (ExportDraft) -> Unit, onBack: () -> Unit) {
+internal fun AggregatesPicker(
+    draft: ExportDraft,
+    onChange: (ExportDraft) -> Unit,
+    onBack: () -> Unit,
+    /** Types whose raw records go to the same place, to choose the same ones here. */
+    match: Set<RecordType> = emptySet(),
+    actions: @Composable () -> Unit = {},
+) {
     val types = rememberOfferedTypes().filter { Amount.of(it).isNotEmpty() }
     val change = { chosen: Set<RecordType> -> onChange(draft.aggregating(chosen)) }
     val aggregates = draft.aggregates
-    Screen(stringResource(R.string.export_aggregates), onBack, actions = { QuickChoices(types, aggregates.keys, change) }) {
+    Screen(stringResource(R.string.export_aggregates), onBack, actions = { actions(); QuickChoices(types, aggregates.keys, change, match) }) {
         TypePicker(
             aggregates.keys, change, types,
             summary = { type -> summary(aggregates[type].orEmpty()) },
@@ -88,6 +99,8 @@ private fun summary(amounts: Set<Amount>): String? {
 @Composable
 private fun AmountMenu(type: RecordType, chosen: Set<Amount>, onToggle: (Amount) -> Unit) = Box {
     var open by rememberSaveable { mutableStateOf(false) }
+    var custom by rememberSaveable { mutableStateOf(false) }
+    val (common, others) = Amount.of(type).partition { it.isCommon || it in chosen }
     IconButton({ open = true }) {
         Icon(
             painterResource(R.drawable.ic_arrow_drop_down),
@@ -96,14 +109,58 @@ private fun AmountMenu(type: RecordType, chosen: Set<Amount>, onToggle: (Amount)
         )
     }
     DropdownMenu(open, { open = false }) {
-        for (amount in Amount.of(type)) {
+        for (amount in common) {
             DropdownMenuItem(
                 { Text(stringResource(amount.label)) }, { onToggle(amount) },
                 leadingIcon = { Checkbox(amount in chosen, null) },
             )
         }
+        if (others.isNotEmpty()) {
+            DropdownMenuItem({ Text(stringResource(R.string.export_custom_amount)) }, { open = false; custom = true })
+        }
     }
+    if (custom) CustomAmount(type, chosen, onToggle) { custom = false }
 }
+
+/** Every value a type can have: for how long, and which one. */
+@Composable
+internal fun CustomAmount(type: RecordType, chosen: Set<Amount>, onToggle: (Amount) -> Unit, onClose: () -> Unit) {
+    var unit by rememberSaveable { mutableStateOf(AggregateUnit.HOUR) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(type.label)) },
+        text = {
+            Column {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                    AggregateUnit.entries.forEachIndexed { index, it ->
+                        SegmentedButton(
+                            it == unit, { unit = it }, SegmentedButtonDefaults.itemShape(index, AggregateUnit.entries.size),
+                            icon = {},
+                        ) { Text(stringResource(it.label), maxLines = 1) }
+                    }
+                }
+                for (amount in Amount.of(type).filter { it.unit == unit }) {
+                    Row(
+                        Modifier.toggleable(amount in chosen, role = Role.Checkbox) { onToggle(amount) }.fillMaxWidth().padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(amount in chosen, null, Modifier.padding(end = 12.dp))
+                        Text(stringResource(amount.label), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.done)) } },
+    )
+}
+
+private val AggregateUnit.label
+    get() = when (this) {
+        AggregateUnit.HOUR -> R.string.export_hour
+        AggregateUnit.DAY -> R.string.export_day
+        AggregateUnit.WEEK -> R.string.export_week
+        AggregateUnit.MONTH -> R.string.export_month
+    }
 
 @Composable
 internal fun WorkoutsScreen(model: ExportModel, onBack: () -> Unit) {
@@ -191,35 +248,3 @@ internal val CsvLayout.label
         CsvLayout.COMBINED -> R.string.export_layout_combined
         CsvLayout.DAILY_SUMMARY -> R.string.export_layout_summary
     }
-
-@Composable
-internal fun SwitchItem(
-    @StringRes title: Int,
-    isOn: Boolean,
-    enabled: Boolean = true,
-    icon: (@Composable () -> Unit)? = null,
-    onChange: (Boolean) -> Unit,
-) = Row(
-    Modifier.toggleable(isOn, enabled, Role.Switch, onValueChange = onChange).fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    icon?.invoke()
-    Text(
-        stringResource(title), Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
-    )
-    Switch(isOn && enabled, null, enabled = enabled)
-}
-
-/** The choice stands at the end of the row, and a tap on the row changes it. */
-@Composable
-internal fun <T> MenuItem(@StringRes title: Int, all: List<T>, chosen: T, label: @Composable (T) -> String, onChange: (T) -> Unit) = Box {
-    var open by rememberSaveable { mutableStateOf(false) }
-    Item(stringResource(title), value = label(chosen), onClick = { open = true })
-    Box(Modifier.align(Alignment.BottomEnd)) {
-        DropdownMenu(open, { open = false }) {
-            for (item in all) DropdownMenuItem({ Text(label(item)) }, { open = false; onChange(item) })
-        }
-    }
-}

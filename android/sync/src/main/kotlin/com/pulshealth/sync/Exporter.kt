@@ -141,7 +141,7 @@ class Exporter(
     }
 }
 
-private class HealthConnectExportSource(
+internal class HealthConnectExportSource(
     context: Context,
     private val onScreen: OnScreen,
     private val allowed: WorkoutRoute? = null,

@@ -1,6 +1,7 @@
 package com.pulshealth.core.sharing
 
 import com.pulshealth.core.Account
+import com.pulshealth.core.AggregateStore
 import com.pulshealth.core.Choice
 import com.pulshealth.core.RecordSource
 import com.pulshealth.core.RecordType
@@ -9,6 +10,9 @@ import com.pulshealth.core.SyncEngine
 import com.pulshealth.core.SyncReason
 import com.pulshealth.core.SyncReport
 import com.pulshealth.core.SyncStore
+import com.pulshealth.core.export.ExportSource
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.serialization.Serializable
 
 /** A request this phone answers. No reading is in it. */
@@ -32,6 +36,9 @@ data class Sharing(
     /** What Android has of it. */
     val types: Set<RecordType> get() = enrollment.metrics.mapNotNullTo(LinkedHashSet()) { it.source(RecordType.entries) }
 
+    internal val recorded get() = enrollment.metrics.filterNot { it.isValue }.mapNotNullTo(LinkedHashSet()) { it.source(RecordType.entries) }
+    internal val values get() = enrollment.metrics.filter { it.isValue }.flatMapTo(LinkedHashSet()) { it.series() }
+
     fun hasEnded(now: Long) = !request.isOnce && now >= enrollment.end
 
     /** Whether anything may leave this phone for the request now. What the person stopped here counts at once. */
@@ -40,7 +47,8 @@ data class Sharing(
         now >= enrollment.start && now < enrollment.end + WEEK
 
     fun choice(now: Long) =
-        if (isSending(now)) Choice(types.mapTo(LinkedHashSet()) { it.wire }, maps = false, from = enrollment.start) else Choice(emptySet())
+        if (!isSending(now)) Choice(emptySet())
+        else Choice(recorded.mapTo(LinkedHashSet()) { it.wire }, maps = false, from = enrollment.start, aggregates = values)
 }
 
 private const val WEEK = 7 * 86_400_000L
@@ -69,7 +77,10 @@ class SharingSync(
     private val source: RecordSource,
     private val progress: SyncStore,
     private val sent: SentRows,
+    private val aggregates: AggregateStore,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Where values are read. */
+    values: (() -> ExportSource)? = null,
     private val server: (token: String) -> SharedPost,
 ) {
     val sharing get() = store.read()
@@ -80,6 +91,7 @@ class SharingSync(
         SharedServer(sent, { body ->
             server(store.token ?: throw ServerException(ServerException.Problem.WRONG_TOKEN)).post(body)
         }) { sharing.enrollment },
+        now = { Instant.ofEpochMilli(now()).atZone(ZoneId.systemDefault()) }, values = values, aggregates = aggregates,
     ) { sharing.choice(now()) }
 
     @Synchronized
@@ -110,9 +122,14 @@ class SharingSync(
         val access = source.access()
         // Older data may still be allowed. A week later it is over by itself.
         if (!access.history && sharing.enrollment.start < now() - READABLE) return false
-        val readable = sharing.types.map { it.wire }.filter { it in access.types }
-        return readable.isNotEmpty() && readable.all { progress.progress(it).historyComplete }
+        val types = sharing.recorded.map { it.wire }.filter { it in access.types }
+        val values = sharing.values.filter { it.type in access.types }
+        return (types.isNotEmpty() || values.isNotEmpty()) && types.all { progress.progress(it).historyComplete } &&
+            // A series without any record never gets as far as being complete.
+            values.all { aggregates.progress(it).let { sent -> sent.complete || (sent.through == null && isEmpty(it.type)) } }
     }
+
+    private suspend fun isEmpty(type: String) = source.history(type, null, null, sharing.enrollment.start).records.isEmpty()
 
     /** What the server says about it now. Null when the signed-in account never joined it. */
     fun take(enrollment: Enrollment?) {

@@ -58,8 +58,8 @@ data class Membership(
     val lastCheckIn: Long? = null,
     /** Confirmed by the business's server since the last check-in that was answered, by item. */
     val counts: Map<String, Count> = emptyMap(),
-    /** Up to where values were counted, by item: they are sent again whenever they change. */
-    val countedThrough: Map<String, Long> = emptyMap(),
+    /** From when to when values were counted, by item: they are sent again whenever they change. */
+    val valuesCounted: Map<String, Pause> = emptyMap(),
     /** A check-in whose answer never came. It goes again before the next one. */
     val outbox: CheckIn? = null,
 ) {
@@ -135,7 +135,7 @@ data class Membership(
 
     fun choice(now: Long): Choice =
         if (!isSending(now)) Choice(emptySet())
-        else Choice(recorded.keys.mapTo(LinkedHashSet()) { it.wire }, routes, connection.historyStart)
+        else Choice(recorded.keys.mapTo(LinkedHashSet()) { it.wire }, routes, connection.historyStart, values.keys)
 
     /** Only what was agreed to: nothing else of a record that holds more, no map without its switch, no skipped pause. */
     internal fun trimmed(upload: Upload, zone: ZoneId): Upload {
@@ -149,6 +149,10 @@ data class Membership(
                 // A day that was partly paused holds the paused part too.
                 RecordType.named(total.type) in recorded && start < until && skipped.none { it.start < end && start < it.end }
             },
+            aggregates = upload.aggregates.filter { value ->
+                value.series in values && value.end <= until && skipped.none { it.start < value.end && value.start < it.end }
+            },
+            profile = null,
         )
     }
 
@@ -173,11 +177,23 @@ data class Membership(
             new.merge(item.key, 1, Int::plus)
         }
         if (upload.routes.isNotEmpty()) new[Item.ROUTES] = upload.routes.size
+        // The last values go out again and again as they settle. Each counts once.
+        val counted = valuesCounted.toMutableMap()
+        for ((item, sent) in upload.aggregates.filter { it.value != null }.groupBy { values.getValue(it.series).key }) {
+            items += item
+            val before = counted[item]
+            val more = sent.filter { before == null || it.start < before.start || it.end > before.end }
+            if (more.isNotEmpty()) new.merge(item, more.size, Int::plus)
+            counted[item] = Pause(
+                minOf(sent.minOf { it.start }, before?.start ?: Long.MAX_VALUE), maxOf(sent.maxOf { it.end }, before?.end ?: Long.MIN_VALUE),
+            )
+        }
         items += new.keys
         if (items.isEmpty()) return this
         val share = bytes / items.size
         return copy(
             sent = sent + items.associateWith { now },
+            valuesCounted = counted,
             counts = counts + items.associateWith { key ->
                 val before = counts[key] ?: Count()
                 Count(before.records + (new[key] ?: 0), before.bytes + share)

@@ -1,7 +1,11 @@
 package com.pulshealth.core
 
+import com.pulshealth.core.export.AggregateUnit
+import com.pulshealth.core.export.BucketGrid
+import com.pulshealth.core.export.ExportSource
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import kotlinx.coroutines.test.runTest
@@ -84,6 +88,21 @@ internal class FakeSource(private val pageSize: Int = 10) : RecordSource {
     override suspend fun route(recordID: String) = records[recordID]?.route ?: RouteAnswer.RecordGone
 }
 
+/** What an export reads, from the same records. Sums are the day's, added up. */
+internal class FakeExport(private val phone: FakeSource) : ExportSource {
+    private fun records(type: String) = phone.records.values.filter { it.record.type == type }.sortedBy { it.record.start }
+
+    override suspend fun access() = phone.access
+    override suspend fun page(type: String, start: Long?, end: Long, pageToken: String?, pageSize: Int) =
+        HistoryPage(records(type).filter { it.record.start < end && it.record.start >= (start ?: 0) }.take(pageSize), null)
+    override suspend fun route(recordID: String) = RouteAnswer.None
+    override suspend fun sums(type: String, field: String, unit: AggregateUnit, start: Long, end: Long): Map<Long, Double> {
+        val grid = BucketGrid(unit, ZoneId.systemDefault())
+        return records(type).map { it.record }.filter { it.start in start until end }.groupBy { grid.floor(it.start) }
+            .mapValues { (_, all) -> all.sumOf { (it.readings[0].value as ReadingValue.Number).value } }
+    }
+}
+
 /** Follows the server's rules in docs/protocol/records.md, section 3. */
 internal class FakeServer : RecordsServer {
     val stored = mutableMapOf<String, HealthRecord>()
@@ -96,7 +115,8 @@ internal class FakeServer : RecordsServer {
 
     var listsAtOnce = 1_000
 
-    override suspend fun requireRecords() = Unit
+    override suspend fun requireRecords() = features
+    var features = setOf("records", RecordsServer.AGGREGATES)
 
     override suspend fun recordIDs(type: String, from: Long, until: Long): Set<String> {
         check(until - from <= 35 * 86_400_000L)
@@ -283,6 +303,32 @@ class SyncEngineTest {
         server.problem = ServerException.Problem.UNREACHABLE
         source.put("run", 2.0, type = WORKOUT)
         assertFalse(WORKOUT in sync().types)
+    }
+
+    @Test
+    fun `one type can be synced alone, and its newest record is kept`() = runTest {
+        source.put("w1", 1.0, start = 100)
+        source.put("w2", 1.0, start = 300)
+        source.put("run", 1.0, type = WORKOUT)
+        assertEquals(setOf(WEIGHT), engine.sync(SyncReason.MANUAL, only = WEIGHT).types.keys)
+        assertEquals(setOf("w1", "w2"), server.stored.keys)
+        source.put("w3", 1.0, start = 200)
+        sync()
+        assertEquals(300L, store.progress(WEIGHT).newest)
+        assertSame()
+    }
+
+    @Test
+    fun `started over, everything is sent again and leftovers are deleted`() = runTest {
+        val now = System.currentTimeMillis()
+        repeat(12) { source.put("w$it", 1.0, start = now - it * 1_000) }
+        sync()
+        source.records -= "w4"
+        store.commit(WEIGHT, TypeProgress(compareBefore = 0))
+        val report = sync()
+        assertEquals(11, report.types.getValue(WEIGHT).sent)
+        assertEquals(1, report.deleted)
+        assertSame()
     }
 
     @Test

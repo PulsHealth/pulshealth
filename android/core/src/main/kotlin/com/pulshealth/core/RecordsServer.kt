@@ -31,14 +31,20 @@ data class UploadAnswer(
 data class RejectedRecord(val id: String, val error: String)
 
 interface RecordsServer {
-    /** Throws [ServerException] unless the server takes records. */
-    suspend fun requireRecords()
+    /** What the server takes. Throws [ServerException] unless that includes records. */
+    suspend fun requireRecords(): Set<String>
 
     /** Returns only once the server has confirmed the upload. */
     suspend fun send(upload: Upload, reason: String): UploadAnswer
 
     /** The records of [type] that start from [from] and before [until] and that this phone was the last to send. */
     suspend fun recordIDs(type: String, from: Long, until: Long): Set<String>
+
+    companion object {
+        /** Of [requireRecords]: `aggregate` and `profile` lines. */
+        const val AGGREGATES = "recordAggregates"
+        const val PROFILE = "recordProfile"
+    }
 }
 
 class ServerException(val problem: Problem, val detail: String? = null, cause: Throwable? = null) :
@@ -75,9 +81,8 @@ class HttpRecordsServer(
     private val pause: suspend (Long) -> Unit = { delay(it) },
 ) : RecordsServer {
 
-    override suspend fun requireRecords() {
-        if ("records" !in features()) throw ServerException(ServerException.Problem.NEEDS_UPDATE)
-    }
+    override suspend fun requireRecords(): Set<String> =
+        features().also { if ("records" !in it) throw ServerException(ServerException.Problem.NEEDS_UPDATE) }
 
     /** Whether this phone may make invitations: only the server's owner is told of them. */
     suspend fun takesRequests(): Boolean = "invitations" in features()

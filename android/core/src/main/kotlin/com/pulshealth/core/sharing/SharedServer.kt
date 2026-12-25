@@ -1,5 +1,6 @@
 package com.pulshealth.core.sharing
 
+import com.pulshealth.core.AggregateValue
 import com.pulshealth.core.HealthRecord
 import com.pulshealth.core.JsonServer
 import com.pulshealth.core.Metric
@@ -9,8 +10,11 @@ import com.pulshealth.core.RecordsServer
 import com.pulshealth.core.ServerException
 import com.pulshealth.core.Upload
 import com.pulshealth.core.UploadAnswer
+import com.pulshealth.core.export.convert
 import java.security.MessageDigest
 import java.util.UUID
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -63,8 +67,7 @@ fun interface SharedPost {
  */
 class SharedServer(private val sent: SentRows, private val server: SharedPost, private val enrollment: () -> Enrollment) : RecordsServer {
 
-    /** It always does. */
-    override suspend fun requireRecords() = Unit
+    override suspend fun requireRecords() = setOf(RecordsServer.AGGREGATES)
 
     override suspend fun send(upload: Upload, reason: String): UploadAnswer {
         val before = sent.get(upload.records.map { it.id } + upload.deletions)
@@ -83,6 +86,8 @@ class SharedServer(private val sent: SentRows, private val server: SharedPost, p
         sent.put(new.keys.map { entry(it, null) })
         for (some in new.values.flatten().chunked(MOST)) post(Body(records = some))
         sent.put(new.keys.map { entry(it, it.modified) })
+        // One value has one key, and the newest stays.
+        for (some in upload.aggregates.flatMap(::rows).chunked(MOST)) post(Body(records = some))
         return UploadAnswer(added = new.size, deleted = upload.deletions.size)
     }
 
@@ -103,11 +108,19 @@ class SharedServer(private val sent: SentRows, private val server: SharedPost, p
             record.readings.mapNotNull { reading ->
                 val field = fields[reading.field] ?: return@mapNotNull null
                 when (val value = reading.value) {
-                    is ReadingValue.Number -> row(metric, reading.start, reading.end, value.value * field.scale, null)
+                    is ReadingValue.Number -> row(metric, reading.start, reading.end, field.convert(value.value), null)
                     is ReadingValue.State -> category(field.metric, value.name)?.let { row(metric, reading.start, reading.end, null, it) }
                 }
             }
         }.mapIndexed { index, row -> row.copy(key = key(record.id, index)) }
+    }
+
+    private fun rows(value: AggregateValue): List<Row> {
+        val enrollment = enrollment()
+        if (value.start < enrollment.start || value.end > enrollment.end) return emptyList()
+        return enrollment.metrics.filter { value.series in it.series() }.map {
+            Row("${it.key}:${value.start}", it.type, it.function, value.start, value.end, value.value, null, it.unit, it.interval)
+        }
     }
 
     /** Different for each request, so that nobody can tell from two that they are the same person's. */
@@ -138,6 +151,7 @@ class SharedServer(private val sent: SentRows, private val server: SharedPost, p
         val deletions: List<String> = emptyList(),
     )
 
+    @OptIn(ExperimentalSerializationApi::class)
     @Serializable
     private data class Row(
         val key: String,
@@ -148,6 +162,8 @@ class SharedServer(private val sent: SentRows, private val server: SharedPost, p
         val value: Double?,
         val category: Int?,
         val unit: String?,
+        /** Left out for a day. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val interval: String? = null,
     )
 
     companion object {

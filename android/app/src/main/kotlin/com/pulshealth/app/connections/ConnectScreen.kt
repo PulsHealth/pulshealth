@@ -35,9 +35,11 @@ import androidx.lifecycle.viewModelScope
 import com.pulshealth.app.BuildConfig
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
+import com.pulshealth.app.requests.COLLECT
 import com.pulshealth.app.requests.FileAnswer
 import com.pulshealth.app.requests.JOIN
 import com.pulshealth.app.requests.Joining
+import com.pulshealth.app.requests.SharingReview
 import com.pulshealth.app.types.commonTypes
 import com.pulshealth.app.types.label
 import com.pulshealth.app.types.rememberOfferedTypes
@@ -51,7 +53,9 @@ import com.pulshealth.core.member.InvitationLink
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
+import com.pulshealth.core.sharing.SharedLink
 import com.pulshealth.sync.HealthConnectSource
+import com.pulshealth.sync.Server
 import com.pulshealth.sync.SyncController
 import java.net.URI
 import kotlinx.coroutines.launch
@@ -75,6 +79,13 @@ class ConnectForm : ViewModel() {
     private var signingIn = false
     val host: String get() = URI(address.text.toString()).host.orEmpty()
 
+    /** The person changes a server that is there already, by a new token for the same address. */
+    fun edit(server: Server) {
+        clear()
+        address.setTextAndPlaceCursorAtEnd(server.url)
+        user.setTextAndPlaceCursorAtEnd(server.userID)
+    }
+
     fun startSignIn() {
         signingIn = true
         error = null
@@ -96,7 +107,23 @@ class ConnectForm : ViewModel() {
      * form; the other two are reviewed first, whichever way they came.
      */
     fun open(app: PulsHealthApp, text: String): String? =
-        if (InvitationLink.isOne(text)) openInvitation(app, text) else if (FileRequest.isOne(text)) openFileRequest(app, text) else openLink(app, text)
+        when {
+            InvitationLink.isOne(text) -> openInvitation(app, text)
+            FileRequest.isOne(text) -> openFileRequest(app, text)
+            SharedLink.isOne(text) -> openSharing(app, text)
+            else -> openLink(app, text)
+        }
+
+    private fun openSharing(app: PulsHealthApp, text: String): String? = try {
+        val link = SharedLink.parse(text)!!
+        error = null
+        sharing?.close()
+        sharing = SharingReview(app, link)
+        COLLECT
+    } catch (_: SharedLink.Invalid) {
+        error = R.string.sharing_link_broken
+        null
+    }
 
     private fun openInvitation(app: PulsHealthApp, text: String): String? = try {
         InvitationLink.parse(text, local = BuildConfig.PLAIN_HTTP)!!.let {
@@ -163,6 +190,9 @@ class ConnectForm : ViewModel() {
     /** The invitation from a business on screen. */
     var joining by mutableStateOf<Joining?>(null)
 
+    /** The request that the PulsHealth server collects, on screen. */
+    var sharing by mutableStateOf<SharingReview?>(null)
+
     /** The request for a file on screen. */
     var fileAnswer by mutableStateOf<FileAnswer?>(null)
 
@@ -196,8 +226,10 @@ class ConnectForm : ViewModel() {
         val name = if (signedIn) app.getString(R.string.pulshealth_server) else null
         viewModelScope.launch {
             val code = PairingCode(url, token.text.trim().toString(), userID)
-            val types = HealthConnectSource.offered(app).filterTo(LinkedHashSet()) { it in commonTypes }
-            val result = app.sync.connect(code, types, maps = true, from = null)
+            // A server that is there already keeps what it gets.
+            val known = app.sync.state.value.servers.map { it.server }.find { it.url == url && it.userID == userID }
+            val types = known?.types ?: HealthConnectSource.offered(app).filterTo(LinkedHashSet()) { it in commonTypes }
+            val result = app.sync.connect(code, types, known?.maps ?: true, from = null)
             connecting = false
             when (result) {
                 is SyncController.Connection.Failed -> error = result.problem.text
@@ -219,11 +251,15 @@ fun ConnectScreen(
     app: PulsHealthApp,
     form: ConnectForm,
     onBack: () -> Unit,
+    onScan: () -> Unit,
     onLink: (String) -> Unit,
     onConnected: (Long) -> Unit,
 ) {
     val clipboard = rememberClipboardText()
     Screen(stringResource(R.string.connect_title), onBack) {
+        if (LocalContext.current.hasCamera()) {
+            FilledTonalButton(onScan, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.scan_pairing)) }
+        }
         FilledTonalButton(
             onClick = { form.open(app, clipboard())?.takeIf { it != YOUR_SERVER }?.let(onLink) },
             Modifier.fillMaxWidth().heightIn(min = 52.dp),

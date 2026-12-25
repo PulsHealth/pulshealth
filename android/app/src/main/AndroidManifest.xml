@@ -5,6 +5,14 @@
          Google Play would ask about. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
+    <!-- Reminders, set by the app itself. Asked only when the person wants them. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- To scan a code, and for nothing else. No picture is kept. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <!-- To call the apps that write to Health Connect by their names. Each has to
          answer this action, so nothing else on the phone becomes visible. -->
     <queries>
@@ -46,6 +54,7 @@
                 <data android:host="once" />
                 <data android:host="request" />
                 <data android:host="join" />
+                <data android:host="collection" />
             </intent-filter>
             <!-- The same links as web pages. Android asks pulshealth.com whether
                  they are this app's (site/scripts/app-links.ts); without a yes
@@ -59,7 +68,7 @@
                 <data android:pathPrefix="/setup" />
                 <data android:pathPrefix="/once" />
             </intent-filter>
-            <!-- A business's invitation, which app.pulshealth.com answers for in the same way. -->
+            <!-- A business's invitation and a request for data, which app.pulshealth.com answers for in the same way. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -67,6 +76,7 @@
                 <data android:scheme="https" />
                 <data android:host="app.pulshealth.com" />
                 <data android:pathPrefix="/join/" />
+                <data android:pathPrefix="/collect/" />
             </intent-filter>
         </activity>
 

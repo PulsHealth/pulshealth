@@ -30,7 +30,7 @@ class PageContext(val model: ExploreModel, val type: ExploreType, val history: B
 }
 
 @Composable
-fun TypePage(model: ExploreModel, type: ExploreType, onBack: () -> Unit) {
+fun TypePage(model: ExploreModel, type: ExploreType, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
     val state by model.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val refresh = { scope.launch { model.refresh() }; Unit }
@@ -41,7 +41,7 @@ fun TypePage(model: ExploreModel, type: ExploreType, onBack: () -> Unit) {
     }
     val page = PageContext(model, type, state.history) { ask(setOf(type.record)) }
 
-    Screen(type.title(), onBack) {
+    Screen(type.title(), onBack, actions) {
         Quiet(
             if (type.about == R.string.about_nutrient) stringResource(type.about, type.title().replaceFirstChar { it.lowercase() }) else stringResource(type.about),
             Modifier.padding(horizontal = 4.dp),

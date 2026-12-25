@@ -1,8 +1,10 @@
 package com.pulshealth.core.member
 
+import com.pulshealth.core.FakeExport
 import com.pulshealth.core.FakeServer
 import com.pulshealth.core.FakeSource
 import com.pulshealth.core.HealthAccess
+import com.pulshealth.core.MemoryAggregateStore
 import com.pulshealth.core.MemoryDayTotalsStore
 import com.pulshealth.core.MemorySyncStore
 import com.pulshealth.core.Reading
@@ -112,7 +114,7 @@ class MemberSyncTest {
     private var tokens = mutableListOf<String>()
     private var validToken = "pcm_1"
     private var time = NOW
-    private val items = listOf(
+    private var items = listOf(
         Item(WEIGHT, "Weight", optional = false), Item(WORKOUT, "Workouts", optional = true),
         Item(Item.ROUTES, "Workout routes", optional = true), Item(PROTEIN, "Protein", optional = false),
         Item(CAFFEINE, "Caffeine", optional = true),
@@ -140,7 +142,8 @@ class MemberSyncTest {
         val joined = MemberSync.join(application, pulsHealth, offered, time)
         store = MemoryMemberStore(joined.membership, joined.memberToken, joined.serverToken)
         sync = MemberSync(
-            store, pulsHealth, source, progress, MemoryDayTotalsStore(), "phone", MemberSync.Facts("1.0 (1)", "Android 17"), { time },
+            store, pulsHealth, source, progress, MemoryDayTotalsStore(), MemoryAggregateStore(), "phone",
+            MemberSync.Facts("1.0 (1)", "Android 17"), { time }, { FakeExport(source) },
         ) { server, device ->
             tokens += server.token
             assertNotEquals("phone", device)
@@ -461,4 +464,21 @@ class MemberSyncTest {
         assertNull(source("something:new"))
     }
 
+
+    @Test
+    fun `a daily value goes without its records, and counts once however often it is sent`() = runTest {
+        val steps = "HKQuantityTypeIdentifierStepCount"
+        items = listOf(Item("daily:$steps", "Daily steps", optional = false))
+        pulsHealth.connection = pulsHealth.connection.copy(selection = listOf("daily:$steps"), agreed = listOf("daily:$steps"))
+        join(selection = listOf("daily:$steps"), cadence = "once")
+        val day = java.time.Instant.ofEpochMilli(NOW).atZone(java.time.ZoneId.systemDefault()).toLocalDate().minusDays(3)
+        val noon = day.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        source.put("a", 4000.0, noon, RecordType.STEPS.wire)
+        source.put("b", 2000.0, noon + DAY, RecordType.STEPS.wire)
+        assertNull(sync.sync(SyncReason.MANUAL)!!.failure)
+        assertEquals(emptyMap<String, Any>(), business.stored)
+        assertEquals(listOf(4000.0, 2000.0), business.uploads.flatMap { it.aggregates }.map { it.value })
+        assertEquals(2, pulsHealth.reported("daily:$steps"))
+        assertTrue(sync.membership.isOver)
+    }
 }

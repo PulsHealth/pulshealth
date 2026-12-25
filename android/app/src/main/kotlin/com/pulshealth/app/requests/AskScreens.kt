@@ -59,7 +59,7 @@ import com.pulshealth.app.export.AggregatesPicker
 import com.pulshealth.app.export.Choice
 import com.pulshealth.app.export.ChosenRow
 import com.pulshealth.app.export.DayItem
-import com.pulshealth.app.export.MenuItem
+import com.pulshealth.app.ui.MenuItem
 import com.pulshealth.app.export.Note
 import com.pulshealth.app.export.label
 import com.pulshealth.app.export.shareIntent

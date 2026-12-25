@@ -91,7 +91,7 @@ fun Group(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
-/** One line in a [Group]. With [onClick] it opens something, and says so with an arrow. */
+/** One line in a [Group], with a quieter [detail] under it. With [onClick] it opens something, and says so with an arrow. */
 @Composable
 fun Item(
     title: String,
@@ -101,6 +101,7 @@ fun Item(
     trailing: (@Composable () -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     detail: String? = null,
+    @DrawableRes arrow: Int = R.drawable.ic_chevron,
 ) = Row(
     modifier
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -116,7 +117,7 @@ fun Item(
     }
     if (value != null) Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (onClick != null) {
-        Icon(painterResource(R.drawable.ic_chevron), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(painterResource(arrow), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     trailing?.invoke()
 }

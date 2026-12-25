@@ -1,5 +1,6 @@
 package com.pulshealth.core.member
 
+import com.pulshealth.core.AggregateStore
 import com.pulshealth.core.DayTotalsStore
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.RecordSource
@@ -13,8 +14,10 @@ import com.pulshealth.core.SyncStore
 import com.pulshealth.core.Upload
 import com.pulshealth.core.UploadAnswer
 import com.pulshealth.core.WorkoutRoute
+import com.pulshealth.core.export.ExportSource
 import com.pulshealth.core.member.MemberClient.Change
 import com.pulshealth.core.member.Membership.Phase
+import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
@@ -46,9 +49,12 @@ class MemberSync(
     private val source: RecordSource,
     private val progress: SyncStore,
     totals: DayTotalsStore,
+    private val aggregates: AggregateStore,
     phoneID: String,
     private val facts: Facts,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Where values are read. */
+    values: (() -> ExportSource)? = null,
     /** The business's server, for a phone that calls itself `device`. */
     private val server: (Connection.Server, device: String) -> RecordsServer,
 ) {
@@ -57,7 +63,10 @@ class MemberSync(
 
     val membership get() = store.read()
     private val ids = MemberIDs(phoneID, membership.connection.server.user)
-    private val engine = SyncEngine(source, progress, Uploads(), totals = totals) {
+    private val engine = SyncEngine(
+        source, progress, Uploads(), totals = totals, now = { Instant.ofEpochMilli(now()).atZone(ZoneId.systemDefault()) },
+        values = values, aggregates = aggregates,
+    ) {
         ask()
         membership.choice(now())
     }
@@ -95,8 +104,11 @@ class MemberSync(
 
     /** Whether everything that can be read was sent. What the person does not allow can't hold it up for ever. */
     private suspend fun isComplete(access: HealthAccess): Boolean {
-        val readable = membership.recorded.keys.map { it.wire }.filter { it in access.types }
-        return readable.isNotEmpty() && readable.all { progress.progress(it).historyComplete }
+        val types = membership.recorded.keys.map { it.wire }.filter { it in access.types }
+        val values = membership.values.keys.filter { it.type in access.types }
+        return (types.isNotEmpty() || values.isNotEmpty()) && types.all { progress.progress(it).historyComplete } &&
+            // A series without any record never gets as far as being complete.
+            values.all { aggregates.progress(it).let { sent -> sent.complete || (sent.through == null && isEmpty(it.type)) } }
     }
 
     // What leaves the phone
@@ -212,13 +224,16 @@ class MemberSync(
 
     /** Which items have nothing at all, also because the person does not allow it. */
     private suspend fun emptyItems(access: HealthAccess): Map<String, Boolean> = buildMap {
-        for ((type, items) in membership.recorded) {
-            if (items.all { it.key in membership.counts }) continue
-            val empty = type.wire !in access.types ||
-                source.history(type.wire, null, null, membership.connection.historyStart).records.isEmpty()
-            items.forEach { put(it.key, empty) }
+        val items = membership.recorded.entries.flatMap { (type, items) -> items.map { it.key to type.wire } } +
+            membership.values.map { (series, item) -> item.key to series.type }
+        for ((type, keys) in items.groupBy({ it.second }, { it.first })) {
+            if (keys.all { it in membership.counts }) continue
+            val empty = type !in access.types || isEmpty(type)
+            keys.forEach { put(it, empty) }
         }
     }
+
+    private suspend fun isEmpty(type: String) = source.history(type, null, null, membership.connection.historyStart).records.isEmpty()
 
     private suspend fun post(checkIn: CheckIn, token: String) {
         val answer = client.checkIn(token, checkIn)

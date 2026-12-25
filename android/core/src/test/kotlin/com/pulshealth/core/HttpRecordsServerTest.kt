@@ -56,7 +56,9 @@ class HttpRecordsServerTest {
     @Test
     fun `sends headers and reads the answer`() {
         answer(200, """{"added":1,"revised":2,"unchanged":3,"deleted":4,"rejected":[{"id":"a","error":"odd"}],"later":{}}""")
-        assertEquals(UploadAnswer(1, 2, 3, 4, listOf(RejectedRecord("a", "odd"))), send())
+        val answer = send()
+        assertTrue(answer.bytes > 0)
+        assertEquals(UploadAnswer(1, 2, 3, 4, listOf(RejectedRecord("a", "odd"))), answer.copy(bytes = 0))
         val headers = requests.single().requestHeaders
         assertEquals("/base/v1/records", requests.single().requestURI.path)
         assertEquals("Bearer secret", headers.getFirst("Authorization"))

@@ -17,6 +17,7 @@ import com.pulshealth.app.export.Amount
 import com.pulshealth.app.requests.AskDestination
 import com.pulshealth.app.requests.AskLink
 import com.pulshealth.app.requests.AskScreen
+import com.pulshealth.app.requests.COLLECT
 import com.pulshealth.app.requests.Destination
 import com.pulshealth.app.requests.FileAnswer
 import com.pulshealth.app.requests.FileAnswerScreen
@@ -24,7 +25,12 @@ import com.pulshealth.app.requests.JOIN
 import com.pulshealth.app.requests.JoinPages
 import com.pulshealth.app.requests.Joining
 import com.pulshealth.app.requests.MemberPage
+import com.pulshealth.app.requests.SharingPage
+import com.pulshealth.app.requests.SharingReview
+import com.pulshealth.app.requests.SharingReviewPage
+import com.pulshealth.app.requests.appleName
 import com.pulshealth.app.ui.PulsTheme
+import com.pulshealth.core.Account
 import com.pulshealth.core.Asked
 import com.pulshealth.core.FileRequest
 import com.pulshealth.core.HealthAccess
@@ -43,13 +49,20 @@ import com.pulshealth.core.member.Invitation
 import com.pulshealth.core.member.InvitationLink
 import com.pulshealth.core.member.Item
 import com.pulshealth.core.member.Membership
+import com.pulshealth.core.sharing.Enrollment
+import com.pulshealth.core.sharing.SharedLink
+import com.pulshealth.core.sharing.SharedMetric
+import com.pulshealth.core.sharing.SharedRequest
+import com.pulshealth.core.sharing.Sharing
 import com.pulshealth.sync.MemberState
 import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
+import com.pulshealth.sync.SharingState
 import com.pulshealth.sync.SyncController.CanAsk
 import com.pulshealth.sync.SyncState
 import java.io.File
 import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -130,6 +143,9 @@ class RequestsPicturesTest(private val look: String) {
         assertNotNull(form.joining)
         assertNull(form.open(app, "puls://join?code=7KQ2M4XY&host=example.com"))
         assertEquals(R.string.join_link_untrusted, form.error)
+        assertEquals(COLLECT, form.open(app, "https://app.pulshealth.com/collect/${request.id}#${"a".repeat(43)}"))
+        assertNull(form.open(app, "https://app.pulshealth.com/collect/${request.id}#short"))
+        assertEquals(R.string.sharing_link_broken, form.error)
     }
 
     @Test fun link() {
@@ -241,6 +257,75 @@ class RequestsPicturesTest(private val look: String) {
     @Test fun list() = picture("57-connections-with-a-business") {
         val server = ServerState(home, emptyMap(), emptyList(), emptyList(), syncing = false)
         ConnectionsScreen(SyncState(loaded = true, access = access, servers = listOf(server), members = listOf(member())), {}, {}, {})
+    }
+
+    // Requests that the PulsHealth server collects
+
+    private fun quantity(name: String, unit: String, function: String = "raw", required: Boolean = true, interval: String? = null) =
+        SharedMetric("HKQuantityTypeIdentifier$name", function, required, unit, interval)
+
+    private val request = SharedRequest(
+        "0b2f8c1e-4d7a-4b7e-9a51-6f1f0f6c2d11", "Request from Riverside Sleep Group", "Riverside Sleep Group", "group",
+        "To compare sleep before and after a change of shift.", "sleep@riverside.example",
+        "Who can see your data: the two people who run the group. They use it to plan shifts that leave enough time to sleep, " +
+            "and compare the weeks before the change with the weeks after it. Taking part is up to you, and nobody at work learns whether you do.",
+        "ongoing", 30, 90, 90,
+        listOf(
+            SharedMetric("HKCategoryTypeIdentifierSleepAnalysis", "raw", required = true),
+            quantity("RestingHeartRate", "count/min", "average"),
+            quantity("StepCount", "count", "sum", required = false),
+            quantity("RespiratoryRate", "count/min", "average", required = false, interval = "month"),
+            quantity("AppleSleepingWristTemperature", "degC", required = false),
+        ),
+        1, startAt = LocalDate.of(2026, 11, 25).start(), endAt = LocalDate.of(2027, 3, 1).start(),
+    )
+
+    private fun LocalDate.start() = atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun review(name: String, request: SharedRequest, isSignedIn: Boolean) {
+        val review = SharingReview(app, SharedLink(request.id, null))
+        review.request = request
+        val needed = request.metrics.count { it.required }
+        assertEquals(needed, review.metrics.size)
+        request.metrics.find { review.isOn(it) != null }?.let { review.set(it, true) }
+        picture(name) { SharingReviewPage(review, isSignedIn, {}, {}, {}) }
+    }
+
+    @Test fun names() {
+        assertEquals("Blood pressure systolic", appleName("HKQuantityTypeIdentifierBloodPressureSystolic"))
+        assertEquals("VO₂ max", appleName("HKQuantityTypeIdentifierVO2Max"))
+        assertEquals("Six minute walk test distance", appleName("HKQuantityTypeIdentifierSixMinuteWalkTestDistance"))
+        assertEquals("UV exposure", appleName("HKQuantityTypeIdentifierUVExposure"))
+    }
+
+    @Test fun shared() = review("58-request-from-a-group", request, isSignedIn = true)
+    @Test fun signedOut() = review(
+        "59-request-signed-out",
+        request.copy(
+            organizer = "No name given", kind = "general", purpose = "Not given", contact = "Not given", mode = "once",
+            title = "Request for health data", retentionDays = Account.NO_RETENTION, consentText = "You share the data listed above.",
+            metrics = listOf(quantity("BodyMass", "kg"), quantity("BloodPressureSystolic", "mmHg"), quantity("BloodPressureDiastolic", "mmHg")),
+        ),
+        isSignedIn = false,
+    )
+
+    private fun sharing(change: (Sharing) -> Sharing = { it }): SharingState {
+        val sent = System.currentTimeMillis() - 25 * 60_000
+        val enrollment = Enrollment("e", request, "active", request.metrics.take(3), request.startAt!!, request.endAt!!, 1)
+        return SharingState(3, change(Sharing(enrollment, lastSent = sent)), syncing = false)
+    }
+
+    private fun sharing(name: String, sharing: SharingState) = picture(name) {
+        SharingPage(SyncState(loaded = true, access = access), sharing, isSignedIn = true, problem = false, {}, {}, { _, _ -> }, {}, {})
+    }
+
+    @Test fun sharingNow() = sharing("60-sharing", sharing())
+    @Test fun stopped() = sharing("61-sharing-stopped", sharing { it.copy(enrollment = it.enrollment.copy(status = "stopped")) })
+    @Test fun everything() = picture("62-connections-with-a-request") {
+        val server = ServerState(home, emptyMap(), emptyList(), emptyList(), syncing = false)
+        ConnectionsScreen(
+            SyncState(loaded = true, access = access, servers = listOf(server), members = listOf(member()), sharings = listOf(sharing())), {}, {}, {},
+        )
     }
 
     companion object {
