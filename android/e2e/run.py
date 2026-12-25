@@ -595,14 +595,19 @@ def step_aggregates() -> None:
 
 def tap_in_row(row: str, button: str) -> None:
     """Taps the button that is level with a text, for a button there are several of."""
-    wait_for(row)
-    nodes = screen()
-    _, top, _, bottom = map(int, re.findall(r"\d+", find(row, nodes)["bounds"]))
-    for node in nodes:
-        left, upper, right, lower = map(int, re.findall(r"\d+", node["bounds"]))
-        if node["text"] == button and upper < bottom and lower > top:
-            shell(f"input tap {(left + right) // 2} {(upper + lower) // 2}")
-            return
+    for _ in range(4):
+        wait_for(row)
+        nodes = screen()
+        if text := find(row, nodes):
+            _, top, _, bottom = map(int, re.findall(r"\d+", text["bounds"]))
+            for node in nodes:
+                left, upper, right, lower = map(int, re.findall(r"\d+", node["bounds"]))
+                if node["text"] == button and upper < bottom and lower > top:
+                    shell(f"input tap {(left + right) // 2} {(upper + lower) // 2}")
+                    return
+        # Its lower half can be just off the screen, or the page has moved since.
+        shell("input swipe 500 1400 500 1100 300")
+        time.sleep(1)
     raise SystemExit(f"no {button!r} beside {row!r}")
 
 
