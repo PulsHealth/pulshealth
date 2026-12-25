@@ -66,10 +66,9 @@ def make_pack(days=14, seed=1):
     raw["quantity"] = [q for q in raw["quantity"] if q[0] in bp.QUANTITY]
     rng = random.Random(seed)
     scrub = bp.Scrubber(rng)
-    loops = {n: bp.Loop(c, a, b, t, rng) for n, (c, a, b, t) in bp.LOOPS.items()}
     quantity = bp.transform_quantity(raw["quantity"], scrub)
     category = bp.transform_category(raw["category"], scrub)
-    workouts = bp.transform_workouts(raw["workouts"], raw["series"], scrub, loops)
+    workouts = bp.transform_workouts(raw["workouts"], raw["series"], scrub)
     rings = bp.transform_rings(raw["rings"], scrub)
     quantity = [q for q in quantity if 0 <= q[2] < days * 86400]
     category = [c for c in category if 0 <= c[2] < days * 86400]
@@ -111,7 +110,7 @@ class RecordedDataTests(unittest.TestCase):
         route = [[wid, "0", "37.123456", "-122.123456", "12", "3.4", "90"],
                  [wid, "10", "37.1235", "-122.1235", "13", "3.5", "91"]]
         scrub = bp.Scrubber(random.Random(9), recorded=True)
-        workouts = bp.transform_workouts(raw["workouts"], raw["series"], scrub, {}, route)
+        workouts = bp.transform_workouts(raw["workouts"], raw["series"], scrub, route)
         self.assertEqual(workouts[0]["route"][0], [0, 37.123456, -122.123456, 12, 3.4, 90])
         expected = [float(r[3]) for r in raw["series"] if r[1] == Q + "HeartRate"]
         actual = [p[1] for p in workouts[0]["series"][Q + "HeartRate"]]
@@ -182,20 +181,17 @@ class BuildPackTests(unittest.TestCase):
             for ev in w["events"]:
                 self.assertEqual(len(ev), 3)
             lat, lon = w["route"][0][1], w["route"][0][2]
-            (clat, clon), _a, _b, _t = bp.LOOPS["park"]
-            self.assertLess(abs(lat - clat), 0.02)
-            self.assertLess(abs(lon - clon), 0.04)
+            self.assertLess(abs(lat - 42.36), 0.15)  # around Boston
+            self.assertLess(abs(lon + 71.13), 0.2)
             # distance along the route ≈ the workout's own scaled distance
             ser = sum(v for _, v in w["series"][Q + "DistanceCycling"])
             self.assertAlmostEqual(ser, 750 * 10.6 * self.scrub.factor["distance"], delta=5)
 
-    def test_routes_climb_the_way_the_viewer_counts_it(self):
-        route = self.pack["workouts"][0]["route"]
-        alts = [p[3] for p in route]
-        # web/lib/geo.ts: only per-point rises over a metre count
-        gain = sum(b - a for a, b in zip(alts, alts[1:]) if b - a > 1)
-        self.assertGreater(gain, 20)
-        self.assertLess(gain, 300)
+    def test_routes_have_real_heights(self):
+        for w in self.pack["workouts"]:
+            heights = [p[3] for p in w["route"]]
+            self.assertGreater(max(heights) - min(heights), 3)
+            self.assertTrue(all(-5 < h < 250 for h in heights))
 
     def test_sleep_nights_move_as_one_block(self):
         sleep = self.pack["types"].index(C + "SleepAnalysis")

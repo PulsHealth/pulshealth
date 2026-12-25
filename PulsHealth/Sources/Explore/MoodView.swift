@@ -128,8 +128,8 @@ extension ExploreFixtures {
     static var moods: [MoodReading] {
         let good = ["calm", "content", "happy", "grateful", "excited"], bad = ["stressed", "drained", "worried", "annoyed"]
         return (0..<ExploreModel.lookbackDays).reversed().flatMap { offset -> [MoodReading] in
-            guard offset % 6 != 2 else { return [] }
-            let wave = 0.25 + 0.4 * sin(Double(offset) * 0.9) + 0.25 * sin(Double(offset) * 0.05)
+            guard offset == 0 || SampleYear.wander(offset, "mood not logged") < 1 else { return [] }
+            let mood = 0.25 + 0.38 * SampleYear.wander(offset, "mood")
             func reading(_ hour: Double, _ valence: Double, daily: Bool) -> MoodReading {
                 let words = valence < 0 ? bad : good
                 return MoodReading(
@@ -137,7 +137,7 @@ extension ExploreFixtures {
                     valence: min(max(valence, -1), 1),
                     feelings: [words[(offset * offset) % words.count]] + (offset % 4 == 0 ? [words[0]] : []))
             }
-            return [reading(13, wave, daily: false)] + (offset % 2 == 0 ? [reading(21, wave * 0.7 + 0.1, daily: true)] : [])
+            return [reading(13, mood, daily: false)] + (offset % 2 == 0 ? [reading(21, mood * 0.7 + 0.1, daily: true)] : [])
         }
     }
 }

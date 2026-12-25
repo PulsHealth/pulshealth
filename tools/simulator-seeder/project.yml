@@ -4,7 +4,7 @@ targets:
   Seeder:
     type: application
     platform: iOS
-    sources: [src]
+    sources: [src, { path: ../../web/lib/sampleYear.json, buildPhase: resources }]
     entitlements: { path: Seeder.entitlements, properties: { com.apple.developer.healthkit: true } }
     info:
       path: Info.plist
