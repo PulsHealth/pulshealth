@@ -23,6 +23,10 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.google.android")
             }
         }
+        // Google's copy of Maven Central, which itself turns GitHub's shared
+        // machines away when they ask too often. What the copy lacks comes
+        // from the original.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }
