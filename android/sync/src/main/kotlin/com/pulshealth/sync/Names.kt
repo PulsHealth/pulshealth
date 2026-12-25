@@ -1,7 +1,22 @@
 package com.pulshealth.sync
 
+import androidx.health.connect.client.records.ActivityIntensityRecord
+import androidx.health.connect.client.records.BloodGlucoseRecord
+import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.BodyTemperatureMeasurementLocation
+import androidx.health.connect.client.records.CervicalMucusRecord
 import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.MealType
+import androidx.health.connect.client.records.MenstruationFlowRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
+import androidx.health.connect.client.records.OvulationTestRecord
+import androidx.health.connect.client.records.PlannedExerciseStep
+import androidx.health.connect.client.records.SexualActivityRecord
+import androidx.health.connect.client.records.SkinTemperatureRecord
+import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
+import androidx.health.connect.client.records.metadata.Device
 
 /**
  * The names behind Health Connect's numbers. Numbers never leave the phone:
@@ -11,6 +26,160 @@ internal object Names {
     fun workout(type: Int): String = workouts[type] ?: "unknown_$type"
 
     fun segment(type: Int): String = segments[type] ?: "unknown_$type"
+
+    // Smaller lists. A value that is not here is new, or means "unknown".
+
+    val sleepStages = mapOf(
+        SleepSessionRecord.STAGE_TYPE_UNKNOWN to "unknown",
+        SleepSessionRecord.STAGE_TYPE_AWAKE to "awake",
+        SleepSessionRecord.STAGE_TYPE_SLEEPING to "asleep",
+        SleepSessionRecord.STAGE_TYPE_OUT_OF_BED to "out_of_bed",
+        SleepSessionRecord.STAGE_TYPE_LIGHT to "light",
+        SleepSessionRecord.STAGE_TYPE_DEEP to "deep",
+        SleepSessionRecord.STAGE_TYPE_REM to "rem",
+        SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED to "awake_in_bed",
+    )
+
+    val intensities = mapOf(
+        ActivityIntensityRecord.ACTIVITY_INTENSITY_TYPE_MODERATE to "moderate",
+        ActivityIntensityRecord.ACTIVITY_INTENSITY_TYPE_VIGOROUS to "vigorous",
+    )
+
+    val mindfulness = mapOf(
+        MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_UNKNOWN to "unknown",
+        MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MEDITATION to "meditation",
+        MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_BREATHING to "breathing",
+        MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MUSIC to "music",
+        MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MOVEMENT to "movement",
+        MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_UNGUIDED to "unguided",
+    )
+
+    val flows = mapOf(
+        MenstruationFlowRecord.FLOW_UNKNOWN to "unknown",
+        MenstruationFlowRecord.FLOW_LIGHT to "light",
+        MenstruationFlowRecord.FLOW_MEDIUM to "medium",
+        MenstruationFlowRecord.FLOW_HEAVY to "heavy",
+    )
+
+    val mucusAppearances = mapOf(
+        CervicalMucusRecord.APPEARANCE_UNKNOWN to "unknown",
+        CervicalMucusRecord.APPEARANCE_DRY to "dry",
+        CervicalMucusRecord.APPEARANCE_STICKY to "sticky",
+        CervicalMucusRecord.APPEARANCE_CREAMY to "creamy",
+        CervicalMucusRecord.APPEARANCE_WATERY to "watery",
+        CervicalMucusRecord.APPEARANCE_EGG_WHITE to "egg_white",
+        CervicalMucusRecord.APPEARANCE_UNUSUAL to "unusual",
+    )
+
+    val mucusSensations = mapOf(
+        CervicalMucusRecord.SENSATION_LIGHT to "light",
+        CervicalMucusRecord.SENSATION_MEDIUM to "medium",
+        CervicalMucusRecord.SENSATION_HEAVY to "heavy",
+    )
+
+    val ovulationResults = mapOf(
+        OvulationTestRecord.RESULT_INCONCLUSIVE to "inconclusive",
+        OvulationTestRecord.RESULT_POSITIVE to "positive",
+        OvulationTestRecord.RESULT_HIGH to "high",
+        OvulationTestRecord.RESULT_NEGATIVE to "negative",
+    )
+
+    val protection = mapOf(
+        SexualActivityRecord.PROTECTION_USED_UNKNOWN to "unknown",
+        SexualActivityRecord.PROTECTION_USED_PROTECTED to "protected",
+        SexualActivityRecord.PROTECTION_USED_UNPROTECTED to "unprotected",
+    )
+
+    val meals = mapOf(
+        MealType.MEAL_TYPE_BREAKFAST to "breakfast",
+        MealType.MEAL_TYPE_LUNCH to "lunch",
+        MealType.MEAL_TYPE_DINNER to "dinner",
+        MealType.MEAL_TYPE_SNACK to "snack",
+    )
+
+    val relationsToMeal = mapOf(
+        BloodGlucoseRecord.RELATION_TO_MEAL_GENERAL to "general",
+        BloodGlucoseRecord.RELATION_TO_MEAL_FASTING to "fasting",
+        BloodGlucoseRecord.RELATION_TO_MEAL_BEFORE_MEAL to "before_meal",
+        BloodGlucoseRecord.RELATION_TO_MEAL_AFTER_MEAL to "after_meal",
+    )
+
+    val specimens = mapOf(
+        BloodGlucoseRecord.SPECIMEN_SOURCE_INTERSTITIAL_FLUID to "interstitial_fluid",
+        BloodGlucoseRecord.SPECIMEN_SOURCE_CAPILLARY_BLOOD to "capillary_blood",
+        BloodGlucoseRecord.SPECIMEN_SOURCE_PLASMA to "plasma",
+        BloodGlucoseRecord.SPECIMEN_SOURCE_SERUM to "serum",
+        BloodGlucoseRecord.SPECIMEN_SOURCE_TEARS to "tears",
+        BloodGlucoseRecord.SPECIMEN_SOURCE_WHOLE_BLOOD to "whole_blood",
+    )
+
+    val bodyPositions = mapOf(
+        BloodPressureRecord.BODY_POSITION_STANDING_UP to "standing_up",
+        BloodPressureRecord.BODY_POSITION_SITTING_DOWN to "sitting_down",
+        BloodPressureRecord.BODY_POSITION_LYING_DOWN to "lying_down",
+        BloodPressureRecord.BODY_POSITION_RECLINING to "reclining",
+    )
+
+    val cuffLocations = mapOf(
+        BloodPressureRecord.MEASUREMENT_LOCATION_LEFT_WRIST to "left_wrist",
+        BloodPressureRecord.MEASUREMENT_LOCATION_RIGHT_WRIST to "right_wrist",
+        BloodPressureRecord.MEASUREMENT_LOCATION_LEFT_UPPER_ARM to "left_upper_arm",
+        BloodPressureRecord.MEASUREMENT_LOCATION_RIGHT_UPPER_ARM to "right_upper_arm",
+    )
+
+    val temperatureLocations = mapOf(
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_ARMPIT to "armpit",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_FINGER to "finger",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_FOREHEAD to "forehead",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_MOUTH to "mouth",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_RECTUM to "rectum",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_TEMPORAL_ARTERY to "temporal_artery",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_TOE to "toe",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_EAR to "ear",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_WRIST to "wrist",
+        BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_VAGINA to "vagina",
+    )
+
+    val skinLocations = mapOf(
+        SkinTemperatureRecord.MEASUREMENT_LOCATION_FINGER to "finger",
+        SkinTemperatureRecord.MEASUREMENT_LOCATION_TOE to "toe",
+        SkinTemperatureRecord.MEASUREMENT_LOCATION_WRIST to "wrist",
+    )
+
+    val vo2Methods = mapOf(
+        Vo2MaxRecord.MEASUREMENT_METHOD_OTHER to "other",
+        Vo2MaxRecord.MEASUREMENT_METHOD_METABOLIC_CART to "metabolic_cart",
+        Vo2MaxRecord.MEASUREMENT_METHOD_HEART_RATE_RATIO to "heart_rate_ratio",
+        Vo2MaxRecord.MEASUREMENT_METHOD_COOPER_TEST to "cooper_test",
+        Vo2MaxRecord.MEASUREMENT_METHOD_MULTISTAGE_FITNESS_TEST to "multistage_fitness_test",
+        Vo2MaxRecord.MEASUREMENT_METHOD_ROCKPORT_FITNESS_TEST to "rockport_fitness_test",
+    )
+
+    val phases = mapOf(
+        PlannedExerciseStep.EXERCISE_PHASE_WARMUP to "warmup",
+        PlannedExerciseStep.EXERCISE_PHASE_REST to "rest",
+        PlannedExerciseStep.EXERCISE_PHASE_ACTIVE to "active",
+        PlannedExerciseStep.EXERCISE_PHASE_COOLDOWN to "cooldown",
+        PlannedExerciseStep.EXERCISE_PHASE_RECOVERY to "recovery",
+    )
+
+    val devices = mapOf(
+        Device.TYPE_WATCH to "watch",
+        Device.TYPE_PHONE to "phone",
+        Device.TYPE_SCALE to "scale",
+        Device.TYPE_RING to "ring",
+        Device.TYPE_HEAD_MOUNTED to "head_mounted",
+        Device.TYPE_FITNESS_BAND to "fitness_band",
+        Device.TYPE_CHEST_STRAP to "chest_strap",
+        Device.TYPE_SMART_DISPLAY to "smart_display",
+        Device.TYPE_CONSUMER_MEDICAL_DEVICE to "consumer_medical_device",
+        Device.TYPE_GLASSES to "glasses",
+        Device.TYPE_HEARABLE to "hearable",
+        Device.TYPE_FITNESS_MACHINE to "fitness_machine",
+        Device.TYPE_FITNESS_EQUIPMENT to "fitness_equipment",
+        Device.TYPE_PORTABLE_COMPUTER to "portable_computer",
+        Device.TYPE_METER to "meter",
+    )
 
     private val workouts = mapOf(
         ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT to "other_workout",

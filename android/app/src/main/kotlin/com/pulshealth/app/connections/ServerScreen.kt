@@ -44,7 +44,9 @@ import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.access.rememberHealthAccess
+import com.pulshealth.app.types.QuickChoices
 import com.pulshealth.app.types.TypePicker
+import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
@@ -190,7 +192,9 @@ private fun FirstDay(server: Server, onChange: (Long?) -> Unit) {
 fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
     var names by rememberSaveable { mutableStateOf(server.server.types.map { it.wire }) }
     var maps by rememberSaveable { mutableStateOf(server.server.maps) }
-    val chosen = RecordType.entries.filterTo(LinkedHashSet()) { it.wire in names }
+    val offered = rememberOfferedTypes()
+    val chosen = offered.filterTo(LinkedHashSet()) { it.wire in names }
+    val choose = { new: Set<RecordType> -> names = new.map { it.wire } }
 
     fun apply() {
         app.scope.launch { change(app, server.server.id) { it.copy(types = chosen, maps = maps) } }
@@ -205,9 +209,10 @@ fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
                 { if ((chosen - server.server.types).isEmpty()) apply() else askAccess(chosen) },
                 enabled = chosen != server.server.types || maps != server.server.maps,
             ) { Text(stringResource(R.string.apply)) }
+            QuickChoices(offered, chosen, choose)
         },
     ) {
-        TypePicker(chosen) { new -> names = new.map { it.wire } }
+        TypePicker(chosen, choose, offered)
         if (RecordType.WORKOUT in chosen) {
             Group {
                 Item(

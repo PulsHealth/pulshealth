@@ -61,6 +61,8 @@ data class RunEntry(
  * server does not have.
  */
 class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null, 1) {
+    private val offered by lazy { HealthConnectSource.offered(context) }
+
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
         db.enableWriteAheadLogging()
@@ -196,7 +198,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
     private fun names(types: Set<RecordType>) = types.joinToString(",") { it.wire }
 
     private fun types(names: String): Set<RecordType> =
-        names.split(',').let { all -> RecordType.entries.filterTo(LinkedHashSet()) { it.wire in all } }
+        names.split(',').let { all -> offered.filterTo(LinkedHashSet()) { it.wire in all } }
 
     fun store(server: Server): SyncStore = Store(server.id)
 

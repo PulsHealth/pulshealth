@@ -82,7 +82,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
     composable(SHARE) {
         val clipboard = rememberClipboardText()
         Screen(stringResource(R.string.share_title), onBack = nav::popBackStack) {
-            Button({ form.open(clipboard())?.let(nav::navigate) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Button({ form.open(app, clipboard())?.let(nav::navigate) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.share_paste))
             }
             form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }

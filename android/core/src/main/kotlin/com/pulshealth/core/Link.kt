@@ -80,7 +80,12 @@ sealed interface Link {
         private val openers = setOf('<', '(', '[', '"', '\'', '`', '“', '‘', '«')
         private val closers = setOf('>', ')', ']', '"', '\'', '`', '”', '’', '»')
 
-        fun parse(text: String, localHttp: Boolean = true): Result {
+        /** [offered] is what this phone can read; anything else a link asks for is only counted. */
+        fun parse(
+            text: String,
+            localHttp: Boolean = true,
+            offered: Collection<RecordType> = RecordType.entries,
+        ): Result {
             val link = find(text) ?: return Result.Invalid(Failure.NOT_A_LINK)
             val rest = link.substringAfter("://").substringBefore('#')
             val host = rest.substringBefore('?').trimEnd('/').lowercase()
@@ -98,7 +103,7 @@ sealed interface Link {
                 is CodeResult.Valid -> result.code
                 is CodeResult.Invalid -> return Result.Invalid(result.failure)
             }
-            val request = request(values)
+            val request = request(values, offered)
             if (host == "pair") return Result.Valid(if (request == null) Pair(code) else Setup(code, request))
 
             // A date that can't be read must not quietly become another one.
@@ -133,23 +138,28 @@ sealed interface Link {
         }
 
         /** Null when the link names no data at all. */
-        private fun request(values: Map<String, String>): LinkRequest? {
+        private fun request(values: Map<String, String>, offered: Collection<RecordType>): LinkRequest? {
             fun entries(name: String) =
                 values[name].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
             val wanted = entries("types")
             // One value a day, and the other aggregates, can't be sent from Android yet.
             val aggregates = entries("daily") + entries("aggregates")
             if (wanted.isEmpty() && aggregates.isEmpty()) return null
-            val found = wanted.associateWith(::recordTypesFor)
-            val types = found.values.flatten().toSet()
+            val found = wanted.associateWith { name -> offered.filter { it.holds(name) } }
+            val types = offered.filterTo(LinkedHashSet()) { type -> found.values.any { type in it } }
             return LinkRequest(
-                types = RecordType.entries.filterTo(LinkedHashSet()) { it in types },
+                types = types,
                 maps = RecordType.WORKOUT in types && entries("workouts").any { it.lowercase() == "routes" },
                 unavailable = found.count { it.value.isEmpty() } + aggregates.size,
                 name = oneLine(values["name"], 60),
                 message = oneLine(values["message"], 300),
             )
         }
+
+        /** Links name types as Apple Health does; one for Android alone can use Health Connect's names. */
+        private fun RecordType.holds(name: String) = name == wire ||
+            (this == RecordType.WORKOUT && name == "HKWorkoutTypeIdentifier") ||
+            fields.any { name in it.metric.apple }
 
         private fun day(text: String): LocalDate? {
             if (!Regex("(19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}").matches(text)) return null
