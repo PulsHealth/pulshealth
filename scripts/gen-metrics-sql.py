@@ -81,6 +81,10 @@ def render():
                              link["relation"], metric["unit"], 1))
     for platform, spec in doc["platforms"].items():
         for name, kind in spec["types"].items():
+            # A type with no reading of its own, such as a workout, names Apple's here.
+            for link in kind.get("apple", []):
+                if link["identifier"] not in apple:
+                    sys.exit(f"{name}: {link['identifier']} is not in catalog.json")
             for field, target in kind["fields"].items():
                 metric = by_key[target["metric"]]
                 scale = target.get("scale", 1)

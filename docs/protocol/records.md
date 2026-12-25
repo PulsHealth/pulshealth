@@ -102,8 +102,20 @@ What goes in `detail`, each left out when unknown or empty:
 | `Vo2MaxRecord` | `measurementMethod` |
 | `CervicalMucusRecord` | `sensation`: `light`, `medium`, `heavy` |
 
+A planned workout's `blocks` are a list of `repetitions`, `description` and `steps`.
+A step has `type` (named like a segment's), `phase` (`warmup`, `rest`, `active`,
+`cooldown`, `recovery`), `description`, one `goal` and a list of `targets`. Goals
+and targets have a `type` and the numbers of that type:
+
+| | `type` and its numbers |
+|---|---|
+| `goal` | `distance` with `meters`; `distance_and_duration` with `meters`, `seconds`; `duration` with `seconds`; `steps` with `steps`; `repetitions` with `repetitions`; `total_calories` or `active_calories` with `kilocalories`; `manual`; `unknown` |
+| `targets` | `power` with `minWatts`, `maxWatts`; `speed` with `minMetersPerSecond`, `maxMetersPerSecond`; `cadence` or `heart_rate` with `minPerMinute`, `maxPerMinute`; `weight` with `kilograms`; `rate_of_perceived_exertion` with `rateOfPerceivedExertion`; `as_many_repetitions_as_possible`; `unknown` |
+
+[`planned-workout.ndjson`](fixtures/records/planned-workout.ndjson) is an example.
+
 [`fixtures/records/every-type.ndjson`](fixtures/records/every-type.ndjson) is one
-upload with every type and field. Android 17's symptoms, alcohol and cycle phase
+upload with every type and field; its planned workout has no `blocks`. Android 17's symptoms, alcohol and cycle phase
 are not in it: those can have a date without a time, which this version has no
 place for.
 
@@ -183,6 +195,12 @@ measurement, independent of platform, and of which platform type and field
 belongs to it. `scripts/gen-metrics-sql.py` renders it into
 `server/db/migrations/051_metrics.sql`. IDs and keys never change and are never
 reused.
+
+A metric's `apple` names the Apple types for the same thing, and a platform type
+without readings of its own names them itself (`ExerciseSessionRecord`). To find
+the Android type for an Apple name, as a setup link needs, go from the identifier
+to its metric and from there to the type with a field of that metric. Each leads
+to one type; an identifier that is not there has none on Android.
 
 `relation` says how an Apple type compares:
 
