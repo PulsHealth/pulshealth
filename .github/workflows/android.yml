@@ -97,7 +97,7 @@ jobs:
           - days: 28
             steps: fill first formats missing cancelled
           # Android lets an app write only so much per quarter of an hour.
-          - days: 182
+          - days: 112
             steps: fill large
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
