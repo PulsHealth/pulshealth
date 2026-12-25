@@ -105,7 +105,7 @@ class SampleReader(
         }
         val starts = slots.map { it.start }
         val found = readings(field.type, field.field, slots.first().start.atZone(zone).toInstant()).readings
-            .filter { it.start.local() >= starts.first() }
+            .filter { it.start.local() >= starts.first() && it.start.local() < slots.last().end }
             .groupBy { reading -> starts.binarySearch(reading.start.local()).let { if (it >= 0) it else -it - 2 } }
         return slots.mapIndexed { index, slot ->
             val numbers = found[index].orEmpty().mapNotNull { it.number }
