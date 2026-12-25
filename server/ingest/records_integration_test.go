@@ -195,6 +195,37 @@ func TestIntegration_Records(t *testing.T) {
 			unnest(ARRAY[r.start_ts, r.end_ts, r.source_modified, x.start_ts, x.end_ts, p.ts[1]]) WITH ORDINALITY u(t, i)
 		WHERE r.user_id = $1 AND r.external_id = 'odd'`, user)
 
+	// Aggregates: worked out again they replace themselves, a day also in
+	// another time zone. A duration keeps its seconds, a value its unit.
+	const midnight = 1795852800000 // Nov 28, 2026, 00:00 in Los Angeles
+	const hour = 3_600_000
+	agg := func(fn, unit string, start, end int64, v string) string { return recAggregate(fn, unit, start, end, v) }
+	if res := send(agg("average", "day", midnight, midnight+24*hour, "60"), agg("average", "hour", midnight, midnight+hour, "50"),
+		agg("average", "hour", midnight+hour, midnight+2*hour, "51"), agg("duration", "month", midnight, midnight+24*hour, "90")); res.Aggregates != 4 {
+		t.Fatalf("aggregates: %+v", res)
+	}
+	send(agg("average", "day", midnight+hour, midnight+25*hour, "61"), agg("average", "hour", midnight, midnight+hour, "null"))
+	value("aggregates", "average day 1 61, average hour 0 -, average hour 1 51, duration month 0 90", `
+		SELECT string_agg(concat_ws(' ', func, interval_unit, (extract(epoch FROM start_ts) * 1000 - 1795852800000)::bigint / 3600000, coalesce(value::text, '-')), ', ' ORDER BY func, interval_unit, start_ts)
+		FROM platform_aggregates WHERE user_id = $1`, user)
+
+	// The profile: only what changed on Android touches what an iPhone sent.
+	profile := func(what, sent, want string) {
+		t.Helper()
+		send(`{"profile":` + sent + `}`)
+		value(what, want, `SELECT concat_ws(' ', coalesce(name, '-'), coalesce(email, '-'), coalesce(dob::text, '-'), coalesce(biological_sex, '-')) FROM users WHERE id = $1`, user)
+	}
+	if _, err := admin.Exec(ctx, `UPDATE users SET name = 'Ann', dob = '1980-01-02' WHERE id = $1`, user); err != nil {
+		t.Fatal(err)
+	}
+	profile("an empty one clears nothing", `{"name":null,"email":""}`, "Ann - 1980-01-02 -")
+	profile("filled in", `{"name":"Anna","biologicalSex":"female"}`, "Anna - 1980-01-02 female")
+	if _, err := admin.Exec(ctx, `UPDATE users SET name = 'Annie' WHERE id = $1`, user); err != nil {
+		t.Fatal(err)
+	}
+	profile("a repeat undoes nothing", `{"name":"Anna","biologicalSex":"female"}`, "Annie - 1980-01-02 female")
+	profile("emptied", `{"dateOfBirth":"1981-03-04"}`, "Annie - 1981-03-04 -")
+
 	// Nothing of it entered the Apple tables or their upload log.
 	value("apple tables", "0", `SELECT ((SELECT count(*) FROM quantity_samples WHERE user_id = $1) + (SELECT count(*) FROM category_samples WHERE user_id = $1)
 		+ (SELECT count(*) FROM workouts WHERE user_id = $1) + (SELECT count(*) FROM batches WHERE user_id = $1))::text`, user)

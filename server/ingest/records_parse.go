@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strings"
 	"time"
 	"unicode/utf8"
 )
@@ -44,6 +45,8 @@ type recordHeader struct {
 	RouteCount     int            `json:"routeCount"`
 	TotalCount     int            `json:"totalCount"`
 	DeletionCount  int            `json:"deletionCount"`
+	AggregateCount int            `json:"aggregateCount"`
+	ProfileCount   int            `json:"profileCount"`
 }
 
 type recordDevice struct {
@@ -127,18 +130,45 @@ type incomingTotal struct {
 	Value *float64 `json:"value"`
 }
 
+type incomingAggregate struct {
+	Type          string   `json:"type"`
+	Field         string   `json:"field"`
+	Func          string   `json:"func"`
+	IntervalValue int32    `json:"intervalValue"`
+	IntervalUnit  string   `json:"intervalUnit"`
+	Start         *float64 `json:"start"`
+	End           *float64 `json:"end"`
+	Value         *float64 `json:"value"`
+
+	day string // the local date of Start
+}
+
+// byTime says that an aggregate is known by its moment, not by its local date.
+func (a *incomingAggregate) byTime() bool {
+	return a.IntervalUnit == "minute" || a.IntervalUnit == "hour"
+}
+
+type recordProfile struct {
+	Name          *string `json:"name"`
+	Email         *string `json:"email"`
+	DateOfBirth   *string `json:"dateOfBirth"`
+	BiologicalSex *string `json:"biologicalSex"`
+}
+
 type rejectedRecord struct {
 	ID    string `json:"id"`
 	Error string `json:"error"`
 }
 
 type recordUpload struct {
-	Header    recordHeader
-	Records   []incomingRecord
-	Routes    []incomingRoute
-	Totals    []incomingTotal
-	Deletions []string
-	Rejected  []rejectedRecord
+	Header     recordHeader
+	Records    []incomingRecord
+	Routes     []incomingRoute
+	Totals     []incomingTotal
+	Deletions  []string
+	Aggregates []incomingAggregate
+	Profile    *recordProfile
+	Rejected   []rejectedRecord
 
 	// Filled by the handler, as BatchHeader's are.
 	UserID        string
@@ -265,6 +295,60 @@ func parseRecords(r io.Reader) (*recordUpload, error) {
 		u.Deletions = append(u.Deletions, l.Deleted.ID)
 	}
 
+	zone, err := time.LoadLocation(h.TimeZoneID)
+	if err != nil {
+		return nil, parseErrf("invalid timeZoneID")
+	}
+	type aggregateKey struct {
+		typ, field, fn, unit, day string
+		value                     int32
+		start                     float64
+	}
+	aggregates := map[aggregateKey]struct{}{}
+	for i := range h.AggregateCount {
+		var l struct {
+			Aggregate *incomingAggregate `json:"aggregate"`
+		}
+		if err := readRecordLine(sc, &l, "aggregate", i); err != nil {
+			return nil, err
+		}
+		a := l.Aggregate
+		if a == nil {
+			return nil, parseErrf(`aggregate %d: missing "aggregate"`, i+1)
+		}
+		if err := validateRecordAggregate(a); err != nil {
+			return nil, parseErrf("aggregate %d: %v", i+1, err)
+		}
+		a.day = recordTime(*a.Start).In(zone).Format(time.DateOnly)
+		key := aggregateKey{typ: a.Type, field: a.Field, fn: a.Func, unit: a.IntervalUnit, value: a.IntervalValue}
+		if a.byTime() {
+			key.start = *a.Start
+		} else {
+			key.day = a.day
+		}
+		if _, dup := aggregates[key]; dup {
+			return nil, parseErrf("aggregate %d: appears twice", i+1)
+		}
+		aggregates[key] = struct{}{}
+		u.Aggregates = append(u.Aggregates, *a)
+	}
+
+	if h.ProfileCount == 1 {
+		var l struct {
+			Profile *recordProfile `json:"profile"`
+		}
+		if err := readRecordLine(sc, &l, "profile", 0); err != nil {
+			return nil, err
+		}
+		if l.Profile == nil {
+			return nil, parseErrf(`missing "profile"`)
+		}
+		if err := l.Profile.clean(); err != nil {
+			return nil, parseErrf("profile: %v", err)
+		}
+		u.Profile = l.Profile
+	}
+
 	for sc.Scan() {
 		if len(bytes.TrimSpace(sc.Bytes())) != 0 {
 			return nil, parseErrf("more lines than the header declares")
@@ -320,19 +404,61 @@ func validateRecordHeader(h *recordHeader) error {
 	default:
 		return fmt.Errorf("invalid store.arrival %q", h.Store.Arrival)
 	}
-	for _, n := range []int{h.RecordCount, h.RouteCount, h.TotalCount, h.DeletionCount} {
+	for _, n := range []int{h.RecordCount, h.RouteCount, h.TotalCount, h.DeletionCount, h.AggregateCount} {
 		if n < 0 || n > maxRecordLines {
 			return fmt.Errorf("a count must be 0 to %d", maxRecordLines)
 		}
 	}
+	if h.ProfileCount < 0 || h.ProfileCount > 1 {
+		return fmt.Errorf("profileCount must be 0 or 1")
+	}
 	if h.TimeZoneID == "" {
-		if h.TotalCount > 0 {
-			return fmt.Errorf("totals need timeZoneID")
+		if h.TotalCount > 0 || h.AggregateCount > 0 {
+			return fmt.Errorf("totals and aggregates need timeZoneID")
 		}
 		return nil
 	}
 	if _, err := time.LoadLocation(h.TimeZoneID); err != nil || h.TimeZoneID == "Local" || len(h.TimeZoneID) > 100 {
 		return fmt.Errorf("invalid timeZoneID")
+	}
+	return nil
+}
+
+func validateRecordAggregate(a *incomingAggregate) error {
+	if a.Type == "" || !validText(a.Type, 200) || a.Field == "" || !validText(a.Field, 200) {
+		return fmt.Errorf("needs a type and field")
+	}
+	if !validAggFunc(a.Func) {
+		return fmt.Errorf("invalid func %q", a.Func)
+	}
+	if a.IntervalValue < 1 || !validIntervalUnit(a.IntervalUnit) {
+		return fmt.Errorf("invalid interval")
+	}
+	if a.Start == nil || a.End == nil || !validWireMS(*a.Start) || !validWireMS(*a.End) || *a.End <= *a.Start {
+		return fmt.Errorf("start and end must be epoch milliseconds, end the later")
+	}
+	return nil
+}
+
+// clean checks a profile and makes an empty text the same as a missing one.
+func (p *recordProfile) clean() error {
+	for _, field := range []**string{&p.Name, &p.Email, &p.DateOfBirth, &p.BiologicalSex} {
+		if *field == nil {
+			continue
+		}
+		s := strings.TrimSpace(**field)
+		if !validText(s, 800) || utf8.RuneCountInString(s) > 200 {
+			return fmt.Errorf("a value is longer than 200 characters or not text")
+		}
+		if *field = &s; s == "" {
+			*field = nil
+		}
+	}
+	if d := p.DateOfBirth; d != nil && (!validLocalDate(*d) || *d < "1900-01-01") {
+		return fmt.Errorf("invalid dateOfBirth")
+	}
+	if s := p.BiologicalSex; s != nil && *s != "female" && *s != "male" && *s != "other" {
+		return fmt.Errorf("invalid biologicalSex")
 	}
 	return nil
 }

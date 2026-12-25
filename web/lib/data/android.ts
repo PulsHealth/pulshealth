@@ -39,7 +39,8 @@ const loadPlatforms = staleWhileRevalidate(60_000, (userId): Promise<Platforms> 
   liveRead("getPlatforms", () => ({ android: false, iphone: true }), async () => {
     const [row] = await scoped(userId, (q) => q<{ android: boolean }>(
       `SELECT EXISTS (SELECT 1 FROM records WHERE user_id = $1::uuid AND deleted_at IS NULL)
-           OR EXISTS (SELECT 1 FROM platform_totals WHERE user_id = $1::uuid) AS android`, [userId]));
+           OR EXISTS (SELECT 1 FROM platform_totals WHERE user_id = $1::uuid)
+           OR EXISTS (SELECT 1 FROM platform_aggregates WHERE user_id = $1::uuid) AS android`, [userId]));
     if (!row?.android) return { android: false, iphone: true };
     return { android: true, iphone: (await getStats(userId)).size > 0 };
   }));
@@ -48,19 +49,15 @@ const loadPlatforms = staleWhileRevalidate(60_000, (userId): Promise<Platforms> 
 const scale = (unit: string | null) => (unit === "%" ? 100 : 1);
 const num = (value: number | null, by = 1) => (value == null ? null : Number(value) * by);
 
-/** The metrics that have readings, with the newest of each. */
+/** The metrics that have data, with the newest value of each. */
 export const getAndroidMetrics = cache(async function getAndroidMetrics(userId: string): Promise<AndroidMetric[]> {
   return liveRead("getAndroidMetrics", () => [], async () => {
     const rows = await scoped(userId, (q) => q<Omit<AndroidMetric, "first" | "last"> & { first: string; last: string }>(
       `SELECT m.key, m.name, m.unit, m.group_key AS group, m.daily_rule AS daily, m.states,
-              (extract(epoch from a.start_ts) * 1000)::bigint AS first,
-              (extract(epoch from z.start_ts) * 1000)::bigint AS last,
-              z.value AS latest
-         FROM metrics m
-        CROSS JOIN LATERAL (SELECT start_ts FROM readings
-              WHERE user_id = $1::uuid AND metric_id = m.metric_id ORDER BY start_ts LIMIT 1) a
-        CROSS JOIN LATERAL (SELECT start_ts, value FROM readings
-              WHERE user_id = $1::uuid AND metric_id = m.metric_id ORDER BY start_ts DESC LIMIT 1) z
+              (extract(epoch from r.first_ts) * 1000)::bigint AS first,
+              (extract(epoch from r.last_ts) * 1000)::bigint AS last,
+              r.latest
+         FROM record_metrics($1::uuid) r JOIN metrics m USING (metric_id)
         ORDER BY m.metric_id`, [userId]));
     return rows.map((r) => ({ ...r, first: Number(r.first), last: Number(r.last), latest: Number(r.latest) * scale(r.unit) }));
   });

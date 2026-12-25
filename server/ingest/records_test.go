@@ -27,13 +27,18 @@ func recBody(uploadID string, lines ...string) string {
 	for _, l := range lines {
 		n[l[2:strings.Index(l[2:], `"`)+2]]++
 	}
-	return fmt.Sprintf(`{"recordsVersion":1,"uploadID":%q,"deviceID":"`+recDevice+`","timeZoneID":"America/Los_Angeles","store":{"platform":"health_connect","arrival":"phone"},"recordCount":%d,"routeCount":%d,"totalCount":%d,"deletionCount":%d}`+"\n",
-		uploadID, n["record"], n["route"], n["total"], n["deleted"]) + strings.Join(lines, "\n")
+	return fmt.Sprintf(`{"recordsVersion":1,"uploadID":%q,"deviceID":"`+recDevice+`","timeZoneID":"America/Los_Angeles","store":{"platform":"health_connect","arrival":"phone"},"recordCount":%d,"routeCount":%d,"totalCount":%d,"deletionCount":%d,"aggregateCount":%d,"profileCount":%d}`+"\n",
+		uploadID, n["record"], n["route"], n["total"], n["deleted"], n["aggregate"], n["profile"]) + strings.Join(lines, "\n")
 }
 
 func recSteps(id string, start int64, modified int64, count string) string {
 	return fmt.Sprintf(`{"record":{"id":%q,"type":"StepsRecord","start":%d,"end":%d,"modified":%d,"app":"com.example.watch","device":{"type":"watch","manufacturer":"Example","model":"W1"},"method":"automatic","readings":[["count",%d,%d,%s]]}}`,
 		id, start, start+3_600_000, modified, start, start+3_600_000, count)
+}
+
+func recAggregate(fn, unit string, start, end int64, value string) string {
+	return fmt.Sprintf(`{"aggregate":{"type":"HeartRateRecord","field":"beatsPerMinute","func":%q,"intervalValue":1,"intervalUnit":%q,"start":%d,"end":%d,"value":%s}}`,
+		fn, unit, start, end, value)
 }
 
 func TestParseRecords(t *testing.T) {
@@ -67,6 +72,14 @@ func TestParseRecords(t *testing.T) {
 		"cut short":          strings.Replace(recBody(recUpload, good), `"recordCount":1`, `"recordCount":2`, 1),
 		"reading shape":      recBody(recUpload, strings.Replace(good, `"count",`, ``, 1)),
 		"point without time": recBody(recUpload, `{"route":{"id":"a","points":[[null,1,1,null,null,null]]}}`),
+		"aggregate twice":    recBody(recUpload, recAggregate("average", "day", t0, t0+1, "1"), recAggregate("average", "day", t0+5, t0+6, "2")),
+		"aggregate func":     recBody(recUpload, recAggregate("median", "day", t0, t0+1, "1")),
+		"aggregate unit":     recBody(recUpload, recAggregate("sum", "year", t0, t0+1, "1")),
+		"aggregate end":      recBody(recUpload, recAggregate("sum", "day", t0, t0, "1")),
+		"no zone":            strings.Replace(recBody(recUpload, recAggregate("sum", "day", t0, t0+1, "1")), "America/Los_Angeles", "", 1),
+		"two profiles":       recBody(recUpload, `{"profile":{}}`, `{"profile":{}}`),
+		"profile sex":        recBody(recUpload, `{"profile":{"biologicalSex":"x"}}`),
+		"profile birth":      recBody(recUpload, `{"profile":{"dateOfBirth":"17 May 1990"}}`),
 		"negative count":     strings.Replace(recBody(recUpload, good), `"routeCount":0`, `"routeCount":-1`, 1),
 	} {
 		if _, err := parseRecords(strings.NewReader(body)); err == nil {

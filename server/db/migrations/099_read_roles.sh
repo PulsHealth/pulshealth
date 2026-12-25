@@ -226,6 +226,7 @@ GRANT SELECT ON TABLE
   readings,
   record_routes,
   platform_totals,
+  platform_aggregates,
   record_uploads
 TO api_reader;
 
@@ -295,6 +296,7 @@ BEGIN
       ('public', 'readings', 'SELECT', false),
       ('public', 'record_routes', 'SELECT', false),
       ('public', 'platform_totals', 'SELECT', false),
+      ('public', 'platform_aggregates', 'SELECT', false),
       ('public', 'record_uploads', 'SELECT', false)
     ), allowed_hypertables(hypertable_schema, hypertable_name) AS (VALUES
       ('public', 'quantity_samples'),
@@ -570,6 +572,8 @@ FROM (VALUES
   ('readings',               ARRAY['SELECT', 'INSERT', 'DELETE']),
   ('record_routes',          ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']),
   ('platform_totals',        ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('platform_aggregates',    ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('platform_profiles',      ARRAY['SELECT', 'INSERT', 'UPDATE']),
   ('record_uploads',         ARRAY['SELECT', 'INSERT', 'UPDATE']),
   -- The batch reservation (ON CONFLICT (batch_id) DO NOTHING), its insert_ms,
   -- and Stats' last-batch times.
@@ -929,6 +933,7 @@ GRANT SELECT ON TABLE
   web.readings,
   web.record_routes,
   web.platform_totals,
+  web.platform_aggregates,
   web.data_streams,
   web.data_stores,
   web.data_devices
@@ -1046,6 +1051,7 @@ BEGIN
       ('web', 'readings', 'SELECT', false),
       ('web', 'record_routes', 'SELECT', false),
       ('web', 'platform_totals', 'SELECT', false),
+      ('web', 'platform_aggregates', 'SELECT', false),
       ('web', 'data_streams', 'SELECT', false),
       ('web', 'data_stores', 'SELECT', false),
       ('web', 'data_devices', 'SELECT', false),
@@ -1282,7 +1288,7 @@ BEGIN
       ('users'), ('quantity_samples'), ('category_samples'), ('workouts'),
       ('sources'), ('workout_route_points'), ('workout_series_points'),
       ('activity_summaries'), ('metric_daily'), ('records'), ('readings'),
-      ('record_routes'), ('platform_totals'), ('data_streams'), ('data_stores'),
+      ('record_routes'), ('platform_totals'), ('platform_aggregates'), ('data_streams'), ('data_stores'),
       ('data_devices')
     ), actual AS (
       SELECT c.relname::text FROM pg_class c

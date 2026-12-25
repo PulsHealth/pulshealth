@@ -38,6 +38,10 @@ func (f *fakeStore) Record(_ context.Context, user, _ string) (*RecordDetail, er
 	f.lastUser = user
 	return nil, f.err
 }
+func (f *fakeStore) PlatformAggregates(context.Context, string, RecordFilters) ([]PlatformAggregate, error) {
+	return []PlatformAggregate{}, nil
+}
+
 func (f *fakeStore) PlatformTotals(_ context.Context, user string, _, _ time.Time) ([]PlatformTotal, error) {
 	f.lastUser = user
 	return []PlatformTotal{}, f.err
@@ -76,6 +80,8 @@ func TestRecordEndpointParameters(t *testing.T) {
 		"/v1/records?":                                              400,
 		"/v1/records/x":                                             400,
 		"/v1/records/d62af224-5a2e-8598-b913-dbb0ec309d0f":          404,
+		"/v1/platform-aggregates?" + month:                          200,
+		"/v1/platform-aggregates?type=StepsRecord":                  400,
 		"/v1/platform-totals?" + month:                              200,
 		"/v1/readings/daily?metrics=steps,weight&" + month:          200,
 		"/v1/readings/daily?metrics=steps&" + year:                  400,
@@ -279,6 +285,56 @@ func TestIntegrationRecordDays(t *testing.T) {
 		`{"metric":"heart_rate","name":"Heart rate","unit":"count/min","daily":"mean","days":[{"date":"2025-03-03","value":110,"low":60,"high":170,"platformTotal":false}]}]`
 	if string(got) != want {
 		t.Errorf("days\n%s\nwant\n%s", got, want)
+	}
+
+	// What a phone worked out itself: used for a day without readings, and for a
+	// sum before what an app counted. The newer phone's value wins, a cleared
+	// one leaves the other's, and an hour or another function is never a day.
+	if _, err := admin.Exec(ctx, `INSERT INTO platform_aggregates (user_id, store_id, installation_id, external_type_id, field, metric_id,
+			func, interval_value, interval_unit, start_ts, end_ts, day, time_zone, value, updated_at)
+		SELECT $1, $2, i, (SELECT external_type_id FROM external_types WHERE name = 'StepsRecord'), 'f', (SELECT metric_id FROM metrics WHERE key = k),
+			f, 1, u, d::timestamp AT TIME ZONE 'America/Los_Angeles', (d + 1)::timestamp AT TIME ZONE 'America/Los_Angeles', d, 'America/Los_Angeles', v, now() + age * interval '1 hour'
+		FROM (VALUES ('a', 'steps', 'sum', 'day', date '2025-03-03', 3100::float8, 0),
+			('a', 'steps', 'sum', 'day', '2025-03-04', 1, 0),
+			('a', 'heart_rate', 'average', 'day', '2025-03-03', 99, 0),
+			('a', 'heart_rate', 'average', 'day', '2025-03-05', 64, 0),
+			('b', 'heart_rate', 'average', 'day', '2025-03-05', 66, 1),
+			('c', 'heart_rate', 'average', 'day', '2025-03-05', NULL, 2),
+			('b', 'heart_rate', 'min', 'day', '2025-03-05', 48, 1),
+			('b', 'heart_rate', 'max', 'day', '2025-03-05', 141, 1),
+			('b', 'heart_rate', 'max', 'day', '2025-03-06', 150, 1),
+			('b', 'heart_rate', 'average', 'hour', '2025-03-06', 70, 1),
+			('b', 'vo2_max', 'mostRecent', 'day', '2025-03-05', 44, 1)) x(i, k, f, u, d, v, age)`, user, storeID); err != nil {
+		t.Fatal(err)
+	}
+	days, err = store.ReadingDays(ctx, user, []ReadingMetric{metric("steps"), metric("heart_rate")}, day, at(5, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _ = json.Marshal([]any{days[0].Days, days[1].Days})
+	want = `[[{"date":"2025-03-03","value":3100,"low":1000,"high":3000,"platformTotal":true},{"date":"2025-03-04","value":900,"low":700,"high":700,"platformTotal":true}],` +
+		`[{"date":"2025-03-03","value":110,"low":60,"high":170,"platformTotal":false},{"date":"2025-03-05","value":66,"low":48,"high":141,"platformTotal":true}]]`
+	if string(got) != want {
+		t.Errorf("days with aggregates\n%s\nwant\n%s", got, want)
+	}
+	metrics, err := store.ReadingMetrics(ctx, user)
+	if err != nil {
+		t.Fatal(err)
+	}
+	latest := map[string]float64{}
+	for _, m := range metrics {
+		latest[m.Metric] = m.LatestValue
+	}
+	if len(latest) != 4 || latest["heart_rate"] != 170 || latest["vo2_max"] != 44 {
+		t.Errorf("metrics %v", latest)
+	}
+	aggregates, err := store.PlatformAggregates(ctx, user, RecordFilters{Start: at(3, 0), End: at(5, 0), Limit: 10})
+	if err != nil || len(aggregates) != 2 || aggregates[0].IntervalUnit != "hour" || aggregates[1].Date != "2025-03-06" || *aggregates[1].Unit != "count/min" {
+		t.Errorf("aggregates %+v, %v", aggregates, err)
+	}
+
+	if _, err := admin.Exec(ctx, `DELETE FROM platform_aggregates WHERE user_id = $1`, user); err != nil {
+		t.Fatal(err)
 	}
 
 	// Woke at 7 in Tokyo on the 5th, which is still the 4th in Los Angeles; the

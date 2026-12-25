@@ -46,7 +46,7 @@ const VIEWS = [
   "metric_daily",
 ] as const;
 // The same for what Android phones sent.
-const RECORD_VIEWS = ["records", "readings", "record_routes", "platform_totals", "data_streams", "data_stores", "data_devices"] as const;
+const RECORD_VIEWS = ["records", "readings", "record_routes", "platform_totals", "platform_aggregates", "data_streams", "data_stores", "data_devices"] as const;
 
 async function connect(url: string): Promise<Client> {
   const client = new Client({ connectionString: url });
@@ -127,6 +127,12 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
       await admin.query(
         `INSERT INTO platform_totals (user_id, store_id, installation_id, external_type_id, field, metric_id, day, time_zone, value)
          SELECT $1, $2, 'it', external_type_id, 'count', (SELECT metric_id FROM metrics WHERE key = 'steps'), (now() AT TIME ZONE $3::text)::date, $3, 1234
+           FROM external_types WHERE name = 'StepsRecord'`, [user, store, configuredTimeZone()]);
+      // Someone can send a day the phone worked out and no readings.
+      await admin.query(
+        `INSERT INTO platform_aggregates (user_id, store_id, installation_id, external_type_id, field, metric_id, func, interval_value, interval_unit, start_ts, end_ts, day, time_zone, value)
+         SELECT $1, $2, 'it', external_type_id, 'vo2', (SELECT metric_id FROM metrics WHERE key = 'vo2_max'), 'mostRecent', 1, 'day',
+                date_trunc('day', now(), $3), date_trunc('day', now(), $3) + interval '1 day', (now() AT TIME ZONE $3::text)::date, $3, 44
            FROM external_types WHERE name = 'StepsRecord'`, [user, store, configuredTimeZone()]);
       await record("SleepSessionRecord", streams[0], "(now() - interval '9 hours')", "7 hours", [["sleep_stage", 4]]);
       const run = await record("ExerciseSessionRecord", streams[0], "(now() - interval '30 hours')", "1 hour", [], { exerciseType: "running", title: "It", laps: [{ start: 1, end: 2 }] });
@@ -241,7 +247,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
         "DELETE FROM workout_route_points WHERE user_id = ANY($1) AND ts > now() - interval '400 days'", [users],
       );
       await admin.query("DELETE FROM readings WHERE user_id = ANY($1) AND start_ts > now() - interval '400 days'", [users]);
-      for (const table of ["platform_totals", "records", "data_streams", "data_devices", "data_stores"]) {
+      for (const table of ["platform_totals", "platform_aggregates", "records", "data_streams", "data_devices", "data_stores"]) {
         await admin.query(`DELETE FROM ${table} WHERE user_id = ANY($1)`, [users]);
       }
       for (const table of ["category_samples", "workouts", "activity_summaries"]) {
@@ -299,6 +305,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
         expect(await count(web, "readings")).toBe(5);
         expect(await count(web, "readings", "start_ts < now() - interval '90 days'")).toBe(1);
         expect(await count(web, "platform_totals")).toBe(1);
+        expect(await count(web, "platform_aggregates")).toBe(1);
         expect(await count(web, "data_streams")).toBe(2);
         expect(await count(web, "data_stores")).toBe(1);
         expect(await count(web, "data_devices")).toBe(1);
@@ -457,7 +464,11 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
     it("answers the Android pages from one source each, with nothing of Apple's", async () => {
       expect(await queries.getPlatforms(A)).toEqual({ android: true, iphone: true });
       const metrics = await queries.getAndroidMetrics(A);
-      expect(metrics.map((m) => m.key)).toEqual(["steps", "distance", "sleep_stage"]);
+      expect(metrics.map((m) => m.key).sort()).toEqual(["distance", "sleep_stage", "steps", "vo2_max"]);
+      // Only worked out by the phone, but a day of it is on the page.
+      const vo2 = metrics.find((m) => m.key === "vo2_max")!;
+      expect(vo2.latest).toBe(44);
+      expect((await queries.getAndroidSeries(A, vo2, "30D")).points.map((p) => p.value)).toEqual([44]);
       const steps = metrics[0];
       expect(steps).toMatchObject({ name: "Steps", unit: "count", group: "activity", daily: "sum", latest: 900 });
       const from = new Date(Date.now() - 200 * 86_400_000);

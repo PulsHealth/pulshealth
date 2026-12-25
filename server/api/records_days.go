@@ -28,7 +28,7 @@ type ReadingDay struct {
 	State *string  `json:"state,omitempty"`
 	Low   *float64 `json:"low"`
 	High  *float64 `json:"high"`
-	// True when the value is the platform's own total for the day.
+	// True when the phone worked the value out itself.
 	PlatformTotal bool `json:"platformTotal"`
 }
 

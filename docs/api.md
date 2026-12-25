@@ -312,6 +312,7 @@ a client that stops reading for a minute) and a server shutdown past its
 | [`GET /v1/records`](../server/api/openapi.json#getRecords) | Android nights, workouts, weigh-ins |
 | [`GET /v1/records/{uuid}`](../server/api/openapi.json#getRecord) | One record with its readings and path |
 | [`GET /v1/platform-totals`](../server/api/openapi.json#getPlatformTotals) | Android's own daily totals |
+| [`GET /v1/platform-aggregates`](../server/api/openapi.json#getPlatformAggregates) | Values an Android phone worked out per hour, day, week or month |
 | [`GET /v1/readings/daily`](../server/api/openapi.json#getReadingDays) | One value per day for Android metrics, never counted twice |
 | [`GET /v1/records/sleep`](../server/api/openapi.json#getRecordSleep) | Android sleep, one row per night |
 | [`GET /v1/records/workouts`](../server/api/openapi.json#listRecordWorkouts) | Android workouts with distance, calories and heart rate |

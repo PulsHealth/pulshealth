@@ -10,12 +10,20 @@
 -- can hold the same walk, so a number comes from one stream, never from adding
 -- several up.
 
+-- Which of a phone's own functions makes the value of a day by a daily rule.
+CREATE FUNCTION record_daily_func(p_rule text) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+  SELECT CASE p_rule WHEN 'sum' THEN 'sum' WHEN 'mean' THEN 'average' WHEN 'last' THEN 'mostRecent' WHEN 'max' THEN 'max' END
+$$;
+
 -- One row per local day with data, by the metric's daily rule. For a sum, the
 -- platform's own total wins where it sent one: it has already removed the
 -- overlap between a phone and a watch. Otherwise the stream with the highest
 -- total. For the other rules: the stream with the newest reading (last), the
 -- highest one (max), the longest time in minutes (duration), or the most
--- readings (mean, and none, whose value is their number).
+-- readings (mean, and none, whose value is their number). A day's value that
+-- the phone worked out is used where there is nothing else, and for a sum
+-- before any stream, since the overlap is gone from it too.
 CREATE FUNCTION record_days(p_user uuid, p_metric integer, p_from date, p_to date, p_zone text)
 RETURNS TABLE (day date, value float8, low float8, high float8, readings bigint, stream_id integer, platform_total boolean)
 LANGUAGE sql STABLE PARALLEL SAFE AS $$
@@ -50,12 +58,47 @@ LANGUAGE sql STABLE PARALLEL SAFE AS $$
      WHERE t.user_id = p_user AND t.metric_id = p_metric AND rule.name = 'sum'
        AND t.day BETWEEN p_from AND p_to AND t.value IS NOT NULL
      GROUP BY 1
+  ), worked_out AS (
+    SELECT a.day AS d,
+           last(a.value, a.updated_at) FILTER (WHERE a.func = record_daily_func(rule.name)) AS value,
+           last(a.value, a.updated_at) FILTER (WHERE a.func = 'min') AS lo,
+           last(a.value, a.updated_at) FILTER (WHERE a.func = 'max') AS hi
+      FROM platform_aggregates a CROSS JOIN rule
+     WHERE a.user_id = p_user AND a.metric_id = p_metric AND a.interval_unit = 'day' AND a.interval_value = 1
+       AND a.day BETWEEN p_from AND p_to AND a.value IS NOT NULL
+     GROUP BY 1
+    HAVING bool_or(a.func = record_daily_func(rule.name))
+  ), platform AS (
+    SELECT coalesce(t.d, w.d) AS d, coalesce(t.total, w.value) AS value, w.lo, w.hi
+      FROM totals t FULL JOIN worked_out w ON w.d = t.d
+  ), days AS (
+    SELECT coalesce(c.d, p.d) AS d, c.stream, c.n, coalesce(c.lo, p.lo) AS lo, coalesce(c.hi, p.hi) AS hi, p.value AS own,
+           CASE c.rule WHEN 'sum' THEN c.total WHEN 'duration' THEN c.minutes WHEN 'max' THEN c.hi
+                       WHEN 'last' THEN c.newest WHEN 'mean' THEN c.mean ELSE c.n::float8 END AS counted,
+           p.d IS NOT NULL AND (c.d IS NULL OR c.rule = 'sum') AS from_platform
+      FROM chosen c FULL JOIN platform p ON p.d = c.d
   )
-  SELECT coalesce(c.d, t.d),
-         coalesce(t.total, CASE c.rule WHEN 'sum' THEN c.total WHEN 'duration' THEN c.minutes WHEN 'max' THEN c.hi
-                                       WHEN 'last' THEN c.newest WHEN 'mean' THEN c.mean ELSE c.n::float8 END),
-         c.lo, c.hi, coalesce(c.n, 0), CASE WHEN t.d IS NULL THEN c.stream END, t.d IS NOT NULL
-    FROM chosen c FULL JOIN totals t ON t.d = c.d
+  SELECT d, CASE WHEN from_platform THEN own ELSE counted END, lo, hi, coalesce(n, 0),
+         CASE WHEN NOT from_platform THEN stream END, from_platform
+    FROM days
+$$;
+
+-- The metrics that have readings, or days the phone worked out, and the newest
+-- value of each.
+CREATE FUNCTION record_metrics(p_user uuid)
+RETURNS TABLE (metric_id integer, first_ts timestamptz, last_ts timestamptz, latest float8)
+LANGUAGE sql STABLE PARALLEL SAFE AS $$
+  SELECT m.metric_id, least(a.start_ts, g.first_ts), coalesce(z.start_ts, g.last_ts), coalesce(z.value, g.latest)
+    FROM metrics m
+    LEFT JOIN LATERAL (SELECT r.start_ts FROM readings r
+      WHERE r.user_id = p_user AND r.metric_id = m.metric_id ORDER BY r.start_ts LIMIT 1) a ON true
+    LEFT JOIN LATERAL (SELECT r.start_ts, r.value FROM readings r
+      WHERE r.user_id = p_user AND r.metric_id = m.metric_id ORDER BY r.start_ts DESC LIMIT 1) z ON true
+    LEFT JOIN LATERAL (SELECT min(x.start_ts) AS first_ts, max(x.start_ts) AS last_ts, last(x.value, x.start_ts) AS latest
+      FROM platform_aggregates x
+     WHERE x.user_id = p_user AND x.metric_id = m.metric_id AND x.interval_unit = 'day' AND x.interval_value = 1
+       AND x.func = record_daily_func(m.daily_rule) AND x.value IS NOT NULL) g ON true
+   WHERE a.start_ts IS NOT NULL OR g.first_ts IS NOT NULL
 $$;
 
 -- The stages of every sleep session that ends in [p_from, p_to), one row each.
@@ -131,6 +174,7 @@ BEGIN
     web.workouts, web.sources, web.workout_route_points, web.workout_series_points,
     web.activity_summaries, web.metric_daily,
     web.records, web.readings, web.record_routes, web.platform_totals,
+    web.platform_aggregates,
     web.data_streams, web.data_stores, web.data_devices;
 
   CREATE VIEW web.users WITH (security_barrier) AS
@@ -185,6 +229,9 @@ BEGIN
 
   CREATE VIEW web.platform_totals WITH (security_barrier) AS
     SELECT * FROM public.platform_totals WHERE user_id = (SELECT puls_viewer_user());
+
+  CREATE VIEW web.platform_aggregates WITH (security_barrier) AS
+    SELECT * FROM public.platform_aggregates WHERE user_id = (SELECT puls_viewer_user());
 
   CREATE VIEW web.data_streams WITH (security_barrier) AS
     SELECT * FROM public.data_streams WHERE user_id = (SELECT puls_viewer_user());

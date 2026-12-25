@@ -182,6 +182,7 @@ const productAPIDocsHTML = `<!doctype html>
       <tr><td><code>GET</code></td><td><code>/v1/records</code></td><td><code>type?</code>, <code>start=ms&amp;end=ms</code>, <code>limit?</code>, <code>offset?</code></td><td>Whole items from Android or another platform: nights, workouts, weigh-ins.</td></tr>
       <tr><td><code>GET</code></td><td><code>/v1/records/{uuid}</code></td><td></td><td>One record with its readings and path.</td></tr>
       <tr><td><code>GET</code></td><td><code>/v1/platform-totals</code></td><td><code>start=ms&amp;end=ms</code></td><td>The platform's own daily totals, with the overlap between devices removed.</td></tr>
+      <tr><td><code>GET</code></td><td><code>/v1/platform-aggregates</code></td><td><code>type</code>, <code>start=ms&amp;end=ms</code>, <code>limit</code>, <code>offset</code></td><td>Values an Android phone worked out per hour, day, week or month.</td></tr>
       <tr><td><code>GET</code></td><td><code>/v1/export</code></td><td><code>format</code>, <code>dataset</code>, <code>start=ms&amp;end=ms</code>, plus that dataset's filters</td><td>A whole range as a streamed CSV or JSONL download.</td></tr>
     </tbody>
   </table>

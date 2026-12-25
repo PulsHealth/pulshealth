@@ -1436,6 +1436,87 @@
         }
       }
     },
+    "/v1/platform-aggregates": {
+      "get": {
+        "operationId": "getPlatformAggregates",
+        "tags": [
+          "Records"
+        ],
+        "summary": "List values an Android phone worked out",
+        "description": "Sums, averages, minimums, maximums, newest values and durations for every hour, day, week or month, as the person chose in the app. Those that begin from `start` to `end`, at most 366 days, oldest first. Several phones each have their own; never add those up.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Keep one platform type, such as `ExerciseSessionRecord`."
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1000,
+              "maximum": 5000
+            },
+            "description": "Rows per page; larger values are clamped."
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAggregatesPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A range over 366 days or another invalid parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
     "/v1/readings/daily": {
       "get": {
         "operationId": "getReadingDays",
@@ -3642,6 +3723,116 @@
           },
           "platform": {
             "type": "string"
+          }
+        }
+      },
+      "PlatformAggregate": {
+        "type": "object",
+        "required": [
+          "type",
+          "field",
+          "metric",
+          "func",
+          "intervalValue",
+          "intervalUnit",
+          "start",
+          "end",
+          "date",
+          "value",
+          "unit",
+          "installation",
+          "timeZone",
+          "platform"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "metric": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "func": {
+            "type": "string",
+            "enum": [
+              "sum",
+              "average",
+              "min",
+              "max",
+              "mostRecent",
+              "duration"
+            ]
+          },
+          "intervalValue": {
+            "type": "integer"
+          },
+          "intervalUnit": {
+            "type": "string",
+            "enum": [
+              "minute",
+              "hour",
+              "day",
+              "week",
+              "month"
+            ]
+          },
+          "start": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "end": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The local day it begins on, in `timeZone`."
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`s` for a duration, else the metric's unit."
+          },
+          "installation": {
+            "type": "string",
+            "description": "The app installation that sent it."
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          }
+        }
+      },
+      "PlatformAggregatesPage": {
+        "type": "object",
+        "required": [
+          "aggregates",
+          "nextOffset"
+        ],
+        "properties": {
+          "aggregates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformAggregate"
+            }
+          },
+          "nextOffset": {
+            "type": "integer"
           }
         }
       },

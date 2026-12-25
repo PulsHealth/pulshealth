@@ -57,6 +57,8 @@ var RecordLineTypes = []lineType{
 	{"route", "route", "routeCount"},
 	{"total", "total", "totalCount"},
 	{"deletion", "deleted", "deletionCount"},
+	{"aggregate", "aggregate", "aggregateCount"},
+	{"profile", "profile", "profileCount"},
 }
 
 // Validator holds the compiled schemas.
@@ -271,7 +273,7 @@ func classify(doc any, types []lineType) (lineType, error) {
 	switch len(found) {
 	case 0:
 		if types[0].Key != "" {
-			return lineType{}, errors.New("line is no record, route, total or deletion")
+			return lineType{}, errors.New("line is of no kind that a records upload has")
 		}
 		return types[0], nil
 	case 1:

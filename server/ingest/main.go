@@ -63,6 +63,7 @@ func serverVersion() string {
 var capabilityFeatures = []string{
 	"batches", "stats", "digest", "uuids", "aggregates",
 	"activitySummaries", "routes", "series", "profile", "surveys", "surveyEvents", "records",
+	"recordAggregates", "recordProfile",
 }
 
 // capabilities is the GET /v1/capabilities body (PROTO-6).

@@ -49,6 +49,8 @@ var ingestGrants = map[string]string{
 	"readings":               "DELETE INSERT SELECT",
 	"record_routes":          "DELETE INSERT UPDATE SELECT",
 	"platform_totals":        "INSERT UPDATE SELECT",
+	"platform_aggregates":    "INSERT UPDATE SELECT",
+	"platform_profiles":      "INSERT UPDATE SELECT",
 	"record_uploads":         "INSERT UPDATE SELECT",
 }
 

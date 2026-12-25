@@ -135,6 +135,50 @@ CREATE TABLE platform_totals (
     PRIMARY KEY (user_id, external_type_id, field, day, store_id, installation_id)
 );
 
+-- What a phone worked out for a stretch of time, such as an hour or a month.
+CREATE TABLE platform_aggregates (
+    user_id          uuid        NOT NULL REFERENCES users (id),
+    store_id         integer     NOT NULL REFERENCES data_stores,
+    installation_id  text        NOT NULL,
+    external_type_id integer     NOT NULL REFERENCES external_types,
+    field            text        NOT NULL,
+    metric_id        integer     REFERENCES metrics,
+    func             text        NOT NULL CHECK (func IN ('sum', 'average', 'min', 'max', 'mostRecent', 'duration')),
+    interval_value   integer     NOT NULL CHECK (interval_value > 0),
+    interval_unit    text        NOT NULL CHECK (interval_unit IN ('minute', 'hour', 'day', 'week', 'month')),
+    start_ts         timestamptz NOT NULL,
+    end_ts           timestamptz NOT NULL,
+    -- The local date of start_ts in time_zone.
+    day              date        NOT NULL,
+    time_zone        text        NOT NULL,
+    -- In the metric's unit, or seconds for a duration.
+    value            float8,
+    updated_at       timestamptz NOT NULL DEFAULT now()
+);
+-- A day is the same day when it is worked out again in another time zone; an
+-- hour is known by its moment.
+CREATE UNIQUE INDEX platform_aggregates_time_key ON platform_aggregates
+    (user_id, external_type_id, field, func, interval_unit, interval_value, start_ts, store_id, installation_id)
+    WHERE interval_unit IN ('minute', 'hour');
+CREATE UNIQUE INDEX platform_aggregates_day_key ON platform_aggregates
+    (user_id, external_type_id, field, func, interval_unit, interval_value, day, store_id, installation_id)
+    WHERE interval_unit IN ('day', 'week', 'month');
+CREATE INDEX platform_aggregates_daily_idx ON platform_aggregates (user_id, metric_id, day)
+    WHERE interval_unit = 'day' AND interval_value = 1;
+
+-- The profile as this platform sent it last. The person's one profile is in
+-- users; this tells what the platform changed since, and what it put there.
+CREATE TABLE platform_profiles (
+    user_id        uuid        NOT NULL REFERENCES users (id),
+    platform       text        NOT NULL,
+    name           text,
+    email          text,
+    dob            date,
+    biological_sex text,
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, platform)
+);
+
 -- The upload log. Apart from batches, which the "last sync" answers and the
 -- alerts for the iPhone app count.
 CREATE TABLE record_uploads (

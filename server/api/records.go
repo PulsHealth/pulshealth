@@ -18,7 +18,7 @@ import (
 // none of them. Like /v1/samples, nothing here removes the overlap between two
 // apps or devices that recorded the same minutes.
 
-// ReadingMetric is one metric the user has readings in.
+// ReadingMetric is one metric the user has data in.
 type ReadingMetric struct {
 	Metric string  `json:"metric"`
 	Name   string  `json:"name"`
@@ -125,6 +125,32 @@ type PlatformTotal struct {
 	Platform     string `json:"platform"`
 }
 
+// PlatformAggregate is a value the phone worked out for a stretch of time, such
+// as an hour or a month.
+type PlatformAggregate struct {
+	Type          string  `json:"type"`
+	Field         string  `json:"field"`
+	Metric        *string `json:"metric"`
+	Func          string  `json:"func"`
+	IntervalValue int32   `json:"intervalValue"`
+	IntervalUnit  string  `json:"intervalUnit"`
+	Start         int64   `json:"start"`
+	End           int64   `json:"end"`
+	// The local day it begins on, in TimeZone.
+	Date  string  `json:"date"`
+	Value float64 `json:"value"`
+	// "s" for a duration, else the metric's.
+	Unit         *string `json:"unit"`
+	Installation string  `json:"installation"`
+	TimeZone     string  `json:"timeZone"`
+	Platform     string  `json:"platform"`
+}
+
+type PlatformAggregatesPage struct {
+	Aggregates []PlatformAggregate `json:"aggregates"`
+	NextOffset int                 `json:"nextOffset"`
+}
+
 type RecordFilters struct {
 	// Empty means every type.
 	Type          string
@@ -143,15 +169,12 @@ func (s *RecordSource) dest() []any {
 	return []any{&s.Platform, &s.App, &s.DeviceType, &s.Manufacturer, &s.Model}
 }
 
-// ReadingMetrics lists the metrics the user has readings in.
+// ReadingMetrics lists the metrics the user has readings in, or days that the
+// phone worked out.
 func (st *Store) ReadingMetrics(ctx context.Context, userID string) ([]ReadingMetric, error) {
 	rows, err := st.pool.Query(ctx, `
-		SELECT m.metric_id, m.key, m.name, m.kind, m.unit, m.daily_rule, m.states, a.start_ts, z.start_ts, z.value
-		FROM metrics m
-		CROSS JOIN LATERAL (SELECT start_ts FROM readings
-			WHERE user_id = $1 AND metric_id = m.metric_id ORDER BY start_ts LIMIT 1) a
-		CROSS JOIN LATERAL (SELECT start_ts, value FROM readings
-			WHERE user_id = $1 AND metric_id = m.metric_id ORDER BY start_ts DESC LIMIT 1) z
+		SELECT m.metric_id, m.key, m.name, m.kind, m.unit, m.daily_rule, m.states, r.first_ts, r.last_ts, r.latest
+		FROM record_metrics($1) r JOIN metrics m USING (metric_id)
 		ORDER BY m.metric_id`, userID)
 	if err != nil {
 		return nil, err
@@ -359,6 +382,57 @@ func (st *Store) PlatformTotals(ctx context.Context, userID string, start, end t
 		out = append(out, t)
 	}
 	return out, rows.Err()
+}
+
+// PlatformAggregates returns those that begin in [f.Start, f.End).
+func (st *Store) PlatformAggregates(ctx context.Context, userID string, f RecordFilters) ([]PlatformAggregate, error) {
+	rows, err := st.pool.Query(ctx, `
+		SELECT e.name, a.field, m.key, a.func, a.interval_value, a.interval_unit, a.start_ts, a.end_ts, a.day::text,
+			a.value, CASE a.func WHEN 'duration' THEN 's' ELSE m.unit END, a.installation_id, a.time_zone, ds.platform
+		FROM platform_aggregates a
+		JOIN external_types e USING (external_type_id)
+		JOIN data_stores ds ON ds.store_id = a.store_id
+		LEFT JOIN metrics m USING (metric_id)
+		WHERE a.user_id = $1 AND a.value IS NOT NULL AND a.start_ts >= $2 AND a.start_ts < $3
+		  AND ($4 = '' OR e.name = $4)
+		ORDER BY a.start_ts, e.name, a.field, a.func, a.interval_unit, a.interval_value, a.store_id, a.installation_id
+		LIMIT $5 OFFSET $6`, userID, f.Start, f.End, f.Type, nullableLimit(f.Limit), f.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := make([]PlatformAggregate, 0)
+	for rows.Next() {
+		var a PlatformAggregate
+		var start, end time.Time
+		if err := rows.Scan(&a.Type, &a.Field, &a.Metric, &a.Func, &a.IntervalValue, &a.IntervalUnit, &start, &end, &a.Date,
+			&a.Value, &a.Unit, &a.Installation, &a.TimeZone, &a.Platform); err != nil {
+			return nil, err
+		}
+		a.Start, a.End = start.UnixMilli(), end.UnixMilli()
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
+func (s *Server) handlePlatformAggregates(w http.ResponseWriter, r *http.Request) {
+	f, err := recordRange(r, maxExportRange)
+	if err == nil {
+		f.Type = strings.TrimSpace(r.URL.Query().Get("type"))
+		if f.Limit, f.Offset, err = parseLimitOffsetBounds(r, defaultSampleLimit, maxSampleLimit); err != nil {
+			err = asBadRequest(err)
+		}
+	}
+	var page PlatformAggregatesPage
+	if err == nil {
+		page.Aggregates, err = s.store.PlatformAggregates(r.Context(), s.requestUser(r), f)
+	}
+	if err != nil {
+		s.writeStoreError(w, err, "platform aggregates")
+		return
+	}
+	page.NextOffset = f.Offset + len(page.Aggregates)
+	writeJSON(w, http.StatusOK, page)
 }
 
 func (s *Server) handleReadingMetrics(w http.ResponseWriter, r *http.Request) {

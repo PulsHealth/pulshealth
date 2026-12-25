@@ -91,6 +91,7 @@ type apiStore interface {
 	StreamRecords(context.Context, string, RecordFilters, func(Record) error) error
 	Record(ctx context.Context, userID, uuid string) (*RecordDetail, error)
 	PlatformTotals(context.Context, string, time.Time, time.Time) ([]PlatformTotal, error)
+	PlatformAggregates(context.Context, string, RecordFilters) ([]PlatformAggregate, error)
 	ReadingDays(context.Context, string, []ReadingMetric, time.Time, time.Time) ([]ReadingDays, error)
 	RecordSleep(context.Context, string, time.Time, time.Time) ([]RecordNight, error)
 	RecordWorkouts(context.Context, string, RecordFilters) ([]RecordWorkout, error)
@@ -417,6 +418,7 @@ func (s *Server) apiRoutes() []route {
 		{"GET /v1/records/workouts/{uuid}", "/v1/records/workouts/{uuid}", s.handleRecordWorkout, true},
 		{"GET /v1/records/{uuid}", "/v1/records/{uuid}", s.handleRecord, true},
 		{"GET /v1/platform-totals", "/v1/platform-totals", s.handlePlatformTotals, true},
+		{"GET /v1/platform-aggregates", "/v1/platform-aggregates", s.handlePlatformAggregates, true},
 		{"GET /v1/export", "/v1/export", s.handleExport, true},
 	}
 }

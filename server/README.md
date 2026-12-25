@@ -863,7 +863,7 @@ gzip -c /tmp/puls-fixture.ndjson | curl -sS \
 #   → HTTP 400 {"error":"unsupported protocol version","supportedVersions":[1]}
 
 curl -s -H "Authorization: Bearer $PULS_TOKEN" http://localhost:8080/v1/capabilities
-# → {"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents","records"],"server":"puls-ingest","version":"…"}
+# → {"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents","records","recordAggregates","recordProfile"],"server":"puls-ingest","version":"…"}
 
 # The app's connection probe for a receiver without /v1/capabilities: a
 # header-only batch (fresh batchID each time, every count 0, reason "manual").

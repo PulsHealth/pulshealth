@@ -200,6 +200,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `server/ingest/records*.go`, `052_records.sql`, `server/api/records.go`). Its
   records are edited and deleted at the source, Apple's samples never are, so
   neither ever enters the other's tables or log, and no answer adds them up.
+  The profile is the one exception: a person has one, in `users`, and an Android
+  upload changes there only what was changed on Android (`applyRecordProfile`).
   Each works alone: someone with only Android needs no iPhone data. A
   day's, night's or workout's number comes from one app and device, or from
   Android's own total, through the functions in `054_records_reading.sql` that

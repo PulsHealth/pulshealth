@@ -26,6 +26,7 @@ type recordResult struct {
 	UnknownDeletions int              `json:"unknownDeletions"`
 	Routes           int              `json:"routes"`
 	Totals           int              `json:"totals"`
+	Aggregates       int              `json:"aggregates"`
 	Readings         int              `json:"readings"`
 	Rejected         []rejectedRecord `json:"rejected"`
 }
@@ -193,6 +194,12 @@ func (st *Store) storeRecordsOnce(ctx context.Context, u *recordUpload, bodyByte
 	if err := deleteRecords(ctx, tx, u, &res); err != nil {
 		return nil, err
 	}
+	if err := writePlatformAggregates(ctx, tx, u, storeID, typeIDs, mappings, &res); err != nil {
+		return nil, err
+	}
+	if err := applyRecordProfile(ctx, tx, u); err != nil {
+		return nil, err
+	}
 
 	answer, err := json.Marshal(res)
 	if err != nil {
@@ -264,6 +271,9 @@ func prepareRecords(ctx context.Context, tx pgx.Tx, u *recordUpload, storeID int
 	types := map[string]int32{}
 	for _, t := range u.Totals {
 		types[t.Type] = 0
+	}
+	for _, a := range u.Aggregates {
+		types[a.Type] = 0
 	}
 	for i := range u.Records {
 		r, err := mapRecord(&u.Records[i], mappings)
@@ -637,6 +647,77 @@ func writePlatformTotals(ctx context.Context, tx pgx.Tx, u *recordUpload, storeI
 	res.Totals = batch.Len()
 	if err := tx.SendBatch(ctx, batch).Close(); err != nil {
 		return fmt.Errorf("write totals: %w", err)
+	}
+	return nil
+}
+
+func writePlatformAggregates(ctx context.Context, tx pgx.Tx, u *recordUpload, storeID int32,
+	types map[string]int32, mappings map[fieldKey]metricMapping, res *recordResult) error {
+	batch := &pgx.Batch{}
+	for _, a := range u.Aggregates {
+		var metric *int32
+		value := a.Value
+		if m, ok := mappings[fieldKey{a.Type, a.Field}]; ok && m.states == nil {
+			metric = &m.metricID
+			if value != nil && a.Func != "duration" {
+				v := *value * m.scale
+				value = &v
+			}
+		}
+		// The two unique indexes of 052: a day is known by its date, an hour
+		// by its moment.
+		key := "day, store_id, installation_id) WHERE interval_unit IN ('day', 'week', 'month')"
+		if a.byTime() {
+			key = "start_ts, store_id, installation_id) WHERE interval_unit IN ('minute', 'hour')"
+		}
+		batch.Queue(`
+			INSERT INTO platform_aggregates (user_id, store_id, installation_id, external_type_id, field, metric_id,
+				func, interval_value, interval_unit, start_ts, end_ts, day, time_zone, value)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::text::date, $13, $14)
+			ON CONFLICT (user_id, external_type_id, field, func, interval_unit, interval_value, `+key+`
+			DO UPDATE SET metric_id = excluded.metric_id, start_ts = excluded.start_ts, end_ts = excluded.end_ts,
+				day = excluded.day, time_zone = excluded.time_zone, value = excluded.value, updated_at = now()`,
+			u.UserID, storeID, u.Header.DeviceID, types[a.Type], a.Field, metric,
+			a.Func, a.IntervalValue, a.IntervalUnit, recordTime(*a.Start), recordTime(*a.End), a.day, u.Header.TimeZoneID, value)
+	}
+	if batch.Len() == 0 {
+		return nil
+	}
+	res.Aggregates = batch.Len()
+	if err := tx.SendBatch(ctx, batch).Close(); err != nil {
+		return fmt.Errorf("write aggregates: %w", err)
+	}
+	return nil
+}
+
+// applyRecordProfile changes only what differs from this platform's last
+// profile. The person's profile in users may come from an iPhone, and an empty
+// Android one must not clear it.
+func applyRecordProfile(ctx context.Context, tx pgx.Tx, u *recordUpload) error {
+	p := u.Profile
+	if p == nil {
+		return nil
+	}
+	args := []any{u.UserID, u.Header.Store.Platform, p.Name, p.Email, p.DateOfBirth, p.BiologicalSex}
+	changed := func(column, sent string) string {
+		return fmt.Sprintf(`%[1]s = CASE WHEN %[2]s IS NOT DISTINCT FROM p.%[1]s THEN u.%[1]s
+			WHEN %[2]s IS NOT NULL THEN %[2]s
+			WHEN u.%[1]s IS NOT DISTINCT FROM p.%[1]s THEN NULL ELSE u.%[1]s END`, column, sent)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE users u SET updated_at = now(), `+
+		changed("name", "$3::text")+", "+changed("email", "$4::text")+", "+
+		changed("dob", "$5::text::date")+", "+changed("biological_sex", "$6::text")+`
+		FROM (SELECT 1) one LEFT JOIN platform_profiles p ON p.user_id = $1 AND p.platform = $2
+		WHERE u.id = $1 AND (p.name, p.email, p.dob, p.biological_sex)
+			IS DISTINCT FROM ($3::text, $4::text, $5::text::date, $6::text)`, args...); err != nil {
+		return fmt.Errorf("apply profile: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO platform_profiles (user_id, platform, name, email, dob, biological_sex)
+		VALUES ($1, $2, $3, $4, $5::text::date, $6)
+		ON CONFLICT (user_id, platform) DO UPDATE SET name = excluded.name, email = excluded.email,
+			dob = excluded.dob, biological_sex = excluded.biological_sex, updated_at = now()`, args...); err != nil {
+		return fmt.Errorf("save profile: %w", err)
 	}
 	return nil
 }

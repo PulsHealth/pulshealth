@@ -119,6 +119,8 @@ BEGIN
   -- go with their records.
   DELETE FROM public.readings              WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('readings', n);
   DELETE FROM public.platform_totals       WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('platform_totals', n);
+  DELETE FROM public.platform_aggregates   WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('platform_aggregates', n);
+  DELETE FROM public.platform_profiles     WHERE user_id = p_user;
   DELETE FROM public.records               WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('records', n);
   DELETE FROM public.record_uploads        WHERE user_id = p_user; GET DIAGNOSTICS n = ROW_COUNT; counts := counts || jsonb_build_object('record_uploads', n);
   DELETE FROM public.data_streams          WHERE user_id = p_user;

@@ -21,12 +21,16 @@ and never changes what a phone sent.
 before it uploads, and MUST tell the person to update their server when it is
 missing. It MUST NOT fall back to `POST /v1/batches`.
 
+`recordAggregates` and `recordProfile` there say that the server also takes the lines of
+[2.6](#26-aggregate) and [2.7](#27-profile). Without them a sender MUST NOT send those
+lines, and hides the choice.
+
 ## 2. Request
 
 `POST /v1/records`, with the same authentication, `X-User-ID`, gzip and size
 rules as [`POST /v1/batches`](README.md#2-transport). The body is NDJSON: one
 header line, then exactly as many lines of each kind as the header declares, in
-this order: records, routes, totals, deletions. The JSON Schemas are
+this order: records, routes, totals, deletions, aggregates, profile. The JSON Schemas are
 [`records-header`](schema/records-header.schema.json) and
 [`records-line`](schema/records-line.schema.json); `tools/protocol-check` checks an
 upload against them.
@@ -45,8 +49,8 @@ upload against them.
 | `store.platform` | yes | Where the data was read: `health_connect`. |
 | `store.arrival` | yes | `phone`, `provider_api` or `file`. |
 | `store.instance` | no | Tells two stores of one platform apart, such as two accounts with one brand. MUST be absent for Health Connect, so that a reinstalled app or a new phone continues the same store. |
-| `timeZoneID` | no | The phone's zone name. Required when there are totals. |
-| `recordCount`, `routeCount`, `totalCount`, `deletionCount` | no | 0 when absent. At most 10,000 records, 100,000 readings and 100,000 route points in one upload. |
+| `timeZoneID` | no | The phone's zone name. Required when there are totals or aggregates. |
+| `recordCount`, `routeCount`, `totalCount`, `deletionCount`, `aggregateCount`, `profileCount` | no | 0 when absent. At most one profile, 10,000 of each other line, 100,000 readings and 100,000 route points in one upload. |
 
 ### 2.2 Record
 
@@ -149,6 +153,54 @@ total belongs to the installation that sent it.
 
 Health Connect names nothing but the ID, so nothing else is asked for.
 
+### 2.6 Aggregate
+
+```json
+{"aggregate":{"type":"HeartRateRecord","field":"beatsPerMinute","func":"average","intervalValue":1,"intervalUnit":"hour","start":1766570400000,"end":1766574000000,"value":62.4}}
+```
+
+One value that the phone worked out for a stretch of time the person chose, such as
+every hour or every month. It needs no records: someone can send only these.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `type`, `field` | yes | As in a record's readings. Only a field whose metric has a unit, not one with states. |
+| `func` | yes | `sum`, `average`, `min`, `max`, `mostRecent` or `duration`, as on the iPhone. |
+| `intervalValue`, `intervalUnit` | yes | A whole number from 1, and `minute`, `hour`, `day`, `week` or `month`. |
+| `start`, `end` | yes | Epoch milliseconds: where the stretch begins, and where the next one does. A day, week or month begins at the first moment of its first day in the header's `timeZoneID`. |
+| `value` | yes | In the field's `unit` from `metrics.json`, or seconds for `duration`. `null` clears it. |
+
+Sent again, it replaces the value it had. What makes it the same one is the installation,
+`type`, `field`, `func` and interval, and then `start` for minutes and hours, or the local
+date of `start` for days, weeks and months. So a day worked out again in another time zone
+replaces itself. A week is known by its first day: a sender picks a weekday to begin on
+and keeps it.
+
+A sender MUST NOT send a stretch that begins before the time it may read from, and sends
+`null` only for one that it may read in full. Health Connect answers what it does not allow
+with nothing, exactly like time without data.
+
+A total ([2.4](#24-total)) stays what it is, and one does not replace the other.
+
+### 2.7 Profile
+
+```json
+{"profile":{"name":"Alex","email":null,"dateOfBirth":"1990-05-17","biologicalSex":"female"}}
+```
+
+What the person filled in on this phone, always all four: one that is absent or `null` is
+empty here. `dateOfBirth` is a date without a time, `biologicalSex` is `female`, `male` or
+`other`, the others are at most 200 characters.
+
+The person has one profile, whichever phones they use. The server compares each value with the
+one Android sent before and touches only what changed: a new value is taken over, and an
+emptied one is cleared if the profile still holds what Android had put there. So an empty
+Android profile never clears what an iPhone sent, and sending the same one again does not
+undo a later edit elsewhere. An iPhone's profile stays
+what it was: the whole one, which also clears what it leaves out.
+
+[`aggregates-profile.ndjson`](fixtures/records/aggregates-profile.ndjson) is an example of both.
+
 ## 3. Edits
 
 The server finds a record by its user, store and `id`.
@@ -179,7 +231,7 @@ moves its place forward only after a 2xx answer. It takes its change token
 ## 6. Answer
 
 ```json
-{"added":1,"revised":1,"unchanged":0,"stale":0,"deleted":1,"unknownDeletions":0,"routes":0,"totals":0,"readings":14,"rejected":[]}
+{"added":1,"revised":1,"unchanged":0,"stale":0,"deleted":1,"unknownDeletions":0,"routes":0,"totals":0,"aggregates":0,"readings":14,"rejected":[]}
 ```
 
 A malformed upload is a 400 and nothing of it is stored. A record that is
