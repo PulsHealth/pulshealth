@@ -589,7 +589,7 @@ def show_screen() -> None:
 def step_maps() -> None:
     """Android itself asks about each map, and offers to allow all of them."""
     open_server()
-    wait_for("Workout maps")
+    scroll_to("Workout maps")
     picture("5-access")
     tap_in_row("Workout maps", "Allow")
     time.sleep(5 * SLOW)
@@ -833,7 +833,7 @@ def step_calories() -> None:
     # The first day of the window depends on the app, and a day there may be a short one.
     wanted = [max(sources.values()) for date, sources in days.items() if date >= now.date() - 30 * day]
     inside = [max(sources.values()) for date, sources in days.items() if date >= now.date() - 28 * day]
-    lowest, highest = (float(n.replace(",", "")) for n in re.findall(r"[\d,]+(?:\.\d+)?", chart))
+    lowest, highest = (float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", chart))
     print(f"  {chart!r}; recorded on {len(wanted)} days, from {min(wanted):.1f} to {max(wanted):.1f}")
     if not (min(wanted) - 1 <= lowest <= min(inside) + 1 and max(inside) - 1 <= highest <= max(wanted) + 1):
         raise SystemExit("Explore shows other calories than were recorded")
