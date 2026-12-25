@@ -8,6 +8,8 @@ pluginManagement {
                 includeGroupAndSubgroups("com.google.android")
             }
         }
+        // Google's copy of Maven Central first: Maven Central turns away busy build machines (429).
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -23,6 +25,7 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.google.android")
             }
         }
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }

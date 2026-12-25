@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- WorkManager brings a foreground service, which this app never starts and
+         Google Play would ask about. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+
     <!-- Nothing is backed up: progress restored on another phone would say that
          data was sent which was not.
          Plain http is for test builds, to a server on the local network. Android's
@@ -32,6 +37,11 @@
                 <data android:host="once" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
 
         <!-- Health Connect opens this from its permission screen; without it
              Android refuses to show that screen at all. -->
