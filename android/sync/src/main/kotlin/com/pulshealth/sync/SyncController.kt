@@ -3,8 +3,11 @@ package com.pulshealth.sync
 import android.content.Context
 import android.util.Log
 import androidx.health.connect.client.records.ExerciseRoute
+import com.pulshealth.core.Choice
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HttpRecordsServer
+import com.pulshealth.core.Link
+import com.pulshealth.core.OneCopy
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.Sender
@@ -49,6 +52,7 @@ data class SyncState(
     val healthConnect: Boolean = true,
     val access: HealthAccess = HealthAccess(emptySet(), background = false, history = false),
     val servers: List<ServerState> = emptyList(),
+    val copies: List<SentCopy> = emptyList(),
 )
 
 /** One server and how far it has come. */
@@ -89,20 +93,21 @@ class SyncController(context: Context, private val clientVersion: String) {
                 syncing = server.id == syncing,
             )
         }
-        mutable.update { SyncState(loaded = true, available, access ?: it.access, servers) }
+        mutable.update { SyncState(loaded = true, available, access ?: it.access, servers, database.copies()) }
     }
 
     /**
      * Asks the server first; it is saved only once it has answered for this
-     * token. Every other server goes on as before.
+     * token. Every other server goes on as before. One that is connected
+     * already keeps its first day, whatever [from] says.
      */
-    suspend fun connect(code: PairingCode, types: Set<RecordType>): Connection = withContext(Dispatchers.IO) {
+    suspend fun connect(code: PairingCode, types: Set<RecordType>, maps: Boolean, from: Long?): Connection = withContext(Dispatchers.IO) {
         try {
             http(code.serverURL, code.token, code.userID, retries = 0).requireRecords()
         } catch (e: ServerException) {
             return@withContext Connection.Failed(problem(e))
         }
-        val id = database.save(code, types)
+        val id = database.save(code, types, maps, from)
         engines.remove(id)
         SyncWorker.schedule(context)
         refresh()
@@ -144,9 +149,11 @@ class SyncController(context: Context, private val clientVersion: String) {
         finished
     }
 
-    private fun mayGet(id: Long, type: String): Boolean {
-        val server = database.servers().find { it.id == id }
-        return server != null && !server.paused && server.types.any { it.wire == type }
+    /** What a server gets now, which a run asks again before each upload. */
+    private suspend fun choice(id: Long): Choice = withContext(Dispatchers.IO) {
+        val server = database.servers().find { it.id == id }?.takeIf { !it.paused }
+            ?: return@withContext Choice(emptySet())
+        Choice(server.types.mapTo(LinkedHashSet()) { it.wire }, server.maps, server.from)
     }
 
     private suspend fun sync(server: Server, reason: SyncReason): Boolean {
@@ -159,7 +166,7 @@ class SyncController(context: Context, private val clientVersion: String) {
                 log(server, reason, SyncReport(), SyncProblem.TOKEN_LOST, null)
                 return true
             }
-            val report = engine.sync(server.types.map { it.wire }, reason)
+            val report = engine.sync(reason)
             val failure = report.failure
             val problem = when {
                 report.needsBackgroundAccess -> SyncProblem.NO_BACKGROUND_ACCESS
@@ -196,15 +203,60 @@ class SyncController(context: Context, private val clientVersion: String) {
 
     private suspend fun engine(server: Server): SyncEngine? = withContext(Dispatchers.IO) {
         engines[server.id] ?: database.token(server)?.let { token ->
-            SyncEngine(source, database.store(server), http(server.url, token, server.userID), maySend = { type ->
-                withContext(Dispatchers.IO) { mayGet(server.id, type) }
-            })
+            val http = http(server.url, token, server.userID)
+            SyncEngine(source, database.store(server), http, totals = database.totals(server)) { choice(server.id) }
                 .also { engines[server.id] = it }
         }
     }
 
-    private fun http(url: String, token: String, userID: String, retries: Int = 4) = HttpRecordsServer(
-        url, token, userID, Sender(database.deviceID(), clientVersion, TimeZone.getDefault().id), retries,
+    /** A copy for a one-time link, which sends nothing until its `send`. */
+    suspend fun copy(link: Link.Once, types: Set<RecordType>, maps: Boolean, period: LongRange) =
+        withContext(Dispatchers.IO) {
+            val code = link.code
+            val device = OneCopy.deviceID(database.deviceID(), code.token)
+            OneCopy(source, http(code.serverURL, code.token, code.userID, device = device), types.map { it.wire }, maps, period)
+        }
+
+    /** Sends it, or the rest of it. Null once all of it has arrived. */
+    suspend fun send(copy: OneCopy, onProgress: (Int) -> Unit): SyncProblem? = turn.withLock {
+        try {
+            copy.send(onProgress)
+            null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            problem(e)
+        }
+    }
+
+    /** One map, just allowed in Android's own screen. */
+    suspend fun send(copy: OneCopy, route: ExerciseRoute, recordID: String): SyncProblem? = try {
+        copy.send(route.toRoute(recordID))
+        null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        problem(e)
+    }
+
+    suspend fun remember(copy: SentCopy) = withContext(Dispatchers.IO) {
+        database.add(copy)
+        refresh()
+    }
+
+    suspend fun forget(copy: SentCopy) = withContext(Dispatchers.IO) {
+        database.remove(copy)
+        refresh()
+    }
+
+    private fun http(
+        url: String,
+        token: String,
+        userID: String,
+        retries: Int = 4,
+        device: String = database.deviceID(),
+    ) = HttpRecordsServer(
+        url, token, userID, Sender(device, clientVersion, TimeZone.getDefault().id), retries,
     )
 
     private suspend fun log(

@@ -54,11 +54,14 @@ fun rememberHealthAccess(onAnswer: () -> Unit): (Set<RecordType>) -> Unit {
     val resources = LocalResources.current
     val answered by rememberUpdatedState(onAnswer)
     var asking by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var asked by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var askedAt by rememberSaveable { mutableLongStateOf(0) }
-    val android = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+    val android = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        val refused = asked.any { type -> RecordType.entries.none { it.wire == type && HealthConnectSource.permission(it) in granted } }
         // Refused twice, Android no longer shows its screen and answers at
         // once; its settings are then the only way left.
-        if (System.currentTimeMillis() - askedAt < 1_000) context.openHealthSettings() else answered()
+        if (refused && System.currentTimeMillis() - askedAt < 1_000) context.openHealthSettings()
+        answered()
     }
 
     if (asking.isNotEmpty()) {
@@ -77,6 +80,7 @@ fun rememberHealthAccess(onAnswer: () -> Unit): (Set<RecordType>) -> Unit {
                 )
                 Button(
                     {
+                        asked = asking
                         asking = emptyList()
                         askedAt = System.currentTimeMillis()
                         android.launch(HealthConnectSource.permissions(types.toSet()))

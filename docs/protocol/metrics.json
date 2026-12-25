@@ -776,7 +776,7 @@
         "CyclingPedalingCadenceRecord": {"shape": "series", "permission": "EXERCISE", "fields": {"revolutionsPerMinute": {"metric": "cycling_cadence", "unit": "count/min"}}},
         "Vo2MaxRecord": {"shape": "instant", "permission": "VO2_MAX", "fields": {"vo2MillilitersPerMinuteKilogram": {"metric": "vo2_max", "unit": "ml/kg*min"}}},
         "ActivityIntensityRecord": {"shape": "interval", "permission": "ACTIVITY_INTENSITY", "fields": {"activityIntensityType": {"metric": "activity_intensity"}}},
-        "ExerciseSessionRecord": {"shape": "session", "permission": "EXERCISE", "fields": {}},
+        "ExerciseSessionRecord": {"shape": "session", "permission": "EXERCISE", "fields": {}, "apple": [{"identifier": "HKWorkoutTypeIdentifier", "relation": "exact"}]},
         "WeightRecord": {"shape": "instant", "permission": "WEIGHT", "fields": {"weight": {"metric": "weight", "unit": "kg"}}},
         "HeightRecord": {"shape": "instant", "permission": "HEIGHT", "fields": {"height": {"metric": "height", "unit": "m"}}},
         "BodyFatRecord": {"shape": "instant", "permission": "BODY_FAT", "fields": {"percentage": {"metric": "body_fat", "unit": "percent", "scale": 0.01}}},

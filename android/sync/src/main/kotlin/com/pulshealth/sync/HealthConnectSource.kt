@@ -6,6 +6,8 @@ import android.health.connect.HealthConnectException
 import android.os.RemoteException
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.aggregate.AggregateMetric
+import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.permission.HealthPermission
@@ -52,17 +54,22 @@ import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.WheelchairPushesRecord
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.pulshealth.core.ChangesPage
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HistoryPage
+import com.pulshealth.core.RecordShape
 import com.pulshealth.core.RecordSource
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.RouteAnswer
 import com.pulshealth.core.SourceBusyException
 import java.time.Instant
+import java.time.LocalDate
+import java.time.Period
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 
 /** Health Connect on this phone. Reads only; this app never writes there. */
@@ -94,20 +101,52 @@ class HealthConnectSource(context: Context) : RecordSource {
         )
     }
 
-    override suspend fun history(type: String, before: Long?, pageToken: String?): HistoryPage = asking {
+    override suspend fun history(type: String, before: Long?, pageToken: String?, from: Long?): HistoryPage = asking {
         // Records can lie in the future, by a wrong clock or a planned meal, so
         // "all" has an end far ahead and not now.
         val end = before?.let(Instant::ofEpochMilli) ?: Instant.now().plusSeconds(TEN_YEARS)
         val response = client.readRecords(
             ReadRecordsRequest(
                 recordType = recordClass(type),
-                timeRangeFilter = TimeRangeFilter.before(end),
+                timeRangeFilter = if (from == null) TimeRangeFilter.before(end)
+                else TimeRangeFilter.between(Instant.ofEpochMilli(from), end),
                 ascendingOrder = false,
-                pageSize = PAGE,
+                pageSize = pageSize(type),
                 pageToken = pageToken,
             ),
         )
-        HistoryPage(response.records.map { it.toSource() }, response.pageToken?.takeIf { it.isNotEmpty() })
+        val records = response.records.map { it.toSource() }
+        if (records.isNotEmpty()) readingsPerRecord[type] = records.sumOf { it.record.readings.size } / records.size
+        HistoryPage(records, response.pageToken?.takeIf { it.isNotEmpty() })
+    }
+
+    /**
+     * One app writes a heart rate a minute, another a day of them in one record.
+     * So a page is sized by what the last one held: large enough for Health
+     * Connect's limit on questions, small enough for the phone's memory.
+     */
+    private val readingsPerRecord = ConcurrentHashMap<String, Int>()
+
+    private fun pageSize(type: String): Int {
+        val readings = readingsPerRecord[type]
+            ?: return if (RecordType.named(type)?.shape in severalReadings) FIRST_PAGE else PAGE
+        return (READINGS_AT_ONCE / maxOf(readings, 1)).coerceIn(SMALLEST_PAGE, PAGE)
+    }
+
+    override suspend fun dayTotals(type: String, from: LocalDate, until: LocalDate): Map<LocalDate, Double> = asking {
+        val (metric, value) = totals.getValue(RecordType.named(type)!!)
+        client.aggregateGroupByPeriod(
+            AggregateGroupByPeriodRequest(
+                metrics = setOf(metric),
+                timeRangeFilter = TimeRangeFilter.between(from.atStartOfDay(), until.atStartOfDay()),
+                timeRangeSlicer = Period.ofDays(1),
+            ),
+        )
+            // Health Connect fills days without any record with an estimate of
+            // the calories a body at rest burns. Those are nobody's data.
+            .filter { it.result.dataOrigins.isNotEmpty() }
+            .mapNotNull { day -> value(day.result)?.let { day.startTime.toLocalDate() to it } }
+            .toMap()
     }
 
     override suspend fun route(recordID: String): RouteAnswer = asking {
@@ -166,7 +205,28 @@ class HealthConnectSource(context: Context) : RecordSource {
             RecordType.ACTIVITY_INTENSITY to HealthConnectFeatures.FEATURE_ACTIVITY_INTENSITY,
         )
 
+        private class Total<T : Any>(val metric: AggregateMetric<T>, val number: (T) -> Double) {
+            operator fun component1() = metric
+            operator fun component2(): (AggregationResult) -> Double? = { result -> result[metric]?.let(number) }
+        }
+
+        /** In the units of `metrics.json`, as the records are. */
+        private val totals = mapOf(
+            RecordType.STEPS to Total(StepsRecord.COUNT_TOTAL) { it.toDouble() },
+            RecordType.DISTANCE to Total(DistanceRecord.DISTANCE_TOTAL) { it.inMeters },
+            RecordType.ELEVATION_GAINED to Total(ElevationGainedRecord.ELEVATION_GAINED_TOTAL) { it.inMeters },
+            RecordType.FLOORS_CLIMBED to Total(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL) { it },
+            RecordType.WHEELCHAIR_PUSHES to Total(WheelchairPushesRecord.COUNT_TOTAL) { it.toDouble() },
+            RecordType.ACTIVE_CALORIES_BURNED to
+                Total(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL) { it.inKilocalories },
+            RecordType.TOTAL_CALORIES_BURNED to Total(TotalCaloriesBurnedRecord.ENERGY_TOTAL) { it.inKilocalories },
+        )
+
+        private val severalReadings = setOf(RecordShape.SERIES, RecordShape.SESSION)
         private const val PAGE = 1_000
+        private const val FIRST_PAGE = 100
+        private const val SMALLEST_PAGE = 20
+        private const val READINGS_AT_ONCE = 50_000
         private const val TEN_YEARS = 10L * 366 * 86_400
 
         fun permission(type: RecordType): String = HealthPermission.getReadPermission(recordClass(type))

@@ -7,19 +7,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import com.pulshealth.app.PulsHealthApp
@@ -52,6 +60,9 @@ import com.pulshealth.sync.SyncProblem
 import com.pulshealth.sync.SyncState
 import java.net.URI
 import java.text.NumberFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 @Composable
@@ -98,10 +109,12 @@ fun ServerScreen(
                 value = pluralStringResource(R.plurals.types, types.size, types.size), onClick = onSamples,
             )
             Line()
+            FirstDay(server.server) { from -> app.scope.launch { change(app, id) { it.copy(from = from) } } }
+            Line()
             Item(stringResource(R.string.activity), onClick = onActivity)
         }
 
-        val waiting = server.waitingRoutes
+        val waiting = if (server.server.maps) server.waitingRoutes else emptyList()
         if (missing.size < types.size &&
             (missing.isNotEmpty() || !state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
@@ -129,19 +142,62 @@ fun ServerScreen(
     }
 }
 
+/** Changes what a server gets, and sends what that adds. */
+private suspend fun change(app: PulsHealthApp, id: Long, change: (Server) -> Server) {
+    app.sync.update(id, change)
+    app.sync.sync(SyncReason.MANUAL, only = id)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FirstDay(server: Server, onChange: (Long?) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Item(
+        stringResource(R.string.sync_from),
+        value = server.from?.let { day(it) } ?: stringResource(R.string.from_all),
+        onClick = { open = true },
+    )
+    if (!open) return
+    // The picker speaks in midnights of UTC, whatever the phone's zone.
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now().toEpochDay() * DateUtils.DAY_IN_MILLIS
+    val picker = rememberDatePickerState(
+        initialSelectedDateMillis = server.from?.let {
+            Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toEpochDay() * DateUtils.DAY_IN_MILLIS
+        },
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = { open = false },
+        confirmButton = {
+            TextButton(
+                {
+                    open = false
+                    val chosen = LocalDate.ofEpochDay(picker.selectedDateMillis!! / DateUtils.DAY_IN_MILLIS)
+                    onChange(chosen.atStartOfDay(zone).toInstant().toEpochMilli())
+                },
+                enabled = picker.selectedDateMillis != null,
+            ) { Text(stringResource(R.string.apply)) }
+        },
+        dismissButton = {
+            TextButton({ open = false; onChange(null) }) { Text(stringResource(R.string.from_all_button)) }
+        },
+    ) { DatePicker(picker) }
+}
+
 /** What this server gets. Nothing changes until Apply. */
 @Composable
 fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
     var names by rememberSaveable { mutableStateOf(server.server.types.map { it.wire }) }
+    var maps by rememberSaveable { mutableStateOf(server.server.maps) }
     val offered = rememberOfferedTypes()
     val chosen = offered.filterTo(LinkedHashSet()) { it.wire in names }
     val choose = { new: Set<RecordType> -> names = new.map { it.wire } }
 
     fun apply() {
-        app.scope.launch {
-            app.sync.update(server.server.id) { it.copy(types = chosen) }
-            app.sync.sync(SyncReason.MANUAL, only = server.server.id)
-        }
+        app.scope.launch { change(app, server.server.id) { it.copy(types = chosen, maps = maps) } }
         onBack()
     }
     val askAccess = rememberHealthAccess(onAnswer = ::apply)
@@ -151,12 +207,21 @@ fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
         actions = {
             TextButton(
                 { if ((chosen - server.server.types).isEmpty()) apply() else askAccess(chosen) },
-                enabled = chosen != server.server.types,
+                enabled = chosen != server.server.types || maps != server.server.maps,
             ) { Text(stringResource(R.string.apply)) }
             QuickChoices(offered, chosen, choose)
         },
     ) {
         TypePicker(chosen, choose, offered)
+        if (RecordType.WORKOUT in chosen) {
+            Group {
+                Item(
+                    stringResource(R.string.access_maps),
+                    Modifier.toggleable(maps, role = Role.Switch) { maps = it },
+                    trailing = { Switch(maps, onCheckedChange = null, Modifier.padding(end = 12.dp)) },
+                )
+            }
+        }
     }
 }
 
