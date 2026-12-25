@@ -151,13 +151,14 @@ def open_app() -> None:
 
 def sync() -> None:
     open_app()
-    tap("Sync Now", 60)
-    wait_for_run("manual")
+    wait_for_run("manual", tapping="Sync Now")
 
 
-def wait_for_run(reason: str, seconds: float = 120) -> None:
-    """Until the app logs the end of a run that went well."""
-    end = time.time() + seconds * SLOW
+def wait_for_run(reason: str, seconds: float = 120, tapping: str | None = None) -> None:
+    """Until the app logs the end of a run that went well.
+
+    The button does nothing while the app's own run is going, so it is tapped again."""
+    end, tapped = time.time() + seconds * SLOW, 0.0
     while time.time() < end:
         if found := re.search(rf"PulsSync *: ({reason}: .*)", shell("logcat -d -s PulsSync")):
             for run in re.findall(r"PulsSync *: (.*)", shell("logcat -d -s PulsSync")):
@@ -166,6 +167,9 @@ def wait_for_run(reason: str, seconds: float = 120) -> None:
             if not found.group(1).strip().endswith("problem null"):
                 raise SystemExit("the sync failed")
             return
+        if tapping and time.time() - tapped > 8 * SLOW:
+            tap(tapping)
+            tapped = time.time()
         time.sleep(1)
     raise SystemExit(f"no {reason} run ended; the screen has {[n['text'] for n in screen() if n['text']]}")
 
