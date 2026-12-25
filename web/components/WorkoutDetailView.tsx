@@ -10,6 +10,7 @@ import { RouteMap } from "./RouteMap";
 import { RouteProfile } from "./RouteProfile";
 import { SegmentBreakdown } from "./SegmentBreakdown";
 import { SplitsTable } from "./SplitsTable";
+import { Stat } from "./Stat";
 import { TimeSeriesChart, type ZoneBand } from "./TimeSeriesChart";
 import { ZoneBar } from "./ZoneBar";
 import { useUnits } from "./UnitsProvider";
@@ -32,16 +33,6 @@ function downsample<T>(points: T[], max = 300): T[] {
   return out;
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="panel panel-tight" style={{ padding: "14px 16px" }}>
-      <div className="eyebrow" style={{ fontSize: 10 }}>{label}</div>
-      <div className="metric-num tabular" style={{ fontSize: 22, fontWeight: 600, marginTop: 8 }}>{value}</div>
-      {sub && <div style={{ fontSize: 11, color: "var(--faint)", marginTop: 3 }}>{sub}</div>}
-    </div>
-  );
-}
-
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section style={{ marginTop: 24 }}>
@@ -51,7 +42,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export function WorkoutDetailView({ w, series, profile }: { w: WorkoutDetail; series: WorkoutSeries[]; profile: Profile }) {
+export function WorkoutDetailView({ w, series, profile, labels }: {
+  w: WorkoutDetail; series: WorkoutSeries[]; profile: Profile;
+  /** Names and units of metrics that are not Apple's. */
+  labels?: Record<string, { name: string; unit: string | null }>;
+}) {
+  const typeOf = (id: string) => labels?.[id] ?? typeByIdentifier(id);
   const { system, preferences } = useUnits();
   const timeZone = useTimeZone();
   const color = GROUP_COLOR.workouts;
@@ -131,7 +127,7 @@ export function WorkoutDetailView({ w, series, profile }: { w: WorkoutDetail; se
       )}
 
       {otherSeries.map((s, i) => {
-        const t = typeByIdentifier(s.type);
+        const t = typeOf(s.type);
         const pts = downsample(s.points).map((p) => ({
           t: p.t,
           value: convertMetric(s.type, p.value, s.unit, preferences).value,
@@ -164,7 +160,7 @@ export function WorkoutDetailView({ w, series, profile }: { w: WorkoutDetail; se
         <Section title="Metrics">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
             {statEntries.map(([id, stat]) => {
-              const t = typeByIdentifier(id);
+              const t = typeOf(id);
               const primary = stat.avg ?? stat.sum ?? stat.max ?? stat.min;
               if (primary == null) return null;
               const converted = convertMetric(id, primary, t?.unit ?? null, preferences);

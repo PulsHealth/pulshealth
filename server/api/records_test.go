@@ -295,14 +295,17 @@ func TestIntegrationRecordDays(t *testing.T) {
 	run := record("ExerciseSessionRecord", "watch", at(0, 12), time.Hour, `{"exerciseType":"running","title":"Lunch"}`, nil, nil)
 	record("DistanceRecord", "watch", at(0, 12), time.Hour, "", nil, map[string][]float64{"distance": {5000, 4000}})
 	record("DistanceRecord", "phone", at(0, 12), time.Hour, "", nil, map[string][]float64{"distance": {9900}})
+	// A record that starts just before the run is the run's; a longer one is not.
+	record("DistanceRecord", "watch", at(0, 12).Add(-time.Second), time.Minute, "", nil, map[string][]float64{"distance": {150}})
+	record("DistanceRecord", "watch", at(0, 12), 80*time.Minute, "", nil, map[string][]float64{"distance": {999}})
 	record("HeartRateRecord", "phone", at(0, 12), time.Hour, "", nil, map[string][]float64{"heart_rate": {140, 160}})
 	workouts, err := store.RecordWorkouts(ctx, user, RecordFilters{Start: day, End: at(1, 0), Limit: 5})
 	if err != nil || len(workouts) != 1 || workouts[0].UUID != run || *workouts[0].ActivityType != "running" ||
-		*workouts[0].DistanceM != 9000 || *workouts[0].AvgHeartRate != 150 || workouts[0].ActiveKcal != nil {
+		*workouts[0].DistanceM != 9150 || *workouts[0].AvgHeartRate != 150 || workouts[0].ActiveKcal != nil {
 		t.Errorf("workouts %+v, %v", workouts, err)
 	}
 	detail, err := store.RecordWorkout(ctx, user, run)
-	if err != nil || detail == nil || *detail.Statistics["distance"].Total != 9000 || *detail.Statistics["heart_rate"].High != 160 {
+	if err != nil || detail == nil || *detail.Statistics["distance"].Total != 9150 || *detail.Statistics["heart_rate"].High != 160 {
 		t.Errorf("workout %+v, %v", detail, err)
 	}
 	if other, err := store.RecordWorkout(ctx, defaultUserID, run); err != nil || other != nil {
@@ -323,7 +326,7 @@ func TestIntegrationRecordDays(t *testing.T) {
 		t.Fatalf("summary %+v, %v", data, err)
 	}
 	page := renderSummaryMarkdown(*data, la)
-	for _, line := range []string{"- Steps: 2,450 per day on average (4,900 in total; 2 days with data)", "- Asleep: 6 h per night", "- Workouts: 1, 1 h in total, 9.0 km; most frequent: running (1)", "- Weight: 79.0 kg (latest reading, 2025-03-03)", "3 of 7 days have data"} {
+	for _, line := range []string{"- Steps: 2,450 per day on average (4,900 in total; 2 days with data)", "- Asleep: 6 h per night", "- Workouts: 1, 1 h in total, 9.2 km; most frequent: running (1)", "- Weight: 79.0 kg (latest reading, 2025-03-03)", "3 of 7 days have data"} {
 		if !strings.Contains(page, line) {
 			t.Errorf("no %q in\n%s", line, page)
 		}

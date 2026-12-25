@@ -80,7 +80,7 @@ export function typeByIdentifier(id: string): HealthType | undefined {
 export function typesInGroup(g: Group): HealthType[] {
   return BROWSABLE_CATALOG.filter((t) => t.group === g);
 }
-export function typeHref(type: HealthType): string | null {
+export function typeHref(type: Pick<HealthType, "kind" | "identifier">): string | null {
   if (type.kind === "workout") return "/workouts";
   if (type.kind === "quantity" || type.kind === "category") {
     return `/type/${encodeURIComponent(type.identifier)}`;

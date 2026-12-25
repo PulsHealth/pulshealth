@@ -577,6 +577,7 @@ detection, revocation and the prune against a real database as `web_app`.
 | `/data` | **Catalog** — quantity, category, and workout types with supported viewer routes, grouped with per-user sample counts and last-seen |
 | `/workouts` | Latest 120 sessions with duration / energy / distance totals |
 | `/workouts/[uuid]` | **Workout detail** — route map, heart rate and zones, splits, intra-workout streams, elevation, sub-activities |
+| `/android`, `/android/data`, `/android/metric/[key]`, `/android/workouts`, `/android/workouts/[uuid]` | The same views over what an Android phone sent (Health Connect), from its own tables and never added to the iPhone's numbers. Someone with only Android gets the first one at `/`; someone with both finds an Android section in the sidebar; someone with only an iPhone sees none of it |
 | `/settings` | Whose data is on screen and its profile (age, sex, heart-rate figures behind the zones); display units for cards, charts, and workouts, saved in this browser |
 | `/account` | Accounts mode: connect or disconnect your iPhones, the AI assistants connected over OAuth (with Revoke), change the reporting time zone or password, the browsers signed in, delete the account. The demo account sees only what it is |
 | `/oauth/authorize` | Accounts mode with OAuth on: the consent page an AI assistant sends you to |
@@ -594,7 +595,8 @@ web/
     ├── catalog.generated.ts  # GENERATED from ../docs/protocol/catalog.json (npm run gen:catalog)
     ├── catalog.ts       # the web catalog: generated core + web-only overlay, GROUPS, lookups
     ├── queries.ts       # the single data API (user id as first argument), re-exported from data/
-    ├── data/            # source.ts (live/demo/error, liveRead), series, stats, rings, workouts, users
+    ├── data/            # source.ts (live/demo/error, liveRead), series, stats, rings, workouts, users, android
+    ├── android.ts       # names, links and labels of the Android pages; the metrics themselves come from the database
     ├── uuid.ts          # isUuid(): the one UUID check (canonical form, as ingest accepts)
     ├── viewer.ts        # which user this request shows: the session's (accounts), else puls-user cookie / PULS_USER_ID
     ├── mode.ts          # open / basic / accounts, from the environment

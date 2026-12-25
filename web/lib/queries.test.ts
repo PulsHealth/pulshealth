@@ -330,6 +330,19 @@ describe("query semantics", () => {
     calls.push(["getSleepSessions", "sleep all time", (x) => x.getSleepSessions(USER_ID, "ALL")]);
     calls.push(["getSleepSessions", "sleep sessions", (x) => x.getSleepSessions(USER_ID)]);
     calls.push(["getProfile", "profile", (x) => x.getProfile(USER_ID)]);
+    const android = { key: "steps", name: "Steps", unit: "count", group: "activity", daily: "sum", states: null, first: 1, last: 2, latest: 3 } as const;
+    calls.push(["getPlatforms", "platforms", (x) => {
+      queryMock.mockResolvedValueOnce([]).mockResolvedValueOnce([{ android: true }]);
+      return x.getPlatforms(USER_ID);
+    }]);
+    calls.push(["getAndroidMetrics", "android metrics", (x) => x.getAndroidMetrics(USER_ID)]);
+    calls.push(["getAndroidDays", "android days", (x) => x.getAndroidDays(USER_ID, android, new Date())]);
+    for (const range of ["D", "30D", "ALL"] as const) {
+      calls.push(["getAndroidSeries", `android steps ${range}`, (x) => x.getAndroidSeries(USER_ID, android, range)]);
+      calls.push(["getAndroidSleep", `android sleep ${range}`, (x) => x.getAndroidSleep(USER_ID, range)]);
+    }
+    calls.push(["getAndroidWorkouts", "android workouts", (x) => x.getAndroidWorkouts(USER_ID, 3)]);
+    calls.push(["getAndroidWorkout", "android workout", (x) => x.getAndroidWorkout(USER_ID, WORKOUT)]);
     // Not health data, read outside any scope: the source probe and Basic
     // mode's switcher list.
     calls.push(["getDataSource", "source", (x) => x.getDataSource()]);
@@ -340,6 +353,10 @@ describe("query semantics", () => {
       nested.calls.length = 0;
       scopedStatements.length = 0;
       await call(await import("./queries"));
+      for (const { userId, sql } of scopedStatements) {
+        expect(userId, name).toBe(USER_ID);
+        if (fn.startsWith("getAndroid")) expect(sql, sql).not.toMatch(/(quantity|category)_samples|\bworkouts\b/);
+      }
       if (!UNSCOPED.has(fn)) expect(scopedStatements.length, name).toBeGreaterThan(0);
       expect(nested.calls, name).toEqual([]);
     }

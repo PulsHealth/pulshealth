@@ -105,7 +105,12 @@ LANGUAGE sql STABLE PARALLEL SAFE AS $$
              min(r.value) AS lo, max(r.value) AS hi, count(*) AS n
         FROM readings r
        WHERE r.user_id = p_user AND r.metric_id = ANY (p_metrics)
-         AND r.start_ts >= p_start AND r.start_ts <= p_end AND r.end_ts <= p_end
+         -- Nine tenths of it inside: an app rarely starts both at the same
+         -- moment, but the steps of a whole hour are not a workout's. So none
+         -- can begin earlier than the workout's length before it.
+         AND r.start_ts >= p_start - (p_end - p_start) AND r.start_ts <= p_end
+         AND r.end_ts >= p_start
+         AND least(r.end_ts, p_end) - greatest(r.start_ts, p_start) >= (r.end_ts - r.start_ts) * 0.9
        GROUP BY 1, 2
     ) x
     JOIN metrics m ON m.metric_id = x.metric_id AND m.kind = 'quantity'

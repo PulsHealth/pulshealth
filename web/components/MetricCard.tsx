@@ -15,18 +15,20 @@ export function MetricCard({
   unit,
   spark,
   t,
+  href = typeHref(type),
 }: {
-  type: HealthType;
+  type: Pick<HealthType, "identifier" | "name" | "unit" | "kind" | "group">;
   value: number | null;
   unit: string | null;
   spark: number[];
   t?: number | null;
+  /** Where the card leads; the type's own page by default. */
+  href?: string | null;
 }) {
   const { preferences } = useUnits();
   const converted = convertMetric(type.identifier, value ?? 0, unit ?? type.unit, preferences);
   const color = GROUP_COLOR[type.group];
   const u = displayUnit(converted.unit);
-  const href = typeHref(type);
   if (!href) return null;
 
   // trend = last vs first half mean
