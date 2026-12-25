@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_activity">Activity</string>
+    <string name="category_body">Body</string>
+
+    <string name="type_weight">Weight</string>
+    <string name="type_workouts">Workouts</string>
+</resources>

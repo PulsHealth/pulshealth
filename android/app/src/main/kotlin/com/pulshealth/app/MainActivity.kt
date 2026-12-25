@@ -9,6 +9,10 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.pulshealth.app.connections.ConnectForm
+import com.pulshealth.app.connections.YOUR_SERVER
+import com.pulshealth.app.settings.PRIVACY
+import com.pulshealth.app.ui.PulsTheme
 import com.pulshealth.core.SyncReason
 import kotlinx.coroutines.launch
 
@@ -16,7 +20,9 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as PulsHealthApp
 
     private val form by viewModels<ConnectForm>()
-    private var page by mutableStateOf<Page?>(null)
+
+    /** Where the intent that opened the app wants to go. */
+    private var page by mutableStateOf<String?>(null)
     private var openedAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,17 +30,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
-        else page = savedInstanceState.getString(PAGE)?.let(Page::valueOf)
         setContent {
             PulsTheme {
-                App(app, form, page, onPage = { page = it })
+                App(app, form, page, onPageOpened = { page = null })
             }
         }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(PAGE, page?.name)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -43,9 +43,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun read(intent: Intent) {
-        // A pairing link only fills in the form.
-        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(form::open)
-        page = if (intent.action == Intent.ACTION_VIEW_PERMISSION_USAGE) Page.PRIVACY else null
+        when (intent.action) {
+            // A pairing link only fills in the form.
+            Intent.ACTION_VIEW -> {
+                form.fill(intent.dataString.orEmpty())
+                page = YOUR_SERVER
+            }
+            Intent.ACTION_VIEW_PERMISSION_USAGE -> page = PRIVACY
+        }
     }
 
     override fun onStart() {
@@ -60,9 +65,5 @@ class MainActivity : ComponentActivity() {
                 app.sync.sync(SyncReason.FOREGROUND)
             }
         }
-    }
-
-    private companion object {
-        const val PAGE = "page"
     }
 }

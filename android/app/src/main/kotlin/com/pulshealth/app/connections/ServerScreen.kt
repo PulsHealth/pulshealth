@@ -1,13 +1,11 @@
-package com.pulshealth.app
+package com.pulshealth.app.connections
 
 import android.content.Intent
 import android.health.connect.HealthConnectManager
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -15,7 +13,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -29,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +35,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
+import com.pulshealth.app.PulsHealthApp
+import com.pulshealth.app.R
+import com.pulshealth.app.types.label
+import com.pulshealth.app.ui.Group
+import com.pulshealth.app.ui.Item
+import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncReason
 import com.pulshealth.sync.HealthConnectSource
@@ -50,7 +53,7 @@ import java.text.NumberFormat
 import kotlinx.coroutines.launch
 
 @Composable
-fun HomeScreen(app: PulsHealthApp, state: SyncState, onPage: (Page) -> Unit) {
+fun ServerScreen(app: PulsHealthApp, state: SyncState, onBack: () -> Unit) {
     val context = LocalContext.current
     val missing = RecordType.entries.filter { it.wire !in state.access.types }
 
@@ -87,19 +90,19 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPage: (Page) -> Unit) {
         }
     }
 
-    Screen(stringResource(R.string.app_name), actions = { Menu(app, onPage) }) {
+    Screen(URI(state.server?.url.orEmpty()).host.orEmpty(), onBack, actions = { Menu(app) }) {
         Status(state, onSync = ::sync, onAllow = if (missing.size == RecordType.entries.size) allow else null)
 
         Group(stringResource(R.string.data)) {
             RecordType.entries.forEachIndexed { index, type ->
-                if (index > 0) HorizontalDivider(Modifier.padding(start = 16.dp))
+                if (index > 0) Line()
                 val sent = state.progress[type]?.recordsSent ?: 0
-                val name = stringResource(if (type == RecordType.WEIGHT) R.string.type_weight else R.string.type_workouts)
+                val name = stringResource(type.label)
                 if (type in missing) {
-                    Item(name, stringResource(R.string.no_access), onAllow = if (missing.size == 1) allow else null)
+                    Item(name, value = stringResource(R.string.no_access), trailing = if (missing.size == 1) allowButton(allow) else null)
                 } else {
                     val count = NumberFormat.getIntegerInstance().format(sent)
-                    Item(name, pluralStringResource(R.plurals.sent, sent.toInt(), count))
+                    Item(name, value = pluralStringResource(R.plurals.sent, sent.toInt(), count))
                 }
             }
         }
@@ -109,13 +112,13 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPage: (Page) -> Unit) {
             (!state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
             Group(stringResource(R.string.access)) {
-                if (!state.access.background) Item(stringResource(R.string.access_background), null, onAllow = allow)
-                if (!state.access.history) Item(stringResource(R.string.access_history), null, onAllow = allow)
+                if (!state.access.background) Item(stringResource(R.string.access_background), trailing = allowButton(allow))
+                if (!state.access.history) Item(stringResource(R.string.access_history), trailing = allowButton(allow))
                 if (waiting.isNotEmpty()) {
                     Item(
                         stringResource(R.string.access_maps),
-                        pluralStringResource(R.plurals.maps_waiting, waiting.size, waiting.size),
-                        onAllow = {
+                        value = pluralStringResource(R.plurals.maps_waiting, waiting.size, waiting.size),
+                        trailing = allowButton {
                             askedRoute = waiting.first()
                             route.launch(waiting.first())
                         },
@@ -124,15 +127,11 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPage: (Page) -> Unit) {
             }
         }
 
-        Group {
-            Item(stringResource(R.string.pro), freeText(), modifier = Modifier.clickable { onPage(Page.PRO) })
-        }
-
         if (state.runs.isNotEmpty()) {
             Group(stringResource(R.string.activity)) {
                 state.runs.take(10).forEachIndexed { index, run ->
-                    if (index > 0) HorizontalDivider(Modifier.padding(start = 16.dp))
-                    Item(reason(run), "${result(run)} · ${ago(run.time)}")
+                    if (index > 0) Line()
+                    Item(reason(run), value = "${result(run)} · ${ago(run.time)}")
                 }
             }
         }
@@ -142,25 +141,13 @@ fun HomeScreen(app: PulsHealthApp, state: SyncState, onPage: (Page) -> Unit) {
 @Composable
 private fun Status(state: SyncState, onSync: () -> Unit, onAllow: (() -> Unit)?) = Group {
     val last = state.runs.firstOrNull()
-    val problem = last?.problem?.let { name -> SyncProblem.entries.find { it.name == name } }
     val noAccess = onAllow != null
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val headline = when {
-            !state.healthConnect -> stringResource(R.string.health_connect_missing)
-            state.syncing -> stringResource(R.string.status_syncing)
-            noAccess || last == null -> stringResource(R.string.status_ready)
-            problem != null -> stringResource(problem.text)
-            else -> stringResource(R.string.status_current)
-        }
-        val failed = !state.syncing && !noAccess && problem != null
+        val failed = !state.syncing && !noAccess && state.problem != null
         Text(
-            headline,
+            state.headline(noAccess),
             style = MaterialTheme.typography.titleLarge,
             color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified,
-        )
-        Text(
-            state.server?.let { URI(it.url).host }.orEmpty(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (last != null && !state.syncing) {
             Text(stringResource(R.string.last_sync, ago(last.time)), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -174,29 +161,28 @@ private fun Status(state: SyncState, onSync: () -> Unit, onAllow: (() -> Unit)?)
     }
 }
 
+private val SyncState.problem get() = SyncProblem.entries.find { it.name == runs.firstOrNull()?.problem }
+
 @Composable
-private fun Item(
-    title: String,
-    value: String?,
-    modifier: Modifier = Modifier,
-    onAllow: (() -> Unit)? = null,
-) = Row(
-    modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = if (onAllow == null) 16.dp else 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-    if (value != null) Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (onAllow != null) TextButton(onAllow) { Text(stringResource(R.string.allow)) }
+fun SyncState.headline(noAccess: Boolean = access.types.isEmpty()): String = stringResource(
+    when {
+        !healthConnect -> R.string.health_connect_missing
+        syncing -> R.string.status_syncing
+        noAccess || runs.isEmpty() -> R.string.status_ready
+        else -> problem?.text ?: R.string.status_current
+    },
+)
+
+private fun allowButton(onAllow: () -> Unit): @Composable () -> Unit = {
+    TextButton(onAllow) { Text(stringResource(R.string.allow)) }
 }
 
 @Composable
-private fun Menu(app: PulsHealthApp, onPage: (Page) -> Unit) {
+private fun Menu(app: PulsHealthApp) {
     var open by remember { mutableStateOf(false) }
     var asks by rememberSaveable { mutableStateOf(false) }
     IconButton({ open = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
     DropdownMenu(open, { open = false }) {
-        DropdownMenuItem({ Text(stringResource(R.string.privacy)) }, { open = false; onPage(Page.PRIVACY) })
         DropdownMenuItem({ Text(stringResource(R.string.disconnect)) }, { open = false; asks = true })
     }
     if (asks) {

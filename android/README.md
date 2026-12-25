@@ -43,6 +43,23 @@ with the server; the Android workflow does it on each change.
 3. **Only a phone in daily use can show** what a real watch or Samsung Health
    writes, and how background syncs hold up over days. That comes after the release.
 
+## Who puts what where
+
+The app has four tabs (`App.kt`). Each is a package with one function that adds
+its pages, a strings file, and routes that begin with its name:
+
+| Package in `app/` | Texts | What |
+|---|---|---|
+| `explore` | `strings_explore.xml` | Types, charts |
+| `export` | `strings_export.xml` | Files without a server |
+| `connections` | `strings.xml` | Servers, links, what each one gets |
+| `settings` | `strings.xml` | Pro, privacy |
+| `types` | `strings_types.xml` | Every type's name and category, and the one `TypePicker` that all tabs use |
+| `ui` | | Colors, `Screen`, `Group`, `Item` |
+
+Explore and Export read Health Connect themselves and never touch
+`SyncController` or its database: what was exported was not sent.
+
 ## How a sync runs
 
 For each type, `SyncEngine`:

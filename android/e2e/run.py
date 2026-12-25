@@ -149,8 +149,24 @@ def open_app() -> None:
     shell(f"am start -n {APP}/.MainActivity")
 
 
-def sync() -> None:
+def open_server() -> None:
+    """The server's page, from wherever the app is."""
     open_app()
+    end = time.time() + 60 * SLOW
+    while time.time() < end:
+        nodes = screen()
+        if find("Sync Now|Allow Health Access", nodes):
+            return
+        if find(r"10\.0\.2\.2", nodes):
+            tap(r"10\.0\.2\.2", 5)
+        elif find("Connections", nodes):
+            tap("Connections", 5)
+        time.sleep(1)
+    raise SystemExit(f"the server's page did not open; the screen has {[n['text'] for n in screen() if n['text']]}")
+
+
+def sync() -> None:
+    open_server()
     wait_for_run("manual", tapping="Sync Now")
 
 
@@ -179,8 +195,9 @@ def step_connect() -> None:
         {"url": "http://10.0.2.2:8080", "token": os.environ["PULS_TOKEN"], "user": USER}, quote_via=urllib.parse.quote
     )
     open_app()
-    wait_for("Your server", 60)
-    picture("1-connect")
+    tap("Connections", 60)
+    wait_for("Add a Connection")
+    picture("1-connections")
     shell(f"am start -a android.intent.action.VIEW -d '{link}' {APP}")
     wait_for(r"http://10\.0\.2\.2:8080")
     picture("2-filled")
@@ -228,8 +245,8 @@ def step_killed() -> None:
     step_connect()
     grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY")
     shell(f"am force-stop {APP}")
-    open_app()
-    tap("Sync Now", 60)
+    open_server()
+    tap("Sync Now")
     shell(f"am force-stop {APP}")
     shell("logcat -c")
     sync()
@@ -255,7 +272,7 @@ def show_screen() -> None:
 
 def step_maps() -> None:
     """Android itself asks about each map, and offers to allow all of them."""
-    open_app()
+    open_server()
     wait_for("Workout maps")
     picture("5-access")
     tap_in_row("Workout maps", "Allow")
@@ -263,13 +280,14 @@ def step_maps() -> None:
     show_screen()
     picture("6-map-question")
     tap("(?i)(allow all|always allow).*")
-    wait_for("PulsHealth Pro")
+    wait_for("Sync Now")
     sync()
     compare(maps=True)
 
 
 def step_pro() -> None:
     open_app()
+    tap("Settings")
     tap("PulsHealth Pro")
     wait_for("Plans")
     picture("7-pro")
@@ -285,7 +303,7 @@ def step_sheet() -> None:
         time.sleep(5 * SLOW)
         nodes = screen()
         show_screen()
-        if find("PulsHealth Pro", nodes):
+        if find("Sync Now", nodes):
             break
         picture(f"8-sheet-{number}")
         if find("Allow all", nodes):
