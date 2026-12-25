@@ -56,6 +56,7 @@ import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.app.ui.SwitchItem
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.export.ExportException
 import com.pulshealth.core.export.ExportFormat

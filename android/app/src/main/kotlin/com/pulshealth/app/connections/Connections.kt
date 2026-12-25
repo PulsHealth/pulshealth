@@ -1,9 +1,7 @@
 package com.pulshealth.app.connections
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -13,13 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -29,13 +24,13 @@ import androidx.navigation.navArgument
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.Tab
-import com.pulshealth.app.types.label
+import com.pulshealth.app.types.TypeIcon
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
-import com.pulshealth.sync.SentCopy
+import com.pulshealth.core.RecordType
 import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncState
@@ -54,15 +49,21 @@ private const val SHARE = "connections/share"
 private const val SERVER = "connections/server/{id}"
 private const val SAMPLES = "connections/server/{id}/raw-samples"
 private const val ACTIVITY = "connections/server/{id}/activity"
+private const val SERVER_SETTINGS = "connections/server/{id}/settings"
+private const val TYPE = "connections/server/{id}/type/{type}"
+private const val HISTORY = "connections/history"
 
 private fun String.of(id: Long) = replace("{id}", "$id")
+
+/** The page of one server. */
+fun serverPage(id: Long) = SERVER.of(id)
 
 /** The pages of the Connections tab. Every route starts with `connections/`. */
 fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form: ConnectForm) {
     composable(Tab.CONNECTIONS.home) {
         val state by app.sync.state.collectAsState()
         if (state.loaded) {
-            ConnectionsScreen(state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(ADD) }, onForget = { app.scope.launch { app.sync.forget(it) } })
+            ConnectionsScreen(state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(ADD) }, onHistory = { nav.navigate(HISTORY) })
         }
     }
     val connected = { id: Long -> nav.navigate(SERVER.of(id)) { popUpTo(Tab.CONNECTIONS.home) } }
@@ -111,15 +112,30 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
             LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
         }
     }
-    server(app, nav, SERVER) { state, server ->
+    server(app, nav, SERVER) { state, server, _ ->
         ServerScreen(
             app, state, server, onBack = nav::popBackStack,
             onSamples = { nav.navigate(SAMPLES.of(server.server.id)) },
             onActivity = { nav.navigate(ACTIVITY.of(server.server.id)) },
+            onSettings = { nav.navigate(SERVER_SETTINGS.of(server.server.id)) },
+            onType = { nav.navigate(TYPE.of(server.server.id).replace("{type}", it.wire)) },
         )
     }
-    server(app, nav, SAMPLES) { _, server -> SamplesScreen(app, server, onBack = nav::popBackStack) }
-    server(app, nav, ACTIVITY) { _, server -> ActivityScreen(server, onBack = nav::popBackStack) }
+    server(app, nav, SERVER_SETTINGS) { _, server, _ ->
+        ServerSettingsScreen(app, server, onBack = nav::popBackStack, onEdit = { form.edit(server.server); nav.navigate(YOUR_SERVER) })
+    }
+    server(app, nav, TYPE) { state, server, type ->
+        RecordType.entries.find { it.wire == type }?.let { TypeSyncScreen(app, state, server, it, onBack = nav::popBackStack) }
+    }
+    composable(HISTORY) {
+        val state by app.sync.state.collectAsState()
+        HistoryScreen(state.copies, onBack = nav::popBackStack) { app.scope.launch { app.sync.forget(it) } }
+    }
+    server(app, nav, SAMPLES) { _, server, _ -> SamplesScreen(app, server, onBack = nav::popBackStack) }
+    server(app, nav, ACTIVITY) { _, server, _ ->
+        val runs by produceState(server.runs, server.runs) { value = app.sync.runs(server.server.id) }
+        ActivityScreen(server, runs, onBack = nav::popBackStack)
+    }
 }
 
 /** A page about one server, which closes when the server is gone. */
@@ -127,12 +143,12 @@ private fun NavGraphBuilder.server(
     app: PulsHealthApp,
     nav: NavHostController,
     route: String,
-    page: @Composable (SyncState, ServerState) -> Unit,
+    page: @Composable (SyncState, ServerState, type: String?) -> Unit,
 ) = composable(route, listOf(navArgument("id") { type = NavType.LongType })) { entry: NavBackStackEntry ->
     val state by app.sync.state.collectAsState()
     val id = entry.arguments?.getLong("id")
     val server = state.servers.find { it.server.id == id }
-    if (server != null) page(state, server)
+    if (server != null) page(state, server, entry.arguments?.getString("type"))
     else if (state.loaded) LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
 }
 
@@ -143,9 +159,8 @@ internal fun ConnectionsScreen(
     state: SyncState,
     onServer: (Server) -> Unit,
     onAdd: () -> Unit,
-    onForget: (SentCopy) -> Unit,
+    onHistory: () -> Unit,
 ) {
-    var opened by rememberSaveable { mutableStateOf<Long?>(null) }
     Screen(
         stringResource(R.string.tab_connections),
         actions = {
@@ -161,35 +176,18 @@ internal fun ConnectionsScreen(
             Group {
                 state.servers.forEachIndexed { index, it ->
                     if (index > 0) Line()
-                    Item(it.server.title, value = headline(state, it), onClick = { onServer(it.server) })
+                    Item(
+                        it.server.title,
+                        detail = listOfNotNull(headline(state, it), it.syncedAt?.let(::ago)).joinToString(" · "),
+                        onClick = { onServer(it.server) },
+                        leading = { TypeIcon(R.drawable.ic_storage, MaterialTheme.colorScheme.primary) },
+                    )
                 }
             }
         }
+        // Quiet, and only once there is something behind it.
         if (state.copies.isNotEmpty()) {
-            Group(stringResource(R.string.copies)) {
-                state.copies.forEachIndexed { index, copy ->
-                    if (index > 0) Line()
-                    Item(URI(copy.url).host, value = day(copy.time), onClick = { opened = copy.id })
-                }
-            }
+            TextButton(onHistory, Modifier.fillMaxWidth()) { Text(stringResource(R.string.connection_history)) }
         }
-    }
-    state.copies.find { it.id == opened }?.let { copy ->
-        CopyDialog(copy, onClose = { opened = null }, onForget = { opened = null; onForget(copy) })
     }
 }
-
-@Composable
-private fun CopyDialog(copy: SentCopy, onClose: () -> Unit, onForget: () -> Unit) = AlertDialog(
-    onDismissRequest = onClose,
-    title = { Text(URI(copy.url).host) },
-    text = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(copy.types.map { stringResource(it.label) }.joinToString(", "))
-            Text("${day(copy.period.first)} – ${day(copy.period.last)}")
-            Text(stringResource(R.string.copy_stays), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    },
-    confirmButton = { TextButton(onClose) { Text(stringResource(R.string.done)) } },
-    dismissButton = { TextButton(onForget) { Text(stringResource(R.string.copy_forget)) } },
-)

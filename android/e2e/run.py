@@ -182,6 +182,14 @@ def compare(maps: bool = False, waiting: bool = False) -> None:
     print(f"  the same {len(phone)} records on the phone and the server")
 
 
+def clear_app() -> None:
+    """As after installing. A link, even a broken one, passes the introduction; reminders are allowed, or the app would ask."""
+    shell(f"pm clear {APP}")
+    shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
+    shell(f"am start -a android.intent.action.VIEW -d 'puls://pair' {APP}")
+    wait_for("Your server")
+
+
 def open_app() -> None:
     shell(f"am start -n {APP}/.MainActivity")
 
@@ -233,7 +241,7 @@ def step_connect() -> None:
     link = "puls://pair?" + urllib.parse.urlencode(
         {"url": "http://10.0.2.2:8080", "token": os.environ["PULS_TOKEN"], "user": USER}, quote_via=urllib.parse.quote
     )
-    open_app()
+    clear_app()
     tap("Connections", 60)
     tap("Add a Connection")
     wait_for("Share with someone")
@@ -307,7 +315,6 @@ def step_changes() -> None:
 
 def step_killed() -> None:
     """A reinstalled app reads everything again; killed on the way, it still catches up."""
-    shell(f"pm clear {APP}")
     step_connect()
     grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY")
     shell(f"am force-stop {APP}")
@@ -574,7 +581,7 @@ def step_signin() -> None:
     print("  browser:", shell("dumpsys package com.android.chrome | grep versionName").split() or "none")
     shell("echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
     shell("am set-debug-app --persistent com.android.chrome")
-    shell(f"pm clear {APP}")
+    clear_app()
     grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY")
 
     open_app()
@@ -666,7 +673,7 @@ def step_links() -> None:
     wait_for("Sent, and finished", 120)
     picture("13-copy-sent")
     tap("Done")
-    wait_for("Sent once")
+    wait_for("Connection history")
     picture("14-connections")
     wanted = {r for r in phone if midnight - 60 * 86_400_000 <= r[1] < midnight - 86_400_000}
     if (found := Receiver.of(once)) != wanted:
@@ -806,7 +813,6 @@ def step_pro() -> None:
 
 def step_sheet() -> None:
     """Android's own permission screens, as a person meets them the first time."""
-    shell(f"pm clear {APP}")
     step_connect()
     tap("Allow Health Access")
     wait_for("Your Health Data")

@@ -66,7 +66,8 @@ class SyncEngine(
     /** The server wants one upload at a time from one phone, in order. */
     private val turn = Mutex()
 
-    suspend fun sync(reason: SyncReason): SyncReport = turn.withLock {
+    /** [only] one type, or everything the server gets. */
+    suspend fun sync(reason: SyncReason, only: String? = null): SyncReport = turn.withLock {
         val outcomes = linkedMapOf<String, TypeOutcome>()
         try {
             val access = source.access()
@@ -78,6 +79,7 @@ class SyncEngine(
             server.requireRecords()
             val choice = choice()
             for (type in choice.types) {
+                if (only != null && type != only) continue
                 val run = TypeRun(type, choice.from, reason, access)
                 try {
                     run.sync()
@@ -98,7 +100,7 @@ class SyncEngine(
                 outcomes[type] = run.outcome
             }
             // Another app's path can be read only while ours is on screen.
-            if (reason != SyncReason.PERIODIC && WORKOUT in choice.types && WORKOUT in access.types) {
+            if (reason != SyncReason.PERIODIC && (only == null || only == WORKOUT) && WORKOUT in choice.types && WORKOUT in access.types) {
                 val sent = sendWaitingRoutes(reason)
                 outcomes.computeIfPresent(WORKOUT) { _, it -> it.copy(routes = it.routes + sent) }
             }
@@ -202,7 +204,8 @@ class SyncEngine(
                     changesToken = source.changesToken(type),
                     hadHistoryAccess = access.history,
                     recordsSent = progress.recordsSent,
-                    compareBefore = if (progress.recordsSent > 0) comparisonEnd() else null,
+                    newest = progress.newest,
+                    compareBefore = if (progress.recordsSent > 0 || progress.compareBefore != null) comparisonEnd() else null,
                 ),
             )
         }
@@ -308,7 +311,12 @@ class SyncEngine(
             }
             store.commit(
                 type,
-                advance(progress).let { it.copy(recordsSent = it.recordsSent + records.size - rejected.size) }
+                advance(progress).let {
+                    it.copy(
+                        recordsSent = it.recordsSent + records.size - rejected.size,
+                        newest = (records.map { one -> one.record.start } + listOfNotNull(it.newest)).maxOrNull(),
+                    )
+                }
                     .also { progress = it },
                 // With maps switched off, all of them wait until it is on again.
                 routesToSend = records.filter {

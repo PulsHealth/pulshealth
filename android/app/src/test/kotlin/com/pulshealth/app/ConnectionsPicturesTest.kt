@@ -13,14 +13,22 @@ import com.pulshealth.app.connections.ActivityScreen
 import com.pulshealth.app.connections.ConnectForm
 import com.pulshealth.app.connections.ConnectScreen
 import com.pulshealth.app.connections.ConnectionsScreen
+import com.pulshealth.app.connections.HistoryScreen
 import com.pulshealth.app.connections.PULSHEALTH_SERVER
 import com.pulshealth.app.connections.PulsHealthServerScreen
 import com.pulshealth.app.connections.Review
 import com.pulshealth.app.connections.ReviewScreen
 import com.pulshealth.app.connections.SamplesScreen
 import com.pulshealth.app.connections.ServerScreen
+import com.pulshealth.app.connections.ServerSettingsScreen
+import com.pulshealth.app.connections.TypeSyncScreen
 import com.pulshealth.app.connections.YOUR_SERVER
+import com.pulshealth.app.introduction.Introduction
+import com.pulshealth.app.reminders.ReminderQuestionText
+import com.pulshealth.app.reminders.Reminders
+import com.pulshealth.app.reminders.RemindersScreen
 import com.pulshealth.app.settings.ProScreen
+import com.pulshealth.app.settings.SettingsScreen
 import com.pulshealth.app.types.commonTypes
 import com.pulshealth.app.ui.PulsTheme
 import com.pulshealth.core.HealthAccess
@@ -32,6 +40,7 @@ import com.pulshealth.sync.SentCopy
 import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncState
+import com.pulshealth.sync.TypeStatus
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -66,17 +75,38 @@ class ConnectionsPicturesTest(private val look: String) {
     private fun server(id: Long, host: String, name: String?, types: Set<RecordType>, sent: Long, maps: List<String>) =
         ServerState(
             Server(id, "https://$host", "user", name, types, maps = true, from = null, paused = false),
-            progress = mapOf(RecordType.WEIGHT to TypeProgress(recordsSent = sent)),
+            progress = types.associateWith { progress(it, sent) },
             waitingRoutes = maps,
             runs = listOf(
                 run(5, "manual", sent = 12, maps = 1), run(65, "periodic", sent = 184, deleted = 1), run(125, "periodic"),
                 run(185, "foreground", problem = "UNREACHABLE"), run(245, "periodic", sent = 210),
             ),
             syncing = false,
+            types = types.associateWith {
+                if (it == RecordType.OXYGEN_SATURATION) TypeStatus(now - 26 * 60 * 60_000L, "REFUSED", now - 5 * 60_000L, "400 invalid record")
+                else TypeStatus(now - 5 * 60_000L)
+            },
         )
 
+    /** Uneven, as on a real phone: thousands of heart rates and one weight a day. */
+    private fun progress(type: RecordType, sent: Long): TypeProgress {
+        val share = when (type) {
+            RecordType.HEART_RATE -> 0.61
+            RecordType.STEPS -> 0.17
+            RecordType.ACTIVE_CALORIES_BURNED -> 0.09
+            RecordType.DISTANCE -> 0.08
+            RecordType.WORKOUT -> 0.013
+            RecordType.WEIGHT -> 0.019
+            else -> 0.002
+        }
+        return TypeProgress(readBackTo = now - 803 * DAY, historyComplete = true, recordsSent = (sent * share).toLong() + type.ordinal, newest = now - 14 * 60_000L)
+    }
+
     private fun run(minutes: Int, reason: String, sent: Int = 0, deleted: Int = 0, maps: Int = 0, problem: String? = null) =
-        RunEntry(now - minutes * 60_000L, reason, sent, deleted, maps, problem, null)
+        RunEntry(
+            now - minutes * 60_000L, reason, sent, deleted, maps, problem, null, duration = 2_400L + sent * 11,
+            types = if (sent == 0) emptyMap() else mapOf("HeartRateRecord" to sent * 2 / 3, "StepsRecord" to sent - sent * 2 / 3),
+        )
 
     private val home = server(1, "sync.example.com", "Home", commonTypes.toSet(), 48_213, listOf("a", "b"))
     private val state = SyncState(
@@ -98,9 +128,9 @@ class ConnectionsPicturesTest(private val look: String) {
 
     @Test fun first() = picture("01-first-connection") { ConnectionsScreen(SyncState(loaded = true), {}, {}, {}) }
     @Test fun connections() = picture("02-connections") { ConnectionsScreen(state, {}, {}, {}) }
-    @Test fun server() = picture("03-server") { ServerScreen(app, state, home, {}, {}, {}) }
+    @Test fun server() = picture("03-server") { ServerScreen(app, state, home, {}, {}, {}, {}, {}) }
     @Test fun samples() = picture("04-raw-samples") { SamplesScreen(app, home) {} }
-    @Test fun activity() = picture("05-activity") { ActivityScreen(home) {} }
+    @Test fun activity() = picture("05-activity") { ActivityScreen(home, home.runs) {} }
     @Test fun connect() {
         val form = ConnectForm()
         picture("06-your-server") { ConnectScreen(app, form, {}, {}, {}) }
@@ -123,6 +153,18 @@ class ConnectionsPicturesTest(private val look: String) {
     }
     @Test fun setupLink() = picture("07-setup-link") { ReviewScreen(app, state, review("pair"), {}, {}) }
     @Test fun oneTimeLink() = picture("08-one-time-link") { ReviewScreen(app, state, review("once"), {}, {}) }
+    @Test fun type() = picture("12-type") { TypeSyncScreen(app, state, home, RecordType.HEART_RATE) {} }
+    @Test fun typeWithError() = picture("13-type-error") { TypeSyncScreen(app, state, home, RecordType.OXYGEN_SATURATION) {} }
+    @Test fun serverSettings() = picture("14-connection-settings") { ServerSettingsScreen(app, home, {}, {}) }
+    @Test fun history() = picture("15-history") { HistoryScreen(state.copies, {}, {}) }
+    @Test fun settings() = picture("16-settings") { SettingsScreen({}, {}) }
+    @Test fun reminders() = picture("17-reminders") { RemindersScreen(app.reminders) {} }
+    @Test fun askAllow() = picture("18-ask-allow") { ReminderQuestionText(Reminders.Question.ALLOW, 7) {} }
+    @Test fun askSooner() = picture("19-ask-sooner") { ReminderQuestionText(Reminders.Question.SOONER, 7) {} }
+    @Test fun introduction() = picture("20-introduction-1") { Introduction({}) }
+    @Test fun introductionExport() = picture("20-introduction-2") { Introduction({}, firstPage = 1) }
+    @Test fun introductionSync() = picture("20-introduction-3") { Introduction({}, firstPage = 2) }
+    @Test fun introductionHealth() = picture("20-introduction-4") { Introduction({}, firstPage = 3) }
     @Test fun pro() = picture("09-pro") { ProScreen {} }
 
     companion object {

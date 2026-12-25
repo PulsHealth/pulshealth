@@ -73,6 +73,8 @@ fun ServerScreen(
     onBack: () -> Unit,
     onSamples: () -> Unit,
     onActivity: () -> Unit,
+    onSettings: () -> Unit,
+    onType: (RecordType) -> Unit,
 ) {
     val id = server.server.id
     val types = server.server.types
@@ -110,10 +112,14 @@ fun ServerScreen(
                 stringResource(R.string.raw_samples),
                 value = pluralStringResource(R.plurals.types, types.size, types.size), onClick = onSamples,
             )
-            Line()
+            TypeRows(state, server, onType)
+        }
+        Group {
             FirstDay(server.server) { from -> app.scope.launch { change(app, id) { it.copy(from = from) } } }
             Line()
             Item(stringResource(R.string.activity), onClick = onActivity)
+            Line()
+            Item(stringResource(R.string.connection_settings), onClick = onSettings)
         }
 
         val waiting = if (server.server.maps) server.waitingRoutes else emptyList()
@@ -231,20 +237,6 @@ fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
 }
 
 @Composable
-fun ActivityScreen(server: ServerState, onBack: () -> Unit) = Screen(stringResource(R.string.activity), onBack) {
-    if (server.runs.isEmpty()) {
-        Text(stringResource(R.string.activity_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        return@Screen
-    }
-    Group {
-        server.runs.forEachIndexed { index, run ->
-            if (index > 0) Line()
-            Item(reason(run), value = "${result(run)} · ${ago(run.time)}")
-        }
-    }
-}
-
-@Composable
 private fun Status(
     state: SyncState,
     server: ServerState,
@@ -252,7 +244,6 @@ private fun Status(
     onAllow: (() -> Unit)?,
     onResume: () -> Unit,
 ) = Group {
-    val last = server.runs.firstOrNull()
     val paused = server.server.paused
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val failed = !server.syncing && !paused && onAllow == null && server.problem != null
@@ -267,7 +258,8 @@ private fun Status(
         if (sent > 0) {
             Text(pluralStringResource(R.plurals.sent, sent.toInt(), NumberFormat.getIntegerInstance().format(sent)), color = quiet)
         }
-        if (last != null && !server.syncing) Text(stringResource(R.string.last_sync, ago(last.time)), color = quiet)
+        val synced = server.syncedAt
+        if (synced != null && !server.syncing) Text(stringResource(R.string.last_sync, ago(synced)), color = quiet)
         if (server.syncing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
         MainButton(
             stringResource(
@@ -291,11 +283,14 @@ internal fun headline(state: SyncState, server: ServerState): String = stringRes
     when {
         !state.healthConnect -> R.string.health_connect_missing
         server.server.paused -> R.string.status_paused
-        server.syncing -> R.string.status_syncing
+        server.syncing -> if (server.isSendingHistory) R.string.status_history else R.string.status_syncing
         server.runs.isEmpty() || server.server.types.none { it.wire in state.access.types } -> R.string.status_ready
         else -> server.problem?.text ?: R.string.status_current
     },
 )
+
+private val ServerState.isSendingHistory
+    get() = server.types.any { progress[it]?.historyComplete != true }
 
 private fun allowButton(onAllow: () -> Unit): @Composable () -> Unit = {
     TextButton(onAllow) { Text(stringResource(R.string.allow)) }
@@ -351,29 +346,9 @@ private fun Menu(app: PulsHealthApp, server: Server) {
     }
 }
 
-private fun ago(time: Long): String =
+internal fun ago(time: Long): String =
     DateUtils.getRelativeTimeSpanString(time, maxOf(time, System.currentTimeMillis()), DateUtils.MINUTE_IN_MILLIS)
         .toString()
-
-@Composable
-private fun reason(run: RunEntry) = stringResource(
-    when (run.reason) {
-        SyncReason.FOREGROUND.wire -> R.string.run_foreground
-        SyncReason.PERIODIC.wire -> R.string.run_periodic
-        else -> R.string.run_manual
-    },
-)
-
-@Composable
-private fun result(run: RunEntry): String {
-    SyncProblem.entries.find { it.name == run.problem }?.let { return stringResource(it.text) }
-    val parts = buildList {
-        if (run.sent > 0) add(pluralStringResource(R.plurals.run_sent, run.sent, run.sent))
-        if (run.deleted > 0) add(pluralStringResource(R.plurals.run_deleted, run.deleted, run.deleted))
-        if (run.maps > 0) add(pluralStringResource(R.plurals.run_maps, run.maps, run.maps))
-    }
-    return parts.joinToString(", ").ifEmpty { stringResource(R.string.run_nothing) }
-}
 
 val SyncProblem.text: Int
     get() = when (this) {

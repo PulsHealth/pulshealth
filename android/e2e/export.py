@@ -23,7 +23,7 @@ import zoneinfo
 from collections import Counter, defaultdict
 
 import run
-from run import APP, READ, ROOT, SEEDER, SLOW, adb, find, lines, picture, screen, shell, show_screen, tap, wait_for
+from run import APP, READ, ROOT, SEEDER, SLOW, adb, clear_app, find, lines, picture, screen, shell, show_screen, tap, wait_for
 
 METRICS = json.loads((ROOT / "docs/protocol/metrics.json").read_text())
 METRIC = {m["key"]: m for m in METRICS["metrics"]}
@@ -281,7 +281,7 @@ def another() -> None:
 
 def step_first() -> None:
     """Someone's first export: choosing, Android's questions, the files."""
-    shell(f"pm clear {APP}")
+    clear_app()
     open_export()
     picture("export-01-empty")
     tap("Raw Samples")

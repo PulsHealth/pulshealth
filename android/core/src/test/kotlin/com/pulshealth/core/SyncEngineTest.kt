@@ -286,6 +286,32 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `one type can be synced alone, and its newest record is kept`() = runTest {
+        source.put("w1", 1.0, start = 100)
+        source.put("w2", 1.0, start = 300)
+        source.put("run", 1.0, type = WORKOUT)
+        assertEquals(setOf(WEIGHT), engine.sync(SyncReason.MANUAL, only = WEIGHT).types.keys)
+        assertEquals(setOf("w1", "w2"), server.stored.keys)
+        source.put("w3", 1.0, start = 200)
+        sync()
+        assertEquals(300L, store.progress(WEIGHT).newest)
+        assertSame()
+    }
+
+    @Test
+    fun `started over, everything is sent again and leftovers are deleted`() = runTest {
+        val now = System.currentTimeMillis()
+        repeat(12) { source.put("w$it", 1.0, start = now - it * 1_000) }
+        sync()
+        source.records -= "w4"
+        store.commit(WEIGHT, TypeProgress(compareBefore = 0))
+        val report = sync()
+        assertEquals(11, report.types.getValue(WEIGHT).sent)
+        assertEquals(1, report.deleted)
+        assertSame()
+    }
+
+    @Test
     fun `a map waits until the app is open and allowed`() = runTest {
         val route = WorkoutRoute("run", listOf(RoutePoint(1, 45.0, 9.0)))
         source.put("run", 1.0, type = WORKOUT, route = RouteAnswer.NeedsConsent)

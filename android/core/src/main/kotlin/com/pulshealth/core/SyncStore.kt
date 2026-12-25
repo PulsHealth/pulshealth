@@ -14,6 +14,8 @@ data class TypeProgress(
     val recordsSent: Long = 0,
     /** Deletions may have been missed: what the server holds from before this time is still to be compared. */
     val compareBefore: Long? = null,
+    /** When the latest record that was sent started. */
+    val newest: Long? = null,
 )
 
 /**

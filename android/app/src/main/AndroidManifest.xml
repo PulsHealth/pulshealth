@@ -5,6 +5,9 @@
          Google Play would ask about. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
+    <!-- Reminders, set by the app itself. Asked only when the person wants them. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- To call the apps that write to Health Connect by their names. Each has to
          answer this action, so nothing else on the phone becomes visible. -->
     <queries>

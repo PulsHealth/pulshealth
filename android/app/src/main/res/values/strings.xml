@@ -63,7 +63,6 @@
     <string name="copy_sent">Sent, and finished</string>
     <string name="no_access">No access</string>
     <string name="copy_short">Only the last 30 days were sent. To send older data, allow it in Health Connect.</string>
-    <string name="copies">Sent once</string>
     <string name="copy_stays">The copy stays on the server. Ask whoever sent you the link to delete it.</string>
     <string name="copy_forget">Remove From List</string>
     <string name="done">Done</string>
@@ -145,6 +144,36 @@
     <string name="access_continue">Continue</string>
     <string name="allow">Allow</string>
 
+    <string name="status_history">Sending your history</string>
+    <string name="type_waiting">Waiting</string>
+    <string name="type_synced">Synced %1$s</string>
+    <string name="show_all">Show All %1$d</string>
+    <string name="show_less">Show Less</string>
+    <string name="type_last_sync">Last sync</string>
+    <string name="type_never">Never</string>
+    <string name="type_none">None</string>
+    <string name="type_sent">Records sent</string>
+    <string name="type_oldest">Oldest</string>
+    <string name="type_newest">Newest</string>
+    <string name="type_history">History</string>
+    <string name="type_history_sent">All sent</string>
+    <string name="type_history_open">Not all sent yet</string>
+    <string name="type_last_error">Last error</string>
+    <string name="send_again">Send Everything Again</string>
+    <string name="send_again_button">Send Again</string>
+    <string name="send_again_title">Send everything again?</string>
+    <string name="send_again_all">Sends every synced type again from the start date. Your server skips what it already has.</string>
+    <string name="send_again_type">Sends all %1$s data again from the start date. Your server skips what it already has.</string>
+    <string name="connection_settings">Connection settings</string>
+    <string name="edit_connection">Edit connection details</string>
+    <string name="test_connection">Test Connection</string>
+    <string name="test_running">Testing…</string>
+    <string name="test_works">It works</string>
+    <string name="health_access">Health access</string>
+    <string name="activity_errors">Errors</string>
+    <string name="activity_share">Share report</string>
+    <string name="copy_sent_on">Sent once on %1$s</string>
+
     <string name="activity">Activity</string>
     <string name="activity_none">Nothing yet</string>
     <string name="run_nothing">Nothing new</string>
@@ -167,6 +196,13 @@
     <string name="disconnect">Disconnect</string>
     <string name="disconnect_title">Disconnect this server?</string>
     <string name="disconnect_text">Your phone stops sending. What the server already has stays there.</string>
+
+    <string name="connection_history">Connection history</string>
+    <string name="history_none">No past connections</string>
+    <string name="help">Help</string>
+    <string name="report_problem">Report a problem</string>
+    <string name="show_introduction">Show the introduction</string>
+    <string name="source_code">Source code</string>
 
     <string name="pro">PulsHealth Pro</string>
     <string name="pro_free">Free for now</string>

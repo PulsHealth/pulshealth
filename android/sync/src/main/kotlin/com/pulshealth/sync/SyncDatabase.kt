@@ -43,6 +43,17 @@ data class SentCopy(
     val period: LongRange,
 )
 
+/** What one type last did for one server. */
+data class TypeStatus(
+    /** When it was last checked without an error, also when there was nothing new. */
+    val syncedAt: Long? = null,
+    /** The name of a [SyncProblem] while its last try failed. */
+    val problem: String? = null,
+    val failedAt: Long? = null,
+    /** What the server said, when it said something. */
+    val detail: String? = null,
+)
+
 /** One run, for the person to see what happened while the app was closed. */
 data class RunEntry(
     val time: Long,
@@ -54,6 +65,10 @@ data class RunEntry(
     val problem: String?,
     /** What the server said, when it said something. */
     val detail: String?,
+    /** Milliseconds from its beginning to [time]. */
+    val duration: Long = 0,
+    /** How much was sent of each type that had something, by its wire name. */
+    val types: Map<String, Int> = emptyMap(),
 )
 
 /**
@@ -84,7 +99,13 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
                 server INTEGER NOT NULL REFERENCES server ON DELETE CASCADE, type TEXT NOT NULL,
                 changes_token TEXT, read_back_to INTEGER, history_complete INTEGER NOT NULL, history_from INTEGER,
                 had_history_access INTEGER NOT NULL, records_sent INTEGER NOT NULL,
-                compare_before INTEGER,
+                compare_before INTEGER, newest INTEGER,
+                PRIMARY KEY (server, type)) WITHOUT ROWID""",
+        )
+        db.execSQL(
+            """CREATE TABLE type_status (
+                server INTEGER NOT NULL REFERENCES server ON DELETE CASCADE, type TEXT NOT NULL,
+                synced_at INTEGER, problem TEXT, failed_at INTEGER, detail TEXT,
                 PRIMARY KEY (server, type)) WITHOUT ROWID""",
         )
         DatabaseDayTotals.create(db)
@@ -97,7 +118,8 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
             """CREATE TABLE run (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, server INTEGER NOT NULL REFERENCES server ON DELETE CASCADE,
                 time INTEGER NOT NULL, reason TEXT NOT NULL, sent INTEGER NOT NULL, deleted INTEGER NOT NULL,
-                maps INTEGER NOT NULL, problem TEXT, detail TEXT)""",
+                maps INTEGER NOT NULL, problem TEXT, detail TEXT,
+                duration INTEGER NOT NULL, types TEXT NOT NULL)""",
         )
         db.execSQL(
             """CREATE TABLE copy (
@@ -158,9 +180,51 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
     }
 
     fun runs(server: Server, limit: Int = 30): List<RunEntry> = readableDatabase.all(
-        "SELECT time, reason, sent, deleted, maps, problem, detail FROM run WHERE server = ? ORDER BY id DESC LIMIT $limit",
+        "SELECT time, reason, sent, deleted, maps, problem, detail, duration, types FROM run WHERE server = ? ORDER BY id DESC LIMIT $limit",
         server.id,
-    ) { RunEntry(getLong(0), getString(1), getInt(2), getInt(3), getInt(4), getString(5), getString(6)) }
+    ) {
+        RunEntry(
+            getLong(0), getString(1), getInt(2), getInt(3), getInt(4), getString(5), getString(6), getLong(7),
+            getString(8).split(',').filter { it.isNotEmpty() }.associate { it.substringBefore(':') to it.substringAfter(':').toInt() },
+        )
+    }
+
+    fun statuses(server: Server): Map<String, TypeStatus> = readableDatabase.all(
+        "SELECT type, synced_at, problem, failed_at, detail FROM type_status WHERE server = ?", server.id,
+    ) {
+        getString(0) to TypeStatus(
+            if (isNull(1)) null else getLong(1), getString(2), if (isNull(3)) null else getLong(3), getString(4),
+        )
+    }.toMap()
+
+    /** An error keeps the time of the last sync that worked; a sync that works clears the error. */
+    fun save(server: Server, statuses: Map<String, TypeStatus>) = writableDatabase.transaction {
+        for ((type, status) in statuses) {
+            // Adds nothing when the server was removed meanwhile.
+            execSQL(
+                """INSERT INTO type_status SELECT id, ?, ?, ?, ?, ? FROM server WHERE id = ?
+                   ON CONFLICT (server, type) DO UPDATE SET synced_at = coalesce(excluded.synced_at, synced_at),
+                       problem = excluded.problem, failed_at = excluded.failed_at, detail = excluded.detail""",
+                arrayOf<Any?>(type, status.syncedAt, status.problem, status.failedAt, status.detail, server.id),
+            )
+        }
+    }
+
+    /**
+     * These types count as never read, so the next sync sends all of them again.
+     * What the server has beyond the phone is compared once they have been read.
+     */
+    fun startOver(server: Server, types: Collection<RecordType>) = writableDatabase.transaction {
+        for (type in types) {
+            val key = arrayOf<Any>(server.id, type.wire)
+            execSQL(
+                """UPDATE progress SET changes_token = NULL, read_back_to = NULL, history_complete = 0, records_sent = 0,
+                       newest = NULL, compare_before = 0 WHERE server = ? AND type = ?""",
+                key,
+            )
+            execSQL("DELETE FROM day_totals WHERE server = ? AND type = ?", key)
+        }
+    }
 
     fun add(server: Server, run: RunEntry) = writableDatabase.transaction {
         val values = ContentValues()
@@ -172,6 +236,8 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
         values.put("maps", run.maps)
         values.put("problem", run.problem)
         values.put("detail", run.detail)
+        values.put("duration", run.duration)
+        values.put("types", run.types.entries.joinToString(",") { "${it.key}:${it.value}" })
         // Throws nothing, and adds nothing, when the server was removed meanwhile.
         insert("run", null, values)
         execSQL(
@@ -211,7 +277,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
         override suspend fun progress(type: String) = withContext(Dispatchers.IO) {
             readableDatabase.first(
                 """SELECT changes_token, read_back_to, history_complete, had_history_access, records_sent,
-                          history_from, compare_before
+                          history_from, compare_before, newest
                    FROM progress WHERE server = ? AND type = ?""",
                 server, type,
             ) {
@@ -223,6 +289,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
                     hadHistoryAccess = getInt(3) == 1,
                     recordsSent = getLong(4),
                     compareBefore = if (isNull(6)) null else getLong(6),
+                    newest = if (isNull(7)) null else getLong(7),
                 )
             } ?: TypeProgress()
         }
@@ -235,11 +302,11 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
         ) = withContext(Dispatchers.IO) {
             writableDatabase.transaction {
                 execSQL(
-                    "INSERT OR REPLACE INTO progress VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT OR REPLACE INTO progress VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     arrayOf<Any?>(
                         server, type, progress.changesToken, progress.readBackTo,
                         if (progress.historyComplete) 1 else 0, progress.historyFrom, if (progress.hadHistoryAccess) 1 else 0,
-                        progress.recordsSent, progress.compareBefore,
+                        progress.recordsSent, progress.compareBefore, progress.newest,
                     ),
                 )
                 routesSettled.forEach { settle(it) }
