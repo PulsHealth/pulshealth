@@ -117,7 +117,7 @@ jobs:
         env:
           E2E_WEBSITE: /tmp/website
         run: |
-          set -a; . <(grep -E '^PULS_(API_)?TOKEN=' server-branch/server/.env); set +a
+          set -a; . server-branch/server/.env; set +a
           echo "::add-mask::$PULS_TOKEN"
           adb install -t android/app/build/outputs/apk/debug/app-debug.apk
           adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
