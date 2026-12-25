@@ -38,11 +38,11 @@ import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.types.label
+import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.Screen
-import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncReason
 import com.pulshealth.sync.HealthConnectSource
 import com.pulshealth.sync.RunEntry
@@ -55,7 +55,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun ServerScreen(app: PulsHealthApp, state: SyncState, onBack: () -> Unit) {
     val context = LocalContext.current
-    val missing = RecordType.entries.filter { it.wire !in state.access.types }
+    val types = rememberOfferedTypes()
+    val missing = types.filter { it.wire !in state.access.types }
 
     fun sync() {
         app.scope.launch { app.sync.sync(SyncReason.MANUAL) }
@@ -76,7 +77,7 @@ fun ServerScreen(app: PulsHealthApp, state: SyncState, onBack: () -> Unit) {
     }
     val allow = {
         askedAt = System.currentTimeMillis()
-        permissions.launch(HealthConnectSource.permissions)
+        permissions.launch(HealthConnectSource.permissions(types.toSet()))
     }
 
     var askedRoute by rememberSaveable { mutableStateOf<String?>(null) }
@@ -91,10 +92,10 @@ fun ServerScreen(app: PulsHealthApp, state: SyncState, onBack: () -> Unit) {
     }
 
     Screen(URI(state.server?.url.orEmpty()).host.orEmpty(), onBack, actions = { Menu(app) }) {
-        Status(state, onSync = ::sync, onAllow = if (missing.size == RecordType.entries.size) allow else null)
+        Status(state, onSync = ::sync, onAllow = if (missing.size == types.size) allow else null)
 
         Group(stringResource(R.string.data)) {
-            RecordType.entries.forEachIndexed { index, type ->
+            types.forEachIndexed { index, type ->
                 if (index > 0) Line()
                 val sent = state.progress[type]?.recordsSent ?: 0
                 val name = stringResource(type.label)
@@ -108,7 +109,7 @@ fun ServerScreen(app: PulsHealthApp, state: SyncState, onBack: () -> Unit) {
         }
 
         val waiting = state.waitingRoutes
-        if (missing.size < RecordType.entries.size &&
+        if (missing.size < types.size &&
             (!state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
             Group(stringResource(R.string.access)) {
