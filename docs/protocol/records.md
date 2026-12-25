@@ -58,7 +58,7 @@ upload against them.
 |---|---|---|
 | `id` | yes | The platform's ID for the record, 1 to 200 characters. An ID appears at most once in an upload, counting deletions too. |
 | `type` | yes | The platform's own type name, from [`metrics.json`](metrics.json). An unknown name is stored. |
-| `start`, `end` | yes | Epoch milliseconds. Equal for an instant. |
+| `start`, `end` | yes | Epoch milliseconds. Equal for an instant. Every time is kept to the microsecond, so a whole millisecond is read back as sent. |
 | `startOffset`, `endOffset` | no | Seconds east of UTC, as the platform recorded them. Absent when it recorded none: never the phone's present offset. |
 | `modified` | no | When the platform last changed the record. Health Connect always has it. |
 | `clientID`, `clientVersion` | no | The writing app's own ID and version for the record. |

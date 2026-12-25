@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"slices"
 	"strings"
@@ -63,6 +64,13 @@ type storedRecord struct {
 	deletedAt    *time.Time
 	end          *time.Time
 	installation string
+}
+
+// recordTime is epoch milliseconds to the nearest microsecond, so that a whole
+// millisecond is read back as sent. msToTime cuts instead, which only Apple's
+// rows need: 300 ms would be stored as 299.999.
+func recordTime(ms float64) time.Time {
+	return time.UnixMicro(int64(math.Round(ms * 1000))).UTC()
 }
 
 // recordUUID names a record by what identifies it at the source, so the same
@@ -299,9 +307,9 @@ func mapRecord(in *incomingRecord, mappings map[fieldKey]metricMapping) (*mapped
 	if err != nil {
 		return nil, err
 	}
-	r := &mappedRecord{incomingRecord: in, hash: hash, start: msToTime(*in.Start), end: msToTime(*in.End), metricIDs: []int32{}}
+	r := &mappedRecord{incomingRecord: in, hash: hash, start: recordTime(*in.Start), end: recordTime(*in.End), metricIDs: []int32{}}
 	if in.Modified != nil {
-		t := msToTime(*in.Modified)
+		t := recordTime(*in.Modified)
 		r.modified = &t
 	}
 	for i, x := range in.Readings {
@@ -310,7 +318,7 @@ func mapRecord(in *incomingRecord, mappings map[fieldKey]metricMapping) (*mapped
 			r.unmapped = append(r.unmapped, x)
 			continue
 		}
-		out := mappedReading{metricID: m.metricID, seq: int32(i), start: msToTime(x.Start), end: msToTime(x.End)}
+		out := mappedReading{metricID: m.metricID, seq: int32(i), start: recordTime(x.Start), end: recordTime(x.End)}
 		switch {
 		case m.states != nil:
 			v, known := m.states[x.State]
@@ -575,7 +583,7 @@ func writeRecordRoutes(ctx context.Context, tx pgx.Tx, u *recordUpload, res *rec
 		lat, lon := make([]float64, n), make([]float64, n)
 		rest := [3][]*float32{make([]*float32, n), make([]*float32, n), make([]*float32, n)}
 		for i, p := range route.Points {
-			ts[i], lat[i], lon[i] = msToTime(*p[0]), *p[1], *p[2]
+			ts[i], lat[i], lon[i] = recordTime(*p[0]), *p[1], *p[2]
 			for j := range rest {
 				if v := p[3+j]; v != nil {
 					f := float32(*v)

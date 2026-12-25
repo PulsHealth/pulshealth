@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func (f *fakeStore) StoreRecords(_ context.Context, u *recordUpload, _ int64) (json.RawMessage, error) {
@@ -126,5 +127,17 @@ func TestHandleRecordIDs_Refusals(t *testing.T) {
 	}
 	if fs.rangeCalls != 0 {
 		t.Error("the store was asked despite a refusal")
+	}
+}
+
+func TestRecordTimeKeepsWholeMilliseconds(t *testing.T) {
+	const start = 1795888007000
+	for ms := int64(start); ms < start+1000; ms++ {
+		if got := recordTime(float64(ms)); !got.Equal(time.UnixMilli(ms)) {
+			t.Fatalf("%d became %s", ms, got)
+		}
+	}
+	if got := recordTime(start + 0.25).UnixMicro(); got != start*1000+250 {
+		t.Errorf("a quarter millisecond became %d", got)
 	}
 }

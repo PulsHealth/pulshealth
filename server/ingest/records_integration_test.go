@@ -186,6 +186,15 @@ func TestIntegration_Records(t *testing.T) {
 	}
 	same("the phone that sent it last has it", ids("new-phone", old, old+100_000)+ids(recDevice, old, old+100_000), walk+"[]")
 
+	// Whole milliseconds come back as sent, .300 too, which a float cuts short.
+	const at = 1795888007300
+	send(fmt.Sprintf(`{"record":{"id":"odd","type":"HeartRateRecord","start":%d,"end":%d,"modified":%d,"app":"a","readings":[["beatsPerMinute",%d,%d,60]]}}`, at, at+1001, at+2, at+3, at+3),
+		fmt.Sprintf(`{"route":{"id":"odd","points":[[%d,1,2,null,null,null]]}}`, at+4))
+	value("whole milliseconds", "0 1001 2 3 3 4", `SELECT string_agg(trim_scale(extract(epoch FROM t) * 1000 - 1795888007300)::text, ' ' ORDER BY i)
+		FROM records r JOIN readings x USING (record_id) JOIN record_routes p USING (record_id),
+			unnest(ARRAY[r.start_ts, r.end_ts, r.source_modified, x.start_ts, x.end_ts, p.ts[1]]) WITH ORDINALITY u(t, i)
+		WHERE r.user_id = $1 AND r.external_id = 'odd'`, user)
+
 	// Nothing of it entered the Apple tables or their upload log.
 	value("apple tables", "0", `SELECT ((SELECT count(*) FROM quantity_samples WHERE user_id = $1) + (SELECT count(*) FROM category_samples WHERE user_id = $1)
 		+ (SELECT count(*) FROM workouts WHERE user_id = $1) + (SELECT count(*) FROM batches WHERE user_id = $1))::text`, user)
