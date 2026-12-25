@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_clear">Clear</string>
+    <string name="export_clear_title">Clear export selection?</string>
+    <string name="export_clear_text">Remove all selected data types and aggregates from this export?</string>
+    <string name="export_clear_button">Clear Selection</string>
+
+    <string name="export_data">Data</string>
+    <string name="export_aggregates">Aggregates</string>
+    <string name="export_workouts">Workouts</string>
+    <string name="export_choose">Choose</string>
+    <string name="export_on">On</string>
+    <string name="export_off">Off</string>
+    <!-- Three types, such as "Steps, Weight, Sleep and 4 more". -->
+    <string name="export_and_more">%1$s and %2$d more</string>
+    <string name="export_with_maps">With routes</string>
+    <string name="export_with_details">With heart rate and speed</string>
+    <string name="export_with_both">With routes, heart rate and speed</string>
+
+    <string name="export_range">Range</string>
+    <string name="export_range_month">30 days</string>
+    <string name="export_range_quarter">90 days</string>
+    <string name="export_range_year">Year</string>
+    <string name="export_range_all">All</string>
+    <string name="export_range_custom">Custom</string>
+    <string name="export_range_month_long">Last 30 days</string>
+    <string name="export_range_quarter_long">Last 90 days</string>
+    <string name="export_range_year_long">Last year</string>
+    <string name="export_range_all_long">All time</string>
+    <string name="export_range_all_note">Can be hundreds of megabytes and take several minutes.</string>
+    <string name="export_start">Start</string>
+    <string name="export_end">End</string>
+    <string name="export_done">Done</string>
+
+    <string name="export_format">Format</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_json">JSON</string>
+    <string name="export_jsonl">JSONL</string>
+    <string name="export_json_note">One file with every detail.</string>
+    <string name="export_jsonl_note">One record per line, for large exports.</string>
+    <string name="export_more_options">More options</string>
+    <string name="export_zip">Zip into one file</string>
+    <string name="export_create">Create Export</string>
+    <string name="export_summary_needs">Choose daily aggregates to make a daily summary.</string>
+    <string name="export_summary_only_daily">Daily summary needs every aggregate to be daily.</string>
+
+    <string name="export_hourly_sum">Hourly total</string>
+    <string name="export_daily_sum">Daily total</string>
+    <string name="export_weekly_sum">Weekly total</string>
+    <string name="export_monthly_sum">Monthly total</string>
+    <string name="export_hourly_average">Hourly average</string>
+    <string name="export_daily_average">Daily average</string>
+    <string name="export_weekly_average">Weekly average</string>
+    <string name="export_monthly_average">Monthly average</string>
+    <string name="export_daily_min">Daily minimum</string>
+    <string name="export_daily_max">Daily maximum</string>
+    <string name="export_daily_latest">Latest each day</string>
+    <string name="export_amounts_more">%1$s + %2$d more</string>
+    <string name="export_amounts_of">Aggregates of %1$s</string>
+
+    <string name="export_include_workouts">Include workouts</string>
+    <string name="export_add_to_workouts">Add to each workout</string>
+    <string name="export_route">Route</string>
+    <string name="export_workout_details">Heart rate, speed and power</string>
+
+    <string name="export_dates">Dates</string>
+    <string name="export_dates_unix">Unix milliseconds</string>
+    <string name="export_dates_readable">Date and time</string>
+    <string name="export_dates_iso">ISO 8601</string>
+    <string name="export_columns">Columns</string>
+    <string name="export_names">Readable type names</string>
+    <string name="export_ids">Record IDs</string>
+    <string name="export_sources">Source and device details</string>
+    <string name="export_metadata">Record metadata</string>
+    <string name="export_files">Files</string>
+    <string name="export_layout">Layout</string>
+    <string name="export_layout_datasets">Separate datasets</string>
+    <string name="export_layout_types">One file per data type</string>
+    <string name="export_layout_combined">One combined table</string>
+    <string name="export_layout_summary">Daily summary</string>
+    <string name="export_split">Split large tables</string>
+    <plurals name="export_rows">
+        <item quantity="one">%1$s row</item>
+        <item quantity="other">%1$s rows</item>
+    </plurals>
+
+    <string name="export_running">Creating your export</string>
+    <string name="export_phase_preparing">Preparing…</string>
+    <string name="export_phase_samples">Reading records…</string>
+    <string name="export_phase_aggregates">Computing aggregates…</string>
+    <string name="export_phase_workouts">Reading workout details…</string>
+    <string name="export_phase_waiting">Waiting for Health Connect…</string>
+    <string name="export_phase_finishing">Finishing…</string>
+    <string name="export_phase_zipping">Zipping…</string>
+    <string name="export_rows_written">Rows written</string>
+    <string name="export_file_size">File size</string>
+    <string name="export_cancel">Cancel Export</string>
+    <string name="export_keep_open">Keep PulsHealth open until this finishes. Your screen stays awake.</string>
+
+    <string name="export_complete">Export complete</string>
+    <string name="export_with_omissions">Exported with omissions</string>
+    <string name="export_incomplete">Export incomplete</string>
+    <plurals name="export_file_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="export_one_zip">1 ZIP file</string>
+    <string name="export_share">Share</string>
+    <string name="export_save">Save to Downloads</string>
+    <string name="export_saved">Saved to Downloads</string>
+    <string name="export_not_saved">Couldn’t save to Downloads</string>
+    <string name="export_new">New Export</string>
+    <string name="export_again">Try Again</string>
+    <string name="export_new_title">Start a new export?</string>
+    <string name="export_new_text">This one is deleted from your phone. Copies you saved or sent are kept.</string>
+    <string name="export_missing">Not exported</string>
+    <string name="export_omissions">Left out</string>
+    <string name="export_only_since">Everything before %1$s</string>
+    <string name="export_only_since_why">Data older than 30 days isn’t allowed.</string>
+    <string name="export_no_access">Access isn’t allowed.</string>
+    <string name="export_not_read">Health Connect couldn’t be read to the end.</string>
+    <string name="export_maps_missing">Workout routes</string>
+    <plurals name="export_maps_not_allowed">
+        <item quantity="one">%1$d workout has a route that isn’t allowed.</item>
+        <item quantity="other">%1$d workouts have a route that isn’t allowed.</item>
+    </plurals>
+    <string name="export_workouts_without">Not added to workouts, because access isn’t allowed.</string>
+    <string name="export_and_others">And %1$d more, listed in the manifest file</string>
+
+    <string name="export_details">Details</string>
+    <string name="export_chosen">Chosen</string>
+    <string name="export_included">Included</string>
+    <string name="export_rows_title">Rows</string>
+    <string name="export_samples">Samples</string>
+    <string name="export_aggregate_values">Aggregate values</string>
+    <string name="export_route_points">Workout route points</string>
+    <string name="export_stream_points">Workout stream points</string>
+    <string name="export_zipped_files">Files in the ZIP</string>
+    <string name="export_unzipped">Unzipped</string>
+    <string name="export_size">Size</string>
+    <string name="export_time">Time taken</string>
+
+    <string name="export_cancelled">Export cancelled. Nothing was kept.</string>
+    <string name="export_nothing">Nothing to export</string>
+    <string name="export_nothing_why">Health Connect has none of this data in this range.</string>
+    <string name="export_unreadable">Nothing could be read</string>
+    <string name="export_unreadable_why">Check what PulsHealth may read in Health Connect.</string>
+    <string name="export_not_written">The files couldn’t be written</string>
+    <string name="export_not_written_why">Free some space, or choose a shorter range.</string>
+    <string name="export_too_large">This daily summary is too large</string>
+    <string name="export_too_large_why">Choose a shorter range or fewer aggregates.</string>
+    <string name="export_failed">The export didn’t finish</string>
+    <string name="export_failed_why">Nothing was kept. You can try again.</string>
+</resources>

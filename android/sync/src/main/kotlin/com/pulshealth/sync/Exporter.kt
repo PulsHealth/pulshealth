@@ -14,7 +14,9 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HistoryPage
+import com.pulshealth.core.RecordType
 import com.pulshealth.core.RouteAnswer
+import com.pulshealth.core.WorkoutRoute
 import com.pulshealth.core.export.AggregateUnit
 import com.pulshealth.core.export.CsvOptions
 import com.pulshealth.core.export.ExportFiles
@@ -42,21 +44,35 @@ class Exporter(
     private val onScreen: OnScreen,
     private val clientVersion: String,
 ) {
-    /** A new source for each export, because it keeps the first answer about access. */
-    fun source(): ExportSource = HealthConnectExportSource(context, onScreen)
+    suspend fun access(): HealthAccess = HealthConnectSource(context).access()
+
+    /** A workout of the range whose map Android would first ask the person about. */
+    suspend fun workoutToAsk(start: Long?, end: Long?): String? = withContext(Dispatchers.IO) {
+        val source = HealthConnectExportSource(context, onScreen)
+        if (RecordType.WORKOUT.wire !in source.access().types) return@withContext null
+        var token: String? = null
+        do {
+            val page = source.page(RecordType.WORKOUT.wire, start, end ?: System.currentTimeMillis(), token, 200)
+            page.records.find { it.route == RouteAnswer.NeedsConsent }?.let { return@withContext it.record.id }
+            token = page.nextPageToken
+        } while (token != null)
+        null
+    }
 
     suspend fun export(
         query: ExportQuery,
         format: ExportFormat,
         csv: CsvOptions,
         zipped: Boolean,
+        /** The one map just allowed, when Android was not told to allow all of them. */
+        allowed: WorkoutRoute?,
         onProgress: (ExportProgress) -> Unit,
     ): ExportResult = withContext(Dispatchers.IO) {
         deleteFiles(context)
         val directory = File(folder(context), UUID.randomUUID().toString()).apply { mkdirs() }
         val names = HashMap<String, String>()
         val result = ExportRun(
-            source(), query, ExportFiles(directory, format, csv, zipped, clientVersion),
+            HealthConnectExportSource(context, onScreen, allowed), query, ExportFiles(directory, format, csv, zipped, clientVersion),
             appName = { names.getOrPut(it) { appName(it) } }, onProgress = onProgress,
         ).run()
         CleanUp.schedule(context)
@@ -107,7 +123,11 @@ class Exporter(
     }
 }
 
-private class HealthConnectExportSource(context: Context, private val onScreen: OnScreen) : ExportSource {
+private class HealthConnectExportSource(
+    context: Context,
+    private val onScreen: OnScreen,
+    private val allowed: WorkoutRoute? = null,
+) : ExportSource {
     private val client by lazy { HealthConnectClient.getOrCreate(context.applicationContext) }
     private val records = HealthConnectSource(context)
     private var access: HealthAccess? = null
@@ -132,7 +152,8 @@ private class HealthConnectExportSource(context: Context, private val onScreen: 
         HistoryPage(response.records.map { it.toSource() }, response.pageToken?.takeIf { it.isNotEmpty() })
     }
 
-    override suspend fun route(recordID: String): RouteAnswer = reading { records.route(recordID) }
+    override suspend fun route(recordID: String): RouteAnswer =
+        if (recordID == allowed?.recordID) RouteAnswer.Available(allowed) else reading { records.route(recordID) }
 
     override suspend fun sums(type: String, field: String, unit: AggregateUnit, start: Long, end: Long): Map<Long, Double> {
         val sum = ExportSums[type, field] ?: throw IllegalArgumentException("no total for $type.$field")
