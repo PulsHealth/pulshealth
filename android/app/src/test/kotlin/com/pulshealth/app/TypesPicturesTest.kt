@@ -55,7 +55,7 @@ class TypesPicturesTest(private val look: String) {
             PulsTheme {
                 Surface(Modifier.fillMaxSize()) {
                     val types = remember { RecordType.entries.toList() }
-                    Screen(text(R.string.raw_samples), {}, actions = { QuickChoices(types, chosen) { chosen = it } }) {
+                    Screen(text(R.string.raw_samples), {}, actions = { QuickChoices(types, chosen, { chosen = it }) }) {
                         TypePicker(chosen, { chosen = it }, types)
                     }
                 }

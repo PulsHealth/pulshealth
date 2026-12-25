@@ -1,6 +1,10 @@
 package com.pulshealth.core
 
+import com.pulshealth.core.export.AggregateFunction
+import com.pulshealth.core.export.AggregateSeries
+import com.pulshealth.core.export.AggregateUnit
 import java.io.ByteArrayInputStream
+import java.time.LocalDate
 import java.util.zip.GZIPInputStream
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -38,6 +42,30 @@ class UploadTest {
             {"record":{"id":"b","type":"ExerciseSessionRecord","start":1,"end":2,"method":"unknown","detail":{"exerciseType":"running"}}}
             {"route":{"id":"b","points":[[1,45.4642,9,120.5,null,null]]}}
             {"deleted":{"id":"c"}}
+
+            """.trimIndent(),
+            UploadEncoder.encode(upload, sender, "manual"),
+        )
+    }
+
+    @Test
+    fun `aggregates and the profile are as in the protocol's example`() {
+        val average = AggregateSeries("HeartRateRecord", "beatsPerMinute", AggregateFunction.AVERAGE, AggregateUnit.HOUR)
+        val lowest = AggregateSeries("RestingHeartRateRecord", "beatsPerMinute", AggregateFunction.MIN, AggregateUnit.MONTH)
+        val upload = Upload(
+            aggregates = listOf(
+                AggregateValue(average, 1766570400000, 1766574000000, 62.4),
+                AggregateValue(lowest, 1764543600000, 1767222000000, null),
+            ),
+            profile = Profile("Alex", null, LocalDate.parse("1990-05-17"), Profile.Sex.FEMALE),
+            uploadID = "u",
+        )
+        assertEquals(
+            """
+            {"recordsVersion":1,"uploadID":"u","deviceID":"device","clientVersion":"1.0 (1)","reason":"manual","timeZoneID":"Europe/Rome","store":{"platform":"health_connect","arrival":"phone"},"recordCount":0,"routeCount":0,"totalCount":0,"deletionCount":0,"aggregateCount":2,"profileCount":1}
+            {"aggregate":{"type":"HeartRateRecord","field":"beatsPerMinute","func":"average","intervalValue":1,"intervalUnit":"hour","start":1766570400000,"end":1766574000000,"value":62.4}}
+            {"aggregate":{"type":"RestingHeartRateRecord","field":"beatsPerMinute","func":"min","intervalValue":1,"intervalUnit":"month","start":1764543600000,"end":1767222000000,"value":null}}
+            {"profile":{"name":"Alex","email":null,"dateOfBirth":"1990-05-17","biologicalSex":"female"}}
 
             """.trimIndent(),
             UploadEncoder.encode(upload, sender, "manual"),

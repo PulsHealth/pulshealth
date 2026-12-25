@@ -26,10 +26,12 @@ import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.core.SyncReason
 import kotlinx.coroutines.launch
 
 const val PRO = "settings/pro"
 const val PRIVACY = "settings/privacy"
+private const val PROFILE = "settings/profile"
 private const val HISTORY = "settings/connection-history"
 private const val REMINDERS = "settings/reminders"
 
@@ -41,6 +43,18 @@ private const val REPORT = "$REPOSITORY/issues/new/choose"
 fun NavGraphBuilder.settings(app: PulsHealthApp, nav: NavHostController, onIntroduction: () -> Unit) {
     composable(Tab.SETTINGS.home) { SettingsScreen(nav::navigate, onIntroduction) }
     composable(PRO) { ProScreen(onBack = nav::popBackStack) }
+    composable(PROFILE) {
+        val state by app.sync.state.collectAsState()
+        if (state.loaded) {
+            ProfileScreen(state.profile, state.servers.map { it.server }, onBack = nav::popBackStack) { profile, servers ->
+                app.scope.launch {
+                    app.sync.save(profile, servers)
+                    for (server in servers) app.sync.sync(SyncReason.MANUAL, only = server)
+                }
+                nav.popBackStack()
+            }
+        }
+    }
     composable(HISTORY) {
         val state by app.sync.state.collectAsState()
         HistoryScreen(state.copies, onBack = nav::popBackStack) { app.scope.launch { app.sync.forget(it) } }
@@ -56,6 +70,8 @@ internal fun SettingsScreen(onOpen: (String) -> Unit, onIntroduction: () -> Unit
     Screen(stringResource(R.string.tab_settings)) {
         Group { Row(R.string.pro, R.drawable.ic_auto_awesome, BLUE, value = freeText()) { onOpen(PRO) } }
         Group {
+            Row(R.string.profile, R.drawable.ic_person, BLUE) { onOpen(PROFILE) }
+            Line()
             Row(R.string.connection_history, R.drawable.ic_history, PURPLE) { onOpen(HISTORY) }
             Line()
             Row(R.string.reminders, R.drawable.ic_notifications, RED) { onOpen(REMINDERS) }

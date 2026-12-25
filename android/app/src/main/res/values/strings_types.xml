@@ -111,6 +111,7 @@
     <string name="types_all">Choose All</string>
     <string name="types_none">Choose None</string>
     <string name="types_quick">Quick choices</string>
+    <string name="types_match">Match Raw Samples</string>
     <string name="types_common_set">Common Set</string>
     <string name="types_every">All Types</string>
     <string name="types_clear_all">None</string>

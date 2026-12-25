@@ -9,7 +9,9 @@ import com.pulshealth.core.HttpRecordsServer
 import com.pulshealth.core.Link
 import com.pulshealth.core.OneCopy
 import com.pulshealth.core.PairingCode
+import com.pulshealth.core.Profile
 import com.pulshealth.core.RecordType
+import com.pulshealth.core.RecordsServer
 import com.pulshealth.core.Sender
 import com.pulshealth.core.ServerException
 import com.pulshealth.core.SourceBusyException
@@ -17,6 +19,7 @@ import com.pulshealth.core.SyncEngine
 import com.pulshealth.core.SyncReason
 import com.pulshealth.core.SyncReport
 import com.pulshealth.core.TypeProgress
+import com.pulshealth.core.export.AggregateSeries
 import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
@@ -53,6 +56,7 @@ data class SyncState(
     val access: HealthAccess = HealthAccess(emptySet(), background = false, history = false),
     val servers: List<ServerState> = emptyList(),
     val copies: List<SentCopy> = emptyList(),
+    val profile: Profile = Profile(),
 )
 
 /** One server and how far it has come. */
@@ -63,14 +67,16 @@ data class ServerState(
     val runs: List<RunEntry>,
     val syncing: Boolean,
     val types: Map<RecordType, TypeStatus> = emptyMap(),
+    val aggregates: Map<AggregateSeries, TypeStatus> = emptyMap(),
 ) {
-    val syncedAt: Long? get() = types.values.mapNotNull { it.syncedAt }.maxOrNull()
+    val syncedAt: Long? get() = (types.values + aggregates.values).mapNotNull { it.syncedAt }.maxOrNull()
 }
 
 /** The one place both the screen and background work go through. */
 class SyncController(
     context: Context,
     private val clientVersion: String,
+    private val onScreen: OnScreen,
     /** Hears of every change of a server and the end of every sync, also while no screen is open. */
     private val onSettled: suspend (List<ServerState>) -> Unit = {},
 ) {
@@ -101,9 +107,10 @@ class SyncController(
                 runs = database.runs(server),
                 syncing = server.id == syncing,
                 types = server.types.associateWith { statuses[it.wire] ?: TypeStatus() },
+                aggregates = server.aggregates.associateWith { statuses[it.key] ?: TypeStatus() },
             )
         }
-        mutable.update { SyncState(loaded = true, available, access ?: it.access, servers, database.copies()) }
+        mutable.update { SyncState(loaded = true, available, access ?: it.access, servers, database.copies(), database.profile()) }
     }
 
     private suspend fun settle() {
@@ -117,12 +124,13 @@ class SyncController(
      * already keeps its first day, whatever [from] says.
      */
     suspend fun connect(code: PairingCode, types: Set<RecordType>, maps: Boolean, from: Long?): Connection = withContext(Dispatchers.IO) {
-        try {
+        val features = try {
             http(code.serverURL, code.token, code.userID, retries = 0).requireRecords()
         } catch (e: ServerException) {
             return@withContext Connection.Failed(problem(e))
         }
         val id = database.save(code, types, maps, from)
+        database.servers().find { it.id == id }?.let { database.save(it, features) }
         engines.remove(id)
         SyncWorker.schedule(context)
         settle()
@@ -148,7 +156,8 @@ class SyncController(
         val server = database.servers().find { it.id == id } ?: return@withContext null
         val token = database.token(server) ?: return@withContext SyncProblem.TOKEN_LOST
         try {
-            http(server.url, token, server.userID, retries = 0).requireRecords()
+            database.save(server, http(server.url, token, server.userID, retries = 0).requireRecords())
+            refresh()
             null
         } catch (e: ServerException) {
             problem(e)
@@ -159,7 +168,7 @@ class SyncController(
     suspend fun sendAgain(id: Long, only: RecordType? = null): Boolean {
         turn.withLock {
             withContext(Dispatchers.IO) {
-                database.servers().find { it.id == id }?.let { database.startOver(it, if (only == null) it.types else listOf(only)) }
+                database.servers().find { it.id == id }?.let { database.startOver(it, only) }
             }
         }
         return sync(SyncReason.MANUAL, id, only)
@@ -191,7 +200,7 @@ class SyncController(
     private suspend fun choice(id: Long): Choice = withContext(Dispatchers.IO) {
         val server = database.servers().find { it.id == id }?.takeIf { !it.paused }
             ?: return@withContext Choice(emptySet())
-        Choice(server.types.mapTo(LinkedHashSet()) { it.wire }, server.maps, server.from)
+        Choice(server.types.mapTo(LinkedHashSet()) { it.wire }, server.maps, server.from, server.aggregates)
     }
 
     private suspend fun sync(server: Server, reason: SyncReason, type: RecordType?): Boolean {
@@ -205,7 +214,15 @@ class SyncController(
                 log(server, reason, SyncReport(), SyncProblem.TOKEN_LOST, null, began)
                 return true
             }
-            val report = engine.sync(reason, type?.wire)
+            var report = engine.sync(reason, type?.wire)
+            report.features?.takeIf { it != server.features }?.let { features -> withContext(Dispatchers.IO) { database.save(server, features) } }
+            if (report.stopped == null && RecordsServer.PROFILE in report.features.orEmpty()) {
+                try {
+                    sendProfile(server.id, engine, reason)
+                } catch (e: ServerException) {
+                    report = report.copy(stopped = e)
+                }
+            }
             val failure = report.failure
             val problem = when {
                 report.needsBackgroundAccess -> SyncProblem.NO_BACKGROUND_ACCESS
@@ -222,6 +239,24 @@ class SyncController(
             syncing = null
             withContext(NonCancellable) { refresh() }
         }
+    }
+
+    /** Only when it changed since this server had it. */
+    private suspend fun sendProfile(id: Long, engine: SyncEngine, reason: SyncReason) = withContext(Dispatchers.IO) {
+        val server = database.servers().find { it.id == id && !it.paused && it.getsProfile } ?: return@withContext
+        val profile = database.profile()
+        if (!database.lacks(server, profile)) return@withContext
+        engine.sendProfile(profile, reason)
+        database.confirm(server, profile)
+    }
+
+    /** Saves what the person says about themselves, and which servers may have it. */
+    suspend fun save(profile: Profile, servers: Set<Long>) {
+        withContext(Dispatchers.IO) {
+            database.save(profile)
+            for (server in database.servers()) database.update(server.copy(getsProfile = server.id in servers))
+        }
+        settle()
     }
 
     /** More of them than [state] holds, newest first. */
@@ -248,8 +283,10 @@ class SyncController(
     private suspend fun engine(server: Server): SyncEngine? = withContext(Dispatchers.IO) {
         engines[server.id] ?: database.token(server)?.let { token ->
             val http = http(server.url, token, server.userID)
-            SyncEngine(source, database.store(server), http, totals = database.totals(server)) { choice(server.id) }
-                .also { engines[server.id] = it }
+            SyncEngine(
+                source, database.store(server), http, totals = database.totals(server),
+                values = { HealthConnectExportSource(context, onScreen) }, aggregates = database.aggregates(server),
+            ) { choice(server.id) }.also { engines[server.id] = it }
         }
     }
 
@@ -319,11 +356,12 @@ class SyncController(
             RunEntry(
                 now, reason.wire, report.sent, report.deleted, report.types.values.sumOf { it.routes }, problem?.name, detail,
                 duration = now - began, types = report.types.filterValues { it.sent > 0 }.mapValues { it.value.sent },
+                values = report.values,
             ),
         )
         database.save(
             server,
-            report.types.filterValues { !it.noAccess }.mapValues { (_, type) ->
+            (report.types + report.aggregates.mapKeys { it.key.key }).filterValues { !it.noAccess }.mapValues { (_, type) ->
                 val failure = type.failure
                 if (failure == null) TypeStatus(syncedAt = now)
                 else TypeStatus(null, problem(failure).name, now, (failure as? ServerException)?.detail)

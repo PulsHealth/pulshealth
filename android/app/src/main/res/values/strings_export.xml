@@ -55,6 +55,23 @@
     <string name="export_daily_min">Daily minimum</string>
     <string name="export_daily_max">Daily maximum</string>
     <string name="export_daily_latest">Latest each day</string>
+    <string name="export_hourly_min">Hourly minimum</string>
+    <string name="export_hourly_max">Hourly maximum</string>
+    <string name="export_hourly_latest">Latest each hour</string>
+    <string name="export_weekly_min">Weekly minimum</string>
+    <string name="export_weekly_max">Weekly maximum</string>
+    <string name="export_weekly_latest">Latest each week</string>
+    <string name="export_monthly_min">Monthly minimum</string>
+    <string name="export_monthly_max">Monthly maximum</string>
+    <string name="export_monthly_latest">Latest each month</string>
+    <string name="export_custom_amount">Custom…</string>
+    <string name="export_hour">Hour</string>
+    <string name="export_day">Day</string>
+    <string name="export_week">Week</string>
+    <string name="export_month">Month</string>
+    <string name="export_add">Add to Export</string>
+    <string name="export_added">Added to Export</string>
+    <string name="export_open">Open Export</string>
     <string name="export_amounts_more">%1$s + %2$d more</string>
     <string name="export_amounts_of">Aggregates of %1$s</string>
 

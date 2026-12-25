@@ -9,6 +9,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.Tab
+import com.pulshealth.app.export.AddToExport
+import com.pulshealth.app.open
 import com.pulshealth.sync.HealthConnectReader
 
 /** The pages of the Explore tab. Every route starts with `explore/`. */
@@ -18,7 +20,10 @@ fun NavGraphBuilder.explore(app: PulsHealthApp, nav: NavHostController) {
     }
     composable("$TYPE{id}") { entry ->
         val type = exploreTypes.find { it.id == entry.arguments?.getString("id") } ?: return@composable
-        TypePage(exploreModel(app), type, onBack = nav::popBackStack)
+        TypePage(
+            exploreModel(app), type, onBack = nav::popBackStack,
+            actions = { AddToExport(app.export.draft, type.record, { app.export.change { it } }) { nav.open(Tab.EXPORT) } },
+        )
     }
 }
 

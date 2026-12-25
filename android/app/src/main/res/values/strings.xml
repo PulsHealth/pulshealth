@@ -192,6 +192,10 @@
         <item quantity="one">%1$d sent</item>
         <item quantity="other">%1$d sent</item>
     </plurals>
+    <plurals name="run_values">
+        <item quantity="one">%1$d aggregate</item>
+        <item quantity="other">%1$d aggregates</item>
+    </plurals>
     <plurals name="run_deleted">
         <item quantity="one">%1$d deleted</item>
         <item quantity="other">%1$d deleted</item>
@@ -234,6 +238,17 @@
 
     <string name="privacy">Privacy</string>
     <string name="privacy_policy">Privacy Policy</string>
+    <string name="profile">Profile</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_birthday">Date of birth</string>
+    <string name="profile_sex">Biological sex</string>
+    <string name="profile_unset">Not set</string>
+    <string name="profile_female">Female</string>
+    <string name="profile_male">Male</string>
+    <string name="profile_other">Other</string>
+    <string name="profile_clear">Clear</string>
+    <string name="profile_send">Send to</string>
     <string name="privacy_what">PulsHealth reads the data you allow and sends it to the server you connect, and to nobody else.</string>
     <string name="privacy_maps">A workout’s map is sent only if you allow it.</string>
     <string name="privacy_deleted">What you delete in Health Connect is deleted from your server too.</string>

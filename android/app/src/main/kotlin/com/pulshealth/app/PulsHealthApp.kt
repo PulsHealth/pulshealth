@@ -22,7 +22,7 @@ class PulsHealthApp : Application(), SyncHost {
     val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override val sync by lazy {
-        SyncController(this, clientVersion, onSettled = { reminders.update(it) })
+        SyncController(this, clientVersion, onScreen, onSettled = { reminders.update(it) })
     }
 
     /** Before any page, so that it knows of the first one. */

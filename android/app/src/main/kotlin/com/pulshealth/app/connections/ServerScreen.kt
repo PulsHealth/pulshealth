@@ -43,6 +43,10 @@ import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.access.rememberHealthAccess
+import com.pulshealth.app.export.AggregatesPicker
+import com.pulshealth.app.export.ExportDraft
+import com.pulshealth.app.export.amounts
+import com.pulshealth.app.export.series
 import com.pulshealth.app.types.QuickChoices
 import com.pulshealth.app.types.TypePicker
 import com.pulshealth.app.types.rememberOfferedTypes
@@ -58,6 +62,8 @@ import com.pulshealth.sync.Server
 import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncProblem
 import com.pulshealth.sync.SyncState
+import com.pulshealth.sync.aggregateSeries
+import com.pulshealth.sync.key
 import java.net.URI
 import java.text.NumberFormat
 import java.time.Instant
@@ -72,19 +78,21 @@ fun ServerScreen(
     server: ServerState,
     onBack: () -> Unit,
     onSamples: () -> Unit,
+    onAggregates: () -> Unit,
     onActivity: () -> Unit,
     onSettings: () -> Unit,
     onType: (RecordType) -> Unit,
 ) {
     val id = server.server.id
     val types = server.server.types
-    val missing = types.filterTo(LinkedHashSet()) { it.wire !in state.access.types }
+    val wanted = server.server.typesToRead
+    val missing = wanted.filterTo(LinkedHashSet()) { it.wire !in state.access.types }
 
     fun sync() {
         app.scope.launch { app.sync.sync(SyncReason.MANUAL, only = id) }
     }
     val askAccess = rememberHealthAccess(onAnswer = ::sync)
-    val allow = { askAccess(types) }
+    val allow = { askAccess(wanted) }
 
     // Ends with the page, which the question about a map needs.
     val scope = rememberCoroutineScope()
@@ -103,7 +111,7 @@ fun ServerScreen(
         Status(
             state, server,
             onSync = ::sync,
-            onAllow = if (types.isNotEmpty() && missing.size == types.size) allow else null,
+            onAllow = if (wanted.isNotEmpty() && missing.size == wanted.size) allow else null,
             onResume = { app.scope.launch { app.sync.update(id) { it.copy(paused = false) }; app.sync.sync(SyncReason.MANUAL, id) } },
         )
 
@@ -114,6 +122,15 @@ fun ServerScreen(
             )
             TypeRows(state, server, onType)
         }
+        if (server.server.takesAggregates) {
+            val summed = server.server.aggregates.distinctBy { it.type }.size
+            Group {
+                Item(
+                    stringResource(R.string.export_aggregates),
+                    value = pluralStringResource(R.plurals.types, summed, summed), onClick = onAggregates,
+                )
+            }
+        }
         Group {
             FirstDay(server.server) { from -> app.scope.launch { change(app, id) { it.copy(from = from) } } }
             Line()
@@ -123,7 +140,7 @@ fun ServerScreen(
         }
 
         val waiting = if (server.server.maps) server.waitingRoutes else emptyList()
-        if (missing.size < types.size &&
+        if (missing.size < wanted.size &&
             (missing.isNotEmpty() || !state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
             Group(stringResource(R.string.access)) {
@@ -198,6 +215,10 @@ private fun FirstDay(server: Server, onChange: (Long?) -> Unit) {
     ) { DatePicker(picker) }
 }
 
+/** Everything of which something is sent, whole or worked out. */
+private val Server.typesToRead: Set<RecordType>
+    get() = types + aggregates.mapNotNull { RecordType.named(it.type) }
+
 /** What this server gets. Nothing changes until Apply. */
 @Composable
 fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
@@ -236,6 +257,33 @@ fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
     }
 }
 
+/** The values this server gets, worked out on the phone. Nothing changes until Apply. */
+@Composable
+internal fun ServerAggregatesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
+    val before = server.server.aggregates
+    // Kept by name, for when the phone is turned or the app is put aside.
+    var keys by rememberSaveable { mutableStateOf(before.map { it.key }) }
+    val chosen = keys.mapNotNullTo(LinkedHashSet(), ::aggregateSeries)
+
+    fun apply() {
+        app.scope.launch { change(app, server.server.id) { it.copy(aggregates = chosen) } }
+        onBack()
+    }
+    val askAccess = rememberHealthAccess(onAnswer = ::apply)
+    AggregatesPicker(
+        ExportDraft(aggregates = chosen.amounts()), { draft -> keys = draft.aggregates.series().map { it.key } }, onBack,
+        match = server.server.types,
+    ) {
+        TextButton(
+            {
+                val types = (chosen - before).mapNotNullTo(LinkedHashSet()) { RecordType.named(it.type) }
+                if (types.isEmpty()) apply() else askAccess(types)
+            },
+            enabled = chosen != before,
+        ) { Text(stringResource(R.string.apply)) }
+    }
+}
+
 @Composable
 private fun Status(
     state: SyncState,
@@ -271,7 +319,7 @@ private fun Status(
             ),
             if (paused) onResume else onAllow ?: onSync,
             Modifier.padding(top = 12.dp),
-            enabled = state.healthConnect && !server.syncing && server.server.types.isNotEmpty(),
+            enabled = state.healthConnect && !server.syncing && server.server.typesToRead.isNotEmpty(),
         )
     }
 }
@@ -284,7 +332,7 @@ internal fun headline(state: SyncState, server: ServerState): String = stringRes
         !state.healthConnect -> R.string.health_connect_missing
         server.server.paused -> R.string.status_paused
         server.syncing -> if (server.isSendingHistory) R.string.status_history else R.string.status_syncing
-        server.runs.isEmpty() || server.server.types.none { it.wire in state.access.types } -> R.string.status_ready
+        server.runs.isEmpty() || server.server.typesToRead.none { it.wire in state.access.types } -> R.string.status_ready
         else -> server.problem?.text ?: R.string.status_current
     },
 )

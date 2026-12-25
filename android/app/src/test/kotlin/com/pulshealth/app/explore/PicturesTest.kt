@@ -62,7 +62,7 @@ class PicturesTest(private val name: String, private val mode: String) {
             PulsTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     val type = exploreTypes.find { it.id == name }
-                    if (type == null) ExplorePage(model) {} else TypePage(model, type) {}
+                    if (type == null) ExplorePage(model) {} else TypePage(model, type, onBack = {})
                 }
             }
         }

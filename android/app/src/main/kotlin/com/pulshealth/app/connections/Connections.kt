@@ -53,6 +53,7 @@ private const val SCAN = "connections/scan"
 
 private const val SERVER = "connections/server/{id}"
 private const val SAMPLES = "connections/server/{id}/raw-samples"
+private const val AGGREGATES = "connections/server/{id}/aggregates"
 private const val ACTIVITY = "connections/server/{id}/activity"
 private const val SERVER_SETTINGS = "connections/server/{id}/settings"
 private const val TYPE = "connections/server/{id}/type/{type}"
@@ -134,6 +135,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
         ServerScreen(
             app, state, server, onBack = nav::popBackStack,
             onSamples = { nav.navigate(SAMPLES.of(server.server.id)) },
+            onAggregates = { nav.navigate(AGGREGATES.of(server.server.id)) },
             onActivity = { nav.navigate(ACTIVITY.of(server.server.id)) },
             onSettings = { nav.navigate(SERVER_SETTINGS.of(server.server.id)) },
             onType = { nav.navigate(TYPE.of(server.server.id).replace("{type}", it.wire)) },
@@ -150,6 +152,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
         HistoryScreen(state.copies, onBack = nav::popBackStack) { app.scope.launch { app.sync.forget(it) } }
     }
     server(app, nav, SAMPLES) { _, server, _ -> SamplesScreen(app, server, onBack = nav::popBackStack) }
+    server(app, nav, AGGREGATES) { _, server, _ -> ServerAggregatesScreen(app, server, onBack = nav::popBackStack) }
     server(app, nav, ACTIVITY) { _, server, _ ->
         val runs by produceState(server.runs, server.runs) { value = app.sync.runs(server.server.id) }
         ActivityScreen(server, runs, onBack = nav::popBackStack)

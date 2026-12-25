@@ -96,7 +96,8 @@ private class FakeServer : RecordsServer {
 
     var listsAtOnce = 1_000
 
-    override suspend fun requireRecords() = Unit
+    override suspend fun requireRecords() = features
+    var features = setOf("records", RecordsServer.AGGREGATES)
 
     override suspend fun recordIDs(type: String, from: Long, until: Long): Set<String> {
         check(until - from <= 35 * 86_400_000L)

@@ -461,6 +461,10 @@ def step_types() -> None:
     compare_totals()
 
 
+# How much later the sample lies on the phone than in its file.
+sample_shift = 0
+
+
 def step_sample() -> None:
     """Four weeks of an invented person, as a watch would leave them."""
     if not sample:
@@ -469,6 +473,8 @@ def step_sample() -> None:
     adb("push", str(sample), f"/sdcard/Android/data/{SEEDER}/files/sample.ndjson.gz")
     answer = seeded("sample", r"(\d+) records, shift (-?\d+), until (\d+)", 300)
     shift, until = int(answer.group(2)), int(answer.group(3))
+    global sample_shift
+    sample_shift = shift
     open_server()
     wait_for_run("manual", 600, tapping="Sync Now")
     records = [r["record"] for r in lines(sample) if "record" in r and r["record"]["end"] + shift <= until]
@@ -480,6 +486,87 @@ def step_sample() -> None:
     seed("steps")
     sync()
     compare_totals()
+
+
+def step_aggregates() -> None:
+    """Values worked out on the phone, and the profile."""
+    if not sample:
+        print("  skipped: no --sample")
+        return
+    open_server()
+    scroll_to("Aggregates")
+    tap("Aggregates")
+    wait_for("Search data types")
+    tap_node(open_menu("Quick choices", "Match Raw Samples"))
+    time.sleep(1)
+    tap("Heart")
+    time.sleep(2)
+    picture("24-aggregates")
+    shell("logcat -c")
+    tap("Apply")
+    wait_for_run("manual", 300)
+
+    day = 86_400_000
+    now = int(time.time() * 1000)
+    rows, offset = [], 0
+    while page := api("platform-aggregates", start=now - 45 * day, end=now, limit=500, offset=offset)["aggregates"]:
+        rows += page
+        offset += len(page)
+    print(f"  {len(rows)} values of {len({r['type'] for r in rows})} types")
+
+    # Sums are Health Connect's own, which the seeder asks for too.
+    seed("totals", 180)
+    totals = {
+        (r["type"], r["date"]): r["value"]
+        for r in map(json.loads, shell(f"cat /sdcard/Android/data/{SEEDER}/files/totals.jsonl").splitlines())
+    }
+    today = shell("date +%Y-%m-%d").strip()
+    wanted = {k: v for k, v in totals.items() if k[1] < today}
+    found = {(r["type"], r["date"]): r["value"] for r in rows if r["func"] == "sum" and r["type"] in {k[0] for k in wanted}}
+    differ = [k for k in wanted.keys() | found.keys() if not math.isclose(wanted.get(k, -1), found.get(k, -1), rel_tol=1e-6)]
+    if differ or not wanted:
+        raise SystemExit(f"{len(differ)} sums differ: {[(k, wanted.get(k), found.get(k)) for k in sorted(differ)[:8]]}")
+    print(f"  the same {len(wanted)} daily sums")
+
+    # The average of a day by the server's rule, from what was made up: the
+    # busiest device, and every five minutes count the same.
+    beats = [r["record"] for r in lines(sample) if "record" in r and r["record"]["type"] == "HeartRateRecord"]
+    averages = [r for r in rows if r["type"] == "HeartRateRecord" and r["func"] == "average" and r["end"] < now - day]
+    for row in averages:
+        streams: dict[str, list] = {}
+        for record in beats:
+            for _, start, _, value in record["readings"]:
+                if row["start"] <= start + sample_shift < row["end"]:
+                    streams.setdefault(json.dumps(record.get("device")), []).append((start + sample_shift, value))
+        if not streams:
+            continue
+        slots: dict[int, list] = {}
+        for start, value in max(streams.values(), key=len):
+            slots.setdefault(start // 300_000, []).append(value)
+        mean = sum(sum(v) / len(v) for v in slots.values()) / len(slots)
+        if not math.isclose(mean, row["value"], rel_tol=1e-6):
+            raise SystemExit(f"the average heart rate of {row['date']} is {row['value']}, not {mean}")
+    if len(averages) < 20:
+        raise SystemExit(f"only {len(averages)} daily averages of the heart rate")
+    print(f"  the same {len(averages)} average heart rates")
+    before = len(rows)
+    sync()
+    if len(api("platform-aggregates", start=now - 45 * day, end=now, limit=500)["aggregates"]) != min(500, before):
+        raise SystemExit("a second sync changed the values")
+
+    tap("Settings")
+    tap("Profile")
+    tap("Name")
+    shell("input text Alex")
+    shell("input keyevent KEYCODE_BACK")
+    tap(r"10\.0\.2\.2|Home")
+    picture("25-profile")
+    shell("logcat -c")
+    tap("Save")
+    wait_for_run("manual", 120)
+    if (name := api("profile").get("name")) != "Alex":
+        raise SystemExit(f"the server calls the person {name!r}")
+    print("  the profile arrived")
 
 
 def tap_in_row(row: str, button: str) -> None:
@@ -889,7 +976,7 @@ def step_autodelete() -> None:
     print(f"  the server has {len(on_server())} of them; {'apps are not told' if len(on_server()) >= len(before) else 'apps are told'}")
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "calories", "background", "sheet", "dense", "autodelete"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "aggregates", "calories", "background", "sheet", "dense", "autodelete"]
 # Needs e2e/website.sh, and an emulator that nothing was synced from.
 ALONE = ["signin"]
 

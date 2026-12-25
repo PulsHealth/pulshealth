@@ -130,6 +130,14 @@ For each type, `SyncEngine`:
 4. sends Health Connect's own total of each changed day, for the six types
    where it counts once what a phone and a watch both measured (`DayTotals.kt`).
 
+Then come the aggregates the person chose for this server, by `AggregateSync.kt`:
+values for each hour, day, week or month, with or without the records behind them.
+They are the numbers of an export, read by the same code (`core/export`), and follow
+the iPhone's rules: only stretches that are over, the last month first, the last week
+again every time, and all of it every 30 days. A server that takes neither these nor
+a profile says so in `GET /v1/capabilities`, and the app then doesn't offer them.
+Last comes the profile, to the servers the person switched it on for, when it changed.
+
 What to keep when changing it:
 
 - **Progress is saved only after a 2xx answer.** A page sent twice is harmless; a
@@ -156,8 +164,11 @@ What to keep when changing it:
   for the screen and for background work.
 - **Send Everything Again** forgets a type's progress (`SyncDatabase.startOver`), but not
   that something was sent: the comparison with the server's IDs then follows.
+- **`null` clears a value on the server**, so it is sent only for a stretch that had one
+  or may have had, that may be read in full, and not before the oldest record.
 - **The phone keeps no health reading**: bookmarks, dates, counts, and the IDs of
-  workouts whose map is still to come. Nothing is in Android's backup.
+  workouts whose map is still to come. The profile is the one thing about a person in
+  its database. Nothing is in Android's backup.
 - **The token is encrypted with a key in the Android Keystore.** If the key is lost
   the person connects again; the token is never kept readable instead.
 - **The store build speaks https only** (`PLAIN_HTTP` in `app/build.gradle.kts`).

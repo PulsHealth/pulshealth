@@ -38,6 +38,7 @@ import com.pulshealth.core.SyncReason
 import com.pulshealth.sync.RunEntry
 import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncProblem
+import com.pulshealth.sync.key
 import java.text.NumberFormat
 import java.time.Instant
 
@@ -117,6 +118,7 @@ private fun result(run: RunEntry): String {
     SyncProblem.entries.find { it.name == run.problem }?.let { return stringResource(it.text) }
     val parts = buildList {
         if (run.sent > 0) add(pluralStringResource(R.plurals.run_sent, run.sent, run.sent))
+        if (run.values > 0) add(pluralStringResource(R.plurals.run_values, run.values, run.values))
         if (run.deleted > 0) add(pluralStringResource(R.plurals.run_deleted, run.deleted, run.deleted))
         if (run.maps > 0) add(pluralStringResource(R.plurals.run_maps, run.maps, run.maps))
     }
@@ -144,12 +146,19 @@ internal fun report(server: ServerState, runs: List<RunEntry>): String = buildSt
             ).joinToString(", "),
         )
     }
+    for ((series, status) in server.aggregates) {
+        appendLine(
+            listOfNotNull(
+                series.key, status.syncedAt?.let { "synced ${Instant.ofEpochMilli(it)}" }, status.problem, status.detail,
+            ).joinToString(", "),
+        )
+    }
     appendLine()
     // A chooser takes only so much text.
     for (run in runs.take(200)) {
         appendLine(
             listOfNotNull(
-                Instant.ofEpochMilli(run.time), run.reason, "${run.duration} ms", "${run.sent} sent", "${run.deleted} deleted",
+                Instant.ofEpochMilli(run.time), run.reason, "${run.duration} ms", "${run.sent} sent", "${run.values} values", "${run.deleted} deleted",
                 "${run.maps} maps", run.problem, run.detail,
             ).joinToString(", "),
         )

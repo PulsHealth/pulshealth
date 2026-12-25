@@ -1,13 +1,21 @@
 package com.pulshealth.app
 
+import com.pulshealth.core.AggregateProgress
+import com.pulshealth.core.Profile
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.TypeProgress
+import com.pulshealth.core.export.AggregateFunction
+import com.pulshealth.core.export.AggregateSeries
+import com.pulshealth.core.export.AggregateUnit
 import com.pulshealth.sync.RunEntry
 import com.pulshealth.sync.Server
 import com.pulshealth.sync.SyncDatabase
 import com.pulshealth.sync.TypeStatus
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -38,9 +46,33 @@ class SyncDatabaseTest {
         val progress = TypeProgress("token", 3, true, null, true, 40, null, 8)
         store.commit("StepsRecord", progress)
         store.commit("WeightRecord", progress)
-        database.startOver(server, listOf(RecordType.STEPS))
+        database.startOver(server, RecordType.STEPS)
         assertEquals(TypeProgress(hadHistoryAccess = true, compareBefore = 0), store.progress("StepsRecord"))
         assertEquals(progress, store.progress("WeightRecord"))
+    }
+
+    @Test fun `a server keeps its aggregates and how far each came`() = runBlocking {
+        val daily = AggregateSeries("StepsRecord", "count", AggregateFunction.SUM)
+        val hourly = daily.copy(unit = AggregateUnit.HOUR)
+        database.update(server.copy(aggregates = setOf(daily, hourly), getsProfile = true))
+        assertEquals(listOf(setOf(daily, hourly) to true), database.servers().map { it.aggregates to it.getsProfile })
+        val store = database.aggregates(server)
+        val progress = AggregateProgress(1, 2, true, true, 3, 4, 5)
+        store.save(listOf(daily), progress)
+        assertEquals(listOf(progress, AggregateProgress()), listOf(store.progress(daily), store.progress(hourly)))
+        database.startOver(server)
+        assertEquals(AggregateProgress(), store.progress(daily))
+    }
+
+    @Test fun `a server hears of the profile once, and an empty one only clears`() {
+        val alex = Profile("Alex", null, LocalDate.of(1990, 5, 17), Profile.Sex.OTHER)
+        assertFalse(database.lacks(server, database.profile()))
+        database.save(alex)
+        assertEquals(alex, database.profile())
+        assertTrue(database.lacks(server, alex))
+        database.confirm(server, alex)
+        assertFalse(database.lacks(server, alex))
+        assertTrue(database.lacks(server, Profile()))
     }
 
     @Test fun `a run keeps what it sent of each type`() {
