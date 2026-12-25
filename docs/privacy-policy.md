@@ -569,8 +569,8 @@ Three things are asked for separately, and the app works without them: data olde
 than 30 days, reading while the app is closed so that your server stays up to
 date, and the maps of your workouts. The app never writes to Health Connect.
 
-**Where it goes.** To the server whose address you enter or accept, and into the
-files you export. We, the developer, do not receive your data and cannot see it.
+**Where it goes.** To the server whose address you enter or accept, once or
+continuously, and into the files you export. We, the developer, do not receive your data and cannot see it.
 We do not sell it, and nobody uses it through us for advertising, or for
 decisions about credit, insurance or work. The app has no advertising, analytics
 or tracking, and no account with us. Connections to a server are encrypted with
@@ -587,9 +587,10 @@ run it, that is you: see
 [What you are responsible for](#what-you-are-responsible-for-as-a-self-hoster).
 
 **What stays on your phone.** Your connection, with its token encrypted by a key in
-the Android Keystore; which types you chose; how far syncing got; when it ran and
-how many records it sent; and the IDs of workouts whose map is still waiting for
-your permission. None of it is in Android's backup, and none of it is a health
+the Android Keystore; which types you chose and from which day; how far syncing
+got; when it ran and how many records it sent; the IDs of workouts whose map was
+not sent; and, for each copy you sent once through a link, the server, the user ID
+in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
 reading. An export is written to the app's private temporary storage. It is deleted
 when you start another export and when the app starts again.
 
