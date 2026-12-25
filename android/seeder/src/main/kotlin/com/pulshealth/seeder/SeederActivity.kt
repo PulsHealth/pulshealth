@@ -111,7 +111,9 @@ class SeederActivity : ComponentActivity() {
 
     private fun start(name: String) {
         MainScope().launch {
-            if (client.permissionController.getGrantedPermissions().containsAll(permissions)) {
+            // A script has allowed what its action needs, and nobody is there to
+            // answer for the rest.
+            if (client.permissionController.getGrantedPermissions().isNotEmpty()) {
                 run(name)
             } else {
                 waiting = name

@@ -610,7 +610,8 @@ def step_sheet() -> None:
         if find("Allow all", nodes):
             tap("Allow all")
         tap("Allow")
-    compare()
+    # The server still has the maps from before the app was emptied.
+    compare(maps=True)
     picture("9-first-sync")
 
 
