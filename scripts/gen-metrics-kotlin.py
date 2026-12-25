@@ -28,10 +28,12 @@ def text(value: str | None) -> str:
 
 
 def metric(m: dict) -> str:
+    apple = "".join(f", {text(a['identifier'])}" for a in m.get("apple", []))[2:]
     states = ", ".join(f"{text(k)} to {v}" for k, v in m.get("values", {}).items())
     return (
         f"    {constant(m['key'])}({m['id']}, {text(m['key'])}, {text(m['name'])}, {text(m['unit'])}, "
-        f"DailyRule.{m['daily'].upper()}, MetricGroup.{m['group'].upper()}" + (f", mapOf({states})" if states else "") + "),"
+        f"DailyRule.{m['daily'].upper()}, MetricGroup.{m['group'].upper()}" + (f", mapOf({states})" if states else "")
+        + (f", apple = setOf({apple})" if apple else "") + "),"
     )
 
 
@@ -42,19 +44,6 @@ def record_type(name: str, t: dict, metrics: dict) -> str:
         fields.append(f"            Field({text(field)}, Metric.{constant(metrics[f['metric']]['key'])}, {text(f.get('unit'))}{scale}),")
     head = f"    {NAMES.get(name, constant(name))}({text(name)}, {text(t['permission'])}, RecordShape.{t['shape'].upper()}, "
     return head + ("listOf(\n" + "\n".join(fields) + "\n        )),\n" if fields else "emptyList()),\n").rstrip("\n")
-
-
-def apple_types(metrics: dict, types: dict) -> list[str]:
-    """Each Apple Health identifier and the types that hold the same measurement."""
-    found = {}
-    for name, t in types.items():
-        for holder in [t, *(metrics[f["metric"]] for f in t["fields"].values())]:
-            for apple in holder.get("apple", []):
-                found.setdefault(apple["identifier"], {}).setdefault(NAMES.get(name, constant(name)))
-    return [
-        f"    {text(identifier)} to setOf({', '.join(f'RecordType.{n}' for n in names)}),"
-        for identifier, names in found.items()
-    ]
 
 
 def render() -> str:
@@ -88,6 +77,8 @@ def render() -> str:
         "    val group: MetricGroup,",
         "    /** The number the server keeps for each state's name. */",
         "    val states: Map<String, Int> = emptyMap(),",
+        "    /** Apple Health's names for the same measurement, or for its nearest one. */",
+        "    val apple: Set<String> = emptySet(),",
         ") {",
         *(metric(m) for m in source["metrics"]),
         "}",
@@ -115,19 +106,6 @@ def render() -> str:
         "        fun named(wire: String): RecordType? = byWire[wire]",
         "    }",
         "}",
-        "",
-        "/**",
-        " * The types that hold what an Apple Health type does, for links written for the",
-        " * iPhone, or the type itself by its Health Connect name. Android's can be wider:",
-        " * a cycling distance leads to Distance, whatever the movement. Empty when Health",
-        " * Connect has nothing like it.",
-        " */",
-        "fun recordTypesFor(identifier: String): Set<RecordType> =",
-        "    RecordType.named(identifier)?.let(::setOf) ?: appleTypes[identifier].orEmpty()",
-        "",
-        "private val appleTypes: Map<String, Set<RecordType>> = mapOf(",
-        *apple_types(metrics, types),
-        ")",
         "",
     ])
 

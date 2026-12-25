@@ -23,12 +23,12 @@ import kotlinx.coroutines.launch
  * A setup or one-time link between opening it and Continue. Until then nothing
  * is saved and the server is not contacted: the link is a stranger's.
  */
-class Review(val link: Link, offered: Collection<RecordType>) {
+class Review(val link: Link) {
     val request: LinkRequest = when (link) {
         is Link.Setup -> link.request
         is Link.Once -> link.request
         is Link.Pair -> error("a pairing code asks for nothing")
-    }.limitedTo(offered)
+    }
 
     /** `host[:port][/path]`, all of it: a shortened one is how a look-alike passes. */
     val server = link.code.serverURL.substringAfter("://")

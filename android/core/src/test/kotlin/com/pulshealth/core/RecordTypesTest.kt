@@ -43,14 +43,5 @@ class RecordTypesTest {
         },
     )
 
-    @Test
-    fun `an Apple name leads to the type that holds the same`() {
-        assertEquals(setOf(RecordType.WORKOUT), recordTypesFor("HKWorkoutTypeIdentifier"))
-        assertEquals(setOf(RecordType.NUTRITION), recordTypesFor("HKQuantityTypeIdentifierDietaryCaffeine"))
-        assertEquals(setOf(RecordType.BLOOD_PRESSURE), recordTypesFor("HKQuantityTypeIdentifierBloodPressureSystolic"))
-        assertEquals(setOf(RecordType.SLEEP_SESSION), recordTypesFor("SleepSessionRecord"))
-        assertEquals(emptySet<RecordType>(), recordTypesFor("HKQuantityTypeIdentifierUVExposure"))
-    }
-
     private fun JsonObject.text(key: String) = get(key)?.jsonPrimitive?.content
 }

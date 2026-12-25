@@ -1,6 +1,5 @@
 package com.pulshealth.app.connections
 
-import android.app.Application
 import android.content.ClipboardManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pulshealth.app.BuildConfig
 import com.pulshealth.app.PulsHealthApp
@@ -53,9 +52,7 @@ private const val DEFAULT_USER = "5ea4d000-0000-4000-8000-000000000001"
  * The form, which outlives a turned phone or a switch to dark. It is never saved
  * with the screen, because Android would write the token to disk.
  */
-class ConnectForm(app: Application) : AndroidViewModel(app) {
-    private val offered by lazy { HealthConnectSource.offered(app) }
-
+class ConnectForm : ViewModel() {
     val address = TextFieldState()
     val token = TextFieldState()
     val user = TextFieldState(DEFAULT_USER)
@@ -68,7 +65,9 @@ class ConnectForm(app: Application) : AndroidViewModel(app) {
      * Reads a link and says which page shows it. A pairing code fills in the
      * form; the other two are reviewed first, whichever way they came.
      */
-    fun open(text: String): String? = when (val result = Link.parse(text, BuildConfig.PLAIN_HTTP)) {
+    fun open(app: PulsHealthApp, text: String): String? = when (
+        val result = Link.parse(text, BuildConfig.PLAIN_HTTP, HealthConnectSource.offered(app))
+    ) {
         is Link.Result.Valid -> {
             error = null
             when (val link = result.link) {
@@ -80,7 +79,7 @@ class ConnectForm(app: Application) : AndroidViewModel(app) {
                 }
                 is Link.Setup, is Link.Once -> {
                     review?.stop()
-                    review = Review(link, offered)
+                    review = Review(link)
                     REQUEST
                 }
             }
@@ -122,7 +121,7 @@ class ConnectForm(app: Application) : AndroidViewModel(app) {
         connecting = true
         viewModelScope.launch {
             val code = PairingCode(url, token.text.trim().toString(), userID)
-            val types = offered.filterTo(LinkedHashSet()) { it in commonTypes }
+            val types = HealthConnectSource.offered(app).filterTo(LinkedHashSet()) { it in commonTypes }
             val result = app.sync.connect(code, types, maps = true, from = null)
             connecting = false
             when (result) {
@@ -150,7 +149,7 @@ fun ConnectScreen(
     val clipboard = rememberClipboardText()
     Screen(stringResource(R.string.connect_title), onBack) {
         FilledTonalButton(
-            onClick = { form.open(clipboard())?.takeIf { it != YOUR_SERVER }?.let(onLink) },
+            onClick = { form.open(app, clipboard())?.takeIf { it != YOUR_SERVER }?.let(onLink) },
             Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { Text(stringResource(R.string.connect_paste)) }
         Text(

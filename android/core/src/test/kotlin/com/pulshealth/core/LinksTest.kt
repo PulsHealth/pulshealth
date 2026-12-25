@@ -116,4 +116,17 @@ class LinksTest {
         assertEquals(OneCopy.deviceID("phone", "a"), OneCopy.deviceID("phone", "a"))
         assertNotEquals(OneCopy.deviceID("phone", "a"), OneCopy.deviceID("phone", "b"))
     }
+
+    @Test
+    fun `Apple's names lead to the Health Connect types this phone can read`() {
+        val offered = RecordType.entries - RecordType.DISTANCE
+        val names = "HKQuantityTypeIdentifierStepCount,HKQuantityTypeIdentifierDistanceWalkingRunning," +
+            "HKCategoryTypeIdentifierSleepAnalysis,HKQuantityTypeIdentifierBloodPressureSystolic," +
+            "HKQuantityTypeIdentifierBloodPressureDiastolic,HeightRecord"
+        val link = Link.parse("puls://pair?$base&types=$names", offered = offered) as Link.Result.Valid
+        val request = (link.link as Link.Setup).request
+        val expected = setOf(RecordType.STEPS, RecordType.SLEEP_SESSION, RecordType.BLOOD_PRESSURE, RecordType.HEIGHT)
+        assertEquals(expected, request.types)
+        assertEquals(1, request.unavailable)
+    }
 }

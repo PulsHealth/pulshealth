@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
     private fun read(intent: Intent) {
         when (intent.action) {
             // Shows what the link asks for, and does nothing else.
-            Intent.ACTION_VIEW -> page = form.open(intent.dataString.orEmpty()) ?: YOUR_SERVER
+            Intent.ACTION_VIEW -> page = form.open(app, intent.dataString.orEmpty()) ?: YOUR_SERVER
             Intent.ACTION_VIEW_PERMISSION_USAGE -> page = PRIVACY
         }
     }
