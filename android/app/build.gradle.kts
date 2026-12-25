@@ -33,6 +33,15 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
+        // The store version's code, shrunk the same way, for e2e/run.py: with
+        // every type, and http to the server beside the emulator.
+        create("shrunk") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "PLAIN_HTTP", "true")
+            manifestPlaceholders["plainHttp"] = true
+        }
     }
     testOptions.unitTests {
         isIncludeAndroidResources = true
