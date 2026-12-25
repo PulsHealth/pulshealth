@@ -19,7 +19,7 @@ policy say where the data goes.
 | Is all collected data encrypted in transit? | Yes, only if the store version refuses `http://` |
 | Can people create an account in the app? | Yes. Create Account opens the website, and [Google counts that](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) |
 | How do people sign in? | Username and password. Explore, Export and an own server need no account |
-| Link to delete an account | `https://app.pulshealth.com/account#delete-account`. Google wants the page to work for someone who no longer has the app, and to say PulsHealth and how to delete. Today a signed-out visitor only sees the sign-in page, so it needs a short public page first |
+| Link to delete an account | `https://app.pulshealth.com/account#delete-account`. Google wants the page to work for someone who no longer has the app, and to say PulsHealth and how to delete. Signed out, the sign-in page explains it once the website update of #560 is live; check that before submitting |
 | Can people ask for their data to be deleted? | Yes, by deleting the account, per request in the app, or through support@pulshealth.com. Deleting a record in Health Connect also deletes it on a connected server |
 | Independent security review | No |
 

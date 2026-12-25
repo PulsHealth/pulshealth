@@ -41,8 +41,8 @@ Both are working assumptions, not decisions by the maintainer.
 6. Compare the permissions in the uploaded bundle with
    [health-declaration.md](health-declaration.md). They must be the same list.
 7. Publish the server release that accepts Android data, and the website with the
-   new privacy policy. The account deletion page has to explain itself to someone who
-   is not signed in. Google reads the live policy.
+   new privacy policy. Then open the account deletion link signed out: it has to explain
+   how to delete. Google reads the live policy.
 8. Set up the review server and put its pairing link in "Sign-in details"
    ([data-safety.md](data-safety.md#sign-in-details-for-reviewers)).
 9. Fill in every form from these files. Turn on managed publishing, so that an
