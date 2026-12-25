@@ -63,9 +63,12 @@ def tap(pattern: str, seconds: float = 30) -> None:
 
 
 def picture(name: str) -> None:
-    if pictures:
-        time.sleep(1)
-        (pictures / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    if not pictures:
+        return
+    for look, night in ("dark", "yes"), ("light", "no"):
+        shell(f"cmd uimode night {night}")
+        time.sleep(3)
+        (pictures / f"{name}-{look}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
 def seed(action: str) -> None:
@@ -89,17 +92,24 @@ def api(path: str, **query) -> dict:
         return json.load(answer)
 
 
+def read(path: str, days: int, **query) -> list[dict]:
+    """Every row of the last six years, in the longest periods the API allows."""
+    day = 86_400_000
+    end = int(time.time() * 1000) + day
+    first, rows = end - 6 * 366 * day, []
+    while end > first:
+        start, offset = end - days * day, 0
+        while offset is not None:
+            page = api(path, start=start, end=end, limit=500, offset=offset, **query)
+            rows += page[path]
+            offset = page.get("nextOffset") if page[path] else None
+        end = start
+    return rows
+
+
 def on_server() -> set[tuple]:
-    records, offset = [], 0
-    while offset is not None:
-        page = api("records", start=0, end=int(time.time() * 1000) + 86_400_000, limit=500, offset=offset)
-        records += page["records"]
-        offset = page.get("nextOffset") if page["records"] else None
-    weights, offset = {}, 0
-    while offset is not None:
-        page = api("readings", metric="weight", start=0, end=int(time.time() * 1000) + 86_400_000, limit=1000, offset=offset)
-        weights |= {r["start"]: r["value"] for r in page["readings"]}
-        offset = page.get("nextOffset") if page["readings"] else None
+    records = list({r["uuid"]: r for r in read("records", 366)}.values())
+    weights = {r["start"]: r["value"] for r in read("readings", 31, metric="weight")}
     found = set()
     for r in records:
         common = (r["type"], r["start"], r["end"], r["startOffset"])
@@ -150,7 +160,8 @@ def wait_for_run(reason: str, seconds: float = 120) -> None:
     end = time.time() + seconds * SLOW
     while time.time() < end:
         if found := re.search(rf"PulsSync *: ({reason}: .*)", shell("logcat -d -s PulsSync")):
-            print(f"  app: {found.group(1).strip()}")
+            for run in re.findall(r"PulsSync *: (.*)", shell("logcat -d -s PulsSync")):
+                print(f"  app: {run.strip()}")
             shell("logcat -c")
             if not found.group(1).strip().endswith("problem null"):
                 raise SystemExit("the sync failed")
