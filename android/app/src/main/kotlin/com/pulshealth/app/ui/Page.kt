@@ -1,5 +1,6 @@
 package com.pulshealth.app.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -115,12 +117,21 @@ fun Item(
 
 /** What a page is for, as wide as the page. White on the iPhone app's blue, light and dark. */
 @Composable
-fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) = Button(
+fun MainButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
+) = Button(
     onClick,
     modifier.fillMaxWidth().heightIn(min = 52.dp),
     enabled,
     colors = ButtonDefaults.buttonColors(Color(0xFF0070D1), Color.White),
-) { Text(text) }
+) {
+    if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(20.dp))
+    Text(text)
+}
 
 /** The line between two [Item]s. */
 @Composable

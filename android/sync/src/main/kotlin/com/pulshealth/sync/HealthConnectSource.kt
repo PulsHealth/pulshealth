@@ -165,18 +165,6 @@ class HealthConnectSource(context: Context) : RecordSource {
         if (e.message == "No records") null else throw e
     }
 
-    private suspend fun <T> asking(action: suspend () -> T): T = try {
-        action()
-    } catch (e: Exception) {
-        val cause = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HealthConnectException>().firstOrNull()
-        when (cause?.errorCode) {
-            HealthConnectException.ERROR_RATE_LIMIT_EXCEEDED,
-            HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS,
-            -> throw SourceBusyException(e)
-            else -> throw e
-        }
-    }
-
     companion object {
         const val BACKGROUND = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
         const val HISTORY = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
@@ -285,6 +273,19 @@ class HealthConnectSource(context: Context) : RecordSource {
             RecordType.SEXUAL_ACTIVITY -> SexualActivityRecord::class
             RecordType.MENSTRUATION_PERIOD -> MenstruationPeriodRecord::class
             RecordType.PLANNED_EXERCISE_SESSION -> PlannedExerciseSessionRecord::class
+        }
+
+        /** Tells "later" from "no" in what Health Connect throws. */
+        internal suspend fun <T> asking(action: suspend () -> T): T = try {
+            action()
+        } catch (e: Exception) {
+            val cause = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HealthConnectException>().firstOrNull()
+            when (cause?.errorCode) {
+                HealthConnectException.ERROR_RATE_LIMIT_EXCEEDED,
+                HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS,
+                -> throw SourceBusyException(e)
+                else -> throw e
+            }
         }
     }
 }

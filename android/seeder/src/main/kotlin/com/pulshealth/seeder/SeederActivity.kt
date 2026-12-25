@@ -47,6 +47,7 @@ import kotlin.math.sin
 import kotlin.reflect.KClass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -246,8 +247,19 @@ class SeederActivity : ComponentActivity() {
         val now = Instant.now()
         val sample = Sample(GZIPInputStream(file.inputStream()).bufferedReader().readLines(), now)
         val records = sample.records()
-        records.chunked(200).forEach { client.insertRecords(it) }
+        records.chunked(200).forEach { insertPatiently(it) }
         return "${records.size} records, shift ${sample.shift}, until ${now.toEpochMilli()}"
+    }
+
+    /** Android lets an app write only so much at a time, and half a year is more. */
+    private suspend fun insertPatiently(records: List<Record>) {
+        repeat(40) {
+            val problem = runCatching { client.insertRecords(records) }.exceptionOrNull() ?: return
+            if ("quota" !in problem.toString().lowercase()) throw problem
+            Log.i("Seeder", "waiting: $problem")
+            delay(15_000)
+        }
+        client.insertRecords(records)
     }
 
     private suspend fun deleteSteps(): String {
