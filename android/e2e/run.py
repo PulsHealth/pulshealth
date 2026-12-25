@@ -511,7 +511,7 @@ def step_maps() -> None:
         tap("Allow")
         for _ in range(sum(r[-1] > 0 for r in on_phone(maps=True)) - 1):
             open_server()
-            wait_for("Workout maps")
+            scroll_to("Workout maps")
             tap_in_row("Workout maps", "Allow")
             time.sleep(5 * SLOW)
             tap("Allow")
@@ -856,6 +856,11 @@ def step_sheet() -> None:
     picture("9-first-sync")
 
 
+def knows(permission: str) -> bool:
+    """Whether this phone's Health Connect is new enough for it."""
+    return f"android.permission.health.{permission}" in shell("pm list permissions")
+
+
 def step_background() -> None:
     """The hourly job, started now, with the app off screen."""
     grant(APP, "READ_HEALTH_DATA_IN_BACKGROUND")
@@ -873,12 +878,23 @@ def step_background() -> None:
     adb("wait-for-device")
     shell("settings put global auto_time 0; date @$(($(date +%s) + 7200))")
     print("  the job:", shell(f"cmd jobscheduler run -f {place} {APP} {job.group(2)}").strip())
-    wait_for_run("periodic")
+    try:
+        wait_for_run("periodic")
+    except SystemExit:
+        if knows("READ_HEALTH_DATA_IN_BACKGROUND"):
+            raise
+        print("  this Health Connect lets no app read in the background")
+        shell("logcat -c")
+        sync()
     compare(maps=True, waiting=True)
 
 
 def step_autodelete() -> None:
     """Android can delete old data by itself. This finds out whether apps are told; either answer passes."""
+    if not knows("READ_HEALTH_DATA_HISTORY"):
+        # Its page looks different, and what it deletes is older than what is compared.
+        print("  skipped: this Health Connect tells no app of it")
+        return
     before = on_phone(False)
     shell("am start -a android.health.connect.action.HEALTH_HOME_SETTINGS")
     for text in ("Manage data", "Auto-delete", "After 3 months", "Set auto-delete"):
