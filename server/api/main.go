@@ -335,10 +335,29 @@ func refusePlaceholder(name, value string) error {
 	return nil
 }
 
+// poolConfig turns JIT off on every connection, as the viewer does
+// (web/lib/db.ts). metric_daily expands to a plan over every chunk whose cost
+// estimate is far above jit_above_cost, so Postgres compiled thousands of
+// functions, for longer than handlerTimeout, to run a query that takes under a
+// second without them. It is set here and not on the role because
+// 099_read_roles.sh resets api_reader's settings on every migrate run.
+func poolConfig(url string) (*pgxpool.Config, error) {
+	config, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, err
+	}
+	config.ConnConfig.RuntimeParams["jit"] = "off"
+	return config, nil
+}
+
 func connectWithRetry(ctx context.Context, url string, logger *slog.Logger) (*pgxpool.Pool, error) {
-	pool, err := pgxpool.New(ctx, url)
+	config, err := poolConfig(url)
 	if err != nil {
 		return nil, fmt.Errorf("parse DATABASE_URL: %w", err)
+	}
+	pool, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		return nil, fmt.Errorf("open database pool: %w", err)
 	}
 	deadline := time.Now().Add(60 * time.Second)
 	for {
