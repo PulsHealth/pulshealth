@@ -128,7 +128,9 @@ What to keep when changing it:
   record on the phone: Android can be set to delete old data by itself.
 - **A deletion doesn't say which day it was on**, so the last 30 days are summed
   again at once and all days within a day. An empty day clears its total on the
-  server only where empty can't mean "not allowed to read".
+  server only where empty can't mean "not allowed to read". Health Connect counts
+  only apps that someone allowed to write on its own screen; after `pm grant`
+  alone every total is empty.
 - **Another app's workout map can be read only while ours is open**, and only if
   the person allowed it. Such workouts wait in `waiting_route`.
 - **One upload at a time**, for all of the app: `SyncController` owns the engine,
