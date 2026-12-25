@@ -67,6 +67,7 @@ def fill() -> None:
             r["end"] += shift
             r["readings"] = [[f, s + shift, e + shift, v] for f, s, e, v in r["readings"]]
             records.append(r)
+    clear_app()
 
 
 def midnight(days_ago: int) -> int:
