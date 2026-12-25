@@ -1,4 +1,6 @@
-# Demo packs are derived from a real person's history: never commit one.
+# Demo packs can be derived from a real person's history: never commit one.
 *.json.gz
 *.json
+# Streets and trails, and their heights: public map data.
+!routes.json
 __pycache__/

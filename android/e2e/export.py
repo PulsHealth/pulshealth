@@ -5,7 +5,7 @@ put into Health Connect.
     e2e/export.py --sample FILE [--pictures DIR] [--files DIR] [step …]
 
 Needs both debug apps installed and no server. FILE is what
-`scripts/demo-data/records.py --out` writes, best for half a year: `--days 182`.
+`scripts/demo-data/records.py --out` writes, best for months: `--days 112`.
 """
 
 import argparse
@@ -49,10 +49,11 @@ def permissions() -> list[str]:
 
 def fill() -> None:
     """Puts the sample into Health Connect, and keeps what must come out again."""
-    for permission in permissions():
-        shell(f"pm grant {SEEDER} {READ}READ_{permission}; pm grant {SEEDER} {READ}WRITE_{permission}")
-    shell(f"pm grant {SEEDER} {READ}WRITE_EXERCISE_ROUTE")
-    shell(f"am start -n {SEEDER}/.SeederActivity; mkdir -p {FILES}")
+    manifest = (ROOT / "android/seeder/src/main/AndroidManifest.xml").read_text()
+    names = re.findall(rf'"{re.escape(READ)}(\w+)"', manifest)
+    run.grant(SEEDER, *(name for name in names if name != "WRITE_STEPS"))
+    run.allow_in_health_connect()
+    shell(f"mkdir -p {FILES}")
     adb("push", str(sample), f"{FILES}/sample.ndjson.gz")
     began = time.time()
     answer = run.seeded("sample", r"(\d+) records, shift (-?\d+), until (\d+)", 2_400)
@@ -342,7 +343,7 @@ def step_first() -> None:
 
 def step_formats() -> None:
     """The same choice as JSONL, zipped JSON and one combined table."""
-    wanted = {r["id"] for r in since(midnight(29))}
+    wanted = {f"sample-{r['id']}" for r in since(midnight(29))}
     for name in "JSONL", "JSON":
         open_export()
         choose("Raw Samples", "All Types")

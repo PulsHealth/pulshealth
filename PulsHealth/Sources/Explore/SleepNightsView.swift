@@ -140,19 +140,19 @@ extension ExploreFixtures {
     /// in the oldest weeks, nights from an iPhone that knew only time in bed.
     static var nights: [SleepNight] {
         (0..<ExploreModel.lookbackDays).reversed().flatMap { offset -> [SleepNight] in
-            guard offset % 9 != 4 else { return [] }
-            let wave = sin(Double(offset) * 0.9) + 0.6 * sin(Double(offset) * 2.3)
+            let sample = SampleYear.day(offset)
+            guard let bedtime = sample.bedtime else { return [] }
             let day = daysAgo(offset)
-            let asleep = (7.1 + 0.7 * wave) * 3_600
-            let awake = (0.4 - 0.12 * wave) * 3_600
-            let start = day.addingTimeInterval(-1.2 * 3_600)
+            let stages: [SleepNight.Stage: TimeInterval] = [
+                .deep: sample.deepMinutes * 60, .rem: sample.remMinutes * 60, .core: sample.coreMinutes * 60,
+                .awake: sample.awakeMinutes * 60,
+            ]
+            let length = stages.values.reduce(0, +)
+            let start = day.addingTimeInterval(bedtime * 60)
             let night = SleepNight(
-                day: day, start: start, end: start.addingTimeInterval(asleep + awake), inBed: asleep + awake,
-                stages: offset > 330 ? [:] : [
-                    .deep: asleep * (0.14 - 0.02 * wave), .rem: asleep * (0.23 + 0.02 * wave),
-                    .core: asleep * 0.63, .awake: awake,
-                ])
-            guard offset % 11 == 3 else { return [night] }
+                day: day, start: start, end: start.addingTimeInterval(length), inBed: length,
+                stages: offset > 330 ? [:] : stages)
+            guard SampleYear.wander(offset, "naps") > 1.4 else { return [night] }
             let nap = day.addingTimeInterval(14 * 3_600)
             return [night, SleepNight(
                 day: day, start: nap, end: nap.addingTimeInterval(2_400), inBed: 0, stages: [.core: 2_400])]

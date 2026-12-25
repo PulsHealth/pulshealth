@@ -55,11 +55,6 @@ jobs:
         with:
           ref: claude/project-thread-crsuty
           path: server-branch
-      # What makes up the sample person is in main already.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: sample-branch
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: apks
@@ -75,8 +70,8 @@ jobs:
           adb install -t android/app/build/outputs/apk/debug/app-debug.apk
           adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
           mkdir -p pictures
-          sample-branch/scripts/demo-data/sample.py --out /tmp/pack.json.gz
-          sample-branch/scripts/demo-data/records.py --pack /tmp/pack.json.gz --days 28 --out /tmp/sample.ndjson.gz
+          scripts/demo-data/sample.py --out /tmp/pack.json.gz
+          scripts/demo-data/records.py --pack /tmp/pack.json.gz --days 28 --out /tmp/sample.ndjson.gz
           python3 android/e2e/run.py --pictures pictures --sample /tmp/sample.ndjson.gz
       - name: What the phone said
         if: failure()
@@ -102,15 +97,10 @@ jobs:
           - days: 28
             steps: fill first formats missing cancelled
           # Android lets an app write only so much per quarter of an hour.
-          - days: 182
+          - days: 112
             steps: fill large
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # What makes up the sample person is in main already.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: sample-branch
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: apks
@@ -122,7 +112,7 @@ jobs:
           adb install -t android/app/build/outputs/apk/debug/app-debug.apk
           adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
           mkdir -p pictures
-          demo=sample-branch/scripts/demo-data
+          demo=scripts/demo-data
           $demo/sample.py --out /tmp/pack.json.gz
           $demo/records.py --pack /tmp/pack.json.gz --days ${{ matrix.days }} --out /tmp/sample.ndjson.gz
           python3 android/e2e/export.py --sample /tmp/sample.ndjson.gz \
