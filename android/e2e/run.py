@@ -551,6 +551,35 @@ def scroll_to(pattern: str) -> None:
         time.sleep(1)
 
 
+def step_explore() -> None:
+    """The charts, from what the phone's own Health Connect answers."""
+    open_app()
+    tap("Explore")
+    tap("Body")
+    tap("Weight")
+    wait_for("Usually every", 60)
+    for text in ("Daily average", "Average", "Range", "Median"):
+        wait_for(text)
+    if find("Health Connect didn.t answer.*", screen()):
+        raise SystemExit("a chart could not be read")
+    picture("15-weight")
+    tap("1 year")
+    wait_for("Weekly average", 60)
+    picture("16-weight-year")
+    shell("input keyevent BACK")
+    tap("Workouts")
+    if not find("Time per week", screen()):
+        # The category opens in place first when it holds more than workouts.
+        time.sleep(1)
+        shell("input swipe 500 1700 500 1300 300")
+        row = [node for node in screen() if node["text"] == "Workouts"][-1]
+        left, top, right, bottom = map(int, re.findall(r"\d+", row["bounds"]))
+        shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
+    wait_for("Recent workouts", 60)
+    picture("17-workouts")
+    shell("input keyevent BACK")
+
+
 def step_pro() -> None:
     open_app()
     tap("Settings")
@@ -606,7 +635,7 @@ def step_background() -> None:
     compare(maps=True)
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "pro", "types", "sample", "background", "sheet"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

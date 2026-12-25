@@ -91,6 +91,20 @@ class LinksTest {
     }
 
     @Test
+    fun `a day's total is sent only along with the records`() {
+        fun leftOut(link: String) = when (val it = valid(link)) {
+            is Link.Setup -> it.request
+            is Link.Once -> it.request
+            else -> throw AssertionError(link)
+        }.unavailable
+        val steps = "HKQuantityTypeIdentifierStepCount"
+        assertEquals(0, leftOut("puls://pair?$base&types=$steps&daily=$steps"))
+        assertEquals(1, leftOut("puls://pair?$base&types=HKQuantityTypeIdentifierBodyMass&daily=$steps"))
+        assertEquals(1, leftOut("puls://pair?$base&types=HKQuantityTypeIdentifierBodyMass&daily=HKQuantityTypeIdentifierBodyMass"))
+        assertEquals(1, leftOut("puls://once?$base&types=$steps&daily=$steps"))
+    }
+
+    @Test
     fun `a one-time link has whole days that are over`() {
         val today = LocalDate.of(2026, 3, 30)
         // The clocks change on March 29 there, so that day has 23 hours.

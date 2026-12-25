@@ -103,7 +103,7 @@ sealed interface Link {
                 is CodeResult.Valid -> result.code
                 is CodeResult.Invalid -> return Result.Invalid(result.failure)
             }
-            val request = request(values, offered)
+            val request = request(values, offered, dayTotals = host == "pair")
             if (host == "pair") return Result.Valid(if (request == null) Pair(code) else Setup(code, request))
 
             // A date that can't be read must not quietly become another one.
@@ -137,20 +137,23 @@ sealed interface Link {
             return CodeResult.Valid(PairingCode(address, token, userID))
         }
 
-        /** Null when the link names no data at all. */
-        private fun request(values: Map<String, String>, offered: Collection<RecordType>): LinkRequest? {
+        /** Null when the link names no data at all. [dayTotals]: they go along with the records of a type. */
+        private fun request(values: Map<String, String>, offered: Collection<RecordType>, dayTotals: Boolean): LinkRequest? {
             fun entries(name: String) =
                 values[name].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
             val wanted = entries("types")
-            // One value a day, and the other aggregates, can't be sent from Android yet.
-            val aggregates = entries("daily") + entries("aggregates")
-            if (wanted.isEmpty() && aggregates.isEmpty()) return null
+            val daily = entries("daily")
+            val aggregates = entries("aggregates")
+            if (wanted.isEmpty() && daily.isEmpty() && aggregates.isEmpty()) return null
             val found = wanted.associateWith { name -> offered.filter { it.holds(name) } }
             val types = offered.filterTo(LinkedHashSet()) { type -> found.values.any { type in it } }
+            // A day's total comes only with the type's records. Those are never sent
+            // because a link asked for the total alone: that is more than it says.
+            val sentDaily = daily.count { name -> dayTotals && types.any { it.totalField != null && it.holds(name) } }
             return LinkRequest(
                 types = types,
                 maps = RecordType.WORKOUT in types && entries("workouts").any { it.lowercase() == "routes" },
-                unavailable = found.count { it.value.isEmpty() } + aggregates.size,
+                unavailable = found.count { it.value.isEmpty() } + (daily.size - sentDaily) + aggregates.size,
                 name = oneLine(values["name"], 60),
                 message = oneLine(values["message"], 300),
             )
