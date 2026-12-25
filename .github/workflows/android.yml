@@ -33,20 +33,27 @@ jobs:
       # The JDK and the Android SDK are part of GitHub's image; Gradle fetches
       # the platform it needs.
       - name: Test, lint and build
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --console=plain :core:test :sync:testDebugUnitTest :app:testDebugUnitTest lintDebug assembleDebug :app:assembleRelease
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --console=plain :core:test :sync:testDebugUnitTest :app:testDebugUnitTest lintDebug assembleDebug :app:assembleRelease :app:assembleShrunk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apks
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/shrunk/app-shrunk.apk
             android/seeder/build/outputs/apk/debug/seeder-debug.apk
           retention-days: 7
 
   emulator:
-    name: App against a real server
+    name: App against a real server, Android ${{ matrix.android }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { android: 16, api: 36 }
+          - { android: 14, api: 34 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The server's side lives on its own branch until the app is released.
@@ -62,12 +69,12 @@ jobs:
       - name: Start the server
         run: server-branch/scripts/bootstrap.sh --build --no-qr > /dev/null
       - name: Start the emulator
-        run: android/e2e/start-emulator.sh
+        run: android/e2e/start-emulator.sh ${{ matrix.api }}
       - name: Run the app
         run: |
           set -a; . server-branch/server/.env; set +a
           echo "::add-mask::$PULS_TOKEN"
-          adb install -t android/app/build/outputs/apk/debug/app-debug.apk
+          adb install -t android/app/build/outputs/apk/shrunk/app-shrunk.apk
           adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
           mkdir -p pictures
           scripts/demo-data/sample.py --out /tmp/pack.json.gz
@@ -81,7 +88,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pictures
+          name: pictures-${{ matrix.api }}
           path: pictures
           retention-days: 7
 
@@ -110,7 +117,7 @@ jobs:
         env:
           E2E_WEBSITE: /tmp/website
         run: |
-          set -a; . <(grep -E '^PULS_(API_)?TOKEN=' server-branch/server/.env); set +a
+          set -a; . server-branch/server/.env; set +a
           echo "::add-mask::$PULS_TOKEN"
           adb install -t android/app/build/outputs/apk/debug/app-debug.apk
           adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Starts an Android 16 emulator on GitHub's Linux machine and waits until it is up.
+# Starts an emulator on GitHub's Linux machine and waits until it is up.
+#
+#   start-emulator.sh [API level, 36 without one]
 set -euo pipefail
-image='system-images;android-36;google_apis;x86_64'
+image="system-images;android-${1:-36};google_apis;x86_64"
 
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
 sudo udevadm control --reload-rules

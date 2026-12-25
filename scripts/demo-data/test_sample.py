@@ -70,6 +70,15 @@ class SampleTests(unittest.TestCase):
         for r in nights:
             self.assertTrue(all(a[2] <= b[1] for a, b in zip(r["readings"], r["readings"][1:])))
 
+    def test_no_stages_overlap_when_clocks_change(self):
+        tl = load.Timeline(PACK, "America/New_York", None)
+        spring = tl.midnight_ms(dt.date(2026, 3, 1)), tl.midnight_ms(dt.date(2026, 3, 15))
+        lines, _, _ = records.convert(PACK, tl, *spring)
+        nights = [line["record"] for line in lines if line["record"]["type"] == "SleepSessionRecord"]
+        self.assertGreaterEqual(len(nights), 13)
+        for r in nights:
+            self.assertTrue(all(a[2] <= b[1] for a, b in zip(r["readings"], r["readings"][1:])), r["start"])
+
 
 if __name__ == "__main__":
     unittest.main()

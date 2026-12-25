@@ -155,6 +155,7 @@ refuse "with different content" postgres "$work/edited"
 eq "$(sql postgres 'SELECT puls_time_zone()')" "Europe/Berlin" "puls_time_zone()"
 sql postgres 'SELECT count(*) FROM metric_daily' >/dev/null
 sql postgres "$(cat "$here/test-account-time-zones.sql")" >/dev/null
+sql postgres "$(cat "$here/test-heart-rate-by-time.sql")" >/dev/null
 sql postgres "$(cat "$here/test-account-profile.sql")" >/dev/null
 [[ $(sql postgres 'SELECT count(*) FROM category_labels') -gt 0 ]] || fail "category_labels is empty"
 eq "$(sql postgres "SELECT string_agg(rolname, ',' ORDER BY rolname) FROM pg_roles WHERE rolname IN ('grafana','api_reader','ingest')")" \
@@ -178,6 +179,7 @@ sql c_no_web "DROP TABLE schema_migrations"
 TEST_WEB_DB_PASSWORD='' expect "baseline complete: $sqls file(s) recorded" c_no_web "$real" baseline
 TEST_WEB_DB_PASSWORD='' expect "0 applied, $reruns rerun, $((sqls - reruns)) skipped, $shs script(s) ran" c_no_web "$real"
 sql c_no_web "$(cat "$here/test-account-time-zones.sql")" >/dev/null
+sql c_no_web "$(cat "$here/test-heart-rate-by-time.sql")" >/dev/null
 sql c_no_web "$(cat "$here/tests/recording_quality.sql")" >/dev/null
 endgroup
 
