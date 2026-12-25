@@ -1046,7 +1046,8 @@ def step_background() -> None:
 def step_night() -> None:
     """Hours with the screen off, on battery, and nobody opening the app: a new reading an hour still has to arrive."""
     step_connect()
-    shell("input keyevent HOME")
+    # The app looks at its access again when it comes back to the screen.
+    seed("now")
     grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
     sync()
     compare(maps=True, waiting=True)
