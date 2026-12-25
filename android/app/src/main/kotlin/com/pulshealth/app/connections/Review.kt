@@ -34,7 +34,9 @@ class Review(val link: Link) {
     val server = link.code.serverURL.substringAfter("://")
 
     /** What the person leaves on. */
-    var types by mutableStateOf(request.types)
+    var types by mutableStateOf(request.all)
+    private val records get() = request.types intersect types
+    private val aggregates get() = request.aggregates.filterTo(LinkedHashSet()) { series -> types.any { it.wire == series.type } }
     var maps by mutableStateOf(request.maps)
     val sendsMaps get() = maps && RecordType.WORKOUT in types
 
@@ -71,7 +73,7 @@ class Review(val link: Link) {
     fun connect(app: PulsHealthApp, onConnected: (Long) -> Unit) {
         phase = Phase.Working
         job = app.mainScope.launch {
-            when (val result = app.sync.connect(link.code, types, sendsMaps, from)) {
+            when (val result = app.sync.connect(link.code, records, sendsMaps, from, aggregates)) {
                 is SyncController.Connection.Failed -> phase = Phase.Failed(result.problem)
                 is SyncController.Connection.Made -> {
                     app.scope.launch { app.sync.sync(SyncReason.MANUAL, only = result.server) }

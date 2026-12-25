@@ -13,6 +13,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.pulshealth.core.FileRequest
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HistoryPage
 import com.pulshealth.core.RecordType
@@ -74,13 +75,16 @@ class Exporter(
         zipped: Boolean,
         /** The one map just allowed, when Android was not told to allow all of them. */
         allowed: WorkoutRoute?,
+        /** The request that the files are for. They then have a folder of their own. */
+        answer: FileRequest.Answer? = null,
         onProgress: (ExportProgress) -> Unit,
     ): ExportResult = withContext(Dispatchers.IO) {
-        deleteFiles(context)
-        val directory = File(folder(context), UUID.randomUUID().toString()).apply { mkdirs() }
+        val folder = if (answer == null) Folder.EXPORTS else Folder.REQUESTS
+        deleteFiles(context, folder)
+        val directory = File(folder.of(context), UUID.randomUUID().toString()).apply { mkdirs() }
         val names = HashMap<String, String>()
         val result = ExportRun(
-            HealthConnectExportSource(context, onScreen, allowed), query, ExportFiles(directory, format, csv, zipped, clientVersion),
+            HealthConnectExportSource(context, onScreen, allowed), query, ExportFiles(directory, format, csv, zipped, clientVersion, answer),
             appName = { names.getOrPut(it) { appName(it) } }, onProgress = onProgress,
         ).run()
         CleanUp.schedule(context)
@@ -97,7 +101,7 @@ class Exporter(
     /** For an export that is shared and then forgotten. */
     class CleanUp(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
         override suspend fun doWork(): Result {
-            deleteFiles(applicationContext, unusedFor = HOUR)
+            deleteOldFiles(applicationContext)
             return Result.success()
         }
 
@@ -109,24 +113,30 @@ class Exporter(
         }
     }
 
+    /** The only folders other apps can be given files from (`res/xml/export_paths.xml`). */
+    enum class Folder(private val path: String) {
+        EXPORTS("exports"),
+        REQUESTS("requests"),
+        ;
+
+        fun of(context: Context) = File(context.cacheDir, path)
+    }
+
     companion object {
         private const val HOUR = 3_600_000L
-
-        /** The only folder other apps can be given files from (`res/xml/export_paths.xml`). */
-        private fun folder(context: Context) = File(context.cacheDir, "exports")
 
         /**
          * For when the app starts. Android does not say when another app has
          * finished taking a file, and starts this app again to hand it one, so
          * files of the last hour stay.
          */
-        fun deleteOldFiles(context: Context) = deleteFiles(context, unusedFor = HOUR)
+        fun deleteOldFiles(context: Context) = Folder.entries.forEach { deleteFiles(context, it, unusedFor = HOUR) }
 
-        fun deleteFiles(context: Context) = deleteFiles(context, unusedFor = 0)
+        fun deleteFiles(context: Context, folder: Folder) = deleteFiles(context, folder, unusedFor = 0)
 
-        private fun deleteFiles(context: Context, unusedFor: Long) {
+        private fun deleteFiles(context: Context, folder: Folder, unusedFor: Long) {
             val now = System.currentTimeMillis()
-            folder(context).listFiles().orEmpty().filter { now - it.lastModified() >= unusedFor }.forEach { it.deleteRecursively() }
+            folder.of(context).listFiles().orEmpty().filter { now - it.lastModified() >= unusedFor }.forEach { it.deleteRecursively() }
         }
     }
 }

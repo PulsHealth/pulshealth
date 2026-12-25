@@ -43,6 +43,7 @@ import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.access.PRIVACY_POLICY
 import com.pulshealth.app.access.rememberHealthAccess
+import com.pulshealth.app.export.Amount
 import com.pulshealth.app.types.TypeIcon
 import com.pulshealth.app.types.category
 import com.pulshealth.app.types.icon
@@ -53,7 +54,10 @@ import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.Link
+import com.pulshealth.core.LinkRequest
 import com.pulshealth.core.RecordType
+import com.pulshealth.core.export.AggregateFunction
+import com.pulshealth.core.export.AggregateUnit
 import com.pulshealth.sync.SyncProblem
 import com.pulshealth.sync.SyncState
 import java.text.NumberFormat
@@ -106,13 +110,7 @@ private fun ColumnScope.Asking(
     val request = review.request
     var showsDetails by rememberSaveable { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SelectionContainer { Text(review.server, style = MaterialTheme.typography.titleMedium) }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_warning), null, tint = Color(0xFFFF9500))
-            Text(stringResource(R.string.not_verified), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
+    Unverified(review.server)
     Text(
         when {
             request.name == null -> stringResource(if (once) R.string.copy_title else R.string.setup_title)
@@ -124,15 +122,15 @@ private fun ColumnScope.Asking(
     for (notice in notices(state, review)) Text(notice)
 
     Group(stringResource(R.string.request_asks)) {
-        if (request.types.isEmpty()) Item(stringResource(R.string.request_nothing))
-        request.types.forEachIndexed { index, type ->
+        if (request.all.isEmpty()) Item(stringResource(R.string.request_nothing))
+        request.all.forEachIndexed { index, type ->
             if (index > 0) Line()
-            Choice(stringResource(type.label), type.icon, type.category.color, type in review.types, !busy) {
+            TypeChoice(stringResource(type.label), type.icon, type.category.color, type in review.types, !busy, asked(request, type)) {
                 review.types = if (it) review.types + type else review.types - type
             }
             if (type == RecordType.WORKOUT && request.maps && type in review.types) {
                 Line()
-                Choice(stringResource(R.string.access_maps), R.drawable.ic_map, type.category.color, review.maps, !busy) { review.maps = it }
+                TypeChoice(stringResource(R.string.access_maps), R.drawable.ic_map, type.category.color, review.maps, !busy) { review.maps = it }
             }
         }
     }
@@ -169,19 +167,47 @@ private fun ColumnScope.Asking(
     if (showsDetails) Details(once, new = once || existing(state, review) == null) { showsDetails = false }
 }
 
+/** "Every record, daily average": what is asked of one type, when it is more or other than its records. */
 @Composable
-private fun Choice(
+private fun asked(request: LinkRequest, type: RecordType): String? = parts(
+    records = type in request.types,
+    values = request.aggregates.filter { it.type == type.wire }.map { it.function to it.unit },
+)
+
+@Composable
+internal fun parts(records: Boolean, values: List<Pair<AggregateFunction, AggregateUnit>>): String? {
+    if (values.isEmpty()) return null
+    val names = values.distinct().map { (function, unit) ->
+        Amount.entries.find { it.function == function && it.unit == unit }?.let { stringResource(it.label) } ?: "${function.wire} · ${unit.wire}"
+    }
+    return ((if (records) listOf(stringResource(R.string.file_every)) else emptyList()) + names).joinToString(", ")
+}
+
+/** Who would get the data. Anyone can write a link, and none is checked. */
+@Composable
+internal fun Unverified(server: String) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    SelectionContainer { Text(server, style = MaterialTheme.typography.titleMedium) }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.ic_warning), null, tint = Color(0xFFFF9500))
+        Text(stringResource(R.string.not_verified), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+internal fun TypeChoice(
     title: String,
     @DrawableRes icon: Int,
     color: Color,
     on: Boolean,
     enabled: Boolean,
+    detail: String? = null,
     onChange: (Boolean) -> Unit,
 ) = Item(
     title,
     Modifier.toggleable(on, enabled, Role.Switch, onValueChange = onChange),
     trailing = { Switch(on, onCheckedChange = null, Modifier.padding(end = 12.dp), enabled = enabled) },
     leading = { TypeIcon(icon, color, size = 28.dp) },
+    detail = detail,
 )
 
 @Composable

@@ -25,7 +25,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import com.pulshealth.app.connections.ConnectForm
+import com.pulshealth.app.connections.FILE_REQUEST
 import com.pulshealth.app.connections.REQUEST
+import com.pulshealth.app.requests.JOIN
 import com.pulshealth.app.connections.connections
 import com.pulshealth.app.explore.explore
 import com.pulshealth.app.export.export
@@ -69,7 +71,7 @@ fun App(app: PulsHealthApp, form: ConnectForm, page: String?, onPageOpened: () -
                             // Again on the same tab: back to its first page. A link's
                             // request stays until it is answered or closed.
                             if (!selected) nav.open(tab)
-                            else if (current?.destination?.route != REQUEST) nav.popBackStack(tab.home, inclusive = false)
+                            else if (current?.destination?.route !in setOf(REQUEST, FILE_REQUEST, JOIN)) nav.popBackStack(tab.home, inclusive = false)
                         },
                         icon = { Icon(painterResource(tab.icon), null) },
                         label = { Text(stringResource(tab.label)) },

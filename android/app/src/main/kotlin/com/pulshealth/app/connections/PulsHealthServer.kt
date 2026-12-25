@@ -39,7 +39,7 @@ import java.net.URI
  */
 object PulsHealthServer {
     private const val DOMAIN = "pulshealth.com"
-    private const val SITE = "https://app.$DOMAIN"
+    const val SITE = "https://app.$DOMAIN"
     const val CONNECT = "$SITE/connect/android"
     const val SIGN_UP = "$SITE/signup"
     const val ACCOUNT = "$SITE/account"

@@ -1,5 +1,8 @@
 package com.pulshealth.core
 
+import com.pulshealth.core.export.AggregateFunction
+import com.pulshealth.core.export.AggregateSeries
+import com.pulshealth.core.export.AggregateUnit
 import com.pulshealth.core.Link.Failure
 import com.pulshealth.core.ServerAddress.Reason
 import java.time.Instant
@@ -79,7 +82,10 @@ class LinksTest {
         val items = "$base&types=HKQuantityTypeIdentifierBodyMass,HKWorkoutTypeIdentifier,HKNothing," +
             "&daily=HKQuantityTypeIdentifierStepCount&workouts=enhanced,Routes&name=Sam%0A%E2%80%AE%20B&message=%20"
         val expected = Link.Setup(
-            code, LinkRequest(setOf(RecordType.WEIGHT, RecordType.WORKOUT), maps = true, unavailable = 2, "Sam B", null),
+            code, LinkRequest(
+                setOf(RecordType.WEIGHT, RecordType.WORKOUT), maps = true, unavailable = 1, "Sam B", null,
+                setOf(AggregateSeries("StepsRecord", "count", AggregateFunction.SUM, AggregateUnit.DAY)),
+            ),
         )
         assertEquals(expected, valid("puls://pair?$items"))
         assertEquals(expected, valid(" https://pulshealth.com/setup/#$items\n"))
@@ -91,16 +97,27 @@ class LinksTest {
     }
 
     @Test
-    fun `a day's total is sent only along with the records`() {
-        fun leftOut(link: String) = when (val it = valid(link)) {
+    fun `values are worked out, and never bring the records along`() {
+        fun asked(link: String) = when (val it = valid(link)) {
             is Link.Setup -> it.request
             is Link.Once -> it.request
             else -> throw AssertionError(link)
-        }.unavailable
+        }
+        fun leftOut(link: String) = asked(link).unavailable
         val steps = "HKQuantityTypeIdentifierStepCount"
         assertEquals(0, leftOut("puls://pair?$base&types=$steps&daily=$steps"))
-        assertEquals(1, leftOut("puls://pair?$base&types=HKQuantityTypeIdentifierBodyMass&daily=$steps"))
-        assertEquals(1, leftOut("puls://pair?$base&types=HKQuantityTypeIdentifierBodyMass&daily=HKQuantityTypeIdentifierBodyMass"))
+        assertEquals(emptySet<AggregateSeries>(), asked("puls://pair?$base&types=$steps&daily=$steps").aggregates)
+        val weight = asked("puls://pair?$base&daily=HKQuantityTypeIdentifierBodyMass&aggregates=$steps:sum:week,$steps:sum:week:watch,$steps:max:hour,no")
+        assertEquals(3, weight.unavailable)
+        assertEquals(emptySet<RecordType>(), weight.types)
+        assertEquals(setOf(RecordType.STEPS, RecordType.WEIGHT), weight.all)
+        assertEquals(
+            setOf(
+                AggregateSeries("WeightRecord", "weight", AggregateFunction.AVERAGE, AggregateUnit.DAY),
+                AggregateSeries("StepsRecord", "count", AggregateFunction.SUM, AggregateUnit.WEEK),
+            ),
+            weight.aggregates,
+        )
         assertEquals(1, leftOut("puls://once?$base&types=$steps&daily=$steps"))
     }
 

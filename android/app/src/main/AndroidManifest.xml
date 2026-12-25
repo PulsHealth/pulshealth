@@ -52,6 +52,11 @@
                 <data android:scheme="puls" />
                 <data android:host="pair" />
                 <data android:host="once" />
+                <data android:host="request" />
+                <data android:host="join" />
+                <data android:host="fix" />
+                <data android:host="collection" />
+                <data android:host="account" />
             </intent-filter>
             <!-- The same links as web pages. Android asks pulshealth.com whether
                  they are this app's (site/scripts/app-links.ts); without a yes
@@ -64,6 +69,16 @@
                 <data android:host="pulshealth.com" />
                 <data android:pathPrefix="/setup" />
                 <data android:pathPrefix="/once" />
+            </intent-filter>
+            <!-- A business's invitation and a request for data, which app.pulshealth.com answers for in the same way. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="app.pulshealth.com" />
+                <data android:pathPrefix="/join/" />
+                <data android:pathPrefix="/collect/" />
             </intent-filter>
         </activity>
 

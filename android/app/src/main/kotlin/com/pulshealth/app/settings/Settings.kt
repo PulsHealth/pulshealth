@@ -19,7 +19,10 @@ import com.pulshealth.app.R
 import com.pulshealth.app.Tab
 import com.pulshealth.app.connections.HistoryScreen
 import com.pulshealth.app.connections.PulsHealthServer
+import com.pulshealth.app.connections.YOUR_SERVER
 import com.pulshealth.app.connections.openPage
+import com.pulshealth.app.open
+import com.pulshealth.app.requests.ask
 import com.pulshealth.app.reminders.RemindersScreen
 import com.pulshealth.app.types.TypeIcon
 import com.pulshealth.app.ui.Group
@@ -31,6 +34,7 @@ import kotlinx.coroutines.launch
 
 const val PRO = "settings/pro"
 const val PRIVACY = "settings/privacy"
+private const val ASK = "settings/ask"
 private const val PROFILE = "settings/profile"
 private const val HISTORY = "settings/connection-history"
 private const val REMINDERS = "settings/reminders"
@@ -41,7 +45,14 @@ private const val REPORT = "$REPOSITORY/issues/new/choose"
 
 /** The pages of the Settings tab. Every route starts with `settings/`. */
 fun NavGraphBuilder.settings(app: PulsHealthApp, nav: NavHostController, onIntroduction: () -> Unit) {
-    composable(Tab.SETTINGS.home) { SettingsScreen(nav::navigate, onIntroduction) }
+    composable(Tab.SETTINGS.home) { 
+        val signOut = { app.scope.launch { app.signOut() }; Unit }
+        SettingsScreen(nav::navigate, onIntroduction, signOut.takeIf { app.account.session != null })
+    }
+    ask(app, nav, ASK, onServer = {
+        nav.open(Tab.CONNECTIONS)
+        nav.navigate(YOUR_SERVER)
+    })
     composable(PRO) { ProScreen(onBack = nav::popBackStack) }
     composable(PROFILE) {
         val state by app.sync.state.collectAsState()
@@ -65,11 +76,13 @@ fun NavGraphBuilder.settings(app: PulsHealthApp, nav: NavHostController, onIntro
 
 /** The iPhone's order and colours. */
 @Composable
-internal fun SettingsScreen(onOpen: (String) -> Unit, onIntroduction: () -> Unit) {
+internal fun SettingsScreen(onOpen: (String) -> Unit, onIntroduction: () -> Unit, onSignOut: (() -> Unit)? = null) {
     val context = LocalContext.current
     Screen(stringResource(R.string.tab_settings)) {
         Group { Row(R.string.pro, R.drawable.ic_auto_awesome, BLUE, value = freeText()) { onOpen(PRO) } }
         Group {
+            Row(R.string.ask_title, R.drawable.ic_person_add, GREEN) { onOpen(ASK) }
+            Line()
             Row(R.string.profile, R.drawable.ic_person, BLUE) { onOpen(PROFILE) }
             Line()
             Row(R.string.connection_history, R.drawable.ic_history, PURPLE) { onOpen(HISTORY) }
@@ -80,6 +93,10 @@ internal fun SettingsScreen(onOpen: (String) -> Unit, onIntroduction: () -> Unit
             Item(stringResource(R.string.account_manage), onClick = { context.openPage(PulsHealthServer.ACCOUNT) })
             Line()
             Item(stringResource(R.string.account_delete), onClick = { context.openPage(PulsHealthServer.DELETE_ACCOUNT) })
+            if (onSignOut != null) {
+                Line()
+                Item(stringResource(R.string.sign_out), onClick = onSignOut)
+            }
         }
         Group {
             Row(R.string.help, R.drawable.ic_help, BLUE, isWebPage = true) { context.openPage(HELP) }

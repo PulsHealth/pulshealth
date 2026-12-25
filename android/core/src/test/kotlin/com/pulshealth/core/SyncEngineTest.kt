@@ -1,7 +1,11 @@
 package com.pulshealth.core
 
+import com.pulshealth.core.export.AggregateUnit
+import com.pulshealth.core.export.BucketGrid
+import com.pulshealth.core.export.ExportSource
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import kotlinx.coroutines.test.runTest
@@ -15,7 +19,7 @@ private const val WEIGHT = "WeightRecord"
 private const val WORKOUT = SyncEngine.WORKOUT
 
 /** Health Connect in memory: records that can be edited, and a log of changes. */
-private class FakeSource(private val pageSize: Int = 10) : RecordSource {
+internal class FakeSource(private val pageSize: Int = 10) : RecordSource {
     val records = linkedMapOf<String, SourceRecord>()
     private val log = mutableListOf<Pair<String, String>>() // type to ID
     private val typeOf = mutableMapOf<String, String>()
@@ -86,8 +90,23 @@ private class FakeSource(private val pageSize: Int = 10) : RecordSource {
     override suspend fun route(recordID: String) = records[recordID]?.route ?: RouteAnswer.RecordGone
 }
 
+/** What an export reads, from the same records. Sums are the day's, added up. */
+internal class FakeExport(private val phone: FakeSource) : ExportSource {
+    private fun records(type: String) = phone.records.values.filter { it.record.type == type }.sortedBy { it.record.start }
+
+    override suspend fun access() = phone.access
+    override suspend fun page(type: String, start: Long?, end: Long, pageToken: String?, pageSize: Int) =
+        HistoryPage(records(type).filter { it.record.start < end && it.record.start >= (start ?: 0) }.take(pageSize), null)
+    override suspend fun route(recordID: String) = RouteAnswer.None
+    override suspend fun sums(type: String, field: String, unit: AggregateUnit, start: Long, end: Long): Map<Long, Double> {
+        val grid = BucketGrid(unit, ZoneId.systemDefault())
+        return records(type).map { it.record }.filter { it.start in start until end }.groupBy { grid.floor(it.start) }
+            .mapValues { (_, all) -> all.sumOf { (it.readings[0].value as ReadingValue.Number).value } }
+    }
+}
+
 /** Follows the server's rules in docs/protocol/records.md, section 3. */
-private class FakeServer : RecordsServer {
+internal class FakeServer : RecordsServer {
     val stored = mutableMapOf<String, HealthRecord>()
     val routes = mutableMapOf<String, WorkoutRoute>()
     val totals = sortedMapOf<LocalDate, Double>()

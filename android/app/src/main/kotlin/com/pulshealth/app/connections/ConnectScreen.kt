@@ -35,6 +35,11 @@ import androidx.lifecycle.viewModelScope
 import com.pulshealth.app.BuildConfig
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
+import com.pulshealth.app.requests.COLLECT
+import com.pulshealth.app.requests.FileAnswer
+import com.pulshealth.app.requests.JOIN
+import com.pulshealth.app.requests.Joining
+import com.pulshealth.app.requests.SharingReview
 import com.pulshealth.app.types.commonTypes
 import com.pulshealth.app.types.label
 import com.pulshealth.app.types.rememberOfferedTypes
@@ -42,18 +47,18 @@ import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.core.FileRequest
 import com.pulshealth.core.Link
+import com.pulshealth.core.member.InvitationLink
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
+import com.pulshealth.core.sharing.SharedLink
 import com.pulshealth.sync.HealthConnectSource
 import com.pulshealth.sync.Server
 import com.pulshealth.sync.SyncController
 import java.net.URI
 import kotlinx.coroutines.launch
-
-/** The one user of a server that has no others, in every PulsHealth server and app. */
-private const val DEFAULT_USER = "5ea4d000-0000-4000-8000-000000000001"
 
 /**
  * The form, which outlives a turned phone or a switch to dark. It is never saved
@@ -62,7 +67,7 @@ private const val DEFAULT_USER = "5ea4d000-0000-4000-8000-000000000001"
 class ConnectForm : ViewModel() {
     val address = TextFieldState()
     val token = TextFieldState()
-    val user = TextFieldState(DEFAULT_USER)
+    val user = TextFieldState(PairingCode.OWNER)
     var error by mutableStateOf<Int?>(null)
         private set
     var connecting by mutableStateOf(false)
@@ -101,7 +106,60 @@ class ConnectForm : ViewModel() {
      * Reads a link and says which page shows it. A pairing code fills in the
      * form; the other two are reviewed first, whichever way they came.
      */
-    fun open(app: PulsHealthApp, text: String): String? = when (
+    fun open(app: PulsHealthApp, text: String): String? =
+        openRequest(app, Link.addresses(text).find { InvitationLink.isFix(it) || InvitationLink.isOne(it) || FileRequest.isOne(it) || SharedLink.isOne(it) } ?: text)
+
+    private fun openRequest(app: PulsHealthApp, text: String): String? =
+        when {
+            InvitationLink.isFix(text) -> pageToFix(app.sync.state.value)
+            InvitationLink.isOne(text) -> openInvitation(app, text)
+            FileRequest.isOne(text) -> openFileRequest(app, text)
+            SharedLink.isOne(text) -> openSharing(app, text)
+            else -> openLink(app, text)
+        }
+
+    private fun openSharing(app: PulsHealthApp, text: String): String? = try {
+        val link = SharedLink.parse(text)!!
+        error = null
+        sharing?.close()
+        sharing = SharingReview(app, link)
+        COLLECT
+    } catch (_: SharedLink.Invalid) {
+        error = R.string.sharing_link_broken
+        null
+    }
+
+    private fun openInvitation(app: PulsHealthApp, text: String): String? = try {
+        InvitationLink.parse(text, local = BuildConfig.PLAIN_HTTP)!!.let {
+            error = null
+            joining = Joining(app, it)
+            JOIN
+        }
+    } catch (e: InvitationLink.Invalid) {
+        error = when (e.failure) {
+            InvitationLink.Failure.INCOMPLETE -> R.string.join_link_incomplete
+            InvitationLink.Failure.UNTRUSTED -> R.string.join_link_untrusted
+        }
+        null
+    }
+
+    private fun openFileRequest(app: PulsHealthApp, text: String): String? = try {
+        val request = FileRequest.parse(text, HealthConnectSource.offered(app))
+        error = null
+        fileAnswer?.close()
+        fileAnswer = FileAnswer(app, request)
+        FILE_REQUEST
+    } catch (e: FileRequest.Invalid) {
+        error = when (e.failure) {
+            FileRequest.Failure.NOT_A_LINK, FileRequest.Failure.DAMAGED -> R.string.file_request_broken
+            FileRequest.Failure.NEEDS_UPDATE -> R.string.file_request_update
+            FileRequest.Failure.EXPIRED -> R.string.file_request_expired
+            FileRequest.Failure.NOTHING_HERE -> R.string.file_request_nothing
+        }
+        null
+    }
+
+    private fun openLink(app: PulsHealthApp, text: String): String? = when (
         val result = Link.parse(text, BuildConfig.PLAIN_HTTP, HealthConnectSource.offered(app))
     ) {
         is Link.Result.Valid -> {
@@ -133,6 +191,15 @@ class ConnectForm : ViewModel() {
     /** The setup or one-time link on screen. */
     var review by mutableStateOf<Review?>(null)
 
+    /** The invitation from a business on screen. */
+    var joining by mutableStateOf<Joining?>(null)
+
+    /** The request that the PulsHealth server collects, on screen. */
+    var sharing by mutableStateOf<SharingReview?>(null)
+
+    /** The request for a file on screen. */
+    var fileAnswer by mutableStateOf<FileAnswer?>(null)
+
     fun forgetError() {
         error = null
     }
@@ -140,7 +207,7 @@ class ConnectForm : ViewModel() {
     private fun clear() {
         address.clearText()
         token.clearText()
-        user.setTextAndPlaceCursorAtEnd(DEFAULT_USER)
+        user.setTextAndPlaceCursorAtEnd(PairingCode.OWNER)
         signedIn = false
         error = null
     }

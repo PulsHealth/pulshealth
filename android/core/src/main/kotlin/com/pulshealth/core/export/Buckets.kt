@@ -5,6 +5,7 @@ import com.pulshealth.core.Metric
 import com.pulshealth.core.ReadingValue
 import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
@@ -21,8 +22,22 @@ data class AggregateBucket(
     val value: Double?,
 )
 
-/** Hours, days, weeks (from Monday) and months by the phone's calendar, so also across clock changes. */
-class BucketGrid(private val unit: AggregateUnit, private val zone: ZoneId) {
+/**
+ * Hours, days, weeks (from Monday) and months by the phone's calendar, so also
+ * across clock changes. With [first], weeks and months count from that day, as
+ * whoever asked for a stretch of days expects: a month of it is never cut in two.
+ */
+class BucketGrid(private val unit: AggregateUnit, private val zone: ZoneId, private val first: LocalDate? = null) {
+    /** Months from the 29th on are not all as long as Health Connect takes them to be. */
+    val isUneven get() = unit == AggregateUnit.MONTH && first != null && first.dayOfMonth > 28
+
+    /** The start of the [first]-based week or month that [day] is in, moved by [more]. */
+    private fun counted(first: LocalDate, day: LocalDate, more: Long = 0): LocalDate {
+        if (unit == AggregateUnit.WEEK) return first.plusWeeks(Math.floorDiv(ChronoUnit.DAYS.between(first, day), 7L) + more)
+        val months = (day.year - first.year) * 12L + day.monthValue - first.monthValue
+        return first.plusMonths((if (first.plusMonths(months) > day) months - 1 else months) + more)
+    }
+
     /** The start of the bucket that [time] is in. */
     fun floor(time: Long): Long {
         val local = Instant.ofEpochMilli(time).atZone(zone)
@@ -30,8 +45,8 @@ class BucketGrid(private val unit: AggregateUnit, private val zone: ZoneId) {
         return when (unit) {
             AggregateUnit.HOUR -> local.truncatedTo(ChronoUnit.HOURS)
             AggregateUnit.DAY -> day.atStartOfDay(zone)
-            AggregateUnit.WEEK -> day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay(zone)
-            AggregateUnit.MONTH -> day.withDayOfMonth(1).atStartOfDay(zone)
+            AggregateUnit.WEEK -> (first?.let { counted(it, day) } ?: day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))).atStartOfDay(zone)
+            AggregateUnit.MONTH -> (first?.let { counted(it, day) } ?: day.withDayOfMonth(1)).atStartOfDay(zone)
         }.millis()
     }
 
@@ -42,7 +57,7 @@ class BucketGrid(private val unit: AggregateUnit, private val zone: ZoneId) {
             AggregateUnit.HOUR -> local.plusHours(1)
             AggregateUnit.DAY -> day.plusDays(1).atStartOfDay(zone)
             AggregateUnit.WEEK -> day.plusWeeks(1).atStartOfDay(zone)
-            AggregateUnit.MONTH -> day.plusMonths(1).atStartOfDay(zone)
+            AggregateUnit.MONTH -> (first?.let { counted(it, day, more = 1) } ?: day.plusMonths(1)).atStartOfDay(zone)
         }.millis()
     }
 

@@ -3,6 +3,7 @@ package com.pulshealth.sync
 import android.content.Context
 import android.util.Log
 import androidx.health.connect.client.records.ExerciseRoute
+import com.pulshealth.core.Account
 import com.pulshealth.core.Choice
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HttpRecordsServer
@@ -56,6 +57,8 @@ data class SyncState(
     val access: HealthAccess = HealthAccess(emptySet(), background = false, history = false),
     val servers: List<ServerState> = emptyList(),
     val copies: List<SentCopy> = emptyList(),
+    val members: List<MemberState> = emptyList(),
+    val sharings: List<SharingState> = emptyList(),
     val profile: Profile = Profile(),
 )
 
@@ -77,6 +80,8 @@ class SyncController(
     context: Context,
     private val clientVersion: String,
     private val onScreen: OnScreen,
+    /** The PulsHealth server, for requests that it collects. */
+    account: Account,
     /** Hears of every change of a server and the end of every sync, also while no screen is open. */
     private val onSettled: suspend (List<ServerState>) -> Unit = {},
 ) {
@@ -94,6 +99,11 @@ class SyncController(
 
     @Volatile private var syncing: Long? = null
 
+    val memberships: Memberships = Memberships(this.context, database, source, ::values, turn, clientVersion, ::refresh)
+    val sharings: Sharings = Sharings(this.context, database, source, ::values, turn, account, ::refresh)
+
+    private fun values() = HealthConnectExportSource(context, onScreen)
+
     suspend fun refresh() = withContext(Dispatchers.IO) {
         val available = HealthConnectSource.isAvailable(context)
         val access = if (available) runCatching { source.access() }.getOrNull() else null
@@ -110,7 +120,11 @@ class SyncController(
                 aggregates = server.aggregates.associateWith { statuses[it.key] ?: TypeStatus() },
             )
         }
-        mutable.update { SyncState(loaded = true, available, access ?: it.access, servers, database.copies(), database.profile()) }
+        mutable.update {
+            SyncState(
+                loaded = true, available, access ?: it.access, servers, database.copies(), memberships.states(), sharings.states(), database.profile(),
+            )
+        }
     }
 
     private suspend fun settle() {
@@ -121,16 +135,22 @@ class SyncController(
     /**
      * Asks the server first; it is saved only once it has answered for this
      * token. Every other server goes on as before. One that is connected
-     * already keeps its first day, whatever [from] says.
+     * already keeps its first day, whatever [from] says, and its aggregates when
+     * [aggregates] is left out.
      */
-    suspend fun connect(code: PairingCode, types: Set<RecordType>, maps: Boolean, from: Long?): Connection = withContext(Dispatchers.IO) {
+    suspend fun connect(
+        code: PairingCode, types: Set<RecordType>, maps: Boolean, from: Long?, aggregates: Set<AggregateSeries>? = null,
+    ): Connection = withContext(Dispatchers.IO) {
         val features = try {
             http(code.serverURL, code.token, code.userID, retries = 0).requireRecords()
         } catch (e: ServerException) {
             return@withContext Connection.Failed(problem(e))
         }
         val id = database.save(code, types, maps, from)
-        database.servers().find { it.id == id }?.let { database.save(it, features) }
+        database.servers().find { it.id == id }?.let { server ->
+            if (aggregates != null) database.update(server.copy(aggregates = aggregates))
+            database.save(server, features)
+        }
         engines.remove(id)
         SyncWorker.schedule(context)
         settle()
@@ -180,7 +200,7 @@ class SyncController(
         turn.withLock {
             database.servers().find { it.id == id }?.let(database::remove)
             engines.remove(id)
-            if (database.servers().isEmpty()) SyncWorker.cancel(context)
+            if (database.isUnused()) SyncWorker.cancel(context)
         }
         settle()
     }
@@ -192,9 +212,14 @@ class SyncController(
         for (server in servers) {
             if (only == null || server.id == only) finished = sync(server, reason, type) && finished
         }
+        if (only == null) finished = memberships.sync(reason) && sharings.sync(reason) && finished
         onSettled(state.value.servers)
         finished
     }
+
+    suspend fun syncMember(id: Long) = turn.withLock { memberships.sync(SyncReason.MANUAL, id) }
+
+    suspend fun syncSharing(id: Long) = turn.withLock { sharings.sync(SyncReason.MANUAL, id) }
 
     /** What a server gets now, which a run asks again before each upload. */
     private suspend fun choice(id: Long): Choice = withContext(Dispatchers.IO) {
@@ -285,8 +310,42 @@ class SyncController(
             val http = http(server.url, token, server.userID)
             SyncEngine(
                 source, database.store(server), http, totals = database.totals(server),
-                values = { HealthConnectExportSource(context, onScreen) }, aggregates = database.aggregates(server),
+                values = ::values, aggregates = database.aggregates(server),
             ) { choice(server.id) }.also { engines[server.id] = it }
+        }
+    }
+
+    /** Whether this phone may ask others to send their data to a server. */
+    suspend fun canAsk(server: Server): CanAsk = withContext(Dispatchers.IO) {
+        if (server.paused) return@withContext CanAsk.PAUSED
+        val token = database.token(server) ?: return@withContext CanAsk.UNREACHABLE
+        try {
+            when {
+                http(server.url, token, server.userID, retries = 0).takesRequests() -> CanAsk.YES
+                server.userID == PairingCode.OWNER -> CanAsk.NEEDS_UPDATE
+                else -> CanAsk.NOT_OWNER
+            }
+        } catch (_: ServerException) {
+            CanAsk.UNREACHABLE
+        }
+    }
+
+    enum class CanAsk { YES, PAUSED, UNREACHABLE, NEEDS_UPDATE, NOT_OWNER }
+
+    sealed interface Invitation {
+        /** Of a new user of the server, never this phone's own. */
+        data class Made(val code: PairingCode) : Invitation
+        data class Failed(val problem: SyncProblem) : Invitation
+    }
+
+    /** Has a server make a user and a token for one person who is asked for data. */
+    suspend fun invite(server: Server): Invitation = withContext(Dispatchers.IO) {
+        val token = database.token(server) ?: return@withContext Invitation.Failed(SyncProblem.TOKEN_LOST)
+        try {
+            // Once: a second try would make a second person.
+            Invitation.Made(http(server.url, token, server.userID, retries = 0).invite())
+        } catch (e: ServerException) {
+            Invitation.Failed(problem(e))
         }
     }
 

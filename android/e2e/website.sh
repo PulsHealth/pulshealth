@@ -26,6 +26,8 @@ mkdir -p "$out"
 cat > "$out/Caddyfile" <<CADDY
 {
   skip_install_trust
+  # All that the emulator reaches. GitHub's machines sometimes use 443 on another address.
+  default_bind 127.0.0.1
 }
 $site {
   tls internal

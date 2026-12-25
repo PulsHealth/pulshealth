@@ -68,6 +68,11 @@ internal fun manifest(
         putJsonObject("limitedHistory") { outcome.onlySince?.let { since -> types.forEach { put(it, since) } } }
         put("failures", issues(outcome.failures))
         put("warnings", issues(outcome.warnings))
+        options.answer?.let { answer ->
+            put("requestWarnings", issues(outcome.warnings))
+            put("dataRequest", answer.request.answered(answer.types))
+            put("submissionID", answer.submissionID)
+        }
         if (options.format == ExportFormat.CSV) {
             putJsonObject("csvOptions") {
                 put("layout", options.csv.layout.wire)

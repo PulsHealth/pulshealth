@@ -1,11 +1,14 @@
 package com.pulshealth.core.export
 
+import com.pulshealth.core.Asked
+import com.pulshealth.core.FileRequest
 import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.HealthRecord
 import com.pulshealth.core.HistoryPage
 import com.pulshealth.core.Reading
 import com.pulshealth.core.ReadingValue
 import com.pulshealth.core.RecordDevice
+import com.pulshealth.core.RecordType
 import com.pulshealth.core.RouteAnswer
 import com.pulshealth.core.RoutePoint
 import com.pulshealth.core.SourceBusyException
@@ -167,6 +170,29 @@ class ExportTest {
         assertEquals(mapOf(ExportDataset.SAMPLES to 5L), result.rows)
         assertTrue(result.isComplete)
         assertTrue(result.manifest()["complete"]!!.jsonPrimitive.boolean)
+    }
+
+    @Test
+    fun aRequestedFileSaysWhatItAnswersAndLeavesOutTheDaysBefore() = runTest {
+        // A Tuesday: its week began before the first day that was asked for.
+        val asked = Asked.values(RecordType.HEART_RATE, AggregateFunction.AVERAGE, AggregateUnit.WEEK) + Asked.records(RecordType.WEIGHT)
+        val link = FileRequest.link(
+            asked, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 14), ExportFormat.JSONL, null, "Sam", "", Instant.ofEpochMilli(now),
+        )
+        val request = FileRequest.parse(link!!, now = Instant.ofEpochMilli(now), zone = zone)
+        val period = request.period(zone)
+        val types = setOf(RecordType.HEART_RATE)
+        val query = ExportQuery(request.selection(types), period.first, period.last + 1, zone, maxOf(now, period.last + 1), onlyWhole = true)
+        val beats = listOf("2026-11-30", "2026-12-02", "2026-12-08").map { heart(it, 60.0, at(it, 9)) }
+        val files = ExportFiles(File(folder.root, "one").also { it.mkdirs() }, ExportFormat.CSV, answer = FileRequest.Answer(request, types, "submission"))
+        val result = ExportRun(FakeSource(beats), query, files).run()
+        val weeks = result.text("aggregates").trimEnd().lines().drop(1).map { it.split(",")[5].toLong() }
+        assertEquals(listOf(at("2026-12-07")), weeks)
+        val manifest = result.manifest()
+        assertEquals("submission", manifest.getValue("submissionID").jsonPrimitive.content)
+        val answered = manifest.getValue("dataRequest").jsonObject
+        assertEquals(1, answered.getValue("metrics").jsonArray.size)
+        assertEquals("Sam", answered.getValue("requester").jsonPrimitive.content)
     }
 
     @Test

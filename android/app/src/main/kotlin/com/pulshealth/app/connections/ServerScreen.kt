@@ -58,6 +58,7 @@ import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncReason
 import com.pulshealth.sync.HealthConnectSource
@@ -148,27 +149,13 @@ fun ServerScreen(
             (missing.isNotEmpty() || !state.access.background || !state.access.history || waiting.isNotEmpty())
         ) {
             Group(stringResource(R.string.access)) {
-                val context = LocalContext.current
                 if (missing.isNotEmpty()) {
                     Item(
                         pluralStringResource(R.plurals.types_missing, missing.size, missing.size),
                         trailing = allowButton(onAllow = allow),
                     )
                 }
-                val old = remember { HealthConnectSource.needUpdate(context) }
-                val update = allowButton(R.string.update) { context.openSystemUpdate() }
-                if (!state.access.background) {
-                    Item(
-                        stringResource(R.string.access_background),
-                        trailing = if (HealthConnectSource.BACKGROUND in old) update else allowButton(onAllow = allow),
-                    )
-                }
-                if (!state.access.history) {
-                    Item(
-                        stringResource(R.string.access_history),
-                        trailing = if (HealthConnectSource.HISTORY in old) update else allowButton(onAllow = allow),
-                    )
-                }
+                Always(state.access, allow)
                 if (waiting.isNotEmpty()) {
                     Item(
                         stringResource(R.string.access_maps),
@@ -357,7 +344,27 @@ internal fun headline(state: SyncState, server: ServerState): String = stringRes
 private val ServerState.isSendingHistory
     get() = server.types.any { progress[it]?.historyComplete != true }
 
-private fun allowButton(@StringRes text: Int = R.string.allow, onAllow: () -> Unit): @Composable () -> Unit = {
+/** Reading at any time, and everything there is: what Health Connect allows apart from the types. */
+@Composable
+internal fun Always(access: HealthAccess, onAllow: () -> Unit) {
+    val context = LocalContext.current
+    val old = remember { HealthConnectSource.needUpdate(context) }
+    val update = allowButton(R.string.update) { context.openSystemUpdate() }
+    if (!access.background) {
+        Item(
+            stringResource(R.string.access_background),
+            trailing = if (HealthConnectSource.BACKGROUND in old) update else allowButton(onAllow = onAllow),
+        )
+    }
+    if (!access.history) {
+        Item(
+            stringResource(R.string.access_history),
+            trailing = if (HealthConnectSource.HISTORY in old) update else allowButton(onAllow = onAllow),
+        )
+    }
+}
+
+internal fun allowButton(@StringRes text: Int = R.string.allow, onAllow: () -> Unit): @Composable () -> Unit = {
     TextButton(onAllow) { Text(stringResource(text)) }
 }
 

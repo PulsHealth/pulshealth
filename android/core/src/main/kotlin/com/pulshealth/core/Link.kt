@@ -1,5 +1,8 @@
 package com.pulshealth.core
 
+import com.pulshealth.core.export.AggregateFunction
+import com.pulshealth.core.export.AggregateSeries
+import com.pulshealth.core.export.AggregateUnit
 import java.io.ByteArrayOutputStream
 import java.time.DateTimeException
 import java.time.LocalDate
@@ -12,6 +15,9 @@ data class PairingCode(val serverURL: String, val token: String, val userID: Str
     override fun toString() = "PairingCode($serverURL, user $userID)"
 
     companion object {
+        /** The user every server starts with, the person it was set up for. */
+        const val OWNER = "5ea4d000-0000-4000-8000-000000000001"
+
         fun parseUser(text: String): String? =
             if (Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}").matches(text)) {
                 UUID.fromString(text).toString()
@@ -34,7 +40,12 @@ data class LinkRequest(
     /** What its author calls themselves and wrote. Never shown without the server's address. */
     val name: String?,
     val message: String?,
-)
+    /** What it wants worked out per hour, day, week or month. */
+    val aggregates: Set<AggregateSeries> = emptySet(),
+) {
+    /** Everything it needs to read, records or not. */
+    val all: Set<RecordType> get() = RecordType.entries.filterTo(LinkedHashSet()) { type -> type in types || aggregates.any { it.type == type.wire } }
+}
 
 /**
  * The links of `docs/setup-links.md`, with the same rules as the iPhone app
@@ -76,6 +87,8 @@ sealed interface Link {
 
     companion object {
         const val DEFAULT_DAYS = 30L
+        const val NAME_LIMIT = 60
+        const val MESSAGE_LIMIT = 300
 
         private val openers = setOf('<', '(', '[', '"', '\'', '`', '“', '‘', '«')
         private val closers = setOf('>', ')', ']', '"', '\'', '`', '”', '’', '»')
@@ -103,7 +116,7 @@ sealed interface Link {
                 is CodeResult.Valid -> result.code
                 is CodeResult.Invalid -> return Result.Invalid(result.failure)
             }
-            val request = request(values, offered, dayTotals = host == "pair")
+            val request = request(values, offered, connects = host == "pair")
             if (host == "pair") return Result.Valid(if (request == null) Pair(code) else Setup(code, request))
 
             // A date that can't be read must not quietly become another one.
@@ -137,8 +150,8 @@ sealed interface Link {
             return CodeResult.Valid(PairingCode(address, token, userID))
         }
 
-        /** Null when the link names no data at all. [dayTotals]: they go along with the records of a type. */
-        private fun request(values: Map<String, String>, offered: Collection<RecordType>, dayTotals: Boolean): LinkRequest? {
+        /** Null when the link names no data at all. [connects]: it asks for more than one copy. */
+        private fun request(values: Map<String, String>, offered: Collection<RecordType>, connects: Boolean): LinkRequest? {
             fun entries(name: String) =
                 values[name].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
             val wanted = entries("types")
@@ -147,22 +160,37 @@ sealed interface Link {
             if (wanted.isEmpty() && daily.isEmpty() && aggregates.isEmpty()) return null
             val found = wanted.associateWith { name -> offered.filter { it.holds(name) } }
             val types = offered.filterTo(LinkedHashSet()) { type -> found.values.any { type in it } }
-            // A day's total comes only with the type's records. Those are never sent
-            // because a link asked for the total alone: that is more than it says.
-            val sentDaily = daily.count { name -> dayTotals && types.any { it.totalField != null && it.holds(name) } }
+            // One copy has no values. A day's total goes along with the records of
+            // its type. Those are never sent because a link asked for the total
+            // alone: that is more than it says.
+            val sentDaily = daily.filterTo(HashSet()) { name -> connects && types.any { it.totalField != null && it.holds(name) } }
+            val series = LinkedHashSet<AggregateSeries>()
+            val unknown = (daily - sentDaily).map(::daily) + aggregates.map(::value)
+            val left = unknown.count { asked ->
+                val found = if (connects) asked.flatMap { one -> offered.flatMap { one.series(it) } } else emptyList()
+                series += found
+                found.isEmpty()
+            }
             return LinkRequest(
                 types = types,
                 maps = RecordType.WORKOUT in types && entries("workouts").any { it.lowercase() == "routes" },
-                unavailable = found.count { it.value.isEmpty() } + (daily.size - sentDaily) + aggregates.size,
-                name = oneLine(values["name"], 60),
-                message = oneLine(values["message"], 300),
+                unavailable = found.count { it.value.isEmpty() } + left,
+                name = oneLine(values["name"], NAME_LIMIT),
+                message = oneLine(values["message"], MESSAGE_LIMIT),
+                aggregates = series,
             )
         }
 
-        /** Links name types as Apple Health does; one for Android alone can use Health Connect's names. */
-        private fun RecordType.holds(name: String) = name == wire ||
-            (this == RecordType.WORKOUT && name == "HKWorkoutTypeIdentifier") ||
-            fields.any { name in it.metric.apple }
+        /** The usual value of a day: a total for what adds up, an average for the rest. */
+        private fun daily(type: String) = listOf(AggregateFunction.SUM, AggregateFunction.AVERAGE).map { Asked(type, it, AggregateUnit.DAY) }
+
+        /** `type:function:period`. Nothing for one device alone: Android doesn't tell a watch from a phone. */
+        private fun value(text: String): List<Asked> {
+            val parts = text.split(':')
+            val function = AggregateFunction.entries.find { it.wire == parts.getOrNull(1) } ?: return emptyList()
+            val unit = AggregateUnit.entries.find { it.wire == parts.getOrNull(2) } ?: return emptyList()
+            return if (parts.size == 3) listOf(Asked(parts[0], function, unit)) else emptyList()
+        }
 
         private fun day(text: String): LocalDate? {
             if (!Regex("(19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}").matches(text)) return null
@@ -193,6 +221,10 @@ sealed interface Link {
             val length = minOf(line.codePointCount(0, line.length), limit)
             return line.substring(0, line.offsetByCodePoints(0, length)).trim().takeIf { it.isNotEmpty() }
         }
+
+        /** Every address in a pasted message, without what surrounds it. */
+        fun addresses(text: String): List<String> =
+            text.split(Regex("\\s+")).map { it.trimStart { c -> c in openers }.trimEnd { c -> c in closers || c in ".,;" } }.filter { "://" in it }
 
         /**
          * The `puls://…` in a pasted text, unless it is inside another address,

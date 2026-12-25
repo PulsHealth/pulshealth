@@ -147,7 +147,7 @@
         <item quantity="other">%1$d to allow</item>
     </plurals>
     <string name="access_title">Your Health Data</string>
-    <string name="access_what">PulsHealth reads what you allow to show it here, to export it, and to send it to the servers you connect. It goes nowhere else.</string>
+    <string name="access_what">PulsHealth reads the health data you choose from Health Connect to show it to you, export it, and send it to the servers you connect and the people whose request you accept.</string>
     <string name="access_when">If you allow it, this also happens in the background, while the app is closed.</string>
     <string name="access_continue">Continue</string>
     <string name="allow">Allow</string>
@@ -250,7 +250,7 @@
     <string name="profile_other">Other</string>
     <string name="profile_clear">Clear</string>
     <string name="profile_send">Send to</string>
-    <string name="privacy_what">PulsHealth reads the data you allow and sends it to the server you connect, and to nobody else.</string>
+    <string name="privacy_what">PulsHealth reads the data you allow and sends it only to the servers you connect and the people whose request you accept.</string>
     <string name="privacy_maps">A workout’s map is sent only if you allow it.</string>
     <string name="privacy_deleted">What you delete in Health Connect is deleted from your server too.</string>
     <string name="privacy_stop">To stop, disconnect the server here or take the access away in Health Connect.</string>

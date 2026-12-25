@@ -28,6 +28,20 @@ import androidx.navigation.navArgument
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.Tab
+import com.pulshealth.app.requests.COLLECT
+import com.pulshealth.app.requests.FileAnswerScreen
+import com.pulshealth.app.requests.JOIN
+import com.pulshealth.app.requests.JoinScreen
+import com.pulshealth.app.requests.MEMBER
+import com.pulshealth.app.requests.MemberScreen
+import com.pulshealth.app.requests.SHARING
+import com.pulshealth.app.requests.SharingReviewScreen
+import com.pulshealth.app.requests.SharingScreen
+import com.pulshealth.app.requests.ask
+import com.pulshealth.app.requests.asker
+import com.pulshealth.app.requests.back
+import com.pulshealth.app.requests.headline
+import com.pulshealth.app.types.label
 import com.pulshealth.app.types.TypeIcon
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
@@ -47,8 +61,12 @@ const val PULSHEALTH_SERVER = "connections/pulshealth-server"
 /** A setup or one-time link, held by [ConnectForm.review]. */
 const val REQUEST = "connections/request"
 
+/** A request for a file, held by [ConnectForm.fileAnswer]. */
+const val FILE_REQUEST = "connections/file-request"
+
+private const val ASK = "connections/ask"
 private const val ADD = "connections/add"
-private const val SHARE = "connections/share"
+const val SHARE = "connections/share"
 private const val SCAN = "connections/scan"
 
 private const val SERVER = "connections/server/{id}"
@@ -61,6 +79,13 @@ private const val HISTORY = "connections/history"
 
 private fun String.of(id: Long) = replace("{id}", "$id")
 
+/** Where a business's link for missing data leads: the first connection with something to fix, or else the first. */
+internal fun pageToFix(state: SyncState): String {
+    val going = state.members.filter { !it.membership.isOver }
+    val first = going.find { member -> member.membership.types.any { it.wire !in state.access.types } } ?: going.firstOrNull()
+    return first?.let { MEMBER.of(it.id) } ?: Tab.CONNECTIONS.home
+}
+
 /** The page of one server. */
 fun serverPage(id: Long) = SERVER.of(id)
 
@@ -69,7 +94,10 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
     composable(Tab.CONNECTIONS.home) {
         val state by app.sync.state.collectAsState()
         if (state.loaded) {
-            ConnectionsScreen(state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(ADD) }, onHistory = { nav.navigate(HISTORY) })
+            ConnectionsScreen(
+                state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(ADD) }, onHistory = { nav.navigate(HISTORY) },
+                onMember = { nav.navigate(MEMBER.of(it)) }, onSharing = { nav.navigate(SHARING.of(it)) },
+            )
         }
     }
     val connected = { id: Long -> nav.navigate(SERVER.of(id)) { popUpTo(Tab.CONNECTIONS.home) } }
@@ -103,7 +131,69 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
                 Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) { Text(stringResource(R.string.share_paste)) }
             form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            Group { Item(stringResource(R.string.ask_title), onClick = { nav.navigate(ASK) }) }
         }
+    }
+    ask(app, nav, ASK, onServer = { form.forgetError(); nav.navigate(YOUR_SERVER) })
+    composable(FILE_REQUEST) {
+        val answer = form.fileAnswer
+        if (answer != null) {
+            val close = {
+                answer.close()
+                nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false)
+                form.fileAnswer = null
+            }
+            BackHandler { close() }
+            FileAnswerScreen(answer) { close() }
+        } else {
+            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+        }
+    }
+    composable(JOIN) {
+        val joining = form.joining
+        if (joining != null) {
+            val close = {
+                joining.close()
+                nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false)
+                form.joining = null
+            }
+            BackHandler { if (!joining.busy) joining.back(close) }
+            JoinScreen(app, joining, onClose = close, onJoined = {
+                nav.navigate(MEMBER.of(it)) { popUpTo(Tab.CONNECTIONS.home) }
+                form.joining = null
+            })
+        } else {
+            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+        }
+    }
+    composable(COLLECT) {
+        val review = form.sharing
+        if (review != null) {
+            val close = {
+                review.close()
+                nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false)
+                form.sharing = null
+            }
+            BackHandler { close() }
+            SharingReviewScreen(app, review, onClose = { close() }, onJoined = {
+                nav.navigate(SHARING.of(it)) { popUpTo(Tab.CONNECTIONS.home) }
+                form.sharing = null
+            })
+        } else {
+            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+        }
+    }
+    composable(SHARING, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+        val state by app.sync.state.collectAsState()
+        val sharing = state.sharings.find { it.id == entry.arguments?.getLong("id") }
+        if (sharing != null) SharingScreen(app, state, sharing, onBack = nav::popBackStack)
+        else if (state.loaded) LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+    }
+    composable(MEMBER, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+        val state by app.sync.state.collectAsState()
+        val member = state.members.find { it.id == entry.arguments?.getLong("id") }
+        if (member != null) MemberScreen(app, state, member, onBack = nav::popBackStack)
+        else if (state.loaded) LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
     }
     composable(SCAN) {
         ScanScreen(app, form, onBack = nav::popBackStack) { page ->
@@ -181,19 +271,23 @@ internal fun ConnectionsScreen(
     onServer: (Server) -> Unit,
     onAdd: () -> Unit,
     onHistory: () -> Unit,
+    onMember: (Long) -> Unit = {},
+    onSharing: (Long) -> Unit = {},
 ) {
+    val isEmpty = state.servers.isEmpty() && state.members.isEmpty() && state.sharings.isEmpty()
     Screen(
         stringResource(R.string.tab_connections),
         actions = {
-            if (state.servers.isNotEmpty()) {
+            if (!isEmpty) {
                 IconButton(onAdd) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.connections_add)) }
             }
         },
     ) {
-        if (state.servers.isEmpty()) {
+        if (isEmpty) {
             Text(stringResource(R.string.connections_none), style = MaterialTheme.typography.titleLarge)
             MainButton(stringResource(R.string.connections_add), onAdd)
-        } else {
+        }
+        if (state.servers.isNotEmpty()) {
             Group {
                 state.servers.forEachIndexed { index, it ->
                     if (index > 0) Line()
@@ -206,7 +300,23 @@ internal fun ConnectionsScreen(
                 }
             }
         }
-        // Quiet, and only once there is something behind it.
+        if (state.members.isNotEmpty()) {
+            Group(stringResource(R.string.member_businesses)) {
+                state.members.forEachIndexed { index, member ->
+                    if (index > 0) Line()
+                    Item(member.membership.business, value = headline(member), onClick = { onMember(member.id) })
+                }
+            }
+        }
+        if (state.sharings.isNotEmpty()) {
+            Group(stringResource(R.string.sharing_requests)) {
+                state.sharings.forEachIndexed { index, sharing ->
+                    if (index > 0) Line()
+                    val name = sharing.asker ?: sharing.sharing.request.ownTitle ?: stringResource(R.string.sharing_unnamed)
+                    Item(name, value = headline(sharing), onClick = { onSharing(sharing.id) })
+                }
+            }
+        }
         if (state.copies.isNotEmpty()) {
             TextButton(onHistory, Modifier.fillMaxWidth()) { Text(stringResource(R.string.connection_history)) }
         }

@@ -13,12 +13,17 @@ import com.pulshealth.core.RecordType
 import com.pulshealth.core.RecordsServer
 import com.pulshealth.core.SyncStore
 import com.pulshealth.core.TypeProgress
+import com.pulshealth.core.member.Application
+import com.pulshealth.core.member.Membership
+import com.pulshealth.core.sharing.SentRows
+import com.pulshealth.core.sharing.Sharing
 import com.pulshealth.core.export.AggregateSeries
 import java.security.MessageDigest
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 
 /** A server this phone sends to. Its token stays in the database, encrypted. */
 data class Server(
@@ -148,6 +153,25 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
                 id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, url TEXT NOT NULL, user_id TEXT NOT NULL,
                 types TEXT NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL)""",
         )
+
+        // A business is a server of its own, so that everything about progress is
+        // the same. This is what makes it one, with the token for PulsHealth.
+        db.execSQL(
+            """CREATE TABLE member (
+                server INTEGER PRIMARY KEY REFERENCES server ON DELETE CASCADE,
+                state TEXT NOT NULL, token BLOB)""",
+        )
+        // So is a request that the PulsHealth server collects. It knows single
+        // values and not records, so what each became is written down here.
+        db.execSQL("CREATE TABLE sharing (server INTEGER PRIMARY KEY REFERENCES server ON DELETE CASCADE, state TEXT NOT NULL)")
+        db.execSQL(
+            """CREATE TABLE sent_rows (
+                server INTEGER NOT NULL REFERENCES server ON DELETE CASCADE, record_id TEXT NOT NULL,
+                type TEXT NOT NULL, start INTEGER NOT NULL, modified INTEGER, rows INTEGER NOT NULL,
+                PRIMARY KEY (server, record_id)) WITHOUT ROWID""",
+        )
+        // One at most: what was sent to join, until it is answered.
+        db.execSQL("CREATE TABLE application (state TEXT NOT NULL)")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
@@ -156,7 +180,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
     fun deviceID(): String = readableDatabase.first("SELECT id FROM device") { getString(0) }!!
 
     fun servers(): List<Server> =
-        readableDatabase.all("SELECT id, url, user_id, name, types, maps, since, paused, aggregates, features, profile FROM server ORDER BY id") {
+        readableDatabase.all("SELECT id, url, user_id, name, types, maps, since, paused, aggregates, features, profile FROM server WHERE id NOT IN (SELECT server FROM member UNION SELECT server FROM sharing) ORDER BY id") {
             Server(
                 getLong(0), getString(1), getString(2), getString(3), types(getString(4)),
                 getInt(5) == 1, if (isNull(6)) null else getLong(6), getInt(7) == 1,
@@ -326,19 +350,131 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
         writableDatabase.delete("copy", "id = ?", arrayOf("${copy.id}"))
     }
 
+    /** Nothing gets data, so nothing has to run. */
+    fun isUnused() = readableDatabase.first("SELECT 1 FROM server LIMIT 1") { true } == null
+
+    // Businesses
+
+    fun members(): Map<Long, Membership> = readableDatabase.all("SELECT server, state FROM member ORDER BY server") {
+        getLong(0) to json.decodeFromString(Membership.serializer(), getString(1))
+    }.toMap()
+
+    fun member(id: Long): Membership? = readableDatabase.first("SELECT state FROM member WHERE server = ?", id) {
+        json.decodeFromString(Membership.serializer(), getString(0))
+    }
+
+    /** Joining again as the same person is the connection there was. */
+    fun addMember(membership: Membership, memberToken: String, serverToken: String): Long {
+        val server = membership.connection.server
+        var id = 0L
+        writableDatabase.transaction {
+            execSQL("DELETE FROM server WHERE url = ? AND user_id = ?", arrayOf<Any>(server.url, server.user))
+            execSQL(
+                "INSERT INTO server (url, user_id, token, types, maps) VALUES (?, ?, ?, '', 0)",
+                arrayOf<Any>(server.url, server.user, TokenVault.seal(serverToken)),
+            )
+            id = first("SELECT last_insert_rowid()") { getLong(0) }!!
+            execSQL(
+                "INSERT INTO member VALUES (?, ?, ?)",
+                arrayOf<Any>(id, json.encodeToString(Membership.serializer(), membership), TokenVault.seal(memberToken)),
+            )
+        }
+        return id
+    }
+
+    fun write(id: Long, membership: Membership) = writableDatabase.transaction {
+        val server = membership.connection.server
+        execSQL("UPDATE member SET state = ? WHERE server = ?", arrayOf<Any>(json.encodeToString(Membership.serializer(), membership), id))
+        // The business can move to another address.
+        execSQL("UPDATE server SET url = ? WHERE id = ? AND url <> ?", arrayOf<Any>(server.url, id, server.url))
+    }
+
+    fun memberToken(id: Long): String? =
+        readableDatabase.first("SELECT token FROM member WHERE server = ? AND token IS NOT NULL", id) { getBlob(0) }?.let(TokenVault::open)
+
+    fun serverToken(id: Long): String? =
+        readableDatabase.first("SELECT token FROM server WHERE id = ?", id) { getBlob(0) }?.let(TokenVault::open)
+
+    fun setServerToken(id: Long, token: String) =
+        writableDatabase.execSQL("UPDATE server SET token = ? WHERE id = ?", arrayOf<Any>(TokenVault.seal(token), id))
+
+    fun forgetTokens(id: Long) = writableDatabase.transaction {
+        execSQL("UPDATE member SET token = NULL WHERE server = ?", arrayOf<Any>(id))
+        execSQL("UPDATE server SET token = ? WHERE id = ?", arrayOf<Any>(TokenVault.seal(""), id))
+    }
+
+    fun removeMember(id: Long) {
+        writableDatabase.delete("server", "id = ? AND id IN (SELECT server FROM member)", arrayOf("$id"))
+    }
+
+    // Requests that the PulsHealth server collects
+
+    fun sharings(): Map<Long, Sharing> = readableDatabase.all("SELECT server, state FROM sharing ORDER BY server") {
+        getLong(0) to json.decodeFromString(Sharing.serializer(), getString(1))
+    }.toMap()
+
+    fun sharing(id: Long): Sharing? = readableDatabase.first("SELECT state FROM sharing WHERE server = ?", id) {
+        json.decodeFromString(Sharing.serializer(), getString(0))
+    }
+
+    fun addSharing(sharing: Sharing, site: String, token: String): Long {
+        var id = 0L
+        writableDatabase.transaction {
+            execSQL("DELETE FROM server WHERE url = ? AND user_id = ?", arrayOf<Any>(site, sharing.enrollment.id))
+            execSQL(
+                "INSERT INTO server (url, user_id, token, types, maps) VALUES (?, ?, ?, '', 0)",
+                arrayOf<Any>(site, sharing.enrollment.id, TokenVault.seal(token)),
+            )
+            id = first("SELECT last_insert_rowid()") { getLong(0) }!!
+            execSQL("INSERT INTO sharing VALUES (?, ?)", arrayOf<Any>(id, json.encodeToString(Sharing.serializer(), sharing)))
+        }
+        return id
+    }
+
+    fun write(id: Long, sharing: Sharing) = writableDatabase.execSQL(
+        "UPDATE sharing SET state = ? WHERE server = ?", arrayOf<Any>(json.encodeToString(Sharing.serializer(), sharing), id),
+    )
+
+    fun removeSharing(id: Long) {
+        writableDatabase.delete("server", "id = ? AND id IN (SELECT server FROM sharing)", arrayOf("$id"))
+    }
+
+    fun sentRows(id: Long): SentRows = DatabaseSentRows(this, id)
+
+    fun application(): Application? = readableDatabase.first("SELECT state FROM application") {
+        json.decodeFromString(Application.serializer(), getString(0))
+    }
+
+    fun save(application: Application?) = writableDatabase.transaction {
+        execSQL("DELETE FROM application")
+        if (application != null) {
+            execSQL("INSERT INTO application VALUES (?)", arrayOf<Any>(json.encodeToString(Application.serializer(), application)))
+        }
+    }
+
+    private val json = Json { ignoreUnknownKeys = true }
+
     private fun names(types: Set<RecordType>) = types.joinToString(",") { it.wire }
 
     private fun types(names: String): Set<RecordType> =
         names.split(',').let { all -> offered.filterTo(LinkedHashSet()) { it.wire in all } }
 
+    fun store(server: Server): SyncStore = store(server.id)
     private fun series(keys: String): Set<AggregateSeries> =
         keys.split(',').mapNotNullTo(LinkedHashSet(), ::aggregateSeries).filterTo(LinkedHashSet()) { one -> offered.any { it.wire == one.type } }
 
-    fun aggregates(server: Server): AggregateStore = DatabaseAggregates(this, server.id)
+    fun aggregates(server: Server): AggregateStore = aggregates(server.id)
 
-    fun store(server: Server): SyncStore = Store(server.id)
+    fun aggregates(id: Long): AggregateStore = DatabaseAggregates(this, id)
 
-    fun totals(server: Server): DayTotalsStore = DatabaseDayTotals(this, server.id)
+    fun store(id: Long): SyncStore = Store(id)
+
+    fun totals(server: Server): DayTotalsStore = totals(server.id)
+
+    fun totals(id: Long): DayTotalsStore = DatabaseDayTotals(this, id)
+
+    fun waitingRoutes(id: Long): List<String> =
+        readableDatabase.all("SELECT record_id FROM waiting_route WHERE server = ? ORDER BY rowid", id) { getString(0) }
 
     private inner class Store(private val server: Long) : SyncStore {
         override suspend fun progress(type: String) = withContext(Dispatchers.IO) {
@@ -383,11 +519,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
             }
         }
 
-        override suspend fun waitingRoutes() = withContext(Dispatchers.IO) {
-            readableDatabase.all("SELECT record_id FROM waiting_route WHERE server = ? ORDER BY rowid", server) {
-                getString(0)
-            }
-        }
+        override suspend fun waitingRoutes() = withContext(Dispatchers.IO) { waitingRoutes(server) }
 
         override suspend fun settleRoute(recordID: String) = withContext(Dispatchers.IO) {
             writableDatabase.settle(recordID)
@@ -398,7 +530,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
     }
 }
 
-private fun <T> SQLiteDatabase.all(sql: String, vararg arguments: Any, read: Cursor.() -> T): List<T> =
+internal fun <T> SQLiteDatabase.all(sql: String, vararg arguments: Any, read: Cursor.() -> T): List<T> =
     rawQuery(sql, Array(arguments.size) { "${arguments[it]}" }).use { cursor ->
         buildList { while (cursor.moveToNext()) add(cursor.read()) }
     }
