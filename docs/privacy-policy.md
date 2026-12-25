@@ -2,7 +2,10 @@
 
 **Last updated: 2026-12-23**
 
-PulsHealth is an iOS app that copies the health data on your iPhone to a
+This policy describes the iPhone app first; the Android app differs in some
+points, described in [PulsHealth for Android](#pulshealth-for-android).
+
+PulsHealth is an app that copies the health data on your phone to a
 database — one **you** run, or, if you create a PulsHealth account, the
 developer's own (the PulsHealth database) — or, if you have
 no database, writes it to files you then save or send yourself. This policy
@@ -539,6 +542,80 @@ own.
   the iPhone is locked. The iPhone makes
   them itself when it checks in, or ahead of time for a survey. They are not push
   notifications.
+
+## PulsHealth for Android
+
+PulsHealth for Android reads **Health Connect**, the place on your phone where
+health and fitness apps save their data. This section says what the Android app
+does. Where another section mentions Apple Health, an Apple Account, iOS or the
+Keychain, it is about the iPhone app. The sections on the camera, businesses, the
+PulsHealth account and database, and PulsHealth Share do not apply to the
+Android app: it does not offer them.
+
+**What it reads, and what for.** Only the types you choose and allow, to show
+them to you in Explore, to write the files you export, and to sync them to a
+server you connect:
+
+- activity and workouts: steps, distance, climb, floors, wheelchair pushes,
+  energy burned, activity intensity, workouts with speed, power and cadence, and
+  cardio fitness;
+- body measurements: weight, height, body fat, lean, bone and water mass, and
+  metabolic rate;
+- vitals: heart rate, resting heart rate, heart rate variability, blood oxygen,
+  breathing rate, blood pressure, blood glucose, and body and skin temperature;
+- sleep, mindfulness, nutrition and water.
+
+Three things are asked for separately, and the app works without them: data older
+than 30 days, reading while the app is closed so that your server stays up to
+date, and the maps of your workouts. The app never writes to Health Connect.
+
+**Where it goes.** To the server whose address you enter or accept, and into the
+files you export. We, the developer, do not receive your data and cannot see it.
+We do not sell it, and nobody uses it through us for advertising, or for
+decisions about credit, insurance or work. The app has no advertising, analytics
+or tracking, and no account with us. Connections to a server are encrypted with
+HTTPS.
+
+An upload holds the records you chose, with their times, the app and the kind of
+device that recorded them, Health Connect's ID for each record, a workout's map if
+you allowed it, your phone's time zone, the app's version, the user ID that belongs
+to your server, and a random ID the app made for itself. That ID is not your
+advertising ID or a hardware number.
+
+Whoever runs the server holds what it receives, under their own policies. If you
+run it, that is you: see
+[What you are responsible for](#what-you-are-responsible-for-as-a-self-hoster).
+
+**What stays on your phone.** Your connection, with its token encrypted by a key in
+the Android Keystore; which types you chose; how far syncing got; when it ran and
+how many records it sent; and the IDs of workouts whose map is still waiting for
+your permission. None of it is in Android's backup, and none of it is a health
+reading. An export is written to the app's private temporary storage. It is deleted
+when you start another export and when the app starts again.
+
+**Changing and deleting.**
+
+- Take access away at any time in Android's settings, under Health Connect. The
+  app then stops reading those types.
+- When you correct or delete a record in Health Connect, the next sync corrects or
+  deletes it on your server too.
+- Disconnecting a server stops sending and removes the connection from your phone.
+  What the server already has stays there until you, or whoever runs it, deletes
+  it.
+- Removing the app deletes everything it kept on your phone.
+- We hold none of your health data, so there is nothing for us to delete. For help
+  with deleting data on your server, write to support@pulshealth.com.
+
+**Purchases.** The Android app shows the PulsHealth Pro plans, but does not sell
+anything yet. Everything is free for now.
+
+**Google.** Google Play handles downloads and reviews. If you let Android share
+usage and diagnostics, Google shows us crashes and errors with the phone model
+and Android version. We add no health data to them.
+
+PulsHealth's use of information received from Health Connect follows Google's
+[Health Connect permissions policy](https://support.google.com/googleplay/android-developer/answer/9888170),
+including its Limited Use requirements.
 
 ## Health data and Apple's rules
 
