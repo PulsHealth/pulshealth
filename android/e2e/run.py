@@ -197,15 +197,15 @@ def open_app() -> None:
 def open_server() -> None:
     """The server's page, from wherever the app is."""
     open_app()
-    end, scrolled = time.time() + 60 * SLOW, False
+    end, scrolled = time.time() + 60 * SLOW, 0
     while time.time() < end:
         nodes = screen()
         if find("Sync Now|Allow Health Access", nodes):
             return
-        if not scrolled:
+        if scrolled < 3:
             # It may be open already, further down.
             shell("input swipe 500 700 500 1900 200")
-            scrolled = True
+            scrolled += 1
             time.sleep(1)
             continue
         if find(r"10\.0\.2\.2", nodes):
