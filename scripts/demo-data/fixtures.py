@@ -135,12 +135,24 @@ def web(pack):
     }
 
 
+def over_time(readings):
+    """The mean of [second of the day, value] over time, as Health averages heart
+    rate: a workout's many readings count for its minutes, not their number."""
+    readings = sorted(readings)
+    ends = [t for t, _ in readings[1:]] + [86400]
+    held = [min(max(end - t, 1), 1800) for (t, _), end in zip(readings, ends)]
+    return sum(v * h for (_, v), h in zip(readings, held)) / sum(held)
+
+
 def app(pack):
     """Text the app's debug builds read: a line per day, and one per workout."""
     types, days = pack["types"], pack["days"]
     daily = defaultdict(lambda: defaultdict(list))
-    for t, _source, day, _sec, _dur, value, _md in pack["quantity"]:
+    heart = defaultdict(list)
+    for t, _source, day, sec, _dur, value, _md in pack["quantity"]:
         daily[types[t].replace(Q, "")][day].append(value)
+        if types[t] == Q + "HeartRate":
+            heart[day].append((sec, value))
     minutes = defaultdict(lambda: defaultdict(float))
     bed, stood = {}, defaultdict(int)
     for t, _source, day, sec, dur, value, *rest in pack["category"]:
@@ -157,7 +169,7 @@ def app(pack):
 
     rows = [",".join([
         cell("StepCount", d), cell("ActiveEnergyBurned", d), cell("AppleExerciseTime", d), str(stood[d]), cell("DistanceCycling", d),
-        cell("HeartRate", d, 1, statistics.fmean), cell("HeartRate", d, 0, min), cell("HeartRate", d, 0, max),
+        str(number(over_time(heart[d]), 1)) if d in heart else "", cell("HeartRate", d, 0, min), cell("HeartRate", d, 0, max),
         cell("RestingHeartRate", d), cell("HeartRateVariabilitySDNN", d, 1, statistics.fmean), cell("BodyMass", d, 1),
         str(bed.get(d, "")), *(str(round(minutes[d][stage])) if d in bed else "" for stage in (3, 4, 5, 2)),
     ]) for d in range(days)]

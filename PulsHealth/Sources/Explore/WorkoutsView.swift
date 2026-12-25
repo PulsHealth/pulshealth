@@ -95,8 +95,11 @@ struct WorkoutsSections: View {
 extension ExploreFixtures {
     static var workoutReadings: [WorkoutReading] {
         SampleYear.workouts.filter { $0.daysAgo < ExploreModel.lookbackDays }.map { workout in
-            WorkoutReading(
-                start: daysAgo(workout.daysAgo).addingTimeInterval(workout.daysAgo == 0 ? 60 : workout.startMinute * 60),
+            // Today's is over by now, whatever the hour.
+            let planned = daysAgo(workout.daysAgo).addingTimeInterval(workout.startMinute * 60)
+            let latest = max(now.addingTimeInterval(-(workout.minutes + 30) * 60), daysAgo(0).addingTimeInterval(60))
+            return WorkoutReading(
+                start: min(planned, latest),
                 activity: workout.activity, duration: workout.minutes * 60, energyKcal: workout.kcal,
                 distanceMeters: workout.meters)
         }
