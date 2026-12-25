@@ -1,9 +1,40 @@
 # Demo data
 
-Two scripts that fill the viewer's public demo account (`WEB_DEMO_USER`,
+## Invented data that looks recorded
+
+For anything that needs believable readings (a demo, a screenshot, a test phone),
+start here. **Nobody's data goes in**, so its output may be shown and published.
+
+```bash
+scripts/demo-data/sample.py --out /tmp/sample.json.gz        # 26 weeks of one invented person
+scripts/demo-data/load.py --pack /tmp/sample.json.gz ...     # into an account, as an iPhone would send it
+scripts/demo-data/preview.py --pack /tmp/sample.json.gz ...  # into a local viewer, without a server
+scripts/demo-data/records.py --pack /tmp/sample.json.gz ...  # as Android's Health Connect records
+```
+
+`sample.py` invents someone in Boston who runs, rides, walks, hikes and lifts, is
+ill for four days and forgets the scale now and then. The parts belong together:
+a hill slows the runner, raises the heart rate half a minute later and shows in
+the power; a hard day or a late night shows in the next morning's resting heart
+rate. How much readings vary was measured on real recordings, and only such
+general measures were kept: no reading, date, route or name comes from one. The
+same `--seed` always gives the same person.
+
+`routes.json` holds eleven walks, runs and rides on real streets and trails in and
+around Boston: © OpenStreetMap contributors, from [Overture Maps](https://docs.overturemaps.org/attribution/)
+(ODbL), with heights from the [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+(SRTM). Show that attribution beside a published map, which a map's own
+OpenStreetMap credit already does.
+
+`records.py --out` writes one file for an app that fills Health Connect; its
+header comment says how to move it to today. `--url` sends the same records to a
+server that has `POST /v1/records`.
+
+## A copy of a real person's data
+
+The older way: two scripts that fill the viewer's public demo account (`WEB_DEMO_USER`,
 [`web/README.md`](../../web/README.md), "Demo account") with a de-identified
-copy of one person's recent history, so the demo looks like real life without
-being anyone's.
+copy of one person's recent history.
 
 - **`build_pack.py`** reads 26 weeks of one user's data, read-only, and writes
   a *pack*: a gzipped JSON file of about 3 MB.
