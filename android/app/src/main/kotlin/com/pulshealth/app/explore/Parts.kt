@@ -1,5 +1,9 @@
 package com.pulshealth.app.explore
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import com.pulshealth.app.ui.ConnectedChoice
+import com.pulshealth.app.ui.segment
 import android.content.Context
 import android.content.pm.PackageManager
 import android.text.format.DateUtils
@@ -20,9 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,7 +65,7 @@ fun ChartCard(
     action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) = Group {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.segment().fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
@@ -128,16 +129,32 @@ enum class Window(val label: Int, val days: Long, val size: BucketSize) {
 }
 
 @Composable
-fun WindowPicker(window: Window, onChange: (Window) -> Unit) = SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-    Window.entries.forEachIndexed { index, choice ->
-        SegmentedButton(
-            selected = choice == window,
-            onClick = { onChange(choice) },
-            shape = SegmentedButtonDefaults.itemShape(index, Window.entries.size),
-            icon = {},
-        ) { Text(stringResource(choice.label), maxLines = 1) }
+fun WindowPicker(window: Window, onChange: (Window) -> Unit) =
+    ConnectedChoice(Window.entries, window, { stringResource(it.label) }, onChange = onChange)
+
+/** The number a page is about, large, and what to compare it with beside it. */
+@Composable
+fun Hero(label: String, value: String, besideLabel: String? = null, beside: String? = null) =
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.Bottom) {
+        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The unit is quieter than the number.
+            val unit = value.substringAfterLast('\u00A0', "")
+            Text(
+                buildAnnotatedString {
+                    append(if (unit.isEmpty()) value else value.substringBeforeLast('\u00A0'))
+                    if (unit.isNotEmpty()) withStyle(MaterialTheme.typography.titleLarge.toSpanStyle()) { append(" $unit") }
+                },
+                style = MaterialTheme.typography.displayMedium, maxLines = 1,
+            )
+        }
+        if (beside != null) {
+            Column(Modifier.padding(bottom = 6.dp).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.End) {
+                Text(besideLabel.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(beside, style = MaterialTheme.typography.titleLarge)
+            }
+        }
     }
-}
 
 data class Share(val label: String, val value: String, val part: Float, val color: Color)
 
@@ -150,39 +167,42 @@ fun Shares(rows: List<Share>) {
                 Text(row.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 Quiet(row.value)
             }
-            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(row.color.copy(alpha = 0.14f))) {
+            Box(Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).background(row.color.copy(alpha = 0.14f))) {
                 Box(
-                    Modifier.fillMaxWidth(row.part.coerceIn(0f, 1f)).size(8.dp).clip(CircleShape).background(row.color),
+                    Modifier.fillMaxWidth(row.part.coerceIn(0f, 1f)).height(12.dp).clip(CircleShape).background(row.color),
                 )
             }
         }
     }
 }
 
-data class RecentRow(val title: String, val detail: String?, val value: String?)
+data class RecentRow(val title: String, val detail: String?, val value: String?, val leading: (@Composable () -> Unit)? = null, val under: (@Composable () -> Unit)? = null)
 
 /** The newest entries, a few at first and more on request. */
 @Composable
 fun RecentCard(title: String, count: Int, row: @Composable (Int) -> RecentRow) {
     var limit by rememberSaveable { mutableIntStateOf(5) }
-    ChartCard(title) {
+    Group(title) {
         repeat(minOf(limit, count)) { index ->
-            if (index > 0) CardLine()
             val entry = row(index)
-            Row(
-                Modifier.semantics(mergeDescendants = true) {},
-                Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(entry.title, style = MaterialTheme.typography.bodyLarge)
-                    if (entry.detail != null) Quiet(entry.detail)
+            Column(Modifier.segment().fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = true) {}) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    entry.leading?.invoke()
+                    Column(Modifier.weight(1f)) {
+                        Text(entry.title, style = MaterialTheme.typography.titleMedium)
+                        if (entry.detail != null) Quiet(entry.detail)
+                    }
+                    val lines = entry.value.orEmpty().lines()
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(lines.first(), style = MaterialTheme.typography.titleMedium)
+                        for (line in lines.drop(1)) Quiet(line, end = true)
+                    }
                 }
-                if (entry.value != null) Quiet(entry.value, end = true)
+                entry.under?.invoke()
             }
         }
         if (count > limit) {
-            CardLine()
-            TextButton({ limit += 20 }, Modifier.offset(x = (-12).dp)) { Text(stringResource(R.string.explore_show_more)) }
+            TextButton({ limit += 20 }, Modifier.segment().fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.explore_show_more)) }
         }
     }
 }

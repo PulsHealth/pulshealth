@@ -1,5 +1,9 @@
 package com.pulshealth.app.connections
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
+import com.pulshealth.app.ui.ShapeIcon
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -42,7 +46,6 @@ import com.pulshealth.app.requests.asker
 import com.pulshealth.app.requests.back
 import com.pulshealth.app.requests.headline
 import com.pulshealth.app.types.label
-import com.pulshealth.app.types.TypeIcon
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
@@ -271,6 +274,7 @@ private fun NavGraphBuilder.server(
 
 val Server.title: String get() = name ?: URI(url).host
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ConnectionsScreen(
     state: SyncState,
@@ -301,7 +305,7 @@ internal fun ConnectionsScreen(
                         it.server.title,
                         detail = listOfNotNull(headline(state, it), it.syncedAt?.let(::ago)).joinToString(" · "),
                         onClick = { onServer(it.server) },
-                        leading = { TypeIcon(R.drawable.ic_storage, MaterialTheme.colorScheme.primary) },
+                        leading = { ShapeIcon(R.drawable.ic_storage, MaterialShapes.Cookie9Sided.toShape(), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer) },
                     )
                 }
             }

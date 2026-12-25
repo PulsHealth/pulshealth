@@ -32,7 +32,7 @@ fun SwitchItem(
     icon: (@Composable () -> Unit)? = null,
     onChange: (Boolean) -> Unit,
 ) = Row(
-    Modifier.toggleable(isOn, enabled, Role.Switch, onValueChange = onChange).fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+    Modifier.segment().toggleable(isOn, enabled, Role.Switch, onValueChange = onChange).fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {

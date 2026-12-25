@@ -147,11 +147,11 @@ internal fun AskScreen(
         }
         Group(stringResource(R.string.export_data)) {
             ChosenRow(
-                R.string.raw_samples, offered.filter { it in draft.types }, R.drawable.ic_vital_signs, TypeCategory.HEART.color, onSamples,
+                R.string.raw_samples, offered.filter { it in draft.types }, R.drawable.ic_vital_signs, TypeCategory.HEART, onSamples,
             )
             Line()
             ChosenRow(
-                R.string.export_aggregates, offered.filter { it in draft.aggregates }, R.drawable.ic_bar_chart, TypeCategory.ACTIVITY.color, onAggregates,
+                R.string.export_aggregates, offered.filter { it in draft.aggregates }, R.drawable.ic_bar_chart, TypeCategory.ACTIVITY, onAggregates,
             )
         }
         val missing = ask.onlyAndroid().map { stringResource(it.label) }

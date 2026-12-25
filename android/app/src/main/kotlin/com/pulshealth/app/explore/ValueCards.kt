@@ -1,5 +1,7 @@
 package com.pulshealth.app.explore
 
+import com.pulshealth.app.ui.tones
+import com.pulshealth.app.ui.Tinted
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,51 +72,49 @@ fun ValuesCard(page: PageContext) {
     val buckets = (loaded as? Loaded.Ready)?.value.orEmpty()
     val chosen = selected?.let(buckets::getOrNull)
     val title = stringArrayResource(R.array.explore_chart_titles)[size.ordinal * 4 + value.ordinal]
-    ChartCard(
-        if (chosen == null) title else chosen.value?.let { unit.shown(it) } ?: stringResource(R.string.explore_none),
-        if (chosen == null) unit.label else bucketText(chosen, size),
+    Tinted(type.category.color) { ChartCard(
+        title,
         action = { ChartOptions(sizes, size, { chosenSize = it }, value.takeIf { !adds }) { value = it } },
     ) {
-        WindowPicker(window) { window = it }
-        loaded.Show { all ->
+        loaded.Show(284.dp) { all ->
             val known = all.mapNotNull { it.value }
             if (known.isEmpty()) {
                 if (complete) NothingHere() else Loaded.Loading.Show {}
                 return@Show
             }
-            val color = type.category.color
+            val color = tones(type.category.color).mark
             val says = stringResource(
                 R.string.explore_chart_description, type.title(), title,
                 unit.shown(known.min()), unit.shown(known.max()),
             )
             val slots = remember(all) { all.slots() }
+            val last = all.last { it.value != null }
+            // An amount still grows until its day or week is over.
+            val mean = average(if (adds && all.size > 1) all.dropLast(1) else all)
+            Hero(
+                when {
+                    chosen != null -> bucketText(chosen, size)
+                    size == BucketSize.DAY && last === all.last() -> stringResource(R.string.explore_today)
+                    else -> stringResource(R.string.explore_latest)
+                },
+                if (chosen != null) chosen.value?.let { unit.shown(it) } ?: stringResource(R.string.explore_none) else unit.shown(last.value!!),
+                stringResource(R.string.explore_average), mean?.let { if (complete) unit.shown(it) else "…" },
+            )
             Box {
                 if (adds) {
                     BarChart(
                         slots, all.map { bucket -> bucket.value?.let { listOf(BarPart(0.0, it, color)) }.orEmpty() },
-                        selected, { selected = it }, says, ::number,
+                        selected, { selected = it }, says, ::number, average = mean.takeIf { complete }, newestFirst = true,
                     )
                 } else {
                     LineChart(slots, all.map { it.value }, color, selected, { selected = it }, says, ::number)
                 }
                 if (!complete) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter), color = color)
             }
-            Tiles {
-                val last = all.last { it.value != null }
-                // An amount still grows until its day or week is over.
-                val finished = if (adds && all.size > 1) all.dropLast(1) else all
-                Tile(
-                    if (size == BucketSize.DAY && last === all.last()) stringResource(R.string.explore_today)
-                    else stringResource(R.string.explore_latest),
-                    unit.shown(last.value!!), bucketText(last, size),
-                )
-                average(finished)?.let {
-                    Tile(stringResource(R.string.explore_average), if (complete) unit.shown(it) else "…", stringResource(window.label))
-                }
-            }
         }
+        WindowPicker(window) { window = it }
         if (window == Window.YEAR) HistoryLine(page)
-    }
+    } }
 }
 
 @Composable

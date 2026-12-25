@@ -1,5 +1,15 @@
 package com.pulshealth.app.connections
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
+import com.pulshealth.app.ui.ShapeIcon
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
@@ -18,7 +28,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
@@ -34,7 +43,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -288,6 +296,7 @@ internal fun ServerAggregatesScreen(app: PulsHealthApp, state: SyncState, server
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Status(
     state: SyncState,
@@ -297,22 +306,29 @@ private fun Status(
     onResume: () -> Unit,
 ) = Group {
     val paused = server.server.paused
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.background(MaterialTheme.colorScheme.primaryContainer).padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val failed = !server.syncing && !paused && onAllow == null && server.problem != null
-        Text(
-            headline(state, server),
-            style = MaterialTheme.typography.titleLarge,
-            color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified,
-        )
-        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+        val ink = MaterialTheme.colorScheme.onPrimaryContainer
+        val quiet = ink.copy(alpha = 0.8f)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            val mark = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            ShapeIcon(
+                if (failed) R.drawable.ic_warning else if (server.syncing) R.drawable.ic_sync else R.drawable.ic_done,
+                MaterialShapes.Cookie9Sided.toShape(), mark, MaterialTheme.colorScheme.onPrimary, size = 72.dp,
+            )
+            Column {
+                Text(headline(state, server), style = MaterialTheme.typography.headlineMedium, color = if (failed) mark else ink)
+                val at = server.syncedAt
+                if (at != null && !server.syncing) Text(stringResource(R.string.last_sync, ago(at)), color = quiet)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         if (server.server.name != null) Text(URI(server.server.url).host, color = quiet)
         val sent = server.progress.values.sumOf { it.recordsSent }
         if (sent > 0) {
             Text(pluralStringResource(R.plurals.sent, sent.toInt(), NumberFormat.getIntegerInstance().format(sent)), color = quiet)
         }
-        val synced = server.syncedAt
-        if (synced != null && !server.syncing) Text(stringResource(R.string.last_sync, ago(synced)), color = quiet)
-        if (server.syncing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        if (server.syncing) LinearWavyProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
         MainButton(
             stringResource(
                 when {

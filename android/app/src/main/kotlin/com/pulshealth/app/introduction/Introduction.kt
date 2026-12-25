@@ -1,5 +1,14 @@
 package com.pulshealth.app.introduction
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
+import com.pulshealth.app.ui.ShapeIcon
+import com.pulshealth.app.ui.shape
+import com.pulshealth.app.ui.tones
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
@@ -113,7 +122,7 @@ private val WIDTH = 560.dp
 
 @Composable
 private fun WelcomePage() = Centered {
-    Icon(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(150.dp), Color.Unspecified)
+    ShapesPicture()
     Title(R.string.intro_welcome, MaterialTheme.typography.headlineLarge)
     Feature(R.drawable.ic_explore, R.string.tab_explore, R.string.intro_explore)
     Feature(R.drawable.ic_export, R.string.tab_export, R.string.intro_export)
@@ -155,7 +164,25 @@ private fun Centered(content: @Composable () -> Unit) = BoxWithConstraints(Modif
 
 @Composable
 private fun BigIcon(@DrawableRes icon: Int, color: Color = MaterialTheme.colorScheme.primary) =
-    Icon(painterResource(icon), null, Modifier.size(64.dp), color)
+    tones(color).let { ShapeIcon(icon, TypeCategory.HEART.shape, it.ground, it.ink, size = 168.dp) }
+
+/** The app's own line on a large shape, with the kinds of data around it. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ShapesPicture() = Box(Modifier.size(320.dp, 264.dp)) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.align(Alignment.Center).size(208.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(colors.primary), Alignment.Center) {
+        Icon(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(250.dp), colors.onPrimary)
+    }
+    @Composable
+    fun small(category: TypeCategory, at: Alignment, size: Dp, x: Dp, y: Dp) = tones(category.color).let {
+        ShapeIcon(category.icon, category.shape, it.ground, it.ink, Modifier.align(at).offset(x, y), size)
+    }
+    small(TypeCategory.HEART, Alignment.TopStart, 88.dp, 0.dp, 12.dp)
+    small(TypeCategory.ACTIVITY, Alignment.TopEnd, 72.dp, (-8).dp, 0.dp)
+    small(TypeCategory.SLEEP, Alignment.BottomStart, 68.dp, 12.dp, (-8).dp)
+    small(TypeCategory.NUTRITION, Alignment.BottomEnd, 84.dp, 0.dp, (-4).dp)
+}
 
 @Composable
 private fun Title(@StringRes text: Int, style: TextStyle = MaterialTheme.typography.headlineMedium) =
@@ -172,7 +199,7 @@ private fun Feature(@DrawableRes icon: Int, @StringRes title: Int, @StringRes te
     Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
     horizontalArrangement = Arrangement.spacedBy(16.dp),
 ) {
-    Icon(painterResource(icon), null, Modifier.size(28.dp), MaterialTheme.colorScheme.primary)
+    ShapeIcon(icon, CircleShape, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, size = 44.dp)
     Column {
         Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant)

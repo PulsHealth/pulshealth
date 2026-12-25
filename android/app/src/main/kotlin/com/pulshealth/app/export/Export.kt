@@ -1,12 +1,17 @@
 package com.pulshealth.app.export
 
+import androidx.compose.ui.graphics.Shape
+import com.pulshealth.app.ui.ConnectedChoice
+import com.pulshealth.app.ui.segment
+import com.pulshealth.app.ui.ShapeIcon
+import com.pulshealth.app.ui.shape
+import com.pulshealth.app.ui.tones
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,10 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -48,7 +50,6 @@ import com.pulshealth.app.Tab
 import com.pulshealth.app.access.openHealthSettings
 import com.pulshealth.app.access.rememberHealthAccess
 import com.pulshealth.app.types.TypeCategory
-import com.pulshealth.app.types.TypeIcon
 import com.pulshealth.app.types.label
 import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
@@ -120,12 +121,12 @@ internal fun ChoosingScreen(model: ExportModel, nav: NavHostController) {
         Group(stringResource(R.string.export_data)) {
             ChosenRow(
                 R.string.raw_samples, offered.filter { it in draft.types && it != RecordType.WORKOUT },
-                R.drawable.ic_vital_signs, TypeCategory.HEART.color,
+                R.drawable.ic_vital_signs, TypeCategory.HEART,
             ) { nav.navigate(SAMPLES) }
             Line()
             ChosenRow(
                 R.string.export_aggregates, offered.filter { it in draft.aggregates },
-                R.drawable.ic_bar_chart, TypeCategory.ACTIVITY.color,
+                R.drawable.ic_bar_chart, TypeCategory.ACTIVITY,
             ) { nav.navigate(AGGREGATES) }
             Line()
             WorkoutsRow(draft) { nav.navigate(WORKOUTS) }
@@ -194,15 +195,16 @@ private fun DataRow(
     value: String?,
     @DrawableRes icon: Int,
     color: Color,
+    shape: Shape,
     onClick: () -> Unit,
 ) = Row(
-    Modifier.clickable(onClick = onClick).fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+    Modifier.segment().clickable(onClick = onClick).fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    TypeIcon(icon, color)
+    tones(color).let { ShapeIcon(icon, shape, it.ground, it.ink) }
     Column(Modifier.weight(1f)) {
-        Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
         if (detail != null) {
             Text(
                 detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -219,14 +221,14 @@ internal fun ChosenRow(
     @StringRes title: Int,
     chosen: List<RecordType>,
     @DrawableRes icon: Int,
-    color: Color,
+    category: TypeCategory,
     onClick: () -> Unit,
 ) {
     val names = chosen.map { stringResource(it.label) }
     val first = names.take(2).joinToString(", ")
     val detail = if (names.size > 3) stringResource(R.string.export_and_more, first, names.size - 2) else names.joinToString(", ")
     DataRow(
-        title, detail.ifEmpty { null }, if (names.isEmpty()) stringResource(R.string.export_choose) else null, icon, color, onClick,
+        title, detail.ifEmpty { null }, if (names.isEmpty()) stringResource(R.string.export_choose) else null, icon, category.color, category.shape, onClick,
     )
 }
 
@@ -243,25 +245,14 @@ private fun WorkoutsRow(draft: ExportDraft, onClick: () -> Unit) {
     DataRow(
         R.string.export_workouts, detail?.let { stringResource(it) },
         stringResource(if (included) R.string.export_on else R.string.export_off),
-        R.drawable.ic_directions_run, TypeCategory.WORKOUTS.color, onClick,
+        R.drawable.ic_directions_run, TypeCategory.WORKOUTS.color, TypeCategory.WORKOUTS.shape, onClick,
     )
 }
 
 /** One of a few, side by side. */
 @Composable
 internal fun <T> Choice(all: List<T>, chosen: T, label: (T) -> Int, onChange: (T) -> Unit) =
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
-        all.forEachIndexed { index, item ->
-            SegmentedButton(
-                item == chosen, { onChange(item) }, SegmentedButtonDefaults.itemShape(index, all.size),
-                // The colour says it; a tick would leave no room for five names.
-                icon = {},
-                contentPadding = PaddingValues(horizontal = 4.dp),
-            ) {
-                Text(stringResource(label(item)), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium)
-            }
-        }
-    }
+    ConnectedChoice(all, chosen, { stringResource(label(it)) }, Modifier.segment().padding(horizontal = 12.dp, vertical = 10.dp), onChange)
 
 @Composable
 internal fun Note(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =

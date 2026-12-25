@@ -1,5 +1,9 @@
 package com.pulshealth.app.explore
 
+import com.pulshealth.app.ui.ShapeIcon
+import com.pulshealth.app.ui.shape
+import com.pulshealth.app.ui.tones
+import com.pulshealth.app.ui.Tinted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +30,7 @@ fun WorkoutCards(page: PageContext) {
     val weeks = remember(workouts, slots) { workoutWeeks(workouts, slots) }
     val chosen = selected?.let(weeks::getOrNull)
     val color = page.type.category.color
-    ChartCard(
+    Tinted(color) { ChartCard(
         when {
             chosen == null -> stringResource(R.string.explore_time_per_week)
             chosen.count == 0 -> stringResource(R.string.explore_none)
@@ -47,26 +51,24 @@ fun WorkoutCards(page: PageContext) {
             // Minutes for someone whose weeks are short.
             val long = weeks.maxOf { it.time } >= Duration.ofHours(2)
             val pattern = stringResource(if (long) R.string.explore_duration_hours else R.string.explore_duration_minutes)
+            val week = weeks.last()
+            Hero(
+                listOfNotNull(stringResource(R.string.explore_this_week), workoutCount(week.count).takeIf { week.count > 0 }).joinToString(" · "),
+                if (week.count == 0) stringResource(R.string.explore_none) else duration(week.time),
+                stringResource(R.string.explore_weekly_average), average?.let { duration(it) },
+            )
             BarChart(
                 remember(slots) { slots.slots() },
-                weeks.map { listOf(BarPart(0.0, it.time.toMillis() / (if (long) 3_600_000.0 else 60_000.0), color)) },
+                weeks.map { listOf(BarPart(0.0, it.time.toMillis() / (if (long) 3_600_000.0 else 60_000.0), tones(color).mark)) },
                 selected, { selected = it },
                 stringResource(R.string.explore_time_per_week) +
                     average?.let { ", ${stringResource(R.string.explore_average)} ${duration(it)}" }.orEmpty(),
                 label = { pattern.replace("%1\$d", number(it)) },
+                average = average?.let { it.toMillis() / (if (long) 3_600_000.0 else 60_000.0) }, newestFirst = true,
             )
-            Tiles {
-                val week = weeks.last()
-                Tile(
-                    stringResource(R.string.explore_this_week),
-                    if (week.count == 0) stringResource(R.string.explore_none) else duration(week.time),
-                    workoutCount(week.count).takeIf { week.count > 0 },
-                )
-                if (average != null) Tile(stringResource(R.string.explore_weekly_average), duration(average))
-            }
         }
         HistoryLine(page)
-    }
+    } }
     if (workouts.isEmpty()) return
     val activities = remember(workouts) {
         workouts.groupBy { it.activity }
@@ -93,9 +95,18 @@ fun WorkoutCards(page: PageContext) {
                 duration(workout.duration),
                 (distance as? Loaded.Ready)?.value?.firstOrNull()?.let(unit::text),
             ).joinToString("\n"),
+            leading = { tones(color).let { ShapeIcon(activityIcon(workout.activity), page.type.category.shape, it.ground, it.ink) } },
         )
     }
 }
 
 @Composable
 private fun workoutCount(count: Int) = pluralStringResource(R.plurals.explore_workouts, count, number(count.toDouble()))
+
+private fun activityIcon(activity: String) = when {
+    "bik" in activity || "cycl" in activity -> R.drawable.ic_directions_bike
+    "walk" in activity || "hik" in activity -> R.drawable.ic_steps
+    "run" in activity -> R.drawable.ic_directions_run
+    "yoga" in activity || "pilates" in activity || "stretch" in activity -> R.drawable.ic_self_improvement
+    else -> R.drawable.ic_exercise
+}

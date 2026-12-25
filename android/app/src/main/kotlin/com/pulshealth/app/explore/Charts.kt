@@ -1,5 +1,6 @@
 package com.pulshealth.app.explore
 
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -63,7 +64,11 @@ fun BarChart(
     modifier: Modifier = Modifier,
     fromZero: Boolean = true,
     height: Dp = 200.dp,
+    average: Double? = null,
+    /** The bars before the newest one step back, as its number stands large above. */
+    newestFirst: Boolean = false,
 ) {
+    val ink = MaterialTheme.colorScheme.onSurface
     val values = bars.flatten()
     val low = if (fromZero) 0.0 else values.minOfOrNull { it.low } ?: 0.0
     val high = values.maxOfOrNull { it.high } ?: 1.0
@@ -75,7 +80,7 @@ fun BarChart(
             val space = plot.x(slot.end) - left
             val width = minOf(space * 0.72f, 24.dp.toPx()).coerceAtLeast(minOf(space, 1.5f))
             val x = left + (space - width) / 2
-            val fade = if (selected == null || selected == index) 1f else 0.35f
+            val fade = if (selected == index || selected == null && (!newestFirst || index == slots.lastIndex)) 1f else if (selected == null) 0.62f else 0.35f
             parts.forEachIndexed { place, part ->
                 val top = plot.y(part.high)
                 // A sliver of the card between two parts tells them apart.
@@ -83,16 +88,20 @@ fun BarChart(
                 bar(
                     Rect(x, top, x + width, plot.y(part.low) - gap),
                     part.color.copy(alpha = fade),
-                    roundTop = place == parts.lastIndex, roundBottom = !fromZero,
+                    roundTop = place == parts.lastIndex, roundBottom = !fromZero || parts.size == 1,
                 )
             }
         }
+        if (average != null && average > 0) drawLine(
+            ink.copy(alpha = 0.6f), Offset(plot.area.left, plot.y(average)), Offset(plot.area.right, plot.y(average)), 1.5.dp.toPx(),
+            StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 5.dp.toPx())),
+        )
     }
 }
 
 private fun DrawScope.bar(area: Rect, color: Color, roundTop: Boolean, roundBottom: Boolean) {
     val rect = if (area.height < 1.dp.toPx()) area.copy(top = area.bottom - 1.dp.toPx()) else area
-    val radius = minOf(if (roundBottom) rect.width / 2 else 4.dp.toPx(), rect.width / 2, rect.height / 2)
+    val radius = minOf(if (roundBottom) rect.width / 2 else 6.dp.toPx(), rect.width / 2, rect.height / 2)
     val top = CornerRadius(if (roundTop) radius else 0f)
     val bottom = CornerRadius(if (roundBottom) radius else 0f)
     drawPath(Path().apply { addRoundRect(RoundRect(rect, top, top, bottom, bottom)) }, color)
@@ -135,15 +144,16 @@ fun LineChart(
             drawPath(
                 wash,
                 Brush.verticalGradient(
-                    listOf(color.copy(alpha = 0.22f), color.copy(alpha = 0.02f)), plot.area.top, plot.area.bottom,
+                    listOf(color.copy(alpha = 0.30f), color.copy(alpha = 0.02f)), plot.area.top, plot.area.bottom,
                 ),
             )
-            drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(line, color, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         // Across gaps only dots say which days were measured, and one value draws no line.
         if (points.size == 1 || points.size <= 60 && points.size * 2 <= slots.size || slots.size <= 7) {
             for ((_, point) in points) dot(point, color, surface, 4.dp.toPx())
         }
+        if (selected == null) dot(points.last().second, color, surface, 6.dp.toPx())
         val chosen = points.find { it.first == selected }?.second ?: return@TimeChart
         drawLine(rule, Offset(chosen.x, plot.area.top), Offset(chosen.x, plot.area.bottom), 1.dp.toPx())
         dot(chosen, color, surface, 5.dp.toPx())

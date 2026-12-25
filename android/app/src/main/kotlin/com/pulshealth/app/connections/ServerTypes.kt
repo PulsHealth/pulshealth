@@ -1,5 +1,9 @@
 package com.pulshealth.app.connections
 
+import com.pulshealth.app.ui.segment
+import com.pulshealth.app.ui.ShapeIcon
+import com.pulshealth.app.ui.shape
+import com.pulshealth.app.ui.tones
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
@@ -62,12 +66,12 @@ internal fun TypeRows(state: SyncState, server: ServerState, onType: (RecordType
             },
             value = if (sent > 0) NumberFormat.getIntegerInstance().format(sent) else null,
             onClick = { onType(type) },
-            leading = { TypeIcon(type.icon, type.category.color) },
+            leading = { tones(type.category.color).let { ShapeIcon(type.icon, type.category.shape, it.ground, it.ink, size = 40.dp) } },
         )
     }
     if (types.size > SHORT) {
         Line()
-        TextButton({ all = !all }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        TextButton({ all = !all }, Modifier.segment().fillMaxWidth().heightIn(min = 56.dp)) {
             Text(if (all) stringResource(R.string.show_less) else stringResource(R.string.show_all, types.size))
         }
     }

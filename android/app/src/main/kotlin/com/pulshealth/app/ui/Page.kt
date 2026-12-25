@@ -1,5 +1,11 @@
 package com.pulshealth.app.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.TopAppBar
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,15 +59,23 @@ fun Screen(
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(title) },
+            if (onBack == null) TopAppBar(
+                title = { Text(title, style = MaterialTheme.typography.headlineLarge) },
+                actions = { actions() },
+                expandedHeight = 76.dp,
+                scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
+            ) else LargeTopAppBar(
+                title = { Text(title, fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
+                    run {
+                        FilledTonalIconButton(
+                            onBack, Modifier.padding(start = 8.dp),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurface),
+                        ) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
                     }
                 },
                 actions = { actions() },
-                expandedHeight = if (compact) TopAppBarDefaults.MediumAppBarExpandedHeight else TopAppBarDefaults.LargeAppBarExpandedHeight,
+                expandedHeight = if (compact) TopAppBarDefaults.MediumAppBarExpandedHeight else 124.dp,
                 scrollBehavior = scroll,
             )
         },
@@ -80,13 +94,13 @@ fun Group(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
     if (title != null) {
         Text(
             title,
-            Modifier.padding(start = 4.dp, top = 12.dp).semantics { heading() },
+            Modifier.padding(start = 8.dp, top = 12.dp).semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
     }
-    Card(
-        Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainer),
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
         content = content,
     )
 }
@@ -103,9 +117,9 @@ fun Item(
     detail: String? = null,
     @DrawableRes arrow: Int = R.drawable.ic_chevron,
 ) = Row(
-    modifier
+    Modifier.segment().then(modifier)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-        .fillMaxWidth().heightIn(min = 52.dp)
+        .fillMaxWidth().heightIn(min = 60.dp)
         .padding(start = 16.dp, end = if (trailing == null) 16.dp else 4.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
@@ -132,14 +146,14 @@ fun MainButton(
     @DrawableRes icon: Int? = null,
 ) = Button(
     onClick,
-    modifier.fillMaxWidth().heightIn(min = 52.dp),
+    modifier.fillMaxWidth().heightIn(min = 56.dp),
     enabled,
-    colors = ButtonDefaults.buttonColors(Color(0xFF0070D1), Color.White),
+    colors = LocalPhoneColors.current.let { if (it == null) ButtonDefaults.buttonColors(Color(0xFF0070D1), Color.White) else ButtonDefaults.buttonColors(it.primary, it.onPrimary) },
 ) {
     if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(20.dp))
-    Text(text)
+    Text(text, style = MaterialTheme.typography.titleMedium)
 }
 
 /** The line between two [Item]s. */
 @Composable
-fun Line() = HorizontalDivider(Modifier.padding(start = 16.dp))
+fun Line() = Unit

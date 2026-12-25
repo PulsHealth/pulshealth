@@ -1,6 +1,14 @@
 package com.pulshealth.app.explore
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import com.pulshealth.app.ui.segment
+import com.pulshealth.app.ui.ShapeIcon
+import com.pulshealth.app.ui.shape
+import com.pulshealth.app.ui.tones
+import com.pulshealth.app.ui.Tinted
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +56,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pulshealth.app.R
 import com.pulshealth.app.access.rememberHealthAccess
 import com.pulshealth.app.types.TypeCategory
-import com.pulshealth.app.types.TypeIcon
 import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
@@ -67,7 +74,7 @@ enum class Sort(val label: Int) {
 private class NamedType(val type: ExploreType, val title: String)
 
 @Composable
-fun ExplorePage(model: ExploreModel, onOpen: (ExploreType) -> Unit) {
+fun ExplorePage(model: ExploreModel, tiles: Boolean = false, onOpen: (ExploreType) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val refresh = { scope.launch { model.refresh() }; Unit }
@@ -119,21 +126,39 @@ fun ExplorePage(model: ExploreModel, onOpen: (ExploreType) -> Unit) {
                 }
                 Search(search) { search = it }
                 val words = search.trim().split(' ').filter { it.isNotEmpty() }
-                var any = false
-                for (category in TypeCategory.entries) {
+                val shown = TypeCategory.entries.mapNotNull { category ->
                     val name = stringResource(category.label)
-                    val own = rows.filter { it.type.category == category }
+                    rows.filter { it.type.category == category }
                         .filter { row -> words.all { "$name ${row.title}".contains(it, ignoreCase = true) } }
                         .filter { !hideEmpty || state.latest(it.type) != null }
-                        .sorted(sort, state)
-                    if (own.isEmpty()) continue
-                    any = true
-                    CategoryCard(
-                        category, own, types.count { it.category == category } == 1, state,
-                        expanded = words.isNotEmpty() || category.name in open,
-                        onToggle = { show(if (category.name in open) open - category.name else open + category.name) },
-                        onOpen,
-                    )
+                        .sorted(sort, state).takeIf { it.isNotEmpty() }?.let { category to it }
+                }
+                val any = shown.isNotEmpty()
+                val alone = { category: TypeCategory -> types.count { it.category == category } == 1 }
+                val isOpen = { category: TypeCategory -> words.isNotEmpty() || category.name in open }
+                val toggle = { category: TypeCategory -> show(if (category.name in open) open - category.name else open + category.name) }
+                if (tiles) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (pair in shown.chunked(2)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                for ((category, own) in pair) {
+                                    CategoryTile(category, own, alone(category), state, isOpen(category), Modifier.weight(1f), { toggle(category) }, onOpen)
+                                }
+                                if (pair.size == 1) Box(Modifier.weight(1f))
+                            }
+                            for ((category, own) in pair) {
+                                if (isOpen(category) && !alone(category)) Tinted(category.color) {
+                                    Group { for (row in own) TypeRow(row, category, state) { onOpen(row.type) } }
+                                }
+                            }
+                        }
+                    }
+                } else if (any) {
+                    Group {
+                        for ((category, own) in shown) {
+                            CategoryRow(category, own, alone(category), state, isOpen(category), { toggle(category) }, onOpen)
+                        }
+                    }
                 }
                 if (!any && words.isNotEmpty()) Quiet(stringResource(R.string.types_none_found, search.trim()), Modifier.padding(16.dp))
                 if (missing.isNotEmpty() && types.any(state::allows) && words.isEmpty()) {
@@ -151,8 +176,9 @@ private fun List<NamedType>.sorted(sort: Sort, state: ExploreState): List<NamedT
     Sort.RECENT -> sortedByDescending { state.latest(it.type) ?: Instant.MIN }
 }
 
+/** A category as a piece of the list. Open, it and its types take on its colour. */
 @Composable
-private fun CategoryCard(
+private fun CategoryRow(
     category: TypeCategory,
     rows: List<NamedType>,
     /** The category has no other type, whatever is searched for or hidden. */
@@ -161,43 +187,69 @@ private fun CategoryCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onOpen: (ExploreType) -> Unit,
-) = Group {
+) {
     // Nothing to open first when the category is the type.
     val only = rows.singleOrNull()?.type?.takeIf { alone }
+    val isOpen = expanded && only == null
     val says = stringResource(if (expanded) R.string.types_expanded else R.string.types_collapsed)
-    Row(
-        Modifier.clickable(role = Role.Button, onClick = { if (only != null) onOpen(only) else onToggle() })
-            .semantics { if (only == null) stateDescription = says }
-            .fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
-    ) {
-        TypeIcon(category.icon, category.color)
-        Text(stringResource(category.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        if (only == null) Quiet(number(rows.size.toDouble())) else Newest(only, state)
-        Icon(
-            painterResource(R.drawable.ic_chevron), null, Modifier.rotate(if (expanded && only == null) 90f else 0f),
-            MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val row = @Composable {
+        val tones = tones(category.color)
+        Row(
+            Modifier.segment().clickable(role = Role.Button, onClick = { if (only != null) onOpen(only) else onToggle() })
+                .semantics { if (only == null) stateDescription = says }
+                .fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+        ) {
+            ShapeIcon(category.icon, category.shape, if (isOpen) tones.ink else tones.ground, if (isOpen) tones.ground else tones.ink)
+            Text(stringResource(category.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (only == null) Quiet(number(rows.size.toDouble())) else Newest(only, state)
+            Icon(
+                painterResource(R.drawable.ic_chevron), null, Modifier.rotate(if (only != null) 0f else if (isOpen) -90f else 90f),
+                MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
-    AnimatedVisibility(expanded && only == null) {
-        Column {
-            for (row in rows) {
-                HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                TypeRow(row, category.color, state) { onOpen(row.type) }
-            }
+    if (isOpen) Tinted(category.color, row) else row()
+    if (isOpen) Tinted(category.color) { for (own in rows) TypeRow(own, category, state) { onOpen(own.type) } }
+}
+
+/** The same as a tile in the category's colour. */
+@Composable
+private fun CategoryTile(
+    category: TypeCategory, rows: List<NamedType>, alone: Boolean, state: ExploreState, expanded: Boolean,
+    modifier: Modifier, onToggle: () -> Unit, onOpen: (ExploreType) -> Unit,
+) = Tinted(category.color) {
+    val only = rows.singleOrNull()?.type?.takeIf { alone }
+    val isOpen = expanded && only == null
+    val says = stringResource(if (expanded) R.string.types_expanded else R.string.types_collapsed)
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier.clip(RoundedCornerShape(28.dp)).background(colors.surfaceContainer)
+            .clickable(role = Role.Button, onClick = { if (only != null) onOpen(only) else onToggle() })
+            .semantics(mergeDescendants = true) { if (only == null) stateDescription = says }
+            .heightIn(min = 128.dp).padding(16.dp),
+        Arrangement.SpaceBetween,
+    ) {
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            ShapeIcon(category.icon, category.shape, colors.primary, colors.onPrimary, size = 52.dp)
+            Icon(painterResource(R.drawable.ic_chevron), null, Modifier.rotate(if (only != null) 0f else if (isOpen) -90f else 90f), colors.onSurfaceVariant)
+        }
+        Column(Modifier.padding(top = 16.dp)) {
+            Text(stringResource(category.label), style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
+            if (only == null) Quiet(pluralStringResource(R.plurals.types, rows.size, rows.size)) else Newest(only, state)
         }
     }
 }
 
 @Composable
-private fun TypeRow(row: NamedType, color: Color, state: ExploreState, onClick: () -> Unit) = Row(
-    Modifier.clickable(onClick = onClick).fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-    Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+private fun TypeRow(row: NamedType, category: TypeCategory, state: ExploreState, onClick: () -> Unit) = Row(
+    Modifier.segment().clickable(onClick = onClick).fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+    Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
 ) {
     val newest = state.latest(row.type)
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(Modifier.size(36.dp), Alignment.Center) {
-        TypeIcon(row.type.icon, if (newest != null) color else quiet, size = 28.dp)
+    Box(Modifier.size(48.dp, 28.dp), Alignment.Center) {
+        Icon(painterResource(row.type.icon), null, Modifier.size(24.dp), if (newest != null) MaterialTheme.colorScheme.onSurface else quiet)
     }
     Text(
         row.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,

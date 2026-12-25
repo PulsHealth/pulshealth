@@ -1,5 +1,29 @@
 package com.pulshealth.app.explore
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import com.pulshealth.app.ui.tones
+import com.pulshealth.app.ui.Tinted
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,7 +78,7 @@ fun SleepCards(page: PageContext) {
     val bars = remember(nights, slots) { sleepBars(nights, slots) }
     val chosen = selected?.let(bars::getOrNull)
     val colors = SleepStage.entries.associateWith { it.color() }
-    ChartCard(
+    Tinted(page.type.category.color) { ChartCard(
         when {
             chosen == null -> stringResource(
                 if (window == Window.YEAR) R.string.explore_nights_by_week else R.string.explore_nights,
@@ -64,14 +88,14 @@ fun SleepCards(page: PageContext) {
         },
         chosen?.let { bucketText(Bucket(it.start, it.end, null), window.size) },
     ) {
-        WindowPicker(window) { window = it }
-        loaded.Show { all ->
+        loaded.Show(284.dp) { all ->
             if (all.isEmpty()) {
                 NothingHere()
                 return@Show
             }
             val asleep = all.fold(Duration.ZERO) { sum, night -> sum + night.asleep }.dividedBy(all.size.toLong())
             val hours = stringResource(R.string.explore_duration_hours)
+            Hero(stringResource(R.string.explore_average_night), duration(asleep))
             BarChart(
                 remember(slots) { slots.slots() },
                 bars.map { it.parts(colors) },
@@ -80,8 +104,9 @@ fun SleepCards(page: PageContext) {
                 label = { hours.replace("%1\$d", number(it)) },
             )
         }
+        WindowPicker(window) { window = it }
         if (window == Window.YEAR) HistoryLine(page)
-    }
+    } }
     if (nights.isEmpty()) return
     // Also what the chart's colours mean.
     val average = averageStages(nights)
@@ -93,19 +118,31 @@ fun SleepCards(page: PageContext) {
         stringResource(R.string.explore_asleep, duration(chosen?.asleep?.takeIf { !it.isZero } ?: asleep)),
     ) {
         val stages = chosen?.stages?.takeIf { it.isNotEmpty() } ?: average
-        Shares(
-            SleepStage.entries.filter { it in stages }.map {
-                Share(
-                    stringResource(it.label), duration(stages.getValue(it)),
-                    stages.getValue(it).toMillis() / most, colors.getValue(it),
-                )
-            },
-        )
+        val shown = SleepStage.entries.filter { it in stages }
+        Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(20.dp)), Arrangement.spacedBy(3.dp)) {
+            for (stage in shown) {
+                Box(Modifier.weight(stages.getValue(stage).toMillis().coerceAtLeast(1).toFloat()).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(colors.getValue(stage)))
+            }
+        }
+        for (pair in shown.chunked(2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (stage in pair) {
+                    Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.padding(top = 4.dp).size(12.dp).clip(CircleShape).background(colors.getValue(stage)))
+                        Column {
+                            Quiet(stringResource(stage.label))
+                            Text(duration(stages.getValue(stage)), style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                }
+                if (pair.size == 1) Box(Modifier.weight(1f))
+            }
+        }
     }
     val newest = nights.asReversed()
     RecentCard(stringResource(R.string.explore_recent_nights), newest.size) { index ->
         val night = newest[index]
-        RecentRow(dateText(night.day), night.hours(), duration(night.asleep))
+        RecentRow(dateText(night.day), night.hours(), duration(night.asleep), under = { OnTheClock(night, newest.take(30), page.type.category.color) })
     }
 }
 
@@ -122,4 +159,21 @@ private fun SleepBar.parts(colors: Map<SleepStage, Color>): List<BarPart> {
 private fun SleepNight.hours(): String {
     val zone = ZoneId.systemDefault()
     return "${timeText(start.atZone(zone).toLocalDateTime())} – ${timeText(end.atZone(zone).toLocalDateTime())}"
+}
+
+/** When in the night, on the same hours for every row, so that late and early ones stand out. */
+@Composable
+private fun OnTheClock(night: SleepNight, all: List<SleepNight>, color: Color) {
+    fun hours(one: SleepNight, time: java.time.Instant) =
+        Duration.between(startOf(one.day.minusDays(1)), time).toMinutes() / 60f
+    val from = all.minOf { hours(it, it.start) }
+    val to = all.maxOf { hours(it, it.end) }
+    val start = (hours(night, night.start) - from) / (to - from)
+    val length = (hours(night, night.end) - hours(night, night.start)) / (to - from)
+    val mark = tones(color).mark
+    Canvas(Modifier.padding(top = 10.dp).fillMaxWidth().height(10.dp)) {
+        val round = CornerRadius(size.height / 2)
+        drawRoundRect(mark.copy(alpha = 0.15f), cornerRadius = round)
+        drawRoundRect(mark, Offset(start * size.width, 0f), Size(length * size.width, size.height), round)
+    }
 }
