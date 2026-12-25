@@ -933,6 +933,8 @@ def step_requests() -> None:
 
 def step_collect() -> None:
     """Asks through the PulsHealth server, answers as the same person and stops. Signs in through the browser once."""
+    # Nothing from before the request is sent.
+    seed("now")
     ask_for_weight()
     tap("Sync")
     tap("Server")
@@ -950,6 +952,8 @@ def step_collect() -> None:
     wait_for("Connected", 180)
     since = int(query("SELECT start_ms FROM collections.enrollments")[0])
     starts = sorted(str(r[1]) for r in on_phone(maps=False) if r[0] == "WeightRecord" and r[1] >= since)
+    if not starts:
+        raise SystemExit("no weight to send")
     open_app()
     wait_for_rows("SELECT payload->>'start' AS first FROM collections.records ORDER BY first", starts, "PulsHealth server")
     print(f"  PulsHealth server: the {len(starts)} weights since the request's first day")
@@ -985,6 +989,8 @@ def step_links() -> None:
     if (found := Receiver.of(friend)) != recent:
         raise SystemExit(f"the setup link sent {len(found)} records, not the last 30 days' {len(recent)}")
     print(f"  setup link: the {len(recent)} records of the last 30 days")
+    # The new connection's page, not the list.
+    wait_for("Sync Now")
     open_app()
     picture("11-two-servers")
 

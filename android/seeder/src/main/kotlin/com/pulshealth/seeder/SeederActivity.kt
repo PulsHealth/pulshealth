@@ -65,6 +65,7 @@ class SeederActivity : ComponentActivity() {
     private val actions = linkedMapOf<String, Pair<String, suspend () -> String>>(
         "weights" to ("Add 30 weights" to { addWeights(count = 30, firstDaysAgo = 0) }),
         "old" to ("Add 1,500 weights older than 30 days" to { addWeights(count = 1_500, firstDaysAgo = 40) }),
+        "now" to ("Add a weight from just now" to { addWeightNow() }),
         "runs" to ("Add 3 runs with maps" to { addRuns() }),
         "edit" to ("Edit a weight and a run" to { edit() }),
         "delete" to ("Delete a weight" to { delete() }),
@@ -154,6 +155,15 @@ class SeederActivity : ComponentActivity() {
         val records = List(count) { weight(firstDaysAgo + it, 70 + it % 50 / 10.0) }
         records.chunked(500).forEach { client.insertRecords(it) }
         return "$count weights"
+    }
+
+    /** For what asks only from today on. */
+    private suspend fun addWeightNow(): String {
+        val time = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        client.insertRecords(
+            listOf(WeightRecord(time, offset(time), Mass.kilograms(71.3), Metadata.autoRecorded(Device(Device.TYPE_SCALE, "Example", "Scale 1"), "weight-now", 1))),
+        )
+        return "1 weight"
     }
 
     private fun run(daysAgo: Int, title: String, version: Long = 1): ExerciseSessionRecord {

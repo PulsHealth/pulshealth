@@ -135,7 +135,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
         }
     }
     ask(app, nav, ASK, onServer = { form.forgetError(); nav.navigate(YOUR_SERVER) })
-    composable(FILE_REQUEST) {
+    composable(FILE_REQUEST) { entry ->
         val answer = form.fileAnswer
         if (answer != null) {
             val close = {
@@ -146,10 +146,10 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
             BackHandler { close() }
             FileAnswerScreen(answer) { close() }
         } else {
-            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+            Gone(nav, entry)
         }
     }
-    composable(JOIN) {
+    composable(JOIN) { entry ->
         val joining = form.joining
         if (joining != null) {
             val close = {
@@ -163,10 +163,10 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
                 form.joining = null
             })
         } else {
-            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+            Gone(nav, entry)
         }
     }
-    composable(COLLECT) {
+    composable(COLLECT) { entry ->
         val review = form.sharing
         if (review != null) {
             val close = {
@@ -180,20 +180,20 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
                 form.sharing = null
             })
         } else {
-            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+            Gone(nav, entry)
         }
     }
     composable(SHARING, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
         val state by app.sync.state.collectAsState()
         val sharing = state.sharings.find { it.id == entry.arguments?.getLong("id") }
         if (sharing != null) SharingScreen(app, state, sharing, onBack = nav::popBackStack)
-        else if (state.loaded) LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+        else if (state.loaded) Gone(nav, entry)
     }
     composable(MEMBER, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
         val state by app.sync.state.collectAsState()
         val member = state.members.find { it.id == entry.arguments?.getLong("id") }
         if (member != null) MemberScreen(app, state, member, onBack = nav::popBackStack)
-        else if (state.loaded) LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+        else if (state.loaded) Gone(nav, entry)
     }
     composable(SCAN) {
         ScanScreen(app, form, onBack = nav::popBackStack) { page ->
@@ -202,7 +202,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
             nav.navigate(page) { launchSingleTop = true }
         }
     }
-    composable(REQUEST) {
+    composable(REQUEST) { entry ->
         val state by app.sync.state.collectAsState()
         val review = form.review
         if (review != null) {
@@ -218,7 +218,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
             })
         } else {
             // Android ended the app meanwhile. A link is never written down, so it is gone.
-            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+            Gone(nav, entry)
         }
     }
     server(app, nav, SERVER) { state, server, _ ->
@@ -249,6 +249,12 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
     }
 }
 
+/** Closes a page that has nothing to show any more, unless it is only on its way out and the next one is there already. */
+@Composable
+private fun Gone(nav: NavHostController, entry: NavBackStackEntry) = LaunchedEffect(Unit) {
+    if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false)
+}
+
 /** A page about one server, which closes when the server is gone. */
 private fun NavGraphBuilder.server(
     app: PulsHealthApp,
@@ -260,7 +266,7 @@ private fun NavGraphBuilder.server(
     val id = entry.arguments?.getLong("id")
     val server = state.servers.find { it.server.id == id }
     if (server != null) page(state, server, entry.arguments?.getString("type"))
-    else if (state.loaded) LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+    else if (state.loaded) Gone(nav, entry)
 }
 
 val Server.title: String get() = name ?: URI(url).host
