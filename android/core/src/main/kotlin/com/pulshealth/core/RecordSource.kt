@@ -36,6 +36,9 @@ interface RecordSource {
      */
     suspend fun dayTotals(type: String, from: LocalDate, until: LocalDate): Map<LocalDate, Double>
 
+    /** True only when Health Connect says that no record has this ID, which it says to an app that may read [type]. */
+    suspend fun isGone(type: String, recordID: String): Boolean
+
     /** One workout's path. Another app's path can be read only while ours is open. */
     suspend fun route(recordID: String): RouteAnswer
 }

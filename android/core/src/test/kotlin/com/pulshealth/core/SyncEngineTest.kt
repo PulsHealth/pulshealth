@@ -74,6 +74,13 @@ private class FakeSource(private val pageSize: Int = 10) : RecordSource {
 
     val sums = mutableListOf<Pair<LocalDate, LocalDate>>()
 
+    val lookedUp = mutableListOf<String>()
+
+    override suspend fun isGone(type: String, recordID: String): Boolean {
+        lookedUp += recordID
+        return recordID !in records
+    }
+
     override suspend fun route(recordID: String) = records[recordID]?.route ?: RouteAnswer.RecordGone
 }
 
@@ -87,7 +94,16 @@ private class FakeServer : RecordsServer {
     var loseAnswerAt: Int? = null
     var problem = ServerException.Problem.UNREACHABLE
 
+    var listsAtOnce = 1_000
+
     override suspend fun requireRecords() = Unit
+
+    override suspend fun recordIDs(type: String, from: Long, until: Long): Set<String> {
+        check(until - from <= 35 * 86_400_000L)
+        val ids = stored.values.filter { it.type == type && it.start in from..<until }.mapTo(HashSet()) { it.id }
+        if (ids.size > listsAtOnce) throw ServerException(ServerException.Problem.REFUSED)
+        return ids
+    }
 
     override suspend fun send(upload: Upload, reason: String): UploadAnswer {
         val number = uploads.size
@@ -192,6 +208,28 @@ class SyncEngineTest {
         source.expired = true
         assertNull(sync().failure)
         assertSame()
+    }
+
+    @Test
+    fun `what was deleted while nobody followed is deleted on the server`() = runTest {
+        val day = 86_400_000L
+        val now = System.currentTimeMillis()
+        repeat(60) { source.put("w$it", 1.0, start = now - it * day) }
+        server.listsAtOnce = 20
+        sync()
+        source.expired = true
+        source.records -= listOf("w3", "w50")
+        source.put("w10", 2.0, start = now - 20 * day)
+        // Android may have thrown away the oldest by itself.
+        source.records -= listOf("w58", "w59")
+        server.failAt = server.uploads.size + 6 // the first deletion
+        sync()
+        server.failAt = null
+        assertEquals(2, sync().deleted)
+        assertEquals(source.records.keys + listOf("w58", "w59"), server.stored.keys)
+        source.lookedUp.clear()
+        sync()
+        assertEquals(emptyList<String>(), source.lookedUp)
     }
 
     @Test

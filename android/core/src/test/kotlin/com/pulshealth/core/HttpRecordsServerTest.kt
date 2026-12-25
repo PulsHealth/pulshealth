@@ -62,6 +62,13 @@ class HttpRecordsServerTest {
     }
 
     @Test
+    fun `lists what the server has`() {
+        answer(200, """{"ids":[["a",12],["b",null]]}""")
+        assertEquals(setOf("a", "b"), runBlocking { server.recordIDs("StepsRecord", 1, 2) })
+        assertEquals("platform=health_connect&type=StepsRecord&deviceID=d&from=1&to=2", requests.single().requestURI.query)
+    }
+
+    @Test
     fun `tries again with the very same body`() {
         answer(500)
         answer(429, headers = mapOf("Retry-After" to "7"))

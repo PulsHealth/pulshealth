@@ -150,26 +150,19 @@ class HealthConnectSource(context: Context) : RecordSource {
     }
 
     override suspend fun route(recordID: String): RouteAnswer = asking {
-        val session = try {
-            client.readRecord(ExerciseSessionRecord::class, recordID).record
-        } catch (e: RemoteException) {
-            // What the library throws for an ID that is not there.
-            if (e.message == "No records") return@asking RouteAnswer.RecordGone
-            throw e
-        }
-        session.routeAnswer()
+        find(ExerciseSessionRecord::class, recordID)?.routeAnswer() ?: RouteAnswer.RecordGone
     }
 
-    private suspend fun <T> asking(action: suspend () -> T): T = try {
-        action()
-    } catch (e: Exception) {
-        val cause = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HealthConnectException>().firstOrNull()
-        when (cause?.errorCode) {
-            HealthConnectException.ERROR_RATE_LIMIT_EXCEEDED,
-            HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS,
-            -> throw SourceBusyException(e)
-            else -> throw e
-        }
+    override suspend fun isGone(type: String, recordID: String): Boolean = asking {
+        find(recordClass(type), recordID) == null
+    }
+
+    /** Null when Health Connect has no such record. Throws when it doesn't let the app look. */
+    private suspend fun <T : Record> find(type: KClass<T>, recordID: String): T? = try {
+        client.readRecord(type, recordID).record
+    } catch (e: RemoteException) {
+        // What the library throws for an ID that is not there.
+        if (e.message == "No records") null else throw e
     }
 
     companion object {
@@ -280,6 +273,19 @@ class HealthConnectSource(context: Context) : RecordSource {
             RecordType.SEXUAL_ACTIVITY -> SexualActivityRecord::class
             RecordType.MENSTRUATION_PERIOD -> MenstruationPeriodRecord::class
             RecordType.PLANNED_EXERCISE_SESSION -> PlannedExerciseSessionRecord::class
+        }
+
+        /** Tells "later" from "no" in what Health Connect throws. */
+        internal suspend fun <T> asking(action: suspend () -> T): T = try {
+            action()
+        } catch (e: Exception) {
+            val cause = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HealthConnectException>().firstOrNull()
+            when (cause?.errorCode) {
+                HealthConnectException.ERROR_RATE_LIMIT_EXCEEDED,
+                HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS,
+                -> throw SourceBusyException(e)
+                else -> throw e
+            }
         }
     }
 }

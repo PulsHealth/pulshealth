@@ -38,6 +38,11 @@ PULS_SAMPLE_RECORDS=<file>.ndjson.gz PULS_PICTURES=<folder> ./gradlew :app:testD
 `e2e/run.py` runs the real app this way and compares every record on the phone
 with the server; the Android workflow does it on each change.
 
+`e2e/export.py` does the same for the Export tab: it fills Health Connect with half
+a year of an invented person, exports through the screens and compares every value
+in the files. It needs no server. Tests named `…PicturesTest` draw the pages into
+`app/build/pictures` without an emulator.
+
 ### Types
 
 `core/Vocabulary.kt` is made from `docs/protocol/metrics.json` by
@@ -117,9 +122,11 @@ What to keep when changing it:
 - **An empty answer is not always "no data".** Without background access Health
   Connect answers a background read with nothing, so such a run is skipped and
   records nothing. A type whose access was off is read again from the start.
-- **A bookmark dies after 30 days.** The type is then read again. Deletions made in
-  between can't be asked for any more and stay on the server; closing that gap
-  needs the server to list the IDs it has.
+- **A bookmark dies after 30 days.** The type is then read again, and
+  the server's list of IDs is compared with the phone, because deletions made in
+  between can't be asked for any more. A record is deleted only when Health Connect
+  says that its ID doesn't exist, and never when it may be older than the oldest
+  record on the phone: Android can be set to delete old data by itself.
 - **A deletion doesn't say which day it was on**, so the last 30 days are summed
   again at once and all days within a day. An empty day clears its total on the
   server only where empty can't mean "not allowed to read".

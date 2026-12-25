@@ -34,6 +34,9 @@ interface RecordsServer {
 
     /** Returns only once the server has confirmed the upload. */
     suspend fun send(upload: Upload, reason: String): UploadAnswer
+
+    /** The records of [type] that start from [from] and before [until] and that this phone was the last to send. */
+    suspend fun recordIDs(type: String, from: Long, until: Long): Set<String>
 }
 
 class ServerException(val problem: Problem, val detail: String? = null, cause: Throwable? = null) :
@@ -93,6 +96,14 @@ class HttpRecordsServer(
                 RejectedRecord(id, (fields["error"] as? JsonPrimitive)?.contentOrNull.orEmpty())
             },
         )
+    }
+
+    override suspend fun recordIDs(type: String, from: Long, until: Long): Set<String> {
+        val query = "platform=health_connect&type=$type&deviceID=${sender.deviceID}&from=$from&to=$until"
+        val json = parse(withRetries { request("GET", "v1/records/ids?$query", null) }) as? JsonObject
+        val ids = json?.get("ids") as? JsonArray
+            ?: throw ServerException(ServerException.Problem.NEEDS_UPDATE)
+        return ids.mapNotNullTo(HashSet()) { ((it as? JsonArray)?.firstOrNull() as? JsonPrimitive)?.contentOrNull }
     }
 
     private fun parse(text: String) = runCatching { Json.parseToJsonElement(text) }.getOrNull()

@@ -1,5 +1,7 @@
 package com.pulshealth.app.explore
 
+import android.os.SystemClock
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.pulshealth.app.BuildConfig
 import com.pulshealth.sync.HealthConnectSource
 import com.pulshealth.sync.HealthReader
 import java.time.Instant
@@ -104,7 +107,10 @@ fun <T : Any> rememberLoaded(model: ExploreModel, vararg keys: Any?, read: suspe
     LaunchedEffect(key, turn) {
         if (turn == 0) return@LaunchedEffect
         try {
+            val started = SystemClock.elapsedRealtime()
             val value = withContext(Dispatchers.IO) { model.reader.read() }
+            // For e2e/run.py; what was read is never logged.
+            if (BuildConfig.DEBUG) Log.i("Explore", "${key.joinToString(" ")}: ${SystemClock.elapsedRealtime() - started} ms")
             model.shown[key] = value
             loaded = Loaded.Ready(value)
         } catch (e: CancellationException) {
