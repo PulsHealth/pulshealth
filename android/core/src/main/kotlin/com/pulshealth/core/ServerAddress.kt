@@ -19,7 +19,8 @@ object ServerAddress {
 
     enum class Reason { EMPTY, MALFORMED, MISSING_SCHEME, UNSUPPORTED_SCHEME, MISSING_HOST, HAS_PASSWORD, NOT_ENCRYPTED }
 
-    fun validate(text: String): Result {
+    /** [localHttp] false refuses plain http on the local network too, as the store version does. */
+    fun validate(text: String, localHttp: Boolean = true): Result {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return Result.Invalid(Reason.EMPTY)
         if ("://" !in trimmed) return Result.Invalid(Reason.MISSING_SCHEME)
@@ -36,7 +37,7 @@ object ServerAddress {
         val host = uri.host
         if (host.isNullOrEmpty()) return Result.Invalid(Reason.MISSING_HOST)
         if (uri.rawQuery != null || uri.rawFragment != null) return Result.Invalid(Reason.MALFORMED)
-        if (scheme == "http" && !isLocalNetworkHost(host)) return Result.Invalid(Reason.NOT_ENCRYPTED)
+        if (scheme == "http" && !(localHttp && isLocalNetworkHost(host))) return Result.Invalid(Reason.NOT_ENCRYPTED)
         val port = if (uri.port >= 0) ":${uri.port}" else ""
         return Result.Valid("$scheme://$host$port${uri.rawPath.orEmpty().trimEnd('/')}")
     }

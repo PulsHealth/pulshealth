@@ -27,10 +27,11 @@
     <string name="connect_setup">This link asks for certain data. This app can’t open it yet.</string>
     <string name="connect_bad_user">The user ID isn’t valid.</string>
     <string name="connect_bad_address">That isn’t a valid address. Start it with https://.</string>
-    <string name="connect_not_encrypted">Use https:// for this address. http:// works only on your own network.</string>
+    <string name="connect_not_encrypted">This server needs https. Add a certificate to it, then use its https:// address.</string>
     <string name="connect_has_password">Leave the user name and password out of the address.</string>
 
     <string name="status_ready">Ready to sync</string>
+    <string name="status_paused">Paused</string>
     <string name="status_syncing">Syncing…</string>
     <string name="status_current">Up to date</string>
     <string name="last_sync">Last sync %1$s</string>
@@ -50,12 +51,25 @@
     <string name="problem_background">Background sync isn’t allowed</string>
     <string name="health_connect_missing">Health Connect isn’t available on this phone</string>
 
-    <string name="data">Data</string>
-    <string name="no_access">No access</string>
     <plurals name="sent">
-        <item quantity="one">%1$s sent</item>
-        <item quantity="other">%1$s sent</item>
+        <item quantity="one">%1$s record sent</item>
+        <item quantity="other">%1$s records sent</item>
     </plurals>
+
+    <string name="raw_samples">Raw Samples</string>
+    <plurals name="types">
+        <item quantity="one">%1$d type</item>
+        <item quantity="other">%1$d types</item>
+    </plurals>
+    <plurals name="types_missing">
+        <item quantity="one">%1$d type without access</item>
+        <item quantity="other">%1$d types without access</item>
+    </plurals>
+    <string name="apply">Apply</string>
+    <string name="rename">Rename</string>
+    <string name="save">Save</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
 
     <string name="access">Access</string>
     <string name="access_background">Sync in the background</string>
@@ -65,9 +79,14 @@
         <item quantity="one">%1$d to allow</item>
         <item quantity="other">%1$d to allow</item>
     </plurals>
+    <string name="access_title">Your Health Data</string>
+    <string name="access_what">PulsHealth reads what you allow to show it here, to export it, and to send it to the servers you connect. It goes nowhere else.</string>
+    <string name="access_when">If you allow it, this also happens in the background, while the app is closed.</string>
+    <string name="access_continue">Continue</string>
     <string name="allow">Allow</string>
 
     <string name="activity">Activity</string>
+    <string name="activity_none">Nothing yet</string>
     <string name="run_nothing">Nothing new</string>
     <string name="run_manual">Sync Now</string>
     <string name="run_foreground">App opened</string>
@@ -110,6 +129,7 @@
     <string name="pro_monthly_detail">Cancel anytime</string>
 
     <string name="privacy">Privacy</string>
+    <string name="privacy_policy">Privacy Policy</string>
     <string name="privacy_what">PulsHealth reads the data you allow and sends it to the server you connect, and to nobody else.</string>
     <string name="privacy_maps">A workout’s map is sent only if you allow it.</string>
     <string name="privacy_deleted">What you delete in Health Connect is deleted from your server too.</string>

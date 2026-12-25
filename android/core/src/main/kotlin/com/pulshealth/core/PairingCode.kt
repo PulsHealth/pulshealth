@@ -14,7 +14,7 @@ data class PairingCode(val serverURL: String, val token: String, val userID: Str
     /** Never the token, which must not reach a log through a string. */
     override fun toString() = "PairingCode($serverURL, user $userID)"
 
-    enum class Failure { NOT_A_PAIRING_CODE, INCOMPLETE, BAD_ADDRESS, BAD_USER, ONE_TIME_LINK, SETUP_LINK }
+    enum class Failure { NOT_A_PAIRING_CODE, INCOMPLETE, BAD_ADDRESS, NOT_ENCRYPTED, BAD_USER, ONE_TIME_LINK, SETUP_LINK }
 
     sealed interface Result {
         data class Valid(val code: PairingCode) : Result
@@ -25,7 +25,7 @@ data class PairingCode(val serverURL: String, val token: String, val userID: Str
         private val openers = setOf('<', '(', '[', '"', '\'', '`', '“', '‘', '«')
         private val closers = setOf('>', ')', ']', '"', '\'', '`', '”', '’', '»')
 
-        fun parse(text: String): Result {
+        fun parse(text: String, localHttp: Boolean = true): Result {
             val link = find(text) ?: return Result.Invalid(Failure.NOT_A_PAIRING_CODE)
             val rest = link.substring(link.indexOf("://") + 3).substringBefore('#')
             val host = rest.substringBefore('?').trimEnd('/').lowercase()
@@ -50,8 +50,12 @@ data class PairingCode(val serverURL: String, val token: String, val userID: Str
             if (url.isEmpty() || token.isEmpty() || user.isEmpty()) return Result.Invalid(Failure.INCOMPLETE)
             // A line break would end the Authorization header early.
             if (token.any { it.code < 0x21 || it.code > 0x7e }) return Result.Invalid(Failure.INCOMPLETE)
-            val address = ServerAddress.validate(url) as? ServerAddress.Result.Valid
-                ?: return Result.Invalid(Failure.BAD_ADDRESS)
+            val address = when (val result = ServerAddress.validate(url, localHttp)) {
+                is ServerAddress.Result.Valid -> result
+                is ServerAddress.Result.Invalid -> return Result.Invalid(
+                    if (result.reason == ServerAddress.Reason.NOT_ENCRYPTED) Failure.NOT_ENCRYPTED else Failure.BAD_ADDRESS,
+                )
+            }
             val userID = parseUser(user) ?: return Result.Invalid(Failure.BAD_USER)
             return Result.Valid(PairingCode(address.url, token, userID))
         }
