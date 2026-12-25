@@ -156,3 +156,19 @@ reused.
 A metric without `apple` has no Apple counterpart, and heart rate variability has
 two metrics on purpose: Apple Watch history is SDNN, Android's is RMSSD, and no
 formula turns one into the other.
+
+## 8. One number from many apps
+
+Several apps can hold the same walk, so a number shown to a person comes from one
+place. The functions of `server/db/migrations/054_records_reading.sql` decide
+which, and the product API and the web viewer both call them.
+
+- **A day**, by the metric's `daily` rule in `metrics.json`: for a sum, the
+  platform's own total where it sent one, else the app and device with the highest
+  sum. For the other rules, one app and device as well. A mean gives every five
+  minutes with readings the same weight, so a workout's dense heart rates do not
+  outweigh the day.
+- **A night** belongs to the day the person woke up, where they were then. Its
+  minutes come from the app with the most sleep.
+- **A workout** holds no numbers of its own on Android. They are the readings of
+  its time, from the app that recorded it when that has any.

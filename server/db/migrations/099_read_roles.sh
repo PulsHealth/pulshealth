@@ -924,12 +924,23 @@ GRANT SELECT ON TABLE
   web.workout_route_points,
   web.workout_series_points,
   web.activity_summaries,
-  web.metric_daily
+  web.metric_daily,
+  web.records,
+  web.readings,
+  web.record_routes,
+  web.platform_totals,
+  web.data_streams,
+  web.data_stores,
+  web.data_devices
 TO web_app;
 
 -- The HealthKit identifiers seen on this server and their units. Shared by
 -- every user; the viewer's queries join it by identifier.
 GRANT SELECT ON TABLE public.sample_types TO web_app;
+
+-- The same for other platforms: what each measurement is called, and the
+-- platforms' type names.
+GRANT SELECT ON TABLE public.metrics, public.external_types TO web_app;
 
 -- The account store. The viewer looks accounts up by email to sign people
 -- in, so it reads every row here; it never reads another user's health data.
@@ -1031,7 +1042,16 @@ BEGIN
       ('web', 'workout_series_points', 'SELECT', false),
       ('web', 'activity_summaries', 'SELECT', false),
       ('web', 'metric_daily', 'SELECT', false),
+      ('web', 'records', 'SELECT', false),
+      ('web', 'readings', 'SELECT', false),
+      ('web', 'record_routes', 'SELECT', false),
+      ('web', 'platform_totals', 'SELECT', false),
+      ('web', 'data_streams', 'SELECT', false),
+      ('web', 'data_stores', 'SELECT', false),
+      ('web', 'data_devices', 'SELECT', false),
       ('public', 'sample_types', 'SELECT', false),
+      ('public', 'metrics', 'SELECT', false),
+      ('public', 'external_types', 'SELECT', false),
       ('auth', 'accounts', 'SELECT', false),
       ('auth', 'accounts', 'INSERT', false),
       ('auth', 'accounts', 'UPDATE', false),
@@ -1261,7 +1281,9 @@ BEGIN
     WITH expected(relname) AS (VALUES
       ('users'), ('quantity_samples'), ('category_samples'), ('workouts'),
       ('sources'), ('workout_route_points'), ('workout_series_points'),
-      ('activity_summaries'), ('metric_daily')
+      ('activity_summaries'), ('metric_daily'), ('records'), ('readings'),
+      ('record_routes'), ('platform_totals'), ('data_streams'), ('data_stores'),
+      ('data_devices')
     ), actual AS (
       SELECT c.relname::text FROM pg_class c
       WHERE c.relnamespace = 'web'::regnamespace

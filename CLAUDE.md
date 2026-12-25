@@ -200,7 +200,10 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `server/ingest/records*.go`, `052_records.sql`, `server/api/records.go`). Its
   records are edited and deleted at the source, Apple's samples never are, so
   neither ever enters the other's tables or log, and no answer adds them up.
-  Each works alone: someone with only Android needs no iPhone data. Whatever
+  Each works alone: someone with only Android needs no iPhone data. A
+  day's, night's or workout's number comes from one app and device, or from
+  Android's own total, through the functions in `054_records_reading.sql` that
+  the API and the viewer share: never add streams up. Whatever
   later combines them reads both, writes only tables of its own and can be
   rebuilt; it never changes a source table. A
   record's UUID is made from user, store and the platform's ID (`recordUUID`,

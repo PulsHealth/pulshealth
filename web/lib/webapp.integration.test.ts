@@ -45,6 +45,8 @@ const VIEWS = [
   "activity_summaries",
   "metric_daily",
 ] as const;
+// The same for what Android phones sent.
+const RECORD_VIEWS = ["records", "readings", "record_routes", "platform_totals", "data_streams", "data_stores", "data_devices"] as const;
 
 async function connect(url: string): Promise<Client> {
   const client = new Client({ connectionString: url });

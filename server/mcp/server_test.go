@@ -16,6 +16,10 @@ import (
 
 var wantTools = []string{
 	"get_activity_rings",
+	"get_android_daily",
+	"get_android_readings",
+	"get_android_sleep",
+	"get_android_workout",
 	"get_daily_metrics",
 	"get_latest_metrics",
 	"get_profile",
@@ -25,6 +29,8 @@ var wantTools = []string{
 	"get_summary",
 	"get_workout",
 	"get_workout_series",
+	"list_android_data",
+	"list_android_workouts",
 	"list_available_types",
 	"list_users",
 	"list_workouts",

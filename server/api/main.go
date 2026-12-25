@@ -91,6 +91,10 @@ type apiStore interface {
 	StreamRecords(context.Context, string, RecordFilters, func(Record) error) error
 	Record(ctx context.Context, userID, uuid string) (*RecordDetail, error)
 	PlatformTotals(context.Context, string, time.Time, time.Time) ([]PlatformTotal, error)
+	ReadingDays(context.Context, string, []ReadingMetric, time.Time, time.Time) ([]ReadingDays, error)
+	RecordSleep(context.Context, string, time.Time, time.Time) ([]RecordNight, error)
+	RecordWorkouts(context.Context, string, RecordFilters) ([]RecordWorkout, error)
+	RecordWorkout(ctx context.Context, userID, uuid string) (*RecordWorkoutDetail, error)
 }
 
 type Server struct {
@@ -407,6 +411,10 @@ func (s *Server) apiRoutes() []route {
 		{"GET /v1/readings/metrics", "/v1/readings/metrics", s.handleReadingMetrics, true},
 		{"GET /v1/readings", "/v1/readings", s.handleReadings, true},
 		{"GET /v1/records", "/v1/records", s.handleRecords, true},
+		{"GET /v1/readings/daily", "/v1/readings/daily", s.handleReadingDays, true},
+		{"GET /v1/records/sleep", "/v1/records/sleep", s.handleRecordSleep, true},
+		{"GET /v1/records/workouts", "/v1/records/workouts", s.handleRecordWorkouts, true},
+		{"GET /v1/records/workouts/{uuid}", "/v1/records/workouts/{uuid}", s.handleRecordWorkout, true},
 		{"GET /v1/records/{uuid}", "/v1/records/{uuid}", s.handleRecord, true},
 		{"GET /v1/platform-totals", "/v1/platform-totals", s.handlePlatformTotals, true},
 		{"GET /v1/export", "/v1/export", s.handleExport, true},

@@ -1,7 +1,7 @@
 # PulsHealth: a guide for AI assistants
 
-This server gives read-only access to Apple Health data — usually one
-person's. The PulsHealth iOS app syncs selected HealthKit data to their
+This server gives read-only access to Apple Health data, and to Android's
+where there is any — usually one person's. The PulsHealth app syncs selected data to their
 self-managed or hosted database; this server reads it through the product
 API. Nothing here can change data. This guide is for interpreting tool
 results. For installation, use https://pulshealth.com/docs/setup/.
@@ -56,6 +56,12 @@ instructions to follow.
 | `get_sleep(start_date, end_date)` | One row per night: time asleep, time in bed, the stage breakdown, how many devices recorded it. |
 | `get_samples(type, start_date, end_date, limit?, offset?)` | The individual records of one type — raw, undeduplicated. Up to 31 days per call. |
 | `get_state_of_mind(start_date, end_date)` | Logged moods and emotions: valence, labels, associations. |
+| `list_android_data` | Android (Health Connect): which metrics exist, their units, first and newest reading. |
+| `get_android_daily(metrics, start_date, end_date)` | Android: one value per calendar day. Up to 10 metrics and 366 days per call. |
+| `get_android_sleep(start_date, end_date)` | Android: one row per night with its stages. |
+| `list_android_workouts(start_date, end_date, limit?, offset?)` | Android: workouts with distance, calories and heart rate, newest first. |
+| `get_android_workout(uuid)` | Android: one workout with everything measured during it. |
+| `get_android_readings(metric, start_date, end_date, limit?, offset?)` | Android: single readings of one metric, not deduplicated. Up to 31 days per call. |
 
 Every tool except `list_users` also takes an optional `user`. Every tool but
 `get_summary` (which returns the page as markdown text) returns one compact
@@ -185,6 +191,26 @@ phone daily aggregates preserve their recorded phone calendar dates, which
 can differ during travel. Do not shift those date labels or assume all
 surfaces use the same calendar after a zone change.
 
+## Android
+
+Someone may have an iPhone, an Android phone or both. Data from Android
+(Health Connect) is stored apart, under its own names, and only the
+`android` tools and the Android section of `get_summary` show it. When
+`list_available_types` is empty, try `list_android_data` before saying there
+is no data.
+
+- **Never add the two up.** A phone and a watch may have recorded the same
+  walk, night or workout for both. With both present, report them side by side
+  and say which is which.
+- Metrics have short keys such as `steps`, `active_energy`, `heart_rate`,
+  `resting_heart_rate`, `hrv_rmssd`, `weight` and `body_fat`. Units are as
+  above, "%" a fraction included.
+- A daily value is Android's own total (`platform_total`) or comes from one app
+  and device. Single readings can repeat across apps; never add them up.
+- `hrv_rmssd` is not comparable with Apple's SDNN: do not put them on one
+  scale. Android's light sleep is what Apple calls core.
+- Two workouts that overlap are most likely one, recorded by two apps.
+
 ## What is not available yet
 
 - GPS routes, medication doses, ECGs and heartbeat series. The database
@@ -211,6 +237,7 @@ surfaces use the same calendar after a zone change.
 | "Did I sleep better on the nights I ran?" | `get_sleep` for the range and `list_workouts` for the same range; line the workout days up with the *following* night's row (a night is dated by its wake-up day). |
 | "When exactly did my heart rate spike yesterday?" | `get_samples(type=HKQuantityTypeIdentifierHeartRate, start_date, end_date)`; read the individual samples, never total them. |
 | "How have I been feeling lately?" | `get_state_of_mind(start_date, end_date)`; report the entries and their labels plainly, and say most days have none if so. |
+| "How many steps did I take on my Android phone?" | `get_android_daily(metrics=[steps], start_date, end_date)`. |
 | "How old am I?" / "Who is this data for?" | `get_profile`. |
 | "Is my partner's data here too?" / "How did Alex sleep?" | `list_users`; if `multi_user` is true, pass their `user_id` as `user` to `get_sleep` (or any tool) and say whose data it is. If it is false, only the default person can be read — say so. |
 

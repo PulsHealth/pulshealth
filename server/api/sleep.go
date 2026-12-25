@@ -106,6 +106,9 @@ type sleepSample struct {
 	Stage      sleepStage
 	// sources.source_id; 0 when the sample carried none.
 	SourceID int
+	// Where the person was, when the source recorded that; else the account's
+	// zone dates the night.
+	Zone *time.Location
 }
 
 // SleepDaily returns one row per night whose wake-up day (in the store's
@@ -241,6 +244,9 @@ func summarizeNight(samples []sleepSample, loc *time.Location) SleepNight {
 		}
 		if s.End.After(end) {
 			end = s.End
+			if s.Zone != nil {
+				loc = s.Zone
+			}
 		}
 		t, ok := bySource[s.SourceID]
 		if !ok {

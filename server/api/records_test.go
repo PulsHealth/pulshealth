@@ -43,26 +43,53 @@ func (f *fakeStore) PlatformTotals(_ context.Context, user string, _, _ time.Tim
 	return []PlatformTotal{}, f.err
 }
 
+func (f *fakeStore) ReadingDays(_ context.Context, user string, _ []ReadingMetric, _, _ time.Time) ([]ReadingDays, error) {
+	f.lastUser = user
+	return []ReadingDays{}, f.err
+}
+func (f *fakeStore) RecordSleep(_ context.Context, user string, _, _ time.Time) ([]RecordNight, error) {
+	f.lastUser = user
+	return []RecordNight{}, f.err
+}
+func (f *fakeStore) RecordWorkouts(_ context.Context, user string, _ RecordFilters) ([]RecordWorkout, error) {
+	f.lastUser = user
+	return []RecordWorkout{}, f.err
+}
+func (f *fakeStore) RecordWorkout(_ context.Context, user, _ string) (*RecordWorkoutDetail, error) {
+	f.lastUser = user
+	return nil, f.err
+}
+
 func TestRecordEndpointParameters(t *testing.T) {
 	t.Parallel()
 	srv := testServer(t, &fakeStore{})
 	const week, month, year = "start=1760000000000&end=1760600000000", "start=1760000000000&end=1763000000000", "start=1700000000000&end=1760000000000"
 	for path, want := range map[string]int{
-		"/v1/readings/metrics":                             200,
-		"/v1/readings?metric=steps&" + week:                200,
-		"/v1/readings?" + week:                             400,
-		"/v1/readings?metric=nonsense&" + week:             400,
-		"/v1/readings?metric=steps&" + month:               400,
-		"/v1/readings?metric=steps&limit=x&" + week:        400,
-		"/v1/records?" + month:                             200,
-		"/v1/records?" + year:                              400,
-		"/v1/records?":                                     400,
-		"/v1/records/x":                                    400,
-		"/v1/records/d62af224-5a2e-8598-b913-dbb0ec309d0f": 404,
-		"/v1/platform-totals?" + month:                     200,
-		"/v1/export?format=csv&dataset=readings&" + week:   400,
-		"/v1/export?format=csv&dataset=records&" + month:   200,
-		"/v1/export?format=jsonl&dataset=records&" + month: 200,
+		"/v1/readings/metrics":                                      200,
+		"/v1/readings?metric=steps&" + week:                         200,
+		"/v1/readings?" + week:                                      400,
+		"/v1/readings?metric=nonsense&" + week:                      400,
+		"/v1/readings?metric=steps&" + month:                        400,
+		"/v1/readings?metric=steps&limit=x&" + week:                 400,
+		"/v1/records?" + month:                                      200,
+		"/v1/records?" + year:                                       400,
+		"/v1/records?":                                              400,
+		"/v1/records/x":                                             400,
+		"/v1/records/d62af224-5a2e-8598-b913-dbb0ec309d0f":          404,
+		"/v1/platform-totals?" + month:                              200,
+		"/v1/readings/daily?metrics=steps,weight&" + month:          200,
+		"/v1/readings/daily?metrics=steps&" + year:                  400,
+		"/v1/readings/daily?metrics=nonsense&" + month:              400,
+		"/v1/readings/daily?metrics=sleep_stage&" + month:           400,
+		"/v1/readings/daily?" + month:                               400,
+		"/v1/records/sleep?" + month:                                200,
+		"/v1/records/sleep?" + year:                                 400,
+		"/v1/records/workouts?" + month:                             200,
+		"/v1/records/workouts/x":                                    400,
+		"/v1/records/workouts/d62af224-5a2e-8598-b913-dbb0ec309d0f": 404,
+		"/v1/export?format=csv&dataset=readings&" + week:            400,
+		"/v1/export?format=csv&dataset=records&" + month:            200,
+		"/v1/export?format=jsonl&dataset=records&" + month:          200,
 	} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		req.Header.Set("Authorization", "Bearer "+srv.token)
@@ -148,6 +175,10 @@ func TestIntegrationRecords(t *testing.T) {
 	if other, err := store.Record(ctx, defaultUserID, uuid); err != nil || other != nil {
 		t.Errorf("another user's record: %+v, %v", other, err)
 	}
+	nights, err := store.RecordSleep(ctx, user, night, night.Add(24*time.Hour))
+	if err != nil || len(nights) != 1 || nights[0].AsleepMinutes != 120 || nights[0].Stages.Deep != 60 || nights[0].Date != "2025-03-01" {
+		t.Fatalf("nights %+v, %v", nights, err)
+	}
 	totals, err := store.PlatformTotals(ctx, user, night, night.Add(24*time.Hour))
 	if err != nil || len(totals) != 1 || *totals[0].Value != 8421 || *totals[0].Metric != "steps" {
 		t.Fatalf("totals %+v, %v", totals, err)
@@ -157,5 +188,147 @@ func TestIntegrationRecords(t *testing.T) {
 	}
 	if gone, err := store.Record(ctx, user, uuid); err != nil || gone != nil || count(user) != 0 {
 		t.Errorf("a deleted record is still served: %+v, %v", gone, err)
+	}
+}
+
+// Two apps that hold the same walk, a platform total, a night in another zone
+// and a workout whose numbers are records of their own.
+func TestIntegrationRecordDays(t *testing.T) {
+	store, admin, ctx, cleanup := writeIntegrationStore(t)
+	defer cleanup()
+	var user string
+	if err := admin.QueryRow(ctx, `INSERT INTO users (id, time_zone) VALUES (gen_random_uuid(), 'America/Los_Angeles') RETURNING id::text`).Scan(&user); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if _, err := admin.Exec(context.Background(), `SELECT auth.purge_user_data($1::uuid)`, user); err != nil {
+			t.Error(err)
+		}
+	}()
+	var storeID int32
+	if err := admin.QueryRow(ctx, `INSERT INTO data_stores (user_id, platform, arrival) VALUES ($1, 'health_connect', 'phone') RETURNING store_id`, user).Scan(&storeID); err != nil {
+		t.Fatal(err)
+	}
+	streams := map[string]int32{}
+	for _, app := range []string{"watch", "phone"} {
+		var id int32
+		if err := admin.QueryRow(ctx, `INSERT INTO data_streams (user_id, store_id, app_id) VALUES ($1, $2, $3) RETURNING stream_id`, user, storeID, app).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		streams[app] = id
+	}
+	n := 0
+	record := func(typ, app string, start time.Time, length time.Duration, detail string, offset *int, readings map[string][]float64) string {
+		t.Helper()
+		n++
+		var id int64
+		var uuid string
+		if err := admin.QueryRow(ctx, `
+			WITH ty AS (INSERT INTO external_types (platform, name) VALUES ('health_connect', $1)
+				ON CONFLICT (platform, name) DO UPDATE SET name = excluded.name RETURNING external_type_id)
+			INSERT INTO records (record_uuid, start_ts, end_ts, user_id, store_id, stream_id, external_type_id, external_id, content_hash, detail, end_offset_s)
+			SELECT gen_random_uuid(), $2, $3, $4, $5, $6, external_type_id, $7::int::text, '', nullif($8, '')::jsonb, $9 FROM ty
+			RETURNING record_id, record_uuid::text`, typ, start, start.Add(length), user, storeID, streams[app], n, detail, offset).Scan(&id, &uuid); err != nil {
+			t.Fatal(err)
+		}
+		for metric, values := range readings {
+			// Spread evenly over the record.
+			step := length / time.Duration(len(values))
+			for i, v := range values {
+				if _, err := admin.Exec(ctx, `INSERT INTO readings SELECT $1::uuid, metric_id, $2, $3, $4, $5, $6, $7 FROM metrics WHERE key = $8`,
+					user, streams[app], id, i, start.Add(time.Duration(i)*step), start.Add(time.Duration(i+1)*step), v, metric); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		return uuid
+	}
+	la, _ := time.LoadLocation("America/Los_Angeles")
+	day := time.Date(2025, 3, 3, 0, 0, 0, 0, la)
+	at := func(d, h int) time.Time { return day.AddDate(0, 0, d).Add(time.Duration(h) * time.Hour) }
+
+	record("StepsRecord", "watch", at(0, 10), time.Hour, "", nil, map[string][]float64{"steps": {3000, 1000}})
+	record("StepsRecord", "phone", at(0, 10), time.Hour, "", nil, map[string][]float64{"steps": {2500}})
+	record("StepsRecord", "watch", at(1, 23), 30*time.Minute, "", nil, map[string][]float64{"steps": {700}})
+	if _, err := admin.Exec(ctx, `INSERT INTO platform_totals (user_id, store_id, installation_id, external_type_id, field, metric_id, day, time_zone, value)
+		SELECT $1, $2, i, external_type_id, 'count', 1, '2025-03-04', 'UTC', v FROM external_types, (VALUES ('a', 900), ('b', 650)) x(i, v)
+		WHERE name = 'StepsRecord'`, user, storeID); err != nil {
+		t.Fatal(err)
+	}
+	record("WeightRecord", "phone", at(0, 7), 0, "", nil, map[string][]float64{"weight": {80}})
+	record("WeightRecord", "watch", at(0, 20), 0, "", nil, map[string][]float64{"weight": {79}})
+	// A minute of many readings weighs as much in the day's mean as one reading.
+	record("HeartRateRecord", "watch", at(0, 8), 0, "", nil, map[string][]float64{"heart_rate": {60}})
+	record("HeartRateRecord", "watch", at(0, 18), time.Minute, "", nil, map[string][]float64{"heart_rate": {150, 160, 170}})
+
+	metric := func(key string) ReadingMetric {
+		t.Helper()
+		m, err := store.ReadingMetric(ctx, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	days, err := store.ReadingDays(ctx, user, []ReadingMetric{metric("steps"), metric("weight"), metric("heart_rate")}, day, at(2, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _ := json.Marshal(days)
+	want := `[{"metric":"steps","name":"Steps","unit":"count","daily":"sum","days":[{"date":"2025-03-03","value":4000,"low":1000,"high":3000,"platformTotal":false},{"date":"2025-03-04","value":900,"low":700,"high":700,"platformTotal":true}]},` +
+		`{"metric":"weight","name":"Weight","unit":"kg","daily":"last","days":[{"date":"2025-03-03","value":79,"low":79,"high":79,"platformTotal":false}]},` +
+		`{"metric":"heart_rate","name":"Heart rate","unit":"count/min","daily":"mean","days":[{"date":"2025-03-03","value":110,"low":60,"high":170,"platformTotal":false}]}]`
+	if string(got) != want {
+		t.Errorf("days\n%s\nwant\n%s", got, want)
+	}
+
+	// Woke at 7 in Tokyo on the 5th, which is still the 4th in Los Angeles; the
+	// phone's session has no stages.
+	tokyo := 9 * 3600
+	record("SleepSessionRecord", "watch", time.Date(2025, 3, 4, 14, 0, 0, 0, time.UTC), 8*time.Hour, "", &tokyo, map[string][]float64{"sleep_stage": {4, 5, 6, 7}})
+	record("SleepSessionRecord", "phone", time.Date(2025, 3, 4, 15, 0, 0, 0, time.UTC), 5*time.Hour, "", &tokyo, nil)
+	nights, err := store.RecordSleep(ctx, user, day, at(3, 0))
+	if err != nil || len(nights) != 1 || nights[0].Date != "2025-03-05" || nights[0].AsleepMinutes != 360 || nights[0].Sources != 2 ||
+		nights[0].Stages != (RecordSleepStages{Light: 120, Deep: 120, REM: 120, Awake: 120}) {
+		t.Errorf("nights %+v, %v", nights, err)
+	}
+
+	run := record("ExerciseSessionRecord", "watch", at(0, 12), time.Hour, `{"exerciseType":"running","title":"Lunch"}`, nil, nil)
+	record("DistanceRecord", "watch", at(0, 12), time.Hour, "", nil, map[string][]float64{"distance": {5000, 4000}})
+	record("DistanceRecord", "phone", at(0, 12), time.Hour, "", nil, map[string][]float64{"distance": {9900}})
+	record("HeartRateRecord", "phone", at(0, 12), time.Hour, "", nil, map[string][]float64{"heart_rate": {140, 160}})
+	workouts, err := store.RecordWorkouts(ctx, user, RecordFilters{Start: day, End: at(1, 0), Limit: 5})
+	if err != nil || len(workouts) != 1 || workouts[0].UUID != run || *workouts[0].ActivityType != "running" ||
+		*workouts[0].DistanceM != 9000 || *workouts[0].AvgHeartRate != 150 || workouts[0].ActiveKcal != nil {
+		t.Errorf("workouts %+v, %v", workouts, err)
+	}
+	detail, err := store.RecordWorkout(ctx, user, run)
+	if err != nil || detail == nil || *detail.Statistics["distance"].Total != 9000 || *detail.Statistics["heart_rate"].High != 160 {
+		t.Errorf("workout %+v, %v", detail, err)
+	}
+	if other, err := store.RecordWorkout(ctx, defaultUserID, run); err != nil || other != nil {
+		t.Errorf("another user's workout: %+v, %v", other, err)
+	}
+
+	// The summary: nothing about Android until something was uploaded.
+	store.now = func() time.Time { return at(2, 12) }
+	data, err := store.Summary(ctx, user, 7)
+	if err != nil || data.Records != nil {
+		t.Fatalf("summary %+v, %v", data, err)
+	}
+	if _, err := admin.Exec(ctx, `INSERT INTO record_uploads (upload_id, user_id, store_id, installation_id, bytes) VALUES (gen_random_uuid(), $1, $2, 'a', 1)`, user, storeID); err != nil {
+		t.Fatal(err)
+	}
+	data, err = store.Summary(ctx, user, 7)
+	if err != nil || data.Records == nil {
+		t.Fatalf("summary %+v, %v", data, err)
+	}
+	page := renderSummaryMarkdown(*data, la)
+	for _, line := range []string{"- Steps: 2,450 per day on average (4,900 in total; 2 days with data)", "- Asleep: 6 h per night", "- Workouts: 1, 1 h in total, 9.0 km; most frequent: running (1)", "- Weight: 79.0 kg (latest reading, 2025-03-03)", "3 of 7 days have data"} {
+		if !strings.Contains(page, line) {
+			t.Errorf("no %q in\n%s", line, page)
+		}
+	}
+	if strings.Contains(page, "never.") || strings.Contains(page, "## Coverage") {
+		t.Errorf("it reports on an iPhone there never was:\n%s", page)
 	}
 }

@@ -230,6 +230,7 @@ type User struct {
 	Email           *string `json:"email"`
 	CreatedAt       int64   `json:"createdAt"`
 	LastSync        *int64  `json:"lastSync"`
+	LastRecordsSync *int64  `json:"lastRecordsSync"`
 	Batches         int64   `json:"batches"`
 	UploadedSamples int64   `json:"uploadedSamples"`
 }

@@ -28,6 +28,9 @@ type ReadingMetric struct {
 	Daily string `json:"daily"`
 	First int64  `json:"first"`
 	Last  int64  `json:"last"`
+	// The newest reading.
+	LatestValue float64 `json:"latestValue"`
+	LatestState *string `json:"latestState,omitempty"`
 
 	id     int32
 	states map[float64]string
@@ -143,11 +146,11 @@ func (s *RecordSource) dest() []any {
 // ReadingMetrics lists the metrics the user has readings in.
 func (st *Store) ReadingMetrics(ctx context.Context, userID string) ([]ReadingMetric, error) {
 	rows, err := st.pool.Query(ctx, `
-		SELECT m.metric_id, m.key, m.name, m.kind, m.unit, m.daily_rule, m.states, a.start_ts, z.start_ts
+		SELECT m.metric_id, m.key, m.name, m.kind, m.unit, m.daily_rule, m.states, a.start_ts, z.start_ts, z.value
 		FROM metrics m
 		CROSS JOIN LATERAL (SELECT start_ts FROM readings
 			WHERE user_id = $1 AND metric_id = m.metric_id ORDER BY start_ts LIMIT 1) a
-		CROSS JOIN LATERAL (SELECT start_ts FROM readings
+		CROSS JOIN LATERAL (SELECT start_ts, value FROM readings
 			WHERE user_id = $1 AND metric_id = m.metric_id ORDER BY start_ts DESC LIMIT 1) z
 		ORDER BY m.metric_id`, userID)
 	if err != nil {
@@ -159,10 +162,11 @@ func (st *Store) ReadingMetrics(ctx context.Context, userID string) ([]ReadingMe
 		var m ReadingMetric
 		var states map[string]float64
 		var first, last time.Time
-		if err := rows.Scan(&m.id, &m.Metric, &m.Name, &m.Kind, &m.Unit, &m.Daily, &states, &first, &last); err != nil {
+		if err := rows.Scan(&m.id, &m.Metric, &m.Name, &m.Kind, &m.Unit, &m.Daily, &states, &first, &last, &m.LatestValue); err != nil {
 			return nil, err
 		}
 		m.First, m.Last, m.states = first.UnixMilli(), last.UnixMilli(), invertStates(states)
+		m.LatestState = stateName(m.states, m.LatestValue)
 		out = append(out, m)
 	}
 	return out, rows.Err()

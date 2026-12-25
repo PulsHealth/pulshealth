@@ -1006,7 +1006,7 @@
           "Summary"
         ],
         "summary": "Get a recent summary",
-        "description": "The last range calendar days (7d by default; ending today in the selected account's reporting zone) as one markdown page of under sixty lines, meant to be pasted into a chat that has no MCP connection: a header naming the user, the days and the zone, then a section for each kind of data that exists — activity (steps, active energy, exercise minutes, stand hours as daily means and totals), heart (resting heart rate, HRV), sleep (time asleep per night), workouts (count, total time, distance, most frequent activities), body (newest weight and body fat) — and a coverage line (last sync, days with data, and the reminder that daily figures are already deduplicated across devices). Every figure comes from the daily surfaces the other endpoints serve, never from raw samples. `format=json` returns the same numbers as a Summary object.",
+        "description": "The last range calendar days (7d by default; ending today in the selected account's reporting zone) as one markdown page of under sixty lines, meant to be pasted into a chat that has no MCP connection: a header naming the user, the days and the zone, then a section for each kind of data that exists — activity (steps, active energy, exercise minutes, stand hours as daily means and totals), heart (resting heart rate, HRV), sleep (time asleep per night), workouts (count, total time, distance, most frequent activities), body (newest weight and body fat) — and a coverage line (last sync, days with data, and the reminder that daily figures are already deduplicated across devices). Someone with data from Android gets it in a section of its own, never added to the Apple Health figures. Every figure comes from the daily surfaces the other endpoints serve, never from raw samples. `format=json` returns the same numbers as a Summary object.",
         "parameters": [
           {
             "$ref": "#/components/parameters/User"
@@ -1423,6 +1423,312 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/readings/daily": {
+      "get": {
+        "operationId": "getReadingDays",
+        "tags": [
+          "Records"
+        ],
+        "summary": "Android: one value per day",
+        "description": "Each value is the platform's own total, or comes from one app and device, so nothing is counted twice. Days follow the person's time zone; days without data are left out. At most 366 days. Never mixed with Apple data.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "name": "metrics",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Metric keys, separated by commas (see `/v1/readings/metrics`), but not `sleep_stage`: see `/v1/records/sleep`."
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One value per day.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "metrics"
+                  ],
+                  "properties": {
+                    "metrics": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReadingDays"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/records/sleep": {
+      "get": {
+        "operationId": "getRecordSleep",
+        "tags": [
+          "Records"
+        ],
+        "summary": "Android: sleep per night",
+        "description": "Sessions close together are one night. When several apps recorded it, the one with the most sleep counts. Never mixed with Apple data.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sleep per night.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "nights"
+                  ],
+                  "properties": {
+                    "nights": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RecordNight"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/records/workouts": {
+      "get": {
+        "operationId": "listRecordWorkouts",
+        "tags": [
+          "Records"
+        ],
+        "summary": "Android: workouts",
+        "description": "Newest first. The platform keeps distance, calories and heart rate apart from the workout, so they are the readings of its time, from the app that recorded it when that has any. Never mixed with Apple data.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 200
+            },
+            "description": "Workouts per page."
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workouts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "workouts",
+                    "nextOffset"
+                  ],
+                  "properties": {
+                    "workouts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RecordWorkout"
+                      }
+                    },
+                    "nextOffset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/records/workouts/{uuid}": {
+      "get": {
+        "operationId": "getRecordWorkout",
+        "tags": [
+          "Records"
+        ],
+        "summary": "Android: one workout",
+        "description": "One workout with every metric measured during it. `/v1/records/{uuid}` has its segments, laps and route.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The record's `uuid`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordWorkoutDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such record, or it was deleted at the source.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -2799,6 +3105,10 @@
                 "description": "Days in the range on which at least one section has a value."
               }
             }
+          },
+          "records": {
+            "$ref": "#/components/schemas/SummaryRecords",
+            "description": "Android and other platforms. Absent for someone who has none."
           }
         },
         "examples": [
@@ -3023,6 +3333,14 @@
             "type": "integer",
             "format": "int64",
             "description": "Epoch milliseconds."
+          },
+          "latestValue": {
+            "type": "number",
+            "description": "The newest reading."
+          },
+          "latestState": {
+            "type": "string",
+            "description": "Its name, for a metric of states."
           }
         }
       },
@@ -3324,6 +3642,363 @@
           },
           "platform": {
             "type": "string"
+          }
+        }
+      },
+      "ReadingDays": {
+        "type": "object",
+        "required": [
+          "metric",
+          "name",
+          "unit",
+          "daily",
+          "days"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "daily": {
+            "type": "string",
+            "description": "How the values are made: `sum`, `mean`, `last`, `max`, `duration` (minutes) or `none` (the number of readings)."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "value",
+                "low",
+                "high",
+                "platformTotal"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "description": "Name of `value` for a metric of states."
+                },
+                "low": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "high": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "platformTotal": {
+                  "type": "boolean",
+                  "description": "The value is the platform's own total for the day."
+                }
+              }
+            }
+          }
+        }
+      },
+      "RecordNight": {
+        "type": "object",
+        "required": [
+          "date",
+          "start",
+          "end",
+          "asleepMinutes",
+          "stages",
+          "sources"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the person woke up, where they were then."
+          },
+          "start": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "end": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "asleepMinutes": {
+            "type": "number"
+          },
+          "stages": {
+            "type": "object",
+            "required": [
+              "light",
+              "deep",
+              "rem",
+              "unspecified",
+              "awake"
+            ],
+            "properties": {
+              "light": {
+                "type": "number"
+              },
+              "deep": {
+                "type": "number"
+              },
+              "rem": {
+                "type": "number"
+              },
+              "unspecified": {
+                "type": "number"
+              },
+              "awake": {
+                "type": "number"
+              }
+            },
+            "description": "Minutes in each stage."
+          },
+          "sources": {
+            "type": "integer",
+            "description": "Apps and devices that recorded the night. The numbers come from one of them."
+          }
+        }
+      },
+      "RecordWorkout": {
+        "type": "object",
+        "required": [
+          "uuid",
+          "activityType",
+          "title",
+          "start",
+          "end",
+          "source",
+          "hasRoute",
+          "distanceM",
+          "activeKcal",
+          "avgHeartRate",
+          "maxHeartRate"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The platform's name, such as `running`."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "end": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds."
+          },
+          "source": {
+            "$ref": "#/components/schemas/RecordSource"
+          },
+          "hasRoute": {
+            "type": "boolean"
+          },
+          "distanceM": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "activeKcal": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "avgHeartRate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maxHeartRate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "RecordWorkoutDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RecordWorkout"
+          },
+          {
+            "type": "object",
+            "required": [
+              "statistics"
+            ],
+            "properties": {
+              "statistics": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "unit",
+                    "readings"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "mean": {
+                      "type": "number"
+                    },
+                    "low": {
+                      "type": "number"
+                    },
+                    "high": {
+                      "type": "number"
+                    },
+                    "readings": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "description": "By metric key."
+              }
+            }
+          }
+        ]
+      },
+      "SummaryRecords": {
+        "type": "object",
+        "description": "Android and other platforms, apart from every other figure of the summary, which is Apple Health. A section is absent when the range holds no data for it.",
+        "properties": {
+          "steps": {
+            "$ref": "#/components/schemas/SummaryStat"
+          },
+          "distance": {
+            "$ref": "#/components/schemas/SummaryStat"
+          },
+          "activeEnergy": {
+            "$ref": "#/components/schemas/SummaryStat"
+          },
+          "restingHeartRate": {
+            "$ref": "#/components/schemas/SummaryStat"
+          },
+          "hrvRMSSD": {
+            "$ref": "#/components/schemas/SummaryStat",
+            "description": "RMSSD, which is not comparable with Apple's SDNN."
+          },
+          "sleep": {
+            "type": "object",
+            "description": "The longest sleep session of each wake-up day in the range.",
+            "properties": {
+              "nights": {
+                "type": "integer"
+              },
+              "meanAsleepMinutes": {
+                "type": "number"
+              },
+              "minAsleepMinutes": {
+                "type": "number"
+              },
+              "maxAsleepMinutes": {
+                "type": "number"
+              }
+            }
+          },
+          "workouts": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "totalMinutes": {
+                "type": "number"
+              },
+              "totalDistanceM": {
+                "type": "number",
+                "description": "Absent when no workout in the range recorded a distance."
+              },
+              "byActivityType": {
+                "type": "array",
+                "description": "Most frequent first, at most three.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "activityType": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "weight": {
+            "$ref": "#/components/schemas/SummaryReading"
+          },
+          "bodyFat": {
+            "$ref": "#/components/schemas/SummaryReading"
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "lastSync": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int64",
+                "description": "Epoch milliseconds of the most recent upload; null when nothing has been uploaded."
+              },
+              "daysWithData": {
+                "type": "integer",
+                "description": "Days in the range on which at least one section has a value."
+              }
+            }
           }
         }
       }
