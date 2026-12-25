@@ -35,16 +35,19 @@ data class Asked(val type: String, val function: AggregateFunction? = null, val 
             (if (type == RecordType.BASAL_METABOLIC_RATE) listOf(type.wire) else names(type)).map { Asked(it, function, unit) }
 
         private fun names(type: RecordType): List<String> = when {
-            type == RecordType.WORKOUT -> listOf("HKWorkoutTypeIdentifier")
+            type == RecordType.WORKOUT -> listOf(WORKOUT_NAME)
             type in chosen -> chosen.getValue(type)
             else -> type.fields.flatMap { it.metric.apple }.distinct().ifEmpty { listOf(type.wire) }
         }
     }
 }
 
+/** What Apple Health calls a workout. */
+internal const val WORKOUT_NAME = "HKWorkoutTypeIdentifier"
+
 /** Links name types as Apple Health does; what is on Android alone has Health Connect's names. */
 internal fun RecordType.holds(name: String) = name == wire ||
-    (this == RecordType.WORKOUT && name == "HKWorkoutTypeIdentifier") ||
+    (this == RecordType.WORKOUT && name == WORKOUT_NAME) ||
     fields.any { name in it.metric.apple }
 
 /** What this phone computes for [asked], or nothing when it can't. */

@@ -53,6 +53,7 @@ data class SyncState(
     val access: HealthAccess = HealthAccess(emptySet(), background = false, history = false),
     val servers: List<ServerState> = emptyList(),
     val copies: List<SentCopy> = emptyList(),
+    val members: List<MemberState> = emptyList(),
 )
 
 /** One server and how far it has come. */
@@ -80,6 +81,8 @@ class SyncController(context: Context, private val clientVersion: String) {
 
     @Volatile private var syncing: Long? = null
 
+    val memberships: Memberships = Memberships(this.context, database, source, turn, clientVersion, ::refresh)
+
     suspend fun refresh() = withContext(Dispatchers.IO) {
         val available = HealthConnectSource.isAvailable(context)
         val access = if (available) runCatching { source.access() }.getOrNull() else null
@@ -93,7 +96,7 @@ class SyncController(context: Context, private val clientVersion: String) {
                 syncing = server.id == syncing,
             )
         }
-        mutable.update { SyncState(loaded = true, available, access ?: it.access, servers, database.copies()) }
+        mutable.update { SyncState(loaded = true, available, access ?: it.access, servers, database.copies(), memberships.states()) }
     }
 
     /**
@@ -134,7 +137,7 @@ class SyncController(context: Context, private val clientVersion: String) {
         turn.withLock {
             database.servers().find { it.id == id }?.let(database::remove)
             engines.remove(id)
-            if (database.servers().isEmpty()) SyncWorker.cancel(context)
+            if (database.servers().isEmpty() && database.members().isEmpty()) SyncWorker.cancel(context)
         }
         refresh()
     }
@@ -146,8 +149,11 @@ class SyncController(context: Context, private val clientVersion: String) {
         for (server in servers) {
             if (only == null || server.id == only) finished = sync(server, reason) && finished
         }
+        if (only == null) finished = memberships.sync(reason) && finished
         finished
     }
+
+    suspend fun syncMember(id: Long) = turn.withLock { memberships.sync(SyncReason.MANUAL, id) }
 
     /** What a server gets now, which a run asks again before each upload. */
     private suspend fun choice(id: Long): Choice = withContext(Dispatchers.IO) {

@@ -15,7 +15,7 @@ private const val WEIGHT = "WeightRecord"
 private const val WORKOUT = SyncEngine.WORKOUT
 
 /** Health Connect in memory: records that can be edited, and a log of changes. */
-private class FakeSource(private val pageSize: Int = 10) : RecordSource {
+internal class FakeSource(private val pageSize: Int = 10) : RecordSource {
     val records = linkedMapOf<String, SourceRecord>()
     private val log = mutableListOf<Pair<String, String>>() // type to ID
     private val typeOf = mutableMapOf<String, String>()
@@ -85,7 +85,7 @@ private class FakeSource(private val pageSize: Int = 10) : RecordSource {
 }
 
 /** Follows the server's rules in docs/protocol/records.md, section 3. */
-private class FakeServer : RecordsServer {
+internal class FakeServer : RecordsServer {
     val stored = mutableMapOf<String, HealthRecord>()
     val routes = mutableMapOf<String, WorkoutRoute>()
     val totals = sortedMapOf<LocalDate, Double>()

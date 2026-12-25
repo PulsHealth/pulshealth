@@ -23,6 +23,8 @@ data class UploadAnswer(
     val unchanged: Int = 0,
     val deleted: Int = 0,
     val rejected: List<RejectedRecord> = emptyList(),
+    /** How much was sent, compressed. */
+    val bytes: Long = 0,
 )
 
 /** A record the server could not store, while it stored the others. */
@@ -109,6 +111,7 @@ class HttpRecordsServer(
                 val id = (fields["id"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
                 RejectedRecord(id, (fields["error"] as? JsonPrimitive)?.contentOrNull.orEmpty())
             },
+            bytes = body.size.toLong(),
         )
     }
 
