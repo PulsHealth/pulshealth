@@ -125,7 +125,7 @@ def on_server() -> set[tuple]:
             found.add((*common, round(weights[r["start"]], 6)))
         else:
             points = len(api(f"records/{r['uuid']}")["route"] or [])
-            found.add((*common, r["detail"]["title"], len(r["detail"].get("laps") or []), points))
+            found.add((*common, (r["detail"] or {}).get("title"), len((r["detail"] or {}).get("laps") or []), points))
     if len(found) != len(records):
         raise SystemExit(f"{len(records) - len(found)} records are on the server twice")
     return found
@@ -140,7 +140,7 @@ def on_phone(maps: bool) -> set[tuple]:
         if r["type"] == "WeightRecord":
             found.add((*common, round(r["kilograms"], 6)))
         else:
-            found.add((*common, r["title"], r["laps"], r["points"] if maps else 0))
+            found.add((*common, r.get("title"), r["laps"], r["points"] if maps else 0))
     return found
 
 
@@ -148,7 +148,7 @@ def compare(maps: bool = False) -> None:
     phone, server = on_phone(maps), on_server()
     if phone != server:
         raise SystemExit(
-            f"DIFFERENT: only on the phone {sorted(phone - server)[:5]}, only on the server {sorted(server - phone)[:5]}"
+            f"DIFFERENT: only on the phone {sorted(phone - server, key=str)[:5]}, only on the server {sorted(server - phone, key=str)[:5]}"
         )
     print(f"  the same {len(phone)} records on the phone and the server")
 
@@ -221,7 +221,8 @@ def grant(app: str, *names: str) -> None:
 
 
 def step_seed() -> None:
-    grant(SEEDER, "READ_WEIGHT", "WRITE_WEIGHT", "READ_EXERCISE", "WRITE_EXERCISE", "WRITE_EXERCISE_ROUTE")
+    manifest = (ROOT / "android/seeder/src/main/AndroidManifest.xml").read_text()
+    grant(SEEDER, *re.findall(rf'"{re.escape(READ)}(\w+)"', manifest))
     seed("weights")
     seed("old")
     seed("runs")
@@ -365,10 +366,7 @@ def health_types() -> dict[str, dict]:
 def step_types() -> None:
     """One record of every type, chosen in the app's own picker."""
     names = sorted({t["permission"] for t in health_types().values()})
-    for name in names:
-        grant(SEEDER, f"READ_{name}", f"WRITE_{name}")
-        grant(APP, f"READ_{name}")
-    grant(APP, "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
+    grant(APP, *(f"READ_{name}" for name in names), "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
     answer = seeded("types", r"from (\d+), effort (true|false), refused (\S+)")
     refused = set() if answer.group(3) == "none" else set(answer.group(3).split(","))
 
@@ -633,8 +631,14 @@ def step_sheet() -> None:
             continue
         if find("Allow all", nodes):
             tap("Allow all")
+        # Older data and background reading come as a second question, each with a switch.
+        for switch in ("Access past data", "Access data in the background"):
+            if find(switch, nodes):
+                tap(switch)
         tap("Allow")
-    # The server still has the maps from before the app was emptied.
+    # The first run reads weeks of every type; this waits until it is over.
+    wait_for_run("manual", 600, tapping="Sync Now")
+    # The server has the maps from before the app was cleared.
     compare(maps=True)
     picture("9-first-sync")
 

@@ -103,19 +103,18 @@ class SeederActivity : ComponentActivity() {
         }
         list.addView(status)
         setContentView(list)
-        intent.getStringExtra("do")?.let(::start)
+        intent.getStringExtra("do")?.let(::run)
     }
 
+    /** A script grants what it needs itself; nobody would answer a question. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra("do")?.let(::start)
+        intent.getStringExtra("do")?.let(::run)
     }
 
     private fun start(name: String) {
         MainScope().launch {
-            // A script has allowed what its action needs, and nobody is there to
-            // answer for the rest.
-            if (client.permissionController.getGrantedPermissions().isNotEmpty()) {
+            if (client.permissionController.getGrantedPermissions().containsAll(permissions)) {
                 run(name)
             } else {
                 waiting = name
