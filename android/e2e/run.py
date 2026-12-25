@@ -619,12 +619,14 @@ def in_browser() -> None:
         fields = [n for n in nodes if n["class"] == "android.widget.EditText" and "url_bar" not in n["resource-id"]]
         connect = [n for n in nodes if n["text"] == "Connect this Android phone" and n["class"] == "android.widget.Button"]
         if len(fields) >= 2 and not filled:
-            for field, text in zip(fields, ("person@example.com", "made-up%spassword")):
-                tap_node(field)
-                time.sleep(2)
+            tap_node(fields[0])
+            time.sleep(2)
+            # The keyboard moves the page, so the second field isn't where it was.
+            for text, key in ("person@example.com", "TAB"), ("made-up%spassword", "ENTER"):
                 shell(f"input text '{text}'")
                 time.sleep(1)
-            shell("input keyevent ENTER")
+                shell(f"input keyevent {key}")
+                time.sleep(1)
             filled = True
         elif connect:
             tap_node(connect[-1])
