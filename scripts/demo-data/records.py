@@ -133,10 +133,12 @@ def convert(pack: dict, tl: load.Timeline, start_ms: float, now_ms: float):
         record("HeartRateRecord", group[0][0], group[-1][0] + 1, [["beatsPerMinute", t, t, v] for t, v in group])
 
     for stages in nights:
-        # The night the clocks go forward, an hour is there twice; Health Connect refuses overlapping stages.
+        # The hour that clocks skip in spring lands on the one after it, and
+        # Health Connect refuses a night with overlapping stages: each ends
+        # where the next begins.
         stages.sort()
-        stages = [(a, min([b] + [n[0] for n in stages[i + 1:i + 2]]), name) for i, (a, b, name) in enumerate(stages)]
-        stages = [s for s in stages if s[0] < s[1]]
+        ends = [min(a[1], b[0]) for a, b in zip(stages, stages[1:])] + [max(end for _, end, _ in stages)]
+        stages = [(a, end, name) for (a, _, name), end in zip(stages, ends) if end > a]
         record("SleepSessionRecord", stages[0][0], stages[-1][1], [["stage", a, b, name] for a, b, name in stages])
 
     # Speed and power of each run, one record per workout.
