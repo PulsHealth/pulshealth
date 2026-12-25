@@ -585,6 +585,14 @@ detection, revocation and the prune against a real database as `web_app`.
 | `/signup`, `/login`, `/invite/[token]` | Accounts mode: ask for access (with `WEB_SIGNUPS`), sign in, accept an invite |
 | `/demo` | Accounts mode with `WEB_DEMO_USER`: signs the browser into the shared, view-only demo account |
 
+### The same pages for an iPhone
+
+Android's pages must change nothing for someone who has only an iPhone.
+`scripts/compare-pages.mjs` opens every page as such a person in two builds, with
+and without accounts, and compares what comes back. CI runs it on each pull
+request against its base branch. When a pull request means to change those
+pages, give it the label `changes iPhone pages` and rerun the job.
+
 ## Architecture
 
 ```

@@ -215,6 +215,12 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   compressed batch. A deletion on the phone removes what the record said for
   good, as on the iPhone; only the row with its ID stays, so that an old page
   cannot bring it back.
+- **Someone with only an iPhone sees the website exactly as before.** Android
+  has pages of its own under `/android`; no other page may show that Android
+  exists to a person without Android data (`getPlatforms`, which falls back to
+  iPhone only on any failure). `web/scripts/compare-pages.mjs` checks every page
+  against the base branch in CI. The label `changes iPhone pages` accepts a
+  difference that is meant; a new page needs an address in the script.
 - **One type vocabulary.** `HealthTypeCatalog.swift` is the only hand-written
   list of types. `CatalogVocabularyTests` renders `docs/protocol/catalog.json`
   from it (and otherwise fails on any byte of drift), and
