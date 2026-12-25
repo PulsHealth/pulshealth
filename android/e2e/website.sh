@@ -26,6 +26,8 @@ mkdir -p "$out"
 cat > "$out/Caddyfile" <<CADDY
 {
   skip_install_trust
+  # All that the emulator reaches. GitHub's machines sometimes use 443 on another address.
+  default_bind 127.0.0.1
 }
 $site {
   tls internal
@@ -36,7 +38,7 @@ $sync {
   reverse_proxy 127.0.0.1:8080
 }
 CADDY
-docker run -d --name website --network host -v "$(realpath "$out/Caddyfile"):/etc/caddy/Caddyfile:ro" caddy:2 > /dev/null
+docker run -d --name website --restart on-failure --network host -v "$(realpath "$out/Caddyfile"):/etc/caddy/Caddyfile:ro" caddy:2 > /dev/null
 for _ in $(seq 30); do
   docker cp website:/data/caddy/pki/authorities/local/root.crt "$out/ca.crt" 2> /dev/null && break
   sleep 1
