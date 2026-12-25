@@ -1,18 +1,30 @@
 package com.pulshealth.app.explore
 
-import androidx.compose.ui.res.stringResource
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.pulshealth.app.PulsHealthApp
-import com.pulshealth.app.R
 import com.pulshealth.app.Tab
-import com.pulshealth.app.ui.Screen
+import com.pulshealth.sync.HealthConnectReader
 
 /** The pages of the Explore tab. Every route starts with `explore/`. */
-@Suppress("UNUSED_PARAMETER") // both are for the pages to come
 fun NavGraphBuilder.explore(app: PulsHealthApp, nav: NavHostController) {
     composable(Tab.EXPLORE.home) {
-        Screen(stringResource(R.string.tab_explore)) {}
+        ExplorePage(exploreModel(app), onOpen = { nav.navigate(TYPE + it.id) { launchSingleTop = true } })
+    }
+    composable("$TYPE{id}") { entry ->
+        val type = exploreTypes.find { it.id == entry.arguments?.getString("id") } ?: return@composable
+        TypePage(exploreModel(app), type, onBack = nav::popBackStack)
     }
 }
+
+private const val TYPE = "explore/type/"
+
+/** One for the whole tab, so that a page knows what the list has read. */
+@Composable
+private fun exploreModel(app: PulsHealthApp): ExploreModel =
+    viewModel(LocalActivity.current as ComponentActivity) { ExploreModel(HealthConnectReader(app)) }

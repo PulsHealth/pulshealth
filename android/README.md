@@ -14,7 +14,7 @@ reads weights and workouts so far; the server side it needs
 ## Build and test
 
 ```bash
-./gradlew :core:test lintDebug assembleDebug     # JDK 21 and the Android SDK
+./gradlew :core:test :app:testDebugUnitTest lintDebug assembleDebug     # JDK 21 and the Android SDK
 ```
 
 On an emulator with Android 14 or later, with a server on the same computer
@@ -25,6 +25,13 @@ at `http://10.0.2.2:8080`):
 adb install app/build/outputs/apk/debug/app-debug.apk
 adb install seeder/build/outputs/apk/debug/seeder-debug.apk
 adb shell am start -n com.pulshealth.seeder/.SeederActivity --es do weights   # or old, runs, edit, delete, auto
+```
+
+Explore's pages can be looked at without a phone, light and dark, with a file of
+made-up records in the format of `docs/protocol/records.md`:
+
+```bash
+PULS_SAMPLE_RECORDS=<file>.ndjson.gz PULS_PICTURES=<folder> ./gradlew :app:testDebugUnitTest --tests '*PicturesTest*'
 ```
 
 `e2e/run.py` runs the real app this way and compares every record on the phone
@@ -59,6 +66,12 @@ its pages, a strings file, and routes that begin with its name:
 
 Explore and Export read Health Connect themselves and never touch
 `SyncController` or its database: what was exported was not sent.
+
+Explore reads through `HealthReader` (in `sync/`) each time a page opens and
+keeps nothing on the phone. Charts use Health Connect's own daily values where it
+has them, because those count a walk once when the phone and a watch both recorded
+it. Its daily average of the heart rate is not used: it weighs every reading the
+same, and a watch takes hundreds in a workout, so the hours are averaged instead.
 
 ## How a sync runs
 
