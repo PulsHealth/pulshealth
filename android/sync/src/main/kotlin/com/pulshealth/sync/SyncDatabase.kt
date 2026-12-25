@@ -44,6 +44,8 @@ data class RunEntry(
  * bookmarks, dates, counts, and the IDs of workouts whose map is still to come.
  */
 class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null, 1) {
+    private val offered by lazy { HealthConnectSource.offered(context) }
+
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
         db.enableWriteAheadLogging()
@@ -88,7 +90,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
             val names = getString(4).split(',')
             Server(
                 getLong(0), getString(1), getString(2), getString(3),
-                RecordType.entries.filterTo(LinkedHashSet()) { it.wire in names }, getInt(5) == 1,
+                offered.filterTo(LinkedHashSet()) { it.wire in names }, getInt(5) == 1,
             )
         }
 

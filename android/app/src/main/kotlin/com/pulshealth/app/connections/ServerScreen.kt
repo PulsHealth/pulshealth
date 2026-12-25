@@ -36,7 +36,9 @@ import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.access.rememberHealthAccess
+import com.pulshealth.app.types.QuickChoices
 import com.pulshealth.app.types.TypePicker
+import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
@@ -131,7 +133,9 @@ fun ServerScreen(
 @Composable
 fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
     var names by rememberSaveable { mutableStateOf(server.server.types.map { it.wire }) }
-    val chosen = RecordType.entries.filterTo(LinkedHashSet()) { it.wire in names }
+    val offered = rememberOfferedTypes()
+    val chosen = offered.filterTo(LinkedHashSet()) { it.wire in names }
+    val choose = { new: Set<RecordType> -> names = new.map { it.wire } }
 
     fun apply() {
         app.scope.launch {
@@ -149,9 +153,10 @@ fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
                 { if ((chosen - server.server.types).isEmpty()) apply() else askAccess(chosen) },
                 enabled = chosen != server.server.types,
             ) { Text(stringResource(R.string.apply)) }
+            QuickChoices(offered, chosen, choose)
         },
     ) {
-        TypePicker(chosen) { new -> names = new.map { it.wire } }
+        TypePicker(chosen, choose, offered)
     }
 }
 

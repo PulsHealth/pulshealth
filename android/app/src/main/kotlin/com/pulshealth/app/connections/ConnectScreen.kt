@@ -34,12 +34,13 @@ import androidx.lifecycle.viewModelScope
 import com.pulshealth.app.BuildConfig
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
+import com.pulshealth.app.types.commonTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.PairingCode
-import com.pulshealth.core.RecordType
 import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
+import com.pulshealth.sync.HealthConnectSource
 import com.pulshealth.sync.SyncController
 import kotlinx.coroutines.launch
 
@@ -95,7 +96,7 @@ class ConnectForm : ViewModel() {
         connecting = true
         viewModelScope.launch {
             val code = PairingCode(url, token.text.trim().toString(), userID)
-            val result = app.sync.connect(code, RecordType.entries.toSet())
+            val result = app.sync.connect(code, HealthConnectSource.offered(app).filterTo(LinkedHashSet()) { it in commonTypes })
             connecting = false
             when (result) {
                 is SyncController.Connection.Failed -> error = result.problem.text
