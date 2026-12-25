@@ -36,7 +36,9 @@ PULS_SAMPLE_RECORDS=<file>.ndjson.gz PULS_PICTURES=<folder> ./gradlew :app:testD
 ```
 
 `e2e/run.py` runs the real app this way and compares every record on the phone
-with the server; the Android workflow does it on each change.
+with the server; the Android workflow does it on each change. Its step `signin`
+runs alone: `e2e/website.sh` puts a copy of the website beside the server, and the
+step signs in to it through the phone's browser, under the real addresses.
 
 `e2e/export.py` does the same for the Export tab: it fills Health Connect with
 months of an invented person, exports through the screens and compares every value
@@ -99,8 +101,9 @@ has them, because those count a walk once when the phone and a watch both record
 it. Its daily average of the heart rate is not used: it weighs every reading the
 same, and a watch takes hundreds in a workout, so the hours are averaged instead.
 A year of that takes Health Connect long, so a chart draws its newest week first
-and fills in, and past days are remembered while the app is open. For total
-calories, Health Connect also estimates days nobody recorded; those stay empty.
+and fills in, and past days are remembered while the app is open. Total
+calories come from the records themselves: Health Connect's sum fills every gap
+with an estimate.
 
 ## How a sync runs
 

@@ -9,6 +9,7 @@ of this computer, and an empty server. Without steps, all of them run in order.
 
 import argparse
 import concurrent.futures
+import datetime
 import gzip
 import http.server
 import json
@@ -22,6 +23,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
 
 ADB = os.environ.get("ADB", "adb")
 APP, SEEDER = "com.pulshealth.app", "com.pulshealth.seeder"
@@ -553,6 +555,85 @@ def open_link(kind: str, user: str, **items: str) -> None:
     wait_for("What it asks for")
 
 
+def trust(certificate: pathlib.Path) -> None:
+    """Adds a certificate as a person can in Android's settings, which has no command."""
+    name = subprocess.run(["openssl", "x509", "-noout", "-subject_hash_old", "-in", certificate], capture_output=True, check=True, text=True).stdout.strip()
+    folder = "/data/misc/user/0/cacerts-added"
+    adb("root")
+    adb("wait-for-device")
+    shell(f"mkdir -p {folder}")
+    adb("push", str(certificate), f"{folder}/{name}.0")
+    shell(f"chown -R system:system {folder}; chmod 755 {folder}; chmod 644 {folder}/*; restorecon -R {folder}")
+    adb("unroot")
+    adb("wait-for-device")
+
+
+def step_signin() -> None:
+    """Signs in to a copy of the website in the phone's own browser, and syncs with what comes back."""
+    trust(pathlib.Path(os.environ["E2E_WEBSITE"]) / "ca.crt")
+    print("  browser:", shell("dumpsys package com.android.chrome | grep versionName").split() or "none")
+    shell("echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
+    shell("am set-debug-app --persistent com.android.chrome")
+    shell(f"pm clear {APP}")
+    grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY")
+
+    open_app()
+    tap("Connections", 60)
+    tap("Add a Connection")
+    tap("PulsHealth server")
+    tap("Sign In")
+    wait_for("Email.*", 120)
+    picture("40-website")
+    # Changing one's mind leads back to the same page, with nothing connected.
+    for _ in range(3):
+        shell("input keyevent BACK")
+        time.sleep(3)
+        if find("Create Account", screen()):
+            break
+    tap("Sign In")
+    in_browser()
+    wait_for(r"app\.pulshealth\.com|sync\.pulshealth\.com")
+    picture("41-signed-in")
+    if on_server():
+        raise SystemExit("something was sent before Connect")
+    shell("logcat -c")
+    tap("Connect")
+    wait_for_run("manual", 180)
+    picture("42-connected")
+    if not find("PulsHealth server", screen()):
+        raise SystemExit(f"the connection has another name: {[n['text'] for n in screen() if n['text']]}")
+    compare(maps=True, waiting=True)
+
+
+def in_browser() -> None:
+    """Signs in and taps Connect, past whatever the browser itself asks."""
+    end, seen, filled = time.time() + 240 * SLOW, None, False
+    while time.time() < end:
+        nodes = screen()
+        texts = [n["text"] or n["content-desc"] for n in nodes if n["text"] or n["content-desc"]]
+        if texts != seen:
+            print(f"  browser: {texts[:14]}")
+            seen = texts
+        if find("Signed in", nodes) and find("Connect", nodes):
+            return
+        fields = [n for n in nodes if n["class"] == "android.widget.EditText" and "url_bar" not in n["resource-id"]]
+        connect = [n for n in nodes if n["text"] == "Connect this Android phone" and n["class"] == "android.widget.Button"]
+        if len(fields) >= 2 and not filled:
+            for field, text in zip(fields, ("person@example.com", "made-up%spassword")):
+                tap_node(field)
+                time.sleep(2)
+                shell(f"input text '{text}'")
+                time.sleep(1)
+            shell("input keyevent ENTER")
+            filled = True
+        elif connect:
+            tap_node(connect[-1])
+        elif node := next((found for button in ("Use without an account", "No thanks", "Not now", "Never", "Got it", "Continue", "Open") if (found := find(button, nodes))), None):
+            tap_node(node)
+        time.sleep(3)
+    raise SystemExit("the browser never came back with a connection")
+
+
 def step_links() -> None:
     """A setup link adds a second connection, and a one-time link leaves none."""
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 8090), Receiver)
@@ -632,6 +713,36 @@ def step_explore() -> None:
     wait_for("Recent workouts", 60)
     picture("17-workouts")
     shell("input keyevent BACK")
+
+
+def step_calories() -> None:
+    """Explore shows the calories that were recorded, without what Health Connect adds for a body at rest."""
+    now, day = datetime.datetime.now(ZoneInfo(shell("getprop persist.sys.timezone").strip() or "GMT")), datetime.timedelta(days=1)
+    first = (now - 45 * day).timestamp() * 1000
+    days: dict[datetime.date, dict[str, float]] = {}
+    for r in read("readings", 31, metric="total_energy"):
+        if r["start"] >= first:
+            date = datetime.datetime.fromtimestamp(r["start"] / 1000, now.tzinfo).date()
+            sources = days.setdefault(date, {})
+            source = json.dumps(r["source"], sort_keys=True)
+            sources[source] = sources.get(source, 0) + r["value"]
+    shell(f"am force-stop {APP}")
+    open_app()
+    tap("Explore")
+    wait_for("Activity")
+    if not find("Steps", screen()):
+        tap("Activity")
+    scroll_to("Total Calories")
+    tap("Total Calories")
+    chart = wait_for("Total Calories, Daily total, from .*", 60)["content-desc"]
+    picture("24-calories")
+    # The first day of the window depends on the app, and a day there may be a short one.
+    wanted = [max(sources.values()) for date, sources in days.items() if date >= now.date() - 30 * day]
+    inside = [max(sources.values()) for date, sources in days.items() if date >= now.date() - 28 * day]
+    lowest, highest = (float(n.replace(",", "")) for n in re.findall(r"[\d,]+(?:\.\d+)?", chart))
+    print(f"  {chart!r}; recorded on {len(wanted)} days, from {min(wanted):.1f} to {max(wanted):.1f}")
+    if not (min(wanted) - 1 <= lowest <= min(inside) + 1 and max(inside) - 1 <= highest <= max(wanted) + 1):
+        raise SystemExit("Explore shows other calories than were recorded")
 
 
 def step_dense() -> None:
@@ -772,13 +883,15 @@ def step_autodelete() -> None:
     print(f"  the server has {len(on_server())} of them; {'apps are not told' if len(on_server()) >= len(before) else 'apps are told'}")
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet", "dense", "autodelete"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "calories", "background", "sheet", "dense", "autodelete"]
+# Needs e2e/website.sh, and an emulator that nothing was synced from.
+ALONE = ["signin"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pictures", type=pathlib.Path)
     parser.add_argument("--sample", type=pathlib.Path, help="what scripts/demo-data/records.py --out wrote")
-    parser.add_argument("steps", nargs="*")
+    parser.add_argument("steps", nargs="*", help=f"{' '.join(STEPS + ALONE)}")
     options = parser.parse_args()
     pictures = options.pictures
     sample = options.sample

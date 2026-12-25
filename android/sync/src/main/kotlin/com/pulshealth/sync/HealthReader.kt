@@ -139,11 +139,21 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
         through: LocalDate,
     ): List<Bucket> {
         val slots = slots(size, from, through)
-        val calories = field.type == RecordType.TOTAL_CALORIES_BURNED.wire
-        // Its sum for a whole week would count the days without any record too.
-        if (calories && (size == BucketSize.WEEK || size == BucketSize.MONTH)) {
-            val days = buckets(field, value, BucketSize.DAY, slots.first().start.toLocalDate(), through)
-            return slots.map { slot -> slot.copy(value = days.valuesIn(slot).takeIf { it.isNotEmpty() }?.sum()) }
+        // In its sum of all calories Health Connect fills every gap, and even
+        // days without a record, with what a body at rest burns. Nobody
+        // recorded that, so these come from the records, as in an export.
+        if (field.type == RecordType.TOTAL_CALORIES_BURNED.wire) {
+            // The app with the most is another one on another day.
+            if (size == BucketSize.WEEK || size == BucketSize.MONTH) {
+                val days = buckets(field, value, BucketSize.DAY, slots.first().start.toLocalDate(), through)
+                return slots.map { slot -> slot.copy(value = days.valuesIn(slot).takeIf { it.isNotEmpty() }?.sum()) }
+            }
+            val totals = RecordedTotals(slots.map { it.start.instant().toEpochMilli() }, slots.last().end.instant().toEpochMilli())
+            newestFirst(field.type, slots.first().start.instant(), slots.last().end.instant()) { record ->
+                totals.add(record.toSource().record, field.field)
+                true
+            }
+            return slots.mapIndexed { index, slot -> slot.copy(value = totals[index]) }
         }
         // Health Connect weighs every reading the same, and a watch takes
         // hundreds in a workout for each one at rest. Hours count alike instead.
@@ -175,26 +185,7 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                 ).mapNotNull { group -> metric.read(group.result)?.let { group.startTime to it } }.toMap()
             }
         }
-        val values = slots.map { it.copy(value = found[it.start]) }
-        return if (calories) values.withRecords(field) else values
-    }
-
-    /**
-     * Only the values of stretches that have a record. Health Connect fills
-     * days without a record of total calories with an estimate of what a body
-     * at rest burns, which nobody recorded. The sources it names don't tell
-     * those days apart when it is asked for several at once.
-     */
-    private suspend fun List<Bucket>.withRecords(field: HealthField): List<Bucket> {
-        val recorded = BooleanArray(size)
-        val starts = map { it.start.instant() }
-        newestFirst(field.type, starts.first(), last().end.instant()) { record ->
-            val (from, until) = record.toSource().record.let { Instant.ofEpochMilli(it.start) to Instant.ofEpochMilli(it.end) }
-            var index = starts.binarySearch(from).let { if (it >= 0) it else maxOf(-it - 2, 0) }
-            while (index < size && starts[index] < until) recorded[index++] = true
-            true
-        }
-        return mapIndexed { index, bucket -> if (recorded[index]) bucket else bucket.copy(value = null) }
+        return slots.map { it.copy(value = found[it.start]) }
     }
 
     /**
@@ -403,6 +394,27 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
 
         fun firstDay(): DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
     }
+}
+
+/**
+ * Sums of what was recorded, by the rule of the server and of an export: a
+ * reading belongs to the stretch it begins in, and where a phone and a watch
+ * both recorded, only the app and device with the most counts.
+ */
+internal class RecordedTotals(private val starts: List<Long>, private val end: Long) {
+    private val sums = List(starts.size) { HashMap<List<String?>, Double>() }
+
+    fun add(record: HealthRecord, field: String) {
+        val source = listOf(record.app, record.device?.type, record.device?.manufacturer, record.device?.model)
+        for (reading in record.readings) {
+            val number = (reading.value as? ReadingValue.Number)?.value ?: continue
+            if (reading.field != field || reading.start < starts.first() || reading.start >= end) continue
+            val place = starts.binarySearch(reading.start)
+            sums[if (place >= 0) place else -place - 2].merge(source, number, Double::plus)
+        }
+    }
+
+    operator fun get(index: Int): Double? = sums[index].values.maxOrNull()
 }
 
 private fun List<Bucket>.valuesIn(slot: Bucket): List<Double> =
