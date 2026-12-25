@@ -234,6 +234,8 @@ class SyncEngineTest {
         assertEquals(setOf("2 days", "3 days", "40 days"), server.stored.keys.toSet())
 
         source.delete("2 days")
+        assertEquals(0, engine.sync(SyncReason.MANUAL).deleted)
+        now = now.plusMinutes(5)
         assertEquals(1, engine.sync(SyncReason.MANUAL).deleted)
     }
 
