@@ -11,6 +11,7 @@ import { type Collection, collectionById, consentVersion, coverage, hasEnded, is
 import { requireBusiness } from "./config";
 import { inOrg, lookup } from "./db";
 import { asksEmail, asksName, atJoining, type Definition, historyStart, InvalidInput, items, parseDefinition, parseKeys, parseSelection, ROUTES, WORKOUT } from "./definition";
+import { phoneName } from "./help";
 import { findSurvey, inboxFor, requestFor, wasAsked } from "./inbox";
 import { changeMember, emit, refreshStatus } from "./members";
 import { fixCode, memberToken, newPublicId, normalizeCode, personToken, sha256 } from "./tokens";
@@ -152,8 +153,8 @@ export async function join(code: string, body: unknown) {
 
     // Whoever this already is: the same phone asking again (the answer to its
     // first request may have been lost), or the person a personal link is for.
-    const [existing] = await q<{ id: string; install_id: string; state: string; person_id: string }>(
-      "SELECT id, install_id, state, person_id FROM members WHERE collection_id = $1 AND (install_id = $2 OR person_id = $3) ORDER BY person_id = $3 DESC NULLS LAST LIMIT 1 FOR UPDATE",
+    const [existing] = await q<{ id: string; install_id: string; state: string; person_id: string; ios_version: string | null }>(
+      "SELECT id, install_id, state, person_id, ios_version FROM members WHERE collection_id = $1 AND (install_id = $2 OR person_id = $3) ORDER BY person_id = $3 DESC NULLS LAST LIMIT 1 FOR UPDATE",
       [collection.id, installId, invite.person_id ?? null],
     );
     const samePhone = existing?.install_id === installId;
@@ -162,7 +163,7 @@ export async function join(code: string, body: unknown) {
     }
     if (existing?.state === "removed" && invite.kind === "group") throw GONE;
     if (existing && samePhone && invite.kind === "personal" && existing.person_id !== invite.person_id && existing.state !== "left" && existing.state !== "removed" && existing.state !== "asked") {
-      throw new Refusal(409, "already_joined", "This iPhone already joined as someone else. Leave first, then open the link again.");
+      throw new Refusal(409, "already_joined", `This ${phoneName(existing.ios_version)} already joined as someone else. Leave first, then open the link again.`);
     }
 
     // A personal link is the approval, and so is a code from the business.
@@ -435,14 +436,14 @@ export function checkIn(token: string, body: unknown, now = Date.now()) {
 }
 
 /** What the page behind a fix-it link shows: which types, for which business. Never who. */
-export async function readFix(code: string): Promise<{ business: string; types: string[]; status: string; appVersion: string | null } | null> {
+export async function readFix(code: string): Promise<{ business: string; types: string[]; status: string; appVersion: string | null; iosVersion: string | null } | null> {
   const [row] = await lookup<{ org_id: string; member_id: string }>("SELECT * FROM find_fix($1)", [sha256(normalizeCode(code))]);
   if (!row) return null;
   return inOrg(row.org_id, async (q) => {
     const org = await readOrg(q);
-    const [m] = await q<{ status: string; state: string; app_version: string | null }>("SELECT status, state, app_version FROM members WHERE id = $1", [row.member_id]);
+    const [m] = await q<{ status: string; state: string; app_version: string | null; ios_version: string | null }>("SELECT status, state, app_version, ios_version FROM members WHERE id = $1", [row.member_id]);
     if (!org || !m || hasEnded(org) || m.state === "left" || m.state === "removed") return null;
     const types = await q<{ type: string }>("SELECT type FROM member_types WHERE member_id = $1 AND empty_since IS NOT NULL ORDER BY type", [row.member_id]);
-    return { business: org.name, types: types.map((t) => t.type), status: m.status, appVersion: m.app_version };
+    return { business: org.name, types: types.map((t) => t.type), status: m.status, appVersion: m.app_version, iosVersion: m.ios_version };
   });
 }

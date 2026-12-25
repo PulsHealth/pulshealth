@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PulsHealth/pulshealth/main/docs/protocol/schema/records-header.schema.json",
+  "title": "Records upload: header line",
+  "description": "First line of POST /v1/records (records.md section 2.1). Unknown fields are ignored.",
+  "type": "object",
+  "required": [
+    "recordsVersion",
+    "uploadID",
+    "deviceID",
+    "store"
+  ],
+  "properties": {
+    "recordsVersion": {
+      "const": 1
+    },
+    "uploadID": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "deviceID": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "clientVersion": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "timeZoneID": {
+      "description": "IANA zone name, e.g. Europe/Rome.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    },
+    "store": {
+      "type": "object",
+      "required": [
+        "platform",
+        "arrival"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "not": {
+            "const": "apple_health"
+          }
+        },
+        "arrival": {
+          "enum": [
+            "phone",
+            "provider_api",
+            "file"
+          ]
+        },
+        "instance": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        }
+      },
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "health_connect"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "instance": {
+            "enum": [
+              null,
+              ""
+            ]
+          }
+        }
+      }
+    },
+    "recordCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "routeCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "totalCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "deletionCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "aggregateCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "profileCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "if": {
+    "anyOf": [
+      {
+        "required": [
+          "totalCount"
+        ],
+        "properties": {
+          "totalCount": {
+            "minimum": 1
+          }
+        }
+      },
+      {
+        "required": [
+          "aggregateCount"
+        ],
+        "properties": {
+          "aggregateCount": {
+            "minimum": 1
+          }
+        }
+      }
+    ]
+  },
+  "then": {
+    "required": [
+      "timeZoneID"
+    ],
+    "properties": {
+      "timeZoneID": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

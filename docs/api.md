@@ -211,9 +211,13 @@ shorter than `limit`. A `limit` over the cap is clamped, not rejected.
 | `/v1/metrics/daily` | day rows across all requested types | 10,000 | 50,000 | none |
 | `/v1/workouts` | workouts | 50 | 200 | none |
 | `/v1/samples` | samples | 1,000 | 5,000 | 31 days |
+| `/v1/readings` | readings | 1,000 | 5,000 | 31 days |
+| `/v1/records` | records | 1,000 | 5,000 | 366 days |
+| `/v1/records/workouts` | workouts | 50 | 200 | 366 days |
 
-The other range endpoints answer in one document: `/v1/sleep/daily` and
-`/v1/state-of-mind` take at most 366 days per request, and
+The other range endpoints answer in one document: `/v1/sleep/daily`,
+`/v1/state-of-mind`, `/v1/readings/daily` and `/v1/records/sleep` take at most
+366 days per request, and
 `/v1/activity/summary` has no cap. `/v1/workouts/{uuid}/series` caps points
 per stream with `maxPoints` (default 500, at most 5,000).
 
@@ -303,6 +307,16 @@ a client that stops reading for a minute) and a server shutdown past its
 | [`GET /v1/samples`](../server/api/openapi.json#getSamples) | Raw records of one type |
 | [`GET /v1/state-of-mind`](../server/api/openapi.json#getStateOfMind) | Emotions and moods with valence and labels |
 | [`GET /v1/summary`](../server/api/openapi.json#getSummary) | The last 7 to 90 days as a short markdown page or JSON |
+| [`GET /v1/readings/metrics`](../server/api/openapi.json#getReadingMetrics) | Metrics with readings from Android |
+| [`GET /v1/readings`](../server/api/openapi.json#getReadings) | Android readings of one metric |
+| [`GET /v1/records`](../server/api/openapi.json#getRecords) | Android nights, workouts, weigh-ins |
+| [`GET /v1/records/{uuid}`](../server/api/openapi.json#getRecord) | One record with its readings and path |
+| [`GET /v1/platform-totals`](../server/api/openapi.json#getPlatformTotals) | Android's own daily totals |
+| [`GET /v1/platform-aggregates`](../server/api/openapi.json#getPlatformAggregates) | Values an Android phone worked out per hour, day, week or month |
+| [`GET /v1/readings/daily`](../server/api/openapi.json#getReadingDays) | One value per day for Android metrics, never counted twice |
+| [`GET /v1/records/sleep`](../server/api/openapi.json#getRecordSleep) | Android sleep, one row per night |
+| [`GET /v1/records/workouts`](../server/api/openapi.json#listRecordWorkouts) | Android workouts with distance, calories and heart rate |
+| [`GET /v1/records/workouts/{uuid}`](../server/api/openapi.json#getRecordWorkout) | One of them with everything measured during it |
 | [`GET /v1/export`](../server/api/openapi.json#exportDataset) | A whole range as a CSV or JSONL file |
 
 ## Client libraries

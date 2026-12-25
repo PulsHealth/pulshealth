@@ -1,4 +1,4 @@
-export function ReportingTimeZone({ timeZone }: { timeZone: string }) {
+export function ReportingTimeZone({ timeZone, phone = "iPhone" }: { timeZone: string; phone?: "iPhone" | "phone" }) {
   const zones = [...new Set(["UTC", timeZone, ...Intl.supportedValuesOf("timeZone")])].sort();
   return (
     <section className="rise" style={{ marginTop: 28 }}>
@@ -8,7 +8,7 @@ export function ReportingTimeZone({ timeZone }: { timeZone: string }) {
           <label htmlFor="reporting-time-zone">Time zone</label>
           <input id="reporting-time-zone" name="time_zone" list="reporting-time-zones" defaultValue={timeZone} required maxLength={100} />
           <datalist id="reporting-time-zones">{zones.map((zone) => <option key={zone} value={zone} />)}</datalist>
-          <span className="form-hint">New hosted accounts start with the first uploading iPhone&apos;s time zone. Traveling does not change this setting. Raw readings are grouped and displayed in this zone; daily phone aggregates and activity rings keep their recorded phone calendar dates.</span>
+          <span className="form-hint">{`New hosted accounts start with the first uploading ${phone}'s time zone. Traveling does not change this setting. Raw readings are grouped and displayed in this zone; daily phone aggregates and activity rings keep their recorded phone calendar dates.`}</span>
         </div>
         <button type="submit" className="btn btn-primary">Save time zone</button>
       </form>

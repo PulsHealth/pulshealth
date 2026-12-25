@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { STAGE_LABELS } from "@/lib/sleep";
 import { SleepClockChart } from "./SleepClockChart";
 import { SleepChart } from "./SleepChart";
 import { sleepSessions } from "@/lib/sleep";
@@ -12,7 +13,7 @@ const samples = [
 const sessions = sleepSessions(samples, zone);
 describe("sleep chart rendering", () => {
   it("preserves both recorded stage colors in repeated clock-hour lanes", () => {
-    const html = renderToStaticMarkup(<SleepClockChart days={[{ date: "2026-11-01", sessions }]} timeZone={zone} onSelect={() => {}} />);
+    const html = renderToStaticMarkup(<SleepClockChart labels={STAGE_LABELS.apple} days={[{ date: "2026-11-01", sessions }]} timeZone={zone} onSelect={() => {}} />);
     expect(html).toContain('data-stage="core" data-clock-lane="0/2"');
     expect(html).toContain('data-stage="rem" data-clock-lane="1/2"');
     expect(html).toContain("PDT");

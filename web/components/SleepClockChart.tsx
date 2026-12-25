@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clockIntervals, clockLabel, clockLanes, type SleepTimelineDay } from "@/lib/sleepTimeline";
-import { sleepDuration, STAGE_COLOR, STAGE_LABEL, type SleepInterval } from "@/lib/sleep";
+import { sleepDuration, STAGE_COLOR, type SleepInterval, type SleepStage } from "@/lib/sleep";
 import styles from "./SleepChart.module.css";
 
-export function SleepClockChart({ days, timeZone, onSelect }: { days: SleepTimelineDay[]; timeZone: string; onSelect: (date: string) => void }) {
+export function SleepClockChart({ labels, days, timeZone, onSelect }: { labels: Record<SleepStage, string>; days: SleepTimelineDay[]; timeZone: string; onSelect: (date: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   const [left, setLeft] = useState(0);
@@ -91,7 +91,7 @@ export function SleepClockChart({ days, timeZone, onSelect }: { days: SleepTimel
               onClick={() => { setActiveDate(day.date); if (day.sessions.length) onSelect(day.date); }}>
               <span className={styles.clockDayPlot} aria-hidden="true">
                 {day.pieces.map((p) => <i key={`${p.start}-${p.stage}`} data-stage={p.stage} data-clock-lane={`${p.lane}/${p.lanes}`} style={{ top: `${y(p.top)}%`, height: `${(p.bottom - p.top) / (bounds.max - bounds.min) * 100}%`, left: `${18 + p.lane * 64 / p.lanes}%`, width: `${64 / p.lanes}%`, background: STAGE_COLOR[p.stage], opacity: p.stage === "inBed" ? 0.4 : 1 }}
-                  title={`${STAGE_LABEL[p.stage]} · ${clockFormat.format(p.start)} · ${sleepDuration((p.end - p.start) / 60000)}`} />)}
+                  title={`${labels[p.stage]} · ${clockFormat.format(p.start)} · ${sleepDuration((p.end - p.start) / 60000)}`} />)}
               </span>
               {(i % labelsEvery === 0 || i === days.length - 1) && <span className={styles.clockDate} aria-hidden="true">{new Intl.DateTimeFormat("en", { timeZone: "UTC", month: "short", day: "numeric" }).format(Date.parse(day.date + "T12:00:00Z"))}</span>}
             </button>;

@@ -1,19 +1,18 @@
-import { MetricValue } from "@/components/MetricValue";
 import { reportingTimeZone } from "@/lib/reportingTimeZone";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActivityRings, RingHighlights, type RingDatum } from "@/components/ActivityRings";
-import { Distance } from "@/components/Distance";
 import { MetricCard } from "@/components/MetricCard";
 import { PageHeader } from "@/components/PageHeader";
+import { RecentWorkouts } from "@/components/RecentWorkouts";
+import { AndroidToday } from "@/components/AndroidToday";
 import { GroupIcon, ChevronRight } from "@/components/Icons";
 import { GROUPS, GROUP_LABELS, typeByIdentifier, typesInGroup } from "@/lib/catalog";
-import { formatActivity } from "@/lib/activity";
 import { GROUP_COLOR } from "@/lib/colors";
 import { isCumulative } from "@/lib/metrics";
-import { getActivityRings, getLatestMany, getSeries, getStats, getTodayTotals, getWorkouts } from "@/lib/queries";
+import { getActivityRings, getLatestMany, getPlatforms, getSeries, getStats, getTodayTotals, getWorkouts } from "@/lib/queries";
 import { viewerUser } from "@/lib/viewer";
-import { formatCompact, formatDuration, formatFull } from "@/lib/format";
+import { formatCompact } from "@/lib/format";
 import { greetingAt } from "@/lib/time";
 import type { TypeStat } from "@/lib/types";
 
@@ -42,7 +41,8 @@ const RING_TYPES = [
 export default async function Dashboard() {
   const now = new Date();
   const user = await viewerUser();
-  const timeZone = await reportingTimeZone(user);
+  const [timeZone, platforms] = await Promise.all([reportingTimeZone(user), getPlatforms(user)]);
+  if (platforms.android && !platforms.iphone) return <AndroidToday user={user} title={greetingAt(now, timeZone)} />;
   // All at once: none of these needs another's answer. The per-type sample
   // counts in Browse are the exception, streamed in below.
   const [latest, todays, workouts, activity, seriesList] = await Promise.all([
@@ -125,33 +125,7 @@ export default async function Dashboard() {
         </section>
       </div>
 
-      {/* Recent workouts */}
-      {workouts.length > 0 && (
-        <>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "34px 0 14px" }}>
-            <h2 className="eyebrow" style={{ margin: 0 }}>Recent workouts</h2>
-            <Link href="/workouts" style={{ fontSize: 13, color: "var(--muted)", display: "inline-flex", alignItems: "center", gap: 2 }}>
-              All workouts <ChevronRight size={14} />
-            </Link>
-          </div>
-          <div className="dashboard-workouts">
-            {workouts.map((w) => (
-              <Link key={w.uuid} href={`/workouts/${encodeURIComponent(w.uuid)}`} className="card" style={{ padding: 18 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span className="dot" style={{ background: GROUP_COLOR.workouts }} />
-                  <span style={{ fontWeight: 550 }}>{formatActivity(w.activityType)}</span>
-                </div>
-                <div className="metric-num" style={{ fontSize: 26, fontWeight: 600, marginTop: 12 }}>{formatDuration(w.durationS)}</div>
-                <div style={{ display: "flex", gap: 14, marginTop: 10, color: "var(--muted)", fontSize: 12.5 }} className="mono">
-                  {w.energyKcal != null && <span><MetricValue identifier="" value={w.energyKcal} unit="kcal" compact /></span>}
-                  {w.distanceM != null && <span><Distance meters={w.distanceM} /></span>}
-                </div>
-                <div style={{ fontSize: 11, color: "var(--faint)", marginTop: 8 }}>{formatFull(w.start, timeZone)}</div>
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
+      <RecentWorkouts workouts={workouts} timeZone={timeZone} base="/workouts" />
 
       {/* Browse categories */}
       <h2 className="eyebrow" style={{ margin: "34px 0 14px" }}>Browse</h2>

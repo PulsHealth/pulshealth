@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import "@/components/business/business.css";
 import { BrandMark } from "@/components/BrandMark";
 import { businessConfig, memberApp } from "@/lib/business/config";
-import { named } from "@/lib/business/help";
+import { named, onAndroid, phoneName } from "@/lib/business/help";
 import { itemName } from "@/lib/business/definition";
 import { readFix } from "@/lib/business/phone";
 import { needsHelp, type Status } from "@/lib/business/status";
@@ -14,6 +14,11 @@ import { needsHelp, type Status } from "@/lib/business/status";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Turn sharing back on — PulsHealth" };
 
+// Settings differ between phone makers, so these name no exact page for the battery.
+const androidSteps = (types: string[]) => types.length
+  ? ["Open Settings and search for Health Connect.", "Tap App permissions, then PulsHealth.", `Turn on ${types.map(itemName).join(", ")}.`, "Open PulsHealth. It sends what was missed."]
+  : ["Open PulsHealth and leave it open for a minute.", "In Settings, find PulsHealth under Apps and let it use the battery in the background.", "If you deleted the app, install it again and ask for a new link."];
+
 export default async function FixPage({ params }: { params: Promise<{ code: string }> }) {
   if (!businessConfig()) notFound();
   const { code } = await params;
@@ -22,7 +27,9 @@ export default async function FixPage({ params }: { params: Promise<{ code: stri
   const working = !needsHelp(found.status as Status);
   const access = found.types.length > 0;
   const app = memberApp(found.appVersion);
-  const steps = access
+  const android = onAndroid(found.iosVersion);
+  const phone = phoneName(found.iosVersion);
+  const steps = android ? androidSteps(found.types) : access
     ? ["Open the Health app and tap your picture, top right.", `Tap Apps, then ${app.name}.`, `Turn on ${found.types.map(itemName).join(", ")}.`, `Open ${app.name}. It sends what was missed.`]
     : [`Open ${app.name} and leave it open for a minute.`, `In Settings, tap Apps, then ${app.name}, and turn on Background App Refresh.`, "If you deleted the app, install it again and ask for a new link."];
   return (
@@ -30,7 +37,7 @@ export default async function FixPage({ params }: { params: Promise<{ code: stri
       <BrandMark size={36} />
       <div>
         <h1>{working ? "It is working" : access ? `Turn ${named(found.types)} back on` : "Start sending again"}</h1>
-        <p className="biz-soft" style={{ marginTop: 8 }}>{working ? `Your iPhone is connected to ${found.business}.` : access ? `${found.business} stopped getting this from your iPhone. Health access is probably off.` : `${found.business} has not heard from your iPhone for a while.`}</p>
+        <p className="biz-soft" style={{ marginTop: 8 }}>{working ? `Your ${phone} is connected to ${found.business}.` : access ? `${found.business} stopped getting this from your ${phone}. Health access is probably off.` : `${found.business} has not heard from your ${phone} for a while.`}</p>
       </div>
       {!working && (
         <>

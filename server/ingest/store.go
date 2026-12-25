@@ -271,18 +271,8 @@ func (st *Store) insertBatchOnce(ctx context.Context, b *Batch, bodyBytes int64)
 		return res, nil
 	}
 
-	// Initialize only newly approved hosted accounts. PostgreSQL and the phone
-	// may have different tzdb releases; an unknown zone leaves initialization
-	// pending instead of rejecting otherwise healthy data. Later uploads (for
-	// example while traveling) never move an established account calendar.
-	if b.Header.TimeZoneID != "" {
-		if _, err := tx.Exec(ctx, `UPDATE users
-			SET time_zone = $2, time_zone_auto_initialize = false
-			WHERE id = $1 AND time_zone IS NULL AND time_zone_auto_initialize
-			AND EXISTS (SELECT 1 FROM pg_timezone_names WHERE name = $2)`,
-			userID, b.Header.TimeZoneID); err != nil {
-			return res, fmt.Errorf("initialize account time zone: %w", err)
-		}
+	if err := initializeTimeZone(ctx, tx, userID, b.Header.TimeZoneID); err != nil {
+		return res, err
 	}
 
 	insertStart := time.Now()
@@ -2514,4 +2504,22 @@ func (st *Store) UUIDs(ctx context.Context, userID, identifier string, from, to 
 // Ping verifies database connectivity for /healthz.
 func (st *Store) Ping(ctx context.Context) error {
 	return st.pool.Ping(ctx)
+}
+
+// initializeTimeZone sets the calendar of a newly approved hosted account from
+// its first phone, iPhone or Android. PostgreSQL and the phone may have
+// different tzdb releases; an unknown zone leaves initialization pending
+// instead of rejecting otherwise healthy data. Later uploads (for example while
+// traveling) never move an established account calendar.
+func initializeTimeZone(ctx context.Context, tx pgx.Tx, userID, zone string) error {
+	if zone == "" {
+		return nil
+	}
+	if _, err := tx.Exec(ctx, `UPDATE users
+		SET time_zone = $2, time_zone_auto_initialize = false
+		WHERE id = $1 AND time_zone IS NULL AND time_zone_auto_initialize
+		AND EXISTS (SELECT 1 FROM pg_timezone_names WHERE name = $2)`, userID, zone); err != nil {
+		return fmt.Errorf("initialize account time zone: %w", err)
+	}
+	return nil
 }

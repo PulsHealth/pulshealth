@@ -5,12 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GROUPS, GROUP_LABELS } from "@/lib/catalog";
 import { GROUP_COLOR } from "@/lib/colors";
+import type { Platforms } from "@/lib/data/android";
 import type { DataSourceInfo, User } from "@/lib/types";
 import { GridIcon, GroupIcon, HomeIcon, SettingsIcon, SignOutIcon, UserIcon, WorkoutIcon } from "./Icons";
 import { UserSwitcher } from "./UserSwitcher";
 
 export function Sidebar({
   source,
+  platforms,
   users,
   currentUserId,
   account = null,
@@ -19,6 +21,8 @@ export function Sidebar({
   closeMenu,
 }: {
   source: DataSourceInfo;
+  /** With only Android data the dashboard is Android's; with both, Android has a section. */
+  platforms: Platforms;
   users: User[];
   currentUserId: string;
   /** The signed-in account, in accounts mode; null otherwise. `demo`: the shared, view-only demo account. */
@@ -35,12 +39,35 @@ export function Sidebar({
   // all, so the way back to a real user is one click away.
   const showSwitcher = users.length >= 2 || (users.length >= 1 && !users.some((u) => u.id === currentUserId));
 
+  const android = [
+    { href: "/android", label: "Today", icon: <HomeIcon className="nav-icon" /> },
+    { href: "/android/workouts", label: "Workouts", icon: <WorkoutIcon className="nav-icon" /> },
+    { href: "/android/data", label: "All Data", icon: <GridIcon className="nav-icon" /> },
+  ];
+  const androidOnly = platforms.android && !platforms.iphone;
+  const isActive = (href: string) => {
+    if (href === "/") return path === "/";
+    if (href === "/android") return path === "/android";
+    return path.startsWith(href) || (href === "/android/data" && path.startsWith("/android/metric/"));
+  };
+
   const primary = [
     ...(account && !account.demo ? [{ href: "/requests", label: "Data requests", icon: <UserIcon className="nav-icon" /> }] : []),
     { href: "/", label: "Today", icon: <HomeIcon className="nav-icon" /> },
-    { href: "/workouts", label: "Workouts", icon: <WorkoutIcon className="nav-icon" /> },
-    { href: "/data", label: "All Data", icon: <GridIcon className="nav-icon" /> },
+    ...(androidOnly ? android.slice(1) : [
+      { href: "/workouts", label: "Workouts", icon: <WorkoutIcon className="nav-icon" /> },
+      { href: "/data", label: "All Data", icon: <GridIcon className="nav-icon" /> },
+    ]),
   ];
+  const navLink = (item: (typeof primary)[number]) => {
+    const active = isActive(item.href);
+    return (
+      <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`nav-link${active ? " active" : ""}`}>
+        {item.icon}
+        <span>{item.label}</span>
+      </Link>
+    );
+  };
 
   return (
     <aside className="sidebar" ref={sidebarRef}>
@@ -61,18 +88,17 @@ export function Sidebar({
       >
 
         <nav aria-label="Main navigation">
-          {primary.map((item) => {
-            const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
-            return (
-              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`nav-link${active ? " active" : ""}`}>
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+          {primary.map(navLink)}
         </nav>
 
-        <div className="nav-section">
+        {platforms.android && platforms.iphone && (
+          <nav className="nav-section" aria-label="Android">
+            <div className="eyebrow" style={{ padding: "0 2px 8px" }}>Android</div>
+            {android.map(navLink)}
+          </nav>
+        )}
+
+        {!androidOnly && <div className="nav-section">
           <div className="eyebrow" style={{ padding: "0 2px 8px" }}>
             Categories
           </div>
@@ -87,7 +113,7 @@ export function Sidebar({
               </Link>
             );
           })}
-        </div>
+        </div>}
 
         <div className="sidebar-spacer" />
 

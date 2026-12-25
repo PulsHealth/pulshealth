@@ -63,7 +63,7 @@ cd ../../tools/puls-export && go vet ./... && go test ./...
 
 # Protocol corpus vs the JSON Schemas, then vs the Python reference receiver
 # (each from the repository root)
-cd tools/protocol-check && go test ./... && go run . ../../docs/protocol/fixtures/*.ndjson
+cd tools/protocol-check && go test ./... && go run . ../../docs/protocol/fixtures/{,records/}*.ndjson
 python3 examples/receivers/python-sqlite/smoke_test.py
 
 # migrate.sh's contract, against a throwaway TimescaleDB it starts (Docker
@@ -196,6 +196,33 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   devices. Anything that changes where the token can rest, removing this
   fallback included, changes `docs/privacy-policy.md`, `SECURITY.md` and the
   site's `/privacy` page with it.
+- **Android data has a path and tables of its own** (`docs/protocol/records.md`,
+  `server/ingest/records*.go`, `052_records.sql`, `server/api/records.go`). Its
+  records are edited and deleted at the source, Apple's samples never are, so
+  neither ever enters the other's tables or log, and no answer adds them up.
+  The profile is the one exception: a person has one, in `users`, and an Android
+  upload changes there only what was changed on Android (`applyRecordProfile`).
+  Each works alone: someone with only Android needs no iPhone data. A
+  day's, night's or workout's number comes from one app and device, or from
+  Android's own total, through the functions in `054_records_reading.sql` that
+  the API and the viewer share: never add streams up. Whatever
+  later combines them reads both, writes only tables of its own and can be
+  rebuilt; it never changes a source table. A
+  record's UUID is made from user, store and the platform's ID (`recordUUID`,
+  pinned by a test): changing how duplicates everything stored. Uploads of one
+  store run in turn (its `data_stores` row is locked); a repeated `uploadID`
+  repeats its answer. Names and units are `docs/protocol/metrics.json` only:
+  edit it and run `scripts/gen-metrics-sql.py`; IDs and keys never change. Every
+  statement on `readings` names user, metric and time, or it opens every
+  compressed batch. A deletion on the phone removes what the record said for
+  good, as on the iPhone; only the row with its ID stays, so that an old page
+  cannot bring it back.
+- **Someone with only an iPhone sees the website exactly as before.** Android
+  has pages of its own under `/android`; no other page may show that Android
+  exists to a person without Android data (`getPlatforms`, which falls back to
+  iPhone only on any failure). `web/scripts/compare-pages.mjs` checks every page
+  against the base branch in CI. The label `changes iPhone pages` accepts a
+  difference that is meant; a new page needs an address in the script.
 - **One type vocabulary.** `HealthTypeCatalog.swift` is the only hand-written
   list of types. `CatalogVocabularyTests` renders `docs/protocol/catalog.json`
   from it (and otherwise fails on any byte of drift), and
@@ -607,7 +634,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   Basic and open mode never mint one. All enabled personal accounts, including
   invited accounts and administrators, can pair their own iPhones. The app's
   `/connect/iphone` form POST returns the pairing callback directly; GET never
-  mints a token. The configured public demo cannot issue/list/revoke phone
+  mints a token. `/connect/android` is the same page for the Android app
+  (`lib/accounts/phones.ts`). The configured public demo cannot issue/list/revoke phone
   tokens, enforced also by operator-owned `auth.device_pairing_policy`
   (021/022; `WEB_DEMO_USER` passed to migrate and web). **Sign-up requests create nothing until an
   administrator approves** (`WEB_SIGNUPS`, `/signup` → `/admin`): no user, no

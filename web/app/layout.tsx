@@ -7,7 +7,7 @@ import "./globals.css";
 import "@/components/navigation.css";
 import { AppNavigation } from "@/components/AppNavigation";
 import { UnitsProvider } from "@/components/UnitsProvider";
-import { getDataSource, getUsers } from "@/lib/queries";
+import { getDataSource, getPlatforms, getUsers } from "@/lib/queries";
 import { TimeZoneProvider } from "@/components/TimeZoneProvider";
 import { reportingTimeZone } from "@/lib/reportingTimeZone";
 import { configuredTimeZone } from "@/lib/config";
@@ -63,10 +63,11 @@ async function shell(children: React.ReactNode, pathname: string | null) {
     // No switcher and no list of users: the session's user is the only one.
     const session = await currentSession().catch(() => null);
     if (!session) return <main className="auth-shell">{children}</main>;
-    const source = await getDataSource();
+    const [source, platforms] = await Promise.all([getDataSource(), getPlatforms(session.userId)]);
     return (
       <AppNavigation
           source={source}
+          platforms={platforms}
           users={[]}
           currentUserId={session.userId}
           account={{ email: session.email, isAdmin: session.isAdmin, demo: session.demo }}
@@ -76,6 +77,6 @@ async function shell(children: React.ReactNode, pathname: string | null) {
   }
   const [source, users, currentUserId] = await Promise.all([getDataSource(), getUsers(), viewerUser()]);
   return (
-    <AppNavigation source={source} users={users} currentUserId={currentUserId}>{children}</AppNavigation>
+    <AppNavigation source={source} platforms={await getPlatforms(currentUserId)} users={users} currentUserId={currentUserId}>{children}</AppNavigation>
   );
 }

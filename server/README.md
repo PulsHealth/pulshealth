@@ -95,6 +95,8 @@ comments. Beyond the passwords and tokens:
   defaults it to `alerts@example.com` so the contact point always has an
   address; set your own. Mail is sent only once SMTP is configured (see
   "Alerting").
+- `GRAFANA_ANDROID` — `true` adds the Grafana dashboard for data from Android
+  phones (see "Grafana"). Default `false`.
 - `WEB_AUTH_PASSWORD` — the web viewer's HTTP Basic password (any username;
   `/api/healthz` stays open for health checks). Empty, the viewer has no
   login and says so in `docker compose logs web`. `scripts/bootstrap.sh`
@@ -744,6 +746,11 @@ as or read for, defaulting to the seeded default user.
   declared count ≤ 100,000, all declared lines ≤ 200,000, route and series
   points ≤ 100,000 each per batch, one NDJSON line ≤ 4 MB (real lines peak
   around 400 KB).
+- `POST /v1/records` — records from Android and other platforms, which can be
+  edited and deleted at the source. Format: `docs/protocol/records.md`. They go
+  into tables of their own (`052_records.sql`), never into the Apple ones.
+- `GET /v1/records/ids?platform=&type=&deviceID=&from=&to=` — the IDs of the
+  records one installation sent, for finding missing ones (at most 35 days).
 - `GET /v1/stats` — per-type row counts and bounds, plus batch bookkeeping.
 - `GET /v1/digest?type=&from=&to=` — per-UTC-month `{window, rows, digest}`,
   the digest being the XOR of all sample UUID bytes; the app uses it to
@@ -788,7 +795,7 @@ unless the query carries `user=<uuid>`. Naming anyone else needs
 default user. A non-UUID value is a `400`. Neither counts against the
 failed-authentication limit, and an unknown id reads as a user with no
 data. `GET /v1/users` lists every user (only the default with the gate off)
-with name, e-mail, `createdAt`, `lastSync`, `batches` and
+with name, e-mail, `createdAt`, `lastSync` (iPhone), `lastRecordsSync` (Android), `batches` and
 `uploadedSamples`, plus `default` and `multiUser` flags and `timeZone`, the
 user's reporting zone (falling back to `PULS_TIME_ZONE`). **Turning the gate
 on widens what the one `PULS_API_TOKEN` reads from one person to everyone
@@ -856,7 +863,7 @@ gzip -c /tmp/puls-fixture.ndjson | curl -sS \
 #   → HTTP 400 {"error":"unsupported protocol version","supportedVersions":[1]}
 
 curl -s -H "Authorization: Bearer $PULS_TOKEN" http://localhost:8080/v1/capabilities
-# → {"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents"],"server":"puls-ingest","version":"…"}
+# → {"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents","records","recordAggregates","recordProfile"],"server":"puls-ingest","version":"…"}
 
 # The app's connection probe for a receiver without /v1/capabilities: a
 # header-only batch (fresh batchID each time, every count 0, reason "manual").
@@ -928,6 +935,15 @@ automatically:
   of the numbers for one question. It covers everyone, not one user. Empty on a
   server that no collection sends to.
 
+With `GRAFANA_ANDROID=true` in `.env` and `docker compose up -d` there is a fourth,
+**PulsHealth Android** (`puls-android`, 15 min refresh), for what Android phones
+sent: heart rate, daily steps, any measurement per day and by app and device,
+sleep, resting HR, HRV and weight trends, workouts, a route map and the uploads.
+It is off by default because the others show nothing of Android and a server
+without such data has no use for it. Daily numbers come from the functions of
+`054_records_reading.sql`, as in the web viewer and the API: one app and device,
+or Android's own total.
+
 The route map's basemap is OpenStreetMap, named explicitly in the panel, and
 Compose sets `GF_GEOMAP_DEFAULT_BASELAYER_CONFIG` to the same so a geomap
 panel you add with the *Default base layer* uses it too. Grafana's own
@@ -945,7 +961,7 @@ A red dashboard nobody has open alerts no one, so four rules in
 |---|---|---|---|
 | Ingest is rejecting batches | > 10 rejections in 30 min | ~10 min | A real outage rejects ~85 an hour; the benign `context canceled` class runs 1–2 per *month*. Nothing lives between those numbers. |
 | A batch is stuck on a rejected page | the same 4xx message in ≥ 3 distinct hours of the last 6 | ~3 h | A page the server always rejects (a new line type before the server update, an oversized line, an out-of-range value) is re-sent about hourly and never reaches the rate rule; the client does not retry 4xx, so that type stalls until server or client is fixed. |
-| Ingest stalled | no batch for > 14 h | 14.5 h | Over 60 days of `batches`, only 2 normal gaps exceeded 14 h, versus 7 at 12 h and 22 at 10 h. |
+| Ingest stalled | no upload, from iPhone or Android, for > 14 h | 14.5 h | Over 60 days of `batches`, only 2 normal gaps exceeded 14 h, versus 7 at 12 h and 22 at 10 h. |
 | Lookup sequence near exhaustion | any smallint lookup id > 80% used | ~5 min | At the ceiling every insert fails and ingest stops. `sample_types` and `aggregate_series` are measured by sequence `last_value`; `sources` by row count, because ingest gives new sources the ids below `sources_source_id_seq` that no row holds before it calls `nextval` (the sequence sits near 90% from the pre-fix leak, with ~1.6% of ids in use). |
 
 To re-derive the staleness threshold after usage patterns change:

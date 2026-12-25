@@ -1,0 +1,6 @@
+{"recordsVersion":1,"uploadID":"7e3c0000-0000-4000-8000-0000000000a6","deviceID":"a91f0000-0000-4000-8000-000000000001","clientVersion":"1.0 (1)","reason":"incremental","timeZoneID":"Europe/Rome","store":{"platform":"health_connect","arrival":"phone"},"aggregateCount":4,"profileCount":1}
+{"aggregate":{"type":"HeartRateRecord","field":"beatsPerMinute","func":"average","intervalValue":1,"intervalUnit":"hour","start":1766570400000,"end":1766574000000,"value":62.4}}
+{"aggregate":{"type":"StepsRecord","field":"count","func":"sum","intervalValue":1,"intervalUnit":"day","start":1766530800000,"end":1766617200000,"value":8421}}
+{"aggregate":{"type":"WeightRecord","field":"weight","func":"mostRecent","intervalValue":1,"intervalUnit":"week","start":1766358000000,"end":1766962800000,"value":71.5}}
+{"aggregate":{"type":"RestingHeartRateRecord","field":"beatsPerMinute","func":"min","intervalValue":1,"intervalUnit":"month","start":1764543600000,"end":1767222000000,"value":null}}
+{"profile":{"name":"Alex","email":null,"dateOfBirth":"1990-05-17","biologicalSex":"female"}}

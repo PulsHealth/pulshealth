@@ -215,7 +215,19 @@ GRANT SELECT ON TABLE
   aggregate_samples,
   metric_daily,
   workout_route_points,
-  workout_series_points
+  workout_series_points,
+  metrics,
+  metric_mappings,
+  external_types,
+  data_stores,
+  data_devices,
+  data_streams,
+  records,
+  readings,
+  record_routes,
+  platform_totals,
+  platform_aggregates,
+  record_uploads
 TO api_reader;
 
 -- Prove the direct ACL and role configuration are exact before committing.
@@ -273,11 +285,24 @@ BEGIN
       ('public', 'aggregate_samples', 'SELECT', false),
       ('public', 'metric_daily', 'SELECT', false),
       ('public', 'workout_route_points', 'SELECT', false),
-      ('public', 'workout_series_points', 'SELECT', false)
+      ('public', 'workout_series_points', 'SELECT', false),
+      ('public', 'metrics', 'SELECT', false),
+      ('public', 'metric_mappings', 'SELECT', false),
+      ('public', 'external_types', 'SELECT', false),
+      ('public', 'data_stores', 'SELECT', false),
+      ('public', 'data_devices', 'SELECT', false),
+      ('public', 'data_streams', 'SELECT', false),
+      ('public', 'records', 'SELECT', false),
+      ('public', 'readings', 'SELECT', false),
+      ('public', 'record_routes', 'SELECT', false),
+      ('public', 'platform_totals', 'SELECT', false),
+      ('public', 'platform_aggregates', 'SELECT', false),
+      ('public', 'record_uploads', 'SELECT', false)
     ), allowed_hypertables(hypertable_schema, hypertable_name) AS (VALUES
       ('public', 'quantity_samples'),
       ('public', 'workout_route_points'),
-      ('public', 'workout_series_points')
+      ('public', 'workout_series_points'),
+      ('public', 'readings')
     ),
     -- TimescaleDB copies a hypertable's ACL onto the relations that store
     -- it, so api_reader must hold exactly SELECT on each of them and on
@@ -534,6 +559,22 @@ FROM (VALUES
   ('workout_series_points',  ARRAY['SELECT', 'INSERT', 'DELETE']),
   -- Tombstones for deleted samples.
   ('deleted_samples',        ARRAY['SELECT', 'INSERT']),
+  -- StoreRecords (POST /v1/records): records are updated when the source edits
+  -- them, readings only ever replaced. data_stores is locked per upload, which
+  -- needs UPDATE.
+  ('metrics',                ARRAY['SELECT']),
+  ('metric_mappings',        ARRAY['SELECT']),
+  ('external_types',         ARRAY['SELECT', 'INSERT']),
+  ('data_stores',            ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('data_devices',           ARRAY['SELECT', 'INSERT']),
+  ('data_streams',           ARRAY['SELECT', 'INSERT']),
+  ('records',                ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('readings',               ARRAY['SELECT', 'INSERT', 'DELETE']),
+  ('record_routes',          ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']),
+  ('platform_totals',        ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('platform_aggregates',    ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('platform_profiles',      ARRAY['SELECT', 'INSERT', 'UPDATE']),
+  ('record_uploads',         ARRAY['SELECT', 'INSERT', 'UPDATE']),
   -- The batch reservation (ON CONFLICT (batch_id) DO NOTHING), its insert_ms,
   -- and Stats' last-batch times.
   ('batches',                ARRAY['SELECT', 'INSERT', 'UPDATE']),
@@ -887,12 +928,24 @@ GRANT SELECT ON TABLE
   web.workout_route_points,
   web.workout_series_points,
   web.activity_summaries,
-  web.metric_daily
+  web.metric_daily,
+  web.records,
+  web.readings,
+  web.record_routes,
+  web.platform_totals,
+  web.platform_aggregates,
+  web.data_streams,
+  web.data_stores,
+  web.data_devices
 TO web_app;
 
 -- The HealthKit identifiers seen on this server and their units. Shared by
 -- every user; the viewer's queries join it by identifier.
 GRANT SELECT ON TABLE public.sample_types TO web_app;
+
+-- The same for other platforms: what each measurement is called, and the
+-- platforms' type names.
+GRANT SELECT ON TABLE public.metrics, public.external_types TO web_app;
 
 -- The account store. The viewer looks accounts up by email to sign people
 -- in, so it reads every row here; it never reads another user's health data.
@@ -994,7 +1047,17 @@ BEGIN
       ('web', 'workout_series_points', 'SELECT', false),
       ('web', 'activity_summaries', 'SELECT', false),
       ('web', 'metric_daily', 'SELECT', false),
+      ('web', 'records', 'SELECT', false),
+      ('web', 'readings', 'SELECT', false),
+      ('web', 'record_routes', 'SELECT', false),
+      ('web', 'platform_totals', 'SELECT', false),
+      ('web', 'platform_aggregates', 'SELECT', false),
+      ('web', 'data_streams', 'SELECT', false),
+      ('web', 'data_stores', 'SELECT', false),
+      ('web', 'data_devices', 'SELECT', false),
       ('public', 'sample_types', 'SELECT', false),
+      ('public', 'metrics', 'SELECT', false),
+      ('public', 'external_types', 'SELECT', false),
       ('auth', 'accounts', 'SELECT', false),
       ('auth', 'accounts', 'INSERT', false),
       ('auth', 'accounts', 'UPDATE', false),
@@ -1224,7 +1287,9 @@ BEGIN
     WITH expected(relname) AS (VALUES
       ('users'), ('quantity_samples'), ('category_samples'), ('workouts'),
       ('sources'), ('workout_route_points'), ('workout_series_points'),
-      ('activity_summaries'), ('metric_daily')
+      ('activity_summaries'), ('metric_daily'), ('records'), ('readings'),
+      ('record_routes'), ('platform_totals'), ('platform_aggregates'), ('data_streams'), ('data_stores'),
+      ('data_devices')
     ), actual AS (
       SELECT c.relname::text FROM pg_class c
       WHERE c.relnamespace = 'web'::regnamespace

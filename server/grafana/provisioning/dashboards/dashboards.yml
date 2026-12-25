@@ -9,3 +9,13 @@ providers:
     options:
       path: /var/lib/grafana/dashboards
       foldersFromFilesStructure: false
+  # Only for a server with Android data: Compose sets GRAFANA_ANDROID from .env,
+  # and dashboards-android/false holds nothing.
+  - name: puls-android
+    orgId: 1
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards-android/$GRAFANA_ANDROID
+      foldersFromFilesStructure: false

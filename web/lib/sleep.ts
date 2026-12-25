@@ -3,9 +3,12 @@
 // hours twice. Detailed stages take precedence over unspecified asleep records.
 export const SLEEP_STAGES = ["awake", "rem", "core", "deep", "unspecified", "inBed"] as const;
 export type SleepStage = typeof SLEEP_STAGES[number];
-export const STAGE_LABEL: Record<SleepStage, string> = {
+export type SleepPlatform = "apple" | "android";
+const LABELS: Record<SleepStage, string> = {
   awake: "Awake", rem: "REM", core: "Core", deep: "Deep", unspecified: "Unspecified", inBed: "In bed",
 };
+/** Android calls light sleep what Apple calls core. */
+export const STAGE_LABELS: Record<SleepPlatform, Record<SleepStage, string>> = { apple: LABELS, android: { ...LABELS, core: "Light" } };
 export const STAGE_COLOR: Record<SleepStage, string> = {
   awake: "#ff6b7a", rem: "#76d7fb", core: "#3289ff", deep: "#6150db", unspecified: "#b1bacb", inBed: "#788599",
 };

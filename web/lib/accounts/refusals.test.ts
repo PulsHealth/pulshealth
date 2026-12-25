@@ -121,6 +121,9 @@ const ROUTES: Record<string, { methods: Method[]; guard: Guard }> = {
   "/api/auth/connect-iphone": {
     methods: ["POST"], guard: { kind: "session", noSession: "/login?next=%2Fconnect%2Fiphone" },
   },
+  "/api/auth/connect-android": {
+    methods: ["POST"], guard: { kind: "session", noSession: "/login?next=%2Fconnect%2Fandroid" },
+  },
   "/api/auth/assistants": { methods: ["POST"], guard: { kind: "session", noSession: "/login?next=%2Faccount" } },
   "/api/auth/password": { methods: ["POST"], guard: { kind: "session", noSession: "/login?next=%2Faccount" } },
   "/api/auth/sessions": { methods: ["POST"], guard: { kind: "session", noSession: "/login?next=%2Faccount" } },
@@ -343,7 +346,7 @@ describe("the handlers themselves, should a request get past the proxy", () => {
       findSession.mockResolvedValue(session);
       const res = await handle(path, method, request(path, method, SAME_ORIGIN));
       expect(res.status, JSON.stringify(session)).toBe(303);
-      expect(res.headers.get("location")).toBe(path === "/api/auth/connect-iphone" ? "/connect/iphone?error=demo" : "/account?error=demo");
+      expect(res.headers.get("location")).toBe(/connect-(iphone|android)$/.test(path) ? `/connect/${path.split("-")[1]}?error=demo` : "/account?error=demo");
       expect(res.cookies.get("__Host-puls-session")).toBeUndefined();
     }
     expectNothingReached();

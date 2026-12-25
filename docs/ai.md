@@ -71,6 +71,12 @@ See the [privacy policy](https://pulshealth.com/privacy/).
 | Sleep by night: time asleep, time in bed, stages | `get_sleep` |
 | The individual records of one type, raw | `get_samples` |
 | Logged moods and emotions | `get_state_of_mind` |
+| Which data an Android phone sent | `list_android_data` |
+| Android: daily values, sleep by night, single readings | `get_android_daily`, `get_android_sleep`, `get_android_readings` |
+| Android: workouts | `list_android_workouts`, `get_android_workout` |
+
+Android data keeps to tools of its own, and assistants are told never to add it
+to Apple Health figures: both phones may have counted the same walk.
 
 Daily values are the deduplicated ones (no iPhone + Watch double counting),
 every value carries its unit, and requested dates use the selected account's

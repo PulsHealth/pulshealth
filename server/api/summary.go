@@ -71,6 +71,9 @@ type SummaryData struct {
 	Workouts *SummaryWorkouts `json:"workouts,omitempty"`
 	Body     *SummaryBody     `json:"body,omitempty"`
 	Coverage SummaryCoverage  `json:"coverage"`
+	// Android and other platforms, apart from all of the above, which is Apple
+	// Health. Absent for someone who has none.
+	Records *SummaryRecords `json:"records,omitempty"`
 }
 
 // SummaryStat describes one daily series over the range: how many days had
@@ -347,6 +350,9 @@ func (st *Store) Summary(ctx context.Context, userID string, days int) (*Summary
 	for _, u := range users {
 		if sameUser(u.UserID, userID) {
 			data.Coverage.LastSync = u.LastSync
+			if data.Records, err = st.summaryRecords(ctx, userID, start, end, u.LastRecordsSync); err != nil {
+				return nil, fmt.Errorf("records: %w", err)
+			}
 			break
 		}
 	}
@@ -505,7 +511,16 @@ func renderSummaryMarkdown(data SummaryData, loc *time.Location) string {
 		}
 	}
 
-	b.WriteString("\n## Coverage\n")
+	if data.Records != nil {
+		renderSummaryRecords(&b, data.Records, data.Days, loc)
+		// Someone with only an Android phone never had an iPhone to report on.
+		if data.Coverage.LastSync == nil && data.Coverage.DaysWithData == 0 {
+			return b.String()
+		}
+		b.WriteString("\n## Coverage (Apple Health)\n")
+	} else {
+		b.WriteString("\n## Coverage\n")
+	}
 	lastSync := "never"
 	if data.Coverage.LastSync != nil {
 		lastSync = time.UnixMilli(*data.Coverage.LastSync).In(loc).Format("2006-01-02 15:04")

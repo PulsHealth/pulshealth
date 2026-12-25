@@ -113,6 +113,9 @@ jobs:
           python3 -m unittest discover -s knowledge-base/tests
           scripts/check-knowledge-json.sh
 
+      - name: Check the metrics migration against metrics.json
+        run: python3 scripts/gen-metrics-sql.py --check
+
       - name: Validate Compose, workflows and shell scripts
         env:
           # Validation-only placeholders: `docker compose config` refuses to
@@ -383,7 +386,7 @@ jobs:
     if: needs.changes.outputs.backend == 'true'
     name: Database integration tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # America/Los_Angeles, where db-migrate uses Europe/Berlin, because the
       # API's day-range fixtures were written against LA dates and
@@ -503,6 +506,38 @@ jobs:
           npm ci
           # Every *.integration.test.ts; a new suite needs no edit here.
           npm run test:integration
+
+      # Someone with only an iPhone must not notice Android's pages: every page
+      # of the base branch, compared with this one's. A change that means to
+      # alter those pages carries the label "changes iPhone pages"; add it and
+      # run this job again, and the differences are printed but accepted.
+      - name: Every page is the same for someone with only an iPhone
+        if: github.event_name == 'pull_request'
+        env:
+          DATABASE_URL: postgres://grafana:ci-grafana@127.0.0.1:55432/postgres
+          WEB_APP_DATABASE_URL: postgres://web_app:ci-web@127.0.0.1:55432/postgres
+          BUSINESS_APP_DATABASE_URL: postgres://business_app:ci-business@127.0.0.1:55432/postgres
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ github.api_url }}/repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --quiet --depth 1 origin "$BASE_SHA"
+          git worktree add --quiet --detach "$RUNNER_TEMP/base" FETCH_HEAD
+          (cd "$RUNNER_TEMP/base/web" && npm ci --silent && npm run build) > "$RUNNER_TEMP/base.log" 2>&1 & base=$!
+          (cd web && npm run build) > "$RUNNER_TEMP/head.log" 2>&1 & head=$!
+          wait "$base" || { cat "$RUNNER_TEMP/base.log"; exit 1; }
+          wait "$head" || { cat "$RUNNER_TEMP/head.log"; exit 1; }
+          node web/scripts/compare-pages.mjs "$RUNNER_TEMP/base/web" web && exit 0
+          # Read now, not from the event: a rerun carries the old event.
+          labels=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$LABELS" || curl -fsS "$LABELS")
+          if jq -e 'any(.name == "changes iPhone pages")' <<< "$labels" > /dev/null; then
+            echo "::warning::The pages above change for people with an iPhone, as this pull request says."
+          else
+            echo "::error::A page changed for someone with only an iPhone. If that is meant, add the label 'changes iPhone pages' and run this job again."
+            exit 1
+          fi
 
       # The exploration notebook, executed end to end against a seeded schema.
       # The test brings up its own throwaway TimescaleDB (the same pinned

@@ -45,6 +45,8 @@ const VIEWS = [
   "activity_summaries",
   "metric_daily",
 ] as const;
+// The same for what Android phones sent.
+const RECORD_VIEWS = ["records", "readings", "record_routes", "platform_totals", "platform_aggregates", "data_streams", "data_stores", "data_devices"] as const;
 
 async function connect(url: string): Promise<Client> {
   const client = new Client({ connectionString: url });
@@ -86,10 +88,60 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
   let web: Client;
   const sourceIds: number[] = [];
   const workoutIds = { [A]: randomUUID(), [B]: randomUUID() };
+  const androidRuns: Record<string, string> = {};
 
   beforeAll(async () => {
     admin = await connect(ADMIN_URL!);
     web = await connect(WEB_URL!);
+
+    // Two apps counted the same steps yesterday, Android has a total for today,
+    // and a run has its distance in a record of its own.
+    const addAndroid = async (user: string) => {
+      const one = async <T,>(sql: string, params: unknown[]) => Object.values((await admin.query(sql, params)).rows[0])[0] as T;
+      await admin.query(`INSERT INTO external_types (platform, name) SELECT 'health_connect', unnest($1::text[]) ON CONFLICT DO NOTHING`,
+        [["StepsRecord", "DistanceRecord", "SleepSessionRecord", "ExerciseSessionRecord"]]);
+      const store = await one<number>("INSERT INTO data_stores (user_id, platform, arrival) VALUES ($1, 'health_connect', 'phone') RETURNING store_id", [user]);
+      const device = await one<number>("INSERT INTO data_devices (user_id, type, manufacturer, model) VALUES ($1, 'watch', 'Example', $2) RETURNING device_id", [user, `Watch ${user.slice(0, 4)}`]);
+      const streams: number[] = [];
+      for (const [app, d] of [["com.example.watch", device], ["com.example.phone", null]]) {
+        streams.push(await one<number>("INSERT INTO data_streams (user_id, store_id, app_id, device_id) VALUES ($1, $2, $3, $4) RETURNING stream_id", [user, store, app, d]));
+      }
+      const record = async (type: string, stream: number, start: string, length: string, readings: [string, number][] = [], detail: object | null = null) => {
+        const uuid = randomUUID();
+        const id = await one<string>(
+          `INSERT INTO records (record_uuid, start_ts, end_ts, user_id, store_id, stream_id, external_type_id, external_id, content_hash, detail)
+           SELECT $1::uuid, ${start}, ${start} + $2::interval, $3, $4, $5, external_type_id, $1::text, '', $6 FROM external_types WHERE name = $7 RETURNING record_id`,
+          [uuid, length, user, store, stream, detail, type]);
+        for (const [i, [metric, value]] of readings.entries()) {
+          await admin.query(
+            `INSERT INTO readings SELECT $1, metric_id, $2, $3, $4, ${start}, ${start} + $5::interval, $6 FROM metrics WHERE key = $7`,
+            [user, stream, id, i, length, value, metric]);
+        }
+        return { uuid, id };
+      };
+      const zone = configuredTimeZone();
+      const yesterday = `(date_trunc('day', now(), '${zone}') - interval '12 hours')`;
+      await record("StepsRecord", streams[0], yesterday, "10 minutes", [["steps", 900]]);
+      await record("StepsRecord", streams[1], yesterday, "10 minutes", [["steps", 700]]);
+      await record("StepsRecord", streams[0], `(now() - interval '${OLD_DAYS} days')`, "10 minutes", [["steps", 50]]);
+      await admin.query(
+        `INSERT INTO platform_totals (user_id, store_id, installation_id, external_type_id, field, metric_id, day, time_zone, value)
+         SELECT $1, $2, 'it', external_type_id, 'count', (SELECT metric_id FROM metrics WHERE key = 'steps'), (now() AT TIME ZONE $3::text)::date, $3, 1234
+           FROM external_types WHERE name = 'StepsRecord'`, [user, store, configuredTimeZone()]);
+      // Someone can send a day the phone worked out and no readings.
+      await admin.query(
+        `INSERT INTO platform_aggregates (user_id, store_id, installation_id, external_type_id, field, metric_id, func, interval_value, interval_unit, start_ts, end_ts, day, time_zone, value)
+         SELECT $1, $2, 'it', external_type_id, 'vo2', (SELECT metric_id FROM metrics WHERE key = 'vo2_max'), 'mostRecent', 1, 'day',
+                date_trunc('day', now(), $3), date_trunc('day', now(), $3) + interval '1 day', (now() AT TIME ZONE $3::text)::date, $3, 44
+           FROM external_types WHERE name = 'StepsRecord'`, [user, store, configuredTimeZone()]);
+      await record("SleepSessionRecord", streams[0], "(now() - interval '9 hours')", "7 hours", [["sleep_stage", 4]]);
+      const run = await record("ExerciseSessionRecord", streams[0], "(now() - interval '30 hours')", "1 hour", [], { exerciseType: "running", title: "It", laps: [{ start: 1, end: 2 }] });
+      await record("DistanceRecord", streams[0], "(now() - interval '30 hours')", "1 hour", [["distance", 9000]]);
+      await admin.query(
+        `INSERT INTO record_routes (record_id, ts, lat, lon, altitude_m, h_acc_m, v_acc_m)
+         VALUES ($1, ARRAY[now() - interval '30 hours', now() - interval '29 hours'], '{52.5,52.6}', '{13.4,13.4}', '{30,NULL}', '{NULL,NULL}', '{NULL,NULL}')`, [run.id]);
+      androidRuns[user] = run.uuid;
+    };
 
     const typeId = async (identifier: string, kind: string, unit: string) => {
       await admin.query(
@@ -157,6 +209,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
         "INSERT INTO activity_summaries (date, user_id, move_kcal) VALUES ((now() AT TIME ZONE $2::text)::date, $1, 400)",
         [user, configuredTimeZone()],
       );
+      await addAndroid(user);
     }
 
     // Materialize these fixtures explicitly: yesterday can be below the
@@ -166,7 +219,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
 
     // The old halves go into the columnstore, so the views are proven over
     // compressed chunks too, not only over plain heap rows.
-    for (const hypertable of ["quantity_samples", "workout_series_points"]) {
+    for (const hypertable of ["quantity_samples", "workout_series_points", "readings"]) {
       await admin.query(
         `SELECT compress_chunk(c, if_not_compressed => true)
            FROM show_chunks($1::regclass, older_than => interval '90 days') c`,
@@ -193,6 +246,10 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
       await admin.query(
         "DELETE FROM workout_route_points WHERE user_id = ANY($1) AND ts > now() - interval '400 days'", [users],
       );
+      await admin.query("DELETE FROM readings WHERE user_id = ANY($1) AND start_ts > now() - interval '400 days'", [users]);
+      for (const table of ["platform_totals", "platform_aggregates", "records", "data_streams", "data_devices", "data_stores"]) {
+        await admin.query(`DELETE FROM ${table} WHERE user_id = ANY($1)`, [users]);
+      }
       for (const table of ["category_samples", "workouts", "activity_summaries"]) {
         await admin.query(`DELETE FROM ${table} WHERE user_id = ANY($1)`, [users]);
       }
@@ -213,7 +270,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
   });
 
   it("really did compress the old rows", async () => {
-    for (const hypertable of ["quantity_samples", "workout_series_points"]) {
+    for (const hypertable of ["quantity_samples", "workout_series_points", "readings"]) {
       const { rows } = await admin.query<{ compressed: boolean }>(
         `SELECT bool_or(is_compressed) AS compressed FROM timescaledb_information.chunks
           WHERE hypertable_name = $1 AND range_end < now() - interval '90 days'`,
@@ -224,7 +281,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
   });
 
   it("reads nothing at all without puls.user_id", async () => {
-    for (const view of VIEWS) {
+    for (const view of [...VIEWS, ...RECORD_VIEWS]) {
       expect(await count(web, view), view).toBe(0);
     }
   });
@@ -244,7 +301,19 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
         expect(await count(web, "users")).toBe(1);
         expect(await count(web, "users", "id = $1", [user])).toBe(1);
 
-        for (const view of VIEWS.filter((v) => v !== "users" && v !== "sources")) {
+        expect(await count(web, "records")).toBe(6);
+        expect(await count(web, "readings")).toBe(5);
+        expect(await count(web, "readings", "start_ts < now() - interval '90 days'")).toBe(1);
+        expect(await count(web, "platform_totals")).toBe(1);
+        expect(await count(web, "platform_aggregates")).toBe(1);
+        expect(await count(web, "data_streams")).toBe(2);
+        expect(await count(web, "data_stores")).toBe(1);
+        expect(await count(web, "data_devices")).toBe(1);
+        // Without a user of its own: only the path of this person's run.
+        expect(await count(web, "record_routes")).toBe(1);
+        expect(await count(web, "record_routes p JOIN records r ON r.record_id = p.record_id", "r.record_uuid = $1", [androidRuns[user]])).toBe(1);
+
+        for (const view of [...VIEWS, ...RECORD_VIEWS].filter((v) => v !== "users" && v !== "sources" && v !== "record_routes")) {
           expect(await count(web, view, "user_id <> $1", [user]), view).toBe(0);
           // Asking for the other user by name gets nothing either.
           expect(await count(web, view, "user_id = $1", [other]), view).toBe(0);
@@ -308,6 +377,8 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
       "public.state_of_mind",
       "public.medication_dose_events",
       "public.batches",
+      ...RECORD_VIEWS.map((view) => `public.${view}`),
+      "public.record_uploads",
       "public.device_tokens",
     ]) {
       expect(await sqlState(web, `SELECT 1 FROM ${table} LIMIT 1`), table).toBe("42501");
@@ -316,7 +387,7 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
     // Chunks, compressed or not, are no side door.
     const { rows } = await admin.query<{ chunk: string }>(
       `SELECT format('%I.%I', chunk_schema, chunk_name) AS chunk FROM timescaledb_information.chunks
-        WHERE hypertable_name IN ('quantity_samples', 'workout_series_points')`,
+        WHERE hypertable_name IN ('quantity_samples', 'workout_series_points', 'readings')`,
     );
     expect(rows.length).toBeGreaterThan(0);
     for (const { chunk } of rows) {
@@ -388,6 +459,35 @@ describe.skipIf(!WEB_URL || !ADMIN_URL)("web_app role (integration)", () => {
       const spark = await queries.getDailySparklines(A, [STEPS]);
       expect(spark.get(STEPS)?.length).toBeGreaterThan(0);
       expect((await queries.getProfile(A)).dob).toBeNull();
+    });
+
+    it("answers the Android pages from one source each, with nothing of Apple's", async () => {
+      expect(await queries.getPlatforms(A)).toEqual({ android: true, iphone: true });
+      const metrics = await queries.getAndroidMetrics(A);
+      expect(metrics.map((m) => m.key).sort()).toEqual(["distance", "sleep_stage", "steps", "vo2_max"]);
+      // Only worked out by the phone, but a day of it is on the page.
+      const vo2 = metrics.find((m) => m.key === "vo2_max")!;
+      expect(vo2.latest).toBe(44);
+      expect((await queries.getAndroidSeries(A, vo2, "30D")).points.map((p) => p.value)).toEqual([44]);
+      const steps = metrics[0];
+      expect(steps).toMatchObject({ name: "Steps", unit: "count", group: "activity", daily: "sum", latest: 900 });
+      const from = new Date(Date.now() - 200 * 86_400_000);
+      expect((await queries.getAndroidDays(A, steps, from)).map((d) => d.value)).toEqual([50, 900, 1234]);
+      const all = await queries.getAndroidSeries(A, steps, "ALL");
+      expect(all.points.reduce((sum, p) => sum + p.value, 0)).toBe(50 + 900 + 1234);
+      expect((await queries.getAndroidSeries(A, metrics[1], "7D")).points.map((p) => p.value)).toEqual([9000]);
+
+      const [night, ...rest] = await queries.getAndroidSleep(A, "7D");
+      expect(rest).toEqual([]);
+      expect(night.sources.map((s) => [s.name, Math.round(s.minutes.core)])).toEqual([[`Example Watch ${A.slice(0, 4)}`, 420]]);
+
+      expect(await queries.getAndroidWorkouts(A)).toMatchObject([{ uuid: androidRuns[A], activityType: "running", durationS: 3600, distanceM: 9000, energyKcal: null }]);
+      const run = await queries.getAndroidWorkout(A, androidRuns[A]);
+      expect(run?.title).toBe("It");
+      expect(run?.labels.Distance).toEqual({ name: "Distance", unit: "m" });
+      expect(run?.workout).toMatchObject({ distanceM: 9000, events: [{ type: "lap", start: 1, end: 2 }] });
+      expect(run?.workout.route.map((p) => [p.lat, p.altitude])).toEqual([[52.5, 30], [52.6, null]]);
+      expect(await queries.getAndroidWorkout(A, androidRuns[B])).toBeNull();
     });
 
     it("finds nothing of another user's, even by id", async () => {

@@ -17,6 +17,7 @@ describe("isBarePage", () => {
 
   it("centres OAuth and phone connection pages", () => {
     expect(isBarePage("/connect/iphone")).toBe(true);
+    expect(isBarePage("/connect/android")).toBe(true);
     expect(isBarePage("/connect/iphonex")).toBe(false);
     expect(isBarePage("/oauth/authorize")).toBe(true);
     expect(isBarePage("/oauth")).toBe(true);

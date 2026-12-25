@@ -2,6 +2,7 @@
 // Every function takes `q` from inOrg (db.ts), so it sees one business's rows.
 // Server-only.
 
+import { onAndroid } from "./help";
 import type { QueryFn } from "../db";
 import { type BusinessConfig, requireBusiness } from "./config";
 import { type Definition, historyStart, items, itemName } from "./definition";
@@ -34,6 +35,7 @@ export interface Member {
   lastCheckInAt: number | null;
   lastSentAt: number | null;
   appVersion: string | null;
+  /** "27.0" on an iPhone, "Android 17" on Android (onAndroid in help.ts). */
   iosVersion: string | null;
   backgroundRefresh: boolean | null;
   readableSince: number | null;
@@ -41,7 +43,7 @@ export interface Member {
   pausedBy: "person" | "business" | null;
   consentVersion: string;
   types: MemberType[];
-  /** Asked for, and not on their iPhone: its iOS is too old. */
+  /** Asked for, and not on their phone: its iOS is too old, or Android has no such type. */
   unavailable: string[];
   /** Agreed to when joining, and turned off since. */
   turnedOff: string[];
@@ -232,15 +234,16 @@ export interface Activity extends HistoryEvent {
   member: string;
   memberId: string;
   collectionId: string;
+  iosVersion: string | null;
 }
 /** What happened last, to anyone. */
 export async function recentActivity(q: QueryFn, limit: number): Promise<Activity[]> {
-  const rows = await q<{ id: string; type: string; detail: string; created_at: Date; label: string; public_id: string; collection_id: string }>(
-    `SELECT e.id, e.type, e.detail, e.created_at, coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id) AS label, m.public_id, e.collection_id
+  const rows = await q<{ id: string; type: string; detail: string; created_at: Date; label: string; public_id: string; collection_id: string; ios_version: string | null }>(
+    `SELECT e.id, e.type, e.detail, e.created_at, coalesce(nullif(m.name, ''), nullif(m.email, ''), m.ref, m.public_id) AS label, m.public_id, e.collection_id, m.ios_version
        FROM events e JOIN members m ON m.id = e.member_id ORDER BY e.created_at DESC LIMIT $1`,
     [limit],
   );
-  return rows.map((r) => ({ id: r.id, type: r.type, detail: r.detail, at: r.created_at.getTime(), member: r.label, memberId: r.public_id, collectionId: r.collection_id }));
+  return rows.map((r) => ({ id: r.id, type: r.type, detail: r.detail, at: r.created_at.getTime(), member: r.label, memberId: r.public_id, collectionId: r.collection_id, iosVersion: r.ios_version }));
 }
 
 export interface CollectionCounts {
@@ -370,7 +373,9 @@ export const EVENT_LABELS: Record<string, string> = {
   "member.removed": "Removed",
 };
 
-export function eventLabel(e: HistoryEvent): string {
+/** `version` is what the person's phone runs, as they last checked in. */
+export function eventLabel(e: HistoryEvent, version: string | null): string {
+  if (e.type === "member.limited" && onAndroid(version)) return "Phone shares less history than asked";
   const label = EVENT_LABELS[e.type] ?? e.type;
   if (e.type === "member.check_access" && e.detail) return `${itemName(e.detail)} stopped arriving`;
   if (e.type === "member.item_off" || e.type === "member.item_on") return `${itemName(e.detail)} turned ${e.type === "member.item_on" ? "back on" : "off"} by them`;

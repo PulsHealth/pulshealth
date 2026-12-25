@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { appLinks, clientApp, memberApp } from "./config";
+import { appLinks, ASSET_LINKS_PATH, assetLinks, clientApp, isPublicBusinessPath, memberApp } from "./config";
 
 const accounts = { WEB_ACCOUNTS: "true", WEB_DATABASE_URL: "postgres://x", DATABASE_URL: "postgres://x", WEB_PUBLIC_URL: "https://viewer.example.test" };
 const business = { ...accounts, WEB_BUSINESS: "true", WEB_BUSINESS_DATABASE_URL: "postgres://x", WEB_BUSINESS_SECRET: "s".repeat(32) };
 const puls = "ABCDE12345.com.example.Puls", share = "ABCDE12345.com.example.Share";
 const paths = (env: Record<string, string>) => appLinks(env).map((l) => [l.appIDs[0], ...l.components.map((c) => c["/"])]);
+
+describe("links Android opens in PulsHealth", () => {
+  const print = Array.from({ length: 32 }, () => "ab").join(":");
+  it("names the app for whole fingerprints only, without the business feature", () => {
+    expect(assetLinks({ ...accounts, WEB_ANDROID_CERT_SHA256: `${print}, ${print}` })).toEqual([{
+      relation: ["delegate_permission/common.handle_all_urls"],
+      target: { namespace: "android_app", package_name: "com.pulshealth.app", sha256_cert_fingerprints: [print.toUpperCase(), print.toUpperCase()] },
+    }]);
+    for (const env of [accounts, { WEB_ANDROID_CERT_SHA256: print }, { ...accounts, WEB_ANDROID_CERT_SHA256: "ab:cd" }, { ...accounts, WEB_ANDROID_CERT_SHA256: `${print},` }]) expect(assetLinks(env)).toBeNull();
+    expect(isPublicBusinessPath(ASSET_LINKS_PATH)).toBe(true);
+  });
+});
 
 describe("links iOS opens in an app", () => {
   it("needs accounts mode and a whole app ID", () => {

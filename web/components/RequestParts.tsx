@@ -4,6 +4,7 @@ import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
 
 import { BrandMark } from "@/components/BrandMark";
 import { TypeIcon } from "@/components/Icons";
+import { GOOGLE_PLAY_URL } from "@/lib/appStore/paths";
 import type { Group } from "@/lib/catalog";
 import { GROUP_COLOR } from "@/lib/colors";
 import { qrSvg } from "@/lib/qr";
@@ -17,11 +18,12 @@ const never = () => () => {};
 /** iPadOS calls itself a Mac; only its touch screen gives it away. */
 const isIPhoneOrIPad = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-const useOnIPhone = () => useSyncExternalStore(never, isIPhoneOrIPad, () => true);
+const device = () => (isIPhoneOrIPad() ? "iphone" : /Android/.test(navigator.userAgent) ? "android" : "other");
+const useDevice = () => useSyncExternalStore(never, device, () => "iphone");
 
 export interface App { name: string; store: string }
 
-export function RequestPage({ app, appLink, scanHint, busy, children }: {
+export function RequestPage({ app: iPhoneApp, appLink, scanHint, busy, children }: {
   app: App;
   /** Opens the same link in the app, for someone who has it. */
   appLink: string;
@@ -29,17 +31,20 @@ export function RequestPage({ app, appLink, scanHint, busy, children }: {
   busy?: boolean;
   children: ReactNode;
 }) {
-  const onIPhone = useOnIPhone();
+  const on = useDevice(), onPhone = on !== "other";
+  // PulsHealth Share is only on iPhone: on Android, PulsHealth takes its links too.
+  const app = on === "android" ? { name: "PulsHealth", store: GOOGLE_PLAY_URL } : iPhoneApp;
+  const open = on === "android" ? appLink.replace(/^pulsshare:/, "puls:") : appLink;
   const address = useSyncExternalStore(never, () => window.location.href, () => "");
   return (
     <div className={styles.page} aria-busy={busy}>
       <div className={styles.top}>
         <Brand name={app.name} />
-        {onIPhone && <a className={styles.open} href={appLink}>Open in app</a>}
+        {onPhone && <a className={styles.open} href={open}>Open in app</a>}
       </div>
       <div className={styles.columns}>
         <div>{children}</div>
-        {onIPhone ? (
+        {onPhone ? (
           <div className={styles.bar}>
             <div>
               <a className={styles.download} href={app.store}>Download {app.name}</a>

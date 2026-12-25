@@ -1,3 +1,7 @@
+import type { NextRequest } from "next/server";
+
+import { accountsOnly, field, readForm, requestSession, seeOther } from "./http";
+import { PHONES, type Phone } from "./phones";
 import type { Session } from "./session";
 import { issueDeviceToken, pairingLink } from "./signups";
 import { errorMessage } from "./messages";
@@ -26,4 +30,20 @@ export async function connectPhone(account: Session | null, name: string): Promi
     console.error("[puls-web] connect failed", { code: code ?? "unknown" });
     return { ok: false, code: "failed", error: "That did not work. Try again in a moment." };
   }
+}
+
+/**
+ * The connect page's form POST, never a GET: mint exactly for the live session's
+ * own user, then hand the ordinary pairing link to the app that opened the page.
+ */
+export async function connectFromForm(request: NextRequest, phone: Phone): Promise<Response> {
+  const off = accountsOnly();
+  if (off) return off;
+  const { page } = PHONES[phone];
+  const session = await requestSession(request);
+  if (!session) return seeOther(`/login?next=${encodeURIComponent(page)}`);
+  if (session.demo) return seeOther(`${page}?error=demo`);
+  const state = await connectPhone(session, field(await readForm(request), "name") || PHONES[phone].name);
+  if (!state.ok) return seeOther(`${page}?error=${state.code}`);
+  return seeOther(state.link);
 }

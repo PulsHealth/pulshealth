@@ -72,7 +72,7 @@ const (
 
 // exportDatasets names every value of the dataset parameter, in the order
 // the error message lists them.
-var exportDatasets = []string{"daily_metrics", "samples", "workouts", "sleep", "activity", "state_of_mind"}
+var exportDatasets = []string{"daily_metrics", "samples", "workouts", "sleep", "activity", "state_of_mind", "readings", "records"}
 
 // exportDataset is a resolved GET /v1/export request: what the rows are
 // called and how to produce them. Everything that can fail with a 400 has
@@ -270,6 +270,10 @@ func (s *Server) exportDatasetFor(r *http.Request) (*exportDataset, error) {
 		return s.exportActivity(r)
 	case "state_of_mind":
 		return s.exportStateOfMind(r)
+	case "readings":
+		return s.exportReadings(r)
+	case "records":
+		return s.exportRecords(r)
 	}
 	return nil, badRequestf("invalid dataset %q: use one of %s", name, strings.Join(exportDatasets, ", "))
 }
@@ -604,6 +608,13 @@ func csvCell(value any) string {
 			return ""
 		}
 		return strconv.FormatFloat(*v, 'f', -1, 64)
+	case *int32:
+		if v == nil {
+			return ""
+		}
+		return strconv.Itoa(int(*v))
+	case json.RawMessage:
+		return string(v)
 	case []string:
 		return strings.Join(v, ",")
 	}

@@ -11,6 +11,13 @@ export function named(types: string[]): string {
   return names.length < 2 ? (names[0] ?? "data") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
+/**
+ * Whether someone uses Android: their app checks in as "Android 17" where an
+ * iPhone sends "27.0". Until the first check-in nobody knows.
+ */
+export const onAndroid = (version: string | null): boolean => version?.startsWith("Android") ?? false;
+export const phoneName = (version: string | null): "phone" | "iPhone" => (onAndroid(version) ? "phone" : "iPhone");
+
 export interface Help {
   title: string;
   /** After "Name: ". */
@@ -21,6 +28,7 @@ export interface Help {
 }
 
 export function helpFor(m: Member): Help {
+  const android = onAndroid(m.iosVersion);
   const off = m.types.filter((t) => t.access === "probably_off");
   const what = named(off.map((t) => t.type));
   const since = day(off.map((t) => t.lastSent ?? 0).sort((a, b) => a - b)[0] || null);
@@ -29,7 +37,7 @@ export function helpFor(m: Member): Help {
       return {
         title: `${what[0].toUpperCase()}${what.slice(1)} stopped${since ? ` on ${since}` : ""}`,
         short: `${what} stopped ${since}`.trim(),
-        why: "Health access is probably off for this. Apple does not let any app confirm it.",
+        why: `Health ${android ? "Connect " : ""}access is probably off for this.${android ? "" : " Apple does not let any app confirm it."}`,
         forPerson: true,
       };
     case "quiet":
@@ -41,7 +49,7 @@ export function helpFor(m: Member): Help {
       };
     case "limited":
       return {
-        title: "iPhone shares less history than you asked for",
+        title: `${android ? "Phone" : "iPhone"} shares less history than you asked for`,
         short: "sharing limited history",
         why: `Health access for PulsHealth is limited to readings since ${day(m.readableSince)}.`,
         forPerson: true,
@@ -60,6 +68,7 @@ export function helpMessage(m: Member, business: string, fix: string): string {
   // An older app's name may be an email address; "Hi dana@…" reads badly.
   const first = m.name && !m.name.includes("@") ? ` ${m.name.split(/\s+/)[0]}` : "";
   const off = m.types.filter((t) => t.access === "probably_off").map((t) => t.type);
-  const what = m.status === "check_access" ? `your ${named(off)} stopped reaching ${business}` : m.status === "limited" ? `your iPhone shares only part of your history with ${business}` : `your iPhone stopped sending to ${business}`;
+  const phone = phoneName(m.iosVersion);
+  const what = m.status === "check_access" ? `your ${named(off)} stopped reaching ${business}` : m.status === "limited" ? `your ${phone} shares only part of your history with ${business}` : `your ${phone} stopped sending to ${business}`;
   return `Hi${first}, ${what}. This page shows how to fix it in a minute: ${fix}`;
 }

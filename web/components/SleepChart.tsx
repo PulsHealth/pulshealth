@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { SleepClockChart } from "./SleepClockChart";
-import { SLEEP_STAGES, STAGE_COLOR, STAGE_LABEL, sleepDuration, type SleepSession } from "@/lib/sleep";
+import { SLEEP_STAGES, STAGE_COLOR, STAGE_LABELS, sleepDuration, type SleepPlatform, type SleepSession } from "@/lib/sleep";
 import { sleepRangeDates, timelineDays } from "@/lib/sleepTimeline";
 import type { RangeKey } from "@/lib/types";
 import styles from "./SleepChart.module.css";
 
-export function SleepChart({ sessions, timeZone, through, range }: { sessions: SleepSession[]; timeZone: string; through: number; range: RangeKey }) {
+export function SleepChart({ sessions, timeZone, through, range, platform = "apple" }: { sessions: SleepSession[]; timeZone: string; through: number; range: RangeKey; platform?: SleepPlatform }) {
+  const labels = STAGE_LABELS[platform];
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [sessionStart, setSessionStart] = useState<number | null>(null);
   const [sourceId, setSourceId] = useState("");
@@ -36,13 +37,13 @@ export function SleepChart({ sessions, timeZone, through, range }: { sessions: S
       <strong>{asleep > 0 ? sleepDuration(asleep) : "—"}</strong>
       <p>{day ? formatDate(day.date) : `${formatDate(dates.first)} – ${formatDate(dates.last)}`}</p>
     </div>
-    {!sessions.length || (day && !session) ? <p className={styles.empty}>No sleep records for {day ? "this day" : "this range"}. Choose another range or sync Sleep Stages from your iPhone.</p>
+    {!sessions.length || (day && !session) ? <p className={styles.empty}>No sleep records for {day ? "this day" : "this range"}. Choose another range{platform === "apple" ? " or sync Sleep Stages from your iPhone" : ""}.</p>
     : day && source ? <>
       <div className={styles.controls}>
         {day.sessions.length > 1 && <label>Sleep session<select value={session!.start} onChange={(e) => { setSessionStart(Number(e.target.value)); setSourceId(""); setIntervalIndex(null); }}>{day.sessions.map((s) => <option key={s.start} value={s.start}>{time(s.start)} – {time(s.end)}</option>)}</select></label>}
         {session!.sources.length > 1 && <label>Recording<select value={source.id} onChange={(e) => { setSourceId(e.target.value); setIntervalIndex(null); }}>{session!.sources.map((s) => <option key={s.id} value={s.id}>{s.name} · {sleepDuration(s.asleep)}</option>)}</select></label>}
       </div>
-      <div className={styles.readout} aria-live="polite">{active ? `${STAGE_LABEL[active.stage]} · ${time(active.start)} – ${time(active.end)} · ${sleepDuration((active.end - active.start) / 60000)}` : `${time(start)} – ${time(end)}`}</div>
+      <div className={styles.readout} aria-live="polite">{active ? `${labels[active.stage]} · ${time(active.start)} – ${time(active.end)} · ${sleepDuration((active.end - active.start) / 60000)}` : `${time(start)} – ${time(end)}`}</div>
       <div className={styles.night} role="group" tabIndex={0} aria-label="Connected sleep stage timeline. Arrow keys explore intervals; Escape clears selection."
         onKeyDown={(e) => {
           if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(e.key)) return;
@@ -50,7 +51,7 @@ export function SleepChart({ sessions, timeZone, through, range }: { sessions: S
           if (e.key === "Escape") setIntervalIndex(null);
           else setIntervalIndex(e.key === "Home" ? 0 : e.key === "End" ? intervals.length - 1 : Math.max(0, Math.min(intervals.length - 1, (intervalIndex ?? (e.key === "ArrowRight" ? -1 : intervals.length)) + (e.key === "ArrowRight" ? 1 : -1))));
         }}>
-        <div className={styles.stageLabels}>{stages.map((s) => <span key={s}>{STAGE_LABEL[s]}</span>)}</div>
+        <div className={styles.stageLabels}>{stages.map((s) => <span key={s}>{labels[s]}</span>)}</div>
         <div className={styles.nightPlot}>
           <svg viewBox={`0 0 1000 ${stages.length * 48}`} preserveAspectRatio="none" style={{ height: stages.length * 48 }} aria-hidden="true">
             {stages.map((s, row) => <line key={s} x1="0" x2="1000" y1={row * 48 + 24} y2={row * 48 + 24} stroke="var(--border)" />)}
@@ -60,13 +61,13 @@ export function SleepChart({ sessions, timeZone, through, range }: { sessions: S
           <div className={styles.nightAxis}>{[0, .5, 1].map((p) => <span key={p}>{time(start + p * (end - start))}</span>)}</div>
         </div>
       </div>
-    </> : <SleepClockChart days={days} timeZone={timeZone} onSelect={selectDay} />}
+    </> : <SleepClockChart labels={labels} days={days} timeZone={timeZone} onSelect={selectDay} />}
 
     <div className={styles.breakdown}>{(["awake", "rem", "core", "deep", "unspecified"] as const).map((s) => {
       const value = source ? source.minutes[s] : totals[s];
-      return <div key={s}><span><i style={{ background: STAGE_COLOR[s] }} />{STAGE_LABEL[s]}</span><strong>{value > 0 ? sleepDuration(value) : "—"}</strong><small>{day ? "Recorded time" : "Total in range"}</small></div>;
+      return <div key={s}><span><i style={{ background: STAGE_COLOR[s] }} />{labels[s]}</span><strong>{value > 0 ? sleepDuration(value) : "—"}</strong><small>{day ? "Recorded time" : "Total in range"}</small></div>;
     })}</div>
     <p className={styles.note}>{timeZone} · {day ? "Gaps indicate no recorded stage." : `${recordedDays.length} days with sleep records. Select a night for details.`}{(source?.minutes.inBed ?? totals.inBed) > 0 ? ` Time in bed: ${sleepDuration(source?.minutes.inBed ?? totals.inBed)} (separate from sleep stages).` : ""}</p>
-    {source && <details className={styles.details}><summary>Recorded intervals</summary><div className={styles.tableWrap}><table><thead><tr><th>Stage</th><th>Start</th><th>End</th><th>Duration</th></tr></thead><tbody>{source.intervals.map((s) => <tr key={`${s.start}-${s.stage}`}><td>{STAGE_LABEL[s.stage]}</td><td>{time(s.start)}</td><td>{time(s.end)}</td><td>{sleepDuration((s.end - s.start) / 60000)}</td></tr>)}</tbody></table></div></details>}
+    {source && <details className={styles.details}><summary>Recorded intervals</summary><div className={styles.tableWrap}><table><thead><tr><th>Stage</th><th>Start</th><th>End</th><th>Duration</th></tr></thead><tbody>{source.intervals.map((s) => <tr key={`${s.start}-${s.stage}`}><td>{labels[s.stage]}</td><td>{time(s.start)}</td><td>{time(s.end)}</td><td>{sleepDuration((s.end - s.start) / 60000)}</td></tr>)}</tbody></table></div></details>}
   </section>;
 }

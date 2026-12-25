@@ -752,6 +752,11 @@ func (f *fakeStore) UUIDs(_ context.Context, userID, typ string, from, to time.T
 	f.rangeCalls++
 	return f.uuidsRes, nil
 }
+func (f *fakeStore) RecordIDs(_ context.Context, userID, _, typ, _ string, from, to time.Time) ([][2]any, error) {
+	f.gotUserID, f.gotType, f.gotFrom, f.gotTo = userID, typ, from, to
+	f.rangeCalls++
+	return [][2]any{}, nil
+}
 func (f *fakeStore) Routes(_ context.Context, userID string, filters RouteFilters) ([]RouteSummary, error) {
 	f.gotUserID, f.gotFilters = userID, filters
 	f.routeCalls++
@@ -1171,6 +1176,7 @@ func TestAuthenticatedReadsUseRequestedUser(t *testing.T) {
 		"/v1/stats",
 		"/v1/digest?type=x&from=1700000000000&to=1700000001000",
 		"/v1/uuids?type=x&from=1700000000000&to=1700000001000",
+		"/v1/records/ids?platform=health_connect&type=x&deviceID=d&from=1700000000000&to=1700000001000",
 		"/v1/routes",
 		"/v1/routes/" + uuid,
 		"/v1/routes/" + uuid + "/metrics",
@@ -1215,6 +1221,7 @@ func TestHandleDigestAndUUIDs_RequireAuth(t *testing.T) {
 	for _, target := range []string{
 		"/v1/digest?type=x&from=0&to=1",
 		"/v1/uuids?type=x&from=0&to=1",
+		"/v1/records/ids?platform=health_connect&type=x&deviceID=d&from=0&to=1",
 		"/v1/routes",
 	} {
 		req := httptest.NewRequest("GET", target, nil)
@@ -1718,7 +1725,7 @@ func TestHandleCapabilities(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
 		t.Errorf("Content-Type = %q", ct)
 	}
-	const want = `{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents"],"server":"puls-ingest","version":"dev"}`
+	const want = `{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents","records","recordAggregates","recordProfile"],"server":"puls-ingest","version":"dev"}`
 	if got := strings.TrimSpace(rec.Body.String()); got != want {
 		t.Fatalf("body = %s\nwant   %s", got, want)
 	}

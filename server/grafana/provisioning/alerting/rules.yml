@@ -155,8 +155,11 @@ groups:
               format: table
               rawQuery: true
               rawSql: |
-                SELECT extract(epoch FROM (now() - max(received_at)))::float8 AS age
-                FROM batches
+                -- batches from iPhones, record_uploads from Android phones;
+                -- greatest() ignores the one a server never had.
+                SELECT extract(epoch FROM (now() - greatest(
+                  (SELECT max(received_at) FROM batches),
+                  (SELECT max(received_at) FROM record_uploads))))::float8 AS age
           - refId: B
             relativeTimeRange: { from: 600, to: 0 }
             datasourceUid: __expr__

@@ -7,6 +7,7 @@
 //   stats.ts        rows and date range per type
 //   rings.ts        today's activity rings
 //   workouts.ts     workouts, one workout with its route, its series streams
+//   android.ts      the same for what Android phones sent, and which phones someone has
 //   users.ts        the switcher's users, one user's row, the HR-zone profile
 //
 // Every health-data function takes the user to read as its first argument;
@@ -36,3 +37,4 @@ export { getActivityRings } from "./data/rings";
 export { getWorkoutDetail, getWorkouts, getWorkoutSeries } from "./data/workouts";
 export { DEFAULT_MAX_HR, getProfile, getUser, getUsers, profileFromDob, profileFromStoredValues } from "./data/users";
 export { getSleepSessions } from "./data/sleep";
+export { getAndroidDays, getAndroidMetrics, getAndroidSeries, getAndroidSleep, getAndroidWorkout, getAndroidWorkouts, getPlatforms, type Platforms } from "./data/android";

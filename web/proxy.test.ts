@@ -307,7 +307,7 @@ describe("phone connection handoff", () => {
     process.env.WEB_ACCOUNTS = "true";
     process.env.TRUST_PROXY_HEADERS = "true";
     findSession.mockResolvedValue(SESSION);
-    for (const path of ["/connect/iphone", "/api/auth/connect-iphone", "/account", "/login"]) {
+    for (const path of ["/connect/iphone", "/api/auth/connect-iphone", "/connect/android", "/api/auth/connect-android", "/account", "/login"]) {
       const res = await proxy(request(path, { headers: viaProxy, cookie: `__Host-puls-session=${TOKEN}` }));
       expect(res.headers.get("content-security-policy")!.includes("puls:")).toBe(path !== "/login");
     }

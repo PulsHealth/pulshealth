@@ -98,6 +98,7 @@ type options struct {
 	types        string
 	sampleType   string
 	activityType string
+	metric       string
 	// The user to export, sent as ?user=; empty leaves the choice to the
 	// server (its PULS_USER_ID).
 	user   string
@@ -116,8 +117,9 @@ half-open: --start 2026-01-01 --end 2026-02-01 is the whole of January.
 `)
 		fs.PrintDefaults()
 		fmt.Fprint(stderr, `
-Datasets: daily_metrics, samples, workouts, sleep, activity, state_of_mind.
-daily_metrics needs --types, samples needs --type. The server is the authority
+Datasets: daily_metrics, samples, workouts, sleep, activity, state_of_mind,
+readings, records (both from Android). daily_metrics needs --types, samples
+needs --type, readings needs --metric. The server is the authority
 on both lists and reports what it accepts.
 
 The export is the server's default user unless --user (or $PULS_USER_ID) names
@@ -138,7 +140,8 @@ Examples:
 		start        = fs.String("start", "", "range start: YYYY-MM-DD or epoch milliseconds (required)")
 		end          = fs.String("end", "", "range end, exclusive: YYYY-MM-DD or epoch milliseconds (required)")
 		types        = fs.String("types", "", "daily_metrics: comma-separated HealthKit identifiers")
-		sampleType   = fs.String("type", "", "samples: one HealthKit identifier")
+		sampleType   = fs.String("type", "", "samples: one HealthKit identifier; records: keep one platform type")
+		metric       = fs.String("metric", "", "readings: one metric, such as heart_rate")
 		activityType = fs.String("activity-type", "", "workouts: keep one activity type")
 		user         = fs.String("user", "", "user ID (UUID) to export; the server needs PULS_MULTI_USER=true for anyone but its default (default $PULS_USER_ID, else the server's own)")
 		zoneName     = fs.String("time-zone", "", "IANA zone the YYYY-MM-DD bounds are read in (default $PULS_TIME_ZONE, else UTC)")
@@ -169,6 +172,7 @@ Examples:
 		format:       strings.TrimSpace(*format),
 		types:        strings.TrimSpace(*types),
 		sampleType:   strings.TrimSpace(*sampleType),
+		metric:       strings.TrimSpace(*metric),
 		activityType: strings.TrimSpace(*activityType),
 		user:         firstNonEmpty(*user, getenv("PULS_USER_ID")),
 		output:       *output,
@@ -271,6 +275,7 @@ func exportURL(opts options) (string, error) {
 		"types":        opts.types,
 		"type":         opts.sampleType,
 		"activityType": opts.activityType,
+		"metric":       opts.metric,
 		"user":         opts.user,
 	} {
 		if value != "" {

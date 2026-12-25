@@ -791,6 +791,30 @@ func perUserCalls() []perUserCall {
 			r, _, err := s.getStateOfMind(ctx, nil, rng(u))
 			return r, err
 		}},
+		{"list_android_data", "/v1/readings/metrics", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.listAndroidData(ctx, nil, userInput{User: u})
+			return r, err
+		}},
+		{"get_android_daily", "/v1/readings/daily", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.getAndroidDaily(ctx, nil, androidDailyInput{Metrics: []string{"steps"}, StartDate: "2026-09-06", EndDate: "2026-09-06", User: u})
+			return r, err
+		}},
+		{"get_android_sleep", "/v1/records/sleep", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.getAndroidSleep(ctx, nil, rng(u))
+			return r, err
+		}},
+		{"list_android_workouts", "/v1/records/workouts", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.listAndroidWorkouts(ctx, nil, androidWorkoutsInput{StartDate: "2026-09-06", EndDate: "2026-09-06", User: u})
+			return r, err
+		}},
+		{"get_android_workout", "/v1/records/workouts/" + workoutUUID, func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.getAndroidWorkout(ctx, nil, workoutInput{UUID: workoutUUID, User: u})
+			return r, err
+		}},
+		{"get_android_readings", "/v1/readings", func(s *service, u string) (*mcp.CallToolResult, error) {
+			r, _, err := s.getAndroidReadings(ctx, nil, androidReadingsInput{Metric: "weight", StartDate: "2026-09-06", EndDate: "2026-09-06", User: u})
+			return r, err
+		}},
 	}
 }
 
@@ -809,6 +833,9 @@ func fakeAPIWithEveryRoute(t *testing.T) *fakeAPI {
 	f.respond("/v1/samples", http.StatusOK, fixtureSamples)
 	f.respond("/v1/workouts/"+workoutUUID+"/series", http.StatusOK, fixtureSeries())
 	f.respond("/v1/state-of-mind", http.StatusOK, fixtureStateOfMind)
+	for path, body := range androidFixtures {
+		f.respond(path, http.StatusOK, json.RawMessage(body))
+	}
 	return f
 }
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { ReportingTimeZone } from "@/components/ReportingTimeZone";
 import { reportingTimeZone } from "@/lib/reportingTimeZone";
-import { ConnectIphone } from "@/components/ConnectIphone";
+import { ConnectPhone } from "@/components/ConnectPhone";
 import { PageHeader } from "@/components/PageHeader";
 import { errorMessage, noticeMessage, param } from "@/lib/accounts/messages";
 import { PASSWORD_MIN_LENGTH } from "@/lib/accounts/password";
@@ -17,6 +17,7 @@ import { orgForSession } from "@/lib/business/staff";
 import { signupsOpen, viewerMode } from "@/lib/mode";
 import { oauthConfig } from "@/lib/oauth/config";
 import { listConnectedApps } from "@/lib/oauth/store";
+import { getPlatforms } from "@/lib/queries";
 import { currentSession } from "@/lib/viewer";
 
 // The signed-in person's own account (accounts mode only): connect an iPhone
@@ -35,16 +36,20 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
   const session = await currentSession();
   if (!session) redirect("/login?next=%2Faccount");
   const search = await searchParams;
-  const returnToApp = /iPhone|iPad|iPod/.test((await headers()).get("user-agent") ?? "");
+  const agent = (await headers()).get("user-agent") ?? "";
   if (session.demo) return <DemoAccount error={errorMessage(param(search.error))} />;
   const timeZone = await reportingTimeZone(session.userId);
   // An account made for a business holds no health data and pairs no iPhone.
   const businessOnly = (await orgForSession(session).catch(() => null))?.businessOnly ?? false;
-  const [sessions, devices, assistants] = await Promise.all([
+  const [platforms, sessions, devices, assistants] = await Promise.all([
+    getPlatforms(session.userId),
     listSessions(session.accountId, session.id),
     myDevices(session.id),
     listConnectedApps(session.accountId),
   ]);
+  // Someone with only an iPhone reads nothing here about Android.
+  const onAndroid = /Android/.test(agent);
+  const phone = onAndroid ? "android" : platforms.android && !/iPhone|iPad|iPod/.test(agent) ? "any" : "iphone";
   // Listed while OAuth is on, and afterwards for as long as any grant is left.
   const showAssistants = oauthConfig() !== null || assistants.length > 0;
   const error = errorMessage(param(search.error));
@@ -68,15 +73,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
       {businessOnly && <p style={{ margin: "0 0 20px" }}><Link href="/business/home" style={{ textDecoration: "underline" }}>Back to your business</Link></p>}
 
       {!businessOnly && <section className="rise" style={{ marginTop: 8 }}>
-        <div className="eyebrow" style={{ marginBottom: 12 }}>Your iPhones</div>
-        <ConnectIphone returnToApp={returnToApp} />
+        <div className="eyebrow" style={{ marginBottom: 12 }}>{phone === "iphone" ? "Your iPhones" : "Your phones"}</div>
+        <ConnectPhone phone={phone} returnToApp={onAndroid || /iPhone|iPad|iPod/.test(agent)} />
         {devices.length > 0 && (
           <div className="panel" style={{ maxWidth: 720, marginTop: 14 }}>
             {devices.map((d) => (
               <div key={d.id} className="session-row">
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 550 }}>
-                    {d.name || "iPhone"} <span className="mono" style={{ color: "var(--muted)", fontSize: 12 }}>{d.prefix}…</span>
+                    {d.name || (phone === "iphone" ? "iPhone" : "Phone")} <span className="mono" style={{ color: "var(--muted)", fontSize: 12 }}>{d.prefix}…</span>
                     {!d.active && <span className="chip" style={{ marginLeft: 8 }}>Disconnected</span>}
                   </div>
                   <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 3 }}>
@@ -96,7 +101,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
         )}
       </section>}
 
-      {!businessOnly && <ReportingTimeZone timeZone={timeZone} />}
+      {!businessOnly && <ReportingTimeZone timeZone={timeZone} phone={phone === "iphone" ? "iPhone" : "phone"} />}
 
       {showAssistants && (
         <section className="rise" style={{ marginTop: 28 }}>
@@ -199,7 +204,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
           <div className="eyebrow" style={{ marginBottom: 12 }}>Delete account</div>
           <form method="post" action="/api/auth/delete-account" className="panel" style={{ padding: 20, maxWidth: 560 }}>
             <p style={{ margin: "0 0 12px", fontSize: 14, lineHeight: 1.5 }}>
-              Requesting deletion disables your account, signs you out everywhere and disconnects your iPhones at once.
+              Requesting deletion disables your account, signs you out everywhere and disconnects your {phone === "iphone" ? "iPhones" : "phones"} at once.
               It then permanently removes your account and health records from this database. If removal is interrupted,
               it retries automatically. You receive a private link to check completion. Export anything you want to keep
               from the PulsHealth app first.

@@ -18,6 +18,9 @@
 // WEB_APP_ID is the same for PulsHealth itself: data requests (/collect/) open in
 // it, and so do invitations until PulsHealth Share is there.
 //
+// WEB_ANDROID_CERT_SHA256, the SHA-256 fingerprint of Google Play's app signing key
+// (several with commas), does that for PulsHealth on Android.
+//
 // Anything missing leaves it off and says so at startup (instrumentation.ts).
 
 import { APP_STORE_URL, publicBase } from "../accounts/mail";
@@ -87,6 +90,21 @@ export function appLinks(env: Env = process.env): { appIDs: string[]; components
   return links;
 }
 
+export const ASSET_LINKS_PATH = "/.well-known/assetlinks.json";
+/**
+ * The same for Android, or null. It names only the app: which links that opens
+ * is in the app itself (/join/ and /collect/), and invitations open it too,
+ * since PulsHealth Share is only on iPhone.
+ */
+export function assetLinks(env: Env = process.env): object[] | null {
+  const prints = (env.WEB_ANDROID_CERT_SHA256 ?? "").split(",").map((print) => print.trim().toUpperCase());
+  if (viewerMode(env) !== "accounts" || !prints.every((print) => /^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/.test(print))) return null;
+  return [{
+    relation: ["delegate_permission/common.handle_all_urls"],
+    target: { namespace: "android_app", package_name: "com.pulshealth.app", sha256_cert_fingerprints: prints },
+  }];
+}
+
 /** The configuration, for code only reachable while the feature is on. */
 export function requireBusiness(): BusinessConfig {
   const config = businessConfig();
@@ -99,6 +117,7 @@ export function isPublicBusinessPath(pathname: string): boolean {
   return (
     ["/business", "/business/waitlist", "/business/terms", "/business/data-agreement", "/business/docs", "/business/link", "/business/contact", "/api/business/waitlist", "/api/business/contact"].includes(pathname) ||
     pathname === APP_LINKS_PATH ||
+    pathname === ASSET_LINKS_PATH ||
     /^\/(join|fix)\/[A-Za-z0-9-]{4,40}$/.test(pathname) ||
     /^\/business\/notice\/[0-9a-f-]{36}$/.test(pathname)
   );

@@ -35,6 +35,10 @@ text.
 "the sender" mean the PulsHealth client; "the reference server" means
 `server/ingest`.
 
+Data from Android and other platforms takes a path of its own, `POST /v1/records`:
+see [`records.md`](records.md). Nothing in this document applies to it unless it
+says so.
+
 ## Contents
 
 1. [Overview](#1-overview)
@@ -772,7 +776,7 @@ signal, and `features` in the capabilities body is the explicit one).
 ### 9.1 `GET /v1/capabilities`
 
 ```json
-{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents"],"server":"puls-ingest","version":"3f9c2a1"}
+{"protocolVersions":[1],"features":["batches","stats","digest","uuids","aggregates","activitySummaries","routes","series","profile","surveys","surveyEvents","records","recordAggregates","recordProfile"],"server":"puls-ingest","version":"3f9c2a1"}
 ```
 
 | Field | Meaning |

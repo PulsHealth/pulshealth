@@ -31,6 +31,12 @@ for a local stdio client or development.
 | `get_sleep(start_date, end_date)` | One row per night — asleep, in bed and stage minutes — dated by the day of waking. |
 | `get_samples(type, start_date, end_date, limit?, offset?)` | Individual records of one type, raw and undeduplicated. At most 31 days. |
 | `get_state_of_mind(start_date, end_date)` | Logged moods: valence, classification, labels, associations. |
+| `list_android_data` | Android (Health Connect): which metrics exist, their units, first and newest reading. |
+| `get_android_daily(metrics, start_date, end_date)` | Android: one value per calendar day. Up to 10 metrics and 366 days per call. |
+| `get_android_sleep(start_date, end_date)` | Android: one row per night with its stages. |
+| `list_android_workouts(start_date, end_date, limit?, offset?)` | Android: workouts with distance, calories and heart rate, newest first. |
+| `get_android_workout(uuid)` | Android: one workout with everything measured during it. |
+| `get_android_readings(metric, start_date, end_date, limit?, offset?)` | Android: single readings of one metric, not deduplicated. Up to 31 days per call. |
 
 Resources: `pulshealth://guide` (the embedded [`guide.md`](guide.md), written
 for the model: data model, units, the iPhone + Watch double-counting rule,
