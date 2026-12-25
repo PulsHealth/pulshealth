@@ -28,6 +28,9 @@ riskier. The description and the privacy policy say where the data goes.
 | Fitness info | Yes | No | Yes | App functionality | Steps, workouts and other activity |
 | Precise location | Yes | No | Yes | App functionality | Maps of past workouts, if the person allows them |
 | User IDs | Yes | No | Yes | App functionality | The user ID from the server's pairing code |
+| Name | Yes | No | Yes | App functionality | Only if typed into Profile and switched on for a server |
+| Email address | Yes | No | Yes | App functionality | The same |
+| Other info | Yes | No | Yes | App functionality | Date of birth and biological sex, the same |
 | Device or other IDs | Yes | No | Yes | App functionality | A random ID the app makes for itself |
 
 Everything else: not collected. None is "processed ephemerally". Optional is right
@@ -35,8 +38,13 @@ because Explore and Export work without a server. "Shared: No" rests on Google's
 exception for a transfer the person starts themselves after a clear in-app
 explanation, so that explanation has to be in the app.
 
-Check on the final build: whether the profile (name, email, date of birth) is
-sent. If so, add Name, Email address and Other info.
+The profile and the summaries people can sync come with #578; check both on the
+final build. Summaries are Health info or Fitness info, like the readings.
+
+Not collected, so not declared: **photos and videos**, because the camera picture of
+a QR code is read on the phone and neither kept nor sent; **diagnostics**, because
+the activity report leaves the phone only when the person shares it to someone they
+pick, and holds times, counts and errors.
 
 ## The screen before Health Connect's question
 

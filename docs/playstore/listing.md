@@ -23,7 +23,7 @@ Sync & Export Your Health Data
 
 ## Full description
 
-Limit 4000, used 1391.
+Limit 4000, used 1420.
 
 ```
 Export your Health Connect data in a few taps and keep it synced to the database you choose.
@@ -32,7 +32,7 @@ EASY EXPORT
 Choose measurements and dates, then export CSV, JSON or JSONL. Open the file in Excel, Google Sheets or Python, or attach it to an AI chat. No account or database needed.
 
 AUTOMATIC DATABASE SYNC
-Connect a database and PulsHealth keeps your data flowing in the background as Health Connect records it. Raw readings, with daily totals. Sync to your own server or any compatible receiver.
+Connect a database and PulsHealth keeps your data flowing in the background as Health Connect records it. Raw readings, or hourly, daily, weekly and monthly summaries. Sync to your own server or any compatible receiver.
 
 WHAT SYNC MAKES POSSIBLE
 • Ask ChatGPT, Claude and other AI assistants about your real data, through your database
@@ -58,7 +58,6 @@ Privacy: https://pulshealth.com/privacy/
 |---|---|---|
 | Apple Health | Health Connect | Android's own store of health data |
 | Excel, Numbers, Google Sheets | Excel, Google Sheets | Numbers doesn't exist on Android |
-| Raw readings, or hourly, daily, weekly and monthly summaries | Raw readings, with daily totals | What Android syncs. An export can have all of those summaries |
 | More than 170 types | More than 30 types | 32 types in the first version. Recount on the final build |
 | See how far back each goes | See when each was last recorded | What Android's Explore shows |
 | Free and Pro | Left out | Nothing is sold at first, and Google wants no prices or "free for now" in a listing |

@@ -548,9 +548,9 @@ own.
 PulsHealth for Android reads **Health Connect**, the place on your phone where
 health and fitness apps save their data. This section says what the Android app
 does. Where another section mentions Apple Health, an Apple Account, iOS or the
-Keychain, it is about the iPhone app. The sections on the camera, businesses, the
-PulsHealth account and database, and PulsHealth Share do not apply to the
-Android app: it does not offer them.
+Keychain, it is about the iPhone app. The sections on businesses, the PulsHealth
+account and database, and PulsHealth Share do not apply to the Android app: it
+does not offer them.
 
 **What it reads, and what for.** Only the types you choose and allow, to show
 them to you in Explore, to write the files you export, and to sync them to a
@@ -576,11 +576,17 @@ decisions about credit, insurance or work. The app has no advertising, analytics
 or tracking, and no account with us. Connections to a server are encrypted with
 HTTPS.
 
-An upload holds the records you chose, with their times, the app and the kind of
-device that recorded them, Health Connect's ID for each record, a workout's map if
-you allowed it, your phone's time zone, the app's version, the user ID that belongs
-to your server, and a random ID the app made for itself. That ID is not your
+An upload holds the records you chose, or summaries of them that you chose, such as
+a day's average heart rate. Records come with their times, the app and the kind of
+device that recorded them, Health Connect's ID for each record, and a workout's map if
+you allowed it. An upload also names your phone's time zone, the app's version, the
+user ID that belongs to your server, and a random ID the app made for itself. That ID is not your
 advertising ID or a hardware number.
+
+**Your profile is optional.** You can type in a name, an email address, a date of
+birth and a biological sex. They stay on your phone until you switch on a server
+that should get them; that is off for every server at first. Switching it off again
+stops sending them, and the server keeps what it has.
 
 Whoever runs the server holds what it receives, under their own policies. If you
 run it, that is you: see
@@ -588,7 +594,8 @@ run it, that is you: see
 
 **What stays on your phone.** Your connection, with its token encrypted by a key in
 the Android Keystore; which types you chose and from which day; how far syncing
-got; when it ran and how many records it sent; the IDs of workouts whose map was
+got, for each type and summary; when it ran, how many records it sent and what went
+wrong; your reminder settings; your profile, if you typed one in; the IDs of workouts whose map was
 not sent; and, for each copy you sent once through a link, the server, the user ID
 in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
 reading. An export is written to the app's private temporary storage. It is deleted
@@ -602,12 +609,23 @@ for that one export; CSV holds the model only if you ask for it. Workout maps ar
 included only if you switch them on. The files hold no name, user ID or ID of
 this phone.
 
+**Camera.** Used only to scan a QR code, while that page is open. The picture is read
+on your phone and is neither kept nor sent. You can paste a link or type instead.
+
+**Notifications.** Used only to remind you when a server stops getting data, if you
+allow it. The app sets them itself, on your phone. They name the server and a day,
+never a type of data.
+
+**Activity report.** You can share a report of recent syncs with anyone you pick. It
+holds times, counts and errors, and no readings, addresses or tokens.
+
 **Changing and deleting.**
 
 - Take access away at any time in Android's settings, under Health Connect. The
   app then stops reading those types.
 - When you correct or delete a record in Health Connect, the next sync corrects or
-  deletes it on your server too.
+  deletes it on your server too. Summaries you sync are worked out again as well,
+  those more than a week old within about a month.
 - Disconnecting a server stops sending and removes the connection from your phone.
   What the server already has stays there until you, or whoever runs it, deletes
   it.

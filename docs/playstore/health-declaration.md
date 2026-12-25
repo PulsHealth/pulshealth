@@ -10,7 +10,9 @@ Two rules when editing:
 
 Checked on 2026-12-25 against the store build of #564: the same 32 types plus the
 three access permissions. Its other permissions are `INTERNET`, `WAKE_LOCK`,
-`ACCESS_NETWORK_STATE` and `RECEIVE_BOOT_COMPLETED`, none of which needs a form.
+`ACCESS_NETWORK_STATE` and `RECEIVE_BOOT_COMPLETED`, and with #578
+`POST_NOTIFICATIONS` (reminders when data stops, asked only for them) and `CAMERA`
+(scanning a QR code, only while that page is open). None of these needs a form.
 Check again on the build that is uploaded.
 
 ## Health features to tick
