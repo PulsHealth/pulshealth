@@ -581,6 +581,8 @@ def step_aggregates() -> None:
     tap("Settings")
     tap("Profile")
     tap("Name")
+    # Keys sent before the field has the focus are lost.
+    time.sleep(3)
     shell("input text Alex")
     shell("input keyevent KEYCODE_BACK")
     tap(r"10\.0\.2\.2|Home")
