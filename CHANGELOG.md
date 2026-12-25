@@ -34,7 +34,7 @@ version. This means the basic v1 upload format is accepted, not that every new a
 feature is available on an older server. Features that need both sides say so
 here; entries under **Unreleased** are not published image releases.
 
-| App ↓ / Server → | 0.1.x | 0.2.x | 0.3.x | 0.4.x |
+| App ↓ / Server → | 0.1.x | 0.2.x | 0.3.x | 0.4.x, 0.5.x |
 |---|---|---|---|---|
 | 1.4 | syncs | syncs; per-device tokens work (the app just sends the token) | syncs | syncs |
 | 1.5, 1.6 | syncs; pairing links and QR codes | syncs | syncs; the viewer's "Connect this iPhone" code pairs through a link or the camera | syncs |
@@ -49,6 +49,28 @@ batches it cannot read with 400, which the app does not retry, so syncing
 pauses (nothing is lost) until the server is updated.
 
 ## Unreleased
+
+## [0.5.0] - 2026-12-25
+
+**Upgrading:** take `make backup`, check out `v0.5.0`, set
+`PULS_VERSION=0.5.0`, then `make pull up`.
+
+Nothing new is required in `.env`, no stored reading changes, and phones, device
+tokens, sign-ins and connected assistants carry on. The one schema file,
+`055_heart_rate_by_time.sql`, only replaces a view. From 0.3 or earlier, read
+the [0.4.0 notes](#040---2026-12-24) too: they apply to you as well.
+
+- **Past average heart rates can go down.** On days without a daily average from
+  the phone, a day with a workout used to read far too high. Only that number is
+  corrected; see Fixed.
+- **A script that reads the MCP tools' JSON** may need a change; see Changed. The
+  product API only gains fields and endpoints.
+- **New images on 0.4.0's files work**, so an install that follows `latest` keeps
+  running. The API and Grafana show the corrected heart rate, and
+  `make connect-ai` exists, once the checkout is updated.
+- **Going back:** set `PULS_VERSION=0.4.0` and run `make up`, but stay on the
+  `v0.5.0` checkout: with 0.4.0's files, `migrate` stops at the schema file it
+  does not know. Returning to those files as well means restoring the backup.
 
 ### Added
 
@@ -73,10 +95,11 @@ pauses (nothing is lost) until the server is updated.
   Types can be named plainly ("steps"). For a script that reads the MCP
   tools' JSON: daily and sleep ranges over 92 days come back by week unless
   `group_by` is `day`, days without a value are named in the summary instead
-  of listed as null, `get_samples` has no `uuid`, and its default page is 200
-  (`get_workout_series`: 150 points).
+  of listed as null, `get_samples` has no `uuid`, gives `end` only where it
+  differs from `start`, and its default page is 200 (`get_workout_series`: 150
+  points), and `get_sleep` leaves out `in_bed_min` when nothing recorded it.
 - The MCP server keeps no sessions, so restarting or updating it no longer
-  disconnects assistants. `GET` and `DELETE /mcp` answer 405. Neither MCP change touches the database.
+  disconnects assistants. `GET` and `DELETE /mcp` answer 405.
 
 ### Fixed
 
@@ -86,7 +109,10 @@ pauses (nothing is lost) until the server is updated.
   the phone sent no daily average of its own. It counted readings, and a watch
   takes most of them in the workout; it now averages the day's hours.
   `055_heart_rate_by_time.sql` replaces the `metric_daily` view and changes no
-  stored data.
+  stored data. The viewer's charts count the same way.
+- The viewer's **elevation gain** counts slow climbs, and uses the watch's own
+  figure when the workout has one. It used to skip any step under a meter, which
+  on a gentle hill is most of them.
 - The product API's daily totals and summary no longer time out on a long
   history. Postgres spent most of a minute compiling the query (JIT) before
   running it for half a second; the API now turns JIT off for its connections,
