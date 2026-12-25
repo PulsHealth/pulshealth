@@ -84,6 +84,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
                 server INTEGER NOT NULL REFERENCES server ON DELETE CASCADE, type TEXT NOT NULL,
                 changes_token TEXT, read_back_to INTEGER, history_complete INTEGER NOT NULL, history_from INTEGER,
                 had_history_access INTEGER NOT NULL, records_sent INTEGER NOT NULL,
+                compare_before INTEGER,
                 PRIMARY KEY (server, type)) WITHOUT ROWID""",
         )
         DatabaseDayTotals.create(db)
@@ -210,7 +211,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
         override suspend fun progress(type: String) = withContext(Dispatchers.IO) {
             readableDatabase.first(
                 """SELECT changes_token, read_back_to, history_complete, had_history_access, records_sent,
-                          history_from
+                          history_from, compare_before
                    FROM progress WHERE server = ? AND type = ?""",
                 server, type,
             ) {
@@ -221,6 +222,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
                     historyFrom = if (isNull(5)) null else getLong(5),
                     hadHistoryAccess = getInt(3) == 1,
                     recordsSent = getLong(4),
+                    compareBefore = if (isNull(6)) null else getLong(6),
                 )
             } ?: TypeProgress()
         }
@@ -233,11 +235,11 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
         ) = withContext(Dispatchers.IO) {
             writableDatabase.transaction {
                 execSQL(
-                    "INSERT OR REPLACE INTO progress VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT OR REPLACE INTO progress VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     arrayOf<Any?>(
                         server, type, progress.changesToken, progress.readBackTo,
                         if (progress.historyComplete) 1 else 0, progress.historyFrom, if (progress.hadHistoryAccess) 1 else 0,
-                        progress.recordsSent,
+                        progress.recordsSent, progress.compareBefore,
                     ),
                 )
                 routesSettled.forEach { settle(it) }

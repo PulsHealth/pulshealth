@@ -173,6 +173,7 @@ class SyncEngine(
             if (from != progress.historyFrom) moveStart()
             followChanges()
             if (!progress.historyComplete) readHistory()
+            if (progress.compareBefore != null) deleteLeftOvers()
             RecordType.named(type)?.totalField?.let { sendTotals(it.name) }
         }
 
@@ -188,6 +189,7 @@ class SyncEngine(
                 progress.copy(
                     historyFrom = from,
                     historyComplete = progress.historyComplete && !earlier,
+                    compareBefore = if (earlier) comparisonEnd() else progress.compareBefore,
                     readBackTo = progress.readBackTo?.let { maxOf(it, from ?: it) },
                 ),
             )
@@ -200,6 +202,7 @@ class SyncEngine(
                     changesToken = source.changesToken(type),
                     hadHistoryAccess = access.history,
                     recordsSent = progress.recordsSent,
+                    compareBefore = if (progress.recordsSent > 0) comparisonEnd() else null,
                 ),
             )
         }
@@ -235,6 +238,48 @@ class SyncEngine(
                     it.copy(readBackTo = oldest ?: it.readBackTo, historyComplete = pageToken == null)
                 }
             } while (pageToken != null)
+        }
+
+        /** Records can start in the future, by a wrong clock. A year is enough for those. */
+        private fun comparisonEnd() = now().plusYears(1).toInstant().toEpochMilli()
+
+        /**
+         * Finds what was deleted while changes were not followed: records that
+         * the server has from this phone and Health Connect no longer has.
+         *
+         * Each is looked up by its ID before it is deleted, because "not in the
+         * list" can also mean edited, or not readable. Nothing older than the
+         * oldest record on the phone is touched: Android can be set to delete old
+         * data by itself, and that must not empty the server unseen.
+         */
+        private suspend fun deleteLeftOvers() {
+            val oldest = progress.readBackTo ?: Long.MAX_VALUE
+            var length = COMPARED_AT_ONCE
+            while (true) {
+                val end = progress.compareBefore ?: return
+                if (end <= oldest) return save(progress.copy(compareBefore = null))
+                val start = maxOf(oldest, end - length)
+                val left = try {
+                    server.recordIDs(type, start, end).toMutableSet()
+                } catch (e: ServerException) {
+                    // More than it lists at once.
+                    if (!e.onlyThisUpload || length <= SHORTEST_COMPARED) throw e
+                    length /= 2
+                    continue
+                }
+                var pageToken: String? = null
+                while (left.isNotEmpty()) {
+                    val page = source.history(type, end, pageToken, start)
+                    page.records.forEach { left -= it.record.id }
+                    pageToken = page.nextPageToken ?: break
+                }
+                for (some in left.chunked(LOOKED_UP_AT_ONCE)) {
+                    val gone = some.filter { source.isGone(type, it) }
+                    if (type !in source.access().types) return
+                    send(emptyList(), gone) { it }
+                }
+                save(progress.copy(compareBefore = start))
+            }
         }
 
         /** Uploads one page and, once all of it is confirmed, saves [advance]. */
@@ -320,5 +365,11 @@ class SyncEngine(
         /** Without access to older data Health Connect shows at least this much. */
         private const val READABLE_DAYS = 29L
         private const val TOTALS_AT_ONCE = 366L
+
+        private const val DAY = 86_400_000L
+        /** The longest the server lists (`docs/protocol/records.md` 6.1). */
+        private const val COMPARED_AT_ONCE = 35 * DAY
+        private const val SHORTEST_COMPARED = DAY / 24
+        private const val LOOKED_UP_AT_ONCE = 100
     }
 }
