@@ -19,7 +19,12 @@ emulator=$!
 for _ in $(seq 150); do
   kill -0 "$emulator" 2> /dev/null || break
   booted=$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2> /dev/null || true)
-  [ "$booted" = 1 ] && exit 0
+  if [ "$booted" = 1 ]; then
+    # A slow machine makes Android ask whether to close its own System UI, over
+    # whatever the test wants to see.
+    "$ANDROID_HOME/platform-tools/adb" shell settings put global hide_error_dialogs 1
+    exit 0
+  fi
   sleep 2
 done
 tail -50 /tmp/emulator.log
