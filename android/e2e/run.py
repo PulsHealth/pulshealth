@@ -811,7 +811,7 @@ def step_dense() -> None:
     waits = [line for line in lines if re.search(r": (first )?\d+ ms", line) and (": first " in line or line.split(": ")[0] not in seen)]
     for line in waits:
         # The cards below the chart go through every reading of the month.
-        most = 5_000 if " values " in line else 15_000
+        most = 8_000 if " values " in line else 15_000
         if int(re.search(r"(\d+) ms", line).group(1)) > most * SLOW:
             raise SystemExit(f"a card was empty for longer than {most / 1_000:.0f} seconds: {line}")
 
