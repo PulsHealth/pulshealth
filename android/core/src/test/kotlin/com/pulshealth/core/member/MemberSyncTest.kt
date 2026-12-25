@@ -416,6 +416,10 @@ class MemberSyncTest {
 
     @Test
     fun `links to join, and only PulsHealth's`() {
+        assertTrue(InvitationLink.isFix("puls://fix?code=7KQ2M4XY7KQ2M4XY"))
+        assertTrue(InvitationLink.isFix("https://app.pulshealth.com/fix/7KQ2M4XY7KQ2M4XY"))
+        assertFalse(InvitationLink.isFix("https://example.com/fix/7KQ2M4XY7KQ2M4XY"))
+        assertFalse(InvitationLink.isOne("puls://fix?code=7KQ2M4XY7KQ2M4XY"))
         val link = InvitationLink("app.pulshealth.com", "7KQ2M4XY")
         assertEquals(link, InvitationLink.parse(" https://app.pulshealth.com/join/7kq2-m4xy "))
         assertEquals(link, InvitationLink.parse("puls://join?code=7KQ2M4XY&host=app.pulshealth.com"))

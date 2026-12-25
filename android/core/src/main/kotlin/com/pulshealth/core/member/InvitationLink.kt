@@ -27,6 +27,21 @@ data class InvitationLink(val host: String, val code: String) {
             true
         }
 
+        /**
+         * Whether [text] comes from the page a business sends to someone whose data
+         * stopped arriving. Its code is the page's own.
+         */
+        fun isFix(text: String): Boolean {
+            val uri = runCatching { URI(text.trim()) }.getOrNull() ?: return false
+            val host = uri.host?.lowercase() ?: return false
+            return when (uri.scheme?.lowercase()) {
+                "puls", "pulsshare" -> host == "fix"
+                "https" -> uri.port < 0 && uri.userInfo == null && trusts(host, false) &&
+                    uri.path.split('/').filter { it.isNotEmpty() }.let { it.size == 2 && it[0] == "fix" }
+                else -> false
+            }
+        }
+
         /** Null when [text] is something else. [local] also trusts a server on this network, for trying things out. */
         fun parse(text: String, local: Boolean = false): InvitationLink? {
             val uri = runCatching { URI(text.trim()) }.getOrNull() ?: return null

@@ -36,6 +36,7 @@
     <string name="join_name">Name</string>
     <string name="join_name_or_email">Name or email</string>
     <string name="join_failed">You haven’t joined yet. Try again.</string>
+    <string name="join_other">This phone already joined as someone else. Leave first, then open the link again.</string>
     <string name="join_changed">The invitation changed. Read it again.</string>
     <string name="join_notice">%1$s’s privacy notice</string>
     <string name="join_details_straight">The items you chose go straight from this phone to %1$s’s server, %2$s. PulsHealth never receives your readings.</string>

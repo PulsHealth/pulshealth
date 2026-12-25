@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import com.pulshealth.app.connections.pageToFix
 import com.pulshealth.app.connections.ConnectForm
 import com.pulshealth.app.connections.ConnectionsScreen
 import com.pulshealth.app.connections.FILE_REQUEST
@@ -246,6 +247,16 @@ class RequestsPicturesTest(private val look: String) {
 
     private fun member(name: String, state: SyncState, member: MemberState) =
         picture(name) { MemberPage(state, member, problem = false, {}, {}, {}, {}, {}) }
+
+    @Test
+    fun `a business's link for missing data opens what needs access`() {
+        val onlySleep = member { it.copy(connection = it.connection.copy(selection = listOf("HKCategoryTypeIdentifierSleepAnalysis"))) }
+        val members = listOf(onlySleep.copy(id = 3), member())
+        val withoutWorkouts = access.copy(types = access.types - "ExerciseSessionRecord")
+        assertEquals("connections/member/7", pageToFix(SyncState(loaded = true, access = withoutWorkouts, members = members)))
+        assertEquals("connections/member/3", pageToFix(SyncState(loaded = true, access = access, members = members)))
+        assertEquals(Tab.CONNECTIONS.home, pageToFix(SyncState(loaded = true, access = access)))
+    }
 
     @Test fun connected() = member("54-business", SyncState(loaded = true, access = access), member())
     @Test fun withoutAccess() = member(

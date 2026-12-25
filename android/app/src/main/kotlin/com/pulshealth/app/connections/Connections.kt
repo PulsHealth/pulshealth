@@ -79,6 +79,13 @@ private const val HISTORY = "connections/history"
 
 private fun String.of(id: Long) = replace("{id}", "$id")
 
+/** Where a business's link for missing data leads: the first connection with something to fix, or else the first. */
+internal fun pageToFix(state: SyncState): String {
+    val going = state.members.filter { !it.membership.isOver }
+    val first = going.find { member -> member.membership.types.any { it.wire !in state.access.types } } ?: going.firstOrNull()
+    return first?.let { MEMBER.of(it.id) } ?: Tab.CONNECTIONS.home
+}
+
 /** The page of one server. */
 fun serverPage(id: Long) = SERVER.of(id)
 

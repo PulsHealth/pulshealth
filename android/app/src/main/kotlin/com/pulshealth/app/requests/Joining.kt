@@ -141,7 +141,7 @@ class Joining(private val app: PulsHealthApp, private val link: InvitationLink) 
 
     private fun explain(e: Exception, otherwise: Int): Problem = when (e) {
         is CancellationException -> throw e
-        is MemberRefusal -> Problem(e.message?.ifEmpty { null }, otherwise)
+        is MemberRefusal -> if (e.code == "already_joined") Problem(null, R.string.join_other) else Problem(e.message?.ifEmpty { null }, otherwise)
         is ServerException -> Problem(null, if (e.problem == ServerException.Problem.NEEDS_UPDATE) R.string.join_update else otherwise)
         else -> throw e
     }

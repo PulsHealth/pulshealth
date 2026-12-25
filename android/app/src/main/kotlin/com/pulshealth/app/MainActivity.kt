@@ -71,6 +71,13 @@ class MainActivity : ComponentActivity() {
                     app.mainScope.launch { app.account.finish(link) }
                     return
                 }
+                if (InvitationLink.isFix(link)) {
+                    app.mainScope.launch {
+                        app.sync.refresh()
+                        page = form.open(app, link)
+                    }
+                    return seen()
+                }
                 val isRequest = FileRequest.isOne(link) || InvitationLink.isOne(link) || SharedLink.isOne(link)
                 // A page that shows what is wrong with it.
                 page = form.open(app, link) ?: if (isRequest) SHARE else YOUR_SERVER

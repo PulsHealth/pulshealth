@@ -54,6 +54,7 @@
                 <data android:host="once" />
                 <data android:host="request" />
                 <data android:host="join" />
+                <data android:host="fix" />
                 <data android:host="collection" />
                 <data android:host="account" />
             </intent-filter>

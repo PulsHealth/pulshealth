@@ -107,10 +107,11 @@ class ConnectForm : ViewModel() {
      * form; the other two are reviewed first, whichever way they came.
      */
     fun open(app: PulsHealthApp, text: String): String? =
-        openRequest(app, Link.addresses(text).find { InvitationLink.isOne(it) || FileRequest.isOne(it) || SharedLink.isOne(it) } ?: text)
+        openRequest(app, Link.addresses(text).find { InvitationLink.isFix(it) || InvitationLink.isOne(it) || FileRequest.isOne(it) || SharedLink.isOne(it) } ?: text)
 
     private fun openRequest(app: PulsHealthApp, text: String): String? =
         when {
+            InvitationLink.isFix(text) -> pageToFix(app.sync.state.value)
             InvitationLink.isOne(text) -> openInvitation(app, text)
             FileRequest.isOne(text) -> openFileRequest(app, text)
             SharedLink.isOne(text) -> openSharing(app, text)
