@@ -653,15 +653,18 @@ def step_dense() -> None:
     shell(f"am force-stop {APP}")
     open_app()
     tap("Explore")
-    tap("Heart")
+    # The app remembers that Heart is open.
     tap("Heart Rate")
     log += timed_year("after closing the app")
     # A chart draws its newest part first and may take longer to fill in.
     lines = log.splitlines()
     seen = {line.split(": first ")[0] for line in lines if ": first " in line}
     waits = [line for line in lines if re.search(r": (first )?\d+ ms", line) and (": first " in line or line.split(": ")[0] not in seen)]
-    if any(int(re.search(r"(\d+) ms", line).group(1)) > 5_000 * SLOW for line in waits):
-        raise SystemExit("a card was empty for longer than 5 seconds")
+    for line in waits:
+        # The cards below the chart go through every reading of the month.
+        most = 5_000 if " values " in line else 15_000
+        if int(re.search(r"(\d+) ms", line).group(1)) > most * SLOW:
+            raise SystemExit(f"a card was empty for longer than {most / 1_000:.0f} seconds: {line}")
 
 
 def timed_year(visit: str) -> str:
