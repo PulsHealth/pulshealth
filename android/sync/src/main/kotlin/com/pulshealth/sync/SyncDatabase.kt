@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.pulshealth.core.PairingCode
+import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncStore
 import com.pulshealth.core.TypeProgress
 import java.util.UUID
@@ -13,7 +14,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** A server this phone sends to. Its token stays in the database, encrypted. */
-data class Server(val id: Long, val url: String, val userID: String)
+data class Server(
+    val id: Long,
+    val url: String,
+    val userID: String,
+    /** What the person calls it, or null for its address. */
+    val name: String?,
+    /** What it gets, whether or not Android allows reading all of it. */
+    val types: Set<RecordType>,
+    /** Nothing is sent to it, whatever starts a sync. */
+    val paused: Boolean,
+)
 
 /** One run, for the person to see what happened while the app was closed. */
 data class RunEntry(
@@ -33,6 +44,8 @@ data class RunEntry(
  * bookmarks, dates, counts, and the IDs of workouts whose map is still to come.
  */
 class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null, 1) {
+    private val offered by lazy { HealthConnectSource.offered(context) }
+
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
         db.enableWriteAheadLogging()
@@ -44,7 +57,8 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
         db.execSQL(
             """CREATE TABLE server (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT NOT NULL, user_id TEXT NOT NULL,
-                token BLOB NOT NULL, UNIQUE (url, user_id))""",
+                token BLOB NOT NULL, name TEXT, types TEXT NOT NULL, paused INTEGER NOT NULL DEFAULT 0,
+                UNIQUE (url, user_id))""",
         )
         db.execSQL(
             """CREATE TABLE progress (
@@ -71,21 +85,45 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
     /** Made at the first start, and never backed up, so a new phone has its own. */
     fun deviceID(): String = readableDatabase.first("SELECT id FROM device") { getString(0) }!!
 
-    fun server(): Server? = readableDatabase.first("SELECT id, url, user_id FROM server ORDER BY id LIMIT 1") {
-        Server(getLong(0), getString(1), getString(2))
-    }
+    fun servers(): List<Server> =
+        readableDatabase.all("SELECT id, url, user_id, name, types, paused FROM server ORDER BY id") {
+            val names = getString(4).split(',')
+            Server(
+                getLong(0), getString(1), getString(2), getString(3),
+                offered.filterTo(LinkedHashSet()) { it.wire in names }, getInt(5) == 1,
+            )
+        }
 
     fun token(server: Server): String? =
         readableDatabase.first("SELECT token FROM server WHERE id = ?", server.id) { getBlob(0) }?.let(TokenVault::open)
 
-    /** The same address and person again is a new token for the server already there. */
-    fun save(code: PairingCode) = writableDatabase.transaction {
+    /**
+     * Adds a server and returns its ID. The same address and person again is the
+     * server already there: it keeps its progress, and gets the new token and
+     * types and goes on if it was paused.
+     */
+    fun save(code: PairingCode, types: Set<RecordType>): Long {
         val token = TokenVault.seal(code.token)
-        execSQL(
-            """INSERT INTO server (url, user_id, token) VALUES (?, ?, ?)
-               ON CONFLICT (url, user_id) DO UPDATE SET token = excluded.token""",
-            arrayOf(code.serverURL, code.userID, token),
-        )
+        writableDatabase.transaction {
+            execSQL(
+                """INSERT INTO server (url, user_id, token, types) VALUES (?, ?, ?, ?)
+                   ON CONFLICT (url, user_id) DO UPDATE SET
+                       token = excluded.token, types = excluded.types, paused = 0""",
+                arrayOf(code.serverURL, code.userID, token, types.joinToString(",") { it.wire }),
+            )
+        }
+        return readableDatabase.first(
+            "SELECT id FROM server WHERE url = ? AND user_id = ?", code.serverURL, code.userID,
+        ) { getLong(0) }!!
+    }
+
+    /** What the person can change on a server; its address and user stay. */
+    fun update(server: Server) {
+        val values = ContentValues()
+        values.put("name", server.name)
+        values.put("types", server.types.joinToString(",") { it.wire })
+        values.put("paused", server.paused)
+        writableDatabase.update("server", values, "id = ?", arrayOf("${server.id}"))
     }
 
     fun remove(server: Server) {

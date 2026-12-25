@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pulshealth.app.R
 import com.pulshealth.app.ui.Group
-import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.RecordType
 import com.pulshealth.sync.HealthConnectSource
 
@@ -62,20 +61,6 @@ import com.pulshealth.sync.HealthConnectSource
 fun rememberOfferedTypes(): List<RecordType> {
     val context = LocalContext.current
     return remember { HealthConnectSource.offered(context) }
-}
-
-/** A page of its own for choosing types, with quick choices in its menu. */
-@Composable
-fun TypesScreen(
-    title: String,
-    chosen: Set<RecordType>,
-    onChange: (Set<RecordType>) -> Unit,
-    onBack: () -> Unit,
-    types: List<RecordType> = rememberOfferedTypes(),
-    summary: @Composable (RecordType) -> String? = { null },
-    trailing: (@Composable (RecordType) -> Unit)? = null,
-) = Screen(title, onBack, actions = { QuickChoices(types, chosen, onChange) }) {
-    TypePicker(chosen, onChange, types, summary, trailing)
 }
 
 /**

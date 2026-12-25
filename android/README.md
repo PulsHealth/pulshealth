@@ -91,8 +91,13 @@ What to keep when changing it:
   workouts whose map is still to come. Nothing is in Android's backup.
 - **The token is encrypted with a key in the Android Keystore.** If the key is lost
   the person connects again; the token is never kept readable instead.
-- **Plain http is refused outside the local network** by `ServerAddress`. Android's
-  own setting can't express that, so nothing else does.
+- **The store build speaks https only** (`PLAIN_HTTP` in `app/build.gradle.kts`).
+  Test builds may use http on the local network; anywhere else `ServerAddress`
+  refuses it, because Android's own setting can't express that.
+- **Every page asks for Health Connect through `rememberHealthAccess`**, which first
+  shows our own sheet. Google Play requires it.
+- **A pause, a type switched off and a removed server count at once**, also in the
+  middle of a run: `SyncEngine` asks `maySend` before each upload.
 
 Libraries: only Kotlin's and Android's own (JetBrains and Google). No analytics,
 no Play Services, no third party.

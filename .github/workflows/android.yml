@@ -11,9 +11,10 @@ on:
 permissions:
   contents: read
 
+# No run cancels another: the emulator's findings on the last push stay useful
+# while the next one builds.
 concurrency:
-  group: pulshealth-android-${{ github.ref }}
-  cancel-in-progress: true
+  group: pulshealth-android-${{ github.sha }}
 
 jobs:
   build:

@@ -19,7 +19,16 @@ android {
         buildConfig = true
     }
     buildTypes {
+        // The store version speaks https only, also on the home network (Google
+        // Play wants health data encrypted). To allow local http again, set both
+        // to true for release: ServerAddress still refuses it for the internet.
+        debug {
+            buildConfigField("boolean", "PLAIN_HTTP", "true")
+            manifestPlaceholders["plainHttp"] = true
+        }
         release {
+            buildConfigField("boolean", "PLAIN_HTTP", "false")
+            manifestPlaceholders["plainHttp"] = false
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

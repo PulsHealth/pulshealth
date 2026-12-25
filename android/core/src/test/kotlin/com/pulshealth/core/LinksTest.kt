@@ -32,7 +32,7 @@ class LinksTest {
         assertEquals(Failure.SETUP_LINK, failure("puls://pair?url=https%3A%2F%2Fa$rest&types=HKQuantityTypeIdentifierBodyMass"))
         assertEquals(Failure.INCOMPLETE, failure("puls://pair?url=https%3A%2F%2Fa&user=$user"))
         assertEquals(Failure.INCOMPLETE, failure("puls://pair?url=https%3A%2F%2Fa&token=a%0D%0AX-Evil%3A1&user=$user"))
-        assertEquals(Failure.BAD_ADDRESS, failure("puls://pair?url=http%3A%2F%2Fexample.com$rest"))
+        assertEquals(Failure.NOT_ENCRYPTED, failure("puls://pair?url=http%3A%2F%2Fexample.com$rest"))
         assertEquals(Failure.BAD_USER, failure("puls://pair?url=https%3A%2F%2Fa&token=t&user=1-2-3-4-5"))
     }
 
@@ -58,5 +58,14 @@ class LinksTest {
             "https://" to Reason.MALFORMED,
         )
         for ((text, reason) in refused) assertEquals(text, ServerAddress.Result.Invalid(reason), ServerAddress.validate(text))
+    }
+
+    @Test
+    fun `the store version refuses http everywhere`() {
+        assertEquals(
+            ServerAddress.Result.Invalid(Reason.NOT_ENCRYPTED), ServerAddress.validate("http://192.168.1.5:8080", localHttp = false),
+        )
+        val code = "puls://pair?url=http%3A%2F%2F192.168.1.5&token=t&user=5ea4d000-0000-4000-8000-000000000001"
+        assertEquals(PairingCode.Result.Invalid(PairingCode.Failure.NOT_ENCRYPTED), PairingCode.parse(code, localHttp = false))
     }
 }
