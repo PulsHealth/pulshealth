@@ -276,7 +276,7 @@ fun SamplesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
 
 /** The values this server gets, worked out on the phone. Nothing changes until Apply. */
 @Composable
-internal fun ServerAggregatesScreen(app: PulsHealthApp, server: ServerState, onBack: () -> Unit) {
+internal fun ServerAggregatesScreen(app: PulsHealthApp, state: SyncState, server: ServerState, onBack: () -> Unit) {
     val before = server.server.aggregates
     // Kept by name, for when the phone is turned or the app is put aside.
     var keys by rememberSaveable { mutableStateOf(before.map { it.key }) }
@@ -293,7 +293,7 @@ internal fun ServerAggregatesScreen(app: PulsHealthApp, server: ServerState, onB
     ) {
         TextButton(
             {
-                val types = (chosen - before).mapNotNullTo(LinkedHashSet()) { RecordType.named(it.type) }
+                val types = (chosen - before).mapNotNull { RecordType.named(it.type) }.filterTo(LinkedHashSet()) { it.wire !in state.access.types }
                 if (types.isEmpty()) apply() else askAccess(types)
             },
             enabled = chosen != before,
