@@ -65,12 +65,12 @@ class SeederActivity : ComponentActivity() {
     private val actions = linkedMapOf<String, Pair<String, suspend () -> String>>(
         "weights" to ("Add 30 weights" to { addWeights(count = 30, firstDaysAgo = 0) }),
         "old" to ("Add 1,500 weights older than 30 days" to { addWeights(count = 1_500, firstDaysAgo = 40) }),
-        "now" to ("Add a weight from just now" to { addWeightNow() }),
         "runs" to ("Add 3 runs with maps" to { addRuns() }),
         "edit" to ("Edit a weight and a run" to { edit() }),
         "delete" to ("Delete a weight" to { delete() }),
         "dump" to ("Write all records to a file" to { dump() }),
         "auto" to ("Add a weight from 5 years ago" to { addWeights(count = 1, firstDaysAgo = 1_826) }),
+        "now" to ("Add a weight measured now" to { addWeightNow() }),
         "types" to ("Add one record of every type" to { addEveryType() }),
         "sample" to ("Add the sample person's weeks" to { addSample() }),
         "dense" to ("Add a year of heart rate, one a minute" to { addDenseYear() }),
@@ -157,13 +157,20 @@ class SeederActivity : ComponentActivity() {
         return "$count weights"
     }
 
-    /** For what asks only from today on. */
+    /** Another record each time, unlike the others. */
     private suspend fun addWeightNow(): String {
-        val time = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         client.insertRecords(
-            listOf(WeightRecord(time, offset(time), Mass.kilograms(71.3), Metadata.autoRecorded(Device(Device.TYPE_SCALE, "Example", "Scale 1"), "weight-now", 1))),
+            listOf(
+                WeightRecord(
+                    time = now,
+                    zoneOffset = offset(now),
+                    weight = Mass.kilograms(72.5),
+                    metadata = Metadata.manualEntry(),
+                ),
+            ),
         )
-        return "1 weight"
+        return "a weight now"
     }
 
     private fun run(daysAgo: Int, title: String, version: Long = 1): ExerciseSessionRecord {
