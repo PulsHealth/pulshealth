@@ -89,7 +89,7 @@ repository, with the script that makes them from the App Store cards.
 |---|---|---|
 | Icon | 512 × 512 PNG | Drafted |
 | Banner (feature graphic) | 1024 × 500, no transparency | Drafted |
-| Phone screenshots | 1080 × 1920, 2 to 8 | Six drafted |
+| Phone screenshots | 1080 × 1920, 2 to 8 | Seven drafted |
 | Tablet screenshots | 1080 × 1920 or larger, 4 suggested | Only if the app is offered for tablets |
 
 The App Store 2.7 cards, in the same order, with the same words, colors and
@@ -101,6 +101,7 @@ drawings, and the Android app's screens with invented data:
 4. See it all in Grafana. *Self-host with Docker and Postgres.*
 5. Share with your group. *A coach, a team or family. Everyone picks what they share.*
 6. Your health. In every detail. *All your types. Raw data or custom summaries.*
+7. Ask for data with a link. *Pick the types and send it. They see everything first.*
 
 Differences:
 
@@ -109,8 +110,8 @@ Differences:
 - **Phone:** an Android screen with an Android status bar. Google advises
   against phone frames, because they date; that is advice, not a rule, so the
   frame of the App Store cards stays, without any maker's look.
-- **Card 7, "Ask for data with a link", is left out:** the Android app can answer
-  such a request but not make one.
+- **Card 7 needs #579**, which lets the Android app make such a request. Leave the
+  card out if that is not in the released build.
 - Take the screens again from the final build before the submission.
 - **Card 4 shows the "PulsHealth Android" dashboard**, with daily steps where the
   App Store card has resting heart rate. That dashboard is part of the server

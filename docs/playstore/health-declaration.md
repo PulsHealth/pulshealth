@@ -22,14 +22,23 @@ Management, Relaxation, Mental Acuity. Add Period Tracking only when cycle types
 are included. Tick nothing under Medical: the app shows recorded readings and does
 not manage a condition, advise or diagnose.
 
+**Research, open:** with #579 a study can invite people through a link. Google's
+form has the feature "Research studies, clinical trials, and patient communities",
+and for research with people it wants informed consent and the approval of an
+independent ethics board, with
+[proof on request](https://support.google.com/googleplay/android-developer/answer/12991134?hl=en).
+PulsHealth runs no study and lists none in the Android app, so the suggestion is not
+to tick it for the first version. A study that invites people needs its own approval;
+the app shows its consent text before anything is sent.
+
 ## General explanation
 
 For any field that asks what the app does:
 
 ```
-PulsHealth lets people view and analyze their own fitness and wellness data. Each type of data has its own page in Explore with a chart of the user's values over time. The user chooses which types to allow. They can export the types they choose to a file, and can keep a copy on a server whose address they enter themselves.
+PulsHealth lets people view and analyze their own fitness and wellness data. Each type of data has its own page in Explore with a chart of the user's values over time. The user chooses which types to allow. They can export the types they choose to a file, keep a copy on a server they connect, and share chosen types with a person or business whose request they accept.
 
-PulsHealth only reads Health Connect. The developer does not receive the data. It is never sold or used for advertising, credit, insurance or employment decisions.
+PulsHealth only reads Health Connect. The developer receives data only from people who choose the PulsHealth server or accept a request collected on it. It is never sold or used for advertising, credit, insurance or employment decisions.
 ```
 
 ## Reason for each type

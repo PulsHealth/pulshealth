@@ -548,9 +548,7 @@ own.
 PulsHealth for Android reads **Health Connect**, the place on your phone where
 health and fitness apps save their data. This section says what the Android app
 does. Where another section mentions Apple Health, an Apple Account, iOS or the
-Keychain, it is about the iPhone app. The sections on businesses, the PulsHealth
-account and database, and PulsHealth Share do not apply to the Android app: it
-does not offer them.
+Keychain, it is about the iPhone app. PulsHealth Share is only for iPhone.
 
 **What it reads, and what for.** Only the types you choose and allow, to show
 them to you in Explore, to write the files you export, and to sync them to a
@@ -569,12 +567,13 @@ Three things are asked for separately, and the app works without them: data olde
 than 30 days, reading while the app is closed so that your server stays up to
 date, and the maps of your workouts. The app never writes to Health Connect.
 
-**Where it goes.** To the server whose address you enter or accept, once or
-continuously, and into the files you export. We, the developer, do not receive your data and cannot see it.
-We do not sell it, and nobody uses it through us for advertising, or for
-decisions about credit, insurance or work. The app has no advertising, analytics
-or tracking, and no account with us. Connections to a server are encrypted with
-HTTPS.
+**Where it goes.** To the servers you connect, once or continuously, into the files
+you export, and to the people or businesses whose request you accept. We, the
+developer, receive your health data only if you choose the PulsHealth server, or
+accept a request that is collected on it. We do not sell it, and nobody uses it
+through us for advertising, or for decisions about credit, insurance or work. The
+app has no advertising, analytics or tracking. Connections to a server are
+encrypted with HTTPS.
 
 An upload holds the records you chose, or summaries of them that you chose, such as
 a day's average heart rate. Records come with their times, the app and the kind of
@@ -592,12 +591,46 @@ Whoever runs the server holds what it receives, under their own policies. If you
 run it, that is you: see
 [What you are responsible for](#what-you-are-responsible-for-as-a-self-hoster).
 
-**What stays on your phone.** Your connection, with its token encrypted by a key in
-the Android Keystore; which types you chose and from which day; how far syncing
+**The PulsHealth server and your account.** Explore, Export and your own server need
+no account. An account is needed only for the PulsHealth server, to have others'
+data collected there, and to answer a request that is collected there. You create
+it and sign in on our website, which the app opens in your browser. New accounts
+wait on a list until we approve them. What we store for an account and how to
+delete it is under
+[If you use the developer's viewer](#if-you-use-the-developers-viewer).
+
+**When someone asks you for data.** Opening a link sends no health data. You see who
+asks and for what, and nothing is sent until you agree. The name in a request is
+what the sender typed; we have not checked it.
+
+- **A file.** The app makes a ZIP of what you leave switched on. You share it
+  yourself, or it goes to the server that the request shows, with the request's ID
+  and a random ID for that delivery. The app then deletes its copy. See
+  [Data Requests](#data-requests).
+- **A business or a study.** Your readings go straight to the server of the business
+  or study, and never to us. We store for it your name and email address, or the
+  code it gave you; what you agreed to share and when; and how many records of each
+  type were sent, on which days, with the app's and Android's version. See
+  [PulsHealth for businesses](#pulshealth-for-businesses). Its messages and surveys
+  are not in the Android app.
+- **A request collected on the PulsHealth server.** Here we do receive the health
+  data you agree to send, and keep it for the person who asked. They see a code
+  instead of your name and email address, and can download what you sent. You can
+  stop, and ask for what you sent to be deleted. See
+  [Data requests and ongoing sharing](#data-requests-and-ongoing-sharing).
+
+**When you ask others for data.** The app makes a link or a QR code, which you share
+yourself. If the data is to be collected on the PulsHealth server, your request goes
+there with what you typed, such as your name and message. The app keeps none of the
+requests you make.
+
+**What stays on your phone.** Your connections and your sign-in to our website, with
+their tokens encrypted by a key in the Android Keystore; which types you chose and from which day; how far syncing
 got, for each type and summary; when it ran, how many records it sent and what went
 wrong; your reminder settings; your profile, if you typed one in; the IDs of workouts whose map was
-not sent; and, for each copy you sent once through a link, the server, the user ID
-in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
+not sent; for each business or request you share with, what you agreed to and, for each
+record sent, its ID, type and start time; and, for each copy you sent once through a
+link, the server, the user ID in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
 reading. An export is written to the app's private temporary storage. It is deleted
 when you start another export or tap New Export, and otherwise about a day later.
 Copies you share or save stay where you put them.
@@ -630,8 +663,9 @@ holds times, counts and errors, and no readings, addresses or tokens.
   What the server already has stays there until you, or whoever runs it, deletes
   it.
 - Removing the app deletes everything it kept on your phone.
-- We hold none of your health data, so there is nothing for us to delete. For help
-  with deleting data on your server, write to support@pulshealth.com.
+- To delete what the PulsHealth server holds, delete your account: Settings → Delete
+  account, or <https://app.pulshealth.com/account#delete-account>. You can also write
+  to support@pulshealth.com, also for help with your own server.
 
 **Purchases.** The Android app shows the PulsHealth Pro plans, but does not sell
 anything yet. Everything is free for now.
@@ -884,8 +918,8 @@ opens the form), or the developer invites you. What happens to your data:
 ## PulsHealth for businesses
 
 Businesses can join a waitlist, and we approve each one by hand. Joining a
-business's collection needs PulsHealth Share, or version 2.7 or later of the
-PulsHealth app.
+business's collection needs PulsHealth Share, version 2.7 or later of the
+PulsHealth app for iPhone, or PulsHealth for Android.
 
 - **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
   store your email address, the name you give, the rough number of people, and
@@ -911,7 +945,7 @@ PulsHealth app.
   the plan and price, its dates and whether the last payment worked, until the
   business is deleted. Stripe learns nothing about the people who joined.
 - **People who join a business's collection.** Your readings go from your
-  iPhone straight to the business's server. PulsHealth does not receive them.
+  phone straight to the business's server. PulsHealth does not receive them.
   We store, for the business, the name and email address you type, as far as it
   asks for them (or only the code it gave you), whether it approved you, its own ID for you, what you agreed to share and the text you
   agreed to, when your iPhone last connected and sent, how many records and

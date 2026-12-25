@@ -57,7 +57,9 @@ least one round of questions.
 |---|---|
 | Why so many types? | The app's purpose is to show and keep a person's own health record. Every type has a page of its own in Explore, and the person picks each one. Reasons per type are in the declaration. |
 | Which approved use is this? | Fitness and wellness: the person monitors and analyzes their own activity, sleep, nutrition and measurements. Never describe the app as only an export tool or a data pipe. Google's list does not mention export. The description opens with export and sync, like the App Store's; if review objects, move "Explore what you have" to the top. |
-| Who receives the data? | The server whose address the person enters. The developer receives none. It is not sold, and not used for ads, credit, insurance or employment. |
+| Who receives the data? | The servers the person connects, and the people or businesses whose request they accept, each named on a page before anything is sent. The developer receives health data only through the PulsHealth server, which needs an account, or a request collected on it. It is not sold, and not used for ads, credit, insurance or employment. |
+| Does the app run health research? | No. A study can invite people with a link, and is responsible for its own ethics approval. The app shows the study's consent text first and lists no studies. |
+| How do people delete an account? | Settings → Delete account, or the same page on the website. |
 | Why background access? | A chosen server stays up to date without opening the app. It is asked for separately and the app works without it. |
 | Why more than 30 days? | Trends over months and years, and a full export. Asked for separately. |
 | Is it a medical device? | No. The description says so in Google's words, and the app gives no diagnosis or advice. |
