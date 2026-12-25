@@ -44,11 +44,8 @@ class MainActivity : ComponentActivity() {
 
     private fun read(intent: Intent) {
         when (intent.action) {
-            // A pairing link only fills in the form.
-            Intent.ACTION_VIEW -> {
-                form.fill(intent.dataString.orEmpty())
-                page = YOUR_SERVER
-            }
+            // Shows what the link asks for, and does nothing else.
+            Intent.ACTION_VIEW -> page = form.open(intent.dataString.orEmpty()) ?: YOUR_SERVER
             Intent.ACTION_VIEW_PERMISSION_USAGE -> page = PRIVACY
         }
     }

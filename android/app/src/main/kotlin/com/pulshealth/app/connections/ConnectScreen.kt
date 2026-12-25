@@ -36,6 +36,7 @@ import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.core.Link
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.ServerAddress
@@ -59,16 +60,38 @@ class ConnectForm : ViewModel() {
     var connecting by mutableStateOf(false)
         private set
 
-    fun fill(text: String) {
-        when (val result = PairingCode.parse(text, BuildConfig.PLAIN_HTTP)) {
-            is PairingCode.Result.Valid -> {
-                address.setTextAndPlaceCursorAtEnd(result.code.serverURL)
-                token.setTextAndPlaceCursorAtEnd(result.code.token)
-                user.setTextAndPlaceCursorAtEnd(result.code.userID)
-                error = null
+    /**
+     * Reads a link and says which page shows it. A pairing code fills in the
+     * form; the other two are reviewed first, whichever way they came.
+     */
+    fun open(text: String): String? = when (val result = Link.parse(text, BuildConfig.PLAIN_HTTP)) {
+        is Link.Result.Valid -> {
+            error = null
+            when (val link = result.link) {
+                is Link.Pair -> {
+                    address.setTextAndPlaceCursorAtEnd(link.code.serverURL)
+                    token.setTextAndPlaceCursorAtEnd(link.code.token)
+                    user.setTextAndPlaceCursorAtEnd(link.code.userID)
+                    YOUR_SERVER
+                }
+                is Link.Setup, is Link.Once -> {
+                    review?.stop()
+                    review = Review(link)
+                    REQUEST
+                }
             }
-            is PairingCode.Result.Invalid -> error = message(result.failure)
         }
+        is Link.Result.Invalid -> {
+            error = message(result.failure)
+            null
+        }
+    }
+
+    /** The setup or one-time link on screen. */
+    var review by mutableStateOf<Review?>(null)
+
+    fun forgetError() {
+        error = null
     }
 
     private fun clear() {
@@ -95,7 +118,7 @@ class ConnectForm : ViewModel() {
         connecting = true
         viewModelScope.launch {
             val code = PairingCode(url, token.text.trim().toString(), userID)
-            val result = app.sync.connect(code, RecordType.entries.toSet())
+            val result = app.sync.connect(code, RecordType.entries.toSet(), maps = true, from = null)
             connecting = false
             when (result) {
                 is SyncController.Connection.Failed -> error = result.problem.text
@@ -112,14 +135,17 @@ class ConnectForm : ViewModel() {
 }
 
 @Composable
-fun ConnectScreen(app: PulsHealthApp, form: ConnectForm, onBack: () -> Unit, onConnected: (Long) -> Unit) {
-    val context = LocalContext.current
+fun ConnectScreen(
+    app: PulsHealthApp,
+    form: ConnectForm,
+    onBack: () -> Unit,
+    onLink: (String) -> Unit,
+    onConnected: (Long) -> Unit,
+) {
+    val clipboard = rememberClipboardText()
     Screen(stringResource(R.string.connect_title), onBack) {
         FilledTonalButton(
-            onClick = {
-                val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
-                form.fill(clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty())
-            },
+            onClick = { form.open(clipboard())?.takeIf { it != YOUR_SERVER }?.let(onLink) },
             Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { Text(stringResource(R.string.connect_paste)) }
         Text(
@@ -148,6 +174,16 @@ fun ConnectScreen(app: PulsHealthApp, form: ConnectForm, onBack: () -> Unit, onC
     }
 }
 
+/** Reads the clipboard when it is called, which Android shows to the person. */
+@Composable
+internal fun rememberClipboardText(): () -> String {
+    val context = LocalContext.current
+    return {
+        val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
+        clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+    }
+}
+
 @Composable
 private fun Field(label: Int, state: TextFieldState, keyboard: KeyboardType) = OutlinedTextField(
     state,
@@ -157,14 +193,12 @@ private fun Field(label: Int, state: TextFieldState, keyboard: KeyboardType) = O
     keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
 )
 
-private fun message(failure: PairingCode.Failure): Int = when (failure) {
-    PairingCode.Failure.NOT_A_PAIRING_CODE -> R.string.connect_nothing
-    PairingCode.Failure.INCOMPLETE -> R.string.connect_incomplete
-    PairingCode.Failure.BAD_ADDRESS -> R.string.connect_bad_address
-    PairingCode.Failure.NOT_ENCRYPTED -> R.string.connect_not_encrypted
-    PairingCode.Failure.BAD_USER -> R.string.connect_bad_user
-    PairingCode.Failure.ONE_TIME_LINK -> R.string.connect_once
-    PairingCode.Failure.SETUP_LINK -> R.string.connect_setup
+private fun message(failure: Link.Failure): Int = when (failure) {
+    Link.Failure.NOT_A_LINK -> R.string.connect_nothing
+    Link.Failure.INCOMPLETE -> R.string.connect_incomplete
+    Link.Failure.BAD_ADDRESS -> R.string.connect_bad_address
+    Link.Failure.NOT_ENCRYPTED -> R.string.connect_not_encrypted
+    Link.Failure.BAD_USER -> R.string.connect_bad_user
 }
 
 private fun message(reason: ServerAddress.Reason): Int = when (reason) {

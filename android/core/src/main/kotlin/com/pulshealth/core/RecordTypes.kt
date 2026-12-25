@@ -8,3 +8,13 @@ enum class RecordType(val wire: String, val permission: String, val fields: Map<
     WEIGHT("WeightRecord", "WEIGHT", mapOf("weight" to "kg")),
     WORKOUT(SyncEngine.WORKOUT, "EXERCISE", emptyMap()),
 }
+
+/**
+ * The types that hold what an Apple Health type does, for links written for the
+ * iPhone, or the type itself by its Health Connect name.
+ */
+fun recordTypesFor(identifier: String): Set<RecordType> = when (identifier) {
+    "HKQuantityTypeIdentifierBodyMass" -> setOf(RecordType.WEIGHT)
+    "HKWorkoutTypeIdentifier" -> setOf(RecordType.WORKOUT)
+    else -> RecordType.entries.filterTo(LinkedHashSet()) { it.wire == identifier }
+}

@@ -51,14 +51,15 @@ class HealthConnectSource(context: Context) : RecordSource {
         )
     }
 
-    override suspend fun history(type: String, before: Long?, pageToken: String?): HistoryPage = asking {
+    override suspend fun history(type: String, before: Long?, pageToken: String?, from: Long?): HistoryPage = asking {
         // Records can lie in the future, by a wrong clock or a planned meal, so
         // "all" has an end far ahead and not now.
         val end = before?.let(Instant::ofEpochMilli) ?: Instant.now().plusSeconds(TEN_YEARS)
         val response = client.readRecords(
             ReadRecordsRequest(
                 recordType = recordClass(type),
-                timeRangeFilter = TimeRangeFilter.before(end),
+                timeRangeFilter = if (from == null) TimeRangeFilter.before(end)
+                else TimeRangeFilter.between(Instant.ofEpochMilli(from), end),
                 ascendingOrder = false,
                 pageSize = PAGE,
                 pageToken = pageToken,

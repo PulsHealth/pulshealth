@@ -22,10 +22,11 @@ interface RecordSource {
     suspend fun changes(type: String, token: String): ChangesPage
 
     /**
-     * Records that start before [before] (all when null), newest first.
+     * Records that start before [before] and not before [from] (null: no limit),
+     * newest first.
      * [pageToken] continues the read that gave it.
      */
-    suspend fun history(type: String, before: Long?, pageToken: String?): HistoryPage
+    suspend fun history(type: String, before: Long?, pageToken: String?, from: Long? = null): HistoryPage
 
     /** One workout's path. Another app's path can be read only while ours is open. */
     suspend fun route(recordID: String): RouteAnswer

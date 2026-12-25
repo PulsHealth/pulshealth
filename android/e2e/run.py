@@ -8,11 +8,14 @@ of this computer, and an empty server. Without steps, all of them run in order.
 """
 
 import argparse
+import gzip
+import http.server
 import json
 import os
 import pathlib
 import re
 import subprocess
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -196,7 +199,8 @@ def step_connect() -> None:
     )
     open_app()
     tap("Connections", 60)
-    wait_for("Add a Connection")
+    tap("Add a Connection")
+    wait_for("Share with someone")
     picture("1-connections")
     shell(f"am start -a android.intent.action.VIEW -d '{link}' {APP}")
     wait_for(r"http://10\.0\.2\.2:8080")
@@ -285,6 +289,102 @@ def step_maps() -> None:
     compare(maps=True)
 
 
+class Receiver(http.server.BaseHTTPRequestHandler):
+    """A second server, which keeps what it gets by user. The real one stores a
+    record once, for whoever sent it first, so it can't show what others get."""
+
+    got: dict[str, dict[str, dict]] = {}
+
+    def answer(self, body: dict) -> None:
+        text = json.dumps(body).encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(text)))
+        self.end_headers()
+        self.wfile.write(text)
+
+    def do_GET(self) -> None:
+        self.answer({"features": ["records"]})
+
+    def do_POST(self) -> None:
+        lines = gzip.decompress(self.rfile.read(int(self.headers["Content-Length"]))).decode().splitlines()
+        mine = self.got.setdefault(self.headers["X-User-ID"], {})
+        for line in map(json.loads, lines[1:]):
+            if record := line.get("record"):
+                mine[record["id"]] = {**record, "points": 0}
+            elif route := line.get("route"):
+                mine[route["id"]]["points"] = len(route["points"])
+        self.answer({})
+
+    def log_message(self, *_: object) -> None:
+        pass
+
+    @classmethod
+    def of(cls, user: str) -> set[tuple]:
+        found = set()
+        for r in cls.got.get(user, {}).values():
+            common = (r["type"], r["start"], r["end"], r.get("startOffset"))
+            if r["type"] == "WeightRecord":
+                found.add((*common, round(r["readings"][0][3], 6)))
+            else:
+                found.add((*common, r["detail"]["title"], len(r["detail"]["laps"]), r["points"]))
+        return found
+
+
+def open_link(kind: str, user: str, **items: str) -> None:
+    items = {"url": "http://10.0.2.2:8090", "token": "made-up", "user": user, **items}
+    link = f"puls://{kind}?" + urllib.parse.urlencode(items, quote_via=urllib.parse.quote)
+    shell(f"am start -a android.intent.action.VIEW -d '{link}' {APP}")
+    wait_for("What it asks for")
+
+
+def step_links() -> None:
+    """A setup link adds a second connection, and a one-time link leaves none."""
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 8090), Receiver)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    asks = {"types": "HKQuantityTypeIdentifierBodyMass,HKWorkoutTypeIdentifier", "workouts": "routes"}
+    phone = on_phone(maps=True)
+    midnight = int(shell("date -d \"$(date +%Y-%m-%d) 00:00:00\" +%s")) * 1000
+    recent = {r for r in phone if r[1] >= midnight - 30 * 86_400_000}
+
+    friend = "5ea4d000-0000-4000-8000-0000000000aa"
+    open_link("pair", friend, **asks, daily="HKQuantityTypeIdentifierStepCount", name="Sam", message="For your training plan")
+    if Receiver.got:
+        raise SystemExit("something was sent before Continue")
+    picture("10-setup-link")
+    scroll_to("Continue")
+    tap("Continue")
+    wait_for_run("manual")
+    if (found := Receiver.of(friend)) != recent:
+        raise SystemExit(f"the setup link sent {len(found)} records, not the last 30 days' {len(recent)}")
+    print(f"  setup link: the {len(recent)} records of the last 30 days")
+    open_app()
+    picture("11-two-servers")
+
+    once = "5ea4d000-0000-4000-8000-0000000000bb"
+    first, last = (time.strftime("%Y-%m-%d", time.gmtime(midnight / 1000 - days * 86_400)) for days in (60, 2))
+    open_link("once", once, **asks, **{"from": first, "to": last})
+    picture("12-one-time-link")
+    scroll_to("Continue")
+    tap("Continue")
+    wait_for("Sent, and finished", 120)
+    picture("13-copy-sent")
+    tap("Done")
+    wait_for("Sent once")
+    picture("14-connections")
+    wanted = {r for r in phone if midnight - 60 * 86_400_000 <= r[1] < midnight - 86_400_000}
+    if (found := Receiver.of(once)) != wanted:
+        raise SystemExit(f"the one-time link sent {len(found)} records, not {len(wanted)}")
+    print(f"  one-time link: {len(wanted)} records, and no connection")
+
+
+def scroll_to(pattern: str) -> None:
+    for _ in range(5):
+        if find(pattern, screen()):
+            return
+        shell("input swipe 500 1700 500 700 300")
+        time.sleep(1)
+
+
 def step_pro() -> None:
     open_app()
     tap("Settings")
@@ -334,7 +434,7 @@ def step_background() -> None:
     compare(maps=True)
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "pro", "background", "sheet"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "pro", "background", "sheet"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
