@@ -492,8 +492,12 @@ def show_screen() -> None:
     print("  screen:", [n["text"] or n["content-desc"] for n in screen() if n["text"] or n["content-desc"]])
 
 
+all_maps = True
+
+
 def step_maps() -> None:
-    """Android itself asks about each map, and offers to allow all of them."""
+    """Android itself asks about each map. A newer one also offers to allow all of them."""
+    global all_maps
     open_server()
     wait_for("Workout maps")
     picture("5-access")
@@ -501,7 +505,18 @@ def step_maps() -> None:
     time.sleep(5 * SLOW)
     show_screen()
     picture("6-map-question")
-    tap("Allow all routes")
+    if all_maps := find("Allow all routes", screen()) is not None:
+        tap("Allow all routes")
+    else:
+        tap("Allow")
+        for _ in range(sum(r[-1] > 0 for r in on_phone(maps=True)) - 1):
+            open_server()
+            wait_for("Workout maps")
+            tap_in_row("Workout maps", "Allow")
+            time.sleep(5 * SLOW)
+            tap("Allow")
+            time.sleep(5 * SLOW)
+        open_server()
     wait_for("Sync Now")
     sync()
     compare(maps=True)
@@ -641,7 +656,8 @@ def step_links() -> None:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 8090), Receiver)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     asks = {"types": "HKQuantityTypeIdentifierBodyMass,HKWorkoutTypeIdentifier", "workouts": "routes"}
-    phone = on_phone(maps=True)
+    # A map that was allowed once is not allowed for another server.
+    phone = on_phone(maps=all_maps)
     midnight = int(shell("date -d \"$(date +%Y-%m-%d) 00:00:00\" +%s")) * 1000
     recent = {r for r in phone if r[1] >= midnight - 30 * 86_400_000}
 
@@ -712,7 +728,9 @@ def step_explore() -> None:
         row = [node for node in screen() if node["text"] == "Workouts"][-1]
         left, top, right, bottom = map(int, re.findall(r"\d+", row["bounds"]))
         shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
-    wait_for("Recent workouts", 60)
+    wait_for("By activity", 60)
+    scroll_to("Recent workouts")
+    wait_for("Recent workouts")
     picture("17-workouts")
     shell("input keyevent BACK")
 
@@ -741,7 +759,7 @@ def step_calories() -> None:
     # The first day of the window depends on the app, and a day there may be a short one.
     wanted = [max(sources.values()) for date, sources in days.items() if date >= now.date() - 30 * day]
     inside = [max(sources.values()) for date, sources in days.items() if date >= now.date() - 28 * day]
-    lowest, highest = (float(n.replace(",", "")) for n in re.findall(r"[\d,]+(?:\.\d+)?", chart))
+    lowest, highest = (float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", chart))
     print(f"  {chart!r}; recorded on {len(wanted)} days, from {min(wanted):.1f} to {max(wanted):.1f}")
     if not (min(wanted) - 1 <= lowest <= min(inside) + 1 and max(inside) - 1 <= highest <= max(wanted) + 1):
         raise SystemExit("Explore shows other calories than were recorded")

@@ -144,6 +144,7 @@
     <string name="access_when">If you allow it, this also happens in the background, while the app is closed.</string>
     <string name="access_continue">Continue</string>
     <string name="allow">Allow</string>
+    <string name="update">Update</string>
 
     <string name="activity">Activity</string>
     <string name="activity_none">Nothing yet</string>

@@ -9,18 +9,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pulshealth.app.R
+import com.pulshealth.app.access.openSystemUpdate
 import com.pulshealth.app.access.rememberHealthAccess
 import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
+import com.pulshealth.sync.HealthConnectSource
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -89,8 +93,11 @@ fun TypePage(model: ExploreModel, type: ExploreType, onBack: () -> Unit) {
 @Composable
 fun HistoryLine(page: PageContext) {
     if (page.history) return
+    val context = LocalContext.current
+    val old = remember { HealthConnectSource.HISTORY in HealthConnectSource.needUpdate(context) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Quiet(stringResource(R.string.explore_history), Modifier.weight(1f))
-        TextButton(page.onAllowHistory) { Text(stringResource(R.string.explore_allow)) }
+        if (old) TextButton({ context.openSystemUpdate() }) { Text(stringResource(R.string.update)) }
+        else TextButton(page.onAllowHistory) { Text(stringResource(R.string.explore_allow)) }
     }
 }
