@@ -75,6 +75,7 @@ class SeederActivity : ComponentActivity() {
         "sample" to ("Add the sample person's weeks" to { addSample() }),
         "dense" to ("Add a year of heart rate, one a minute" to { addDenseYear() }),
         "steps" to ("Delete the steps of 2 days ago" to { deleteSteps() }),
+        "allow" to ("Ask Health Connect for everything" to { "answered" }),
         "totals" to ("Write day totals to a file" to { totals() }),
     )
 
@@ -103,14 +104,16 @@ class SeederActivity : ComponentActivity() {
         }
         list.addView(status)
         setContentView(list)
-        intent.getStringExtra("do")?.let(::run)
+        intent.getStringExtra("do")?.let(::script)
     }
 
-    /** A script grants what it needs itself; nobody would answer a question. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra("do")?.let(::run)
+        intent.getStringExtra("do")?.let(::script)
     }
+
+    /** A script grants what it needs itself, and answers only the question it asked for. */
+    private fun script(name: String) = if (name == "allow") start(name) else run(name)
 
     private fun start(name: String) {
         MainScope().launch {
