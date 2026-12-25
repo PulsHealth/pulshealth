@@ -125,7 +125,7 @@ def on_server() -> set[tuple]:
             found.add((*common, round(weights[r["start"]], 6)))
         else:
             points = len(api(f"records/{r['uuid']}")["route"] or [])
-            found.add((*common, r["detail"]["title"], len(r["detail"].get("laps") or []), points))
+            found.add((*common, (r["detail"] or {}).get("title"), len((r["detail"] or {}).get("laps") or []), points))
     if len(found) != len(records):
         raise SystemExit(f"{len(records) - len(found)} records are on the server twice")
     return found
@@ -140,15 +140,21 @@ def on_phone(maps: bool) -> set[tuple]:
         if r["type"] == "WeightRecord":
             found.add((*common, round(r["kilograms"], 6)))
         else:
-            found.add((*common, r["title"], r["laps"], r["points"] if maps else 0))
+            found.add((*common, r.get("title"), r["laps"], r["points"] if maps else 0))
     return found
 
 
-def compare(maps: bool = False) -> None:
+def compare(maps: bool = False, waiting: bool = False) -> None:
+    """[waiting]: a map of another app may be missing, because it can be read only while ours is on screen and allowed."""
     phone, server = on_phone(maps), on_server()
+    if waiting:
+        without = {r[:-1] for r in server if r[0] == "ExerciseSessionRecord" and r[-1] == 0}
+        missing = {r for r in phone if r[-1] and r[0] == "ExerciseSessionRecord" and r[:-1] in without}
+        print(f"  {len(missing)} maps wait")
+        phone = phone - missing | {(*r[:-1], 0) for r in missing}
     if phone != server:
         raise SystemExit(
-            f"DIFFERENT: only on the phone {sorted(phone - server)[:5]}, only on the server {sorted(server - phone)[:5]}"
+            f"DIFFERENT: only on the phone {sorted(phone - server, key=str)[:5]}, only on the server {sorted(server - phone, key=str)[:5]}"
         )
     print(f"  the same {len(phone)} records on the phone and the server")
 
@@ -221,7 +227,8 @@ def grant(app: str, *names: str) -> None:
 
 
 def step_seed() -> None:
-    grant(SEEDER, "READ_WEIGHT", "WRITE_WEIGHT", "READ_EXERCISE", "WRITE_EXERCISE", "WRITE_EXERCISE_ROUTE")
+    manifest = (ROOT / "android/seeder/src/main/AndroidManifest.xml").read_text()
+    grant(SEEDER, *re.findall(rf'"{re.escape(READ)}(\w+)"', manifest))
     seed("weights")
     seed("old")
     seed("runs")
@@ -365,10 +372,7 @@ def health_types() -> dict[str, dict]:
 def step_types() -> None:
     """One record of every type, chosen in the app's own picker."""
     names = sorted({t["permission"] for t in health_types().values()})
-    for name in names:
-        grant(SEEDER, f"READ_{name}", f"WRITE_{name}")
-        grant(APP, f"READ_{name}")
-    grant(APP, "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
+    grant(APP, *(f"READ_{name}" for name in names), "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
     answer = seeded("types", r"from (\d+), effort (true|false), refused (\S+)")
     refused = set() if answer.group(3) == "none" else set(answer.group(3).split(","))
 
@@ -557,15 +561,16 @@ def step_explore() -> None:
     tap("Explore")
     tap("Body")
     tap("Weight")
-    wait_for("Usually every", 60)
     for text in ("Daily average", "Average", "Range", "Median"):
-        wait_for(text)
+        wait_for(text, 60)
     if find("Health Connect didn.t answer.*", screen()):
         raise SystemExit("a chart could not be read")
     picture("15-weight")
     tap("1 year")
     wait_for("Weekly average", 60)
     picture("16-weight-year")
+    scroll_to("Usually every")
+    wait_for("Usually every")
     shell("input keyevent BACK")
     tap("Workouts")
     if not find("Time per week", screen()):
@@ -578,6 +583,30 @@ def step_explore() -> None:
     wait_for("Recent workouts", 60)
     picture("17-workouts")
     shell("input keyevent BACK")
+
+
+def step_dense() -> None:
+    """How long a page takes with a year of heart rate, one reading a minute."""
+    grant(SEEDER, "READ_HEART_RATE", "WRITE_HEART_RATE")
+    grant(APP, "READ_HEART_RATE", "READ_HEALTH_DATA_HISTORY")
+    seed("dense", 600)
+    shell(f"am force-stop {APP}")
+    shell("logcat -c")
+    open_app()
+    tap("Explore")
+    tap("Heart")
+    tap("Heart Rate")
+    end = time.time() + 120 * SLOW
+    while not all(card in (log := shell("logcat -d -v raw -s Explore")) for card in (" values ", " range ", " recorded ")) and time.time() < end:
+        time.sleep(1)
+    picture("18-dense")
+    tap("1 year")
+    while "values YEAR" not in (log := shell("logcat -d -v raw -s Explore")) and time.time() < end:
+        time.sleep(1)
+    print("  " + log.strip().replace("\n", "\n  "))
+    slow = [line for line in log.splitlines() if (took := re.search(r": (\d+) ms", line)) and int(took.group(1)) > 5_000 * SLOW]
+    if slow or "values YEAR" not in log:
+        raise SystemExit("a page took longer than 5 seconds")
 
 
 def step_pro() -> None:
@@ -609,8 +638,15 @@ def step_sheet() -> None:
             continue
         if find("Allow all", nodes):
             tap("Allow all")
+        # Older data and background reading come as a second question, each with a switch.
+        for switch in ("Access past data", "Access data in the background"):
+            if find(switch, nodes):
+                tap(switch)
         tap("Allow")
-    compare()
+    # The first run reads weeks of every type; this waits until it is over.
+    wait_for_run("manual", 600, tapping="Sync Now")
+    # The server has the maps from before the app was cleared.
+    compare(maps=True, waiting=True)
     picture("9-first-sync")
 
 
@@ -632,10 +668,10 @@ def step_background() -> None:
     shell("settings put global auto_time 0; date @$(($(date +%s) + 7200))")
     print("  the job:", shell(f"cmd jobscheduler run -f {place} {APP} {job.group(2)}").strip())
     wait_for_run("periodic")
-    compare(maps=True)
+    compare(maps=True, waiting=True)
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "background", "sheet", "dense"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
