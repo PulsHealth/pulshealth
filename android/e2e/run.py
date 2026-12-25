@@ -253,19 +253,23 @@ def allow_in_health_connect() -> None:
     """Allows the seeder's last permission on Health Connect's own screen.
 
     Its sums of a day count only apps that someone allowed there to write."""
-    start_seeder("allow")
-    end = time.time() + 90 * SLOW
-    while time.time() < end:
-        time.sleep(3)
-        if re.search(r"Seeder *: allow", shell("logcat -d -s Seeder")):
-            break
-        nodes = screen()
-        for button in ("Get started", "Allow all", "Allow"):
-            if node := find(button, nodes):
-                tap_node(node)
-                time.sleep(1)
-    if "granted=true" not in shell(f"dumpsys package {SEEDER} | grep 'health.WRITE_STEPS: granted'"):
-        raise SystemExit(f"Health Connect did not allow it; the screen has {[n['text'] for n in screen() if n['text']]}")
+    for _ in range(3):
+        start_seeder("allow")
+        end = time.time() + 60 * SLOW
+        while time.time() < end:
+            time.sleep(3)
+            if re.search(r"Seeder *: allow", shell("logcat -d -s Seeder")):
+                break
+            nodes = screen()
+            print("  asked:", [n["text"] for n in nodes if n["text"]][:12])
+            for button in ("Get started", "Allow all", "Allow"):
+                if node := find(button, nodes):
+                    tap_node(node)
+                    time.sleep(1)
+        # The first question after a start can come back unanswered.
+        if "granted=true" in shell(f"dumpsys package {SEEDER} | grep 'health.WRITE_STEPS: granted'"):
+            return
+    raise SystemExit(f"Health Connect did not allow it; the screen has {[n['text'] for n in screen() if n['text']]}")
 
 
 def step_seed() -> None:
