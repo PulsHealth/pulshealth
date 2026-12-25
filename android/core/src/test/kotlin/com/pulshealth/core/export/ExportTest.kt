@@ -47,6 +47,7 @@ private const val SLEEP = "SleepSessionRecord"
 private const val PRESSURE = "BloodPressureRecord"
 private const val DISTANCE = "DistanceRecord"
 private const val ENERGY = "ActiveCaloriesBurnedRecord"
+private const val BURNED = "TotalCaloriesBurnedRecord"
 private const val MINUTE = 60_000L
 private const val HOUR = 60 * MINUTE
 private const val DAY = 24 * HOUR
@@ -55,7 +56,7 @@ private const val DAY = 24 * HOUR
 private class FakeSource(records: List<HealthRecord>) : ExportSource {
     val records = records.sortedBy { it.start }
     var access = HealthAccess(
-        setOf(WORKOUT, HEART, STEPS, WEIGHT, FAT, SLEEP, PRESSURE, DISTANCE, ENERGY), background = false, history = true,
+        setOf(WORKOUT, HEART, STEPS, WEIGHT, FAT, SLEEP, PRESSURE, DISTANCE, ENERGY, BURNED), background = false, history = true,
     )
     val routes = mutableMapOf<String, RouteAnswer>()
     val sums = mutableMapOf<Pair<AggregateUnit, Long>, Double>()
@@ -284,6 +285,22 @@ class ExportTest {
         assertEquals(19, rows.count { ",average," in it })
         assertTrue(rows.any { it == "heart_rate,average,1,day,all,${at("2026-12-02")},${at("2026-12-03")},,count/min" })
         assertFalse(rows.any { ",${at("2026-12-20")}," in it.substringBeforeLast(",").substringBeforeLast(",") && ",${at("2026-12-20")},${at("2026-12-21")}" in it })
+    }
+
+    @Test
+    fun allCaloriesAreWhatWasRecorded() = runTest {
+        val day = at("2026-12-01")
+        fun burned(id: String, hour: Int, energy: Double, app: String) =
+            record(id, BURNED, day + hour * HOUR, day + (hour + 1) * HOUR, number("energy", energy, day + hour * HOUR), app = app)
+        val source = FakeSource(
+            listOf(burned("a", 9, 100.0, "watch"), burned("b", 10, 150.0, "watch"), burned("c", 9, 240.0, "phone")),
+        )
+        source.sums[AggregateUnit.DAY to day] = 1_900.0
+        val result = export(source, ExportSelection(aggregates = setOf(AggregateSeries(BURNED, "energy", AggregateFunction.SUM))))
+        val rows = result.text("aggregates").trim().lines()
+        assertTrue("$rows", rows.any { ",sum,1,day,all,$day,${day + DAY},250," in it })
+        // A day without a record stays empty.
+        assertTrue("$rows", rows.any { ",${day + DAY},${day + 2 * DAY},," in it })
     }
 
     @Test

@@ -70,7 +70,7 @@ class ExportReader(
 
     /** Reads each type once, for its rows and for its averages together. */
     private suspend fun readRecords(limit: Long?) {
-        val averages = query.selection.aggregates.filter { it.function != AggregateFunction.SUM }.groupBy { it.type }
+        val averages = query.selection.aggregates.filterNot(::isAndroidsOwn).groupBy { it.type }
         // Workouts first: their maps are what the person is asked about.
         val types = (query.selection.types + averages.keys).sortedBy { it != SyncEngine.WORKOUT }
         for (type in types) {
@@ -123,7 +123,7 @@ class ExportReader(
                         AggregateFunction.MIN -> value.min
                         AggregateFunction.MAX -> value.max
                         AggregateFunction.LATEST -> value.latest
-                        AggregateFunction.SUM -> error("read apart")
+                        AggregateFunction.SUM -> value.sum
                     }
                 })
             }
@@ -176,8 +176,17 @@ class ExportReader(
         return if (limit != null && floor < limit) grid.floor(maxOf(limit, floor)).let { if (it < limit) grid.next(it) else it } else floor
     }
 
+    /**
+     * Health Connect's totals count a walk once when a phone and a watch both
+     * recorded it. But in those of all calories it fills every gap, and even
+     * days without a record, with what a body at rest burns. So these come from
+     * the records, of the app and device with the most, like the server's.
+     */
+    private fun isAndroidsOwn(series: AggregateSeries) =
+        series.function == AggregateFunction.SUM && series.type != ESTIMATED
+
     private suspend fun readSums(limit: Long?) {
-        for ((type, all) in query.selection.aggregates.filter { it.function == AggregateFunction.SUM }.groupBy { it.type }) {
+        for ((type, all) in query.selection.aggregates.filter(::isAndroidsOwn).groupBy { it.type }) {
             if (type !in access.types) {
                 val issue = ExportIssue(ExportIssue.Kind.NO_ACCESS, type)
                 if (issue !in failures) failures += issue
@@ -377,6 +386,7 @@ class ExportReader(
         private const val READINGS_PER_PAGE = 20_000
         private const val BUCKETS_PER_READ = 500
         private const val MAX_WINDOWS = 150
+        private const val ESTIMATED = "TotalCaloriesBurnedRecord"
         private val TOTALS = listOf("DistanceRecord", "ActiveCaloriesBurnedRecord")
         private val STREAMS =
             listOf("HeartRateRecord", "SpeedRecord", "PowerRecord", "StepsCadenceRecord", "CyclingPedalingCadenceRecord")

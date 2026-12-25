@@ -28,7 +28,6 @@ import com.pulshealth.core.export.ExportRun
 import com.pulshealth.core.export.ExportSource
 import com.pulshealth.sync.HealthConnectSource.Companion.asking
 import java.io.File
-import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
@@ -47,17 +46,18 @@ class Exporter(
 ) {
     suspend fun access(): HealthAccess = HealthConnectSource(context).access()
 
-    /** A workout of the range whose map Android would first ask the person about. */
+    /** The latest workout of the range whose map Android would first ask the person about: one they remember. */
     suspend fun workoutToAsk(start: Long?, end: Long?): String? = withContext(Dispatchers.IO) {
         val source = HealthConnectExportSource(context, onScreen)
         if (RecordType.WORKOUT.wire !in source.access().types) return@withContext null
+        var latest: String? = null
         var token: String? = null
         do {
             val page = source.page(RecordType.WORKOUT.wire, start, end ?: System.currentTimeMillis(), token, 200)
-            page.records.find { it.route == RouteAnswer.NeedsConsent }?.let { return@withContext it.record.id }
+            page.records.findLast { it.route == RouteAnswer.NeedsConsent }?.let { latest = it.record.id }
             token = page.nextPageToken
         } while (token != null)
-        null
+        latest
     }
 
     suspend fun export(
@@ -159,8 +159,6 @@ private class HealthConnectExportSource(
     override suspend fun sums(type: String, field: String, unit: AggregateUnit, start: Long, end: Long): Map<Long, Double> {
         val sum = ExportSums[type, field] ?: throw IllegalArgumentException("no total for $type.$field")
         val namesSources = HealthConnectSource.namesSources()
-        // It fills days without a record with an estimate, which would pass for data here.
-        if (!namesSources && type == RecordType.TOTAL_CALORIES_BURNED.wire) throw IOException("this Health Connect does not say where its totals come from")
         val metrics = setOf(sum.metric)
         val period = when (unit) {
             AggregateUnit.HOUR -> null

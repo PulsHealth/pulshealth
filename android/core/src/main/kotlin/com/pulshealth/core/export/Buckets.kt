@@ -63,16 +63,18 @@ class BucketGrid(private val unit: AggregateUnit, private val zone: ZoneId) {
  * Records must come in the order of their start.
  */
 internal class BucketStats(private val grid: BucketGrid, private val from: Long, private val to: Long) {
-    class Values(val average: Double, val min: Double, val max: Double, val latest: Double)
+    class Values(val sum: Double, val average: Double, val min: Double, val max: Double, val latest: Double)
 
     private class Stream {
         var count = 0
+        var sum = 0.0
         var min = Double.MAX_VALUE
         var max = -Double.MAX_VALUE
         val slots = HashMap<Long, DoubleArray>()
 
         fun add(time: Long, value: Double) {
             count++
+            sum += value
             min = minOf(min, value)
             max = maxOf(max, value)
             val slot = slots.getOrPut(Math.floorDiv(time, SLOT)) { DoubleArray(2) }
@@ -118,6 +120,7 @@ internal class BucketStats(private val grid: BucketGrid, private val from: Long,
         val (start, bucket) = open.pollFirstEntry()!!
         val stream = bucket.streams.values.maxByOrNull { it.count } ?: return
         closed[start] = Values(
+            sum = bucket.streams.values.maxOf { it.sum },
             average = stream.slots.values.sumOf { it[0] / it[1] } / stream.slots.size,
             min = stream.min, max = stream.max, latest = bucket.latest,
         )

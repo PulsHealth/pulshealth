@@ -9,7 +9,6 @@ import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.StepsRecord
-import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
@@ -19,6 +18,7 @@ import androidx.health.connect.client.units.Volume
 /**
  * Health Connect's own totals, by type and field, in the units the records are
  * read in. They count a walk once when a phone and a watch both recorded it.
+ * Total calories are left out: Android adds its own estimate to them.
  */
 internal object ExportSums {
     class Sum<T : Any>(val metric: AggregateMetric<T>, private val inUnit: (T) -> Double) {
@@ -39,7 +39,6 @@ internal object ExportSums {
         "FloorsClimbedRecord" -> Sum(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL) { it }
         "WheelchairPushesRecord" -> Sum(WheelchairPushesRecord.COUNT_TOTAL, Long::toDouble)
         "ActiveCaloriesBurnedRecord" -> Sum(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, Energy::inKilocalories)
-        "TotalCaloriesBurnedRecord" -> Sum(TotalCaloriesBurnedRecord.ENERGY_TOTAL, Energy::inKilocalories)
         "HydrationRecord" -> Sum(HydrationRecord.VOLUME_TOTAL, Volume::inMilliliters)
         "NutritionRecord" -> nutrition[field]
         else -> null
