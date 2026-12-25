@@ -106,7 +106,8 @@ fun ColumnScope.TypePicker(
         TypeRow(
             type,
             isChosen,
-            detail = if (isChosen) summary(type) else if (showsCategory) stringResource(type.category.label) else null,
+            detail = (if (isChosen) summary(type) else null)
+                ?: if (showsCategory) stringResource(type.category.label) else null,
             onChange = { onChange(if (it) chosen + type else chosen - type) },
             trailing = if (isChosen) trailing else null,
         )
