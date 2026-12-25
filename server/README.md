@@ -95,6 +95,8 @@ comments. Beyond the passwords and tokens:
   defaults it to `alerts@example.com` so the contact point always has an
   address; set your own. Mail is sent only once SMTP is configured (see
   "Alerting").
+- `GRAFANA_ANDROID` — `true` adds the Grafana dashboard for data from Android
+  phones (see "Grafana"). Default `false`.
 - `WEB_AUTH_PASSWORD` — the web viewer's HTTP Basic password (any username;
   `/api/healthz` stays open for health checks). Empty, the viewer has no
   login and says so in `docker compose logs web`. `scripts/bootstrap.sh`
@@ -913,7 +915,7 @@ docker compose exec db psql -U postgres -d postgres -c "
 Open `http://localhost:3000` on the host, or through your TLS proxy (e.g.
 `https://<machine>.<tailnet>.ts.net:8443`), and log in as `$GRAFANA_USER`
 (default `admin`) / `$GRAFANA_PASSWORD`. The TimescaleDB datasource
-(read-only `grafana` role) and four dashboards are provisioned
+(read-only `grafana` role) and three dashboards are provisioned
 automatically:
 
 - **PulsHealth** (`puls-health`, 15 min refresh) — heart rate with workout
@@ -923,12 +925,6 @@ automatically:
   hidden `tz` variable, read from `puls_time_zone()`, so they agree with
   `metric_daily` and the API. Everything is filtered by the *User* variable
   (default: the seeded user).
-- **PulsHealth Android** (`puls-android`, 15 min refresh) — the same for what
-  Android phones sent: heart rate, daily steps, any measurement per day and by
-  app and device, sleep, resting HR, HRV and weight trends, workouts, a route
-  map and the uploads. The *User* list holds only people with such data. Daily
-  numbers come from the functions of `054_records_reading.sql`, as in the web
-  viewer and the API: one app and device, or Android's own total.
 - **PulsHealth Ops** (`puls-ops`, 1 min refresh) — ingest health: last-batch
   age (yellow > 2 h, red > 6 h), batches per hour, ingest latency,
   samples/aggregates/deletions per day, and per-type row counts (quantity
@@ -938,6 +934,15 @@ automatically:
   collection, from the `survey_results` view: one row per answer, and a chart
   of the numbers for one question. It covers everyone, not one user. Empty on a
   server that no collection sends to.
+
+With `GRAFANA_ANDROID=true` in `.env` and `docker compose up -d` there is a fourth,
+**PulsHealth Android** (`puls-android`, 15 min refresh), for what Android phones
+sent: heart rate, daily steps, any measurement per day and by app and device,
+sleep, resting HR, HRV and weight trends, workouts, a route map and the uploads.
+It is off by default because the others show nothing of Android and a server
+without such data has no use for it. Daily numbers come from the functions of
+`054_records_reading.sql`, as in the web viewer and the API: one app and device,
+or Android's own total.
 
 The route map's basemap is OpenStreetMap, named explicitly in the panel, and
 Compose sets `GF_GEOMAP_DEFAULT_BASELAYER_CONFIG` to the same so a geomap

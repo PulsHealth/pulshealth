@@ -439,6 +439,8 @@ services:
       # adds with the default do the same. No key, no account.
       GF_GEOMAP_DEFAULT_BASELAYER_CONFIG: '{"type":"osm-standard","config":{}}'
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      # true adds the dashboard for data from Android phones.
+      GRAFANA_ANDROID: ${GRAFANA_ANDROID:-false}
       # Recipient of every alert (provisioning/alerting/contact-points.yml).
       GRAFANA_ALERT_EMAIL: ${GRAFANA_ALERT_EMAIL:-alerts@example.com}
       # Alert delivery. Defaults to off so a deploy never fails on a missing
@@ -456,6 +458,7 @@ services:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./grafana/dashboards-android:/var/lib/grafana/dashboards-android:ro
     ports:
       # Loopback only, like ingest and the API: this is an admin login whose
       # datasource can read every table including users (name/email/DOB).
