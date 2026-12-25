@@ -1,8 +1,6 @@
 package com.pulshealth.sync
 
 import android.content.Context
-import android.os.Build
-import android.os.ext.SdkExtensions
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.DistanceRecord
@@ -160,7 +158,7 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                 val range = TimeRangeFilter.between(slots.first().start.instant(), slots.last().end.instant())
                 client.aggregateGroupByDuration(
                     AggregateGroupByDurationRequest(setOf(metric.metric), range, Duration.ofHours(1)),
-                ).filter { !calories || !namesSources || it.result.dataOrigins.isNotEmpty() }.mapNotNull { group ->
+                ).mapNotNull { group ->
                     metric.read(group.result)?.let { group.startTime.atZone(zone()).toLocalDateTime() to it }
                 }.toMap()
             }
@@ -174,29 +172,29 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                     AggregateGroupByPeriodRequest(
                         setOf(metric.metric), TimeRangeFilter.between(slots.first().start, slots.last().end), period,
                     ),
-                ).filter { !calories || !namesSources || it.result.dataOrigins.isNotEmpty() }
-                    .mapNotNull { group -> metric.read(group.result)?.let { group.startTime to it } }.toMap()
+                ).mapNotNull { group -> metric.read(group.result)?.let { group.startTime to it } }.toMap()
             }
         }
         val values = slots.map { it.copy(value = found[it.start]) }
-        return if (calories && !namesSources) values.withRecords(field) else values
+        return if (calories) values.withRecords(field) else values
     }
 
     /**
-     * Health Connect fills days without a record of total calories with an
-     * estimate of what a body at rest burns. Nobody recorded those. The sources
-     * of a day tell them apart, but an older Health Connect doesn't name them.
+     * Only the values of stretches that have a record. Health Connect fills
+     * days without a record of total calories with an estimate of what a body
+     * at rest burns, which nobody recorded. The sources it names don't tell
+     * those days apart when it is asked for several at once.
      */
-    private val namesSources = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 10
-
-    /** Only the values of stretches that have a record. */
     private suspend fun List<Bucket>.withRecords(field: HealthField): List<Bucket> {
-        val records = readings(field.type, field.field, first().start.instant()).readings
-        return map { bucket ->
-            val start = bucket.start.instant()
-            val end = bucket.end.instant()
-            if (records.any { it.start < end && it.end > start }) bucket else bucket.copy(value = null)
+        val recorded = BooleanArray(size)
+        val starts = map { it.start.instant() }
+        newestFirst(field.type, starts.first(), last().end.instant()) { record ->
+            val (from, until) = record.toSource().record.let { Instant.ofEpochMilli(it.start) to Instant.ofEpochMilli(it.end) }
+            var index = starts.binarySearch(from).let { if (it >= 0) it else maxOf(-it - 2, 0) }
+            while (index < size && starts[index] < until) recorded[index++] = true
+            true
         }
+        return mapIndexed { index, bucket -> if (recorded[index]) bucket else bucket.copy(value = null) }
     }
 
     /**
@@ -336,10 +334,15 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
     }
 
     /** Stops when [visit] says so, and then returns how far back it got. */
-    private suspend fun newestFirst(type: String, from: Instant, visit: (Record) -> Boolean): Instant? {
+    private suspend fun newestFirst(
+        type: String,
+        from: Instant,
+        until: Instant = ahead(type),
+        visit: (Record) -> Boolean,
+    ): Instant? {
         var page: String? = null
         do {
-            val response = client.readRecords(request(type, from, PAGE, page))
+            val response = client.readRecords(request(type, from, PAGE, page, until))
             for (record in response.records) if (!visit(record)) return Instant.ofEpochMilli(record.toSource().record.start)
             page = response.pageToken
         } while (!page.isNullOrEmpty())
@@ -348,9 +351,18 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
 
     // The end is a little ahead, because another device's clock may run fast;
     // a planned workout is ahead by nature.
-    private fun request(type: String, from: Instant, pageSize: Int, page: String? = null) = ReadRecordsRequest(
+    private fun ahead(type: String): Instant =
+        Instant.now().plus(if (type == RecordType.PLANNED_EXERCISE_SESSION.wire) 365 else 1, ChronoUnit.DAYS)
+
+    private fun request(
+        type: String,
+        from: Instant,
+        pageSize: Int,
+        page: String? = null,
+        until: Instant = ahead(type),
+    ) = ReadRecordsRequest(
         recordType = HealthConnectSource.recordClass(type),
-        timeRangeFilter = TimeRangeFilter.between(from, Instant.now().plus(if (type == RecordType.PLANNED_EXERCISE_SESSION.wire) 365 else 1, ChronoUnit.DAYS)),
+        timeRangeFilter = TimeRangeFilter.between(from, until),
         ascendingOrder = false,
         pageSize = pageSize,
         pageToken = page,
