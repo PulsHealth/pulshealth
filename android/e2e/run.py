@@ -8,10 +8,13 @@ of this computer, and an empty server. Without steps, all of them run in order.
 """
 
 import argparse
+import collections
 import concurrent.futures
+import csv
 import datetime
 import gzip
 import http.server
+import io
 import json
 import math
 import os
@@ -23,6 +26,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+import zipfile
 from collections.abc import Callable
 from zoneinfo import ZoneInfo
 
@@ -758,8 +762,8 @@ def step_signin() -> None:
     compare(maps=True, waiting=True)
 
 
-def in_browser() -> None:
-    """Signs in and taps Connect, past whatever the browser itself asks."""
+def in_browser(button: str = "Connect this Android phone", until: tuple[str, ...] = ("Signed in", "Connect")) -> None:
+    """Signs in and taps the website's [button], past whatever the browser itself asks."""
     end, seen, filled = time.time() + 240 * SLOW, None, False
     while time.time() < end:
         nodes = screen()
@@ -767,10 +771,10 @@ def in_browser() -> None:
         if texts != seen:
             print(f"  browser: {texts[:14]}")
             seen = texts
-        if find("Signed in", nodes) and find("Connect", nodes):
+        if all(find(text, nodes) for text in until):
             return
         fields = [n for n in nodes if n["class"] == "android.widget.EditText" and "url_bar" not in n["resource-id"]]
-        connect = [n for n in nodes if n["text"] == "Connect this Android phone" and n["class"] == "android.widget.Button"]
+        connect = [n for n in nodes if n["text"] == button and n["class"] == "android.widget.Button"]
         if len(fields) >= 2 and not filled:
             tap_node(fields[0])
             time.sleep(2)
@@ -783,10 +787,183 @@ def in_browser() -> None:
             filled = True
         elif connect:
             tap_node(connect[-1])
-        elif node := next((found for button in ("Use without an account", "No thanks", "Not now", "Never", "Got it", "Continue", "Open") if (found := find(button, nodes))), None):
+        elif node := next((found for text in ("Use without an account", "No thanks", "Not now", "Never", "Got it", "Continue", "Open") if (found := find(text, nodes))), None):
             tap_node(node)
         time.sleep(3)
-    raise SystemExit("the browser never came back with a connection")
+    raise SystemExit("the browser never came back")
+
+
+def day_start(days_ago: int) -> int:
+    return (int(shell("date -d \"$(date +%Y-%m-%d) 00:00:00\" +%s")) - days_ago * 86_400) * 1000
+
+
+def ask_for_weight() -> None:
+    """Settings, Request data, with only Weight chosen."""
+    open_app()
+    tap("Settings", 60)
+    tap("Request data")
+    tap("Raw Samples")
+    tap("Body")
+    tap("Weight")
+    tap("Back")
+    wait_for("Request data")
+
+
+def make_link(scheme: str) -> str:
+    """The link as another app is given it, read from Android's share sheet."""
+    wait_for("Your request is ready", 60)
+    tap("Share Link")
+    end, texts = time.time() + 30 * SLOW, []
+    while time.time() < end:
+        texts = [n["text"] for n in screen(windows=True) if n["text"]]
+        if found := re.search(rf"{scheme}\S+", " ".join(texts)):
+            shell("input keyevent BACK")
+            wait_for("Your request is ready")
+            tap("Done")
+            wait_for("Request data")
+            return found.group(0)
+        time.sleep(1)
+    raise SystemExit(f"the share sheet has no link: {texts}")
+
+
+def open_address(link: str) -> None:
+    shell(f"am start -a android.intent.action.VIEW -d '{link}' {APP}")
+
+
+def query(sql: str) -> list[str]:
+    """What the server's own database says, for what the product API doesn't."""
+    database = subprocess.run(["docker", "ps", "-qf", "name=db-1"], capture_output=True, check=True, text=True).stdout.strip()
+    return subprocess.run(["docker", "exec", database, "psql", "-U", "postgres", "-qAtc", sql], capture_output=True, check=True, text=True).stdout.split()
+
+
+def wait_for_rows(sql: str, wanted: list[str], what: str, seconds: float = 120) -> None:
+    end = time.time() + seconds * SLOW
+    while time.time() < end:
+        if (found := query(sql)) == wanted:
+            return
+        time.sleep(3)
+    raise SystemExit(f"{what}: the server has {found[:5]} ({len(found)}), not {wanted[:5]} ({len(wanted)}); {[n['text'] for n in screen() if n['text']]}")
+
+
+def file_for_request() -> bytes | None:
+    """The file made for a request, still in the app's own folder, which only root can read."""
+    adb("root")
+    adb("wait-for-device")
+    folder = f"/data/data/{APP}/cache/requests"
+    names = shell(f"find {folder} -name '*.zip' 2>/dev/null").split()
+    content = adb("exec-out", "cat", names[0], binary=True) if names else None
+    adb("unroot")
+    adb("wait-for-device")
+    return content
+
+
+def step_requests() -> None:
+    """Asks for a file and answers that, then joins a business and leaves it again."""
+    clear_app()
+    grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEART_RATE", "READ_STEPS", "READ_HEALTH_DATA_HISTORY")
+    phone = on_phone(maps=False)
+
+    ask_for_weight()
+    tap("One time")
+    wait_for("A file")
+    picture("50-request")
+    scroll_to("Create Link")
+    tap("Create Link")
+    wait_for("Your request is ready", 60)
+    picture("51-request-ready")
+    open_address(make_link("puls://request"))
+    wait_for("What it asks for")
+    picture("52-file-request")
+    scroll_to("Create File")
+    tap("Create File")
+    wait_for("Your file is ready", 120)
+    picture("53-file-ready")
+    with zipfile.ZipFile(io.BytesIO(file_for_request() or b"")) as archive:
+        name = next(n for n in archive.namelist() if n.endswith("samples.csv"))
+        rows = csv.DictReader(io.TextIOWrapper(archive.open(name)))
+        found = collections.Counter(round(float(row["value"]), 6) for row in rows)
+    wanted = collections.Counter(r[4] for r in phone if r[0] == "WeightRecord" and day_start(30) <= r[1] < day_start(0))
+    if not wanted or found != wanted:
+        raise SystemExit(f"the file has {found.total()} weights, not {wanted.total()}")
+    print(f"  file: the {wanted.total()} weights that were asked for")
+    scroll_to("Delete File")
+    tap("Delete File")
+    wait_for("What it asks for")
+    if file_for_request():
+        raise SystemExit("the file is still there after Delete File")
+
+    code = (pathlib.Path(os.environ["E2E_WEBSITE"]) / "invitation.txt").read_text().strip()
+    open_address(f"puls://join?code={code}&host=app.pulshealth.com")
+    wait_for("What they get", 60)
+    picture("54-invitation")
+    if query("SELECT id FROM business.members"):
+        raise SystemExit("something was sent before Continue")
+    scroll_to("Continue")
+    tap("Continue")
+    wait_for("Tell Sample Studio who you are")
+    tap_node(next(n for n in screen() if n["class"] == "android.widget.EditText"))
+    time.sleep(2)
+    shell("input text 'Sam%sExample'")
+    picture("55-who-you-are")
+    scroll_to("Continue")
+    tap("Continue")
+    wait_for("Connected", 180)
+    picture("56-joined")
+    member = "SELECT person_id FROM business.members"
+    joined = int(query("SELECT (extract(epoch FROM joined_at) * 1000)::bigint FROM business.members")[0])
+    mine = {r for r in phone if r[1] >= joined - 30 * 86_400_000}
+    for name in ("WeightRecord", "ExerciseSessionRecord"):
+        starts = sorted(str(r[1]) for r in mine if r[0] == name)
+        if not starts:
+            raise SystemExit(f"nothing of {name} to send")
+        wait_for_rows(
+            "SELECT round(extract(epoch FROM start_ts) * 1000)::bigint AS at FROM records JOIN external_types USING (external_type_id) "
+            f"WHERE deleted_at IS NULL AND name = '{name}' AND user_id IN ({member}) ORDER BY at", starts, name,
+        )
+        print(f"  business: the {len(starts)} {name} of the last 30 days")
+    scroll_to("Leave")
+    tap("Leave")
+    wait_for("Leave Sample Studio.")
+    # The page's own button is behind the question.
+    tap_node([n for n in screen() if n["text"] == "Leave"][-1])
+    wait_for_rows("SELECT state FROM business.members", ["left"], "leaving")
+    # One that was left is off the list at once.
+    wait_for("Add a Connection")
+
+
+def step_collect() -> None:
+    """Asks through the PulsHealth server, answers as the same person and stops. Signs in through the browser once."""
+    # Nothing from before the request is sent.
+    seed("now")
+    ask_for_weight()
+    tap("Sync")
+    tap("Server")
+    tap("PulsHealth server")
+    scroll_to("Create Link")
+    tap("Create Link")
+    in_browser("Use this account", until=("Your request is ready",))
+    open_address(make_link("https://app\\.pulshealth\\.com/collect/"))
+    wait_for("What they get", 60)
+    picture("58-collect")
+    if query("SELECT id FROM collections.enrollments"):
+        raise SystemExit("something was sent before Continue")
+    scroll_to("Continue")
+    tap("Continue")
+    wait_for("Connected", 180)
+    since = int(query("SELECT start_ms FROM collections.enrollments")[0])
+    starts = sorted(str(r[1]) for r in on_phone(maps=False) if r[0] == "WeightRecord" and r[1] >= since)
+    if not starts:
+        raise SystemExit("no weight to send")
+    open_app()
+    wait_for_rows("SELECT payload->>'start' AS first FROM collections.records ORDER BY first", starts, "PulsHealth server")
+    print(f"  PulsHealth server: the {len(starts)} weights since the request's first day")
+    picture("59-sharing")
+    scroll_to("Stop Sharing")
+    tap("Stop Sharing")
+    wait_for("Stop sharing.")
+    tap_node([n for n in screen() if n["text"] == "Stop Sharing"][-1])
+    scroll_to("Remove from This List")
+    wait_for_rows("SELECT status FROM collections.enrollments", ["stopped"], "stopping")
 
 
 def step_links() -> None:
@@ -812,6 +989,8 @@ def step_links() -> None:
     if (found := Receiver.of(friend)) != recent:
         raise SystemExit(f"the setup link sent {len(found)} records, not the last 30 days' {len(recent)}")
     print(f"  setup link: the {len(recent)} records of the last 30 days")
+    # The new connection's page, not the list.
+    wait_for("Sync Now")
     open_app()
     picture("11-two-servers")
 
@@ -1111,7 +1290,7 @@ def step_autodelete() -> None:
 
 STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "aggregates", "calories", "background", "sheet", "dense", "autodelete"]
 # Needs e2e/website.sh, and an emulator that nothing was synced from.
-ALONE = ["signin", "night"]
+ALONE = ["signin", "requests", "collect", "night"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

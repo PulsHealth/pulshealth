@@ -36,9 +36,11 @@ PULS_SAMPLE_RECORDS=<file>.ndjson.gz PULS_PICTURES=<folder> ./gradlew :app:testD
 ```
 
 `e2e/run.py` runs the real app this way and compares every record on the phone
-with the server; the Android workflow does it on each change. Its step `signin`
-runs alone: `e2e/website.sh` puts a copy of the website beside the server, and the
-step signs in to it through the phone's browser, under the real addresses.
+with the server; the Android workflow does it on each change. Its steps
+`signin`, `requests` and `collect` run apart from the rest: `e2e/website.sh` puts a
+copy of the website and a made-up business beside the server, under the real
+addresses. They sign in through the phone's browser, ask for data and answer it, and
+join the business and leave it, with the app as the store gets it.
 
 `e2e/requests.sh` tries asking for data and answering without a phone: it starts a
 website, a database and an upload server from a checkout, and `RealServerTest` asks

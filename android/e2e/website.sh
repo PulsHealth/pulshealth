@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Puts a copy of the PulsHealth server's website in front of a running stack, for
-# `run.py signin`: accounts on, one made-up account, and https under the real
-# names, which only the emulator resolves to this computer.
+# `run.py signin requests collect`: accounts on, one made-up account and one
+# made-up business, and https under the real names, which only the emulator
+# resolves to this computer. Needs Node 24.
 #
-#   website.sh SERVER_DIR OUT_DIR    (the stack's server/; OUT_DIR gets ca.crt)
+#   website.sh SERVER_DIR OUT_DIR    (the stack's server/; OUT_DIR gets ca.crt and invitation.txt)
 set -euo pipefail
 server=$1 out=$2
 email=person@example.com password='made-up password'
 site=app.pulshealth.com sync=sync.pulshealth.com
+business() { node --no-warnings "$server/../web/scripts/sample-business.mjs" "$@"; }
+WEB_BUSINESS_SECRET=$(openssl rand -hex 32)
+export WEB_BUSINESS_SECRET
 
 cat >> "$server/.env" <<ENV
 
@@ -16,6 +20,11 @@ WEB_DATABASE_URL=postgres://web_app:\${WEB_DB_PASSWORD}@db:5432/postgres?sslmode
 WEB_PUBLIC_URL=https://$site
 WEB_INGEST_URL=https://$sync
 TRUST_PROXY_HEADERS=true
+BUSINESS_DB_PASSWORD=$(openssl rand -hex 16)
+WEB_BUSINESS=true
+WEB_BUSINESS_DATABASE_URL=postgres://business_app:\${BUSINESS_DB_PASSWORD}@db:5432/postgres?sslmode=disable
+WEB_BUSINESS_SECRET=$WEB_BUSINESS_SECRET
+$(business key)
 ENV
 compose() {
   docker compose --project-directory "$server" -f "$server/docker-compose.yml" -f "$server/compose.build.yml" "$@"
@@ -58,6 +67,11 @@ local_curl -o /dev/null -w 'account: %{http_code} %{redirect_url}\n' -H "Origin:
   --data-urlencode "token=${invite##*/}" --data-urlencode "password=$password" --data-urlencode "confirm=$password" \
   "https://$site/api/auth/invite" | tee "$out/account.txt"
 grep -q 'notice=welcome' "$out/account.txt"
+
+# The business sends to the same server, as anyone's own would be.
+business create --server "https://$sync" --url "https://$site" 2> "$out/business.txt" |
+  compose exec -T db psql -qAt -v ON_ERROR_STOP=1 -U postgres > /dev/null
+grep -oE -m1 'join/[A-Z0-9-]+' "$out/business.txt" | cut -d/ -f2 > "$out/invitation.txt"
 
 # The emulator asks this computer for names. 10.0.2.2 is this computer, seen from there.
 echo "10.0.2.2 $site $sync" | sudo tee -a /etc/hosts > /dev/null
