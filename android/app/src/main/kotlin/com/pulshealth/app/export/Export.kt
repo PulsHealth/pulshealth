@@ -112,6 +112,8 @@ internal fun ChoosingScreen(model: ExportModel, nav: NavHostController) {
         actions = {
             if (!draft.isEmpty) TextButton({ clearing = true }) { Text(stringResource(R.string.export_clear)) }
         },
+        // Create Export stays clear of the tabs.
+        compact = true,
     ) {
         model.ending?.let { Ending(it) }
         Group(stringResource(R.string.export_data)) {
@@ -203,7 +205,7 @@ private fun DataRow(
         if (detail != null) {
             Text(
                 detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -220,8 +222,8 @@ private fun ChosenRow(
     onClick: () -> Unit,
 ) {
     val names = chosen.map { stringResource(it.label) }
-    val first = names.take(3).joinToString(", ")
-    val detail = if (names.size > 3) stringResource(R.string.export_and_more, first, names.size - 3) else first
+    val first = names.take(2).joinToString(", ")
+    val detail = if (names.size > 3) stringResource(R.string.export_and_more, first, names.size - 2) else names.joinToString(", ")
     DataRow(
         title, detail.ifEmpty { null }, if (names.isEmpty()) stringResource(R.string.export_choose) else null, icon, color, onClick,
     )

@@ -177,7 +177,7 @@ def compare_aggregates(folder: pathlib.Path) -> None:
 def open_export() -> None:
     shell(f"am start -n {APP}/.MainActivity")
     tap("Export", 60)
-    wait_for("Create Export|New Export|Try Again|Cancel Export")
+    wait_for("Range|New Export|Try Again|Cancel Export")
 
 
 def back() -> None:
@@ -191,7 +191,7 @@ def choose(page: str, what: str) -> None:
     tap(what)
     time.sleep(1)
     back()
-    wait_for("Create Export")
+    wait_for("Range")
 
 
 def down() -> None:
