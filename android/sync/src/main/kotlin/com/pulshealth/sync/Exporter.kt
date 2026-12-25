@@ -46,17 +46,18 @@ class Exporter(
 ) {
     suspend fun access(): HealthAccess = HealthConnectSource(context).access()
 
-    /** A workout of the range whose map Android would first ask the person about. */
+    /** The latest workout of the range whose map Android would first ask the person about: one they remember. */
     suspend fun workoutToAsk(start: Long?, end: Long?): String? = withContext(Dispatchers.IO) {
         val source = HealthConnectExportSource(context, onScreen)
         if (RecordType.WORKOUT.wire !in source.access().types) return@withContext null
+        var latest: String? = null
         var token: String? = null
         do {
             val page = source.page(RecordType.WORKOUT.wire, start, end ?: System.currentTimeMillis(), token, 200)
-            page.records.find { it.route == RouteAnswer.NeedsConsent }?.let { return@withContext it.record.id }
+            page.records.findLast { it.route == RouteAnswer.NeedsConsent }?.let { latest = it.record.id }
             token = page.nextPageToken
         } while (token != null)
-        null
+        latest
     }
 
     suspend fun export(
