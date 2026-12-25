@@ -14,17 +14,24 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.pulshealth.app.BuildConfig
 import com.pulshealth.sync.HealthConnectSource
 import com.pulshealth.sync.HealthReader
+import com.pulshealth.sync.HealthReading
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
@@ -50,7 +57,7 @@ data class ExploreState(
 
 /**
  * What Explore knows while the app is open. It is gone with the app: Explore
- * writes no reading to the phone, and it asks Health Connect again each time.
+ * writes no reading to the phone.
  */
 class ExploreModel(val reader: HealthReader) : ViewModel() {
     private val mutable = MutableStateFlow(ExploreState())
@@ -58,6 +65,18 @@ class ExploreModel(val reader: HealthReader) : ViewModel() {
 
     /** What each card last showed, so that going back and turning the phone don't blank it. */
     internal val shown = HashMap<List<Any?>, Any>()
+
+    private class Month(val type: String, val read: Long, val readings: List<HealthReading>)
+
+    private val turn = Mutex()
+    private var month: Month? = null
+
+    /** The readings of the last 30 days, read once for the cards that open together. */
+    suspend fun lastMonth(type: ExploreType): List<HealthReading> = turn.withLock {
+        month?.takeIf { it.type == type.id && SystemClock.elapsedRealtime() - it.read < 5_000 }?.readings
+            ?: reader.readings(type.type, type.part?.name, Instant.now().minus(30, ChronoUnit.DAYS)).readings
+                .also { month = Month(type.id, SystemClock.elapsedRealtime(), it) }
+    }
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
         val granted = attempt { reader.granted() }
@@ -87,13 +106,19 @@ class ExploreModel(val reader: HealthReader) : ViewModel() {
 
 sealed interface Loaded<out T> {
     data object Loading : Loaded<Nothing>
-    data class Ready<T>(val value: T) : Loaded<T>
+    /** Not [complete] while older data is still being read. */
+    data class Ready<T>(val value: T, val complete: Boolean = true) : Loaded<T>
     data class Failed(val retry: () -> Unit) : Loaded<Nothing>
 }
 
 /** Reads when a card appears, when [keys] change and when the person comes back to the app. */
 @Composable
-fun <T : Any> rememberLoaded(model: ExploreModel, vararg keys: Any?, read: suspend HealthReader.() -> T): Loaded<T> {
+fun <T : Any> rememberLoaded(model: ExploreModel, vararg keys: Any?, read: suspend HealthReader.() -> T): Loaded<T> =
+    rememberLoadedInParts(model, *keys) { flow { emit(read()) } }
+
+/** The same for what comes in parts: each is shown in place of the one before, and the last is complete. */
+@Composable
+fun <T : Any> rememberLoadedInParts(model: ExploreModel, vararg keys: Any?, read: HealthReader.() -> Flow<T>): Loaded<T> {
     val key = keys.toList()
     var turn by remember { mutableIntStateOf(0) }
     @Suppress("UNCHECKED_CAST")
@@ -106,17 +131,32 @@ fun <T : Any> rememberLoaded(model: ExploreModel, vararg keys: Any?, read: suspe
     }
     LaunchedEffect(key, turn) {
         if (turn == 0) return@LaunchedEffect
+        // For e2e/run.py; what was read is never logged.
+        val started = SystemClock.elapsedRealtime()
+        fun took(what: String) {
+            if (BuildConfig.DEBUG) Log.i("Explore", "${key.joinToString(" ")}: $what${SystemClock.elapsedRealtime() - started} ms")
+        }
         try {
-            val started = SystemClock.elapsedRealtime()
-            val value = withContext(Dispatchers.IO) { model.reader.read() }
-            // For e2e/run.py; what was read is never logged.
-            if (BuildConfig.DEBUG) Log.i("Explore", "${key.joinToString(" ")}: ${SystemClock.elapsedRealtime() - started} ms")
-            model.shown[key] = value
-            loaded = Loaded.Ready(value)
+            var newest: T? = null
+            var drawn = started
+            model.reader.read().flowOn(Dispatchers.IO).collect { part ->
+                newest = part
+                val now = SystemClock.elapsedRealtime()
+                // A quick answer is drawn once, and a complete chart is never emptied.
+                if ((loaded as? Loaded.Ready)?.complete == true || now - drawn < 250) return@collect
+                if (loaded !is Loaded.Ready) took("first ")
+                loaded = Loaded.Ready(part, complete = false)
+                drawn = now
+            }
+            newest?.let { value ->
+                took("")
+                model.shown[key] = value
+                loaded = Loaded.Ready(value)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            if (loaded !is Loaded.Ready) loaded = Loaded.Failed { loaded = Loaded.Loading; turn++ }
+            if ((loaded as? Loaded.Ready)?.complete != true) loaded = Loaded.Failed { loaded = Loaded.Loading; turn++ }
         }
     }
     return loaded

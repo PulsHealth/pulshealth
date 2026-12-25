@@ -614,11 +614,14 @@ def step_explore() -> None:
     scroll_to("Usually every")
     wait_for("Usually every")
     shell("input keyevent BACK")
+    wait_for("Body")
+    scroll_to("Workouts")
     tap("Workouts")
     if not find("Time per week", screen()):
         # The category opens in place first when it holds more than workouts.
-        time.sleep(1)
+        scroll_to("Workouts")
         shell("input swipe 500 1700 500 1300 300")
+        time.sleep(1)
         row = [node for node in screen() if node["text"] == "Workouts"][-1]
         left, top, right, bottom = map(int, re.findall(r"\d+", row["bounds"]))
         shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
@@ -643,12 +646,19 @@ def step_dense() -> None:
         time.sleep(1)
     picture("18-dense")
     tap("1 year")
-    while "values YEAR" not in (log := shell("logcat -d -v raw -s Explore")) and time.time() < end:
+    end = time.time() + 120 * SLOW
+    while not re.search(r"values YEAR.*: \d+ ms", log := shell("logcat -d -v raw -s Explore")) and time.time() < end:
         time.sleep(1)
     print("  " + log.strip().replace("\n", "\n  "))
-    slow = [line for line in log.splitlines() if (took := re.search(r": (\d+) ms", line)) and int(took.group(1)) > 5_000 * SLOW]
-    if slow or "values YEAR" not in log:
-        raise SystemExit("a page took longer than 5 seconds")
+    picture("19-dense-year")
+    # A chart draws its newest part first and may take longer to fill in.
+    lines = log.splitlines()
+    seen = {line.split(": first ")[0] for line in lines if ": first " in line}
+    waits = [line for line in lines if re.search(r": (first )?\d+ ms", line) and (": first " in line or line.split(": ")[0] not in seen)]
+    if any(int(re.search(r"(\d+) ms", line).group(1)) > 5_000 * SLOW for line in waits):
+        raise SystemExit("a card was empty for longer than 5 seconds")
+    if not re.search(r"values YEAR.*: \d+ ms", log):
+        raise SystemExit("the year was not complete after 2 minutes")
 
 
 def step_pro() -> None:

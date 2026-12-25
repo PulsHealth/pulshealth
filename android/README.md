@@ -98,6 +98,9 @@ keeps nothing on the phone. Charts use Health Connect's own daily values where i
 has them, because those count a walk once when the phone and a watch both recorded
 it. Its daily average of the heart rate is not used: it weighs every reading the
 same, and a watch takes hundreds in a workout, so the hours are averaged instead.
+A year of that takes Health Connect long, so a chart draws its newest week first
+and fills in, and past days are remembered while the app is open. For total
+calories, Health Connect also estimates days nobody recorded; those stay empty.
 
 ## How a sync runs
 

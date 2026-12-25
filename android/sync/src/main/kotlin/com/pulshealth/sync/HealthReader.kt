@@ -1,6 +1,8 @@
 package com.pulshealth.sync
 
 import android.content.Context
+import android.os.Build
+import android.os.ext.SdkExtensions
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.DistanceRecord
@@ -26,6 +28,9 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 /** One field of one Health Connect type, such as `HeartRateRecord`, `beatsPerMinute`. */
 data class HealthField(val type: String, val field: String)
@@ -136,17 +141,16 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
         through: LocalDate,
     ): List<Bucket> {
         val slots = slots(size, from, through)
+        val calories = field.type == RecordType.TOTAL_CALORIES_BURNED.wire
+        // Its sum for a whole week would count the days without any record too.
+        if (calories && (size == BucketSize.WEEK || size == BucketSize.MONTH)) {
+            val days = buckets(field, value, BucketSize.DAY, slots.first().start.toLocalDate(), through)
+            return slots.map { slot -> slot.copy(value = days.valuesIn(slot).takeIf { it.isNotEmpty() }?.sum()) }
+        }
         // Health Connect weighs every reading the same, and a watch takes
         // hundreds in a workout for each one at rest. Hours count alike instead.
         if (field.type == "HeartRateRecord" && value == BucketValue.AVERAGE && size != BucketSize.HOUR) {
-            val hours = ArrayList<Bucket>()
-            var day = slots.first().start.toLocalDate()
-            while (day <= through) {
-                // Health Connect returns at most 5,000 stretches at once.
-                val last = minOf(day.plusDays(99), through)
-                hours += buckets(field, value, BucketSize.HOUR, day, last)
-                day = last.plusDays(1)
-            }
+            val hours = heartRateHours(slots.first().start.toLocalDate(), through)
             return slots.map { slot -> slot.copy(value = hours.averageIn(slot)) }
         }
         val metric = AggregateMetrics.find(field, value)
@@ -156,7 +160,7 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                 val range = TimeRangeFilter.between(slots.first().start.instant(), slots.last().end.instant())
                 client.aggregateGroupByDuration(
                     AggregateGroupByDurationRequest(setOf(metric.metric), range, Duration.ofHours(1)),
-                ).mapNotNull { group ->
+                ).filter { !calories || !namesSources || it.result.dataOrigins.isNotEmpty() }.mapNotNull { group ->
                     metric.read(group.result)?.let { group.startTime.atZone(zone()).toLocalDateTime() to it }
                 }.toMap()
             }
@@ -170,10 +174,58 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
                     AggregateGroupByPeriodRequest(
                         setOf(metric.metric), TimeRangeFilter.between(slots.first().start, slots.last().end), period,
                     ),
-                ).mapNotNull { group -> metric.read(group.result)?.let { group.startTime to it } }.toMap()
+                ).filter { !calories || !namesSources || it.result.dataOrigins.isNotEmpty() }
+                    .mapNotNull { group -> metric.read(group.result)?.let { group.startTime to it } }.toMap()
             }
         }
-        return slots.map { it.copy(value = found[it.start]) }
+        val values = slots.map { it.copy(value = found[it.start]) }
+        return if (calories && !namesSources) values.withRecords(field) else values
+    }
+
+    /**
+     * Health Connect fills days without a record of total calories with an
+     * estimate of what a body at rest burns. Nobody recorded those. The sources
+     * of a day tell them apart, but an older Health Connect doesn't name them.
+     */
+    private val namesSources = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 10
+
+    /** Only the values of stretches that have a record. */
+    private suspend fun List<Bucket>.withRecords(field: HealthField): List<Bucket> {
+        val records = readings(field.type, field.field, first().start.instant()).readings
+        return map { bucket ->
+            val start = bucket.start.instant()
+            val end = bucket.end.instant()
+            if (records.any { it.start < end && it.end > start }) bucket else bucket.copy(value = null)
+        }
+    }
+
+    /**
+     * The hours of past days, only while the app is open: a year of dense heart
+     * rate takes Health Connect a long time. The last week is read each time,
+     * because a watch can send its readings late, and so is a day without any.
+     */
+    private val pastHours = ConcurrentHashMap<Pair<ZoneId, LocalDate>, List<Bucket>>()
+
+    private suspend fun heartRateHours(from: LocalDate, through: LocalDate): List<Bucket> {
+        val zone = zone()
+        val settled = LocalDate.now(zone).minusDays(7)
+        val days = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= through }.toList()
+        val missing = days.filterNot { pastHours.containsKey(zone to it) }
+        val read = HashMap<LocalDate, List<Bucket>>()
+        if (missing.isNotEmpty()) {
+            var day = missing.first()
+            while (day <= missing.last()) {
+                // Health Connect returns at most 5,000 stretches at once.
+                val last = minOf(day.plusDays(99), missing.last())
+                val hours = buckets(HealthField("HeartRateRecord", "beatsPerMinute"), BucketValue.AVERAGE, BucketSize.HOUR, day, last)
+                read += hours.groupBy { it.start.toLocalDate() }
+                day = last.plusDays(1)
+            }
+            for ((date, hours) in read) {
+                if (date < settled && hours.any { it.value != null }) pastHours[zone to date] = hours
+            }
+        }
+        return days.flatMap { read[it] ?: pastHours[zone to it].orEmpty() }
     }
 
     /** For the types Health Connect has no aggregates for. A state counts as the time it lasted, in seconds. */
@@ -341,6 +393,36 @@ class HealthConnectReader(context: Context, private val zone: () -> ZoneId = Zon
     }
 }
 
+private fun List<Bucket>.valuesIn(slot: Bucket): List<Double> =
+    filter { it.start >= slot.start && it.start < slot.end }.mapNotNull { it.value }
+
 /** The average of the hours of [slot] that have a value. */
-fun List<Bucket>.averageIn(slot: Bucket): Double? =
-    filter { it.start >= slot.start && it.start < slot.end }.mapNotNull { it.value }.takeIf { it.isNotEmpty() }?.average()
+fun List<Bucket>.averageIn(slot: Bucket): Double? = valuesIn(slot).takeIf { it.isNotEmpty() }?.average()
+
+/**
+ * The same as [HealthReader.buckets], the newest week first and then up to a
+ * month at a time, because a year of dense readings takes long. Every list has all the
+ * buckets, and those not read yet have no value; the last list is complete.
+ */
+fun HealthReader.bucketsNewestFirst(
+    field: HealthField,
+    value: BucketValue,
+    size: BucketSize,
+    from: LocalDate,
+    through: LocalDate,
+): Flow<List<Bucket>> = flow {
+    val all = HealthConnectReader.slots(size, from, through).toMutableList()
+    var end = all.size
+    var days = 7L
+    while (end > 0) {
+        val latest = all[end - 1].end
+        var start = end - 1
+        while (start > 0 && all[start].start > latest.minusDays(days)) start--
+        val last = minOf(latest.toLocalDate().minusDays(1), through)
+        val part = buckets(field, value, size, all[start].start.toLocalDate(), last).associateBy { it.start }
+        for (index in start until end) all[index] = part[all[index].start] ?: all[index]
+        end = start
+        days = minOf(days * 2, 28)
+        emit(all.toList())
+    }
+}

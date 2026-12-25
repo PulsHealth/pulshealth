@@ -3,16 +3,23 @@ package com.pulshealth.app.explore
 import com.pulshealth.core.RecordType
 import com.pulshealth.sync.Bucket
 import com.pulshealth.sync.BucketSize
+import com.pulshealth.sync.BucketValue
 import com.pulshealth.sync.HealthConnectReader
+import com.pulshealth.sync.HealthField
+import com.pulshealth.sync.HealthReader
 import com.pulshealth.sync.HealthReading
 import com.pulshealth.sync.SleepNight
 import com.pulshealth.sync.SleepStage
 import com.pulshealth.sync.Workout
+import com.pulshealth.sync.bucketsNewestFirst
+import java.lang.reflect.Proxy
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -72,6 +79,34 @@ class ExploreTest {
         assertEquals(24, HealthConnectReader.slots(BucketSize.HOUR, day, day).size)
         assertEquals(1, HealthConnectReader.slots(BucketSize.MONTH, day, day).first().start.dayOfMonth)
     }
+
+    @Test
+    fun aYearArrivesNewestFirstAndEndsComplete() = runBlocking {
+        val asked = ArrayList<LocalDate>()
+        val reader = object : HealthReader by unused() {
+            override suspend fun buckets(
+                field: HealthField, value: BucketValue, size: BucketSize, from: LocalDate, through: LocalDate,
+            ): List<Bucket> {
+                asked += from
+                return HealthConnectReader.slots(size, from, through).map { it.copy(value = it.start.dayOfYear.toDouble()) }
+            }
+        }
+        val field = HealthField("HeartRateRecord", "beatsPerMinute")
+        for (size in listOf(BucketSize.DAY, BucketSize.WEEK, BucketSize.MONTH)) {
+            asked.clear()
+            val from = day.minusDays(364)
+            val parts = reader.bucketsNewestFirst(field, BucketValue.AVERAGE, size, from, day).toList()
+            val whole = HealthConnectReader.slots(size, from, day)
+            assertTrue(parts.all { part -> part.map { it.start } == whole.map { it.start } })
+            assertTrue(parts.first().last().value != null && parts.first().first().value == null)
+            assertEquals(whole.map { it.start.dayOfYear.toDouble() }, parts.last().map { it.value })
+            assertEquals(asked.sortedDescending(), asked)
+        }
+    }
+
+    private fun unused() = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(HealthReader::class.java)) { _, _, _ ->
+        error("not expected")
+    } as HealthReader
 
     @Test
     fun recordingLooksAtDaysWithReadings() {
