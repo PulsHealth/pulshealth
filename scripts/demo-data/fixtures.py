@@ -48,6 +48,15 @@ def bucket(name, values):
     return [number(mean, digits), number(min(values), digits), number(max(values), digits), len(values)]
 
 
+def over_time(readings):
+    """The mean of [second of the day, value] over time, as Health averages heart
+    rate: a workout's many readings count for its minutes, not their number."""
+    readings = sorted(readings)
+    ends = [t for t, _ in readings[1:]] + [86400]
+    held = [min(max(end - t, 1), 1800) for (t, _), end in zip(readings, ends)]
+    return sum(v * h for (_, v), h in zip(readings, held)) / sum(held)
+
+
 def simplify(points, tolerance=3.0):
     """Drop points that lie on the line between their neighbours (Douglas–Peucker, metres)."""
     lon = M_LAT * 0.7387  # at Boston's latitude
@@ -77,10 +86,13 @@ def web(pack):
     types, days = pack["types"], pack["days"]
     daily = defaultdict(lambda: defaultdict(list))
     hourly = defaultdict(lambda: defaultdict(list))
+    heart = defaultdict(list)
     for t, _source, day, sec, _dur, value, _md in pack["quantity"]:
         daily[types[t]][day].append(value)
         if day >= days - RECENT_HOURS:
             hourly[types[t]][(day - days + RECENT_HOURS) * 24 + int(sec // 3600)].append(value)
+        if types[t] == Q + "HeartRate":
+            heart[day].append((sec, value))
     nights, stand = defaultdict(list), defaultdict(list)
     for t, _source, day, sec, dur, value, *rest in pack["category"]:
         if types[t] == C + "SleepAnalysis":
@@ -123,25 +135,19 @@ def web(pack):
                     series[name] = thin
             out["series"] = series
         workouts.append(out)
+    by_day = {t: [bucket(t, daily[t][d]) if d in daily[t] else None for d in range(days)] for t in sorted(daily)}
+    for day, readings in heart.items():
+        by_day[Q + "HeartRate"][day][0] = number(over_time(readings), 1)
     return {
         "about": "An invented person, written by scripts/demo-data/fixtures.py. Routes: © OpenStreetMap contributors, Overture Maps (ODbL).",
         "days": days,
-        "daily": {t: [bucket(t, daily[t][d]) if d in daily[t] else None for d in range(days)] for t in sorted(daily)},
+        "daily": by_day,
         "hourly": {t: [bucket(t, hourly[t][h]) if h in hourly[t] else None for h in range(RECENT_HOURS * 24)] for t in sorted(hourly)},
         "stand": ["".join("1" if h in stand[d] else "0" for h in range(24)) for d in range(days)],
         "sleep": sleep,
         "goals": [[r[1], r[2], r[3]] for r in pack["rings"]],
         "workouts": workouts,
     }
-
-
-def over_time(readings):
-    """The mean of [second of the day, value] over time, as Health averages heart
-    rate: a workout's many readings count for its minutes, not their number."""
-    readings = sorted(readings)
-    ends = [t for t, _ in readings[1:]] + [86400]
-    held = [min(max(end - t, 1), 1800) for (t, _), end in zip(readings, ends)]
-    return sum(v * h for (_, v), h in zip(readings, held)) / sum(held)
 
 
 def app(pack):

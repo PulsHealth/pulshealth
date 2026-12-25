@@ -156,7 +156,8 @@ function merge(points: SeriesPoint[], t: number, sum: boolean): SeriesPoint[] {
   const count = points.reduce((n, p) => n + p.count, 0);
   if (sum) return [{ t, value: points.reduce((n, p) => n + p.value, 0), min: null, max: null, count }];
   return [{
-    t, count, value: points.reduce((n, p) => n + p.value * p.count, 0) / count,
+    // Each hour counts the same: a workout's has many more readings, not more time.
+    t, count, value: points.reduce((n, p) => n + p.value, 0) / points.length,
     min: Math.min(...points.map((p) => p.min ?? p.value)), max: Math.max(...points.map((p) => p.max ?? p.value)),
   }];
 }
