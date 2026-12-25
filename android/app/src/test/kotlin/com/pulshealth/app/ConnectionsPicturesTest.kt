@@ -97,7 +97,10 @@ class ConnectionsPicturesTest(private val look: String) {
     @Test fun server() = picture("03-server") { ServerScreen(app, state, home, {}, {}, {}) }
     @Test fun samples() = picture("04-raw-samples") { SamplesScreen(app, home) {} }
     @Test fun activity() = picture("05-activity") { ActivityScreen(home) {} }
-    @Test fun connect() = picture("06-your-server") { ConnectScreen(app, ConnectForm(), {}, {}, {}) }
+    @Test fun connect() {
+        val form = ConnectForm()
+        picture("06-your-server") { ConnectScreen(app, form, {}, {}, {}) }
+    }
     @Test fun setupLink() = picture("07-setup-link") { ReviewScreen(app, state, review("pair"), {}, {}) }
     @Test fun oneTimeLink() = picture("08-one-time-link") { ReviewScreen(app, state, review("once"), {}, {}) }
     @Test fun pro() = picture("09-pro") { ProScreen {} }
