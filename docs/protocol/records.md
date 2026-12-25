@@ -26,7 +26,10 @@ missing. It MUST NOT fall back to `POST /v1/batches`.
 `POST /v1/records`, with the same authentication, `X-User-ID`, gzip and size
 rules as [`POST /v1/batches`](README.md#2-transport). The body is NDJSON: one
 header line, then exactly as many lines of each kind as the header declares, in
-this order: records, routes, totals, deletions.
+this order: records, routes, totals, deletions. The JSON Schemas are
+[`records-header`](schema/records-header.schema.json) and
+[`records-line`](schema/records-line.schema.json); `tools/protocol-check` checks an
+upload against them.
 
 ### 2.1 Header
 
@@ -68,6 +71,41 @@ this order: records, routes, totals, deletions.
 The server converts each reading to its metric's unit. A field it does not know
 is kept with the record as it came, so a newer app never loses data on an older
 server.
+
+Which readings a record has, by the `shape` in `metrics.json`:
+
+- **An instant** has one per field, at the record's time. Blood pressure has two.
+- **An interval** has one per field, over the record's whole time. A nutrient the
+  record does not name is left out, never sent as 0.
+- **A series** has one per measurement, `start` and `end` equal. Skin temperature's
+  `baseline` is one more, at the record's start, when there is one.
+- **A session** has one per stage (sleep) or one for the whole time (mindfulness).
+  A workout, a planned workout and a menstruation period have none.
+
+A choice that Health Connect gives a number is sent by its name, in lower case with
+underscores, as in its constant: `EXERCISE_TYPE_ROWING_MACHINE` is `rowing_machine`.
+For a reading, `metrics.json` lists the names. One it does not list is sent as
+`unknown` where that is listed, and the reading is left out where it is not: a name
+the server does not know rejects the whole record.
+
+What goes in `detail`, each left out when unknown or empty:
+
+| Type | `detail` |
+|---|---|
+| `ExerciseSessionRecord` | `exerciseType`, `title`, `notes`, `plannedExerciseSessionId`, `rateOfPerceivedExertion`; `segments` of `type`, `start`, `end`, `repetitions`, `weightKilograms`, `setIndex`, `rateOfPerceivedExertion`; `laps` of `start`, `end`, `lengthMeters` |
+| `PlannedExerciseSessionRecord` | `exerciseType`, `title`, `notes`, `hasExplicitTime`, `completedExerciseSessionId`, `blocks` |
+| `SleepSessionRecord`, `MindfulnessSessionRecord` | `title`, `notes` |
+| `NutritionRecord` | `name`, `mealType`: `breakfast`, `lunch`, `dinner`, `snack` |
+| `BloodPressureRecord` | `bodyPosition`: `standing_up`, `sitting_down`, `lying_down`, `reclining`; `measurementLocation`: `left_wrist`, `right_wrist`, `left_upper_arm`, `right_upper_arm` |
+| `BloodGlucoseRecord` | `specimenSource`, `mealType`, `relationToMeal`: `general`, `fasting`, `before_meal`, `after_meal` |
+| `BodyTemperatureRecord`, `BasalBodyTemperatureRecord`, `SkinTemperatureRecord` | `measurementLocation` |
+| `Vo2MaxRecord` | `measurementMethod` |
+| `CervicalMucusRecord` | `sensation`: `light`, `medium`, `heavy` |
+
+[`fixtures/records/every-type.ndjson`](fixtures/records/every-type.ndjson) is one
+upload with every type and field. Android 17's symptoms, alcohol and cycle phase
+are not in it: those can have a date without a time, which this version has no
+place for.
 
 ### 2.3 Route
 

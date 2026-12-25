@@ -50,6 +50,15 @@ var LineTypes = []lineType{
 	{"profile", "profile", "profileCount"},
 }
 
+// RecordLineTypes is the wire order of a records upload (docs/protocol/records.md),
+// whose lines all share one schema.
+var RecordLineTypes = []lineType{
+	{"record", "record", "recordCount"},
+	{"route", "route", "routeCount"},
+	{"total", "total", "totalCount"},
+	{"deletion", "deleted", "deletionCount"},
+}
+
 // Validator holds the compiled schemas.
 type Validator struct {
 	schemas map[string]*jsonschema.Schema
@@ -98,7 +107,7 @@ func NewValidator(dir string) (*Validator, error) {
 		}
 		v.schemas[name] = sch
 	}
-	for _, name := range append([]string{"header", "batch-line"}, lineTypeNames()...) {
+	for _, name := range append([]string{"header", "batch-line", "records-header", "records-line"}, lineTypeNames()...) {
 		if v.schemas[name] == nil {
 			return nil, fmt.Errorf("schema %s.schema.json missing from %s", name, dir)
 		}
@@ -176,7 +185,13 @@ func (v *Validator) ValidateBatch(r io.Reader) (*Summary, []error) {
 	if err != nil {
 		return nil, []error{fmt.Errorf("line 1: header is not valid JSON: %w", err)}
 	}
-	if err := v.Validate("header", doc); err != nil {
+	// A records upload names its own version; a batch never carries that key.
+	headerSchema, lineTypes := "header", LineTypes
+	if obj, ok := doc.(map[string]any); ok && obj["recordsVersion"] != nil {
+		headerSchema, lineTypes = "records-header", RecordLineTypes
+	}
+	records := headerSchema == "records-header"
+	if err := v.Validate(headerSchema, doc); err != nil {
 		return nil, []error{fmt.Errorf("line 1: header: %w", err)}
 	}
 	header := doc.(map[string]any)
@@ -184,7 +199,7 @@ func (v *Validator) ValidateBatch(r io.Reader) (*Summary, []error) {
 	_, sum.Versioned = header["schemaVersion"]
 
 	var errs []error
-	for _, lt := range LineTypes {
+	for _, lt := range lineTypes {
 		n, err := intField(header, lt.CountField)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("line 1: header %s: %w", lt.CountField, err))
@@ -201,7 +216,7 @@ func (v *Validator) ValidateBatch(r io.Reader) (*Summary, []error) {
 				errs = append(errs, fmt.Errorf("line %d: not valid JSON: %w", lineNo, err))
 				continue
 			}
-			got, err := classify(doc)
+			got, err := classify(doc, lineTypes)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("line %d: %w", lineNo, err))
 				continue
@@ -210,7 +225,11 @@ func (v *Validator) ValidateBatch(r io.Reader) (*Summary, []error) {
 				errs = append(errs, fmt.Errorf("line %d: header counts call for a %s line here, found a %s line", lineNo, lt.Name, got.Name))
 				continue
 			}
-			if err := v.Validate(lt.Name, doc); err != nil {
+			schema := lt.Name
+			if records {
+				schema = "records-line"
+			}
+			if err := v.Validate(schema, doc); err != nil {
 				errs = append(errs, fmt.Errorf("line %d (%s): %w", lineNo, lt.Name, err))
 				continue
 			}
@@ -237,21 +256,24 @@ func decode(line []byte) (any, error) {
 }
 
 // classify identifies a line by its wrapper key. A line with none is a sample;
-// a line with more than one is malformed.
-func classify(doc any) (lineType, error) {
+// a line with more than one is malformed. Every line of a records upload has one.
+func classify(doc any, types []lineType) (lineType, error) {
 	obj, ok := doc.(map[string]any)
 	if !ok {
 		return lineType{}, errors.New("line is not a JSON object")
 	}
 	var found []lineType
-	for _, lt := range LineTypes[1:] {
-		if _, ok := obj[lt.Key]; ok {
+	for _, lt := range types {
+		if _, ok := obj[lt.Key]; ok && lt.Key != "" {
 			found = append(found, lt)
 		}
 	}
 	switch len(found) {
 	case 0:
-		return LineTypes[0], nil
+		if types[0].Key != "" {
+			return lineType{}, errors.New("line is no record, route, total or deletion")
+		}
+		return types[0], nil
 	case 1:
 		return found[0], nil
 	default:
@@ -267,6 +289,9 @@ func classify(doc any) (lineType, error) {
 // Schema cannot state, and gathers the summary counts.
 func semanticChecks(lt lineType, obj map[string]any, sum *Summary) error {
 	switch lt.Name {
+	case "record":
+		inner, _ := obj["record"].(map[string]any)
+		return checkRecord(inner)
 	case "sample":
 		kind, _ := obj["kind"].(string)
 		sum.Kinds[kind]++
@@ -284,6 +309,32 @@ func semanticChecks(lt lineType, obj map[string]any, sum *Summary) error {
 		end, err2 := numberField(inner, "bucketEnd")
 		if err1 == nil && err2 == nil && end <= start {
 			return errors.New("bucketEnd must be after bucketStart")
+		}
+	}
+	return nil
+}
+
+// checkRecord finds what makes a server reject one record.
+func checkRecord(rec map[string]any) error {
+	start, err1 := numberField(rec, "start")
+	end, err2 := numberField(rec, "end")
+	if err := errors.Join(err1, err2); err != nil {
+		return err
+	}
+	if end < start {
+		return errors.New("end is before start")
+	}
+	readings, _ := rec["readings"].([]any)
+	for i, r := range readings {
+		x := r.([]any)
+		times := map[string]any{"start": x[1], "end": x[2]}
+		from, err1 := numberField(times, "start")
+		to, err2 := numberField(times, "end")
+		if err := errors.Join(err1, err2); err != nil {
+			return err
+		}
+		if to < from || from < start || to > end {
+			return fmt.Errorf("reading %d: outside the record's time", i+1)
 		}
 	}
 	return nil

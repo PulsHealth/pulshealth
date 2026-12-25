@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -130,6 +131,27 @@ func TestIntegration_Records(t *testing.T) {
 	expect("written again", send(recSteps("walk", old, old+9, "1400")),
 		"added 0 revised 1 unchanged 0 stale 0 deleted 0 unknown 0 routes 0 totals 0 readings 1 rejected 0")
 	value("back", "steps=1400", readings, user, "walk")
+
+	// The protocol's own example: every type and field is known and stored.
+	body, err := os.ReadFile("../../docs/protocol/fixtures/records/every-type.ndjson")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(body)), "\n")[1:]
+	sent := 0
+	for _, l := range lines {
+		var x struct{ Record incomingRecord }
+		if err := json.Unmarshal([]byte(l), &x); err != nil {
+			t.Fatal(err)
+		}
+		sent += len(x.Record.Readings)
+	}
+	const everyType = "added %d revised 0 unchanged %d stale 0 deleted 0 unknown 1 routes 1 totals 2 readings %d rejected 0"
+	expect("every type", send(lines...), fmt.Sprintf(everyType, len(lines)-4, 0, sent))
+	expect("every type again", send(lines...), fmt.Sprintf(everyType, 0, len(lines)-4, 0))
+	value("every metric", "82 0", `SELECT (SELECT count(DISTINCT x.metric_id) FROM readings x JOIN records r USING (record_id)
+			WHERE x.user_id = $1 AND r.external_id LIKE 'every-type-%') || ' ' ||
+		(SELECT count(*) FROM records WHERE user_id = $1 AND external_id LIKE 'every-type-%' AND unmapped IS NOT NULL)`, user)
 
 	// Nothing of it entered the Apple tables or their upload log.
 	value("apple tables", "0", `SELECT ((SELECT count(*) FROM quantity_samples WHERE user_id = $1) + (SELECT count(*) FROM category_samples WHERE user_id = $1)

@@ -60,6 +60,10 @@ func main() {
 }
 
 func describe(sum *Summary) string {
+	if v := sum.Header["recordsVersion"]; v != nil {
+		return fmt.Sprintf("recordsVersion %v; %d records, %d routes, %d totals, %d deletions",
+			v, sum.Counts["record"], sum.Counts["route"], sum.Counts["total"], sum.Counts["deletion"])
+	}
 	version := "legacy header"
 	if sum.Versioned {
 		version = fmt.Sprintf("schemaVersion %v", sum.Header["schemaVersion"])

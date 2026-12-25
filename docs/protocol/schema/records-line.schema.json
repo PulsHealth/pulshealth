@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PulsHealth/pulshealth/main/docs/protocol/schema/records-line.schema.json",
+  "title": "Records upload: any line after the header",
+  "description": "Exactly one of a record, a route, a total or a deletion, in that order in the body (records.md section 2).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/record"
+    },
+    {
+      "$ref": "#/$defs/route"
+    },
+    {
+      "$ref": "#/$defs/total"
+    },
+    {
+      "$ref": "#/$defs/deletion"
+    }
+  ],
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": [
+        "record"
+      ],
+      "properties": {
+        "record": {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "type": {
+              "description": "The platform's type name, from metrics.json; an unknown one is stored.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "start": {
+              "$ref": "common.schema.json#/$defs/epochMs"
+            },
+            "end": {
+              "$ref": "common.schema.json#/$defs/epochMs"
+            },
+            "startOffset": {
+              "description": "Seconds east of UTC.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": -86400,
+              "maximum": 86400
+            },
+            "endOffset": {
+              "description": "Seconds east of UTC.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": -86400,
+              "maximum": 86400
+            },
+            "modified": {
+              "$ref": "common.schema.json#/$defs/nullableEpochMs"
+            },
+            "clientID": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 1000
+            },
+            "clientVersion": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "app": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 300
+            },
+            "device": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200
+                },
+                "manufacturer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200
+                },
+                "model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200
+                }
+              }
+            },
+            "method": {
+              "enum": [
+                "unknown",
+                "active",
+                "automatic",
+                "manual",
+                null
+              ]
+            },
+            "readings": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "description": "[field, start, end, value]. The value is a number, or a state's name.",
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/epochMs"
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/epochMs"
+                  },
+                  {
+                    "type": [
+                      "number",
+                      "string"
+                    ]
+                  }
+                ]
+              }
+            },
+            "detail": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "route": {
+      "type": "object",
+      "required": [
+        "route"
+      ],
+      "properties": {
+        "route": {
+          "type": "object",
+          "required": [
+            "id",
+            "points"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "description": "[time, latitude, longitude, altitude, horizontal accuracy, vertical accuracy]",
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 6,
+                "prefixItems": [
+                  {
+                    "$ref": "common.schema.json#/$defs/epochMs"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/nullableNumber"
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/nullableNumber"
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/nullableNumber"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "total": {
+      "type": "object",
+      "required": [
+        "total"
+      ],
+      "properties": {
+        "total": {
+          "type": "object",
+          "required": [
+            "type",
+            "field",
+            "date",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/nullableNumber"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "deletion": {
+      "type": "object",
+      "required": [
+        "deleted"
+      ],
+      "properties": {
+        "deleted": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

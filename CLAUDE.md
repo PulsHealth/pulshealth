@@ -63,7 +63,7 @@ cd ../../tools/puls-export && go vet ./... && go test ./...
 
 # Protocol corpus vs the JSON Schemas, then vs the Python reference receiver
 # (each from the repository root)
-cd tools/protocol-check && go test ./... && go run . ../../docs/protocol/fixtures/*.ndjson
+cd tools/protocol-check && go test ./... && go run . ../../docs/protocol/fixtures/{,records/}*.ndjson
 python3 examples/receivers/python-sqlite/smoke_test.py
 
 # migrate.sh's contract, against a throwaway TimescaleDB it starts (Docker

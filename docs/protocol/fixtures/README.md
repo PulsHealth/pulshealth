@@ -20,6 +20,10 @@ tests that a re-sent day replaces the stored row.
 | `07-special-kinds` | Heartbeat series, ECG, State of Mind, medication dose |
 | `08-activity-summary-replace` | A day 03 stored, re-sent with three rings omitted: the omitted values must be cleared (`state`) |
 
+`records/` holds uploads for `POST /v1/records` ([`records.md`](../records.md)),
+which a receiver of batches never sees. `every-type.ndjson` has every type and
+field of `metrics.json`.
+
 The expected counts assume the fixtures are applied **in file-name order to
 an empty store**: `04` re-sends a UUID that `01` stored, `05` deletes it, and
 `08` replaces a day `03` stored.
@@ -39,7 +43,7 @@ receiver and compares the counts:
 
 ```bash
 # validate the corpus (and any batch you capture) against the schemas
-cd tools/protocol-check && go test ./... && go run . ../../docs/protocol/fixtures/*.ndjson
+cd tools/protocol-check && go test ./... && go run . ../../docs/protocol/fixtures/{,records/}*.ndjson
 
 # post the corpus to a receiver
 python3 examples/receivers/python-sqlite/smoke_test.py --url http://localhost:8080 --token "$PULS_TOKEN"
