@@ -113,6 +113,9 @@ Differences:
 - **Card 7, "Ask for data with a link", is left out:** the Android app can answer
   such a request but not make one.
 - Take the screens again from the final build before the submission.
+- **Card 4 waits for a dashboard.** The Grafana dashboards read only the Apple
+  tables so far. Without one for Android data, leave out this card and
+  "and Grafana dashboards" in the description.
 
 ## Release notes, first version
 
