@@ -22,9 +22,14 @@ import androidx.health.connect.client.units.Volume
  */
 internal object ExportSums {
     class Sum<T : Any>(val metric: AggregateMetric<T>, private val inUnit: (T) -> Double) {
-        /** Null for a time without records, for which Android can still name a number. */
-        fun of(result: AggregationResult): Double? =
-            if (result.dataOrigins.isEmpty()) null else result[metric]?.let(inUnit)
+        /**
+         * Null for a time without records, for which Android can still name a
+         * number. Only its sources tell, and without them 0 can be either.
+         */
+        fun of(result: AggregationResult, namesSources: Boolean): Double? {
+            if (namesSources && result.dataOrigins.isEmpty()) return null
+            return result[metric]?.let(inUnit)?.takeIf { namesSources || it > 0 }
+        }
     }
 
     operator fun get(type: String, field: String): Sum<*>? = when (type) {

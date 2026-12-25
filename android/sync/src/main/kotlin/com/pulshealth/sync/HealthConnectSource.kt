@@ -142,7 +142,7 @@ class HealthConnectSource(context: Context) : RecordSource {
      * the sources, so there the calories' totals are left out.
      */
     override suspend fun dayTotals(type: String, from: LocalDate, until: LocalDate): Map<LocalDate, Double> = asking {
-        val namesSources = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 10
+        val namesSources = namesSources()
         if (!namesSources && type == RecordType.TOTAL_CALORIES_BURNED.wire) return@asking emptyMap()
         val (metric, value) = totals.getValue(RecordType.named(type)!!)
         client.aggregateGroupByPeriod(
@@ -179,6 +179,9 @@ class HealthConnectSource(context: Context) : RecordSource {
     companion object {
         const val BACKGROUND = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
         const val HISTORY = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+
+        /** Whether a total says which apps it comes from. An older Health Connect names none. */
+        internal fun namesSources() = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 10
 
         /** What to ask for in Android's own screen, all at once, to read [types]. */
         fun permissions(types: Set<RecordType>): Set<String> = types.mapTo(HashSet(), ::permission) + BACKGROUND + HISTORY

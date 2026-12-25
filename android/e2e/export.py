@@ -49,10 +49,11 @@ def permissions() -> list[str]:
 
 def fill() -> None:
     """Puts the sample into Health Connect, and keeps what must come out again."""
-    for permission in permissions():
-        shell(f"pm grant {SEEDER} {READ}READ_{permission}; pm grant {SEEDER} {READ}WRITE_{permission}")
-    shell(f"pm grant {SEEDER} {READ}WRITE_EXERCISE_ROUTE")
-    shell(f"am start -n {SEEDER}/.SeederActivity; mkdir -p {FILES}")
+    manifest = (ROOT / "android/seeder/src/main/AndroidManifest.xml").read_text()
+    names = re.findall(rf'"{re.escape(READ)}(\w+)"', manifest)
+    run.grant(SEEDER, *(name for name in names if name != "WRITE_STEPS"))
+    run.allow_in_health_connect()
+    shell(f"mkdir -p {FILES}")
     adb("push", str(sample), f"{FILES}/sample.ndjson.gz")
     began = time.time()
     answer = run.seeded("sample", r"(\d+) records, shift (-?\d+), until (\d+)", 2_400)
