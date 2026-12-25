@@ -79,8 +79,8 @@ enum ExploreFixtures {
         })
     }
 
-    /// Invented values for the aggregate preview: a wave with some noise, as
-    /// daily steps for a sum and as a heart rate for a level.
+    /// Values for the aggregate preview: the sample year's where it holds the
+    /// type, and otherwise invented ones around what the type usually is.
     static func buckets(for config: AggregateConfig, days: Int) -> [HealthExplorer.AggregateBucket] {
         let unit = config.intervalUnit
         let step: Double = switch unit {
@@ -103,19 +103,57 @@ enum ExploreFixtures {
                 return HealthExplorer.AggregateBucket(
                     start: start, end: start.addingTimeInterval(step), value: nil, unit: config.unitString)
             }
-            let wave = sin(Double(index) * 0.9) + 0.6 * sin(Double(index) * 2.3)
-            let value: Double
-            if coversAllTypes, let range = ranges[shortName(config.typeIdentifier)] {
-                value = config.function == .sum
-                    ? range.daily * (1 + 0.22 * wave)
-                    : range.low + (range.high - range.low) * (0.45 + 0.12 * wave)
-            } else {
-                value = config.function == .sum ? 8_600 + 1_900 * wave : 74 + 4 * wave
-            }
+            let value = sampleValue(for: config, bucketsAgo: count - 1 - index, unit: unit, start: start)
             return HealthExplorer.AggregateBucket(
                 start: start, end: start.addingTimeInterval(step), value: value, unit: config.unitString)
         }
     }
+
+    private static func sampleValue(
+        for config: AggregateConfig, bucketsAgo: Int, unit: AggregateIntervalUnit, start: Date
+    ) -> Double? {
+        let name = shortName(config.typeIdentifier)
+        let isSum = config.function == .sum
+        func daily(_ offset: Int) -> Double? {
+            if SampleYear.types.contains(name), !hasFewValues {
+                return SampleYear.day(offset)
+                    .value(name, lowest: config.function == .min, highest: config.function == .max)
+                    .map { isSum && offset == 0 ? $0 * todaySoFar : $0 }
+            }
+            let up = SampleYear.wander(offset, name)
+            guard let range = ranges[name] else { return isSum ? 8_600 + 2_400 * up : 74 + 5 * up }
+            return isSum
+                ? max(range.daily * (1 + 0.24 * up), 0)
+                : min(max(range.low + (range.high - range.low) * (0.45 + 0.09 * up), range.low), range.high)
+        }
+        let length = switch unit {
+        case .week: 7
+        case .month: 30
+        case .minute, .hour, .day: 1
+        }
+        guard unit == .minute || unit == .hour else {
+            let values = (0..<length).compactMap { daily(bucketsAgo * length + $0) }
+            guard !values.isEmpty else { return nil }
+            switch config.function {
+            case .min: return values.min()
+            case .max: return values.max()
+            case .mostRecent: return values.first
+            default: return values.reduce(0, +) / (isSum ? 1 : Double(values.count))
+            }
+        }
+        // Within a day: little at night, most around meals, and never even.
+        let offset = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: daysAgo(0)).day ?? 0
+        guard let day = daily(offset) else { return nil }
+        let up = SampleYear.wander(bucketsAgo, name + " by hour")
+        guard isSum else { return day * (1 + 0.06 * up) }
+        let share = [
+            0, 0, 0, 0, 0, 0.1, 0.5, 1.1, 1.3, 0.8, 0.7, 0.9, 1.6, 1.0, 0.7, 0.7, 0.9, 1.3, 1.6, 1.1, 0.7, 0.5, 0.3, 0.1,
+        ][calendar.component(.hour, from: start)]
+        return day * share / 15.9 * exp(0.7 * up - 0.24) / (unit == .minute ? 60 : 1)
+    }
+
+    /// Today is not over.
+    static let todaySoFar = 0.62
 
     static let calendar = Calendar.current
     static let now = Date()
@@ -164,7 +202,9 @@ enum ExploreFixtures {
 
     static var sleep: TypeProfile {
         let days = ExploreModel.lookbackDays
-        let daily = dailyCounts(days: days) { offset in offset % 9 == 4 ? 0 : 14 + (offset * 7) % 11 }
+        let daily = dailyCounts(days: days) { offset in
+            SampleYear.day(offset).bedtime == nil ? 0 : max(Int(24 + 4 * SampleYear.wander(offset, "sleep")), 8)
+        }
         let total = daily.reduce(0) { $0 + $1.count }
         var profile = base(
             "HKCategoryTypeIdentifierSleepAnalysis", kind: .category, sampleCount: total, days: days, daily: daily)
@@ -185,23 +225,22 @@ enum ExploreFixtures {
 
     static var heartRate: TypeProfile {
         let days = ExploreModel.lookbackDays
-        let daily = dailyCounts(days: days) { offset in offset % 13 == 6 ? 0 : 160 + (offset * 37) % 140 }
+        let daily = dailyCounts(days: days) { offset in
+            max(Int(290 + 45 * SampleYear.wander(offset, "heart")), 60)
+        }
         let total = daily.reduce(0) { $0 + $1.count }
         var profile = base(
             "HKQuantityTypeIdentifierHeartRate", kind: .quantity, unit: "count/min", sampleCount: total,
             days: days, daily: daily)
-        let binCount = 36
-        let lower = 38.0, upper = 182.0
-        let width = (upper - lower) / Double(binCount)
-        let counts = (0..<binCount).map { index -> Int in
-            let center = lower + (Double(index) + 0.5) * width
-            // A resting hump at ~64 and a broad exercise shoulder at ~120.
-            let rest = exp(-pow((center - 64) / 9, 2))
-            let active = 0.28 * exp(-pow((center - 122) / 22, 2))
-            return Int(Double(total) * (rest + active) / 32)
-        }
+        let binCount = SampleYearData.heartRates.count
+        let lower = 38.0, upper = 190.0
+        // Resting most of the day, and two workouts' worth of higher ones.
+        let recorded = SampleYearData.heartRates.reduce(0, +)
+        let counts = SampleYearData.heartRates.map { $0 * total / recorded }
+        let levels = SampleYearData.heartRateLevels
         profile.values = TypeProfile.ValueDistribution(
-            count: total, min: 39, max: 181, mean: 78.4, stddev: 21.6, p5: 52, median: 71, p95: 131,
+            count: total, min: levels[0], max: levels[4], mean: SampleYearData.heartRateMean,
+            stddev: SampleYearData.heartRateDeviation, p5: levels[1], median: levels[2], p95: levels[3],
             isEstimated: true,
             histogram: TypeProfile.Histogram(
                 lowerBound: lower, upperBound: upper, binCount: binCount, counts: counts, isEstimated: true))
@@ -213,7 +252,9 @@ enum ExploreFixtures {
 
     static var steps: TypeProfile {
         let days = ExploreModel.lookbackDays
-        let daily = dailyCounts(days: days) { offset in 90 + (offset * 53) % 70 }
+        let daily = dailyCounts(days: days) { offset in
+            max(Int(125 + 24 * SampleYear.wander(offset, "steps")), 20)
+        }
         let total = daily.reduce(0) { $0 + $1.count }
         var profile = base(
             "HKQuantityTypeIdentifierStepCount", kind: .quantity, unit: "count", sampleCount: total,
@@ -243,7 +284,7 @@ enum ExploreFixtures {
         // Second-by-second Watch samples on ride days since the spring, and
         // before that the odd ride imported from another app as one sample.
         let daily = dailyCounts(days: days) { offset in
-            if offset < 150 { return offset % 3 == 0 ? 2_400 + (offset * 37) % 1_500 : 0 }
+            if offset < 150 { return Int((SampleYear.day(offset).cyclingMeters ?? 0) / 5.4) }
             return offset % 11 == 0 ? 1 : 0
         }
         let total = daily.reduce(0) { $0 + $1.count }
@@ -272,37 +313,40 @@ enum ExploreFixtures {
 
     static var workouts: TypeProfile {
         let days = ExploreModel.lookbackDays
-        let daily = dailyCounts(days: days) { offset in offset % 3 == 0 ? 1 : 0 }
-        let total = daily.reduce(0) { $0 + $1.count }
+        let sample = SampleYear.workouts.filter { $0.daysAgo < days }
+        let perDay = Dictionary(grouping: sample, by: \.daysAgo).mapValues(\.count)
+        let daily = dailyCounts(days: days) { offset in perDay[offset] ?? 0 }
+        let total = sample.count
         var profile = base("HKWorkoutTypeIdentifier", kind: .workout, sampleCount: total, days: days, daily: daily)
-        profile.labelCounts = [
-            .init(label: "running", count: 96, totalDurationSeconds: 96 * 41 * 60),
-            .init(label: "cycling", count: 44, totalDurationSeconds: 44 * 73 * 60),
-            .init(label: "functional_strength_training", count: 38, totalDurationSeconds: 38 * 35 * 60),
-            .init(label: "walking", count: 18, totalDurationSeconds: 18 * 48 * 60),
-            .init(label: "yoga", count: 4, totalDurationSeconds: 4 * 30 * 60),
-        ]
+        profile.labelCounts = Dictionary(grouping: sample, by: \.activity)
+            .map { activity, workouts in
+                TypeProfile.LabelCount(
+                    label: activity, count: workouts.count,
+                    totalDurationSeconds: workouts.reduce(0) { $0 + $1.minutes * 60 })
+            }
+            .sorted { $0.count > $1.count }
         profile.workouts = TypeProfile.WorkoutSummary(
-            totalDurationSeconds: profile.labelCounts.reduce(0) { $0 + ($1.totalDurationSeconds ?? 0) },
-            totalEnergyKcal: 61_200, totalDistanceMeters: 1_420_000)
+            totalDurationSeconds: sample.reduce(0) { $0 + $1.minutes * 60 },
+            totalEnergyKcal: sample.reduce(0) { $0 + $1.kcal },
+            totalDistanceMeters: sample.reduce(0) { $0 + ($1.meters ?? 0) })
         profile.cadence = TypeProfile.Cadence(
             gapCount: total - 1, medianGapSeconds: 2 * 86_400, p90GapSeconds: 5 * 86_400,
             minGapSeconds: 3_600, maxGapSeconds: 19 * 86_400, zeroGapCount: 0, isEstimated: false)
         return profile
     }
 
-    /// A year of rings: most days near their goals, some missing, the Move
-    /// goal raised half a year ago, and today not over.
+    /// A year of rings: the sample year's days, some missing, the Move goal
+    /// raised half a year ago, and today not over.
     static var rings: [ActivitySummaryRow] {
         (0..<ExploreModel.lookbackDays).reversed().compactMap { offset in
-            guard offset % 23 != 17 else { return nil }
-            let wave = sin(Double(offset) * 0.9) + 0.6 * sin(Double(offset) * 2.3)
-            let part = offset == 0 ? 0.62 : 1
+            guard offset == 0 || SampleYear.wander(offset, "rings") > -1.75 else { return nil }
+            let day = SampleYear.day(offset)
+            let part = offset == 0 ? todaySoFar : 1
             return ActivitySummaryRow(
                 date: daysAgo(offset),
-                moveKcal: ((560 + 120 * wave) * part).rounded(), moveGoalKcal: offset < 180 ? 550 : 480,
-                exerciseMin: ((34 + 16 * wave) * part).rounded(), exerciseGoalMin: 30,
-                standHours: min(((11.6 + 1.6 * wave) * part).rounded(), 16), standGoalHours: 12, moveMode: 0)
+                moveKcal: ((day.activeKcal ?? 0) * part).rounded(), moveGoalKcal: offset < 180 ? 550 : 480,
+                exerciseMin: ((day.exerciseMinutes ?? 0) * part).rounded(), exerciseGoalMin: 30,
+                standHours: ((day.standHours ?? 0) * part).rounded(), standGoalHours: 12, moveMode: 0)
         }
     }
 
@@ -324,7 +368,8 @@ enum ExploreFixtures {
         let days = ExploreModel.lookbackDays
         let perDay = max(descriptor.estimatedSamplesPerDay, 1)
         let daily = dailyCounts(days: days) { offset in
-            offset % 6 == 2 || !isMeasured(daysAgo: offset) ? 0 : max(perDay * (70 + (offset * 37) % 60) / 100, 1)
+            let up = SampleYear.wander(offset, descriptor.identifier)
+            return up < -1.1 || !isMeasured(daysAgo: offset) ? 0 : max(Int(Double(perDay) * (1 + 0.2 * up)), 1)
         }
         let total = daily.reduce(0) { $0 + $1.count }
         var profile = base(
@@ -339,7 +384,10 @@ enum ExploreFixtures {
             guard let range = ranges[shortName(descriptor.identifier)] else { break }
             let binCount = 40
             let width = (range.high - range.low) / Double(binCount)
-            let counts = (0..<binCount).map { Int(Double(total) * exp(-pow((Double($0) - 17) / 8, 2)) / 14.2) }
+            let counts = (0..<binCount).map { bin in
+                let uneven = 1 + 0.12 * SampleYear.wander(bin, descriptor.identifier + " values")
+                return Int(Double(total) * exp(-pow((Double(bin) - 17) / 8, 2)) / 14.2 * uneven)
+            }
             profile.values = TypeProfile.ValueDistribution(
                 count: total, min: range.low, max: range.high, mean: range.low + 18 * width, stddev: 6 * width,
                 p5: range.low + 7 * width, median: range.low + 17 * width, p95: range.low + 30 * width,

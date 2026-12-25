@@ -65,6 +65,37 @@ function walk(route: RoutePoint[]): { cum: number[]; profile: ProfilePoint[] } {
   return { cum, profile };
 }
 
+// Altitude wobbles by a meter or two at rest, and a watch records a fix every
+// second, so a single step says nothing about a climb. The route turns from up to
+// down (or back) only once it has moved this far from its last high or low, and
+// each stretch between two turns then counts in full.
+const TURN_M = 3;
+
+export function climb(altitudes: number[]): { gain: number; loss: number } {
+  let gain = 0;
+  let loss = 0;
+  if (altitudes.length === 0) return { gain, loss };
+  let low = altitudes[0];
+  let high = altitudes[0];
+  let up: boolean | null = null; // unknown until the first real move
+  for (const a of altitudes) {
+    if (up !== false && a > high) high = a;
+    if (up !== true && a < low) low = a;
+    if (up !== false && high - a >= TURN_M) {
+      if (up) gain += high - low;
+      up = false;
+      low = a;
+    } else if (up !== true && a - low >= TURN_M) {
+      if (up === false) loss += high - low;
+      up = true;
+      high = a;
+    }
+  }
+  if (up === true) gain += high - low;
+  if (up === false) loss += high - low;
+  return { gain, loss };
+}
+
 export function routeSummary(route: RoutePoint[]): RouteSummary {
   const empty: RouteSummary = {
     distanceM: 0, elevGainM: 0, elevLossM: 0, minAltM: null, maxAltM: null,
@@ -75,25 +106,9 @@ export function routeSummary(route: RoutePoint[]): RouteSummary {
   const { cum } = walk(route);
   const distanceM = cum[cum.length - 1];
 
-  let elevGain = 0;
-  let elevLoss = 0;
-  let minAlt = Infinity;
-  let maxAlt = -Infinity;
-  let hasAltitude = false;
-  let prevAlt: number | null = null;
-  for (const p of route) {
-    if (p.altitude == null) continue;
-    hasAltitude = true;
-    minAlt = Math.min(minAlt, p.altitude);
-    maxAlt = Math.max(maxAlt, p.altitude);
-    if (prevAlt != null) {
-      const d = p.altitude - prevAlt;
-      // Ignore sub-meter jitter so noise doesn't inflate the totals.
-      if (d > 1) elevGain += d;
-      else if (d < -1) elevLoss += -d;
-    }
-    prevAlt = p.altitude;
-  }
+  const altitudes = route.flatMap((p) => (p.altitude == null ? [] : [p.altitude]));
+  const hasAltitude = altitudes.length > 0;
+  const { gain, loss } = climb(altitudes);
 
   let maxSpeed = 0;
   let hasSpeed = false;
@@ -108,10 +123,10 @@ export function routeSummary(route: RoutePoint[]): RouteSummary {
 
   return {
     distanceM,
-    elevGainM: elevGain,
-    elevLossM: elevLoss,
-    minAltM: hasAltitude ? minAlt : null,
-    maxAltM: hasAltitude ? maxAlt : null,
+    elevGainM: gain,
+    elevLossM: loss,
+    minAltM: hasAltitude ? altitudes.reduce((a, b) => Math.min(a, b)) : null,
+    maxAltM: hasAltitude ? altitudes.reduce((a, b) => Math.max(a, b)) : null,
     avgSpeedMps: avgSpeed,
     maxSpeedMps: hasSpeed ? maxSpeed : null,
     hasAltitude,

@@ -94,18 +94,14 @@ struct WorkoutsSections: View {
 #if DEBUG
 extension ExploreFixtures {
     static var workoutReadings: [WorkoutReading] {
-        let kinds: [(name: String, minutes: Double, metersPerMinute: Double?)] = [
-            ("running", 41, 172), ("cycling", 73, 390), ("functional_strength_training", 35, nil),
-            ("running", 28, 180), ("walking", 48, 84), ("yoga", 30, nil),
-        ]
-        return (0..<ExploreModel.lookbackDays).reversed().compactMap { offset in
-            // Two weeks off in the summer.
-            guard offset % 3 == 0, !(160..<174).contains(offset) else { return nil }
-            let kind = kinds[(offset / 3) % kinds.count]
-            let minutes = kind.minutes * (1 + 0.25 * sin(Double(offset)))
+        SampleYear.workouts.filter { $0.daysAgo < ExploreModel.lookbackDays }.map { workout in
+            // Today's is over by now, whatever the hour.
+            let planned = daysAgo(workout.daysAgo).addingTimeInterval(workout.startMinute * 60)
+            let latest = max(now.addingTimeInterval(-(workout.minutes + 30) * 60), daysAgo(0).addingTimeInterval(60))
             return WorkoutReading(
-                start: daysAgo(offset).addingTimeInterval(offset == 0 ? 60 : 7.4 * 3_600), activity: kind.name,
-                duration: minutes * 60, energyKcal: minutes * 9, distanceMeters: kind.metersPerMinute.map { $0 * minutes })
+                start: min(planned, latest),
+                activity: workout.activity, duration: workout.minutes * 60, energyKcal: workout.kcal,
+                distanceMeters: workout.meters)
         }
     }
 }
