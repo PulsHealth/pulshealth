@@ -464,7 +464,9 @@ What differs:
   the same `uuid`. A state, such as a sleep stage, has its number in `value` and
   its name in `label`.
 - Totals are Health Connect's own, which count a step once when a watch and a
-  phone both recorded it. Every app and device is in them, so `deviceFilter` is
+  phone both recorded it. Total calories are the exception: Android adds an
+  estimate for every gap, so those are the records' own, from the app and device
+  with the most. Every app and device is in them, so `deviceFilter` is
   always `all`.
 - Android records no speed or course with a point of a workout's route. Those
   two columns stay empty.
