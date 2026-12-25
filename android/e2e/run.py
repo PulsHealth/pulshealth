@@ -42,8 +42,9 @@ def shell(command: str) -> str:
     return adb("shell", command)
 
 
-def screen() -> list[dict]:
-    shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+def screen(windows: bool = False) -> list[dict]:
+    """What is on screen. A menu is a window of its own, seen only with [windows]."""
+    shell(f"rm -f /sdcard/ui.xml; uiautomator dump {'--windows ' if windows else ''}/sdcard/ui.xml")
     text = shell("cat /sdcard/ui.xml")
     if "<hierarchy" not in text:
         return []
@@ -65,7 +66,23 @@ def wait_for(pattern: str, seconds: float = 30) -> dict:
 
 
 def tap(pattern: str, seconds: float = 30) -> None:
-    left, top, right, bottom = map(int, re.findall(r"\d+", wait_for(pattern, seconds)["bounds"]))
+    tap_node(wait_for(pattern, seconds))
+
+
+def open_menu(button: str, item: str) -> dict:
+    """Opens a menu and finds one of its lines."""
+    for _ in range(2):
+        tap(button)
+        for _ in range(4):
+            time.sleep(SLOW)
+            nodes = screen(windows=True)
+            if node := find(item, nodes):
+                return node
+    raise SystemExit(f"{button!r} did not show {item!r}; all windows have {[n['text'] or n['content-desc'] for n in nodes if n['text'] or n['content-desc']]}")
+
+
+def tap_node(node: dict) -> None:
+    left, top, right, bottom = map(int, re.findall(r"\d+", node["bounds"]))
     shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
 
 
@@ -173,6 +190,8 @@ def open_server() -> None:
             return
         if find(r"10\.0\.2\.2", nodes):
             tap(r"10\.0\.2\.2", 5)
+        elif find("Back", nodes):
+            tap("Back", 5)
         elif find("Connections", nodes):
             tap("Connections", 5)
         time.sleep(1)
@@ -383,15 +402,13 @@ def step_types() -> None:
     tap("Heart")
     time.sleep(2)
     picture("21-types-open")
-    tap("Quick choices")
-    wait_for("All Types")
-    picture("22-types-quick-choices")
-    tap("All Types")
+    # A picture changes between light and dark, which closes a menu.
+    tap_node(open_menu("Quick choices", "All Types"))
     time.sleep(1)
-    picture("23-types-all")
+    picture("22-types-all")
     tap("Apply")
     wait_for("Continue")
-    picture("24-types-access")
+    picture("23-types-access")
     scroll_to("Continue")
     tap("Continue")
     wait_for_run("manual", 240)
