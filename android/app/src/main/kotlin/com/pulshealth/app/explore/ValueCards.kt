@@ -3,16 +3,20 @@ package com.pulshealth.app.explore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -23,11 +27,12 @@ import com.pulshealth.sync.Bucket
 import com.pulshealth.sync.BucketSize
 import com.pulshealth.sync.BucketValue
 import com.pulshealth.sync.HealthConnectReader
+import com.pulshealth.sync.bucketsNewestFirst
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.flow.map
 
 fun startOf(day: LocalDate): Instant = day.atStartOfDay(ZoneId.systemDefault()).toInstant()
 
@@ -57,10 +62,11 @@ fun ValuesCard(page: PageContext) {
     val size = chosenSize?.takeIf { it in sizes } ?: window.size
     var selected by remember(window, size, value) { mutableStateOf<Int?>(null) }
     val unit = displayUnit(type.id, type.unit)
-    val loaded = rememberLoaded(page.model, type.id, "values", window, size, value, page.today, page.history) {
-        buckets(type.healthField, value, size, window.from(page.today), page.today)
-            .map { bucket -> bucket.copy(value = bucket.value?.let(unit::value)) }
+    val loaded = rememberLoadedInParts(page.model, type.id, "values", window, size, value, page.today, page.history) {
+        bucketsNewestFirst(type.healthField, value, size, window.from(page.today), page.today)
+            .map { all -> all.map { bucket -> bucket.copy(value = bucket.value?.let(unit::value)) } }
     }
+    val complete = (loaded as? Loaded.Ready)?.complete == true
     val buckets = (loaded as? Loaded.Ready)?.value.orEmpty()
     val chosen = selected?.let(buckets::getOrNull)
     val title = stringArrayResource(R.array.explore_chart_titles)[size.ordinal * 4 + value.ordinal]
@@ -73,7 +79,7 @@ fun ValuesCard(page: PageContext) {
         loaded.Show { all ->
             val known = all.mapNotNull { it.value }
             if (known.isEmpty()) {
-                NothingHere()
+                if (complete) NothingHere() else Loaded.Loading.Show {}
                 return@Show
             }
             val color = type.category.color
@@ -82,13 +88,16 @@ fun ValuesCard(page: PageContext) {
                 unit.shown(known.min()), unit.shown(known.max()),
             )
             val slots = remember(all) { all.slots() }
-            if (adds) {
-                BarChart(
-                    slots, all.map { bucket -> bucket.value?.let { listOf(BarPart(0.0, it, color)) }.orEmpty() },
-                    selected, { selected = it }, says, ::number,
-                )
-            } else {
-                LineChart(slots, all.map { it.value }, color, selected, { selected = it }, says, ::number)
+            Box {
+                if (adds) {
+                    BarChart(
+                        slots, all.map { bucket -> bucket.value?.let { listOf(BarPart(0.0, it, color)) }.orEmpty() },
+                        selected, { selected = it }, says, ::number,
+                    )
+                } else {
+                    LineChart(slots, all.map { it.value }, color, selected, { selected = it }, says, ::number)
+                }
+                if (!complete) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter), color = color)
             }
             Tiles {
                 val last = all.last { it.value != null }
@@ -100,7 +109,7 @@ fun ValuesCard(page: PageContext) {
                     unit.shown(last.value!!), bucketText(last, size),
                 )
                 average(finished)?.let {
-                    Tile(stringResource(R.string.explore_average), unit.shown(it), stringResource(window.label))
+                    Tile(stringResource(R.string.explore_average), if (complete) unit.shown(it) else "…", stringResource(window.label))
                 }
             }
         }
@@ -136,8 +145,6 @@ private fun ChartOptions(
     }
 }
 
-private fun monthAgo() = Instant.now().minus(30, ChronoUnit.DAYS)
-
 /** Where the readings of the last month lie. */
 @Composable
 fun RangeCard(page: PageContext) {
@@ -146,7 +153,7 @@ fun RangeCard(page: PageContext) {
     val short = unit.suffix.length <= 5
     var selected by remember { mutableStateOf<Int?>(null) }
     val loaded = rememberLoaded(page.model, page.type.id, "range", page.today) {
-        val all = readings(page.type.type, page.type.part?.name, monthAgo()).readings
+        val all = page.model.lastMonth(page.type)
         val raw = all.mapNotNull { it.number?.let(unit::value) }
         // A watch measures the heart every second in a workout and every few minutes otherwise.
         val even = if (page.type.id == "heart_rate") evenly(all).map(unit::value) else raw
@@ -190,7 +197,7 @@ fun share(part: Int, total: Int): String {
 @Composable
 fun RecordedCard(page: PageContext) {
     val loaded = rememberLoaded(page.model, page.type.id, "recorded", page.today) {
-        listOfNotNull(Recording.of(readings(page.type.type, page.type.part?.name, monthAgo()).readings))
+        listOfNotNull(Recording.of(page.model.lastMonth(page.type)))
     }
     if (loaded is Loaded.Ready && loaded.value.isEmpty()) return
     val context = LocalContext.current
