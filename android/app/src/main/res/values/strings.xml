@@ -10,6 +10,16 @@
     <string name="connections_none">Where should your data go?</string>
     <string name="connections_add">Add a Connection</string>
     <string name="connections_add_title">Add a connection</string>
+    <string name="pulshealth_server">PulsHealth server</string>
+    <string name="pulshealth_sign_in">Sign In</string>
+    <string name="pulshealth_signed_in">Signed in</string>
+    <string name="pulshealth_create">Create Account</string>
+    <string name="pulshealth_full">Currently Full</string>
+    <string name="pulshealth_full_text">The PulsHealth server is full right now. Create an account to join the waitlist, and we’ll email you when there is room.</string>
+    <string name="no_browser">This needs a web browser, and this phone has none.</string>
+    <string name="account">PulsHealth account</string>
+    <string name="account_manage">Manage account</string>
+    <string name="account_delete">Delete account</string>
     <string name="share_title">Share with someone</string>
     <string name="share_paste">Paste a Link</string>
 
