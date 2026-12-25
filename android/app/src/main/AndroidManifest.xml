@@ -5,6 +5,15 @@
          Google Play would ask about. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
+    <!-- To call the apps that write to Health Connect by their names. Each has to
+         answer this action, so nothing else on the phone becomes visible. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+            <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+        </intent>
+    </queries>
+
     <!-- Nothing is backed up: progress restored on another phone would say that
          data was sent which was not.
          Plain http is for test builds, to a server on the local network. Android's
