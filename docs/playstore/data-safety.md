@@ -44,8 +44,7 @@ explanation, so that explanation has to be in the app. This matters most for
 requests: what a person agrees to give a business or an organizer reaches a third
 party. The review page before sending names the recipient and every type.
 
-The profile and the summaries people can sync come with #578; check both on the
-final build. Summaries are Health info or Fitness info, like the readings.
+The profile and the summaries people can sync are in the combined branch (#560). Summaries are Health info or Fitness info, like the readings.
 
 Not collected, so not declared: **photos and videos**, because the camera picture of
 a QR code is read on the phone and neither kept nor sent; **diagnostics**, because
@@ -55,17 +54,17 @@ pick, and holds times, counts and errors.
 ## The screen before Health Connect's question
 
 Google requires it in the app, right before the permission sheet, with a button
-the person taps. Suggested text:
+the person taps. The app has it as the last of four pages at first start, and as a
+sheet before every later question. Its words, with #579:
 
 ```
 PulsHealth reads the health data you choose from Health Connect to show it to you, export it, and send it to the servers you connect and the people whose request you accept.
 
-If you allow it, it also sends new data in the background while the app is closed.
-
-Nothing is sent before you connect a server or accept a request.
+If you allow it, this also happens in the background, while the app is closed.
 ```
 
-Buttons: **Continue**, and **Not now**. Link: **Privacy Policy**.
+Below that it lists the types. Buttons: **Continue**, which opens Android's
+question, and **Privacy Policy**. Closing the sheet is a no.
 
 ## Other answers
 
@@ -91,19 +90,19 @@ into this repository.
 PulsHealth shows the user's own Health Connect data, exports it to files, and syncs it to a server the user chooses. It only reads Health Connect.
 
 Explore and Export work without a server or sign-in. An account is needed only for the PulsHealth server and for requests collected on it:
-1. Open the app, tap Continue, and allow a few types, such as Steps.
+1. Open the app and tap Continue on the four introduction pages. After the last one, Android asks which types to allow. Allow a few, such as Steps.
 2. Open Explore and tap a type to see its chart.
-3. Open Export, choose a type and dates, and tap Export.
+3. Open Export, tap Raw Samples, choose a type, and tap Create Export.
 If the phone has no health data, add an entry in any app that writes to Health Connect, then open Explore again.
 
 To try sync, use this test server (made-up data only):
 1. Open this link on the phone: [PAIRING LINK]
-2. Tap Connect, choose types, and allow access.
+2. Tap Continue and allow access.
 3. Tap Sync Now. The page shows how many records were sent.
 
 To try a request for data on the PulsHealth server, sign in with this account (made-up data only): [EMAIL] / [PASSWORD]. Then open this link on the phone: [REQUEST LINK]
 
-Background access, data older than 30 days and workout maps are separate, optional permissions.
+Background access, data older than 30 days and workout maps are separate, optional permissions. The camera is used only to scan a QR code, and notifications only to remind the user when a server stops getting data.
 
 Everything is free in this version. The Pro page shows plans that are not on sale yet; nothing can be charged.
 ```

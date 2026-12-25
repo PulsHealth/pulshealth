@@ -8,12 +8,12 @@ Two rules when editing:
 - **Each reason names the page, the data and what the person gets from it.**
   Google's own example of a bad reason is "Needed for app functionality".
 
-Checked on 2026-12-25 against the store build of #564: the same 32 types plus the
-three access permissions. Its other permissions are `INTERNET`, `WAKE_LOCK`,
-`ACCESS_NETWORK_STATE` and `RECEIVE_BOOT_COMPLETED`, and with #578
-`POST_NOTIFICATIONS` (reminders when data stops, asked only for them) and `CAMERA`
-(scanning a QR code, only while that page is open). None of these needs a form.
-Check again on the build that is uploaded.
+Checked on 2026-12-25 against the store build's merged manifest (#560 at `655c847`,
+with #578): exactly the 32 types and three access permissions below. Its other
+permissions are `INTERNET`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`,
+`RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS` (reminders when data stops, asked
+only for them) and `CAMERA` (scanning a QR code, only while that page is open). None
+of these needs a form. Check again on the build that is uploaded.
 
 ## Health features to tick
 
