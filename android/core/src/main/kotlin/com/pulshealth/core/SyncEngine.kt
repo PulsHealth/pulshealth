@@ -1,5 +1,8 @@
 package com.pulshealth.core
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZonedDateTime
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,13 +50,16 @@ data class Choice(
  *
  * For each type: take a bookmark, then read history newest first, then follow
  * changes from the bookmark. The bookmark comes first so that nothing written
- * while history is being read can fall in between.
+ * while history is being read can fall in between. Last come the day totals of
+ * the days that changed ([DayTotalsProgress]).
  */
 class SyncEngine(
     private val source: RecordSource,
     private val store: SyncStore,
     private val server: RecordsServer,
     private val limits: UploadLimits = UploadLimits(),
+    private val totals: DayTotalsStore = MemoryDayTotalsStore(),
+    private val now: () -> ZonedDateTime = ZonedDateTime::now,
     /** Asked again before every upload: the person can pause, or change it, during a run. */
     private val choice: suspend () -> Choice,
 ) {
@@ -167,6 +173,7 @@ class SyncEngine(
             if (from != progress.historyFrom) moveStart()
             followChanges()
             if (!progress.historyComplete) readHistory()
+            RecordType.named(type)?.totalField?.let { sendTotals(it.name) }
         }
 
         /**
@@ -247,6 +254,13 @@ class SyncEngine(
                 if (type !in now.types || (upload.routes.isNotEmpty() && !now.maps)) throw SwitchedOff()
                 rejected += server.send(upload, reason.wire).rejected
             }
+            // Before the bookmark moves past these records, or their days would
+            // be forgotten when the app is stopped in between.
+            if (RecordType.named(type)?.totalField != null) {
+                val before = totals.progress(type)
+                val after = before.touched(records.map { it.record }, deletions.isNotEmpty(), now().zone)
+                if (after != before) totals.save(type, after)
+            }
             store.commit(
                 type,
                 advance(progress).let { it.copy(recordsSent = it.recordsSent + records.size - rejected.size) }
@@ -265,6 +279,35 @@ class SyncEngine(
             )
         }
 
+        private suspend fun sendTotals(field: String) {
+            val now = now()
+            val today = now.toLocalDate()
+            val before = totals.progress(type)
+            val firstDay = from?.let { Instant.ofEpochMilli(it).atZone(now.zone).toLocalDate() }
+            val plan = before.plan(now, firstDay) ?: return
+            val certain = if (access.history) LocalDate.MIN else today.minusDays(READABLE_DAYS)
+            var start = plan.from
+            while (start <= today) {
+                val end = minOf(start.plusDays(TOTALS_AT_ONCE), today.plusDays(1))
+                val values = source.dayTotals(type, start, end)
+                val lines = start.datesUntil(end).toList().mapNotNull { day ->
+                    // A day that is empty now may have had a total before. Say so
+                    // only where empty can't mean "not allowed to read".
+                    val value = values[day]
+                    if (value != null || (!plan.first && day >= certain)) DayTotal(type, field, day, value) else null
+                }
+                for (part in lines.chunked(limits.records)) {
+                    val now = choice()
+                    if (type !in now.types || now.from != from) throw SwitchedOff()
+                    outcome = outcome.copy(
+                        rejected = outcome.rejected + server.send(Upload(totals = part), reason.wire).rejected,
+                    )
+                }
+                start = end
+            }
+            totals.save(type, before.done(plan, now))
+        }
+
         private suspend fun save(new: TypeProgress) {
             store.commit(type, new)
             progress = new
@@ -273,5 +316,9 @@ class SyncEngine(
 
     companion object {
         const val WORKOUT = "ExerciseSessionRecord"
+
+        /** Without access to older data Health Connect shows at least this much. */
+        private const val READABLE_DAYS = 29L
+        private const val TOTALS_AT_ONCE = 366L
     }
 }

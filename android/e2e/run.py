@@ -8,9 +8,11 @@ of this computer, and an empty server. Without steps, all of them run in order.
 """
 
 import argparse
+import concurrent.futures
 import gzip
 import http.server
 import json
+import math
 import os
 import pathlib
 import re
@@ -26,7 +28,9 @@ APP, SEEDER = "com.pulshealth.app", "com.pulshealth.seeder"
 USER = "5ea4d000-0000-4000-8000-000000000001"
 READ = "android.permission.health."
 SLOW = float(os.environ.get("E2E_PATIENCE", "1"))
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 pictures: pathlib.Path | None = None
+sample: pathlib.Path | None = None
 
 
 def adb(*arguments: str, binary: bool = False):
@@ -74,10 +78,10 @@ def picture(name: str) -> None:
         (pictures / f"{name}-{look}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
-def seed(action: str) -> None:
+def seed(action: str, seconds: float = 60) -> None:
     shell("logcat -c")
     shell(f"am start -n {SEEDER}/.SeederActivity --es do {action}")
-    end = time.time() + 60 * SLOW
+    end = time.time() + seconds * SLOW
     while time.time() < end:
         if found := re.search(rf"Seeder *: {action}: (.*)", shell("logcat -d -s Seeder")):
             print(f"  seeder: {found.group(1).strip()}")
@@ -111,7 +115,8 @@ def read(path: str, days: int, **query) -> list[dict]:
 
 
 def on_server() -> set[tuple]:
-    records = list({r["uuid"]: r for r in read("records", 366)}.values())
+    records = {r["uuid"]: r for r in read("records", 366) if r["type"] in ("WeightRecord", "ExerciseSessionRecord")}
+    records = list(records.values())
     weights = {r["start"]: r["value"] for r in read("readings", 31, metric="weight")}
     found = set()
     for r in records:
@@ -120,7 +125,7 @@ def on_server() -> set[tuple]:
             found.add((*common, round(weights[r["start"]], 6)))
         else:
             points = len(api(f"records/{r['uuid']}")["route"] or [])
-            found.add((*common, r["detail"]["title"], len(r["detail"]["laps"]), points))
+            found.add((*common, r["detail"]["title"], len(r["detail"].get("laps") or []), points))
     if len(found) != len(records):
         raise SystemExit(f"{len(records) - len(found)} records are on the server twice")
     return found
@@ -255,6 +260,167 @@ def step_killed() -> None:
     shell("logcat -c")
     sync()
     compare()
+
+
+def seeded(action: str, pattern: str, seconds: float = 60) -> re.Match:
+    """What the seeder answered."""
+    seed(action, seconds)
+    answer = re.search(rf"Seeder *: {action}: (.*)", shell("logcat -d -s Seeder")).group(1)
+    if not (found := re.search(pattern, answer)):
+        raise SystemExit(f"the seeder said {answer!r}")
+    return found
+
+
+def lines(path: pathlib.Path) -> list[dict]:
+    text = gzip.decompress(path.read_bytes()).decode() if path.suffix == ".gz" else path.read_text()
+    return [json.loads(line) for line in text.splitlines() if line.strip()]
+
+
+def in_detail(detail: dict | None, shift: int = 0) -> str:
+    """A record's detail as text, its times moved by [shift]."""
+
+    def moved(value: object, key: str = "") -> object:
+        if isinstance(value, dict):
+            return {k: moved(v, k) for k, v in value.items() if k not in ("plannedExerciseSessionId", "completedExerciseSessionId")}
+        if isinstance(value, list):
+            return [moved(v) for v in value]
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return value
+        return round(value + (shift if key in ("start", "end") else 0), 4)
+
+    return json.dumps(moved(detail or {}), sort_keys=True).replace(".0,", ",").replace(".0}", "}")
+
+
+def expected(records: list[dict], shift: int) -> dict[tuple, tuple]:
+    """Made-up records as the server should show them: in the metrics' own units."""
+    types = json.loads((ROOT / "docs/protocol/metrics.json").read_text())["platforms"]["health_connect"]["types"]
+    found = {}
+    for r in records:
+        readings = []
+        for field, start, end, value in r.get("readings", []):
+            known = types[r["type"]]["fields"][field]
+            readings.append((known["metric"], start + shift, end + shift, value if isinstance(value, str) else value * known.get("scale", 1)))
+        found[r["type"], r["start"] + shift, r["end"] + shift] = (sorted(readings, key=str), in_detail(r.get("detail"), shift))
+    return found
+
+
+def stored(first: int, last: int) -> dict[tuple, tuple]:
+    """Every record of a time on the server, with its readings."""
+    records, offset = [], 0
+    while offset is not None:
+        page = api("records", start=first, end=last, limit=500, offset=offset)
+        records += page["records"]
+        offset = page.get("nextOffset") if page["records"] else None
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        full = list(pool.map(lambda r: api(f"records/{r['uuid']}"), records))
+    return {
+        (r["type"], r["start"], r["end"]): (
+            sorted(((x["metric"], x["start"], x["end"], x.get("state") or x["value"]) for x in r["readings"]), key=str),
+            in_detail(r["detail"]),
+        )
+        for r in full
+    }
+
+
+def same_values(a: tuple, b: tuple) -> bool:
+    if a[1] != b[1] or len(a[0]) != len(b[0]):
+        return False
+    return all(
+        x[:3] == y[:3] and (x[3] == y[3] if isinstance(x[3], str) or isinstance(y[3], str) else math.isclose(x[3], y[3], rel_tol=1e-6, abs_tol=1e-6))
+        for x, y in zip(a[0], b[0])
+    )
+
+
+def compare_values(wanted: dict[tuple, tuple]) -> None:
+    found = stored(min(k[1] for k in wanted), max(k[1] for k in wanted) + 1)
+    wrong = [k for k in wanted if k not in found or not same_values(wanted[k], found[k])]
+    for key in wrong[:8]:
+        print(f"  {key}\n    made up {str(wanted[key])[:600]}\n    server  {str(found.get(key))[:600]}")
+    if wrong:
+        raise SystemExit(f"{len(wrong)} of {len(wanted)} records differ, of {sorted({k[0] for k in wrong})}")
+    print(f"  the same {len(wanted)} records of {len({k[0] for k in wanted})} types, value by value")
+
+
+def compare_totals() -> None:
+    """The server has Health Connect's own sum for each day, and no other."""
+    seed("totals", 180)
+    phone = {
+        (r["type"], r["date"]): r["value"]
+        for r in map(json.loads, shell(f"cat /sdcard/Android/data/{SEEDER}/files/totals.jsonl").splitlines())
+    }
+    day = 86_400_000
+    now = int(time.time() * 1000)
+    rows = api("platform-totals", start=now - 45 * day, end=now + day)
+    server = {(r["type"], r["date"]): r["value"] for r in rows if r["value"] is not None}
+    differ = [k for k in phone.keys() | server.keys() if not math.isclose(phone.get(k, -1), server.get(k, -1), rel_tol=1e-6)]
+    if differ or not phone:
+        raise SystemExit(f"{len(differ)} totals differ: {[(k, phone.get(k), server.get(k)) for k in sorted(differ)[:8]]}")
+    print(f"  the same {len(phone)} day totals of {len({k[0] for k in phone})} types")
+
+
+def health_types() -> dict[str, dict]:
+    return json.loads((ROOT / "docs/protocol/metrics.json").read_text())["platforms"]["health_connect"]["types"]
+
+
+def step_types() -> None:
+    """One record of every type, chosen in the app's own picker."""
+    names = sorted({t["permission"] for t in health_types().values()})
+    for name in names:
+        grant(SEEDER, f"READ_{name}", f"WRITE_{name}")
+        grant(APP, f"READ_{name}")
+    grant(APP, "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
+    answer = seeded("types", r"from (\d+), effort (true|false), refused (\S+)")
+    refused = set() if answer.group(3) == "none" else set(answer.group(3).split(","))
+
+    open_server()
+    tap("Raw Samples")
+    wait_for("Search data types")
+    picture("20-types")
+    tap("Heart")
+    time.sleep(2)
+    picture("21-types-open")
+    tap("Quick choices")
+    wait_for("All Types")
+    picture("22-types-quick-choices")
+    tap("All Types")
+    time.sleep(1)
+    picture("23-types-all")
+    tap("Apply")
+    wait_for("Continue")
+    picture("24-types-access")
+    scroll_to("Continue")
+    tap("Continue")
+    wait_for_run("manual", 240)
+
+    records = [r["record"] for r in lines(ROOT / "docs/protocol/fixtures/records/every-type.ndjson") if "record" in r]
+    shift = int(answer.group(1)) - records[0]["start"]
+    if answer.group(2) == "false":
+        for r in records:
+            r.get("detail", {}).pop("rateOfPerceivedExertion", None)
+    print(f"  not on this phone: {', '.join(sorted(refused)) or 'nothing'}")
+    compare_values(expected([r for r in records if r["type"] not in refused], shift))
+    compare_totals()
+
+
+def step_sample() -> None:
+    """Four weeks of an invented person, as a watch would leave them."""
+    if not sample:
+        print("  skipped: no --sample")
+        return
+    adb("push", str(sample), f"/sdcard/Android/data/{SEEDER}/files/sample.ndjson.gz")
+    answer = seeded("sample", r"(\d+) records, shift (-?\d+), until (\d+)", 300)
+    shift, until = int(answer.group(2)), int(answer.group(3))
+    open_server()
+    wait_for_run("manual", 600, tapping="Sync Now")
+    records = [r["record"] for r in lines(sample) if "record" in r and r["record"]["end"] + shift <= until]
+    for r in records:
+        if r["type"] == "Vo2MaxRecord":
+            r["detail"] = {"measurementMethod": "other"}
+    compare_values(expected(records, shift))
+    compare_totals()
+    seed("steps")
+    sync()
+    compare_totals()
 
 
 def tap_in_row(row: str, button: str) -> None:
@@ -440,14 +606,16 @@ def step_background() -> None:
     compare(maps=True)
 
 
-STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "pro", "background", "sheet"]
+STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "pro", "types", "sample", "background", "sheet"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pictures", type=pathlib.Path)
+    parser.add_argument("--sample", type=pathlib.Path, help="what scripts/demo-data/records.py --out wrote")
     parser.add_argument("steps", nargs="*")
     options = parser.parse_args()
     pictures = options.pictures
+    sample = options.sample
     failed = []
     for name in options.steps or STEPS:
         print(name, flush=True)

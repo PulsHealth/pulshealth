@@ -1,5 +1,7 @@
 package com.pulshealth.core
 
+import java.time.LocalDate
+
 /** What the person has allowed, which Android tells an app (iOS does not). */
 data class HealthAccess(
     val types: Set<String>,
@@ -27,6 +29,12 @@ interface RecordSource {
      * [pageToken] continues the read that gave it.
      */
     suspend fun history(type: String, before: Long?, pageToken: String?, from: Long? = null): HistoryPage
+
+    /**
+     * Health Connect's own sum for each day with data, from [from] and before
+     * [until]. It counts once what a phone and a watch both measured.
+     */
+    suspend fun dayTotals(type: String, from: LocalDate, until: LocalDate): Map<LocalDate, Double>
 
     /** One workout's path. Another app's path can be read only while ours is open. */
     suspend fun route(recordID: String): RouteAnswer

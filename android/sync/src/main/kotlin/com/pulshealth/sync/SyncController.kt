@@ -203,7 +203,8 @@ class SyncController(context: Context, private val clientVersion: String) {
 
     private suspend fun engine(server: Server): SyncEngine? = withContext(Dispatchers.IO) {
         engines[server.id] ?: database.token(server)?.let { token ->
-            SyncEngine(source, database.store(server), http(server.url, token, server.userID)) { choice(server.id) }
+            val http = http(server.url, token, server.userID)
+            SyncEngine(source, database.store(server), http, totals = database.totals(server)) { choice(server.id) }
                 .also { engines[server.id] = it }
         }
     }

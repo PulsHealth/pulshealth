@@ -1,7 +1,7 @@
 # PulsHealth for Android
 
 Reads Health Connect and sends it to a PulsHealth server. **Not released.** It
-reads weights and workouts so far; the server side it needs
+reads all 42 record types of Health Connect's library; the server side it needs
 (`POST /v1/records`) ships together with it.
 
 | Module | What |
@@ -9,12 +9,13 @@ reads weights and workouts so far; the server side it needs
 | `core/` | Plain Kotlin, no Android: the upload format, the sync rules, links and addresses. Tested on any computer with a JDK |
 | `sync/` | Health Connect, the database for progress, the encrypted token, hourly background work |
 | `app/` | PulsHealth itself (Jetpack Compose). Android 14 or later |
+| `madeup/` | Made-up records: one of every type, and the sample person of `scripts/demo-data`. For tests and the seeder only |
 | `seeder/` | A separate app that adds, edits and deletes made-up records on an emulator. Never published |
 
 ## Build and test
 
 ```bash
-./gradlew :core:test lintDebug assembleDebug     # JDK 21 and the Android SDK
+./gradlew :core:test :sync:testDebugUnitTest lintDebug assembleDebug     # JDK 21 and the Android SDK
 ```
 
 On an emulator with Android 14 or later, with a server on the same computer
@@ -24,11 +25,32 @@ at `http://10.0.2.2:8080`):
 ```bash
 adb install app/build/outputs/apk/debug/app-debug.apk
 adb install seeder/build/outputs/apk/debug/seeder-debug.apk
-adb shell am start -n com.pulshealth.seeder/.SeederActivity --es do weights   # or old, runs, edit, delete, auto
+adb shell am start -n com.pulshealth.seeder/.SeederActivity --es do weights   # or another action in that file
 ```
 
 `e2e/run.py` runs the real app this way and compares every record on the phone
 with the server; the Android workflow does it on each change.
+
+### Types
+
+`core/Vocabulary.kt` is made from `docs/protocol/metrics.json` by
+`scripts/gen-metrics-kotlin.py`; never edit it by hand. A new type then needs what
+the compiler asks for: its record class (`HealthConnectSource`), its values
+(`RecordMapper`), and its name, category and icon (`app/…/types/Types.kt`). Also
+add its permission to `sync/src/main/AndroidManifest.xml` and a record to
+`madeup/EveryType.kt`, which a test compares with the protocol's example.
+
+**To leave a type out of the store build**, take its permission out in
+`app/src/release/AndroidManifest.xml`. Android's permission screen, the picker and
+the sync all follow the manifest. Out now: cycle tracking, sexual activity and
+planned workouts.
+
+Not read at all: symptoms, alcohol and cycle phases (new in Android 17, not in the
+library yet) and medical records.
+
+Before the release, look whether a stable `connect-client` has
+`FEATURE_EXERCISE_SESSION_IMPROVEMENTS` (a set's weight and effort). Until then this
+uses 1.2.0-alpha06.
 
 ### Before a release, without owning a phone
 
@@ -68,7 +90,9 @@ For each type, `SyncEngine`:
 2. reads history newest first, one page per upload, and saves how far back it
    got after the server has confirmed each page;
 3. follows changes from the bookmark, and saves the next bookmark after the
-   server has confirmed them.
+   server has confirmed them;
+4. sends Health Connect's own total of each changed day, for the seven types
+   where it counts once what a phone and a watch both measured (`DayTotals.kt`).
 
 What to keep when changing it:
 
@@ -83,6 +107,9 @@ What to keep when changing it:
 - **A bookmark dies after 30 days.** The type is then read again. Deletions made in
   between can't be asked for any more and stay on the server; closing that gap
   needs the server to list the IDs it has.
+- **A deletion doesn't say which day it was on**, so the last 30 days are summed
+  again at once and all days within a day. An empty day clears its total on the
+  server only where empty can't mean "not allowed to read".
 - **Another app's workout map can be read only while ours is open**, and only if
   the person allowed it. Such workouts wait in `waiting_route`.
 - **One upload at a time**, for all of the app: `SyncController` owns the engine,
