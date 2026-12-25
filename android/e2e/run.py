@@ -1043,6 +1043,33 @@ def step_background() -> None:
     compare(maps=True, waiting=True)
 
 
+def step_night() -> None:
+    """Hours with the screen off, on battery, and nobody touching the app: what changes still has to arrive."""
+    step_connect()
+    grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
+    sync()
+    compare(maps=True, waiting=True)
+    shell("logcat -G 16M")
+    shell("dumpsys battery unplug")
+    began = time.time()
+    earlier, runs = [], []
+    for hour in range(5):
+        if hour < 3:
+            # This clears the log.
+            earlier += runs
+            seed("edit")
+        shell("input keyevent HOME; input keyevent KEYCODE_SLEEP")
+        while time.time() - began < (hour + 1) * 3_600 - 120:
+            time.sleep(60)
+        runs = re.findall(r"\S+ (\S+) .*PulsSync.*?: (periodic: .*)", shell("logcat -d -v time -s PulsSync"))
+        doze = shell("dumpsys deviceidle get light; dumpsys deviceidle get deep").split()
+        bucket = shell(f"am get-standby-bucket {APP}").strip()
+        print(f"  hour {hour + 1}: doze {doze}, bucket {bucket}, runs so far {earlier + runs}", flush=True)
+    if len(earlier + runs) < 3:
+        raise SystemExit(f"only {len(earlier + runs)} syncs in 5 hours")
+    compare(maps=True, waiting=True)
+
+
 def step_autodelete() -> None:
     """Android can delete old data by itself. This finds out whether apps are told; either answer passes."""
     if first_health_connect():
@@ -1075,7 +1102,7 @@ def step_autodelete() -> None:
 
 STEPS = ["connect", "seed", "history", "changes", "killed", "maps", "links", "explore", "pro", "types", "sample", "aggregates", "calories", "background", "sheet", "dense", "autodelete"]
 # Needs e2e/website.sh, and an emulator that nothing was synced from.
-ALONE = ["signin"]
+ALONE = ["signin", "night"]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

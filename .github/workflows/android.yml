@@ -93,6 +93,38 @@ jobs:
           path: pictures
           retention-days: 7
 
+  # Takes five hours, so only for a pull request with this label.
+  night:
+    name: Background sync, left alone for hours
+    if: contains(github.event.pull_request.labels.*.name, 'android night test')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/project-thread-crsuty
+          path: server-branch
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apks
+          path: android
+      - name: Start the server
+        run: server-branch/scripts/bootstrap.sh --build --no-qr > /dev/null
+      - name: Start the emulator
+        run: android/e2e/start-emulator.sh
+      - name: Leave the app alone
+        run: |
+          set -a; . server-branch/server/.env; set +a
+          echo "::add-mask::$PULS_TOKEN"
+          adb install -t android/app/build/outputs/apk/shrunk/app-shrunk.apk
+          adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
+          python3 android/e2e/run.py seed night
+      - name: What the phone said
+        if: failure()
+        run: adb logcat -d | grep -iE 'PulsSync|AndroidRuntime|WM-' | tail -200
+
   signin:
     name: Signing in through the browser
     needs: build
