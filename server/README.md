@@ -913,7 +913,7 @@ docker compose exec db psql -U postgres -d postgres -c "
 Open `http://localhost:3000` on the host, or through your TLS proxy (e.g.
 `https://<machine>.<tailnet>.ts.net:8443`), and log in as `$GRAFANA_USER`
 (default `admin`) / `$GRAFANA_PASSWORD`. The TimescaleDB datasource
-(read-only `grafana` role) and three dashboards are provisioned
+(read-only `grafana` role) and four dashboards are provisioned
 automatically:
 
 - **PulsHealth** (`puls-health`, 15 min refresh) — heart rate with workout
@@ -923,6 +923,12 @@ automatically:
   hidden `tz` variable, read from `puls_time_zone()`, so they agree with
   `metric_daily` and the API. Everything is filtered by the *User* variable
   (default: the seeded user).
+- **PulsHealth Android** (`puls-android`, 15 min refresh) — the same for what
+  Android phones sent: heart rate, daily steps, any measurement per day and by
+  app and device, sleep, resting HR, HRV and weight trends, workouts, a route
+  map and the uploads. The *User* list holds only people with such data. Daily
+  numbers come from the functions of `054_records_reading.sql`, as in the web
+  viewer and the API: one app and device, or Android's own total.
 - **PulsHealth Ops** (`puls-ops`, 1 min refresh) — ingest health: last-batch
   age (yellow > 2 h, red > 6 h), batches per hour, ingest latency,
   samples/aggregates/deletions per day, and per-type row counts (quantity
@@ -950,7 +956,7 @@ A red dashboard nobody has open alerts no one, so four rules in
 |---|---|---|---|
 | Ingest is rejecting batches | > 10 rejections in 30 min | ~10 min | A real outage rejects ~85 an hour; the benign `context canceled` class runs 1–2 per *month*. Nothing lives between those numbers. |
 | A batch is stuck on a rejected page | the same 4xx message in ≥ 3 distinct hours of the last 6 | ~3 h | A page the server always rejects (a new line type before the server update, an oversized line, an out-of-range value) is re-sent about hourly and never reaches the rate rule; the client does not retry 4xx, so that type stalls until server or client is fixed. |
-| Ingest stalled | no batch for > 14 h | 14.5 h | Over 60 days of `batches`, only 2 normal gaps exceeded 14 h, versus 7 at 12 h and 22 at 10 h. |
+| Ingest stalled | no upload, from iPhone or Android, for > 14 h | 14.5 h | Over 60 days of `batches`, only 2 normal gaps exceeded 14 h, versus 7 at 12 h and 22 at 10 h. |
 | Lookup sequence near exhaustion | any smallint lookup id > 80% used | ~5 min | At the ceiling every insert fails and ingest stops. `sample_types` and `aggregate_series` are measured by sequence `last_value`; `sources` by row count, because ingest gives new sources the ids below `sources_source_id_seq` that no row holds before it calls `nextval` (the sequence sits near 90% from the pre-fix leak, with ~1.6% of ids in use). |
 
 To re-derive the staleness threshold after usage patterns change:

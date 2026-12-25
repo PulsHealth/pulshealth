@@ -1,0 +1,1230 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "postgres",
+          "uid": "puls-tsdb"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "orange",
+        "name": "Workouts",
+        "target": {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT r.start_ts AS time, r.end_ts AS timeend, replace(coalesce(r.detail ->> 'exerciseType', 'workout'), '_', ' ') AS text, 'workout' AS tags FROM records r WHERE r.user_id = nullif('${user}', '')::uuid AND r.deleted_at IS NULL AND r.external_type_id IN (SELECT external_type_id FROM external_types WHERE name = 'ExerciseSessionRecord') AND $__timeFilter(r.start_ts)",
+          "refId": "Anno"
+        }
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": 3600000,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (h.time) h.time, h.\"avg\", h.\"min\", h.\"max\" FROM (SELECT time_bucket('1 hour', r.start_ts) AS time, r.stream_id, count(*) AS n, avg(r.value) AS \"avg\", min(r.value) AS \"min\", max(r.value) AS \"max\" FROM readings r WHERE r.user_id = nullif('${user}', '')::uuid AND r.metric_id = (SELECT metric_id FROM metrics WHERE key = 'heart_rate') AND $__timeFilter(r.start_ts) GROUP BY 1, 2) h ORDER BY h.time, h.n DESC, h.stream_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Heart Rate",
+      "type": "timeseries",
+      "description": "By the hour, from the app and device with the most readings in that hour."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT d.day::timestamp AT TIME ZONE '${tz}' AS time, d.value AS steps FROM record_days(nullif('${user}', '')::uuid, (SELECT metric_id FROM metrics WHERE key = 'steps'), ($__timeFrom()::timestamptz AT TIME ZONE '${tz}')::date, ($__timeTo()::timestamptz AT TIME ZONE '${tz}')::date, '${tz}') d ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Daily Steps",
+      "type": "timeseries",
+      "description": "Android's own total where the phone sent one, else the app and device with the most steps. Never several added up."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT d.day::timestamp AT TIME ZONE '${tz}' AS time, d.value * k.by AS \"value\", CASE WHEN m.daily_rule IN ('mean', 'last') AND d.readings > 1 THEN d.low * k.by END AS \"min\", CASE WHEN m.daily_rule IN ('mean', 'last') AND d.readings > 1 THEN d.high * k.by END AS \"max\" FROM metrics m CROSS JOIN LATERAL (SELECT CASE m.unit WHEN '%' THEN 100 ELSE 1 END AS by) k CROSS JOIN LATERAL record_days(nullif('${user}', '')::uuid, m.metric_id, ($__timeFrom()::timestamptz AT TIME ZONE '${tz}')::date, ($__timeTo()::timestamptz AT TIME ZONE '${tz}')::date, '${tz}') d WHERE m.metric_id = nullif('${metric}', '')::integer ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "$metric per Day",
+      "type": "timeseries",
+      "description": "Any measurement with data: a total for those that add up, else the day's average or last value. The same numbers as the web viewer and the API."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time_bucket('1 day', r.start_ts, '${tz}') AS time, s.app_id || ' \u00b7 ' || coalesce(nullif(concat_ws(' ', nullif(v.manufacturer, ''), nullif(v.model, '')), ''), nullif(v.type, ''), 'unknown device') AS metric, CASE WHEN m.daily_rule = 'sum' THEN sum(r.value) ELSE avg(r.value) * CASE m.unit WHEN '%' THEN 100 ELSE 1 END END AS value FROM readings r JOIN metrics m USING (metric_id) JOIN data_streams s USING (stream_id) LEFT JOIN data_devices v ON v.device_id = s.device_id WHERE r.user_id = nullif('${user}', '')::uuid AND r.metric_id = nullif('${metric}', '')::integer AND $__timeFilter(r.start_ts) GROUP BY 1, 2, m.daily_rule, m.unit ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "$metric by App and Device",
+      "type": "timeseries",
+      "description": "What each app wrote for each device. They can hold the same walk, so don't add them up."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 70,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineWidth": 0,
+            "spanNulls": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Awake": {
+                  "color": "orange",
+                  "index": 0
+                },
+                "REM": {
+                  "color": "light-blue",
+                  "index": 1
+                },
+                "Light": {
+                  "color": "blue",
+                  "index": 2
+                },
+                "Deep": {
+                  "color": "dark-purple",
+                  "index": 3
+                },
+                "Asleep": {
+                  "color": "semi-dark-blue",
+                  "index": 4
+                },
+                "Unknown": {
+                  "color": "gray",
+                  "index": 5
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 5,
+      "options": {
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mergeValues": true,
+        "rowHeight": 0.9,
+        "showValue": "auto",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH stages AS (SELECT s.*, (s.start_ts AT TIME ZONE '${tz}' + INTERVAL '6 hours')::date AS night FROM record_sleep(nullif('${user}', '')::uuid, $__timeFrom()::timestamptz, $__timeTo()::timestamptz + INTERVAL '1 day') s), best AS (SELECT DISTINCT ON (night) night, stream_id FROM stages WHERE stage NOT IN ('awake', 'unknown') GROUP BY night, stream_id ORDER BY night, sum(end_ts - start_ts) DESC, stream_id) SELECT s.start_ts AS time, CASE s.stage WHEN 'awake' THEN 'Awake' WHEN 'asleep' THEN 'Asleep' WHEN 'light' THEN 'Light' WHEN 'deep' THEN 'Deep' WHEN 'rem' THEN 'REM' ELSE 'Unknown' END AS stage FROM stages s JOIN best USING (night, stream_id) UNION ALL SELECT max(s.end_ts), NULL FROM stages s JOIN best USING (night, stream_id) GROUP BY s.night ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Sleep Stages",
+      "type": "state-timeline",
+      "description": "From the app with the most sleep that night."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "m"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH stages AS (SELECT s.*, (s.start_ts AT TIME ZONE '${tz}' + INTERVAL '6 hours')::date AS night FROM record_sleep(nullif('${user}', '')::uuid, $__timeFrom()::timestamptz, $__timeTo()::timestamptz + INTERVAL '1 day') s), best AS (SELECT DISTINCT ON (night) night, stream_id FROM stages WHERE stage NOT IN ('awake', 'unknown') GROUP BY night, stream_id ORDER BY night, sum(end_ts - start_ts) DESC, stream_id) SELECT s.night::timestamp AT TIME ZONE '${tz}' AS time, CASE s.stage WHEN 'awake' THEN 'Awake' WHEN 'asleep' THEN 'Asleep' WHEN 'light' THEN 'Light' WHEN 'deep' THEN 'Deep' WHEN 'rem' THEN 'REM' ELSE 'Unknown' END AS metric, sum(extract(epoch FROM s.end_ts - s.start_ts)) / 60 AS value FROM stages s JOIN best USING (night, stream_id) WHERE s.stage NOT IN ('awake', 'unknown') GROUP BY 1, 2 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Sleep Stage Minutes per Night",
+      "type": "timeseries",
+      "description": "By the day the person woke up; a night begins at 18:00. From the app with the most sleep that night."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT d.day::timestamp AT TIME ZONE '${tz}' AS time, d.value AS \"daily\", avg(d.value) OVER (ORDER BY d.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS \"7-day avg\" FROM record_days(nullif('${user}', '')::uuid, (SELECT metric_id FROM metrics WHERE key = 'resting_heart_rate'), ($__timeFrom()::timestamptz AT TIME ZONE '${tz}')::date, ($__timeTo()::timestamptz AT TIME ZONE '${tz}')::date, '${tz}') d ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Resting Heart Rate \u2014 7-day trend",
+      "type": "timeseries",
+      "description": "7-day average is computed over the visible range; the first week is partial."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT d.day::timestamp AT TIME ZONE '${tz}' AS time, d.value AS \"daily\", avg(d.value) OVER (ORDER BY d.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS \"7-day avg\" FROM record_days(nullif('${user}', '')::uuid, (SELECT metric_id FROM metrics WHERE key = 'hrv_rmssd'), ($__timeFrom()::timestamptz AT TIME ZONE '${tz}')::date, ($__timeTo()::timestamptz AT TIME ZONE '${tz}')::date, '${tz}') d ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "HRV (RMSSD) \u2014 7-day trend",
+      "type": "timeseries",
+      "description": "Android measures RMSSD, which can't be compared with the SDNN of an Apple Watch. The first week of the average is partial."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "id": 9,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT r.start_ts AS \"start\", replace(coalesce(r.detail ->> 'exerciseType', 'workout'), '_', ' ') AS \"activity\", round((extract(epoch FROM r.end_ts - r.start_ts) / 60)::numeric, 1) AS \"minutes\", round(x.kcal::numeric) AS \"kcal\", round((x.metres / 1000)::numeric, 2) AS \"km\", round(x.heart::numeric) AS \"avg heart rate\", s.app_id AS \"app\" FROM records r JOIN data_streams s USING (stream_id) LEFT JOIN LATERAL (SELECT max(p.total) FILTER (WHERE m.key = 'active_energy') AS kcal, max(p.total) FILTER (WHERE m.key = 'distance') AS metres, max(p.mean) FILTER (WHERE m.key = 'heart_rate') AS heart FROM record_span(nullif('${user}', '')::uuid, (SELECT array_agg(metric_id) FROM metrics WHERE key IN ('active_energy', 'distance', 'heart_rate')), r.start_ts, r.end_ts, r.stream_id) p JOIN metrics m ON m.metric_id = p.metric_id) x ON true WHERE r.user_id = nullif('${user}', '')::uuid AND r.deleted_at IS NULL AND r.external_type_id IN (SELECT external_type_id FROM external_types WHERE name = 'ExerciseSessionRecord') AND $__timeFilter(r.start_ts) ORDER BY r.start_ts DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Workouts",
+      "type": "table",
+      "description": "Calories, distance and heart rate are what was measured while the workout lasted."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "id": 10,
+      "options": {
+        "basemap": {
+          "config": {},
+          "name": "OpenStreetMap",
+          "type": "osm-standard"
+        },
+        "controls": {
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showDebug": false,
+          "showMeasure": false,
+          "showScale": false,
+          "showZoom": true
+        },
+        "layers": [
+          {
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "fixed": "red"
+                },
+                "opacity": 0.7,
+                "rotation": {
+                  "fixed": 0,
+                  "max": 360,
+                  "min": -360,
+                  "mode": "mod"
+                },
+                "size": {
+                  "fixed": 3,
+                  "max": 15,
+                  "min": 2
+                },
+                "symbol": {
+                  "fixed": "img/icons/marker/circle.svg",
+                  "mode": "fixed"
+                },
+                "symbolAlign": {
+                  "horizontal": "center",
+                  "vertical": "center"
+                },
+                "textConfig": {
+                  "fontSize": 12,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "textAlign": "center",
+                  "textBaseline": "middle"
+                }
+              }
+            },
+            "location": {
+              "mode": "auto"
+            },
+            "name": "Route",
+            "tooltip": true,
+            "type": "markers"
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        },
+        "view": {
+          "allLayers": true,
+          "id": "fit",
+          "lat": 0,
+          "lon": 0,
+          "zoom": 15
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT t.lat, t.lon FROM records r JOIN record_routes p USING (record_id) CROSS JOIN LATERAL unnest(p.ts, p.lat, p.lon) AS t(ts, lat, lon) WHERE r.user_id = nullif('${user}', '')::uuid AND r.record_uuid = nullif('${workout}', '')::uuid ORDER BY t.ts",
+          "refId": "A"
+        }
+      ],
+      "title": "Workout Route",
+      "type": "geomap",
+      "description": "GPS trace of the workout picked in the Route dropdown (only workouts with route data are listed)."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "masskg"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 41
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT d.day::timestamp AT TIME ZONE '${tz}' AS time, d.value AS \"daily\", avg(d.value) OVER (ORDER BY d.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS \"7-day avg\" FROM record_days(nullif('${user}', '')::uuid, (SELECT metric_id FROM metrics WHERE key = 'weight'), ($__timeFrom()::timestamptz AT TIME ZONE '${tz}')::date, ($__timeTo()::timestamptz AT TIME ZONE '${tz}')::date, '${tz}') d ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Weight \u2014 7-day trend",
+      "type": "timeseries",
+      "description": "The average is over the last 7 days that have a weight."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "puls-tsdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 41
+      },
+      "id": 12,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "puls-tsdb"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT u.received_at AS \"received\", u.reason, (u.result ->> 'added')::integer AS \"added\", (u.result ->> 'revised')::integer AS \"changed\", (u.result ->> 'deleted')::integer AS \"deleted\", jsonb_array_length(u.result -> 'rejected') AS \"rejected\", u.bytes, u.client_version AS \"app version\" FROM record_uploads u WHERE u.user_id = nullif('${user}', '')::uuid AND $__timeFilter(u.received_at) ORDER BY u.received_at DESC LIMIT 200",
+          "refId": "A"
+        }
+      ],
+      "title": "Uploads",
+      "type": "table",
+      "description": "What the Android app sent, and what the server did with it."
+    }
+  ],
+  "refresh": "15m",
+  "schemaVersion": 39,
+  "tags": [
+    "health",
+    "android"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": {
+          "type": "postgres",
+          "uid": "puls-tsdb"
+        },
+        "definition": "SELECT coalesce(nullif(u.name, ''), nullif(u.email, ''), u.id::text) AS __text, u.id::text AS __value FROM users u WHERE EXISTS (SELECT 1 FROM data_stores s WHERE s.user_id = u.id) ORDER BY 1, 2",
+        "hide": 0,
+        "includeAll": false,
+        "label": "User",
+        "multi": false,
+        "name": "user",
+        "options": [],
+        "query": "SELECT coalesce(nullif(u.name, ''), nullif(u.email, ''), u.id::text) AS __text, u.id::text AS __value FROM users u WHERE EXISTS (SELECT 1 FROM data_stores s WHERE s.user_id = u.id) ORDER BY 1, 2",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "postgres",
+          "uid": "puls-tsdb"
+        },
+        "definition": "SELECT puls_user_time_zone(nullif('${user}', '')::uuid)",
+        "hide": 2,
+        "includeAll": false,
+        "label": "Time zone",
+        "multi": false,
+        "name": "tz",
+        "options": [],
+        "query": "SELECT puls_user_time_zone(nullif('${user}', '')::uuid)",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "postgres",
+          "uid": "puls-tsdb"
+        },
+        "definition": "SELECT m.name || coalesce(' (' || m.unit || ')', '') AS __text, m.metric_id::text AS __value FROM metrics m WHERE m.kind = 'quantity' AND EXISTS (SELECT 1 FROM readings r WHERE r.user_id = nullif('${user}', '')::uuid AND r.metric_id = m.metric_id) ORDER BY m.metric_id",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Metric",
+        "multi": false,
+        "name": "metric",
+        "options": [],
+        "query": "SELECT m.name || coalesce(' (' || m.unit || ')', '') AS __text, m.metric_id::text AS __value FROM metrics m WHERE m.kind = 'quantity' AND EXISTS (SELECT 1 FROM readings r WHERE r.user_id = nullif('${user}', '')::uuid AND r.metric_id = m.metric_id) ORDER BY m.metric_id",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "puls-tsdb"
+        },
+        "definition": "SELECT to_char(r.start_ts AT TIME ZONE '${tz}', 'YYYY-MM-DD HH24:MI') || ' \u00b7 ' || replace(coalesce(r.detail ->> 'exerciseType', 'workout'), '_', ' ') AS __text, r.record_uuid::text AS __value FROM records r WHERE r.user_id = nullif('${user}', '')::uuid AND r.deleted_at IS NULL AND r.external_type_id IN (SELECT external_type_id FROM external_types WHERE name = 'ExerciseSessionRecord') AND EXISTS (SELECT 1 FROM record_routes p WHERE p.record_id = r.record_id) ORDER BY r.start_ts DESC LIMIT 100",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Route",
+        "multi": false,
+        "name": "workout",
+        "options": [],
+        "query": "SELECT to_char(r.start_ts AT TIME ZONE '${tz}', 'YYYY-MM-DD HH24:MI') || ' \u00b7 ' || replace(coalesce(r.detail ->> 'exerciseType', 'workout'), '_', ' ') AS __text, r.record_uuid::text AS __value FROM records r WHERE r.user_id = nullif('${user}', '')::uuid AND r.deleted_at IS NULL AND r.external_type_id IN (SELECT external_type_id FROM external_types WHERE name = 'ExerciseSessionRecord') AND EXISTS (SELECT 1 FROM record_routes p WHERE p.record_id = r.record_id) ORDER BY r.start_ts DESC LIMIT 100",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "PulsHealth Android",
+  "uid": "puls-android",
+  "version": 1,
+  "weekStart": ""
+}
