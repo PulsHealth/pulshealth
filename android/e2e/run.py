@@ -23,6 +23,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from zoneinfo import ZoneInfo
 
 ADB = os.environ.get("ADB", "adb")
@@ -223,6 +224,21 @@ def sync() -> None:
     wait_for_run("manual", tapping="Sync Now")
 
 
+def when_not_busy(run: Callable[[], None]) -> None:
+    """Android limits how often an app may read, and on 14 the steps before can use that up.
+    What was refused has to follow with a later sync."""
+    for _ in range(4):
+        try:
+            return run()
+        except SystemExit as problem:
+            if "HEALTH_CONNECT_BUSY" not in str(problem):
+                raise
+        print("  busy; again in 5 minutes")
+        time.sleep(300)
+        run = sync
+    raise SystemExit("Health Connect stayed busy")
+
+
 def wait_for_run(reason: str, seconds: float = 120, tapping: str | None = None) -> None:
     """Until the app logs the end of a run that went well.
 
@@ -234,7 +250,7 @@ def wait_for_run(reason: str, seconds: float = 120, tapping: str | None = None) 
                 print(f"  app: {run.strip()}")
             shell("logcat -c")
             if not found.group(1).strip().endswith("problem null"):
-                raise SystemExit("the sync failed")
+                raise SystemExit(f"the sync failed: {found.group(1).strip()}")
             return
         if tapping and time.time() - tapped > 8 * SLOW:
             tap(tapping)
@@ -512,7 +528,7 @@ def step_aggregates() -> None:
     picture("24-aggregates")
     shell("logcat -c")
     tap("Apply")
-    wait_for_run("manual", 300)
+    when_not_busy(lambda: wait_for_run("manual", 300))
 
     day = 86_400_000
     now = int(time.time() * 1000)
@@ -558,7 +574,7 @@ def step_aggregates() -> None:
         raise SystemExit(f"only {len(averages)} daily averages of the heart rate")
     print(f"  the same {len(averages)} average heart rates")
     before = len(rows)
-    sync()
+    when_not_busy(sync)
     if len(api("platform-aggregates", start=now - 45 * day, end=now, limit=500)["aggregates"]) != min(500, before):
         raise SystemExit("a second sync changed the values")
 
@@ -571,7 +587,7 @@ def step_aggregates() -> None:
     picture("25-profile")
     shell("logcat -c")
     tap("Save")
-    wait_for_run("manual", 120)
+    when_not_busy(lambda: wait_for_run("manual", 120))
     if (name := api("profile").get("name")) != "Alex":
         raise SystemExit(f"the server calls the person {name!r}")
     print("  the profile arrived")
