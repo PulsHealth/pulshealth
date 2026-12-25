@@ -5,13 +5,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -50,6 +48,7 @@ import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncReason
@@ -264,21 +263,18 @@ private fun Status(
         }
         if (last != null && !server.syncing) Text(stringResource(R.string.last_sync, ago(last.time)), color = quiet)
         if (server.syncing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
-        Button(
+        MainButton(
+            stringResource(
+                when {
+                    paused -> R.string.resume
+                    onAllow != null -> R.string.allow_health
+                    else -> R.string.sync_now
+                },
+            ),
             if (paused) onResume else onAllow ?: onSync,
-            Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp),
+            Modifier.padding(top = 12.dp),
             enabled = state.healthConnect && !server.syncing && server.server.types.isNotEmpty(),
-        ) {
-            Text(
-                stringResource(
-                    when {
-                        paused -> R.string.resume
-                        onAllow != null -> R.string.allow_health
-                        else -> R.string.sync_now
-                    },
-                ),
-            )
-        }
+        )
     }
 }
 

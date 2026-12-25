@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +28,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -92,6 +95,7 @@ fun Item(
     value: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) = Row(
     modifier
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -100,6 +104,7 @@ fun Item(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
+    leading?.invoke()
     Text(title, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
     if (value != null) Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (onClick != null) {
@@ -107,6 +112,15 @@ fun Item(
     }
     trailing?.invoke()
 }
+
+/** What a page is for, as wide as the page. White on the iPhone app's blue, light and dark. */
+@Composable
+fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) = Button(
+    onClick,
+    modifier.fillMaxWidth().heightIn(min = 52.dp),
+    enabled,
+    colors = ButtonDefaults.buttonColors(Color(0xFF0070D1), Color.White),
+) { Text(text) }
 
 /** The line between two [Item]s. */
 @Composable

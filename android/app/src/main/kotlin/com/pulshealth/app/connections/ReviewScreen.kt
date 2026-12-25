@@ -2,10 +2,12 @@ package com.pulshealth.app.connections
 
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -28,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -40,10 +42,14 @@ import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.access.PRIVACY_POLICY
 import com.pulshealth.app.access.rememberHealthAccess
+import com.pulshealth.app.types.TypeIcon
+import com.pulshealth.app.types.category
+import com.pulshealth.app.types.icon
 import com.pulshealth.app.types.label
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.Link
 import com.pulshealth.core.RecordType
@@ -101,7 +107,7 @@ private fun ColumnScope.Asking(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SelectionContainer { Text(review.server, style = MaterialTheme.typography.titleMedium) }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_warning), null, tint = MaterialTheme.colorScheme.tertiary)
+            Icon(painterResource(R.drawable.ic_warning), null, tint = Color(0xFFFF9500))
             Text(stringResource(R.string.not_verified), style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -119,12 +125,12 @@ private fun ColumnScope.Asking(
         if (request.types.isEmpty()) Item(stringResource(R.string.request_nothing))
         request.types.forEachIndexed { index, type ->
             if (index > 0) Line()
-            Choice(stringResource(type.label), type in review.types, !busy) {
+            Choice(stringResource(type.label), type.icon, type.category.color, type in review.types, !busy) {
                 review.types = if (it) review.types + type else review.types - type
             }
             if (type == RecordType.WORKOUT && request.maps && type in review.types) {
                 Line()
-                Choice(stringResource(R.string.access_maps), review.maps, !busy) { review.maps = it }
+                Choice(stringResource(R.string.access_maps), R.drawable.ic_map, type.category.color, review.maps, !busy) { review.maps = it }
             }
         }
     }
@@ -150,22 +156,30 @@ private fun ColumnScope.Asking(
     }
 
     Text(stringResource(R.string.agreement), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
-    TextButton({ showsDetails = true }) { Text(stringResource(R.string.privacy_details)) }
+    TextButton({ showsDetails = true }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.privacy_details)) }
     if (problem != null) Text(stringResource(explain(problem)), color = MaterialTheme.colorScheme.error)
-    Button(
+    MainButton(
+        stringResource(R.string.access_continue),
         onContinue,
-        Modifier.fillMaxWidth().heightIn(min = 52.dp),
         enabled = !busy && state.healthConnect && review.types.isNotEmpty() && (!once || review.period != null),
-    ) { Text(stringResource(R.string.access_continue)) }
+    )
 
     if (showsDetails) Details(once, new = once || existing(state, review) == null) { showsDetails = false }
 }
 
 @Composable
-private fun Choice(title: String, on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) = Item(
+private fun Choice(
+    title: String,
+    @DrawableRes icon: Int,
+    color: Color,
+    on: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) = Item(
     title,
     Modifier.toggleable(on, enabled, Role.Switch, onValueChange = onChange),
     trailing = { Switch(on, onCheckedChange = null, Modifier.padding(end = 12.dp), enabled = enabled) },
+    leading = { TypeIcon(icon, color, size = 28.dp) },
 )
 
 @Composable
@@ -242,7 +256,7 @@ private fun ColumnScope.Sent(app: PulsHealthApp, state: SyncState, review: Revie
     if (first != null && !state.access.history && first < System.currentTimeMillis() - 30 * DateUtils.DAY_IN_MILLIS) {
         Text(stringResource(R.string.copy_short))
     }
-    Button(onClose, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.done)) }
+    MainButton(stringResource(R.string.done), onClose)
 }
 
 /** For the person with the phone, who rarely runs the server. */

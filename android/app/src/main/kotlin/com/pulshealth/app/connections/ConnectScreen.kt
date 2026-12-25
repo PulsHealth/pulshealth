@@ -6,14 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
@@ -36,6 +33,7 @@ import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.types.commonTypes
 import com.pulshealth.app.ui.Group
+import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.Link
 import com.pulshealth.core.PairingCode
@@ -167,14 +165,11 @@ fun ConnectScreen(
             }
         }
         form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        Button(
+        MainButton(
+            stringResource(if (form.connecting) R.string.connect_connecting else R.string.connect_button),
             { form.connect(app, onConnected) },
-            Modifier.fillMaxWidth().heightIn(min = 52.dp),
             enabled = !form.connecting && form.address.text.isNotBlank() && form.token.text.isNotBlank(),
-        ) {
-            if (form.connecting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text(stringResource(R.string.connect_button))
-        }
+        )
     }
 }
 

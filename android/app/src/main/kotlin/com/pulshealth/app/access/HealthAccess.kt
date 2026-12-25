@@ -6,12 +6,9 @@ import android.health.connect.HealthConnectManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -35,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import com.pulshealth.app.R
 import com.pulshealth.app.types.label
+import com.pulshealth.app.ui.MainButton
 import com.pulshealth.core.RecordType
 import com.pulshealth.sync.HealthConnectSource
 
@@ -78,15 +76,12 @@ fun rememberHealthAccess(onAnswer: () -> Unit): (Set<RecordType>) -> Unit {
                     types.map { resources.getString(it.label) }.sorted().joinToString(", "),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(
-                    {
-                        asked = asking
-                        asking = emptyList()
-                        askedAt = System.currentTimeMillis()
-                        android.launch(HealthConnectSource.permissions(types.toSet()))
-                    },
-                    Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                ) { Text(stringResource(R.string.access_continue)) }
+                MainButton(stringResource(R.string.access_continue), {
+                    asked = asking
+                    asking = emptyList()
+                    askedAt = System.currentTimeMillis()
+                    android.launch(HealthConnectSource.permissions(types.toSet()))
+                })
                 TextButton({ links.openUri(PRIVACY_POLICY) }, Modifier.align(Alignment.CenterHorizontally)) {
                     Text(stringResource(R.string.privacy_policy))
                 }

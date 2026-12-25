@@ -3,10 +3,7 @@ package com.pulshealth.app.connections
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +33,7 @@ import com.pulshealth.app.types.label
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.sync.SentCopy
 import com.pulshealth.sync.Server
@@ -82,9 +80,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
     composable(SHARE) {
         val clipboard = rememberClipboardText()
         Screen(stringResource(R.string.share_title), onBack = nav::popBackStack) {
-            Button({ form.open(app, clipboard())?.let(nav::navigate) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(R.string.share_paste))
-            }
+            MainButton(stringResource(R.string.share_paste), { form.open(app, clipboard())?.let(nav::navigate) })
             form.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         }
     }
@@ -135,7 +131,7 @@ private fun NavGraphBuilder.server(
 val Server.title: String get() = name ?: URI(url).host
 
 @Composable
-private fun ConnectionsScreen(
+internal fun ConnectionsScreen(
     state: SyncState,
     onServer: (Server) -> Unit,
     onAdd: () -> Unit,
@@ -152,7 +148,7 @@ private fun ConnectionsScreen(
     ) {
         if (state.servers.isEmpty()) {
             Text(stringResource(R.string.connections_none), style = MaterialTheme.typography.titleLarge)
-            Button(onAdd, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.connections_add)) }
+            MainButton(stringResource(R.string.connections_add), onAdd)
         } else {
             Group {
                 state.servers.forEachIndexed { index, it ->
