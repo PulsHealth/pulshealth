@@ -13,7 +13,7 @@
     <string name="ask_other_server">Another server</string>
     <string name="ask_local">%1$s works only on your home network.</string>
     <string name="ask_not_on_iphone">iPhones don’t have %1$s.</string>
-    <string name="ask_values_from_iphone">Only an iPhone sends aggregates to your own server.</string>
+    <string name="ask_values_from_iphone">A copy for your own server has aggregates only from an iPhone.</string>
     <string name="ask_paused">Paused</string>
     <string name="ask_unreachable">Can’t be reached, or needs an update</string>
     <string name="ask_needs_update">Needs a server update</string>

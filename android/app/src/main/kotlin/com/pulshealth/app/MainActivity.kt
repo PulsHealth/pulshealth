@@ -20,6 +20,7 @@ import com.pulshealth.app.reminders.Reminders
 import com.pulshealth.app.settings.PRIVACY
 import com.pulshealth.app.ui.PulsTheme
 import com.pulshealth.core.FileRequest
+import com.pulshealth.core.SignIn
 import com.pulshealth.core.SyncReason
 import com.pulshealth.core.member.InvitationLink
 import com.pulshealth.core.sharing.SharedLink
@@ -65,6 +66,11 @@ class MainActivity : ComponentActivity() {
             // Shows what the link asks for, and does nothing else.
             Intent.ACTION_VIEW -> {
                 val link = intent.dataString.orEmpty()
+                // From a browser that can't hand it back to the page that asked.
+                if (link.startsWith(SignIn.CALLBACK)) {
+                    app.mainScope.launch { app.account.finish(link) }
+                    return
+                }
                 val isRequest = FileRequest.isOne(link) || InvitationLink.isOne(link) || SharedLink.isOne(link)
                 // A page that shows what is wrong with it.
                 page = form.open(app, link) ?: if (isRequest) SHARE else YOUR_SERVER

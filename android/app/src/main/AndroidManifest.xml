@@ -55,6 +55,7 @@
                 <data android:host="request" />
                 <data android:host="join" />
                 <data android:host="collection" />
+                <data android:host="account" />
             </intent-filter>
             <!-- The same links as web pages. Android asks pulshealth.com whether
                  they are this app's (site/scripts/app-links.ts); without a yes

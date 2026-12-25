@@ -144,6 +144,7 @@ class RequestsPicturesTest(private val look: String) {
         assertNull(form.open(app, "puls://join?code=7KQ2M4XY&host=example.com"))
         assertEquals(R.string.join_link_untrusted, form.error)
         assertEquals(COLLECT, form.open(app, "https://app.pulshealth.com/collect/${request.id}#${"a".repeat(43)}"))
+        assertEquals(COLLECT, form.open(app, "Hi! Tap this:\n<https://app.pulshealth.com/collect/${request.id}#${"a".repeat(43)}>. Thanks"))
         assertNull(form.open(app, "https://app.pulshealth.com/collect/${request.id}#short"))
         assertEquals(R.string.sharing_link_broken, form.error)
     }

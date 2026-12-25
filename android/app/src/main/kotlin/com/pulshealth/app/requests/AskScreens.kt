@@ -156,7 +156,7 @@ internal fun AskScreen(
         }
         val missing = ask.onlyAndroid().map { stringResource(it.label) }
         if (missing.isNotEmpty() && destination != Destination.PulsHealth) Note(stringResource(R.string.ask_not_on_iphone, missing.joinToString(", ")))
-        if (draft.aggregates.isNotEmpty() && destination is Destination.Own) Note(stringResource(R.string.ask_values_from_iphone))
+        if (ask.once && draft.aggregates.isNotEmpty() && destination is Destination.Own) Note(stringResource(R.string.ask_values_from_iphone))
 
         if (ask.once) {
             Group(stringResource(R.string.ask_days)) {

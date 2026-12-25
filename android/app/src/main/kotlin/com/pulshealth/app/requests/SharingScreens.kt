@@ -66,7 +66,8 @@ const val SHARING = "connections/sharing/{id}"
 
 @Composable
 fun SharingReviewScreen(app: PulsHealthApp, review: SharingReview, onJoined: (Long) -> Unit, onClose: () -> Unit) {
-    LaunchedEffect(review) { if (review.request == null) review.read() }
+    // Again after signing in, for what the account answered before.
+    LaunchedEffect(review, review.isSignedIn) { if (review.request == null || review.isSignedIn) review.read() }
     LaunchedEffect(review.joined) { review.joined?.let(onJoined) }
     val askAccess = rememberHealthAccess(onAnswer = review::join)
     val signIn = rememberSignIn(app, review::signedIn)

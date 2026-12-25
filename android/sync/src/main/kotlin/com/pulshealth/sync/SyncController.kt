@@ -135,16 +135,22 @@ class SyncController(
     /**
      * Asks the server first; it is saved only once it has answered for this
      * token. Every other server goes on as before. One that is connected
-     * already keeps its first day, whatever [from] says.
+     * already keeps its first day, whatever [from] says, and its aggregates when
+     * [aggregates] is left out.
      */
-    suspend fun connect(code: PairingCode, types: Set<RecordType>, maps: Boolean, from: Long?): Connection = withContext(Dispatchers.IO) {
+    suspend fun connect(
+        code: PairingCode, types: Set<RecordType>, maps: Boolean, from: Long?, aggregates: Set<AggregateSeries>? = null,
+    ): Connection = withContext(Dispatchers.IO) {
         val features = try {
             http(code.serverURL, code.token, code.userID, retries = 0).requireRecords()
         } catch (e: ServerException) {
             return@withContext Connection.Failed(problem(e))
         }
         val id = database.save(code, types, maps, from)
-        database.servers().find { it.id == id }?.let { database.save(it, features) }
+        database.servers().find { it.id == id }?.let { server ->
+            if (aggregates != null) database.update(server.copy(aggregates = aggregates))
+            database.save(server, features)
+        }
         engines.remove(id)
         SyncWorker.schedule(context)
         settle()

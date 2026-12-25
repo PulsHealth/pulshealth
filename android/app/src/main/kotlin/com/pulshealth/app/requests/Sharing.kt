@@ -54,7 +54,7 @@ class SharingReview(private val app: PulsHealthApp, private val link: SharedLink
     }
 
     fun signedIn(done: Boolean) {
-        if (done) read() else problem = Joining.Problem(null, R.string.sharing_sign_in_failed)
+        if (!done) problem = Joining.Problem(null, R.string.sharing_sign_in_failed)
     }
 
     fun isAvailable(metric: SharedMetric) = metric.source(offered) != null

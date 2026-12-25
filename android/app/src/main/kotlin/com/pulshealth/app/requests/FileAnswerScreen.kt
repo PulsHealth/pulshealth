@@ -40,6 +40,7 @@ import com.pulshealth.app.access.rememberHealthAccess
 import com.pulshealth.app.connections.TypeChoice
 import com.pulshealth.app.connections.Unverified
 import com.pulshealth.app.connections.day
+import com.pulshealth.app.connections.parts
 import com.pulshealth.app.export.Ending
 import com.pulshealth.app.export.NotInTheFiles
 import com.pulshealth.app.export.shareIntent
@@ -126,13 +127,7 @@ private fun ColumnScope.Asking(answer: FileAnswer, onContinue: () -> Unit) {
 @Composable
 private fun asked(answer: FileAnswer, type: RecordType): String? {
     val all = answer.request.types[type].orEmpty()
-    val values = all.mapNotNull { item -> item.function?.let { it to item.unit } }.distinct()
-    if (values.isEmpty()) return null
-    val names = values.mapNotNull { (function, unit) ->
-        com.pulshealth.app.export.Amount.entries.find { it.function == function && it.unit == unit }?.let { stringResource(it.label) }
-            ?: "${function.wire} · ${unit.wire}"
-    }
-    return ((if (all.any { it.function == null }) listOf(stringResource(R.string.file_every)) else emptyList()) + names).joinToString(", ")
+    return parts(records = all.any { it.function == null }, values = all.mapNotNull { item -> item.function?.let { it to item.unit } })
 }
 
 @Composable
