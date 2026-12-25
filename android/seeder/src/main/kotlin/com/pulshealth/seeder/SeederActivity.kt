@@ -251,10 +251,20 @@ class SeederActivity : ComponentActivity() {
     private suspend fun addSample(): String {
         val file = File(getExternalFilesDir(null), "sample.ndjson.gz")
         val now = Instant.now()
-        val sample = Sample(GZIPInputStream(file.inputStream()).bufferedReader().readLines(), now)
-        val records = sample.records()
-        records.chunked(200).forEach { insertPatiently(it) }
-        return "${records.size} records, shift ${sample.shift}, until ${now.toEpochMilli()}"
+        val lines = GZIPInputStream(file.inputStream()).bufferedReader().readLines()
+        val (records, others) = lines.partition { it.startsWith("{\"record\"") }
+        // Half a year at once is more than an app's memory holds.
+        val parts = records.chunked(4_000).asSequence().map { Sample(others + it, now) }
+        var count = 0
+        var shift = 0L
+        for (part in parts) {
+            shift = part.shift
+            for (few in part.records().chunked(200)) {
+                insertPatiently(few)
+                count += few.size
+            }
+        }
+        return "$count records, shift $shift, until ${now.toEpochMilli()}"
     }
 
     /** Android lets an app write only so much at a time, and half a year is more. */

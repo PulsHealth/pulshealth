@@ -28,7 +28,7 @@ adb install seeder/build/outputs/apk/debug/seeder-debug.apk
 adb shell am start -n com.pulshealth.seeder/.SeederActivity --es do weights   # or another action in that file
 ```
 
-Explore's pages can be looked at without a phone, light and dark, with a file of
+The pages can be looked at without a phone, light and dark, with a file of
 made-up records in the format of `docs/protocol/records.md`:
 
 ```bash
@@ -40,8 +40,7 @@ with the server; the Android workflow does it on each change.
 
 `e2e/export.py` does the same for the Export tab: it fills Health Connect with half
 a year of an invented person, exports through the screens and compares every value
-in the files. It needs no server. Tests named `…PicturesTest` draw the pages into
-`app/build/pictures` without an emulator.
+in the files. It needs no server.
 
 ### Types
 

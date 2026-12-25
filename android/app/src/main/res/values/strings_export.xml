@@ -11,7 +11,7 @@
     <string name="export_choose">Choose</string>
     <string name="export_on">On</string>
     <string name="export_off">Off</string>
-    <!-- Three types, such as "Steps, Weight, Sleep and 4 more". -->
+    <!-- Two types, such as "Steps, Weight and 4 more". -->
     <string name="export_and_more">%1$s and %2$d more</string>
     <string name="export_with_maps">With routes</string>
     <string name="export_with_details">With heart rate and speed</string>

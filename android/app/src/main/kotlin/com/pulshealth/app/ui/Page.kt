@@ -39,13 +39,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pulshealth.app.R
 
-/** A page: a large title and, under it, [Group]s of [Item]s. */
+/** A page: a large title and, under it, [Group]s of [Item]s. [compact] is for one that should fit without scrolling. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Screen(
     title: String,
     onBack: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
+    compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -60,6 +61,7 @@ fun Screen(
                     }
                 },
                 actions = { actions() },
+                expandedHeight = if (compact) TopAppBarDefaults.MediumAppBarExpandedHeight else TopAppBarDefaults.LargeAppBarExpandedHeight,
                 scrollBehavior = scroll,
             )
         },
@@ -67,7 +69,7 @@ fun Screen(
         Column(
             Modifier.padding(insets).imePadding().verticalScroll(rememberScrollState())
                 .padding(PaddingValues(16.dp, 8.dp, 16.dp, 32.dp)),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
             content = content,
         )
     }
