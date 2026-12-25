@@ -31,6 +31,11 @@ adb shell am start -n com.pulshealth.seeder/.SeederActivity --es do weights   # 
 `e2e/run.py` runs the real app this way and compares every record on the phone
 with the server; the Android workflow does it on each change.
 
+`e2e/export.py` does the same for the Export tab: it fills Health Connect with half
+a year of an invented person, exports through the screens and compares every value
+in the files. It needs no server. Tests named `…PicturesTest` draw the pages into
+`app/build/pictures` without an emulator.
+
 ### Types
 
 `core/Vocabulary.kt` is made from `docs/protocol/metrics.json` by
