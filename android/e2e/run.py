@@ -925,9 +925,7 @@ def step_requests() -> None:
     # The page's own button is behind the question.
     tap_node([n for n in screen() if n["text"] == "Leave"][-1])
     wait_for_rows("SELECT state FROM business.members", ["left"], "leaving")
-    scroll_to("Remove from This List")
-    picture("57-left")
-    tap("Remove from This List")
+    # One that was left is off the list at once.
     wait_for("Add a Connection")
 
 
