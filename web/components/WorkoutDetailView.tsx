@@ -79,9 +79,11 @@ export function WorkoutDetailView({ w, series, profile }: { w: WorkoutDetail; se
       : { label: "Avg speed", value: fmtSpeed(summary.avgSpeedMps, system) });
   }
   if (summary.hasAltitude) {
+    // The watch counts climbs from its barometer, so its own number (meters) wins.
+    const recorded = w.metadata?.HKElevationAscended;
     cards.push({
       label: "Elevation gain",
-      value: fmtElevation(summary.elevGainM, system),
+      value: fmtElevation(typeof recorded === "number" ? recorded : summary.elevGainM, system),
       sub: summary.maxAltM != null ? `peak ${fmtElevation(summary.maxAltM, system)}` : undefined,
     });
   }
