@@ -64,9 +64,11 @@ type DailyPoint struct {
 
 // DailyMetric is one entry of GET /v1/metrics/daily.
 type DailyMetric struct {
-	Identifier string       `json:"identifier"`
-	Unit       *string      `json:"unit"`
-	Days       []DailyPoint `json:"days"`
+	Identifier string  `json:"identifier"`
+	Unit       *string `json:"unit"`
+	// "sum" or "average"; empty from an API older than the field.
+	Aggregation string       `json:"aggregation"`
+	Days        []DailyPoint `json:"days"`
 }
 
 // ActivityDay is one entry of GET /v1/activity/summary.
@@ -270,6 +272,10 @@ func (e *APIError) Error() string {
 		// PULS_MULTI_USER is off. Say so, or the model retries blindly.
 		b.WriteString(" (the product API's PULS_MULTI_USER is off, so only its default user can be read: " +
 			"omit user, or call list_users to see who that is)")
+	case http.StatusGatewayTimeout:
+		b.WriteString(" (the server needed too long; ask for a shorter date range or fewer types)")
+	case http.StatusTooManyRequests, http.StatusServiceUnavailable:
+		b.WriteString(" (the server is busy or restarting; try again in a moment)")
 	}
 	return b.String()
 }

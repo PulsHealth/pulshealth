@@ -76,6 +76,8 @@ type apiStore interface {
 	Samples(context.Context, string, SampleFilters) (*SamplesPage, error)
 	WorkoutSeries(context.Context, string, string, []string, int) (*WorkoutSeriesResponse, error)
 	StateOfMind(context.Context, string, time.Time, time.Time) ([]StateOfMindEntry, error)
+	ECGs(context.Context, string, time.Time, time.Time) ([]ECGEntry, error)
+	Medications(context.Context, string, time.Time, time.Time) ([]MedicationDose, error)
 	// The last N calendar days as one small document (see summary.go).
 	Summary(context.Context, string, int) (*SummaryData, error)
 	// The export's paths: the type behind /v1/samples resolved on its own,
@@ -415,6 +417,8 @@ func (s *Server) apiRoutes() []route {
 		{"GET /v1/sleep/daily", "/v1/sleep/daily", s.handleSleepDaily, true},
 		{"GET /v1/samples", "/v1/samples", s.handleSamples, true},
 		{"GET /v1/state-of-mind", "/v1/state-of-mind", s.handleStateOfMind, true},
+		{"GET /v1/ecg", "/v1/ecg", s.handleECG, true},
+		{"GET /v1/medications", "/v1/medications", s.handleMedications, true},
 		{"GET /v1/summary", "/v1/summary", s.handleSummary, true},
 		{"GET /v1/export", "/v1/export", s.handleExport, true},
 	}

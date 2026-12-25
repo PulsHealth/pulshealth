@@ -73,6 +73,8 @@ func TestScopeUserHonoursUserWhenMultiUser(t *testing.T) {
 		"/v1/sleep/daily?start=1767225600000&end=1767312000000",
 		"/v1/samples?type=HKQuantityTypeIdentifierHeartRate&start=1767225600000&end=1767312000000",
 		"/v1/state-of-mind?start=1767225600000&end=1767312000000",
+		"/v1/ecg?start=1767225600000&end=1767312000000",
+		"/v1/medications?start=1767225600000&end=1767312000000",
 	} {
 		store.lastUser = ""
 		sep := "?"

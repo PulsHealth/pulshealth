@@ -79,6 +79,11 @@ func (s *service) zoneMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
 		}
 		loc, err := s.selectedZone(ctx, api)
 		if err != nil {
+			if _, ok := req.(*mcp.CallToolRequest); ok {
+				// A tool error, which the model reads and can explain; a
+				// protocol error reaches many clients as "failed".
+				return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: err.Error()}}}, nil
+			}
 			return nil, err
 		}
 		return next(context.WithValue(ctx, requestZoneKey{}, loc), method, req)

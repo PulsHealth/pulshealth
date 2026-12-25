@@ -17,7 +17,9 @@ import (
 var wantTools = []string{
 	"get_activity_rings",
 	"get_daily_metrics",
+	"get_ecgs",
 	"get_latest_metrics",
+	"get_medications",
 	"get_profile",
 	"get_samples",
 	"get_sleep",
@@ -25,6 +27,7 @@ var wantTools = []string{
 	"get_summary",
 	"get_workout",
 	"get_workout_series",
+	"get_workout_totals",
 	"list_available_types",
 	"list_users",
 	"list_workouts",

@@ -212,15 +212,15 @@ func TestZoneLookupFailureIsRetried(t *testing.T) {
 	session := connectInMemory(t, s)
 
 	f.respond("/v1/users", http.StatusServiceUnavailable, map[string]string{"error": "down"})
-	_, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_available_types", Arguments: map[string]any{}})
-	if err == nil || !strings.Contains(err.Error(), "time zone") {
-		t.Fatalf("with the API down: err = %v, want an error about the time zone", err)
+	res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_available_types", Arguments: map[string]any{}})
+	if err != nil || !res.IsError || !strings.Contains(res.Content[0].(*mcp.TextContent).Text, "time zone") {
+		t.Fatalf("with the API down: %v %+v, want a tool error about the time zone", err, res)
 	}
 
 	users := fixtureUsers
 	users.TimeZone = "America/New_York"
 	f.respond("/v1/users", http.StatusOK, users)
-	res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_available_types", Arguments: map[string]any{}})
+	res, err = session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_available_types", Arguments: map[string]any{}})
 	if err != nil || res.IsError {
 		t.Fatalf("after the API came back: %v %+v", err, res)
 	}

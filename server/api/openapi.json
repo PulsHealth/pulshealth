@@ -67,6 +67,14 @@
       "description": "Momentary emotions and daily moods logged on iOS 18 and later."
     },
     {
+      "name": "ECG",
+      "description": "Results of ECG recordings."
+    },
+    {
+      "name": "Medications",
+      "description": "Medication doses logged in the Health app."
+    },
+    {
       "name": "Summary",
       "description": "Recent data as one short page for a chat without an MCP connection."
     },
@@ -995,6 +1003,138 @@
         }
       }
     },
+    "/v1/ecg": {
+      "get": {
+        "operationId": "getECGs",
+        "tags": [
+          "ECG"
+        ],
+        "summary": "List ECG results",
+        "description": "Recordings that started on a local calendar day overlapping `[start, end)`, oldest first: Apple's classification and the average heart rate, not the voltage trace. At most 366 days per request.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ECGEntry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid range, or a range over 366 days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/medications": {
+      "get": {
+        "operationId": "getMedications",
+        "tags": [
+          "Medications"
+        ],
+        "summary": "List medication doses",
+        "description": "Doses logged on a local calendar day overlapping `[start, end)`, oldest first. At most 366 days per request.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/User"
+          },
+          {
+            "$ref": "#/components/parameters/Start"
+          },
+          {
+            "$ref": "#/components/parameters/End"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "doses": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MedicationDose"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid range, or a range over 366 days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
     "/v1/summary": {
       "get": {
         "operationId": "getSummary",
@@ -1539,7 +1679,7 @@
           "aggregateRows": {
             "type": "integer",
             "format": "int64",
-            "description": "Aggregate buckets the phone computed (what daily metrics are built from).",
+            "description": "Aggregate buckets that hold a value (what daily metrics are built from). The phone also records the empty buckets it checked; those are not counted, and a type with nothing else is not listed.",
             "examples": [
               13179
             ]
@@ -1620,6 +1760,17 @@
             "description": "Canonical unit of every value.",
             "examples": [
               "count"
+            ]
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "sum",
+              "average"
+            ],
+            "description": "What each day's value is: `sum` for a cumulative type (steps), `average` for a discrete one (heart rate). Only a sum may be added across days.",
+            "examples": [
+              "sum"
             ]
           },
           "days": {
@@ -2226,6 +2377,134 @@
               [
                 "work"
               ]
+            ]
+          }
+        }
+      },
+      "ECGEntry": {
+        "type": "object",
+        "description": "One ECG recording's result, without the voltage trace.",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local calendar day it started on."
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "When the recording started. Epoch milliseconds (UTC)."
+          },
+          "classification": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "HealthKit's name for the result, e.g. sinusRhythm, atrialFibrillation, inconclusiveLowHeartRate.",
+            "examples": [
+              "sinusRhythm"
+            ]
+          },
+          "averageHeartRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Average heart rate during the recording, in beats per minute.",
+            "examples": [
+              64
+            ]
+          },
+          "symptomsStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Whether symptoms were logged with it: notSet, none or present.",
+            "examples": [
+              "none"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The device or app that recorded it.",
+            "examples": [
+              "Apple Watch"
+            ]
+          }
+        }
+      },
+      "MedicationDose": {
+        "type": "object",
+        "description": "One logged medication dose.",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local calendar day it started on."
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "When it was logged as taken or skipped. Epoch milliseconds (UTC)."
+          },
+          "medication": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The medication's name; null when the phone sent none.",
+            "examples": [
+              "Ibuprofen"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How it was logged, e.g. taken or skipped.",
+            "examples": [
+              "taken"
+            ]
+          },
+          "scheduled": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "When the dose was due; null for one taken as needed. Epoch milliseconds (UTC)."
+          },
+          "doseQuantity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "How much, in doseUnit.",
+            "examples": [
+              1
+            ]
+          },
+          "doseUnit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The unit of doseQuantity.",
+            "examples": [
+              "count"
             ]
           }
         }
