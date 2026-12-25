@@ -235,7 +235,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
         HistoryScreen(state.copies, onBack = nav::popBackStack) { app.scope.launch { app.sync.forget(it) } }
     }
     server(app, nav, SAMPLES) { _, server, _ -> SamplesScreen(app, server, onBack = nav::popBackStack) }
-    server(app, nav, AGGREGATES) { _, server, _ -> ServerAggregatesScreen(app, server, onBack = nav::popBackStack) }
+    server(app, nav, AGGREGATES) { state, server, _ -> ServerAggregatesScreen(app, state, server, onBack = nav::popBackStack) }
     server(app, nav, ACTIVITY) { _, server, _ ->
         val runs by produceState(server.runs, server.runs) { value = app.sync.runs(server.server.id) }
         ActivityScreen(server, runs, onBack = nav::popBackStack)

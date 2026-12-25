@@ -601,6 +601,8 @@ def step_maps() -> None:
     open_server()
     scroll_to("Workout maps")
     picture("5-access")
+    # A picture changes between light and dark, which can move the page.
+    scroll_to("Workout maps")
     tap_in_row("Workout maps", "Allow")
     time.sleep(5 * SLOW)
     show_screen()
@@ -791,11 +793,12 @@ def step_links() -> None:
 
 
 def scroll_to(pattern: str) -> None:
-    for _ in range(5):
-        if find(pattern, screen()):
+    for _ in range(6):
+        if find(pattern, nodes := screen()):
             return
         shell("input swipe 500 1700 500 700 300")
         time.sleep(1)
+    raise SystemExit(f"no {pattern!r} further down; the screen has {[n['text'] for n in nodes if n['text']]}")
 
 
 def step_explore() -> None:

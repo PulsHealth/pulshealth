@@ -186,7 +186,7 @@ class ConnectionsPicturesTest(private val look: String) {
     @Test fun introductionExport() = picture("20-introduction-2") { Introduction({}, firstPage = 1) }
     @Test fun introductionSync() = picture("20-introduction-3") { Introduction({}, firstPage = 2) }
     @Test fun introductionHealth() = picture("20-introduction-4") { Introduction({}, firstPage = 3) }
-    @Test fun aggregates() = picture("24-server-aggregates") { ServerAggregatesScreen(app, home) {} }
+    @Test fun aggregates() = picture("24-server-aggregates") { ServerAggregatesScreen(app, SyncState(), home) {} }
     @Test fun custom() = picture("25-custom-aggregate") {
         CustomAmount(RecordType.HEART_RATE, setOf(Amount.DAILY_AVERAGE, Amount.HOURLY_MAX), {}) {}
     }
