@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.pulshealth.core.DayTotalsStore
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.SyncStore
@@ -85,6 +86,7 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
                 had_history_access INTEGER NOT NULL, records_sent INTEGER NOT NULL,
                 PRIMARY KEY (server, type)) WITHOUT ROWID""",
         )
+        DatabaseDayTotals.create(db)
         db.execSQL(
             """CREATE TABLE waiting_route (
                 server INTEGER NOT NULL REFERENCES server ON DELETE CASCADE, record_id TEXT NOT NULL,
@@ -202,6 +204,8 @@ class SyncDatabase(context: Context) : SQLiteOpenHelper(context, "sync.db", null
 
     fun store(server: Server): SyncStore = Store(server.id)
 
+    fun totals(server: Server): DayTotalsStore = DatabaseDayTotals(this, server.id)
+
     private inner class Store(private val server: Long) : SyncStore {
         override suspend fun progress(type: String) = withContext(Dispatchers.IO) {
             readableDatabase.first(
@@ -263,7 +267,7 @@ private fun <T> SQLiteDatabase.all(sql: String, vararg arguments: Any, read: Cur
         buildList { while (cursor.moveToNext()) add(cursor.read()) }
     }
 
-private fun <T> SQLiteDatabase.first(sql: String, vararg arguments: Any, read: Cursor.() -> T): T? =
+internal fun <T> SQLiteDatabase.first(sql: String, vararg arguments: Any, read: Cursor.() -> T): T? =
     all(sql, *arguments, read = read).firstOrNull()
 
 private inline fun SQLiteDatabase.transaction(action: SQLiteDatabase.() -> Unit) {

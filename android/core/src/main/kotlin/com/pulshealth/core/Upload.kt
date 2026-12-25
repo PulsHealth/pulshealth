@@ -21,9 +21,10 @@ data class Upload(
     val records: List<HealthRecord> = emptyList(),
     val routes: List<WorkoutRoute> = emptyList(),
     val deletions: List<String> = emptyList(),
+    val totals: List<DayTotal> = emptyList(),
     val uploadID: String = UUID.randomUUID().toString(),
 ) {
-    val isEmpty get() = records.isEmpty() && routes.isEmpty() && deletions.isEmpty()
+    val isEmpty get() = records.isEmpty() && routes.isEmpty() && deletions.isEmpty() && totals.isEmpty()
 }
 
 /** The limits a server puts on one upload (`docs/protocol/records.md` 2.1). */
@@ -34,7 +35,7 @@ data class UploadLimits(
 )
 
 object UploadEncoder {
-    /** The body as NDJSON: the header, records, routes, deletions. */
+    /** The body as NDJSON: the header, records, routes, totals, deletions. */
     fun encode(upload: Upload, sender: Sender, reason: String): String = buildString {
         line(
             obj(
@@ -50,12 +51,13 @@ object UploadEncoder {
                 ),
                 "recordCount" to JsonPrimitive(upload.records.size),
                 "routeCount" to JsonPrimitive(upload.routes.size),
-                "totalCount" to JsonPrimitive(0),
+                "totalCount" to JsonPrimitive(upload.totals.size),
                 "deletionCount" to JsonPrimitive(upload.deletions.size),
             ),
         )
         upload.records.forEach { line(obj("record" to encode(it))) }
         upload.routes.forEach { line(obj("route" to encode(it))) }
+        upload.totals.forEach { line(obj("total" to encode(it))) }
         upload.deletions.forEach { line(obj("deleted" to obj("id" to JsonPrimitive(it)))) }
     }
 
@@ -116,6 +118,13 @@ object UploadEncoder {
                 )
             },
         ),
+    )
+
+    private fun encode(total: DayTotal) = obj(
+        "type" to JsonPrimitive(total.type),
+        "field" to JsonPrimitive(total.field),
+        "date" to JsonPrimitive(total.date.toString()),
+        "value" to (total.value?.let(::number) ?: JsonNull),
     )
 
     /** Whole numbers without a decimal point, as other senders write them. */

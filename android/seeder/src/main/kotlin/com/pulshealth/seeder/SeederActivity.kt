@@ -1,6 +1,7 @@
 package com.pulshealth.seeder
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
@@ -8,25 +9,39 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.PermissionController
-import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.aggregate.AggregateMetric
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseLap
 import androidx.health.connect.client.records.ExerciseRoute
 import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Mass
+import com.pulshealth.madeup.EveryType
+import com.pulshealth.madeup.Sample
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import java.util.zip.GZIPInputStream
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.reflect.KClass
@@ -54,15 +69,18 @@ class SeederActivity : ComponentActivity() {
         "delete" to ("Delete a weight" to { delete() }),
         "dump" to ("Write all records to a file" to { dump() }),
         "auto" to ("Add a weight from 5 years ago" to { addWeights(count = 1, firstDaysAgo = 1_826) }),
+        "types" to ("Add one record of every type" to { addEveryType() }),
+        "sample" to ("Add the sample person's weeks" to { addSample() }),
+        "steps" to ("Delete the steps of 2 days ago" to { deleteSteps() }),
+        "totals" to ("Write day totals to a file" to { totals() }),
     )
 
-    private val permissions = setOf(
-        HealthPermission.getReadPermission(WeightRecord::class),
-        HealthPermission.getWritePermission(WeightRecord::class),
-        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
-        HealthPermission.getWritePermission(ExerciseSessionRecord::class),
-        HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE,
-    )
+    /** All that the manifest names, as far as this phone knows them. */
+    private val permissions by lazy {
+        packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
+            .filter { it.startsWith("android.permission.health.") }
+            .filter { runCatching { packageManager.getPermissionInfo(it, 0) }.isSuccess }.toSet()
+    }
 
     private val ask = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         waiting?.let(::run)
@@ -204,6 +222,63 @@ class SeederActivity : ComponentActivity() {
             addAll(response.records)
             page = response.pageToken
         } while (!page.isNullOrEmpty())
+    }
+
+    /**
+     * One record of each type, from yesterday noon, with the values of the
+     * example in docs/protocol. One at a time, because a phone may not know a
+     * type yet: those are named in the answer.
+     */
+    private suspend fun addEveryType(): String {
+        val first = today.minus(12, ChronoUnit.HOURS)
+        val improved = client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_EXERCISE_SESSION_IMPROVEMENTS) ==
+            HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        val refused = EveryType(first).records(improved).mapNotNull { record ->
+            val problem = runCatching { client.insertRecords(listOf(record)) }.exceptionOrNull() ?: return@mapNotNull null
+            Log.w("Seeder", "${record::class.simpleName} refused", problem)
+            record::class.simpleName
+        }
+        return "from ${first.toEpochMilli()}, effort $improved, refused ${refused.joinToString(",").ifEmpty { "none" }}"
+    }
+
+    private suspend fun addSample(): String {
+        val file = File(getExternalFilesDir(null), "sample.ndjson.gz")
+        val now = Instant.now()
+        val sample = Sample(GZIPInputStream(file.inputStream()).bufferedReader().readLines(), now)
+        val records = sample.records()
+        records.chunked(200).forEach { client.insertRecords(it) }
+        return "${records.size} records, shift ${sample.shift}, until ${now.toEpochMilli()}"
+    }
+
+    private suspend fun deleteSteps(): String {
+        val day = LocalDate.now().minusDays(2)
+        client.deleteRecords(StepsRecord::class, TimeRangeFilter.between(day.atStartOfDay(), day.plusDays(1).atStartOfDay()))
+        return "deleted $day"
+    }
+
+    /** Health Connect's own sum for each of the last 40 days that has data. */
+    private suspend fun totals(): String {
+        val metrics = mapOf<String, Pair<AggregateMetric<*>, (Any) -> Double>>(
+            "StepsRecord" to (StepsRecord.COUNT_TOTAL to { (it as Long).toDouble() }),
+            "DistanceRecord" to (DistanceRecord.DISTANCE_TOTAL to { (it as Length).inMeters }),
+            "ElevationGainedRecord" to (ElevationGainedRecord.ELEVATION_GAINED_TOTAL to { (it as Length).inMeters }),
+            "FloorsClimbedRecord" to (FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL to { it as Double }),
+            "WheelchairPushesRecord" to (WheelchairPushesRecord.COUNT_TOTAL to { (it as Long).toDouble() }),
+            "ActiveCaloriesBurnedRecord" to
+                (ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL to { (it as Energy).inKilocalories }),
+            "TotalCaloriesBurnedRecord" to (TotalCaloriesBurnedRecord.ENERGY_TOTAL to { (it as Energy).inKilocalories }),
+        )
+        val lines = metrics.flatMap { (type, metric) ->
+            (0L..40L).mapNotNull { before ->
+                val day = LocalDate.now().minusDays(before)
+                val period = TimeRangeFilter.between(day.atStartOfDay(), day.plusDays(1).atStartOfDay())
+                val result = client.aggregate(AggregateRequest(setOf(metric.first), period))
+                if (result.dataOrigins.isEmpty()) return@mapNotNull null
+                result[metric.first]?.let { JSONObject().put("type", type).put("date", "$day").put("value", metric.second(it)) }
+            }
+        }
+        File(getExternalFilesDir(null), "totals.jsonl").writeText(lines.joinToString("\n"))
+        return "${lines.size} totals written"
     }
 
     private suspend fun delete(): String {
