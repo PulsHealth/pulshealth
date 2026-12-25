@@ -629,7 +629,8 @@ their tokens encrypted by a key in the Android Keystore; which types you chose a
 got, for each type and summary; when it ran, how many records it sent and what went
 wrong; your reminder settings; your profile, if you typed one in; the IDs of workouts whose map was
 not sent; for each business or request you share with, what you agreed to and, for each
-record sent, its ID, type and start time; and, for each copy you sent once through a
+record sent, its ID, type and start time, and for a request collected on the
+PulsHealth server also when it was last changed and how many values it had; and, for each copy you sent once through a
 link, the server, the user ID in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
 reading. An export is written to the app's private temporary storage. It is deleted
 when you start another export or tap New Export, and otherwise about a day later.
