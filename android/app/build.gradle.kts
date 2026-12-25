@@ -36,7 +36,12 @@ android {
     }
     testOptions.unitTests {
         isIncludeAndroidResources = true
-        all { it.maxHeapSize = "2g" }
+        all {
+            it.maxHeapSize = "2g"
+            // They draw pictures from a file and check nothing. Even skipped, they
+            // would download all of Android first.
+            if (System.getenv("PULS_SAMPLE_RECORDS") == null) it.exclude("**/*PicturesTest*")
+        }
     }
     lint {
         warningsAsErrors = true
