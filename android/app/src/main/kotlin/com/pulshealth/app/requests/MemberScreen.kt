@@ -29,6 +29,7 @@ import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.access.rememberHealthAccess
+import com.pulshealth.app.connections.Always
 import com.pulshealth.app.connections.ago
 import com.pulshealth.app.connections.allowButton
 import com.pulshealth.app.connections.day
@@ -232,13 +233,12 @@ private fun Access(state: SyncState, member: MemberState, missing: Boolean, onAl
     val maps = member.waitingRoutes.takeIf { member.membership.choice(System.currentTimeMillis()).maps }.orEmpty()
     if (!missing && state.access.background && state.access.history && maps.isEmpty()) return
     Group(stringResource(R.string.access)) {
-        if (missing) Item(stringResource(R.string.allow_health), trailing = allowButton(onAllow))
-        if (!state.access.background) Item(stringResource(R.string.access_background), trailing = allowButton(onAllow))
-        if (!state.access.history) Item(stringResource(R.string.access_history), trailing = allowButton(onAllow))
+        if (missing) Item(stringResource(R.string.allow_health), trailing = allowButton(onAllow = onAllow))
+        Always(state.access, onAllow)
         if (maps.isNotEmpty()) {
             Item(
                 stringResource(R.string.access_maps), value = pluralStringResource(R.plurals.maps_waiting, maps.size, maps.size),
-                trailing = allowButton(onAllowMap),
+                trailing = allowButton(onAllow = onAllowMap),
             )
         }
     }

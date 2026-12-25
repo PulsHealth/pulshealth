@@ -36,6 +36,7 @@ import com.pulshealth.app.R
 import com.pulshealth.app.access.PRIVACY_POLICY
 import com.pulshealth.app.access.rememberHealthAccess
 import com.pulshealth.app.connections.TypeChoice
+import com.pulshealth.app.connections.Always
 import com.pulshealth.app.connections.ago
 import com.pulshealth.app.connections.allowButton
 import com.pulshealth.app.connections.day
@@ -412,8 +413,7 @@ private fun ColumnScope.Danger(label: Int, onClick: () -> Unit) = OutlinedButton
 private fun Access(state: SyncState, missing: Boolean, onAllow: () -> Unit) {
     if (!missing && state.access.background && state.access.history) return
     Group(stringResource(R.string.access)) {
-        if (missing) Item(stringResource(R.string.allow_health), trailing = allowButton(onAllow))
-        if (!state.access.background) Item(stringResource(R.string.access_background), trailing = allowButton(onAllow))
-        if (!state.access.history) Item(stringResource(R.string.access_history), trailing = allowButton(onAllow))
+        if (missing) Item(stringResource(R.string.allow_health), trailing = allowButton(onAllow = onAllow))
+        Always(state.access, onAllow)
     }
 }

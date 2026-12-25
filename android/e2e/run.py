@@ -197,11 +197,17 @@ def open_app() -> None:
 def open_server() -> None:
     """The server's page, from wherever the app is."""
     open_app()
-    end = time.time() + 60 * SLOW
+    end, scrolled = time.time() + 60 * SLOW, False
     while time.time() < end:
         nodes = screen()
         if find("Sync Now|Allow Health Access", nodes):
             return
+        if not scrolled:
+            # It may be open already, further down.
+            shell("input swipe 500 700 500 1900 200")
+            scrolled = True
+            time.sleep(1)
+            continue
         if find(r"10\.0\.2\.2", nodes):
             tap(r"10\.0\.2\.2", 5)
         elif find("Back", nodes):
@@ -586,8 +592,12 @@ def show_screen() -> None:
     print("  screen:", [n["text"] or n["content-desc"] for n in screen() if n["text"] or n["content-desc"]])
 
 
+all_maps = True
+
+
 def step_maps() -> None:
-    """Android itself asks about each map, and offers to allow all of them."""
+    """Android itself asks about each map. A newer one also offers to allow all of them."""
+    global all_maps
     open_server()
     scroll_to("Workout maps")
     picture("5-access")
@@ -595,8 +605,17 @@ def step_maps() -> None:
     time.sleep(5 * SLOW)
     show_screen()
     picture("6-map-question")
-    tap("Allow all routes")
-    wait_for("Sync Now")
+    if all_maps := find("Allow all routes", screen()) is not None:
+        tap("Allow all routes")
+    else:
+        tap("Allow")
+        for _ in range(sum(r[-1] > 0 for r in on_phone(maps=True)) - 1):
+            open_server()
+            scroll_to("Workout maps")
+            tap_in_row("Workout maps", "Allow")
+            time.sleep(5 * SLOW)
+            tap("Allow")
+            time.sleep(5 * SLOW)
     sync()
     compare(maps=True)
 
@@ -735,7 +754,8 @@ def step_links() -> None:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 8090), Receiver)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     asks = {"types": "HKQuantityTypeIdentifierBodyMass,HKWorkoutTypeIdentifier", "workouts": "routes"}
-    phone = on_phone(maps=True)
+    # A map that was allowed once is not allowed for another server.
+    phone = on_phone(maps=all_maps)
     midnight = int(shell("date -d \"$(date +%Y-%m-%d) 00:00:00\" +%s")) * 1000
     recent = {r for r in phone if r[1] >= midnight - 30 * 86_400_000}
 
@@ -806,7 +826,9 @@ def step_explore() -> None:
         row = [node for node in screen() if node["text"] == "Workouts"][-1]
         left, top, right, bottom = map(int, re.findall(r"\d+", row["bounds"]))
         shell(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
-    wait_for("Recent workouts", 60)
+    wait_for("By activity", 60)
+    scroll_to("Recent workouts")
+    wait_for("Recent workouts")
     picture("17-workouts")
     shell("input keyevent BACK")
 

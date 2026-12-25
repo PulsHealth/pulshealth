@@ -3,7 +3,11 @@ package com.pulshealth.sync
 import android.content.Context
 import android.content.pm.PackageManager
 import android.health.connect.HealthConnectException
+import android.health.connect.HealthConnectManager
+import android.health.connect.changelog.ChangeLogsRequest
+import android.health.connect.changelog.ChangeLogsResponse
 import android.os.Build
+import android.os.OutcomeReceiver
 import android.os.RemoteException
 import android.os.ext.SdkExtensions
 import androidx.health.connect.client.HealthConnectClient
@@ -72,11 +76,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.reflect.KClass
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Health Connect on this phone. Reads only; this app never writes there. */
 class HealthConnectSource(context: Context) : RecordSource {
     private val client by lazy { HealthConnectClient.getOrCreate(context.applicationContext) }
+    private val manager by lazy { context.applicationContext.getSystemService(HealthConnectManager::class.java) }
     private val offered by lazy { offered(context) }
 
     override suspend fun access(): HealthAccess = asking {
@@ -100,6 +108,28 @@ class HealthConnectSource(context: Context) : RecordSource {
             deletions = response.changes.filterIsInstance<DeletionChange>().map { it.recordId },
             nextToken = response.nextChangesToken,
             hasMore = response.hasMore,
+        ).whole(token, ::namedChanges) { find(recordClass(type), it)?.toSource() }.let { page ->
+            // Android 14 puts a workout's path in here even where the person
+            // has not allowed it. The workout itself gives the true answer.
+            page.copy(records = page.records.map { if (it.route is RouteAnswer.Available) it.copy(route = route(it.record.id)) else it })
+        }
+    }
+
+    /** The library has no way to ask for fewer changes at once. */
+    private suspend fun namedChanges(token: String): NamedChanges = suspendCancellableCoroutine { waiting ->
+        manager.getChangeLogs(
+            ChangeLogsRequest.Builder(token).setPageSize(CHANGES_AT_ONCE).build(),
+            Runnable::run,
+            object : OutcomeReceiver<ChangeLogsResponse, HealthConnectException> {
+                override fun onResult(few: ChangeLogsResponse) = waiting.resume(
+                    NamedChanges(
+                        few.upsertedRecords.map { it.metadata.id }, few.deletedLogs.map { it.deletedRecordId },
+                        few.nextChangesToken, few.hasMorePages(),
+                    ),
+                )
+
+                override fun onError(error: HealthConnectException) = waiting.resumeWithException(error)
+            },
         )
     }
 
@@ -175,7 +205,18 @@ class HealthConnectSource(context: Context) : RecordSource {
         internal fun namesSources() = SdkExtensions.getExtensionVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) >= 10
 
         /** What to ask for in Android's own screen, all at once, to read [types]. */
-        fun permissions(types: Set<RecordType>): Set<String> = types.mapTo(HashSet(), ::permission) + BACKGROUND + HISTORY
+        fun permissions(context: Context, types: Set<RecordType>): Set<String> =
+            types.mapTo(HashSet(), ::permission) + BACKGROUND + HISTORY - needUpdate(context)
+
+        /** [BACKGROUND] and [HISTORY], where this phone's Health Connect is too old to have them. */
+        fun needUpdate(context: Context): Set<String> {
+            if (!isAvailable(context)) return emptySet()
+            val features = HealthConnectClient.getOrCreate(context).features
+            return mapOf(
+                BACKGROUND to HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND,
+                HISTORY to HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY,
+            ).filterValues { features.getFeatureStatus(it) != HealthConnectFeatures.FEATURE_STATUS_AVAILABLE }.keys
+        }
 
         /**
          * The types a person can choose: those whose permission this build's
@@ -221,6 +262,9 @@ class HealthConnectSource(context: Context) : RecordSource {
 
         private val severalReadings = setOf(RecordShape.SERIES, RecordShape.SESSION)
         private const val PAGE = 1_000
+
+        /** What apps write in one go is counted as one, so a step can hold more. */
+        private const val CHANGES_AT_ONCE = 100
         private const val FIRST_PAGE = 100
         private const val SMALLEST_PAGE = 20
         private const val READINGS_AT_ONCE = 50_000
