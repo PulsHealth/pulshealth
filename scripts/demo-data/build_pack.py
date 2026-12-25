@@ -23,7 +23,7 @@ reading, a real time, a real place or a real name:
     "iPhone"); every sample gets a fresh UUID at load time; metadata is
     dropped except a few non-identifying keys.
   * Places: no real GPS point is read. Workouts that had a route get a
-    generated one on loops in a public park, paced by the workout's own
+    one on real streets near Boston (routes.json), paced by the workout's own
     (scaled) distance samples.
 
 --recorded-data explicitly preserves owner-authorized measurements and real
@@ -56,6 +56,8 @@ import sys
 import uuid
 from collections import defaultdict
 from pathlib import Path
+
+from paths import M_LAT, Street, nearest
 
 DEFAULT_USER = "5ea4d000-0000-4000-8000-000000000001"
 CATALOG = Path(__file__).resolve().parents[2] / "docs" / "protocol" / "catalog.json"
@@ -146,18 +148,7 @@ AGGREGATES = [
     [Q + "BodyMass", "average"],
 ]
 
-# Loops in a public park (Golden Gate Park, San Francisco) the generated
-# routes run on: centre, semi-axes in metres (east-west, north-south), and
-# terrain: altitude at the west end, the rise to the east end, and the
-# height and count of the bumps along the way (metres).
-LOOPS = {
-    "park": ((37.7703, -122.4835), 2300.0, 330.0, (12.0, 50.0, 4.0, 11)),
-    "lake": ((37.7697, -122.4757), 260.0, 170.0, (45.0, 4.0, 1.5, 5)),
-}
 ROUTE_STEP_S = 5
-# Altitudes come out in steps of this size, like a GPS's: a reader that
-# ignores per-point changes under a metre (web/lib/geo.ts) still sees climbs.
-ALT_STEP_M = 1.5
 
 
 def die(msg: str) -> None:
@@ -455,55 +446,15 @@ def relative_activities(raw: str | None, start_ms: float):
     return out
 
 
-class Loop:
-    """A closed path (a wobbly ellipse) walked by arc length."""
-
-    def __init__(self, centre, a, b, terrain, rng: random.Random, n=2000):
-        lat0, lon0 = centre
-        self.terrain = terrain
-        self.m_lat = 111_320.0
-        self.m_lon = 111_320.0 * math.cos(math.radians(lat0))
-        ph1, ph2 = rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi)
-        pts = []
-        for i in range(n):
-            u = 2 * math.pi * i / n
-            wobble = 1 + 0.03 * math.sin(3 * u + ph1) + 0.02 * math.sin(7 * u + ph2)
-            x, y = a * math.cos(u) * wobble, b * math.sin(u) * wobble
-            pts.append((lat0 + y / self.m_lat, lon0 + x / self.m_lon, x, y))
-        self.pts = pts
-        self.cum = [0.0]
-        for i in range(1, n + 1):
-            p, q = pts[i - 1], pts[i % n]
-            self.cum.append(self.cum[-1] + math.hypot(q[2] - p[2], q[3] - p[3]))
-        self.length = self.cum[-1]
-
-    def at(self, d: float):
-        d %= self.length
-        lo, hi = 0, len(self.cum) - 1
-        while hi - lo > 1:
-            mid = (lo + hi) // 2
-            if self.cum[mid] <= d:
-                lo = mid
-            else:
-                hi = mid
-        p, q = self.pts[lo % len(self.pts)], self.pts[hi % len(self.pts)]
-        f = (d - self.cum[lo]) / max(1e-9, self.cum[hi] - self.cum[lo])
-        u = 2 * math.pi * (lo + f) / len(self.pts)
-        base, rise, bump, bumps = self.terrain
-        alt = base + rise * (1 + math.cos(u)) / 2 + bump * math.sin(bumps * u)
-        return p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, round(alt / ALT_STEP_M) * ALT_STEP_M
-
-
-def generate_route(activity: str, span_s: float, distance_m: float | None, dist_series, rng: random.Random, loops):
+def generate_route(activity: str, span_s: float, distance_m: float | None, dist_series, rng: random.Random):
     """[offset, lat, lon, alt, speed, course] every ROUTE_STEP_S seconds."""
     total = distance_m or 0.0
     if dist_series:
         total = sum(v for _, v in dist_series)
     if total <= 0 or span_s <= 0:
         return []
-    loop = loops["lake"] if activity == "walking" or (activity == "running" and total < 3000) else loops["park"]
-    origin = rng.uniform(0, loop.length)
-    sign = rng.choice((-1, 1))
+    # Real streets and trails near Boston, whatever the person's own were.
+    street = Street(nearest("bike" if "cycling" in activity else "foot", total), rng.random(), rng.random() < 0.5)
 
     # cumulative distance at time offset, from the (already scaled) series
     if dist_series:
@@ -536,16 +487,16 @@ def generate_route(activity: str, span_s: float, distance_m: float | None, dist_
     for i in range(steps):
         t = min(i * ROUTE_STEP_S, span_s)
         d = dist_at(t)
-        lat, lon, alt = loop.at(origin + sign * d)
-        lat += rng.gauss(0, 1.5) / loop.m_lat
-        lon += rng.gauss(0, 1.5) / loop.m_lon
+        lat, lon, alt = street.at(d % street.length)
+        lat += rng.gauss(0, 1.5) / M_LAT
+        lon += rng.gauss(0, 1.5) / street.m_lon
         speed = course = None
         if prev is not None:
             dt_s = t - prev[0]
             if dt_s > 0:
                 speed = max(0.0, (d - prev[1]) / dt_s)
-            dy = (lat - prev[2]) * loop.m_lat
-            dx = (lon - prev[3]) * loop.m_lon
+            dy = (lat - prev[2]) * M_LAT
+            dx = (lon - prev[3]) * street.m_lon
             if dx or dy:
                 course = (math.degrees(math.atan2(dx, dy)) + 360) % 360
         out.append([
@@ -557,7 +508,7 @@ def generate_route(activity: str, span_s: float, distance_m: float | None, dist_
     return out
 
 
-def transform_workouts(rows, series_rows, scrub: Scrubber, loops, route_rows=()):
+def transform_workouts(rows, series_rows, scrub: Scrubber, route_rows=()):
     recorded_routes = defaultdict(list)
     for wid, off, lat, lon, alt, speed, course in route_rows:
         recorded_routes[wid].append([float(off), float(lat), float(lon), fnum(alt), fnum(speed), fnum(course)])
@@ -606,7 +557,7 @@ def transform_workouts(rows, series_rows, scrub: Scrubber, loops, route_rows=())
                 w["route"] = recorded_routes[wid]
         elif has_route == "t":
             dist_key = Q + ("DistanceCycling" if activity == "cycling" else "DistanceWalkingRunning")
-            route = generate_route(activity, span, w.get("distance"), ser.get(dist_key), scrub.rng, loops)
+            route = generate_route(activity, span, w.get("distance"), ser.get(dist_key), scrub.rng)
             if route:
                 w["route"] = route
         out.append(w)
@@ -666,11 +617,10 @@ def main() -> None:
 
     rng = random.Random(args.seed) if args.seed is not None else random.SystemRandom()
     scrub = Scrubber(rng, args.recorded_data)
-    loops = {name: Loop(c, a, b, t, rng) for name, (c, a, b, t) in LOOPS.items()}
 
     quantity = transform_quantity(raw["quantity"], scrub)
     category = transform_category(raw["category"], scrub)
-    workouts = transform_workouts(raw["workouts"], raw["series"], scrub, loops, raw["routes"])
+    workouts = transform_workouts(raw["workouts"], raw["series"], scrub, raw["routes"])
     rings = transform_rings(raw["rings"], scrub)
     del raw
 

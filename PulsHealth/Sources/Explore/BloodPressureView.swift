@@ -88,12 +88,15 @@ struct BloodPressureSection: View {
 #if DEBUG
 extension ExploreFixtures {
     static var bloodPressure: [BloodPressureReading] {
-        (0..<ExploreModel.lookbackDays).reversed().filter { $0 % 6 != 2 }.map { offset in
-            let wave = sin(Double(offset) * 0.9) + 0.6 * sin(Double(offset) * 2.3)
-            return BloodPressureReading(
-                date: daysAgo(offset).addingTimeInterval(offset == 0 ? 60 : 7.5 * 3_600),
-                systolic: (119 + 6 * wave).rounded(), diastolic: (77 + 4 * wave).rounded())
-        }
+        (0..<ExploreModel.lookbackDays).reversed()
+            .filter { $0 == 0 || SampleYear.wander($0, "cuff forgotten") < 1 }
+            .map { offset in
+                let up = SampleYear.wander(offset, "systolic")
+                let other = SampleYear.wander(offset, "diastolic")
+                return BloodPressureReading(
+                    date: daysAgo(offset).addingTimeInterval(offset == 0 ? 60 : (7.5 + 0.4 * other) * 3_600),
+                    systolic: (119 + 5.5 * up).rounded(), diastolic: (77 + 2.6 * up + 2.4 * other).rounded())
+            }
     }
 }
 #endif

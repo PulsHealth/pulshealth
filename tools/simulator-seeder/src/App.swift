@@ -29,7 +29,8 @@ private let beatsPerMinute = HKUnit.count().unitDivided(by: .minute())
 /// Every type `run` writes. Health asks about each new one once.
 private let share: Set<HKSampleType> = [
     HKQuantityType(.bodyMass), HKQuantityType(.stepCount), HKQuantityType(.restingHeartRate),
-    HKQuantityType(.heartRateVariabilitySDNN), HKQuantityType(.activeEnergyBurned),
+    HKQuantityType(.heartRateVariabilitySDNN), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate),
+    HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKCategoryType(.sleepAnalysis),
     HKWorkoutType.workoutType(), HKSeriesType.workoutRoute(),
 ]
 
@@ -39,22 +40,30 @@ private func run(_ what: String) async throws -> String {
     try await store.requestAuthorization(toShare: share, read: [])
     switch what {
     case "first":
-        try await store.save((0..<5).map { sample(.bodyMass, 70 + Double($0) / 10, kilograms, hoursAgo: Double($0) * 48 + 2) })
-        try await store.save((0..<6).map {
-            sample(.stepCount, 1000 + Double($0) * 100, .count(), hoursAgo: Double($0) * 24 + 1, lasting: 600)
+        try await store.save([74.1, 74.4, 73.9, 74.6, 74.5].enumerated().map {
+            sample(.bodyMass, $1, kilograms, hoursAgo: Double($0) * 48 + 2)
         })
-        try await store.save((0..<4).map {
-            sample(.restingHeartRate, 55 + Double($0), beatsPerMinute, hoursAgo: Double($0) * 24 + 3)
+        try await store.save([1_384, 872, 2_051, 1_167, 640, 1_730].enumerated().map {
+            sample(.stepCount, $1, .count(), hoursAgo: Double($0) * 24 + 1, lasting: 600)
         })
-        try await store.save((0..<4).map {
-            sample(.heartRateVariabilitySDNN, 45 + Double($0), .secondUnit(with: .milli), hoursAgo: Double($0) * 24 + 3)
+        try await store.save([54, 57, 53, 55].enumerated().map {
+            sample(.restingHeartRate, $1, beatsPerMinute, hoursAgo: Double($0) * 24 + 3)
         })
-        try await addWorkout(.running, hoursAgo: 30, withRoute: true)
-        try await addWorkout(.functionalStrengthTraining, hoursAgo: 54, withRoute: false)
+        try await store.save([61.4, 43.8, 66.2, 52.7].enumerated().map {
+            sample(.heartRateVariabilitySDNN, $1, .secondUnit(with: .milli), hoursAgo: Double($0) * 24 + 3)
+        })
+        try await add(SamplePerson.load().latest("running"), endingAt: Date().addingTimeInterval(-30 * 3_600))
+        try await add(SamplePerson.load().latest("functional_strength_training"), endingAt: Date().addingTimeInterval(-54 * 3_600))
+    case "month":
+        let person = try SamplePerson.load()
+        let samples = person.samples(), workouts = person.recentWorkouts()
+        try await store.save(samples)
+        for (workout, end) in workouts { try await add(workout, endingAt: end) }
+        return ": \(samples.count) readings, \(workouts.count) workouts"
     case "heart":
         try await store.save(sample(.restingHeartRate, 61, beatsPerMinute, hoursAgo: 0.0005))
     case "run":
-        try await addWorkout(.running, hoursAgo: 0.05, withRoute: true)
+        try await add(SamplePerson.load().latest("running"), endingAt: Date().addingTimeInterval(-180))
     case _ where what.hasPrefix("delete-"):
         // Every weight of exactly this value that Seeder added.
         guard let value = weight(String(what.dropFirst("delete-".count))) else { throw Unknown(what: what) }
@@ -82,25 +91,27 @@ private func sample(
         start: end.addingTimeInterval(-lasting), end: end)
 }
 
-/// Half an hour long. The route is a straight line out at sea.
-private func addWorkout(_ activity: HKWorkoutActivityType, hoursAgo: Double, withRoute: Bool) async throws {
+/// With its heart rates, energy and distance, and its route if it has one.
+private func add(_ workout: SamplePerson.Workout, endingAt end: Date) async throws {
     let configuration = HKWorkoutConfiguration()
-    configuration.activityType = activity
+    configuration.activityType = workout.activity
     let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
-    let end = Date().addingTimeInterval(-hoursAgo * 3600), start = end.addingTimeInterval(-1800)
+    let start = end.addingTimeInterval(-workout.span)
+    var samples = workout.heartRates(from: start)
+    samples.append(HKQuantitySample(
+        type: HKQuantityType(.activeEnergyBurned), quantity: HKQuantity(unit: .kilocalorie(), doubleValue: workout.kcal),
+        start: start, end: end))
+    if let meters = workout.m {
+        samples.append(HKQuantitySample(
+            type: HKQuantityType(workout.activity == .cycling ? .distanceCycling : .distanceWalkingRunning),
+            quantity: HKQuantity(unit: .meter(), doubleValue: meters), start: start, end: end))
+    }
     try await builder.beginCollection(at: start)
-    try await builder.addSamples([
-        HKQuantitySample(
-            type: HKQuantityType(.activeEnergyBurned), quantity: HKQuantity(unit: .kilocalorie(), doubleValue: 220),
-            start: start, end: end)
-    ])
+    try await builder.addSamples(samples)
     try await builder.endCollection(at: end)
-    guard let workout = try await builder.finishWorkout(), withRoute else { return }
+    let locations = workout.locations(from: start)
+    guard let saved = try await builder.finishWorkout(), !locations.isEmpty else { return }
     let route = HKWorkoutRouteBuilder(healthStore: store, device: nil)
-    try await route.insertRouteData((0..<30).map {
-        CLLocation(
-            coordinate: CLLocationCoordinate2D(latitude: Double($0) / 5000, longitude: Double($0) / 5000), altitude: 0,
-            horizontalAccuracy: 5, verticalAccuracy: 5, timestamp: start.addingTimeInterval(Double($0) * 60))
-    })
-    _ = try await route.finishRoute(with: workout, metadata: nil)
+    try await route.insertRouteData(locations)
+    _ = try await route.finishRoute(with: saved, metadata: nil)
 }

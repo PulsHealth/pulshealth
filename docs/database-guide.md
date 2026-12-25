@@ -543,7 +543,9 @@ Resolution order:
    uploaded more recently; DST days need not last 24 hours.
 2. Fall back to `quantity_rollups` when no non-null canonical daily bucket exists.
    Cumulative types use the highest single-source daily sum to avoid overlap;
-   discrete types use a sample-count-weighted cross-source average. Raw days
+   discrete types use a sample-count-weighted cross-source average, except
+   heart rate, which averages the day's hours: a watch takes far more readings
+   in a workout than at rest. Raw days
    use `puls_user_time_zone(user_id)` (`users.time_zone`, falling back to
    `PULS_TIME_ZONE`). This is an approximation of daily activity, not a
    recreation of HealthKit's source-resolution algorithm.

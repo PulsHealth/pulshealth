@@ -59,10 +59,11 @@ server. The free plan allows five different types over all servers together.
 ```bash
 xcrun simctl install SIM "$(./build.sh)"   # build: about 7 s
 ./seed.sh SIM first                        # a first set: weights, steps, heart, two workouts
+./seed.sh SIM month                        # 28 days that look recorded, for pictures: also sleep, routes
 ./seed.sh SIM 71.5kg                       # one more weight, now
 ./seed.sh SIM delete-71.5kg                # deletes the weights of exactly that value
 ./seed.sh SIM heart                        # one resting heart rate
-./seed.sh SIM run                          # one run with a route
+./seed.sh SIM run                          # one run with a route and heart rates
 ```
 
 The first time, tap Open, then Select All and Allow on the Health page. Seeder's

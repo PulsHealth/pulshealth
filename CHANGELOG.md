@@ -56,6 +56,14 @@ pauses (nothing is lost) until the server is updated.
   link, for a script or an AI assistant with a shell on the server. See
   [`docs/collection-requests.md`](docs/collection-requests.md).
 
+### Fixed
+
+- A day's average heart rate no longer reads far too high on workout days when
+  the phone sent no daily average of its own. It counted readings, and a watch
+  takes most of them in the workout; it now averages the day's hours.
+  `055_heart_rate_by_time.sql` replaces the `metric_daily` view and changes no
+  stored data.
+
 ## [0.4.0] - 2026-12-24
 
 **Upgrading:** take `make backup`, check out `v0.4.0`, set

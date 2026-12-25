@@ -1,9 +1,45 @@
 # Demo data
 
-Two scripts that fill the viewer's public demo account (`WEB_DEMO_USER`,
+## Invented data that looks recorded
+
+For anything that needs believable readings (a demo, a screenshot, a test phone),
+start here. **Nobody's data goes in**, so its output may be shown and published.
+
+```bash
+scripts/demo-data/sample.py --out /tmp/sample.json.gz        # 26 weeks of one invented person
+scripts/demo-data/load.py --pack /tmp/sample.json.gz ...     # into an account, as an iPhone would send it
+scripts/demo-data/preview.py --pack /tmp/sample.json.gz ...  # into a local viewer, without a server
+scripts/demo-data/records.py --pack /tmp/sample.json.gz ...  # as Android's Health Connect records
+```
+
+`sample.py` invents someone in Boston who runs, rides, walks, hikes and lifts, is
+ill for four days and forgets the scale now and then. The parts belong together:
+a hill slows the runner, raises the heart rate half a minute later and shows in
+the power; a hard day or a late night shows in the next morning's resting heart
+rate. How much readings vary was measured on real recordings, and only such
+general measures were kept: no reading, date, route or name comes from one. The
+same `--seed` always gives the same person.
+
+`routes.json` holds eleven walks, runs and rides on real streets and trails in and
+around Boston: © OpenStreetMap contributors, from [Overture Maps](https://docs.overturemaps.org/attribution/)
+(ODbL), with heights from the [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+(SRTM). Show that attribution beside a published map, which a map's own
+OpenStreetMap credit already does.
+
+`fixtures.py` writes the same person into the repository's own demos: the viewer
+without a database, the app's sample screens, and Seeder in
+[`tools/simulator-seeder`](../../tools/simulator-seeder/README.md). Run it after a
+change to `sample.py` or `routes.json`.
+
+`records.py --out` writes one file for an app that fills Health Connect; its
+header comment says how to move it to today. `--url` sends the same records to a
+server that has `POST /v1/records`.
+
+## A copy of a real person's data
+
+The older way: two scripts that fill the viewer's public demo account (`WEB_DEMO_USER`,
 [`web/README.md`](../../web/README.md), "Demo account") with a de-identified
-copy of one person's recent history, so the demo looks like real life without
-being anyone's.
+copy of one person's recent history.
 
 - **`build_pack.py`** reads 26 weeks of one user's data, read-only, and writes
   a *pack*: a gzipped JSON file of about 3 MB.
@@ -23,7 +59,7 @@ Both are Python 3.9+ with the standard library only.
 | Volume | Cumulative types are summed into 15-minute buckets, and basal energy into hours. Where iPhone and Watch overlap, the bucket keeps whichever device has the larger total, as HealthKit's de-duplication does. Heart rate is thinned to one reading per 5 minutes, respiratory rate to one per 10, and running metrics to one per 30 seconds. Workout series are cut to one point per 10 seconds. |
 | Sleep | Each night is moved, as one block, by a random amount of up to 20 minutes either way. |
 | Identity | The profile is a fixed "Demo" (1990-01-01, male). There are two sources, "Apple Watch" and "iPhone". Every sample gets a new UUID at load time. Metadata is dropped except heart-rate motion context and a workout's indoor flag and average METs. Workout events keep only their type and times, and sub-activities only their type, times and duration. |
-| Places | No GPS point is read. A workout that had a route gets a generated one on loops in a public park, paced by its own scaled distance samples. |
+| Places | No GPS point is read. A workout that had a route gets one of the routes in `routes.json`, near Boston, paced by its own scaled distance samples. |
 
 The pack is still derived from a real person's history. Keep it out of
 version control (this directory's `.gitignore` refuses `*.json.gz`), and

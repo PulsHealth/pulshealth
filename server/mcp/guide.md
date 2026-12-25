@@ -151,8 +151,9 @@ same minutes. Adding raw samples across both devices roughly doubles daily
 step counts — the most common way to misread this data. The daily tools
 avoid it: HealthKit's own daily aggregate already merges the devices, and the
 server's cumulative fallback takes the highest single-source daily total;
-discrete fallback values are sample-weighted averages across sources. `get_sleep` applies the same
-idea per night. Trust `get_daily_metrics`, `get_activity_rings` and
+discrete fallback values are sample-weighted averages across sources, except
+heart rate, which is the average of the day's hours. `get_sleep` applies the
+same idea per night. Trust `get_daily_metrics`, `get_activity_rings` and
 `get_sleep`; never total raw readings yourself.
 
 `get_samples` is the deliberate exception: it hands back the individual

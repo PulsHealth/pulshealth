@@ -171,6 +171,21 @@ describe("query semantics", () => {
     expect(windows[2].params).toContain("1 day");
   });
 
+  it("averages heart rate over the day's hours, not its readings", async () => {
+    const { getSeries } = await import("./queries");
+    const sqlFor = async (identifier: string, range: "D" | "7D") => {
+      queryMock.mockClear();
+      await getSeries(USER_ID, identifier, range);
+      return queryMock.mock.calls.map(([sql]) => sql as string).find((sql) => sql.includes("FROM quantity_samples")) ?? "";
+    };
+    const byHour = "GROUP BY 1, time_bucket('1 hour', q.start_ts)";
+    expect(await sqlFor("HKQuantityTypeIdentifierHeartRate", "7D")).toContain(byHour);
+    // Inside a day the buckets are short enough already, and the other types
+    // are not read more often in a workout.
+    expect(await sqlFor("HKQuantityTypeIdentifierHeartRate", "D")).not.toContain(byHour);
+    expect(await sqlFor("HKQuantityTypeIdentifierBodyMass", "7D")).not.toContain(byHour);
+  });
+
   it("starts All Time at the type's earliest sample", async () => {
     const { getSeries } = await import("./queries");
     const user = "33333333-3333-4333-8333-333333333333"; // own stats cache entry

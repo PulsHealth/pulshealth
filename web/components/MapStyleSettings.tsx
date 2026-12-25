@@ -3,31 +3,12 @@
 import { RouteMap } from "./RouteMap";
 import { useClientPref } from "@/lib/clientPref";
 import { MAP_STYLES, mapStylePref, writeMapStyle, type MapStyleId } from "@/lib/mapStyles";
+import samplePath from "@/lib/samplePath.json";
 import type { RoutePoint } from "@/lib/types";
 
-// A small synthetic loop (around Central Park) purely to preview tile styles.
-function sampleRoute(): RoutePoint[] {
-  const oLat = 40.7825;
-  const oLon = -73.9655;
-  const r = 0.012;
-  const n = 64;
-  const pts: RoutePoint[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / (n - 1)) * Math.PI * 2;
-    pts.push({
-      t: i * 30_000,
-      lat: oLat + r * 0.7 * Math.sin(a),
-      lon: oLon + r * Math.cos(a) * 0.55,
-      altitude: null,
-      speed: null,
-    });
-  }
-  return pts;
-}
-
-// Constant for the life of the module: the preview loop never changes, and a
+// Constant for the life of the module: the preview never changes, and a
 // stable reference keeps RouteMap from rebuilding its map on every render.
-const SAMPLE_ROUTE = sampleRoute();
+const SAMPLE_ROUTE: RoutePoint[] = samplePath.map(([lat, lon], i) => ({ t: i * 30_000, lat, lon, altitude: null, speed: null }));
 
 export function MapStyleSettings() {
   // No local copy of the selection: writeMapStyle notifies every subscriber,
