@@ -14,6 +14,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -88,6 +89,19 @@ class TypesPicturesTest(private val look: String) {
         screen.onNode(hasSetTextAction()).performTextInput("blood")
         screen.onNodeWithText(text(RecordType.BLOOD_PRESSURE.label)).assertIsDisplayed()
         picture("22-types-search")
+    }
+
+    @Test
+    fun `the menu chooses everything and nothing`() {
+        open()
+        fun choose(id: Int) {
+            screen.onNodeWithContentDescription(text(R.string.types_quick)).performClick()
+            screen.onNodeWithText(text(id)).performClick()
+        }
+        choose(R.string.types_every)
+        screen.runOnIdle { assertEquals(RecordType.entries.toSet(), chosen) }
+        choose(R.string.types_clear_all)
+        screen.runOnIdle { assertEquals(emptySet<RecordType>(), chosen) }
     }
 
     @Test
