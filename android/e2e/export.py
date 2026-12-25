@@ -217,6 +217,8 @@ def answer_android(names: list[str] = []) -> None:
         if find("Cancel Export|Share", nodes):
             return
         show_screen()
+        if find("Nothing to export", nodes):
+            fail("there was nothing to export")
         if find("Get started", nodes):
             tap("Get started")
         elif route := find("(?i)(allow all .*route.*|always allow.*)", nodes):
@@ -455,6 +457,8 @@ if __name__ == "__main__":
                 (options.pictures / f"failed-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
             shell(f"am force-stop {APP}")
             failed.append(name)
+            if name == "fill":
+                break
     if failed:
         raise SystemExit(f"failed: {', '.join(failed)}")
     print("passed")
