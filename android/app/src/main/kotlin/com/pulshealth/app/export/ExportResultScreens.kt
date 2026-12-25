@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -43,6 +42,7 @@ import com.pulshealth.app.types.label
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.export.ExportDataset
@@ -125,9 +125,7 @@ internal fun FinishedScreen(model: ExportModel, finished: ExportModel.State.Fini
             Text(summary(result), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
 
-        Button({ context.startActivity(model.shareIntent(result)) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            ButtonLabel(R.drawable.ic_share, R.string.export_share)
-        }
+        MainButton(stringResource(R.string.export_share), { context.startActivity(model.shareIntent(result)) }, icon = R.drawable.ic_share)
         OutlinedButton({ model.save(result) }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = model.saved != true) {
             if (model.saved == true) ButtonLabel(R.drawable.ic_check_circle, R.string.export_saved)
             else ButtonLabel(R.drawable.ic_download, R.string.export_save)

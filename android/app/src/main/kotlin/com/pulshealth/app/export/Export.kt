@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +54,7 @@ import com.pulshealth.app.types.rememberOfferedTypes
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
 import com.pulshealth.app.ui.Line
+import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.export.ExportException
@@ -155,11 +155,10 @@ internal fun ChoosingScreen(model: ExportModel, nav: NavHostController) {
             ExportFormat.JSONL -> Note(stringResource(R.string.export_jsonl_note))
         }
 
-        Button(
-            { model.create(offered.toSet(), ask, askMap) },
-            Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp),
-            enabled = !draft.isEmpty && draft.problem == null,
-        ) { Text(stringResource(R.string.export_create)) }
+        MainButton(
+            stringResource(R.string.export_create), { model.create(offered.toSet(), ask, askMap) },
+            Modifier.padding(top = 8.dp), enabled = !draft.isEmpty && draft.problem == null,
+        )
     }
 
     if (clearing) {
