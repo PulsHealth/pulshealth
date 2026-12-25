@@ -555,15 +555,16 @@ def step_explore() -> None:
     tap("Explore")
     tap("Body")
     tap("Weight")
-    wait_for("Usually every", 60)
     for text in ("Daily average", "Average", "Range", "Median"):
-        wait_for(text)
+        wait_for(text, 60)
     if find("Health Connect didn.t answer.*", screen()):
         raise SystemExit("a chart could not be read")
     picture("15-weight")
     tap("1 year")
     wait_for("Weekly average", 60)
     picture("16-weight-year")
+    scroll_to("Usually every")
+    wait_for("Usually every")
     shell("input keyevent BACK")
     tap("Workouts")
     if not find("Time per week", screen()):
@@ -589,11 +590,11 @@ def step_dense() -> None:
     tap("Explore")
     tap("Heart")
     tap("Heart Rate")
-    wait_for("Usually every", 120)
+    end = time.time() + 120 * SLOW
+    while not all(card in (log := shell("logcat -d -v raw -s Explore")) for card in (" values ", " range ", " recorded ")) and time.time() < end:
+        time.sleep(1)
     picture("18-dense")
     tap("1 year")
-    wait_for("Weekly average", 120)
-    end = time.time() + 120 * SLOW
     while "values YEAR" not in (log := shell("logcat -d -v raw -s Explore")) and time.time() < end:
         time.sleep(1)
     print("  " + log.strip().replace("\n", "\n  "))
