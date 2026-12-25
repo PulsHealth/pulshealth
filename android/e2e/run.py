@@ -891,7 +891,16 @@ def step_calories() -> None:
         tap("Activity")
     scroll_to("Total Calories")
     tap("Total Calories")
-    chart = wait_for("Total Calories, Daily total, from .*", 60)["content-desc"]
+    try:
+        chart = wait_for("Total Calories, Daily total, from .*", 60)["content-desc"]
+    except SystemExit:
+        # Android 14 lets an app read less, and the steps before this one used it up.
+        if not (first_health_connect() and find("Try Again", screen())):
+            raise
+        print("  busy; again in 5 minutes")
+        time.sleep(300)
+        tap("Try Again")
+        chart = wait_for("Total Calories, Daily total, from .*", 60)["content-desc"]
     picture("24-calories")
     # The first day of the window depends on the app, and a day there may be a short one.
     wanted = [max(sources.values()) for date, sources in days.items() if date >= now.date() - 30 * day]
