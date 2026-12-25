@@ -270,7 +270,8 @@ class SyncEngine(
         private suspend fun deleteUntold() {
             val now = now()
             val last = compared[type]?.let { Duration.between(it, now.toInstant()) }
-            if (reason != SyncReason.MANUAL && last != null && last < Duration.ofHours(1)) return
+            // Android lets an app read only so often.
+            if (last != null && last < Duration.ofMinutes(if (reason == SyncReason.MANUAL) 5 else 60)) return
             val readable = now.minusDays(READABLE_DAYS).toInstant().toEpochMilli()
             // Once history is complete, older records can still have come as changes.
             val oldest = if (progress.historyComplete) from ?: 0 else progress.readBackTo ?: return

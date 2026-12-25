@@ -471,6 +471,8 @@ def step_sample() -> None:
     compare_values(expected(records, shift))
     compare_totals()
     seed("steps")
+    # Android 14 doesn't tell of it, and the app looks by itself only now and then.
+    shell(f"am force-stop {APP}")
     sync()
     compare_totals()
 
