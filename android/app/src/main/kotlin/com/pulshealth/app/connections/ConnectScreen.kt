@@ -36,6 +36,8 @@ import com.pulshealth.app.BuildConfig
 import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.requests.FileAnswer
+import com.pulshealth.app.requests.JOIN
+import com.pulshealth.app.requests.Joining
 import com.pulshealth.app.types.commonTypes
 import com.pulshealth.app.types.label
 import com.pulshealth.app.types.rememberOfferedTypes
@@ -45,6 +47,7 @@ import com.pulshealth.app.ui.MainButton
 import com.pulshealth.app.ui.Screen
 import com.pulshealth.core.FileRequest
 import com.pulshealth.core.Link
+import com.pulshealth.core.member.InvitationLink
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.ServerAddress
 import com.pulshealth.core.SyncReason
@@ -93,7 +96,21 @@ class ConnectForm : ViewModel() {
      * form; the other two are reviewed first, whichever way they came.
      */
     fun open(app: PulsHealthApp, text: String): String? =
-        if (FileRequest.isOne(text)) openFileRequest(app, text) else openLink(app, text)
+        if (InvitationLink.isOne(text)) openInvitation(app, text) else if (FileRequest.isOne(text)) openFileRequest(app, text) else openLink(app, text)
+
+    private fun openInvitation(app: PulsHealthApp, text: String): String? = try {
+        InvitationLink.parse(text, local = BuildConfig.PLAIN_HTTP)!!.let {
+            error = null
+            joining = Joining(app, it)
+            JOIN
+        }
+    } catch (e: InvitationLink.Invalid) {
+        error = when (e.failure) {
+            InvitationLink.Failure.INCOMPLETE -> R.string.join_link_incomplete
+            InvitationLink.Failure.UNTRUSTED -> R.string.join_link_untrusted
+        }
+        null
+    }
 
     private fun openFileRequest(app: PulsHealthApp, text: String): String? = try {
         val request = FileRequest.parse(text, HealthConnectSource.offered(app))
@@ -142,6 +159,9 @@ class ConnectForm : ViewModel() {
 
     /** The setup or one-time link on screen. */
     var review by mutableStateOf<Review?>(null)
+
+    /** The invitation from a business on screen. */
+    var joining by mutableStateOf<Joining?>(null)
 
     /** The request for a file on screen. */
     var fileAnswer by mutableStateOf<FileAnswer?>(null)

@@ -16,6 +16,7 @@ import com.pulshealth.app.settings.PRIVACY
 import com.pulshealth.app.ui.PulsTheme
 import com.pulshealth.core.FileRequest
 import com.pulshealth.core.SyncReason
+import com.pulshealth.core.member.InvitationLink
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -47,7 +48,12 @@ class MainActivity : ComponentActivity() {
     private fun read(intent: Intent) {
         when (intent.action) {
             // Shows what the link asks for, and does nothing else.
-            Intent.ACTION_VIEW -> page = form.open(app, intent.dataString.orEmpty()) ?: if (FileRequest.isOne(intent.dataString.orEmpty())) SHARE else YOUR_SERVER
+            Intent.ACTION_VIEW -> {
+                val link = intent.dataString.orEmpty()
+                val isRequest = FileRequest.isOne(link) || InvitationLink.isOne(link)
+                // A page that shows what is wrong with it.
+                page = form.open(app, link) ?: if (isRequest) SHARE else YOUR_SERVER
+            }
             Intent.ACTION_VIEW_PERMISSION_USAGE -> page = PRIVACY
         }
     }

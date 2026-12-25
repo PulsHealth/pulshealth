@@ -2,13 +2,13 @@ package com.pulshealth.sync
 
 import android.content.Context
 import android.os.Build
+import androidx.health.connect.client.records.ExerciseRoute
 import com.pulshealth.core.HttpRecordsServer
 import com.pulshealth.core.RecordSource
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.Sender
 import com.pulshealth.core.ServerException
 import com.pulshealth.core.SyncReason
-import com.pulshealth.core.WorkoutRoute
 import com.pulshealth.core.member.Application
 import com.pulshealth.core.member.HttpMemberClient
 import com.pulshealth.core.member.Invitation
@@ -126,7 +126,9 @@ class Memberships internal constructor(
     /** One that is over. */
     suspend fun remove(id: Long) = change(id) { forget(id) }
 
-    suspend fun send(id: Long, route: WorkoutRoute) = change(id) { sync -> turn.withLock { sync.send(route) } }
+    /** One map, just allowed in Android's own screen. */
+    suspend fun send(id: Long, recordID: String, route: ExerciseRoute) =
+        change(id) { sync -> turn.withLock { sync.send(route.toRoute(recordID)) } }
 
     private suspend fun change(id: Long, action: suspend (MemberSync) -> Unit) = withContext(Dispatchers.IO) {
         try {

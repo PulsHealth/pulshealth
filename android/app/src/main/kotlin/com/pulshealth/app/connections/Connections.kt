@@ -30,7 +30,13 @@ import com.pulshealth.app.PulsHealthApp
 import com.pulshealth.app.R
 import com.pulshealth.app.Tab
 import com.pulshealth.app.requests.FileAnswerScreen
+import com.pulshealth.app.requests.JOIN
+import com.pulshealth.app.requests.JoinScreen
+import com.pulshealth.app.requests.MEMBER
+import com.pulshealth.app.requests.MemberScreen
 import com.pulshealth.app.requests.ask
+import com.pulshealth.app.requests.back
+import com.pulshealth.app.requests.headline
 import com.pulshealth.app.types.label
 import com.pulshealth.app.ui.Group
 import com.pulshealth.app.ui.Item
@@ -68,7 +74,7 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
     composable(Tab.CONNECTIONS.home) {
         val state by app.sync.state.collectAsState()
         if (state.loaded) {
-            ConnectionsScreen(state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(ADD) }, onForget = { app.scope.launch { app.sync.forget(it) } })
+            ConnectionsScreen(state, { nav.navigate(SERVER.of(it.id)) }, onAdd = { nav.navigate(ADD) }, onForget = { app.scope.launch { app.sync.forget(it) } }, onMember = { nav.navigate(MEMBER.of(it)) })
         }
     }
     val connected = { id: Long -> nav.navigate(SERVER.of(id)) { popUpTo(Tab.CONNECTIONS.home) } }
@@ -113,6 +119,29 @@ fun NavGraphBuilder.connections(app: PulsHealthApp, nav: NavHostController, form
         } else {
             LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
         }
+    }
+    composable(JOIN) {
+        val joining = form.joining
+        if (joining != null) {
+            val close = {
+                joining.close()
+                nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false)
+                form.joining = null
+            }
+            BackHandler { if (!joining.busy) joining.back(close) }
+            JoinScreen(app, joining, onClose = close, onJoined = {
+                nav.navigate(MEMBER.of(it)) { popUpTo(Tab.CONNECTIONS.home) }
+                form.joining = null
+            })
+        } else {
+            LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
+        }
+    }
+    composable(MEMBER, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+        val state by app.sync.state.collectAsState()
+        val member = state.members.find { it.id == entry.arguments?.getLong("id") }
+        if (member != null) MemberScreen(app, state, member, onBack = nav::popBackStack)
+        else if (state.loaded) LaunchedEffect(Unit) { nav.popBackStack(Tab.CONNECTIONS.home, inclusive = false) }
     }
     composable(REQUEST) {
         val state by app.sync.state.collectAsState()
@@ -166,24 +195,34 @@ internal fun ConnectionsScreen(
     onServer: (Server) -> Unit,
     onAdd: () -> Unit,
     onForget: (SentCopy) -> Unit,
+    onMember: (Long) -> Unit = {},
 ) {
     var opened by rememberSaveable { mutableStateOf<Long?>(null) }
     Screen(
         stringResource(R.string.tab_connections),
         actions = {
-            if (state.servers.isNotEmpty()) {
+            if (state.servers.isNotEmpty() || state.members.isNotEmpty()) {
                 IconButton(onAdd) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.connections_add)) }
             }
         },
     ) {
-        if (state.servers.isEmpty()) {
+        if (state.servers.isEmpty() && state.members.isEmpty()) {
             Text(stringResource(R.string.connections_none), style = MaterialTheme.typography.titleLarge)
             MainButton(stringResource(R.string.connections_add), onAdd)
-        } else {
+        }
+        if (state.servers.isNotEmpty()) {
             Group {
                 state.servers.forEachIndexed { index, it ->
                     if (index > 0) Line()
                     Item(it.server.title, value = headline(state, it), onClick = { onServer(it.server) })
+                }
+            }
+        }
+        if (state.members.isNotEmpty()) {
+            Group(stringResource(R.string.member_businesses)) {
+                state.members.forEachIndexed { index, member ->
+                    if (index > 0) Line()
+                    Item(member.membership.business, value = headline(member), onClick = { onMember(member.id) })
                 }
             }
         }

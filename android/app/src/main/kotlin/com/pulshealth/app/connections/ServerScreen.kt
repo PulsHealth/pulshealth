@@ -297,7 +297,7 @@ internal fun headline(state: SyncState, server: ServerState): String = stringRes
     },
 )
 
-private fun allowButton(onAllow: () -> Unit): @Composable () -> Unit = {
+internal fun allowButton(onAllow: () -> Unit): @Composable () -> Unit = {
     TextButton(onAllow) { Text(stringResource(R.string.allow)) }
 }
 
@@ -351,7 +351,7 @@ private fun Menu(app: PulsHealthApp, server: Server) {
     }
 }
 
-private fun ago(time: Long): String =
+internal fun ago(time: Long): String =
     DateUtils.getRelativeTimeSpanString(time, maxOf(time, System.currentTimeMillis()), DateUtils.MINUTE_IN_MILLIS)
         .toString()
 

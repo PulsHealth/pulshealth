@@ -173,7 +173,7 @@ class MemberSyncTest {
     fun `records go under IDs of their own, and later changes and deletions find them`() = runTest {
         val first = weight()
         val second = weight()
-        join()
+        join(selection = listOf(WEIGHT))
         run()
         assertEquals(2, business.stored.size)
         assertTrue(business.stored.keys.none { it == first || it == second })

@@ -27,7 +27,9 @@ data class Invitation(
     val consentVersion: String,
 ) {
     @Serializable
-    data class Business(val name: String, val verified: Boolean, val privacyUrl: String? = null) {
+    data class Business(val name: String, val verified: Boolean, val logoUrl: String? = null, val privacyUrl: String? = null) {
+        /** On the PulsHealth server itself. */
+        val logo get() = logoUrl?.takeIf { Regex("https://[a-z0-9.-]+\\.pulshealth\\.com/").matchesAt(it, 0) }
         val notice get() = privacyUrl?.takeIf { it.startsWith("https://", ignoreCase = true) }
     }
 

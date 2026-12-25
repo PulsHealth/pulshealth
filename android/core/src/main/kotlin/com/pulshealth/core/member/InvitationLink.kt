@@ -20,6 +20,13 @@ data class InvitationLink(val host: String, val code: String) {
     class Invalid(val failure: Failure) : Exception(failure.name)
 
     companion object {
+        /** Whether [text] is meant to be one, complete or not. */
+        fun isOne(text: String) = try {
+            parse(text) != null
+        } catch (_: Invalid) {
+            true
+        }
+
         /** Null when [text] is something else. [local] also trusts a server on this network, for trying things out. */
         fun parse(text: String, local: Boolean = false): InvitationLink? {
             val uri = runCatching { URI(text.trim()) }.getOrNull() ?: return null

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.pulshealth.app.connections.ConnectForm
+import com.pulshealth.app.connections.ConnectionsScreen
 import com.pulshealth.app.connections.FILE_REQUEST
 import com.pulshealth.app.export.Amount
 import com.pulshealth.app.requests.AskDestination
@@ -19,9 +20,14 @@ import com.pulshealth.app.requests.AskScreen
 import com.pulshealth.app.requests.Destination
 import com.pulshealth.app.requests.FileAnswer
 import com.pulshealth.app.requests.FileAnswerScreen
+import com.pulshealth.app.requests.JOIN
+import com.pulshealth.app.requests.JoinPages
+import com.pulshealth.app.requests.Joining
+import com.pulshealth.app.requests.MemberPage
 import com.pulshealth.app.ui.PulsTheme
 import com.pulshealth.core.Asked
 import com.pulshealth.core.FileRequest
+import com.pulshealth.core.HealthAccess
 import com.pulshealth.core.PairingCode
 import com.pulshealth.core.RecordType
 import com.pulshealth.core.RequestLink
@@ -31,8 +37,17 @@ import com.pulshealth.core.export.ExportDataset
 import com.pulshealth.core.export.ExportFormat
 import com.pulshealth.core.export.ExportIssue
 import com.pulshealth.core.export.ExportResult
+import com.pulshealth.core.member.Application
+import com.pulshealth.core.member.Connection
+import com.pulshealth.core.member.Invitation
+import com.pulshealth.core.member.InvitationLink
+import com.pulshealth.core.member.Item
+import com.pulshealth.core.member.Membership
+import com.pulshealth.sync.MemberState
 import com.pulshealth.sync.Server
+import com.pulshealth.sync.ServerState
 import com.pulshealth.sync.SyncController.CanAsk
+import com.pulshealth.sync.SyncState
 import java.io.File
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -109,6 +124,14 @@ class RequestsPicturesTest(private val look: String) {
         picture("43-request-destination") { AskDestination(app, servers, {}, {}) }
     }
 
+    @Test fun links() {
+        val form = ConnectForm()
+        assertEquals(JOIN, form.open(app, "https://app.pulshealth.com/join/7KQ2-M4XY"))
+        assertNotNull(form.joining)
+        assertNull(form.open(app, "puls://join?code=7KQ2M4XY&host=example.com"))
+        assertEquals(R.string.join_link_untrusted, form.error)
+    }
+
     @Test fun link() {
         val code = PairingCode("https://puls.home.example", "0".repeat(64), PairingCode.OWNER)
         val link = RequestLink(code, types, emptyList(), false, "Sam", "For your training plan").setup()
@@ -147,6 +170,78 @@ class RequestsPicturesTest(private val look: String) {
         FileAnswer.Phase.Ready(result(listOf(ExportIssue(ExportIssue.Kind.NO_ACCESS, RecordType.WEIGHT.wire)))),
     )
     @Test fun sent() = answer("49-file-sent", "https://study.example.org/requests", FileAnswer.Phase.Sent("R-2041"))
+
+    private fun item(key: String, name: String, optional: Boolean = false) = Item(key, name, optional)
+
+    private fun invitation(consent: String? = null) = Invitation(
+        Invitation.Business("Northside Strength", verified = true),
+        Invitation.Collection(
+            "Share your training with your coach",
+            listOf(
+                item("HKWorkoutTypeIdentifier", "Workouts"), item("routes", "Workout routes", optional = true),
+                item("HKQuantityTypeIdentifierBodyMass", "Weight", optional = true),
+                item("HKQuantityTypeIdentifierRestingHeartRate", "Resting Heart Rate"),
+                item("HKCategoryTypeIdentifierSleepAnalysis", "Sleep", optional = true),
+                item("HKCategoryTypeIdentifierAppleStandHour", "Stand Hours"),
+            ),
+            "ongoing", historyStart = 1_766_361_600_000, server = "sync.example.com",
+        ),
+        known = "name", asksName = true, asksEmail = true, consentText = consent, consentVersion = "1",
+    )
+
+    private fun join(name: String, step: Joining.Step = Joining.Step.INVITATION, consent: String? = null) {
+        val joining = Joining(app, InvitationLink("app.pulshealth.com", "7KQ2M4XY"))
+        joining.invitation = invitation(consent)
+        joining.step = step
+        joining.set(joining.invitation!!.collection.items[2], on = false)
+        assertEquals(4, joining.selection.size)
+        assertEquals(false, joining.isIdentified)
+        joining.knownAs.setTextAndPlaceCursorAtEnd("Rosa Klein")
+        joining.email.setTextAndPlaceCursorAtEnd("rosa@example.com")
+        assertEquals(true, joining.isIdentified)
+        picture(name) { JoinPages(joining, {}, {}) }
+    }
+
+    @Test fun invited() = join("50-invitation")
+    @Test fun consent() = join(
+        "51-consent-form", Joining.Step.CONSENT,
+        "Purpose\nWe study how strength training changes sleep.\n\nWhat you do\nWear your watch as usual for 12 weeks. You can stop at any time without giving a reason.",
+    )
+    @Test fun share() = join("52-share-after-consent", Joining.Step.SHARE, "Purpose")
+    @Test fun identity() = join("53-who-you-are", Joining.Step.IDENTITY)
+
+    private fun member(change: (Membership) -> Membership = { it }): MemberState {
+        val invitation = invitation()
+        val keys = invitation.collection.items.map { it.key }.dropLast(1)
+        val now = System.currentTimeMillis()
+        val membership = Membership(
+            Application(host = "app.pulshealth.com", code = "7KQ2M4XY", invitation = invitation, knownAs = "Rosa Klein", email = "rosa@example.com", selection = keys),
+            Connection(
+                sending = true, selection = keys - "HKQuantityTypeIdentifierBodyMass", agreed = keys,
+                server = Connection.Server("https://sync.example.com", PairingCode.OWNER),
+            ),
+            now - 9 * 86_400_000L,
+        )
+        return MemberState(7, change(membership.copy(sent = keys.associateWith { now - 25 * 60_000 })), emptyList(), syncing = false)
+    }
+
+    private val access = HealthAccess(RecordType.entries.mapTo(HashSet()) { it.wire }, background = true, history = true)
+
+    private fun member(name: String, state: SyncState, member: MemberState) =
+        picture(name) { MemberPage(state, member, problem = false, {}, {}, {}, {}, {}) }
+
+    @Test fun connected() = member("54-business", SyncState(loaded = true, access = access), member())
+    @Test fun withoutAccess() = member(
+        "55-business-without-access",
+        SyncState(loaded = true, access = access.copy(types = access.types - RecordType.SLEEP_SESSION.wire, history = false)), member(),
+    )
+    @Test fun paused() = member(
+        "56-business-paused", SyncState(loaded = true, access = access), member { it.copy(pausedAt = System.currentTimeMillis()) },
+    )
+    @Test fun list() = picture("57-connections-with-a-business") {
+        val server = ServerState(home, emptyMap(), emptyList(), emptyList(), syncing = false)
+        ConnectionsScreen(SyncState(loaded = true, access = access, servers = listOf(server), members = listOf(member())), {}, {}, {})
+    }
 
     companion object {
         @JvmStatic
