@@ -88,7 +88,7 @@ export default async function HomePage() {
             const c = collections.find((x) => x.id === e.collectionId);
             return (
               <div className="biz-item" key={e.id}>
-                <div className="grow"><Link href={`/business/c/${c?.publicId}/people/${e.memberId}`} style={{ fontWeight: 600, textDecoration: "none" }}>{e.member}</Link><div className="biz-small biz-soft">{eventLabel(e)}{collections.length > 1 && <span className="biz-muted"> · {c?.title}</span>}</div></div>
+                <div className="grow"><Link href={`/business/c/${c?.publicId}/people/${e.memberId}`} style={{ fontWeight: 600, textDecoration: "none" }}>{e.member}</Link><div className="biz-small biz-soft">{eventLabel(e, e.iosVersion)}{collections.length > 1 && <span className="biz-muted"> · {c?.title}</span>}</div></div>
                 <span className="biz-small biz-muted"><When at={e.at} /></span>
               </div>
             );

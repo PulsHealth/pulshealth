@@ -354,6 +354,8 @@ services:
       WEB_STRIPE_WEBHOOK_SECRET: ${WEB_STRIPE_WEBHOOK_SECRET:-}
       # TEAMID.bundle.id of the app that opens data request links by itself.
       WEB_APP_ID: ${WEB_APP_ID:-}
+      # SHA-256 of the key that signs the Android app that opens them.
+      WEB_ANDROID_CERT_SHA256: ${WEB_ANDROID_CERT_SHA256:-}
       WEB_SHARE_APP_URL: ${WEB_SHARE_APP_URL:-}
       WEB_SHARE_APP_ID: ${WEB_SHARE_APP_ID:-}
       WEB_APP_INVITES: ${WEB_APP_INVITES:-}

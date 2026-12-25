@@ -11,7 +11,7 @@ import { remindersFor } from "@/lib/business/collections";
 import { requireBusiness } from "@/lib/business/config";
 import { items, parseDefinition } from "@/lib/business/definition";
 import { requestFor } from "@/lib/business/inbox";
-import { helpFor, helpMessage } from "@/lib/business/help";
+import { helpFor, helpMessage, onAndroid, phoneName } from "@/lib/business/help";
 import { eventLabel, fixUrl, memberByRef, memberEvents, memberTypeDays } from "@/lib/business/members";
 import { reminderDue } from "@/lib/business/reminders";
 import { read, requireCollectionPage } from "@/lib/business/staff";
@@ -40,7 +40,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
     ...(m.email ? [["Email, as they typed it", <span key="e" style={{ overflowWrap: "anywhere" }}>{m.email}</span>] as [string, React.ReactNode]] : []),
     ["Last check-in", <When key="c" at={m.lastCheckInAt} />],
     ["Background refresh", m.backgroundRefresh === null ? "Not known" : m.backgroundRefresh ? "On" : "Off"],
-    ["iOS", m.iosVersion ?? "Not known"],
+    onAndroid(m.iosVersion) ? ["System", m.iosVersion] : ["iOS", m.iosVersion ?? "Not known"],
     ["PulsHealth", m.appVersion ?? "Not known"],
     ["Covered by your plan", m.covered ? "Yes" : waits ? "Decided when you approve" : "No"],
     ["X-User-ID on your server", <span key="u" className="biz-mono biz-small">{m.personId}</span>],
@@ -71,7 +71,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
       {help && (
         <section className="biz-panel biz-stack" style={{ borderColor: "var(--warn)" }}>
-          <div><h2>{help.title}</h2><p className="biz-soft">{help.why}</p>{reminder && <p className="biz-soft">{reminder.past ? "Their iPhone was due to remind them on" : "Their iPhone is due to remind them on"} <When at={reminder.at} day />.</p>}</div>
+          <div><h2>{help.title}</h2><p className="biz-soft">{help.why}</p>{reminder && <p className="biz-soft">{`Their ${phoneName(m.iosVersion)} ${reminder.past ? "was" : "is"} due to remind them on`} <When at={reminder.at} day />.</p>}</div>
           {message && (
             <>
               <p className="biz-code wrap" style={{ fontFamily: "inherit", fontSize: 14 }}>{message}</p>
@@ -97,7 +97,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                     <td className="nowrap">{t ? <When at={t.lastSent} /> : ""}</td>
                     <td>{t ? (days[i.key]?.weekRecords ?? 0).toLocaleString("en-US") : ""}</td>
                     <td>{t && <Spark values={days[i.key]?.days ?? Array.from({ length: 30 }, () => 0)} label={`${i.name}, records each day for 30 days`} />}</td>
-                    <td className="nowrap">{!t ? <span className="biz-muted">{m.unavailable.includes(i.key) ? "Not available on this iPhone" : m.turnedOff.includes(i.key) ? "They turned it off" : asked?.items.some((x) => x.key === i.key) ? "Asked, no answer yet" : "They chose not to share it"}</span> : t.access === "probably_off" ? <span className="biz-status help"><i aria-hidden="true" />Probably off</span> : t.access === "ok" ? <span className="biz-status good"><i aria-hidden="true" />Arriving</span> : <span className="biz-status"><i aria-hidden="true" />Nothing yet</span>}</td>
+                    <td className="nowrap">{!t ? <span className="biz-muted">{m.unavailable.includes(i.key) ? `Not available on this ${phoneName(m.iosVersion)}` : m.turnedOff.includes(i.key) ? "They turned it off" : asked?.items.some((x) => x.key === i.key) ? "Asked, no answer yet" : "They chose not to share it"}</span> : t.access === "probably_off" ? <span className="biz-status help"><i aria-hidden="true" />Probably off</span> : t.access === "ok" ? <span className="biz-status good"><i aria-hidden="true" />Arriving</span> : <span className="biz-status"><i aria-hidden="true" />Nothing yet</span>}</td>
                   </tr>
                 );
               })}
@@ -114,7 +114,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         <section className="biz-panel biz-stack" style={{ flex: "1 1 320px" }}>
           <h2>History</h2>
           <dl className="biz-dl" style={{ gridTemplateColumns: "1fr auto" }}>
-            {events.map((e) => <div key={e.id} style={{ display: "contents" }}><dt style={{ color: "var(--fg)" }}>{eventLabel(e)}</dt><dd className="biz-muted"><When at={e.at} /></dd></div>)}
+            {events.map((e) => <div key={e.id} style={{ display: "contents" }}><dt style={{ color: "var(--fg)" }}>{eventLabel(e, m.iosVersion)}</dt><dd className="biz-muted"><When at={e.at} /></dd></div>)}
           </dl>
         </section>
       </div>

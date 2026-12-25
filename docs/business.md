@@ -482,6 +482,12 @@ invitation and help pages name and open that app instead of PulsHealth.
 `WEB_SHARE_APP_ID` (`TEAMID.bundle.id`) serves the file that lets iOS open those
 links in it. `WEB_APP_ID` does the same for PulsHealth: data requests
 (`/collect/`) open in it, and invitations too until PulsHealth Share is set.
+`WEB_ANDROID_CERT_SHA256` (the fingerprint of the key that signs the app, from the
+Google Play Console) does that for PulsHealth on Android, which takes every
+invitation: PulsHealth Share is only on iPhone.
+
+An Android phone checks in with `"iosVersion": "Android 17"`. Pages about that
+person then say "phone", and their help page has Android's steps.
 
 The switch changes only where new invitations lead. Whoever joined stays
 connected, and a help link opens the app that person uses: PulsHealth Share
