@@ -63,6 +63,10 @@ pauses (nothing is lost) until the server is updated.
   takes most of them in the workout; it now averages the day's hours.
   `055_heart_rate_by_time.sql` replaces the `metric_daily` view and changes no
   stored data.
+- The product API's daily totals and summary no longer time out on a long
+  history. Postgres spent most of a minute compiling the query (JIT) before
+  running it for half a second; the API now turns JIT off for its connections,
+  as the viewer already did.
 
 ## [0.4.0] - 2026-12-24
 
