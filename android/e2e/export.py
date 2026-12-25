@@ -421,15 +421,21 @@ def step_large() -> None:
 
 def step_cancelled() -> None:
     """Cancel leaves nothing on the phone, and says so."""
-    open_export()
-    choose("Raw Samples", "All Types")
-    tap("All")
-    create()
-    if wait_for("Cancel Export|Your Health Data", 60)["text"] == "Your Health Data":
-        tap("Continue")
-        answer_android()
-    tap("Cancel Export", 60)
-    wait_for("Export cancelled.*")
+    for _ in range(3):
+        open_export()
+        choose("Raw Samples", "All Types")
+        tap("All")
+        create()
+        if wait_for("Cancel Export|Your Health Data", 60)["text"] == "Your Health Data":
+            tap("Continue")
+            answer_android()
+        tap("Cancel Export", 60)
+        # An export that ended just before has New Export in the same place.
+        if wait_for("Export cancelled.*|Start a new export.*")["text"].startswith("Export cancelled"):
+            break
+        tap("New Export")
+    else:
+        fail("each export ended before it could be cancelled")
     picture("export-16-cancelled")
     if left := shell(f"run-as {APP} find cache/exports -type f").strip():
         fail(f"files are left: {left}")
