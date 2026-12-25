@@ -134,7 +134,7 @@ fun <T : Any> rememberLoadedInParts(model: ExploreModel, vararg keys: Any?, read
         // For e2e/run.py; what was read is never logged.
         val started = SystemClock.elapsedRealtime()
         fun took(what: String) {
-            if (BuildConfig.DEBUG) Log.i("Explore", "${key.joinToString(" ")}: $what${SystemClock.elapsedRealtime() - started} ms")
+            if (BuildConfig.BUILD_TYPE != "release") Log.i("Explore", "${key.joinToString(" ")}: $what${SystemClock.elapsedRealtime() - started} ms")
         }
         try {
             var newest: T? = null
