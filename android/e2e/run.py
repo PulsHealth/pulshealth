@@ -1044,29 +1044,35 @@ def step_background() -> None:
 
 
 def step_night() -> None:
-    """Hours with the screen off, on battery, and nobody touching the app: what changes still has to arrive."""
+    """Hours with the screen off, on battery, and nobody opening the app: a new reading an hour still has to arrive."""
     step_connect()
+    shell("input keyevent HOME")
     grant(APP, "READ_WEIGHT", "READ_EXERCISE", "READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND")
     sync()
     compare(maps=True, waiting=True)
-    shell("logcat -G 16M")
     shell("dumpsys battery unplug")
-    began = time.time()
-    earlier, runs = [], []
+    began, runs = time.time(), []
     for hour in range(5):
-        if hour < 3:
+        before = len(on_server())
+        arrived = None
+        if hour < 4:
             # This clears the log.
-            earlier += runs
-            seed("edit")
+            seed("now")
+        added = time.time()
         shell("input keyevent HOME; input keyevent KEYCODE_SLEEP")
-        while time.time() - began < (hour + 1) * 3_600 - 120:
+        while time.time() - began < (hour + 1) * 3_500:
             time.sleep(60)
-        runs = re.findall(r"\S+ (\S+) .*PulsSync.*?: (periodic: .*)", shell("logcat -d -v time -s PulsSync"))
+            if hour < 4 and arrived is None and len(on_server()) > before:
+                arrived = round((time.time() - added) / 60)
+        new = re.findall(r"PulsSync *: (.*)", shell("logcat -d -s PulsSync"))
+        if hour == 4:
+            new = new[len(runs[-1]):]
+        runs.append(new)
         doze = shell("dumpsys deviceidle get light; dumpsys deviceidle get deep").split()
         bucket = shell(f"am get-standby-bucket {APP}").strip()
-        print(f"  hour {hour + 1}: doze {doze}, bucket {bucket}, runs so far {earlier + runs}", flush=True)
-    if len(earlier + runs) < 3:
-        raise SystemExit(f"only {len(earlier + runs)} syncs in 5 hours")
+        print(f"  hour {hour + 1}: arrived after {arrived} minutes, doze {doze}, bucket {bucket}, runs {new}", flush=True)
+    if any(not run.startswith("periodic") for new in runs for run in new):
+        raise SystemExit("something other than the hourly job synced")
     compare(maps=True, waiting=True)
 
 

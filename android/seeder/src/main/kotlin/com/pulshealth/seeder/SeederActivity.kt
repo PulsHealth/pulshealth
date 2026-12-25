@@ -70,6 +70,7 @@ class SeederActivity : ComponentActivity() {
         "delete" to ("Delete a weight" to { delete() }),
         "dump" to ("Write all records to a file" to { dump() }),
         "auto" to ("Add a weight from 5 years ago" to { addWeights(count = 1, firstDaysAgo = 1_826) }),
+        "now" to ("Add a weight measured now" to { addWeightNow() }),
         "types" to ("Add one record of every type" to { addEveryType() }),
         "sample" to ("Add the sample person's weeks" to { addSample() }),
         "dense" to ("Add a year of heart rate, one a minute" to { addDenseYear() }),
@@ -154,6 +155,22 @@ class SeederActivity : ComponentActivity() {
         val records = List(count) { weight(firstDaysAgo + it, 70 + it % 50 / 10.0) }
         records.chunked(500).forEach { client.insertRecords(it) }
         return "$count weights"
+    }
+
+    /** Another record each time, unlike the others. */
+    private suspend fun addWeightNow(): String {
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        client.insertRecords(
+            listOf(
+                WeightRecord(
+                    time = now,
+                    zoneOffset = offset(now),
+                    weight = Mass.kilograms(72.5),
+                    metadata = Metadata.manualEntry(),
+                ),
+            ),
+        )
+        return "a weight now"
     }
 
     private fun run(daysAgo: Int, title: String, version: Long = 1): ExerciseSessionRecord {
