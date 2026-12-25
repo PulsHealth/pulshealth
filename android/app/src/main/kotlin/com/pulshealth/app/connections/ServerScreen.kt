@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -83,6 +84,8 @@ fun ServerScreen(
     val askAccess = rememberHealthAccess(onAnswer = ::sync)
     val allow = { askAccess(types) }
 
+    // Ends with the page, which the question about a map needs.
+    val scope = rememberCoroutineScope()
     var askedRoute by rememberSaveable { mutableStateOf<String?>(null) }
     val route = rememberLauncherForActivityResult(ExerciseRouteRequestContract()) { path ->
         askedRoute?.let { record ->
@@ -131,8 +134,11 @@ fun ServerScreen(
                         stringResource(R.string.access_maps),
                         value = pluralStringResource(R.plurals.maps_waiting, waiting.size, waiting.size),
                         trailing = allowButton {
-                            askedRoute = waiting.first()
-                            route.launch(waiting.first())
+                            scope.launch {
+                                val workout = app.exporter.mapToAsk(waiting)
+                                askedRoute = workout
+                                route.launch(workout)
+                            }
                         },
                     )
                 }

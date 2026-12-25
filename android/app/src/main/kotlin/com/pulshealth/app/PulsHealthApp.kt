@@ -27,7 +27,8 @@ class PulsHealthApp : Application(), SyncHost {
     private val onScreen = OnScreen(this)
 
     /** Goes on while the person looks at another tab. */
-    val export by lazy { ExportModel(this, Exporter(this, onScreen, clientVersion)) }
+    val exporter by lazy { Exporter(this, onScreen, clientVersion) }
+    val export by lazy { ExportModel(this, exporter) }
 
     override fun onCreate() {
         super.onCreate()

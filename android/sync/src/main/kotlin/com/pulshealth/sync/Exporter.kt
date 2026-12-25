@@ -2,6 +2,7 @@ package com.pulshealth.sync
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.text.format.DateUtils
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
@@ -47,17 +48,23 @@ class Exporter(
     suspend fun access(): HealthAccess = HealthConnectSource(context).access()
 
     /** The latest workout of the range whose map Android would first ask the person about: one they remember. */
-    suspend fun workoutToAsk(start: Long?, end: Long?): String? = withContext(Dispatchers.IO) {
+    suspend fun workoutToAsk(start: Long?, end: Long?, among: Set<String>? = null): String? = withContext(Dispatchers.IO) {
         val source = HealthConnectExportSource(context, onScreen)
         if (RecordType.WORKOUT.wire !in source.access().types) return@withContext null
         var latest: String? = null
         var token: String? = null
         do {
             val page = source.page(RecordType.WORKOUT.wire, start, end ?: System.currentTimeMillis(), token, 200)
-            page.records.findLast { it.route == RouteAnswer.NeedsConsent }?.let { latest = it.record.id }
+            page.records.findLast { it.route == RouteAnswer.NeedsConsent && (among == null || it.record.id in among) }?.let { latest = it.record.id }
             token = page.nextPageToken
         } while (token != null)
         latest
+    }
+
+    /** Which of the workouts [waiting] for their maps to ask about: Android doesn't ask about one older than 30 days. */
+    suspend fun mapToAsk(waiting: List<String>): String {
+        val monthAgo = System.currentTimeMillis() - 30 * DateUtils.DAY_IN_MILLIS
+        return runCatching { workoutToAsk(monthAgo, null, waiting.toSet()) }.getOrNull() ?: waiting.first()
     }
 
     suspend fun export(

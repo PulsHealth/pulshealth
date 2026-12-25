@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,6 +57,7 @@ import com.pulshealth.core.RecordType
 import com.pulshealth.sync.SyncProblem
 import com.pulshealth.sync.SyncState
 import java.text.NumberFormat
+import kotlinx.coroutines.launch
 
 /** The one page between a link and anything that it does (`docs/setup-links.md`). */
 @Composable
@@ -222,6 +224,8 @@ private fun notices(state: SyncState, review: Review): List<String> = buildList 
 
 @Composable
 private fun ColumnScope.Sent(app: PulsHealthApp, state: SyncState, review: Review, onClose: () -> Unit) {
+    // Ends with the page, which the question about a map needs.
+    val scope = rememberCoroutineScope()
     var asked by rememberSaveable { mutableStateOf<String?>(null) }
     val route = rememberLauncherForActivityResult(ExerciseRouteRequestContract()) { path ->
         val record = asked
@@ -245,7 +249,13 @@ private fun ColumnScope.Sent(app: PulsHealthApp, state: SyncState, review: Revie
                 stringResource(R.string.access_maps),
                 value = pluralStringResource(R.plurals.maps_waiting, waiting.size, waiting.size),
                 trailing = {
-                    TextButton({ asked = waiting.first(); route.launch(waiting.first()) }) {
+                    TextButton({
+                        scope.launch {
+                            val workout = app.exporter.mapToAsk(waiting)
+                            asked = workout
+                            route.launch(workout)
+                        }
+                    }) {
                         Text(stringResource(R.string.allow))
                     }
                 },
