@@ -21,6 +21,7 @@ import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -71,6 +72,7 @@ class SeederActivity : ComponentActivity() {
         "auto" to ("Add a weight from 5 years ago" to { addWeights(count = 1, firstDaysAgo = 1_826) }),
         "types" to ("Add one record of every type" to { addEveryType() }),
         "sample" to ("Add the sample person's weeks" to { addSample() }),
+        "dense" to ("Add a year of heart rate, one a minute" to { addDenseYear() }),
         "steps" to ("Delete the steps of 2 days ago" to { deleteSteps() }),
         "totals" to ("Write day totals to a file" to { totals() }),
     )
@@ -248,6 +250,25 @@ class SeederActivity : ComponentActivity() {
         val records = sample.records()
         records.chunked(200).forEach { client.insertRecords(it) }
         return "${records.size} records, shift ${sample.shift}, until ${now.toEpochMilli()}"
+    }
+
+    /** As much as a watch that never rests would leave: to see how the app copes, not to look real. */
+    private suspend fun addDenseYear(): String {
+        val end = Instant.now().truncatedTo(ChronoUnit.HOURS)
+        for (hours in (1L..365L * 24).chunked(100)) {
+            client.insertRecords(
+                hours.map { ago ->
+                    val start = end.minus(ago, ChronoUnit.HOURS)
+                    HeartRateRecord(
+                        startTime = start, startZoneOffset = offset(start),
+                        endTime = start.plusSeconds(3_600), endZoneOffset = offset(start),
+                        samples = List(60) { HeartRateRecord.Sample(start.plusSeconds(it * 60L), 55L + (ago * 7 + it * 3) % 60) },
+                        metadata = Metadata.autoRecorded(Device(Device.TYPE_WATCH, "Example", "Watch 1")),
+                    )
+                },
+            )
+        }
+        return "${365 * 24 * 60} readings"
     }
 
     private suspend fun deleteSteps(): String {
