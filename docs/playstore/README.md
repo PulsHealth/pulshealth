@@ -15,16 +15,16 @@ uploaded.
 The privacy text is in [`docs/privacy-policy.md`](../privacy-policy.md),
 "PulsHealth for Android".
 
-## Two choices the maintainer makes first
+## Two choices, open until submission
 
-1. **Which types the first version reads.** Suggested: leave out cycle tracking,
-   sexual activity, symptoms and alcohol, and add them in an update. Google
-   looks harder at these groups and names a "bulk list of permissions" as a
-   reason for refusal.
-2. **Whether the store version accepts plain `http://` servers at home.**
-   Suggested: no. Google asks for health data to be sent with modern
-   cryptography, and only an https-only app can answer "encrypted in transit"
-   with Yes.
+Both are working assumptions, not decisions by the maintainer.
+
+1. **The first version leaves out cycle tracking, sexual activity, symptoms and
+   alcohol.** They come in an update. Google looks harder at these groups and
+   names a "bulk list of permissions" as a reason for refusal.
+2. **The store version connects only to `https://` servers, also at home.** Google
+   asks for health data to be sent with modern cryptography, and only an
+   https-only app can answer "encrypted in transit" with Yes.
 
 ## In order
 
