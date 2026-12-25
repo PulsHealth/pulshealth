@@ -8,6 +8,7 @@ import load
 import records
 import sample
 from build_pack import C, Q
+from paths import M_LAT, ROUTES, Street
 
 PACK = sample.sample(days=28, seed=20)
 
@@ -41,14 +42,14 @@ class SampleTests(unittest.TestCase):
         self.assertGreater(len(routed), 10)
         for w in routed:
             points = w["route"]
-            nearest = min(self.off_path(r, points[len(points) // 3]) for r in sample.ROUTES)
+            nearest = min(self.off_path(r, points[len(points) // 3]) for r in ROUTES)
             self.assertLess(nearest, 15)
             self.assertTrue(all(0 <= a[0] < b[0] <= w["span"] for a, b in zip(points, points[1:])))
 
     @staticmethod
     def off_path(route, point):
-        path = sample.Path_(route)
-        return min(math.dist((0, 0), ((path.at(d)[0] - point[1]) * sample.M_LAT, (path.at(d)[1] - point[2]) * path.m_lon))
+        path = Street(route)
+        return min(math.dist((0, 0), ((path.at(d)[0] - point[1]) * M_LAT, (path.at(d)[1] - point[2]) * path.m_lon))
                    for d in range(0, int(path.length), 5))
 
     def test_health_connect_accepts_the_records(self):

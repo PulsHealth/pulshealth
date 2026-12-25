@@ -26,6 +26,11 @@ around Boston: © OpenStreetMap contributors, from [Overture Maps](https://docs.
 (SRTM). Show that attribution beside a published map, which a map's own
 OpenStreetMap credit already does.
 
+`fixtures.py` writes the same person into the repository's own demos: the viewer
+without a database, the app's sample screens, and Seeder in
+[`tools/simulator-seeder`](../../tools/simulator-seeder/README.md). Run it after a
+change to `sample.py` or `routes.json`.
+
 `records.py --out` writes one file for an app that fills Health Connect; its
 header comment says how to move it to today. `--url` sends the same records to a
 server that has `POST /v1/records`.
@@ -54,7 +59,7 @@ Both are Python 3.9+ with the standard library only.
 | Volume | Cumulative types are summed into 15-minute buckets, and basal energy into hours. Where iPhone and Watch overlap, the bucket keeps whichever device has the larger total, as HealthKit's de-duplication does. Heart rate is thinned to one reading per 5 minutes, respiratory rate to one per 10, and running metrics to one per 30 seconds. Workout series are cut to one point per 10 seconds. |
 | Sleep | Each night is moved, as one block, by a random amount of up to 20 minutes either way. |
 | Identity | The profile is a fixed "Demo" (1990-01-01, male). There are two sources, "Apple Watch" and "iPhone". Every sample gets a new UUID at load time. Metadata is dropped except heart-rate motion context and a workout's indoor flag and average METs. Workout events keep only their type and times, and sub-activities only their type, times and duration. |
-| Places | No GPS point is read. A workout that had a route gets a generated one on loops in a public park, paced by its own scaled distance samples. |
+| Places | No GPS point is read. A workout that had a route gets one of the routes in `routes.json`, near Boston, paced by its own scaled distance samples. |
 
 The pack is still derived from a real person's history. Keep it out of
 version control (this directory's `.gitignore` refuses `*.json.gz`), and

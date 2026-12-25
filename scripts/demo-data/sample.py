@@ -27,15 +27,13 @@ import json
 import math
 import random
 import uuid
-from pathlib import Path
 
 from build_pack import AGGREGATES, C, CATALOG_UNITS, Q
+from paths import M_LAT, Street
 
-ROUTES = {r["id"]: r for r in json.loads((Path(__file__).parent / "routes.json").read_text())}
 WATCH, PHONE = 0, 1
 MASS = 74.6  # kg
 MAX_HR = 189
-M_LAT = 111_200.0
 CORE, DEEP, REM, AWAKE = 3, 4, 5, 2  # HKCategoryValueSleepAnalysis
 
 
@@ -49,36 +47,6 @@ class Drift:
     def next(self):
         self.value = self.value * self.keep + self.rng.gauss(0, self.sd * math.sqrt(1 - self.keep ** 2))
         return self.value
-
-
-# ── the ground ──────────────────────────────────────────────────────────────
-
-
-class Path_:
-    """A route walked by distance; `at` gives latitude, longitude and height."""
-
-    def __init__(self, route_id, start=0.0, reverse=False):
-        pts = ROUTES[route_id]["points"]
-        if start:  # a loop can begin anywhere on it
-            k = int(start * (len(pts) - 1))
-            pts = pts[k:-1] + pts[:k + 1]
-        self.pts = pts[::-1] if reverse else pts
-        self.m_lon = 111_320 * math.cos(math.radians(pts[0][0]))
-        self.cum = [0.0]
-        for a, b in zip(self.pts, self.pts[1:]):
-            self.cum.append(self.cum[-1] + math.hypot((b[0] - a[0]) * M_LAT, (b[1] - a[1]) * self.m_lon))
-        self.length = self.cum[-1]
-
-    def at(self, d):
-        d = min(max(d, 0.0), self.length)
-        i = min(max(bisect.bisect_right(self.cum, d) - 1, 0), len(self.pts) - 2)
-        a, b = self.pts[i], self.pts[i + 1]
-        f = (d - self.cum[i]) / max(self.cum[i + 1] - self.cum[i], 1e-9)
-        return tuple(x + (y - x) * f for x, y in zip(a, b))
-
-    def grade(self, d):
-        a, b = max(d - 20, 0), min(d + 20, self.length)
-        return (self.at(b)[2] - self.at(a)[2]) / max(b - a, 1)
 
 
 # Per activity: speed on the flat (m/s), how much of the heart's range that
@@ -215,7 +183,7 @@ def night(rng, minutes, restless):
 
 def plan(rng, day, weekday, ill, away):
     """What the person does that day: (kind, route, hour, how)."""
-    week, todo = day // 7, []
+    todo = []
     if ill or rng.random() < 0.10:
         return [("walk", "public-garden", 15.5, {})] if rng.random() < 0.25 else []
     ride_to_work = weekday in (1, 2, 3) and not away and rng.random() < 0.62
@@ -224,10 +192,10 @@ def plan(rng, day, weekday, ill, away):
     if weekday == 1:
         todo.append(("run", rng.choice(("river-loop", "river-loop", "brookline-hills")), rng.gauss(18.6, 0.3), {}))
     elif weekday == 3 and rng.random() < 0.85:
-        fast = week % 4 == 2
+        fast = rng.random() < 0.22
         todo.append(("run", "river-long" if fast else "jamaica-pond", rng.gauss(18.7, 0.3), {"repeats": fast}))
-    elif weekday == 5 and week % 4 != 3:
-        todo.append(("run", ("river-long", "jamaica-pond", "river-far")[week % 4], rng.gauss(9.3, 0.5), {"pace": 0.95}))
+    elif weekday == 5 and rng.random() < 0.78:
+        todo.append(("run", rng.choice(("river-long", "jamaica-pond", "river-far")), rng.gauss(9.3, 0.5), {"pace": 0.95}))
     elif weekday == 5:
         todo.append(("hike", "blue-hills", rng.gauss(10.6, 0.5), {}))
     elif weekday == 6:
@@ -259,7 +227,7 @@ def sample(days=182, seed=20):
         weekend = weekday >= 5
         ill = ill_from <= day < ill_from + 4
         strain = form.next() + (2.6 if ill else 0)
-        shape = day / 182  # half a year of training
+        shape = day / days  # the training pays off
         rest_hr = 55.5 - 3.0 * shape + 2.3 * strain
         exertion = [0.0] * 1440  # the heart's extra beats, minute by minute
         steps, kcal, meters = [0.0] * 1440, [0.0] * 1440, [0.0] * 1440
@@ -295,7 +263,7 @@ def sample(days=182, seed=20):
                 track = lift(rng, rng.uniform(32, 52), rest_hr)
             else:
                 loop = route in ("river-loop", "river-long", "brookline-hills", "jamaica-pond")
-                path = Path_(route, 0.0, how.get("reverse", loop and rng.random() < 0.4))
+                path = Street(route, 0.0, how.get("reverse", loop and rng.random() < 0.4))
                 pace = how.get("pace", 1.0) * rng.gauss(1.0 + 0.05 * shape - 0.012 * strain, 0.02)
                 repeats = (800, 400, 1900, 8000) if how.get("repeats") else None
                 track = move(rng, activity, path, rest_hr, pace, repeats)
