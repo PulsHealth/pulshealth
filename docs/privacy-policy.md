@@ -2,7 +2,10 @@
 
 **Last updated: 2026-12-23**
 
-PulsHealth is an iOS app that copies the health data on your iPhone to a
+This policy describes the iPhone app first; the Android app differs in some
+points, described in [PulsHealth for Android](#pulshealth-for-android).
+
+PulsHealth is an app that copies the health data on your phone to a
 database — one **you** run, or, if you create a PulsHealth account, the
 developer's own (the PulsHealth database) — or, if you have
 no database, writes it to files you then save or send yourself. This policy
@@ -540,6 +543,143 @@ own.
   them itself when it checks in, or ahead of time for a survey. They are not push
   notifications.
 
+## PulsHealth for Android
+
+PulsHealth for Android reads **Health Connect**, the place on your phone where
+health and fitness apps save their data. This section says what the Android app
+does. Where another section mentions Apple Health, an Apple Account, iOS or the
+Keychain, it is about the iPhone app. PulsHealth Share is only for iPhone.
+
+**What it reads, and what for.** Only the types you choose and allow, to show
+them to you in Explore, to write the files you export, and to sync them to a
+server you connect:
+
+- activity and workouts: steps, distance, climb, floors, wheelchair pushes,
+  energy burned, activity intensity, workouts with speed, power and cadence, and
+  cardio fitness;
+- body measurements: weight, height, body fat, lean, bone and water mass, and
+  metabolic rate;
+- vitals: heart rate, resting heart rate, heart rate variability, blood oxygen,
+  breathing rate, blood pressure, blood glucose, and body and skin temperature;
+- sleep, mindfulness, nutrition and water.
+
+Three things are asked for separately, and the app works without them: data older
+than 30 days, reading while the app is closed so that your server stays up to
+date, and the maps of your workouts. The app never writes to Health Connect.
+
+**Where it goes.** To the servers you connect, once or continuously, into the files
+you export, and to the people or businesses whose request you accept. We, the
+developer, receive your health data only if you choose the PulsHealth server, or
+accept a request that is collected on it. We do not sell it, and nobody uses it
+through us for advertising, or for decisions about credit, insurance or work. The
+app has no advertising, analytics or tracking. Connections to a server are
+encrypted with HTTPS.
+
+An upload holds the records you chose, or summaries of them that you chose, such as
+a day's average heart rate. Records come with their times, the app and the kind of
+device that recorded them, Health Connect's ID for each record, and a workout's map if
+you allowed it. An upload also names your phone's time zone, the app's version, the
+user ID that belongs to your server, and a random ID the app made for itself. That ID is not your
+advertising ID or a hardware number.
+
+**Your profile is optional.** You can type in a name, an email address, a date of
+birth and a biological sex. They stay on your phone until you switch on a server
+that should get them; that is off for every server at first. Switching it off again
+stops sending them, and the server keeps what it has.
+
+Whoever runs the server holds what it receives, under their own policies. If you
+run it, that is you: see
+[What you are responsible for](#what-you-are-responsible-for-as-a-self-hoster).
+
+**The PulsHealth server and your account.** Explore, Export and your own server need
+no account. An account is needed only for the PulsHealth server, to have others'
+data collected there, and to answer a request that is collected there. You create
+it and sign in on our website, which the app opens in your browser. New accounts
+wait on a list until we approve them. What we store for an account and how to
+delete it is under
+[If you use the developer's viewer](#if-you-use-the-developers-viewer).
+
+**When someone asks you for data.** Opening a link sends no health data. You see who
+asks and for what, and nothing is sent until you agree. The name in a request is
+what the sender typed; we have not checked it.
+
+- **A file.** The app makes a ZIP of what you leave switched on. You share it
+  yourself, or it goes to the server that the request shows, with the request's ID
+  and a random ID for that delivery. The app then deletes its copy. See
+  [Data Requests](#data-requests).
+- **A business or a study.** Your readings go straight to the server of the business
+  or study, and never to us. We store for it your name and email address, or the
+  code it gave you; a random ID for this connection; what you agreed to share and when; and how many records of each
+  type were sent, on which days, with the app's and Android's version. See
+  [PulsHealth for businesses](#pulshealth-for-businesses). Its messages and surveys
+  are not in the Android app.
+- **A request collected on the PulsHealth server.** Here we do receive the health
+  data you agree to send, and keep it for the person who asked. They see a code
+  instead of your name and email address, and can download what you sent. You can
+  stop, and ask for what you sent to be deleted. See
+  [Data requests and ongoing sharing](#data-requests-and-ongoing-sharing).
+
+**When you ask others for data.** The app makes a link or a QR code, which you share
+yourself. If the data is to be collected on the PulsHealth server, your request goes
+there with what you typed, such as your name and message. The app keeps none of the
+requests you make.
+
+**What stays on your phone.** Your connections and your sign-in to our website, with
+their tokens encrypted by a key in the Android Keystore; which types you chose and from which day; how far syncing
+got, for each type and summary; when it ran, how many records it sent and what went
+wrong; your reminder settings; your profile, if you typed one in; the IDs of workouts whose map was
+not sent; for each business or request you share with, what you agreed to, and for a business
+also the name, email address or code you gave it; for each record sent to a request
+collected on the PulsHealth server, its ID, type, start time, when it was last
+changed and how many values it had; and, for each copy you sent once through a
+link, the server, the user ID in the link, the dates and the types. None of it is in Android's backup, and none of it is a health
+reading. An export is written to the app's private temporary storage. It is deleted
+when you start another export or tap New Export, and otherwise about a day later.
+Copies you share or save stay where you put them.
+
+**What is in an export.** The records you chose, with Health Connect's record IDs and
+the names of the apps that recorded them, your time zone and the app's version.
+JSON and JSONL also hold the model of the recording device and a random ID made
+for that one export; CSV holds the model only if you ask for it. Workout maps are
+included only if you switch them on. The files hold no name, user ID or ID of
+this phone.
+
+**Camera.** Used only to scan a QR code, while that page is open. The picture is read
+on your phone and is neither kept nor sent. You can paste a link or type instead.
+
+**Notifications.** Used only to remind you when a server stops getting data, if you
+allow it. The app sets them itself, on your phone. They name the server and a day,
+never a type of data.
+
+**Activity report.** You can share a report of recent syncs with anyone you pick. It
+holds times, counts and errors, and no readings, addresses or tokens.
+
+**Changing and deleting.**
+
+- Take access away at any time in Android's settings, under Health Connect. The
+  app then stops reading those types.
+- When you correct or delete a record in Health Connect, the next sync corrects or
+  deletes it on your server too. Summaries you sync are worked out again as well,
+  those more than a week old within about a month.
+- Disconnecting a server stops sending and removes the connection from your phone.
+  What the server already has stays there until you, or whoever runs it, deletes
+  it.
+- Removing the app deletes everything it kept on your phone.
+- To delete what the PulsHealth server holds, delete your account: Settings → Delete
+  account, or <https://app.pulshealth.com/account#delete-account>. You can also write
+  to support@pulshealth.com, also for help with your own server.
+
+**Purchases.** The Android app shows the PulsHealth Pro plans, but does not sell
+anything yet. Everything is free for now.
+
+**Google.** Google Play handles downloads and reviews. If you let Android share
+usage and diagnostics, Google shows us crashes and errors with the phone model
+and Android version. We add no health data to them.
+
+PulsHealth's use of information received from Health Connect follows Google's
+[Health Connect permissions policy](https://support.google.com/googleplay/android-developer/answer/9888170),
+including its Limited Use requirements.
+
 ## Health data and Apple's rules
 
 PulsHealth does not use HealthKit data for advertising, marketing, or
@@ -780,8 +920,8 @@ opens the form), or the developer invites you. What happens to your data:
 ## PulsHealth for businesses
 
 Businesses can join a waitlist, and we approve each one by hand. Joining a
-business's collection needs PulsHealth Share, or version 2.7 or later of the
-PulsHealth app.
+business's collection needs PulsHealth Share, version 2.7 or later of the
+PulsHealth app for iPhone, or PulsHealth for Android.
 
 - **The waitlist.** If you join the waitlist for PulsHealth's business plans, we
   store your email address, the name you give, the rough number of people, and
@@ -807,7 +947,7 @@ PulsHealth app.
   the plan and price, its dates and whether the last payment worked, until the
   business is deleted. Stripe learns nothing about the people who joined.
 - **People who join a business's collection.** Your readings go from your
-  iPhone straight to the business's server. PulsHealth does not receive them.
+  phone straight to the business's server. PulsHealth does not receive them.
   We store, for the business, the name and email address you type, as far as it
   asks for them (or only the code it gave you), whether it approved you, its own ID for you, what you agreed to share and the text you
   agreed to, when your iPhone last connected and sent, how many records and
