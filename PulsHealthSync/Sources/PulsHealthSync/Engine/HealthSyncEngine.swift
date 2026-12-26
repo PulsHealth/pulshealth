@@ -1708,12 +1708,27 @@ public actor HealthSyncEngine {
         await WakeScope.$current.withValue(wake) {
             // One merged pass over the raw types, so a burst touching many types
             // produces a couple of full uploads rather than one tiny upload each.
+            let workoutsBefore = await store.state(for: HealthTypeCatalog.workoutIdentifier).totalSamplesExported
             await syncTypesMerged(rawTypes, reason: .incremental)
             // Types another run holds — a backfill, or one an earlier wake left
             // behind — were only marked for that run to repeat. Stay for it,
             // within the time this wake holds, rather than acknowledging
             // HealthKit at once and letting iOS suspend the app mid-page.
             await waitForRelease(of: Set(rawTypes), upTo: Self.observerWaitLimit)
+            // Durable before anything else can use up the wake's time: a later
+            // wake then still sends these workouts' routes and streams.
+            if rawTypes.contains(HealthTypeCatalog.workoutIdentifier),
+               await store.state(for: HealthTypeCatalog.workoutIdentifier).totalSamplesExported > workoutsBefore {
+                for kind in await store.configuration.workoutEnrichmentKinds {
+                    await store.noteWorkoutsArrived(kind)
+                }
+                // Past the debounce, which a suspended app never reaches.
+                await store.persistNow()
+            }
+            // Ahead of the daily totals, which can take the rest of the wake's
+            // time and are recomputed on later wakes. Bounded to two days of
+            // workouts, and does nothing unless one arrived recently.
+            await syncRecentWorkoutEnrichmentIfDue()
             // Aggregate-only types are observed too and must not get a
             // raw-sample sync, only their aggregate recomputes.
             await withTaskGroup(of: Void.self) { group in

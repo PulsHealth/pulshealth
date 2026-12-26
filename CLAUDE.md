@@ -318,6 +318,12 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   registering the observer, because the iOS 26 continued-processing task
   claims later still (observer wakes then leave those types alone for up to a
   minute). Details: `PulsHealthSync/README.md`, "How a sync runs".
+- **A workout synced in the background brings its route.** Routes and streams
+  are phases of `syncAllEnabled` only, so an observer wake that uploaded a
+  workout runs `syncRecentWorkoutEnrichmentIfDue` right after the raw types and
+  ahead of the daily totals, which can use up the wake's time: two days back,
+  and it never moves or opens the phases' watermarks. What it owes is saved to
+  disk (`WorkoutEnrichmentState.recent`) before it starts.
 - **Recent data first, on an anchor of its own.** A nil-anchor sweep returns
   history roughly oldest first, so every sweep entry point first runs a
   recent-window pass (`RecentSampleWindow`, `SweepPass.recent`) over types

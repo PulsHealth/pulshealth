@@ -372,6 +372,105 @@ actor FlakyTransport: SyncTransport {
     }
 }
 
+// MARK: - Routes and streams in an observer wake
+
+@Suite struct RecentWorkoutEnrichmentTests {
+    private let arrived = Date(timeIntervalSince1970: 1_700_000_000)
+
+    private func makeDir() -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent("puls-tests-\(UUID())", isDirectory: true)
+    }
+
+    private func routeBatches(_ uuid: UUID, points: Int) -> [SyncBatch] {
+        let route = RoutePayload(
+            workoutUUID: uuid,
+            points: (0..<points).map { RoutePoint(t: Date(timeIntervalSince1970: Double($0)), lat: 1, lon: 2) })
+        return HealthSyncEngine.packByPointBudget([route], budget: 2_000).map {
+            SyncBatch(deviceID: "d", type: HealthTypeCatalog.workoutIdentifier, reason: .incremental,
+                      samples: [], deletions: [], routes: $0, series: [])
+        }
+    }
+
+    @Test func dueUntilAPassFinishesAndThenOnlyNowAndAgain() {
+        func due(checked: TimeInterval?, now: TimeInterval) -> Bool {
+            RecentWorkoutSchedule.isDue(
+                RecentWorkoutPass(
+                    arrivedAt: arrived, checkedAt: checked.map { arrived.addingTimeInterval($0) }, routePoints: nil),
+                now: arrived.addingTimeInterval(now))
+        }
+        #expect(!RecentWorkoutSchedule.isDue(nil, now: arrived))
+        #expect(due(checked: nil, now: 0))
+        #expect(due(checked: nil, now: 30 * 3_600), "an interrupted pass stays owed")
+        #expect(due(checked: -60, now: 0), "a pass before the workout does not count")
+        #expect(!due(checked: 5, now: 60))
+        #expect(due(checked: 5, now: 16 * 60), "the route may have come after the workout")
+        #expect(!due(checked: 5, now: 7 * 3_600))
+    }
+
+    @Test func recentPassMovesNoWatermarkAndSendsAnUnchangedRouteOnce() async throws {
+        let dir = makeDir()
+        let store = SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())
+        let engine = HealthSyncEngine(
+            store: store, eventLog: SyncEventLog(directory: dir), wakeLog: WakeLog(directory: dir))
+        let transport = RecordingTransport()
+        let uuid = UUID()
+        await store.noteWorkoutsArrived(.routes, at: arrived)
+
+        let first = try await engine.uploadRecentWorkoutEnrichment(
+            .routes, batches: routeBatches(uuid, points: 4_500), workoutUUID: uuid, transport: transport)
+        #expect(first)
+        #expect(await transport.batches.count == 3)
+        let again = try await engine.uploadRecentWorkoutEnrichment(
+            .routes, batches: routeBatches(uuid, points: 4_500), workoutUUID: uuid, transport: transport)
+        #expect(!again)
+        #expect(await transport.batches.count == 3)
+        let grown = try await engine.uploadRecentWorkoutEnrichment(
+            .routes, batches: routeBatches(uuid, points: 4_600), workoutUUID: uuid, transport: transport)
+        #expect(grown)
+
+        let state = await store.workoutEnrichmentState(.routes)
+        #expect(state.computedThrough == nil)
+        #expect(state.fullRecomputeStartedAt == nil)
+        #expect(state.recent?.checkedAt == nil, "only a finished pass counts as checked")
+    }
+
+    @Test func aFailedRouteIsStillOwed() async {
+        let dir = makeDir()
+        let store = SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())
+        let engine = HealthSyncEngine(
+            store: store, eventLog: SyncEventLog(directory: dir), wakeLog: WakeLog(directory: dir))
+        let uuid = UUID()
+        await store.noteWorkoutsArrived(.routes, at: arrived)
+        await #expect(throws: FlakyTransport.Timeout.self) {
+            _ = try await engine.uploadRecentWorkoutEnrichment(
+                .routes, batches: routeBatches(uuid, points: 4_500), workoutUUID: uuid,
+                transport: FlakyTransport(failAfter: 1))
+        }
+        let recent = await store.workoutEnrichmentState(.routes).recent
+        #expect(recent?.routePoints == nil)
+        #expect(RecentWorkoutSchedule.isDue(recent, now: arrived))
+    }
+
+    @Test func recentStateSurvivesARelaunchAndForgetsOldWorkouts() async {
+        let dir = makeDir()
+        let store = SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())
+        let (kept, old) = (UUID(), UUID())
+        await store.noteWorkoutsArrived(.routes, at: arrived)
+        for uuid in [kept, old] {
+            await store.recordRecentWorkoutEnrichment(
+                .routes, workoutUUID: uuid, routePoints: 10, streamFingerprints: [:])
+        }
+        await store.finishRecentWorkoutPass(.routes, workouts: [kept.uuidString], at: arrived)
+        await store.persistNow()
+
+        let recent = await SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())
+            .workoutEnrichmentState(.routes).recent
+        #expect(recent == RecentWorkoutPass(
+            arrivedAt: arrived, checkedAt: arrived, routePoints: [kept.uuidString: 10]))
+    }
+}
+
 // MARK: - Full-pass resume scheduling
 
 @Suite struct WorkoutEnrichmentScheduleTests {
@@ -456,8 +555,10 @@ actor FlakyTransport: SyncTransport {
     /// All of a workout's chunks ack → the watermark advances exactly once, to the
     /// workout's endDate, and every chunk was recorded.
     @Test func watermarkAdvancesAfterAllChunksAck() async throws {
-        let store = SyncStateStore(directory: makeDir(), tokenStore: InMemoryTokenStore())
-        let engine = HealthSyncEngine(store: store)
+        let dir = makeDir()
+        let store = SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())
+        let engine = HealthSyncEngine(
+            store: store, eventLog: SyncEventLog(directory: dir), wakeLog: WakeLog(directory: dir))
         let transport = RecordingTransport()
         let end = Date(timeIntervalSince1970: 5_000_000)
         let batches = [seriesBatch(points: 2_000), seriesBatch(points: 2_000), seriesBatch(points: 1_000)]
@@ -476,8 +577,10 @@ actor FlakyTransport: SyncTransport {
     /// The watermark must NOT advance (so the next run retries the SAME small
     /// chunks rather than wedging), and only the chunks that actually acked count.
     @Test func watermarkDoesNotAdvanceWhenAChunkFails() async {
-        let store = SyncStateStore(directory: makeDir(), tokenStore: InMemoryTokenStore())
-        let engine = HealthSyncEngine(store: store)
+        let dir = makeDir()
+        let store = SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())
+        let engine = HealthSyncEngine(
+            store: store, eventLog: SyncEventLog(directory: dir), wakeLog: WakeLog(directory: dir))
         let transport = FlakyTransport(failAfter: 2) // accepts 2, then times out
         let end = Date(timeIntervalSince1970: 5_000_000)
         let batches = [seriesBatch(points: 2_000), seriesBatch(points: 2_000), seriesBatch(points: 2_000)]
