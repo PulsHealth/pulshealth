@@ -294,10 +294,11 @@ the package does with it.
 first: activity rings, the recent aggregate window (below), the raw types, the
 full aggregate pass, then workout routes and streams (`WorkoutEnrichmentSync`).
 Observer wakes do not run the last two, so a wake that uploaded a workout sends
-the routes and streams of the last two days itself, last
-(`syncRecentWorkoutEnrichmentIfDue`), and looks again on later wakes for six
-hours because the Watch can hand over a route after its workout. That pass moves
-no watermark. Every phase boundary is a safe place to be interrupted. A backfill claims its
+the routes and streams of the last two days itself
+(`syncRecentWorkoutEnrichmentIfDue`), after the raw types and ahead of the daily
+totals, which can take the rest of the wake's time. It looks again on later wakes
+for six hours because the Watch can hand over a route after its workout. That
+pass moves no watermark. Every phase boundary is a safe place to be interrupted. A backfill claims its
 raw types before the first phase.
 
 **Recent data first.** A nil-anchor sweep returns history roughly oldest first,

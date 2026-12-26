@@ -180,10 +180,6 @@ public struct ActivitySummaryState: Codable, Sendable, Equatable {
     /// run read the rings under. Days before it were not uploaded; a widened
     /// grant recomputes every day from the start date. Nil = unlimited.
     public var readableSince: Date?
-    /// Progress of the bounded pass observer wakes run for a workout that just
-    /// arrived. Separate from the watermarks, which it never moves. Optional,
-    /// so older state files decode.
-    public var recent: RecentWorkoutPass?
 
     public init() {
         self.computedThrough = nil
@@ -254,6 +250,10 @@ public struct WorkoutEnrichmentState: Codable, Sendable, Equatable {
     /// it, so a widened grant re-enriches from the start date. Nil =
     /// unlimited.
     public var readableSince: Date?
+    /// Progress of the bounded pass observer wakes run for a workout that just
+    /// arrived. Separate from the watermarks, which it never moves. Optional,
+    /// so older state files decode.
+    public var recent: RecentWorkoutPass?
 
     public init() {
         self.computedThrough = nil
@@ -1472,8 +1472,9 @@ public actor SyncStateStore {
                 s.streamFingerprints = (s.streamFingerprints ?? [:]).merging(streamFingerprints) { _, new in new }
             }
             if routePoints > 0 {
-                s.recent?.routePoints = (s.recent?.routePoints ?? [:])
-                    .merging([workoutUUID.uuidString: routePoints]) { _, new in new }
+                var acknowledged = s.recent?.routePoints ?? [:]
+                acknowledged[workoutUUID.uuidString] = routePoints
+                s.recent?.routePoints = acknowledged
             }
         }
     }
@@ -1484,7 +1485,8 @@ public actor SyncStateStore {
     ) {
         updateWorkoutEnrichment(kind) { s in
             s.recent?.checkedAt = date
-            s.recent?.routePoints = s.recent?.routePoints?.filter { workouts.contains($0.key) }
+            let kept = s.recent?.routePoints?.filter { workouts.contains($0.key) }
+            s.recent?.routePoints = kept
             s.lastError = nil
         }
     }

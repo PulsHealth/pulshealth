@@ -225,7 +225,8 @@ extension HealthSyncEngine {
     /// The two phases otherwise run only in `syncAllEnabled`, so a workout that
     /// synced in the background had no route on the server until the app was
     /// next opened. This pass reads the last two days only, leaves a full pass
-    /// that is due to the ordinary phases, and moves no watermark.
+    /// that is due to the ordinary phases, and moves no watermark. It runs
+    /// ahead of the wake's daily totals, which can take the rest of its time.
     func syncRecentWorkoutEnrichmentIfDue() async {
         let config = await store.configuration
         guard config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) else { return }

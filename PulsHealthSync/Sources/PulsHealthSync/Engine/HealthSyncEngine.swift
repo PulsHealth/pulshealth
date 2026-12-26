@@ -1722,7 +1722,13 @@ public actor HealthSyncEngine {
                 for kind in await store.configuration.workoutEnrichmentKinds {
                     await store.noteWorkoutsArrived(kind)
                 }
+                // Past the debounce, which a suspended app never reaches.
+                await store.persistNow()
             }
+            // Ahead of the daily totals, which can take the rest of the wake's
+            // time and are recomputed on later wakes. Bounded to two days of
+            // workouts, and does nothing unless one arrived recently.
+            await syncRecentWorkoutEnrichmentIfDue()
             // Aggregate-only types are observed too and must not get a
             // raw-sample sync, only their aggregate recomputes.
             await withTaskGroup(of: Void.self) { group in
@@ -1733,9 +1739,6 @@ public actor HealthSyncEngine {
                 }
             }
             await refreshActivitySummaryIfStale()
-            // Last, as in `syncAllEnabled`: the heaviest uploads must not hold
-            // up basic data.
-            await syncRecentWorkoutEnrichmentIfDue()
         }
         // Past the debounce: iOS may suspend the app the moment this returns.
         await store.persistNow()
