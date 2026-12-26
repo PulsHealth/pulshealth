@@ -69,6 +69,14 @@ Explore activity, sleep, heart rate, and workouts in your browser.
 
 AI tools share the records they read with your chosen AI provider.
 
+### MCP server on Glama
+
+[![PulsHealth MCP server score on Glama](https://glama.ai/mcp/servers/PulsHealth/pulshealth/badges/score.svg)](https://glama.ai/mcp/servers/PulsHealth/pulshealth)
+
+The [Glama listing](https://glama.ai/mcp/servers/PulsHealth/pulshealth) shows
+the MCP server's tools and quality score before you install it. Reading your
+own data needs [your own server](docs/setup.md).
+
 ## Documentation and development
 
 - [App](PulsHealth/README.md) · [Swift sync library](PulsHealthSync/README.md)
