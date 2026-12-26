@@ -249,7 +249,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `HKActivitySummaryType` is an `HKObjectType` (catalog `sampleType == nil`;
   the engine adds `HKObjectType.activitySummaryType()` to read auth itself)
   with **no observer or background delivery**, so it rides `syncAllEnabled` and
-  `refreshActivitySummaryIfStale()` at the tail of every observer wake (at most
+  `refreshActivitySummaryIfStale()` in every observer wake (at most
   hourly, `ActivitySummaryState.lastComputedAt`) — keep the latter: the
   scheduled path runs from the `BGProcessingTask` while the device is locked.
   Store the local `date` straight through, never UTC-shifted (the PK is a
@@ -266,8 +266,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   resolve a user's zone per request, never mutate shared global state.
 - **A locked device means HealthKit is unreadable.** Every query fails with
   `errorDatabaseInaccessible`, and iOS runs `BGProcessingTask` when the device
-  is idle — overnight, locked. Check `ProtectedData.isAvailable` (or
-  `engine.isHealthDataAccessible()`) before HealthKit work in any background
+  is idle — overnight, locked. Check `engine.isHealthDataAccessible()` before
+  HealthKit work in any background
   path and skip cleanly, recording `WakeRecord.Outcome.skippedLocked`, not
   `.completed`. Never report the BG task itself as failed for this — that costs
   future scheduling opportunities.
@@ -319,9 +319,11 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   claims later still (observer wakes then leave those types alone for up to a
   minute). Details: `PulsHealthSync/README.md`, "How a sync runs".
 - **A workout synced in the background brings its route.** Routes and streams
-  are phases of `syncAllEnabled` only, so an observer wake that uploaded a
-  workout runs `syncRecentWorkoutEnrichmentIfDue` right after the raw types and
+  are the last phases of `syncAllEnabled`, which a short visit may not reach, so
+  an incremental one (before its aggregates) and an observer wake that uploaded a
+  workout run `syncRecentWorkoutEnrichmentIfDue` right after the raw types and
   ahead of the daily totals, which can use up the wake's time: two days back,
+  a week where the phases have not got that far,
   and it never moves or opens the phases' watermarks. What it owes is saved to
   disk (`WorkoutEnrichmentState.recent`) before it starts.
 - **Recent data first, on an anchor of its own.** A nil-anchor sweep returns
@@ -333,7 +335,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `anchorData`, `backfillComplete` or `totalSamplesExported` (the sweep sends
   and counts those samples later). The two anchors never stand in for each
   other: the stream's is read under a date-bounded predicate and would skip all
-  older history. `markBackfillComplete` drops the stream. A destination where a
+  older history. One exception, in the safe direction: a type re-swept after its
+  access widened keeps its old anchor as the stream, so new readings never wait
+  behind the history (`restartBackfillForWidenedAccess`). `markBackfillComplete` drops the stream. A destination where a
   repeated sample is a duplicate row, not a no-op, uses `recentWindowFirst:
   false`.
 - **Work the app starts itself holds a background-task assertion**
@@ -366,6 +370,10 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   -d`". A database with the schema but no `schema_migrations` is refused until
   `docker compose run --rm migrate baseline`. DDL on a live database is one-way:
   `make backup` first. See `server/README.md`, "Schema migrations".
+- **Both apps sync equally well.** A major change to performance, background
+  work or sending goes into PulsHealth and PulsHealth Share together: most of it
+  is the engine, but task identifiers, background modes and launch registration
+  are per app (`project.yml`, `PulsHealthApp`, `PulsHealthShareApp`).
 - **Actors.** `HealthSyncEngine`, `SyncStateStore`, and `SyncEventLog` are actors
   under Swift 6 strict concurrency (`BackgroundSyncScheduler` is a `Sendable` final
   class). Views call them via `@MainActor` `AppModel` and `ServerModel`.

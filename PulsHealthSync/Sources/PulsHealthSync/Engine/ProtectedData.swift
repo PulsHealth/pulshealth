@@ -1,7 +1,8 @@
 import Foundation
+import HealthKit
 import UIKit
 
-/// Whether HealthKit is readable right now.
+/// What iOS says about protected data, which `isHealthDataAccessible` starts from.
 ///
 /// The HealthKit store lives in a file-protection class that is unavailable
 /// while the device is locked: every query fails with
@@ -24,5 +25,15 @@ enum ProtectedData {
     /// read, so hopping is fine even from a background task.
     static var isAvailable: Bool {
         get async { await MainActor.run { UIApplication.shared.isProtectedDataAvailable } }
+    }
+
+    /// Whether a query for one sample goes through although the device reports
+    /// itself locked. Any error is a no.
+    static func canRead(_ type: HKSampleType, in store: HKHealthStore) async -> Bool {
+        let query = HKSampleQueryDescriptor(predicates: [.sample(type: type)], sortDescriptors: [], limit: 1)
+        do {
+            _ = try await ReadableHistory.withTimeout(.seconds(3)) { try await query.result(for: store).count }
+            return true
+        } catch { return false }
     }
 }

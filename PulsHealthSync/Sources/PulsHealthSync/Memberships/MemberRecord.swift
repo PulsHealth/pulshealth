@@ -52,10 +52,13 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
     public internal(set) var hasCaughtUp = false
     /// Confirmed by the server since the last check-in that was answered.
     var counts: [String: Count] = [:]
-    /// Up to where days and routes have been counted, by item. Optional, like
-    /// `lastRoute`: a connection saved by an earlier build has neither.
+    /// Up to where days have been counted, by item, and routes before
+    /// `countedRoutes`. Optional, like that: a connection saved by an earlier
+    /// build has neither.
     var countedThrough: [String: Date]?
-    var lastRoute: UUID?
+    /// The workouts whose route was counted last, and where each began.
+    var countedRoutes: [UUID: Date]?
+    static let routesKept = 100
     /// A check-in whose answer never came. It goes again before the next one.
     var outbox: MemberCheckIn?
     var readableSince: Date?
@@ -156,8 +159,9 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
 
     /// Notes what the server confirmed. `bytes` is the whole upload's.
     ///
-    /// Each day, or other period, and each route counts once. The engine sends them oldest first,
-    /// and the last week's again every time, for what reached Health late.
+    /// Each day, or other period, and each route counts once. The engine sends
+    /// the last week's again every time, for what reached Health late: days
+    /// oldest first, routes in either order.
     mutating func count(_ batch: SyncBatch, bytes: Int, at now: Date = Date()) {
         var confirmed: [String: Int] = [:]
         var new: [String: Int] = [:]
@@ -177,16 +181,19 @@ public struct MemberRecord: Codable, Sendable, Equatable, Identifiable {
             through[key] = row.bucketStart
         }
         for route in batch.routes {
-            guard let start = route.points.first?.t, let end = route.points.last?.t else { continue }
+            guard let start = route.points.first?.t else { continue }
             let key = MemberInvitation.routes
             confirmed[key, default: 0] += 1
-            let last = through[key] ?? .distantPast
             // A long route goes in several uploads, one part after the other.
-            if start > last, route.workoutUUID != lastRoute {
-                new[key, default: 0] += 1
-                lastRoute = route.workoutUUID
+            var routes = countedRoutes ?? [:]
+            guard routes[route.workoutUUID] == nil, start > through[key] ?? .distantPast else { continue }
+            new[key, default: 0] += 1
+            routes[route.workoutUUID] = start
+            if routes.count > Self.routesKept, let oldest = routes.min(by: { $0.value < $1.value }) {
+                routes[oldest.key] = nil
+                through[key] = max(through[key] ?? .distantPast, oldest.value)
             }
-            through[key] = max(last, end)
+            countedRoutes = routes
         }
         countedThrough = through
         let total = confirmed.values.reduce(0, +)

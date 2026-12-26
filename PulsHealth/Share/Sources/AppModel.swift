@@ -45,7 +45,8 @@ final class AppModel {
             store: SyncStateStore(directory: directory, tokenStore: InMemoryTokenStore()),
             eventLog: SyncEventLog(directory: directory), wakeLog: WakeLog(directory: directory))
         self.access = access
-        scheduler = BackgroundSyncScheduler(engine: access, alsoCatchUp: { await memberships.catchUpInBackground() })
+        scheduler = BackgroundSyncScheduler(engine: access, alsoCatchUp: { await memberships.catchUpInBackground($0) })
+        memberships.runLong = Self.longRun(with: scheduler)
         // No servers of the person's own in this app.
         self.reminders.update(servers: [])
         memberships.onChange = { [weak self] in self?.connectionsChanged() }

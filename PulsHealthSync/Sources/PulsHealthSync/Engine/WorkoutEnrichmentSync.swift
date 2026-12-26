@@ -101,14 +101,20 @@ extension SyncConfiguration {
     }
 }
 
-/// When an observer wake sends the routes and streams of recent workouts.
+/// When and how far back a pass sends the routes and streams of recent workouts.
 enum RecentWorkoutSchedule {
-    /// How far back a pass looks. Older workouts wait for the ordinary phase.
+    /// How far back a pass looks when the ordinary phase is up to date.
     static let window: TimeInterval = 2 * 86_400
     /// The Watch can hand over a route after its workout, and nothing wakes the
     /// app for that, so later wakes look again for this long.
     static let followUp: TimeInterval = 6 * 3_600
     static let followUpInterval: TimeInterval = 15 * 60
+
+    static func start(coveredThrough: Date?, now: Date) -> Date {
+        let usual = now.addingTimeInterval(-window)
+        let earliest = now.addingTimeInterval(-7 * 86_400)
+        return min(usual, max(coveredThrough ?? earliest, earliest))
+    }
 
     static func isDue(_ recent: RecentWorkoutPass?, now: Date) -> Bool {
         guard let recent else { return false }
@@ -220,13 +226,26 @@ extension HealthSyncEngine {
         }
     }
 
+    /// The recent pass of a full sync, ahead of its aggregates. The first one
+    /// runs whether or not a workout is known to be owed: one that arrived
+    /// before that was recorded would otherwise wait for the last phases.
+    func syncRecentWorkoutEnrichment() async {
+        let config = await store.configuration
+        guard config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) else { return }
+        for kind in config.workoutEnrichmentKinds {
+            if await store.workoutEnrichmentState(kind).recent == nil { await store.noteWorkoutsArrived(kind) }
+        }
+        await syncRecentWorkoutEnrichmentIfDue()
+    }
+
     /// Send the routes and streams of workouts that arrived in an observer wake.
     ///
     /// The two phases otherwise run only in `syncAllEnabled`, so a workout that
     /// synced in the background had no route on the server until the app was
-    /// next opened. This pass reads the last two days only, leaves a full pass
-    /// that is due to the ordinary phases, and moves no watermark. It runs
-    /// ahead of the wake's daily totals, which can take the rest of its time.
+    /// next opened. This pass reads the last two days, or up to a week when the
+    /// ordinary phase has not got that far, leaves a full pass that is due to
+    /// the ordinary phases, and moves no watermark. It runs ahead of the daily
+    /// totals, which can take the rest of the time.
     func syncRecentWorkoutEnrichmentIfDue() async {
         let config = await store.configuration
         guard config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) else { return }
@@ -252,7 +271,8 @@ extension HealthSyncEngine {
         let config = await store.configuration
         let from = await limitedSyncStart(max(
             Calendar.current.startOfDay(for: config.startDate),
-            Date().addingTimeInterval(-RecentWorkoutSchedule.window)))
+            RecentWorkoutSchedule.start(
+                coveredThrough: await store.workoutEnrichmentState(kind).computedThrough, now: Date())))
         let enricher = SeriesEnricher(healthStore: healthStore)
         var streamAccess = WorkoutStreamAccess()
         do {

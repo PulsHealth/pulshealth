@@ -207,9 +207,9 @@ final class AppModel {
         self.subscriptions = subscriptions
         self.engine = engine
         let others = BackgroundPass()
-        self.scheduler = scheduler ?? BackgroundSyncScheduler(engine: engine, alsoCatchUp: {
-            await others.run()
-            await memberships.catchUpInBackground()
+        self.scheduler = scheduler ?? BackgroundSyncScheduler(engine: engine, alsoCatchUp: { trigger in
+            await others.run(trigger)
+            await memberships.catchUpInBackground(trigger)
         })
         self.defaults = defaults
         self.storage = storage
@@ -221,15 +221,16 @@ final class AppModel {
         servers = [ServerModel(
             id: ServerModel.firstID, engine: engine, folder: nil, app: self,
             healthAccess: healthAccess, capabilitiesReader: capabilitiesReader)]
-        others.run = { [weak self] in
+        others.run = { [weak self] trigger in
             for server in self?.servers.dropFirst() ?? [] where !Task.isCancelled {
-                await server.catchUpInBackground()
+                await server.catchUpInBackground(trigger)
             }
         }
         sharing.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         dataRequests.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         oneTime.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         memberships.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
+        memberships.runLong = Self.longRun(with: self.scheduler)
         memberships.onChange = { [weak self] in Task { await self?.remindAboutMemberships() } }
         // An analysis can show the permission sheet too; what it answered
         // for history (iOS 27) is recorded the same way as after Apply's.
@@ -1356,7 +1357,7 @@ final class AppModel {
 /// the model exists, because the scheduler is made before it.
 @MainActor
 private final class BackgroundPass {
-    var run: @MainActor () async -> Void = {}
+    var run: @MainActor (WakeTrigger) async -> Void = { _ in }
 }
 
 // MARK: - The server on screen

@@ -171,6 +171,7 @@ final class AppModelTests: XCTestCase {
             scheduler: BackgroundSyncScheduler(
                 engine: engine,
                 catchupTaskIdentifier: "org.example.appmodeltests.catchup",
+                refreshTaskIdentifier: "org.example.appmodeltests.refresh",
                 backfillTaskIdentifier: "org.example.appmodeltests.backfill"),
             storage: ServerStorage(directory: dir.appendingPathComponent("servers", isDirectory: true), tokenStore: tokens),
             defaults: defaults,

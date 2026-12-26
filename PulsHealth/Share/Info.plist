@@ -5,6 +5,8 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.refresh</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).backfill.*</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
@@ -47,6 +49,7 @@
 	<string>PulsHealth Share does not write health data.</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>fetch</string>
 		<string>processing</string>
 	</array>
 	<key>UILaunchScreen</key>

@@ -424,8 +424,8 @@ private func local(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0, _
 
         let s = await store.state(for: id)
         #expect(s.anchorData == nil)
-        #expect(s.recentAnchorData == nil)
-        #expect(s.recentWindowStart == nil)
+        #expect(s.recentAnchorData == Data([7]), "what is new goes first")
+        #expect(s.recentWindowStart == RecentSampleWindow.wholeRange)
         #expect(!s.backfillComplete)
         #expect(s.totalSamplesExported == 0) // the sweep counts them all again
         #expect(s.lastSyncAt == nil)
@@ -434,6 +434,33 @@ private func local(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0, _
         #expect(s.totalBatchesUploaded == 2)
         #expect(s.totalDeletionsExported == 1)
         #expect(s.earliestExported == limit)
+    }
+
+    /// Widened again while the first re-sweep runs: the stream goes on from
+    /// where it is, and half a sweep's anchor never becomes one.
+    @Test func aSecondReSweepKeepsTheStream() async throws {
+        let dir = try tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let id = "HKQuantityTypeIdentifierStepCount"
+        let store = SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())
+        await store.update(id) { $0.anchorData = Data([7]); $0.backfillComplete = true }
+        await store.restartBackfillForWidenedAccess(id, readableSince: nil)
+        await store.recordRecentWindowUpload(
+            identifier: id, newAnchorData: Data([8]), windowStart: RecentSampleWindow.wholeRange, bytes: 1,
+            sampleDateRange: nil, duration: 1)
+        await store.update(id) { $0.anchorData = Data([1]) }
+
+        await store.restartBackfillForWidenedAccess(id, readableSince: nil)
+
+        let s = await store.state(for: id)
+        #expect(s.anchorData == nil)
+        #expect(s.recentAnchorData == Data([8]))
+
+        // Never caught up, so there is no such anchor.
+        let new = "HKQuantityTypeIdentifierHeartRate"
+        await store.update(new) { $0.anchorData = Data([2]) }
+        await store.restartBackfillForWidenedAccess(new, readableSince: nil)
+        #expect(await store.state(for: new).recentAnchorData == nil)
     }
 
     @Test func resetsKeepWhatIOSLetsTheAppRead() async throws {

@@ -1142,20 +1142,30 @@ public actor SyncStateStore {
     }
 
     /// Access to a type widened while its sync had been reading under a
-    /// limit: start its history over. Both anchors and the recent-window
-    /// stream go and the backfill is no longer complete, so the next sweep
-    /// reads everything from the start date — including what was readable
-    /// before, which the server ignores (`ON CONFLICT DO NOTHING` on UUID).
-    /// The sample count restarts with it, since that sweep counts every
-    /// sample again; traffic and dates are history and stay.
+    /// limit: start its history over. The anchor goes and the backfill is no
+    /// longer complete, so the next sweep reads everything from the start date
+    /// — including what was readable before, which the server ignores (`ON
+    /// CONFLICT DO NOTHING` on UUID). The sample count restarts with it, since
+    /// that sweep counts every sample again; traffic and dates are history and
+    /// stay.
+    ///
+    /// A type that was up to date carries its old anchor on as the
+    /// recent-window stream, from `RecentSampleWindow.wholeRange`: each run
+    /// then sends what is new first. Without it a new reading waited behind
+    /// the whole history (18 hours, seen Dec 24, 2026). The stream only gets
+    /// ahead of the sweep, which still reads every sample, so nothing depends
+    /// on what that anchor had been read under. A stream already under way
+    /// stays as it is.
     ///
     /// The caller must hold the type's claim, for the reason
     /// `HealthSyncEngine.resetType` gives.
     public func restartBackfillForWidenedAccess(_ identifier: String, readableSince: Date?) {
         update(identifier) { s in
+            if s.backfillComplete, let anchor = s.anchorData {
+                s.recentAnchorData = anchor
+                s.recentWindowStart = RecentSampleWindow.wholeRange
+            }
             s.anchorData = nil
-            s.recentAnchorData = nil
-            s.recentWindowStart = nil
             s.backfillComplete = false
             s.totalSamplesExported = 0
             s.lastSyncAt = nil
@@ -1171,8 +1181,8 @@ public actor SyncStateStore {
     /// are never looked at: an `HKQueryAnchor` is opaque.
     ///
     /// For the main anchor this is the same restart as a widened grant
-    /// (`restartBackfillForWidenedAccess`) with the grant left as it is: both
-    /// anchors and the recent-window stream go and the backfill reopens.
+    /// (`restartBackfillForWidenedAccess`) with the grant left as it is, and
+    /// with no usable anchor to carry on: both anchors and the recent-window stream go and the backfill reopens.
     /// Re-sending what the server already has is a no-op there (`ON CONFLICT
     /// DO NOTHING` on UUID). For the recent-window stream only its own anchor
     /// goes; the next recent pass re-reads its window.

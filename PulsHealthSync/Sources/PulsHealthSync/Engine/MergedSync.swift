@@ -48,11 +48,18 @@ extension HealthSyncEngine {
 
     /// The recent-window pass (`RecentSampleWindow`) over types the caller
     /// holds, ahead of their sweep. Only types still backfilling take part, so
-    /// on a settled install this costs nothing; an engine built with
-    /// `recentWindowFirst: false` skips it entirely.
+    /// on a settled install this costs nothing. An engine built with
+    /// `recentWindowFirst: false` sends only a stream that carries on from an
+    /// anchor (`restartBackfillForWidenedAccess`): its history goes again
+    /// anyway, and an export's throwaway state never has one.
     func sendRecentWindows(_ claimed: [String], reason: SyncReason) async {
-        guard recentWindowFirst, !claimed.isEmpty, !Task.isCancelled else { return }
-        await runMergedSync(claimed, reason: reason, pass: .recent)
+        var ids = claimed
+        if !recentWindowFirst {
+            ids = []
+            for id in claimed where await store.state(for: id).recentAnchorData != nil { ids.append(id) }
+        }
+        guard !ids.isEmpty, !Task.isCancelled else { return }
+        await runMergedSync(ids, reason: reason, pass: .recent)
     }
 
     // MARK: - One run
@@ -105,10 +112,13 @@ extension HealthSyncEngine {
                       let windowStart = state.recentWindowStart
                         ?? RecentSampleWindow.start(syncingFrom: config.startDate, now: now)
                 else { continue }
-                starts[id] = windowStart
+                starts[id] = max(windowStart, config.startDate)
             }
-            cursors[id] = await storedAnchor(
+            let cursor = await storedAnchor(
                 pass == .main ? state.anchorData : state.recentAnchorData, of: id, pass: pass)
+            // A stream over the whole range that lost its anchor is the sweep.
+            if pass == .recent, cursor == nil, starts[id] == config.startDate { continue }
+            cursors[id] = cursor
             let isBackfill = !state.backfillComplete
             activities[id] = isBackfill ? .backfilling : .syncing
             pending.append(id)
@@ -617,6 +627,7 @@ extension HealthSyncEngine {
                         duration: duration
                     )
                 }
+                noteUploaded(page.samples.count, of: page.identifier)
                 await reportWakeBatch(
                     type: page.identifier, samples: page.samples.count,
                     deletions: page.deletions.count, bytes: share)

@@ -87,8 +87,10 @@ targets:
         # needs no edit here.
         BGTaskSchedulerPermittedIdentifiers:
           - $(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup
+          - $(PRODUCT_BUNDLE_IDENTIFIER).healthsync.refresh
           - $(PRODUCT_BUNDLE_IDENTIFIER).backfill.*
         UIBackgroundModes:
+          - fetch
           - processing
         ITSAppUsesNonExemptEncryption: false
         # iPad multitasking requires all four orientations (or
@@ -208,7 +210,10 @@ targets:
               - pulsshare
         BGTaskSchedulerPermittedIdentifiers:
           - $(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup
+          - $(PRODUCT_BUNDLE_IDENTIFIER).healthsync.refresh
+          - $(PRODUCT_BUNDLE_IDENTIFIER).backfill.*
         UIBackgroundModes:
+          - fetch
           - processing
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations~ipad:

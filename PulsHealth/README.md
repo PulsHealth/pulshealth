@@ -159,8 +159,9 @@ Key settings (`project.yml`, `Info.plist`, `PulsHealth.entitlements`):
   template works as-is. Forks distributing their own build must also change
   `bundleIdPrefix` in `project.yml` and must not ship under the PulsHealth name
   (see `TRADEMARK.md` at the repo root).
-- `UIBackgroundModes: processing`; the permitted BG task IDs are
-  `$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup` and the
+- `UIBackgroundModes: fetch, processing`, in both apps; the permitted BG task
+  IDs are `$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup`,
+  `$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.refresh` and the
   `$(PRODUCT_BUNDLE_IDENTIFIER).backfill.*` wildcard, which covers the iOS 26
   continued-processing task `….backfill.run`. `BackgroundSyncScheduler`
   derives the same strings from `Bundle.main.bundleIdentifier`, so a fork with
@@ -751,7 +752,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   session (`AppModel.declinedTypes`).
 - Live logs from a Mac: `log stream --predicate 'subsystem == "com.pulsHealth.healthsync"'`.
 - **Wake telemetry.** Every entry point that gives the engine execution time
-  (observer delivery, the catch-up `BGProcessingTask`, the iOS 26
+  (observer delivery, the hourly-at-most `BGAppRefreshTask`, the catch-up
+  `BGProcessingTask`, the iOS 26
   continued-processing backfill, foregrounding, manual sync) opens a *wake*.
   The library's `WakeLog` (separate from the fast-rolling event log) keeps one
   durable record per wake — trigger, start/end, duration, inter-wake gap, work

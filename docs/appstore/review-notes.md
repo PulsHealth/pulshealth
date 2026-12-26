@@ -120,7 +120,7 @@ If data stops arriving, the app can show a local notification (Settings > Remind
 
 BACKGROUND MODES
 
-"processing" and HealthKit background delivery upload new samples.
+"fetch", "processing" and HealthKit background delivery upload new samples.
 
 Source (Apache-2.0): https://github.com/PulsHealth/pulshealth
 Privacy policy: https://pulshealth.com/privacy

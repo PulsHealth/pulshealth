@@ -61,6 +61,16 @@ public actor HealthSyncEngine {
     // Internal so isolated-session tests can exercise the complete GET lifetime.
     var apiClient: ServerAPIClient?
     private var observerQuery: HKObserverQuery?
+    /// The observer query ended with an error. HealthKit delivers nothing
+    /// more to it, so the next full sync registers a new one.
+    private var observerFailed = false
+    /// Workouts acknowledged since launch, on either stream: how a run learns
+    /// that it sent one whose route and streams are owed.
+    private var workoutsUploaded = 0
+    /// Aggregate series waiting to share an upload (`AggregateUploads.swift`).
+    let aggregateUploads = AggregateUploads()
+    /// A look at HealthKit while the device reports itself locked, and when.
+    private var lockedProbe: (readable: Bool, at: ContinuousClock.Instant)?
     /// Types (and "agg:<uuid>" aggregate-config keys) with a sync currently
     /// running (prevents overlapping runs per type/config).
     var activeSyncs: Set<String> = []
@@ -301,9 +311,40 @@ public actor HealthSyncEngine {
     /// Whether HealthKit can be read right now. False means the device is
     /// locked: every query would fail with `errorDatabaseInaccessible`, so
     /// callers should skip rather than burn a wake on ~80 doomed queries.
+    ///
+    /// The protected-data flag turns false seconds after the screen locks, but
+    /// Health data stays readable for ten minutes. So a false flag is checked
+    /// with one small query, whose answer stands for a few seconds because
+    /// each aggregate of a run asks.
     public func isHealthDataAccessible() async -> Bool {
         if let protectedDataOverride { return protectedDataOverride }
-        return await ProtectedData.isAvailable
+        if await ProtectedData.isAvailable {
+            lockedProbe = nil
+            return true
+        }
+        if let lockedProbe, ContinuousClock.now - lockedProbe.at < .seconds(5) { return lockedProbe.readable }
+        let types = await store.configuration.observedTypeIdentifiers.sorted()
+            .compactMap { HealthTypeCatalog.descriptor(for: $0)?.sampleType }
+        guard let type = types.first else { return false }
+        let readable = await ProtectedData.canRead(type, in: healthStore)
+        lockedProbe = (readable, .now)
+        return readable
+    }
+
+    /// Called beside every acknowledged page.
+    func noteUploaded(_ samples: Int, of identifier: String) {
+        if identifier == HealthTypeCatalog.workoutIdentifier { workoutsUploaded += samples }
+    }
+
+    /// Records, on disk, that the routes and streams of workouts sent since
+    /// `before` are owed: a later run then still sends them.
+    private func noteWorkoutsArrived(since before: Int) async {
+        guard workoutsUploaded > before else { return }
+        for kind in await store.configuration.workoutEnrichmentKinds {
+            await store.noteWorkoutsArrived(kind)
+        }
+        // Past the debounce, which a suspended app never reaches.
+        await store.persistNow()
     }
 
     private func buildTransport(from config: SyncConfiguration) {
@@ -689,6 +730,7 @@ public actor HealthSyncEngine {
                 "Device locked — HealthKit is unreadable; skipping \(reason.rawValue) sync of \(sampleIDs.count) types")
             return
         }
+        if observerFailed { await startObserving() }
         // Before anything is claimed: a type whose Health access widened is
         // re-swept, which resets its anchor, and a type this run holds could
         // not be. Rate-limited — the app asks on every foreground itself.
@@ -727,7 +769,9 @@ public actor HealthSyncEngine {
             await syncRecentAggregates(reason: reason)          // phase 2
         }
         if reason == .incremental {                             // phase 3 (workouts: basic only)
+            let workoutsBefore = workoutsUploaded
             await syncTypes(sampleIDs, reason: reason)
+            await noteWorkoutsArrived(since: workoutsBefore)
         } else {
             sweepStarted = true
             await sweep(claimed, reason: reason)
@@ -735,6 +779,13 @@ public actor HealthSyncEngine {
         // Background time ran out: stop here rather than start phases that
         // would only read HealthKit after the assertion is gone.
         guard !Task.isCancelled else { return }
+        // An app that is open for half a minute can spend all of it on the
+        // aggregates, and phases 5 and 6 never ran: a ride stayed without its
+        // route. So the workouts those phases still owe go first. Not in a
+        // backfill, whose export or first copy must send each route once.
+        if reason == .incremental {
+            await syncRecentWorkoutEnrichment()
+        }
         if hasAggregates {
             await syncAllAggregates(reason: reason)             // phase 4
         }
@@ -1051,6 +1102,7 @@ public actor HealthSyncEngine {
                     latency: latency,
                     receipt: uploadResult.receipt
                 )
+                noteUploaded(page.samples.count, of: identifier)
                 await reportWakeBatch(
                     type: identifier, samples: page.samples.count,
                     deletions: page.deletions.count, bytes: uploadResult.bytesSent)
@@ -1561,7 +1613,7 @@ public actor HealthSyncEngine {
             let updated = (updatedTypes ?? Set(typeMap.keys)).compactMap { typeMap[$0] }
             Task {
                 if let error {
-                    await self.eventLog.log(.error, "Observer error: \(error)")
+                    await self.observerDidFail(error)
                     completion.finish()
                     return
                 }
@@ -1586,6 +1638,11 @@ public actor HealthSyncEngine {
                 await eventLog.log(.warn, type: identifier, "Background delivery unavailable: \(error) — foreground observation only")
             }
         }
+    }
+
+    private func observerDidFail(_ error: any Error) async {
+        observerFailed = observerQuery != nil
+        await eventLog.log(.error, "Observer error: \(error) — registering again on the next sync")
     }
 
     /// Add one observer delivery to the current burst, arming the flush if this
@@ -1708,7 +1765,7 @@ public actor HealthSyncEngine {
         await WakeScope.$current.withValue(wake) {
             // One merged pass over the raw types, so a burst touching many types
             // produces a couple of full uploads rather than one tiny upload each.
-            let workoutsBefore = await store.state(for: HealthTypeCatalog.workoutIdentifier).totalSamplesExported
+            let workoutsBefore = workoutsUploaded
             await syncTypesMerged(rawTypes, reason: .incremental)
             // Types another run holds — a backfill, or one an earlier wake left
             // behind — were only marked for that run to repeat. Stay for it,
@@ -1717,28 +1774,16 @@ public actor HealthSyncEngine {
             await waitForRelease(of: Set(rawTypes), upTo: Self.observerWaitLimit)
             // Durable before anything else can use up the wake's time: a later
             // wake then still sends these workouts' routes and streams.
-            if rawTypes.contains(HealthTypeCatalog.workoutIdentifier),
-               await store.state(for: HealthTypeCatalog.workoutIdentifier).totalSamplesExported > workoutsBefore {
-                for kind in await store.configuration.workoutEnrichmentKinds {
-                    await store.noteWorkoutsArrived(kind)
-                }
-                // Past the debounce, which a suspended app never reaches.
-                await store.persistNow()
-            }
+            await noteWorkoutsArrived(since: workoutsBefore)
             // Ahead of the daily totals, which can take the rest of the wake's
             // time and are recomputed on later wakes. Bounded to two days of
             // workouts, and does nothing unless one arrived recently.
             await syncRecentWorkoutEnrichmentIfDue()
+            // One small upload, at most hourly, so it goes before the totals too.
+            await refreshActivitySummaryIfStale()
             // Aggregate-only types are observed too and must not get a
             // raw-sample sync, only their aggregate recomputes.
-            await withTaskGroup(of: Void.self) { group in
-                for identifier in sorted {
-                    group.addTask {
-                        await self.syncAggregates(forType: identifier, reason: .incremental)
-                    }
-                }
-            }
-            await refreshActivitySummaryIfStale()
+            await syncAggregates(forTypes: types)
         }
         // Past the debounce: iOS may suspend the app the moment this returns.
         await store.persistNow()
@@ -1746,6 +1791,7 @@ public actor HealthSyncEngine {
     }
 
     public func stopObserving() {
+        observerFailed = false
         observerFlushTask?.cancel()
         observerFlushTask = nil
         // Releasing these is not optional: HealthKit counts an unacknowledged

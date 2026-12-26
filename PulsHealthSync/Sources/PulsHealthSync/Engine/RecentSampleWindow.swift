@@ -18,14 +18,21 @@ import Foundation
 /// server ignores the repeats. Once the backfill completes the stream is
 /// dropped and the type's own anchor carries everything.
 ///
-/// The stream's anchor is never used for the sweep, nor the sweep's for the
-/// stream: an anchor read under a date-bounded predicate would skip every
+/// A type whose Health access widened starts over the same way, but its old
+/// anchor becomes the stream's (`restartBackfillForWidenedAccess`): the server
+/// has what came before it, so the stream sends only what is new.
+///
+/// The stream's anchor is never used for the sweep: an anchor read under a date-bounded predicate would skip every
 /// older sample if it stood in for the type's own (see CLAUDE.md, the
 /// aggregate priority window — this is its raw twin).
 enum RecentSampleWindow {
     /// A month, the same reach as the aggregate priority window, so the
     /// viewer's daily charts have one when the first minute is over.
     static let span: TimeInterval = AggregateSchedule.priorityWindowSpan
+
+    /// The window start of a stream that carries on from an anchor the type
+    /// had: everything since that anchor, whatever its date.
+    static let wholeRange = Date(timeIntervalSince1970: 0)
 
     /// Where a type's recent stream begins, or nil when the sync range is too
     /// short for one to be worth it: under two windows long, the stream would

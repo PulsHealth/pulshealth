@@ -52,25 +52,31 @@ public struct BackgroundTaskScheduleStatus: Codable, Sendable, Equatable {
     public init() {}
 }
 
-/// Schedules a periodic BGProcessingTask as a safety net behind HealthKit's
-/// background delivery: if observer wake-ups are missed (force-quit, Low Power
-/// Mode, delivery throttling), the processing task catches the backlog up.
+/// Schedules two periodic tasks behind HealthKit's background delivery, for
+/// wake-ups that are missed (Low Power Mode, delivery throttling). The
+/// `BGAppRefreshTask` is short and comes when iOS expects the person to use the
+/// app, so usually while Health is readable. The `BGProcessingTask` has more
+/// time, but comes while the device is idle, which often means locked.
 ///
 /// Requires in the app target:
-///  - "Background Modes" capability with "Background processing"
+///  - "Background Modes" capability with "Background processing" and
+///    "Background fetch"
 ///  - Info.plist `BGTaskSchedulerPermittedIdentifiers` containing
-///    `catchupTaskIdentifier` and the `backfillPermittedIdentifier` wildcard
+///    `catchupTaskIdentifier`, `refreshTaskIdentifier` and the
+///    `backfillPermittedIdentifier` wildcard
 ///  - `register()` called before app launch finishes.
 ///
 /// Task identifiers derive from the app's bundle identifier
-/// (`<bundle id>.healthsync.catchup`, `<bundle id>.backfill.run`) so a fork
-/// that ships under its own bundle ID needs no code change — its Info.plist
-/// lists `$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup` and
-/// `$(PRODUCT_BUNDLE_IDENTIFIER).backfill.*`. Pass explicit identifiers to
+/// (`<bundle id>.healthsync.catchup`, `<bundle id>.healthsync.refresh`,
+/// `<bundle id>.backfill.run`) so a fork that ships under its own bundle ID
+/// needs no code change — its Info.plist lists the first two after
+/// `$(PRODUCT_BUNDLE_IDENTIFIER)` and `$(PRODUCT_BUNDLE_IDENTIFIER).backfill.*`. Pass explicit identifiers to
 /// override the derivation.
 public final class BackgroundSyncScheduler: Sendable {
     /// Identifier of the periodic catch-up `BGProcessingTask`.
     public let catchupTaskIdentifier: String
+    /// Identifier of the regular short `BGAppRefreshTask`.
+    public let refreshTaskIdentifier: String
     /// Identifier the iOS 26 continued-processing backfill registers and submits.
     public let backfillTaskIdentifier: String
 
@@ -93,6 +99,10 @@ public final class BackgroundSyncScheduler: Sendable {
         return "\(bundleIdentifier).healthsync.catchup"
     }
 
+    public static func refreshTaskIdentifier(bundleIdentifier: String?) -> String {
+        "\(bundleIdentifier.flatMap { $0.isEmpty ? nil : $0 } ?? fallbackBundleIdentifier).healthsync.refresh"
+    }
+
     /// iOS 26 continued-processing identifiers must be `<bundle id>.<context>.*`;
     /// the wildcard goes in `BGTaskSchedulerPermittedIdentifiers`.
     public static func continuedBackfillPermittedIdentifier(bundleIdentifier: String) -> String {
@@ -107,6 +117,9 @@ public final class BackgroundSyncScheduler: Sendable {
     public static var defaultCatchupTaskIdentifier: String {
         catchupTaskIdentifier(bundleIdentifier: Bundle.main.bundleIdentifier)
     }
+    public static var defaultRefreshTaskIdentifier: String {
+        refreshTaskIdentifier(bundleIdentifier: Bundle.main.bundleIdentifier)
+    }
     public static var defaultBackfillTaskIdentifier: String {
         continuedBackfillRegistrationIdentifier(
             bundleIdentifier: Bundle.main.bundleIdentifier ?? fallbackBundleIdentifier)
@@ -117,25 +130,37 @@ public final class BackgroundSyncScheduler: Sendable {
     }
 
     private let engine: HealthSyncEngine
-    private let alsoCatchUp: @Sendable () async -> Void
-    /// Whose history the continued backfill sends (`startContinuedBackfill`).
-    private let backfillEngine: OSAllocatedUnfairLock<HealthSyncEngine>
+    private let alsoCatchUp: @Sendable (WakeTrigger) async -> Void
+    /// What the submitted continued-processing task is to run. iOS runs one
+    /// at a time.
+    private struct ContinuedRun: Sendable {
+        let id = UUID()
+        let engine: HealthSyncEngine
+        let work: @Sendable () async -> Void
+        /// Called once: with true when the task ended, with false when iOS
+        /// never started it.
+        var ended: @Sendable (Bool) -> Void = { _ in }
+        var hasStarted = false
+    }
+    private let continuedRun = OSAllocatedUnfairLock<ContinuedRun?>(initialState: nil)
     private let logger = Logger(subsystem: PulsLog.subsystem, category: "background")
     private let statusLock = NSLock()
     private static let statusDefaultsKey = "PulsHealthSync.backgroundTaskScheduleStatus"
 
-    /// - Parameter alsoCatchUp: what else a catch-up wake does, after `engine`'s
-    ///   own sync and even while the iPhone is locked. Cancelled with the wake.
+    /// - Parameter alsoCatchUp: what else a wake does, even while the iPhone is
+    ///   locked: after `engine`'s own sync in a catch-up, beside it in a
+    ///   refresh. Told which of the two it is, and cancelled with the wake.
     public init(
         engine: HealthSyncEngine,
         catchupTaskIdentifier: String = BackgroundSyncScheduler.defaultCatchupTaskIdentifier,
+        refreshTaskIdentifier: String = BackgroundSyncScheduler.defaultRefreshTaskIdentifier,
         backfillTaskIdentifier: String = BackgroundSyncScheduler.defaultBackfillTaskIdentifier,
-        alsoCatchUp: @escaping @Sendable () async -> Void = {}
+        alsoCatchUp: @escaping @Sendable (WakeTrigger) async -> Void = { _ in }
     ) {
         self.engine = engine
-        self.backfillEngine = OSAllocatedUnfairLock(initialState: engine)
         self.alsoCatchUp = alsoCatchUp
         self.catchupTaskIdentifier = catchupTaskIdentifier
+        self.refreshTaskIdentifier = refreshTaskIdentifier
         self.backfillTaskIdentifier = backfillTaskIdentifier
     }
 
@@ -145,19 +170,44 @@ public final class BackgroundSyncScheduler: Sendable {
             forTaskWithIdentifier: catchupTaskIdentifier, using: nil
         ) { [self] task in
             guard let task = task as? BGProcessingTask else { return }
-            handle(task)
+            updateScheduleStatus {
+                $0.lastLaunchedAt = Date()
+                $0.isPending = false
+                $0.pendingEarliestBeginDate = nil
+            }
+            scheduleNext()
+            handle(task, trigger: .backgroundProcessing)
+        }
+        BGTaskScheduler.shared.register(
+            forTaskWithIdentifier: refreshTaskIdentifier, using: nil
+        ) { [self] task in
+            guard let task = task as? BGAppRefreshTask else { return }
+            scheduleRefresh()
+            handle(task, trigger: .backgroundRefresh)
         }
     }
 
-    /// Ensure one catch-up request is pending without replacing an existing
-    /// request and pushing its earliest begin date farther into the future.
+    /// Asks for the next short refresh. iOS decides when, from how the app is
+    /// used; an hour is how often a steady stream of readings is worth it.
+    private func scheduleRefresh(earliestIn interval: TimeInterval = 3600) {
+        let request = BGAppRefreshTaskRequest(identifier: refreshTaskIdentifier)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: interval)
+        do { try BGTaskScheduler.shared.submit(request) } catch {
+            // Common in Simulator / when Background App Refresh is off.
+            logger.warning("Could not schedule refresh task: \(error)")
+        }
+    }
+
+    /// Ensure that a refresh and a catch-up request are pending, without
+    /// replacing one and pushing its earliest begin date into the future.
     public func ensureScheduled(earliestIn interval: TimeInterval = 4 * 3600) async {
-        let pendingDate: Date? = await withCheckedContinuation { continuation in
+        let (pendingDate, isRefreshPending): (Date?, Bool) = await withCheckedContinuation { continuation in
             BGTaskScheduler.shared.getPendingTaskRequests { requests in
                 let date = requests.first(where: { $0.identifier == self.catchupTaskIdentifier })?.earliestBeginDate
-                continuation.resume(returning: date)
+                continuation.resume(returning: (date, requests.contains { $0.identifier == self.refreshTaskIdentifier }))
             }
         }
+        if !isRefreshPending { scheduleRefresh() }
         updateScheduleStatus {
             $0.lastPendingCheckAt = Date()
             $0.isPending = pendingDate != nil
@@ -201,20 +251,18 @@ public final class BackgroundSyncScheduler: Sendable {
 
     /// BGTask isn't Sendable, but `setTaskCompleted` is safe from any thread.
     private struct TaskBox: @unchecked Sendable {
-        let task: BGProcessingTask
+        let task: BGTask
     }
 
-    private func handle(_ task: BGProcessingTask) {
-        updateScheduleStatus {
-            $0.lastLaunchedAt = Date()
-            $0.isPending = false
-            $0.pendingEarliestBeginDate = nil
-        }
-        scheduleNext()
+    /// The diagnostic status follows the catch-up task alone; both leave a
+    /// wake record.
+    private func handle(_ task: BGTask, trigger: WakeTrigger) {
+        let isRefresh = trigger == .backgroundRefresh
+        let detail = isRefresh ? "refresh" : "catch-up sync"
         let box = TaskBox(task: task)
         let completionGate = BackgroundTaskCompletionGate()
         // Built synchronously so the expiration handler can finish the same wake.
-        let wake = WakeContext(trigger: .backgroundProcessing)
+        let wake = WakeContext(trigger: trigger)
         let syncWork = Task { [engine, alsoCatchUp] in
             // iOS schedules processing tasks when the device is idle, which in
             // practice means overnight while it is locked — and HealthKit is
@@ -223,16 +271,19 @@ public final class BackgroundSyncScheduler: Sendable {
             // were completely empty. Check once instead of discovering it ~80
             // failed queries later.
             let accessible = await engine.isHealthDataAccessible()
+            // A refresh has half a minute for everyone, so the rest starts now.
+            async let others: Void = { if isRefresh { await alsoCatchUp(trigger) } }()
             if accessible {
-                await engine.registerWake(wake, detail: "catch-up sync")
+                await engine.registerWake(wake, detail: detail)
                 await WakeScope.$current.withValue(wake) {
                     await engine.syncAllEnabled(reason: .incremental)
                 }
             } else {
-                await engine.registerWake(wake, detail: "catch-up sync — device locked, skipped")
+                await engine.registerWake(wake, detail: "\(detail) — device locked, skipped")
             }
             await engine.store.persistNow()
-            if !Task.isCancelled { await alsoCatchUp() }
+            await others
+            if !isRefresh, !Task.isCancelled { await alsoCatchUp(trigger) }
             let outcome: WakeRecord.Outcome = accessible ? .completed : .skippedLocked
             // Final arbitration happens after required persistence. Claim and
             // system completion share one locked, non-suspending operation.
@@ -242,9 +293,11 @@ public final class BackgroundSyncScheduler: Sendable {
                 // scheduling opportunities for something that was never our fault.
                 box.task.setTaskCompleted(success: true)
             }) else { return }
-            self.updateScheduleStatus {
-                $0.lastCompletedAt = Date()
-                $0.lastOutcome = outcome.rawValue
+            if !isRefresh {
+                self.updateScheduleStatus {
+                    $0.lastCompletedAt = Date()
+                    $0.lastOutcome = outcome.rawValue
+                }
             }
             // Telemetry is best-effort after the system task is safely released.
             Task { await engine.finishWake(wake, outcome: outcome) }
@@ -256,9 +309,11 @@ public final class BackgroundSyncScheduler: Sendable {
                 // stuck in a cancellation-insensitive HealthKit/network await.
                 box.task.setTaskCompleted(success: false)
             }) else { return }
-            self.updateScheduleStatus {
-                $0.lastCompletedAt = Date()
-                $0.lastOutcome = WakeRecord.Outcome.expired.rawValue
+            if !isRefresh {
+                self.updateScheduleStatus {
+                    $0.lastCompletedAt = Date()
+                    $0.lastOutcome = WakeRecord.Outcome.expired.rawValue
+                }
             }
             Task {
                 await engine.finishWake(wake, outcome: .expired)
@@ -310,25 +365,61 @@ public final class BackgroundSyncScheduler: Sendable {
     @available(iOS 26.0, *)
     public func startContinuedBackfill(engine: HealthSyncEngine? = nil) -> Bool {
         let target = engine ?? self.engine
-        backfillEngine.withLock { $0 = target }
+        return submit(ContinuedRun(engine: target, work: { await target.syncAllEnabled(reason: .backfill) }), within: .seconds(120))
+    }
+
+    /// Runs `work`, which syncs with `engine`, as the continued-processing
+    /// task, and returns once it ended or ran out of time. False, with nothing
+    /// run, when iOS gives no such task now: the caller then does the work
+    /// itself.
+    @available(iOS 26.0, *)
+    public func runContinued(engine: HealthSyncEngine, _ work: @escaping @Sendable () async -> Void) async -> Bool {
+        await withCheckedContinuation { continuation in
+            let run = ContinuedRun(engine: engine, work: work, ended: { continuation.resume(returning: $0) })
+            if !submit(run, within: .seconds(20)) { continuation.resume(returning: false) }
+        }
+    }
+
+    /// False when another run has the task, or iOS refuses it. One that iOS
+    /// accepted and does not start `within` that time is taken back.
+    @available(iOS 26.0, *)
+    private func submit(_ run: ContinuedRun, within limit: Duration) -> Bool {
+        let isFree = continuedRun.withLock { current in
+            guard current == nil else { return false }
+            current = run
+            return true
+        }
+        guard isFree else { return false }
         let request = BGContinuedProcessingTaskRequest(
             identifier: backfillTaskIdentifier,
             title: "Syncing health history",
-            subtitle: "Uploading to your server"
+            subtitle: "Uploading"
         )
         // .fail (not .queue): the user just tapped the button, so if the system
         // can't run it now we want to fall back to an in-app sync immediately.
         request.strategy = .fail
         do {
             try BGTaskScheduler.shared.submit(request)
+            Task {
+                try? await Task.sleep(for: limit)
+                let dropped = self.continuedRun.withLock { current -> ContinuedRun? in
+                    guard let waiting = current, waiting.id == run.id, !waiting.hasStarted else { return nil }
+                    current = nil
+                    return waiting
+                }
+                guard let dropped else { return }
+                BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: self.backfillTaskIdentifier)
+                dropped.ended(false)
+            }
             return true
         } catch {
+            continuedRun.withLock { $0 = nil }
             logger.warning("Continued-processing backfill unavailable: \(error)")
             return false
         }
     }
 
-    /// Runs the continued backfill (`syncAllEnabled(.backfill)`) under `wake`,
+    /// Runs the continued backfill (`ContinuedRun.work`) under `wake`,
     /// stopping it early once HealthKit reports its database locked and the
     /// device confirms protected data is unavailable: from then on every
     /// remaining type would fail the same way, one query and one warning each.
@@ -339,16 +430,16 @@ public final class BackgroundSyncScheduler: Sendable {
     /// Not on the protected-data flag alone: it turns false seconds after the
     /// screen locks, while HealthKit's store stays readable for minutes
     /// longer, and a backfill the person started should use that time.
-    private static func backfillStoppingWhenLocked(engine: HealthSyncEngine, wake: WakeContext) async -> Bool {
+    private static func backfillStoppingWhenLocked(
+        engine: HealthSyncEngine, wake: WakeContext, work: @escaping @Sendable () async -> Void
+    ) async -> Bool {
         // Subscribed before the sweep starts, so no signal is missed. Every
         // pass that meets `errorDatabaseInaccessible` treats it per type as a
         // non-failure (idle, anchor untouched) and fires this.
         let lockedSignals = await engine.healthDatabaseLockedSignals()
         return await withTaskGroup(of: Bool.self, returning: Bool.self) { group in
             group.addTask {
-                await WakeScope.$current.withValue(wake) {
-                    await engine.syncAllEnabled(reason: .backfill)
-                }
+                await WakeScope.$current.withValue(wake) { await work() }
                 return false
             }
             group.addTask {
@@ -374,6 +465,18 @@ public final class BackgroundSyncScheduler: Sendable {
 
     @available(iOS 26.0, *)
     private func handleContinuedBackfill(_ task: BGContinuedProcessingTask) {
+        // Nothing when it was taken back before iOS started it.
+        guard let run = continuedRun.withLock({ current -> ContinuedRun? in
+            current?.hasStarted = true
+            return current
+        }) else {
+            task.setTaskCompleted(success: true)
+            return
+        }
+        let release: @Sendable () -> Void = { [continuedRun] in
+            continuedRun.withLock { $0 = nil }
+            run.ended(true)
+        }
         let box = ContinuedTaskBox(task: task)
         let completionGate = BackgroundTaskCompletionGate()
         // The scheduler force-expires tasks whose progress stalls, so report
@@ -381,7 +484,7 @@ public final class BackgroundSyncScheduler: Sendable {
         task.progress.totalUnitCount = 1
         // Built synchronously so the expiration handler can finish the same wake.
         let wake = WakeContext(trigger: .backgroundContinued)
-        let engine = backfillEngine.withLock { $0 }
+        let engine = run.engine
 
         // Keep the handle outside `syncWork`: expiration must be able to cancel
         // the ticker even when the sync is stuck in a cancellation-insensitive
@@ -418,7 +521,8 @@ public final class BackgroundSyncScheduler: Sendable {
             let outcome: WakeRecord.Outcome
             if await engine.isHealthDataAccessible() {
                 await engine.registerWake(wake, detail: "continued-processing backfill")
-                let lockedMidRun = await BackgroundSyncScheduler.backfillStoppingWhenLocked(engine: engine, wake: wake)
+                let lockedMidRun = await BackgroundSyncScheduler.backfillStoppingWhenLocked(
+                    engine: engine, wake: wake, work: run.work)
                 if lockedMidRun {
                     await engine.eventLog.log(
                         .info, "Continued-processing backfill stopped: the device locked and HealthKit became unreadable — the rest resumes on the next unlocked run")
@@ -437,6 +541,7 @@ public final class BackgroundSyncScheduler: Sendable {
                 box.task.progress.completedUnitCount = box.task.progress.totalUnitCount
                 box.task.setTaskCompleted(success: true)
             }) else { return }
+            release()
             Task { await engine.finishWake(wake, outcome: outcome) }
         }
         task.expirationHandler = {
@@ -447,6 +552,7 @@ public final class BackgroundSyncScheduler: Sendable {
                 // BGProcessingTask: sync cancellation may not be observed.
                 box.task.setTaskCompleted(success: false)
             }) else { return }
+            release()
             Task {
                 await engine.eventLog.log(.warn, "Continued-processing backfill expired — persisting progress for app resume")
                 await engine.finishWake(wake, outcome: .expired)

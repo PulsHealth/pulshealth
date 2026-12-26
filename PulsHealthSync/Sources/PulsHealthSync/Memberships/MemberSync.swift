@@ -27,6 +27,8 @@ public actor MemberSync {
     static let checkInInterval: TimeInterval = 600
     /// Before an upload, PulsHealth is asked this often whether to go on.
     static let askInterval: TimeInterval = 60
+    /// An upload waits this long for the answer. A wake has half a minute.
+    static let askTimeout: TimeInterval = 5
 
     public private(set) var record: MemberRecord
     private let directory: URL
@@ -196,8 +198,9 @@ public actor MemberSync {
     }
 
     /// Sends what is new, then checks in. The first time that is everything
-    /// since the date the invitation names.
-    public func sync() async {
+    /// since the date the invitation names. `trigger` is what gave the app the
+    /// time; a caller with a wake of its own runs this inside it.
+    public func sync(trigger: WakeTrigger = .foreground) async {
         guard !isSyncing else { return }
         isSyncing = true
         defer { isSyncing = false }
@@ -214,12 +217,27 @@ public actor MemberSync {
             await checkIn()
             return
         }
-        await engine.syncAllEnabled(reason: record.hasCaughtUp ? .incremental : .backfill)
+        let reason: SyncReason = record.hasCaughtUp ? .incremental : .backfill
+        if WakeScope.current == nil {
+            let wake = await engine.beginWake(trigger, detail: "sharing")
+            await WakeScope.$current.withValue(wake) { await engine.syncAllEnabled(reason: reason) }
+            await engine.finishWake(wake, outcome: Task.isCancelled ? .expired : .completed)
+        } else {
+            await engine.syncAllEnabled(reason: reason)
+        }
         await engine.store.persistNow()
         guard !Task.isCancelled else { return }
         let isComplete = await hasNothingLeft(engine)
         if isComplete { update { $0.hasCaughtUp = true } }
         await checkIn(asksHealth: true, finished: isComplete && record.invitation.isOnce)
+    }
+
+    /// The engine of a first copy that is still to be sent, for the long
+    /// background time iOS 26 gives one (`BackgroundSyncScheduler.runContinued`).
+    public func engineForFirstCopy() async -> HealthSyncEngine? {
+        guard !record.hasCaughtUp, record.isSending(), record.serverError == nil else { return nil }
+        await start()
+        return engine
     }
 
     private func hasNothingLeft(_ engine: HealthSyncEngine) async -> Bool {
@@ -274,7 +292,7 @@ public actor MemberSync {
         isCheckingIn = true
         lastAsked = Date()
         do {
-            await take(try await client.connection(token: token, timeout: 10))
+            await take(try await client.connection(token: token, timeout: Self.askTimeout))
             await refreshInbox(token: token)
         } catch { await take(error) }
         isCheckingIn = false
