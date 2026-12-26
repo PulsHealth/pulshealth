@@ -712,9 +712,9 @@ final class ServerModel: Identifiable {
 
     /// The periodic catch-up, for every server but the first, which the
     /// scheduler runs itself. Cancelled when iOS takes the time back.
-    func catchUpInBackground() async {
+    func catchUpInBackground(_ trigger: WakeTrigger) async {
         guard configured, await engine.isHealthDataAccessible() else { return }
-        let wake = await engine.beginWake(.backgroundProcessing, detail: "catch-up sync")
+        let wake = await engine.beginWake(trigger, detail: trigger == .backgroundRefresh ? "refresh" : "catch-up sync")
         await WakeScope.$current.withValue(wake) { await engine.syncAllEnabled(reason: .incremental) }
         await engine.store.persistNow()
         await engine.finishWake(wake, outcome: Task.isCancelled ? .expired : .completed)

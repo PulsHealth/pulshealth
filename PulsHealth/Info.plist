@@ -5,6 +5,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.catchup</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).healthsync.refresh</string>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).backfill.*</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
@@ -55,6 +56,7 @@
 	<string>PulsHealth connects to the server you set up, which may be on your local network.</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>fetch</string>
 		<string>processing</string>
 	</array>
 	<key>UILaunchScreen</key>

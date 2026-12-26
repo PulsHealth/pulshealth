@@ -405,6 +405,35 @@ private struct Phone {
         #expect(record.sent[dailySteps] == later)
     }
 
+    /// A pass for recent workouts sends the newest first.
+    @Test func routesCountOnceInEitherOrder() {
+        var record = record([workouts, "routes"])
+        func route(_ workout: UUID, _ hour: Int) -> RoutePayload {
+            RoutePayload(workoutUUID: workout, points: [
+                RoutePoint(t: now.addingTimeInterval(Double(hour) * 3_600), lat: 1, lon: 2),
+                RoutePoint(t: now.addingTimeInterval(Double(hour) * 3_600 + 600), lat: 1, lon: 2),
+            ])
+        }
+        let (morning, evening) = (UUID(), UUID())
+        record.count(batch(routes: [route(evening, 10)]), bytes: 10)
+        record.count(batch(routes: [route(morning, 1)]), bytes: 10)
+        #expect(record.counts["routes"]?.records == 2)
+        record.count(batch(routes: [route(morning, 1), route(evening, 10)]), bytes: 10)
+        #expect(record.counts["routes"]?.records == 2)
+
+        // More than are remembered: the oldest are over, not new again.
+        let more = (0..<MemberRecord.routesKept).map { route(UUID(), 20 + $0) }
+        record.count(batch(routes: more), bytes: 10)
+        record.count(batch(routes: [route(morning, 1), route(evening, 10)] + more), bytes: 10)
+        #expect(record.counts["routes"]?.records == 2 + more.count)
+
+        // Counted by an earlier build, which kept only up to when.
+        var older = self.record([workouts, "routes"])
+        older.countedThrough = ["routes": now.addingTimeInterval(5 * 3_600)]
+        older.count(batch(routes: [route(morning, 1), route(evening, 10)]), bytes: 10)
+        #expect(older.counts["routes"]?.records == 1)
+    }
+
     @Test func aDayAfterTheEndNothingGoesOut() {
         var record = record([weight])
         record.connection.endsAt = now

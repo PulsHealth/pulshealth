@@ -230,21 +230,34 @@ extension HealthSyncEngine {
         await fanOutAggregates(pending, reason: reason, pass: .priority)
     }
 
+    /// The enabled aggregate configs of `types`: what an observer wake runs.
+    func syncAggregates(forTypes types: Set<String>) async {
+        guard let configurationUse = beginConfigurationUse() else { return }
+        defer { activeSyncs.remove(configurationUse) }
+        await fanOutAggregates(
+            await store.configuration.aggregates.filter { $0.enabled && types.contains($0.typeIdentifier) },
+            reason: .incremental, pass: .scheduled)
+    }
+
+    /// Runs that sit side by side share uploads (`AggregateUploads`), and an
+    /// ordinary run reads only a week, so incremental passes go wider than a
+    /// backfill, whose every query covers years.
     private func fanOutAggregates(
         _ configs: [AggregateConfig], reason: SyncReason, pass: AggregatePass
     ) async {
         guard !configs.isEmpty else { return }
-        let concurrency = await store.configuration.maxConcurrentTypes
+        let concurrency = await store.configuration.maxConcurrentTypes * (reason == .incremental ? 4 : 1)
         await withTaskGroup(of: Void.self) { group in
             var iterator = configs.makeIterator()
             var inFlight = 0
             func addNext(_ group: inout TaskGroup<Void>) {
-                if let next = iterator.next() {
-                    inFlight += 1
-                    group.addTask {
-                        await self.syncAggregate(configID: next.id, reason: reason, pass: pass)
-                    }
-                }
+                // Once cancelled, start nothing more.
+                guard let next = iterator.next(),
+                      group.addTaskUnlessCancelled(operation: {
+                          await self.syncAggregate(configID: next.id, reason: reason, pass: pass)
+                      })
+                else { return }
+                inFlight += 1
             }
             for _ in 0..<max(1, concurrency) { addNext(&group) }
             while inFlight > 0 {
@@ -256,7 +269,7 @@ extension HealthSyncEngine {
         notifyChanged()
     }
 
-    /// Every enabled aggregate config for one type — what an observer fire runs.
+    /// Every enabled aggregate config for one type.
     public func syncAggregates(forType identifier: String, reason: SyncReason = .incremental) async {
         guard let configurationUse = beginConfigurationUse() else { return }
         defer { activeSyncs.remove(configurationUse) }
@@ -290,7 +303,7 @@ extension HealthSyncEngine {
             // Work queued while this run was in flight is ordinary sync work,
             // whatever this run happened to be for.
             nextPass = .scheduled
-        } while pendingResync.remove(key) != nil
+        } while !Task.isCancelled && pendingResync.remove(key) != nil
     }
 
     private func runAggregateSync(
@@ -539,22 +552,15 @@ extension HealthSyncEngine {
         chunk: DateInterval,
         pass: AggregatePass
     ) async throws {
-        let batch = SyncBatch(
-            deviceID: store.deviceID,
-            type: config.typeIdentifier,
-            reason: reason,
-            samples: [],
-            deletions: [],
-            aggregates: rows
-        )
-        let uploadResult = try await transport.upload(batch)
+        let bytesSent = try await aggregateUploads.send(
+            rows, of: config, reason: reason, deviceID: store.deviceID, transport: transport)
         switch pass {
         case .scheduled:
             await store.recordAggregateUpload(
                 configID: configID,
                 newComputedThrough: chunk.end,
                 buckets: rows.count,
-                bytes: uploadResult.bytesSent
+                bytes: bytesSent
             )
         case .priority:
             // Counters only. `chunk.end` here is near *now*, so recording it as
@@ -565,12 +571,12 @@ extension HealthSyncEngine {
             await store.recordAggregateUploadWithoutWatermark(
                 configID: configID,
                 buckets: rows.count,
-                bytes: uploadResult.bytesSent
+                bytes: bytesSent
             )
         }
         await reportWakeBatch(
             type: "agg:\(config.typeIdentifier)", samples: rows.count,
-            deletions: 0, bytes: uploadResult.bytesSent)
+            deletions: 0, bytes: bytesSent)
     }
 
     // MARK: - Debug matrix validation

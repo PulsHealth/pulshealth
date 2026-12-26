@@ -276,7 +276,8 @@ public struct HTTPSyncTransport: SyncTransport {
         // can outlast the app's background allowance, and HealthKit stops
         // waking the app after three unacknowledged deliveries. Spend one retry
         // there and give up: anchors stay put, so the next wake resends.
-        let isObserverWake = WakeScope.current?.trigger == .observer
+        // A refresh is as short as an observer wake.
+        let isObserverWake = [.observer, .backgroundRefresh].contains(WakeScope.current?.trigger)
         let retryBudget = isObserverWake ? min(maxRetries, 1) : maxRetries
         let retryAfterLimit = isObserverWake ? Self.maxObserverRetryAfter : Self.maxRetryAfter
 

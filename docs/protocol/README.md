@@ -99,7 +99,7 @@ for hosts on the local network, where plain `http` is allowed.
 | `X-Batch-ID` | the header line's `batchID` | sent always | Convenience copy for logging and dedup before parsing. The reference server only logs a mismatch with the body. |
 | `X-User-ID` | a UUID | sent always | The user every row in the batch belongs to. Absent: the default user `5ea4d000-0000-4000-8000-000000000001`. Malformed: **400**. See [2.4](#24-user-identity). |
 | `X-Wake-ID` | a UUID | optional | The iOS wake (background delivery, scheduled task, foreground, manual) that produced the upload; joins server rows to the app's Background Activity export. Malformed: 400. |
-| `X-Wake-Trigger` | `observer` \| `backgroundProcessing` \| `backgroundContinued` \| `foreground` \| `manual` | optional | What woke the app. Stored verbatim, never validated. |
+| `X-Wake-Trigger` | `observer` \| `backgroundProcessing` \| `backgroundRefresh` \| `backgroundContinued` \| `foreground` \| `manual` | optional | What woke the app. Stored verbatim, never validated. |
 
 `Content-Length` is always set; the app does not use chunked transfer
 encoding.

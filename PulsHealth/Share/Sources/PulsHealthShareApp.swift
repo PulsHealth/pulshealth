@@ -18,6 +18,7 @@ struct PulsHealthShareApp: App {
         UNUserNotificationCenter.current().delegate = taps
         // Before launch ends, or iOS can't start the app for it.
         model.scheduler.register()
+        if #available(iOS 26.0, *) { model.scheduler.registerContinuedBackfill() }
         // Not from a view: HealthKit starts the app in the background, where no
         // view appears, for the observers that this registers.
         Task { await model.start() }

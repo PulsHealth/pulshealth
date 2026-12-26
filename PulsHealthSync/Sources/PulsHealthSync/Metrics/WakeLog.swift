@@ -9,6 +9,8 @@ public enum WakeTrigger: String, Codable, Sendable, CaseIterable {
     case observer
     /// Periodic BGProcessingTask safety-net catch-up.
     case backgroundProcessing
+    /// Regular short BGAppRefreshTask.
+    case backgroundRefresh
     /// iOS 26 BGContinuedProcessingTask (user-initiated backfill, system UI).
     case backgroundContinued
     /// The user brought the app to the foreground (scenePhase → active).
@@ -20,6 +22,7 @@ public enum WakeTrigger: String, Codable, Sendable, CaseIterable {
         switch self {
         case .observer: return "Observer"
         case .backgroundProcessing: return "BG Processing"
+        case .backgroundRefresh: return "Refresh"
         case .backgroundContinued: return "Continued"
         case .foreground: return "Foreground"
         case .manual: return "Manual"
@@ -31,7 +34,7 @@ public enum WakeTrigger: String, Codable, Sendable, CaseIterable {
     /// actively driving the app.
     public var isBackground: Bool {
         switch self {
-        case .observer, .backgroundProcessing, .backgroundContinued: return true
+        case .observer, .backgroundProcessing, .backgroundRefresh, .backgroundContinued: return true
         case .foreground, .manual: return false
         }
     }

@@ -52,6 +52,10 @@ final class MembershipModel {
     @ObservationIgnored private var isKeepingAwake = false
     @ObservationIgnored private let receivesInbox: Bool
     @ObservationIgnored private let recentHealth: RecentHealthReader?
+    /// Runs a first copy with the longer background time iOS 26 gives one
+    /// (`BackgroundSyncScheduler.runContinued`). False when there is none now.
+    typealias LongRun = @MainActor (HealthSyncEngine, @escaping @Sendable () async -> Void) async -> Bool
+    @ObservationIgnored var runLong: LongRun = { _, _ in false }
     /// Runs after any change to a connection, once all of them have been read.
     @ObservationIgnored var onChange: @MainActor () -> Void = {}
     @ObservationIgnored private var hasReadAll = false
@@ -152,7 +156,13 @@ final class MembershipModel {
             if await sync.record.phase == .left {
                 if await sync.finishLeaving() { forget(id) }
             } else {
-                await BackgroundExecution.run("\(AppName.current) sharing") { await sync.sync() }
+                var hasRun = false
+                // Once a launch: iOS shows it on screen, and a copy that some
+                // type holds up would come back on every visit.
+                if !tried.contains(id), let engine = await sync.engineForFirstCopy() { hasRun = await runLong(engine) { await sync.sync() } }
+                if !hasRun {
+                    await BackgroundExecution.run("\(AppName.current) sharing") { await sync.sync() }
+                }
             }
             syncing.remove(id)
             tried.insert(id)
@@ -171,11 +181,11 @@ final class MembershipModel {
     }
 
     /// The same inside a wake that iOS gave its own time limit.
-    func catchUpInBackground() async {
+    func catchUpInBackground(_ trigger: WakeTrigger) async {
         await start()
         for sync in syncs.values {
             guard !Task.isCancelled else { return }
-            await sync.sync()
+            await sync.sync(trigger: trigger)
         }
     }
 
@@ -443,5 +453,15 @@ extension Date {
     /// "4 min. ago", for the end of a sentence.
     var ago: String {
         timeIntervalSinceNow > -60 ? "just now" : relativeString
+    }
+}
+
+extension AppModel {
+    /// Both apps' way to `MembershipModel.runLong`.
+    static func longRun(with scheduler: BackgroundSyncScheduler) -> MembershipModel.LongRun {
+        { engine, work in
+            guard #available(iOS 26.0, *) else { return false }
+            return await scheduler.runContinued(engine: engine, work)
+        }
     }
 }

@@ -408,6 +408,18 @@ actor FlakyTransport: SyncTransport {
         #expect(!due(checked: 5, now: 7 * 3_600))
     }
 
+    @Test func aPassReachesBackToWhatTheOrdinaryPhaseHasNotCovered() {
+        let day: TimeInterval = 86_400
+        func start(_ covered: TimeInterval?) -> TimeInterval {
+            RecentWorkoutSchedule.start(coveredThrough: covered.map { arrived.addingTimeInterval($0) }, now: arrived)
+                .timeIntervalSince(arrived)
+        }
+        #expect(start(-60) == -2 * day)
+        #expect(start(-4 * day) == -4 * day)
+        #expect(start(-40 * day) == -7 * day)
+        #expect(start(nil) == -7 * day)
+    }
+
     @Test func recentPassMovesNoWatermarkAndSendsAnUnchangedRouteOnce() async throws {
         let dir = makeDir()
         let store = SyncStateStore(directory: dir, tokenStore: InMemoryTokenStore())

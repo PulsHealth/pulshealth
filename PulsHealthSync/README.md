@@ -293,10 +293,12 @@ the package does with it.
 `syncAllEnabled` runs its phases so the cheap, immediately useful data lands
 first: activity rings, the recent aggregate window (below), the raw types, the
 full aggregate pass, then workout routes and streams (`WorkoutEnrichmentSync`).
-Observer wakes do not run the last two, so a wake that uploaded a workout sends
-the routes and streams of the last two days itself
-(`syncRecentWorkoutEnrichmentIfDue`), after the raw types and ahead of the daily
-totals, which can take the rest of the wake's time. It looks again on later wakes
+Observer wakes do not run the last two, and a short visit may end before them.
+So a wake that uploaded a workout, and every incremental full sync that still
+owes one, sends the routes and streams of recent workouts first
+(`syncRecentWorkoutEnrichmentIfDue`: two days back, up to a week where the
+phases have not got that far), after the raw types and ahead of the daily
+totals, which can take the rest of the time. It looks again on later wakes
 for six hours because the Watch can hand over a route after its workout. That
 pass moves no watermark. Every phase boundary is a safe place to be interrupted. A backfill claims its
 raw types before the first phase.
@@ -315,8 +317,15 @@ under 60 days. `HealthSyncEngine(recentWindowFirst: false)` turns it off, with
 the recent aggregate window below, where a repeated sample would be a duplicate
 row or a second count rather than a no-op.
 
+A type that is re-swept because its access widened keeps the anchor it had as
+that stream (`restartBackfillForWidenedAccess`), with no 30-day bound and also
+under `recentWindowFirst: false`. The server has what came before that anchor,
+so only new readings go ahead of the history, which they used to wait behind for
+hours.
+
 Incremental sync is the same loop, triggered by one multi-type `HKObserverQuery`
-with `.immediate` background delivery, plus a `BGProcessingTask` safety net and a
+with `.immediate` background delivery, plus a `BGAppRefreshTask` (at most
+hourly), a `BGProcessingTask` safety net and a
 full pass on every foreground open. Two things differ (`Engine/MergedSync.swift`):
 
 **Observer callbacks are coalesced.** HealthKit delivers callbacks in bursts —
@@ -345,9 +354,11 @@ better.
 
 **Background wakes check the lock first.** HealthKit is unreadable while the
 device is locked, and iOS runs `BGProcessingTask` when the device is idle —
-overnight, locked. Background paths test `ProtectedData.isAvailable` up front
+overnight, locked. Background paths ask `isHealthDataAccessible()` up front
 and record the wake as `skippedLocked` rather than run ~80 queries that would
-all fail.
+all fail. `isProtectedDataAvailable` turns false seconds after the screen locks
+while Health data stays readable for ten minutes, so a false flag is checked
+with one small query first.
 
 **Work the app starts itself asks for background time.** An observer delivery,
 or leaving the app, buys a few seconds before iOS suspends the process.
@@ -380,6 +391,12 @@ watermark instead (advanced only after the server acks, like anchors):
    That is why no bucket starting before iOS 27's earliest readable date is
    computed at all (see "Limited history access" below): an unreadable bucket
    looks exactly like an empty one.
+
+Series that are computed side by side share requests (`AggregateUploads`): one
+that finds a slot free uploads at once, and those that finish meanwhile go
+together in the next. Each run continues only when the server has acknowledged
+its own rows, so nothing about the watermark changes. An incremental pass runs
+four times `maxConcurrentTypes` series at once, since each reads only a week.
 
 Triggers are shared with raw sync: the observer covers the *union* of raw-enabled
 and aggregate types (aggregate-only types never get a raw sync), and
@@ -507,7 +524,7 @@ not an `HKSampleType`, so its catalog entry has `sampleType == nil` (kept out of
 **no observer / no background delivery** for summaries, so they ride other wakes:
 `syncAllEnabled` (foreground/periodic/scheduled — the *first* phase, so a first
 backfill shows rings before every type has drained) and
-`refreshActivitySummaryIfStale()` at the tail of every observer wake.
+`refreshActivitySummaryIfStale()` in every observer wake, ahead of its aggregates.
 
 That second path is load-bearing. The scheduled path runs from the
 `BGProcessingTask`, which iOS starts while the device is idle and therefore
