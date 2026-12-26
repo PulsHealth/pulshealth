@@ -1152,7 +1152,7 @@ public actor SyncStateStore {
     /// A type that was up to date carries its old anchor on as the
     /// recent-window stream, from `RecentSampleWindow.wholeRange`: each run
     /// then sends what is new first. Without it a new reading waited behind
-    /// the whole history (18 hours, seen Dec 24, 2026). The stream only gets
+    /// the whole history, for hours. The stream only gets
     /// ahead of the sweep, which still reads every sample, so nothing depends
     /// on what that anchor had been read under. A stream already under way
     /// stays as it is.

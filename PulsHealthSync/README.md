@@ -320,8 +320,8 @@ row or a second count rather than a no-op.
 A type that is re-swept because its access widened keeps the anchor it had as
 that stream (`restartBackfillForWidenedAccess`), with no 30-day bound and also
 under `recentWindowFirst: false`. The server has what came before that anchor,
-so only new readings go ahead of the history. In December 2026 they waited 18
-hours behind it.
+so only new readings go ahead of the history, which they used to wait behind for
+hours.
 
 Incremental sync is the same loop, triggered by one multi-type `HKObserverQuery`
 with `.immediate` background delivery, plus a `BGAppRefreshTask` (at most
