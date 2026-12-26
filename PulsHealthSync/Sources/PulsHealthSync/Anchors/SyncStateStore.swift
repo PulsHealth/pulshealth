@@ -180,6 +180,10 @@ public struct ActivitySummaryState: Codable, Sendable, Equatable {
     /// run read the rings under. Days before it were not uploaded; a widened
     /// grant recomputes every day from the start date. Nil = unlimited.
     public var readableSince: Date?
+    /// Progress of the bounded pass observer wakes run for a workout that just
+    /// arrived. Separate from the watermarks, which it never moves. Optional,
+    /// so older state files decode.
+    public var recent: RecentWorkoutPass?
 
     public init() {
         self.computedThrough = nil
@@ -199,6 +203,18 @@ public struct ActivitySummaryState: Codable, Sendable, Equatable {
 public enum WorkoutEnrichmentKind: String, Codable, Sendable, CaseIterable, Hashable {
     case routes
     case streams
+}
+
+/// What an observer wake remembers about the routes or streams of workouts that
+/// just arrived (`HealthSyncEngine.syncRecentWorkoutEnrichmentIfDue`).
+public struct RecentWorkoutPass: Codable, Sendable, Equatable {
+    /// When a wake last uploaded a workout.
+    public var arrivedAt: Date
+    /// When a pass last ran to its end.
+    public var checkedAt: Date?
+    /// Route points acknowledged per workout, so that a repeated pass sends
+    /// only a route that is new or has grown. Streams have fingerprints.
+    public var routePoints: [String: Int]?
 }
 
 /// Everything we persist about one workout-enrichment phase's progress (GPS
@@ -1433,6 +1449,42 @@ public actor SyncStateStore {
             }
             s.lastComputedAt = Date()
             s.totalWorkoutsUploaded += workouts
+            s.lastError = nil
+        }
+    }
+
+    /// A wake uploaded workouts: their routes and streams are owed.
+    public func noteWorkoutsArrived(_ kind: WorkoutEnrichmentKind, at date: Date = Date()) {
+        updateWorkoutEnrichment(kind) { s in
+            s.recent = RecentWorkoutPass(
+                arrivedAt: date, checkedAt: s.recent?.checkedAt, routePoints: s.recent?.routePoints)
+        }
+    }
+
+    /// One workout of a recent pass is fully acknowledged. Moves no watermark:
+    /// the pass skips older workouts, which the ordinary phase still owes.
+    public func recordRecentWorkoutEnrichment(
+        _ kind: WorkoutEnrichmentKind, workoutUUID: UUID, routePoints: Int,
+        streamFingerprints: [String: String]
+    ) {
+        updateWorkoutEnrichment(kind) { s in
+            if !streamFingerprints.isEmpty {
+                s.streamFingerprints = (s.streamFingerprints ?? [:]).merging(streamFingerprints) { _, new in new }
+            }
+            if routePoints > 0 {
+                s.recent?.routePoints = (s.recent?.routePoints ?? [:])
+                    .merging([workoutUUID.uuidString: routePoints]) { _, new in new }
+            }
+        }
+    }
+
+    /// A recent pass ran to its end over `workouts`; older entries are dropped.
+    public func finishRecentWorkoutPass(
+        _ kind: WorkoutEnrichmentKind, workouts: Set<String>, at date: Date = Date()
+    ) {
+        updateWorkoutEnrichment(kind) { s in
+            s.recent?.checkedAt = date
+            s.recent?.routePoints = s.recent?.routePoints?.filter { workouts.contains($0.key) }
             s.lastError = nil
         }
     }

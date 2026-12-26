@@ -89,6 +89,36 @@ enum WorkoutEnrichmentSchedule {
     }
 }
 
+extension SyncConfiguration {
+    /// The enrichment phases this configuration sends, in the order they run.
+    var workoutEnrichmentKinds: [WorkoutEnrichmentKind] {
+        WorkoutEnrichmentKind.allCases.filter {
+            switch $0 {
+            case .routes: includeWorkoutRoutes
+            case .streams: includeWorkoutEnhancedData
+            }
+        }
+    }
+}
+
+/// When an observer wake sends the routes and streams of recent workouts.
+enum RecentWorkoutSchedule {
+    /// How far back a pass looks. Older workouts wait for the ordinary phase.
+    static let window: TimeInterval = 2 * 86_400
+    /// The Watch can hand over a route after its workout, and nothing wakes the
+    /// app for that, so later wakes look again for this long.
+    static let followUp: TimeInterval = 6 * 3_600
+    static let followUpInterval: TimeInterval = 15 * 60
+
+    static func isDue(_ recent: RecentWorkoutPass?, now: Date) -> Bool {
+        guard let recent else { return false }
+        // No pass has finished since the workout arrived, however long ago.
+        guard let checkedAt = recent.checkedAt, checkedAt >= recent.arrivedAt else { return true }
+        return now.timeIntervalSince(recent.arrivedAt) < followUp
+            && now.timeIntervalSince(checkedAt) >= followUpInterval
+    }
+}
+
 extension HealthSyncEngine {
     /// Pack point-bearing payloads into batches whose total point count never
     /// exceeds `budget`, splitting an individual payload (and thus a single
@@ -188,6 +218,82 @@ extension HealthSyncEngine {
             let forcedPending = await store.hasForcedWorkoutEnrichmentFullRecompute(kind)
             if !pending && !forcedPending { break }
         }
+    }
+
+    /// Send the routes and streams of workouts that arrived in an observer wake.
+    ///
+    /// The two phases otherwise run only in `syncAllEnabled`, so a workout that
+    /// synced in the background had no route on the server until the app was
+    /// next opened. This pass reads the last two days only, leaves a full pass
+    /// that is due to the ordinary phases, and moves no watermark.
+    func syncRecentWorkoutEnrichmentIfDue() async {
+        let config = await store.configuration
+        guard config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) else { return }
+        for kind in config.workoutEnrichmentKinds {
+            guard !Task.isCancelled else { return }
+            guard RecentWorkoutSchedule.isDue(await store.workoutEnrichmentState(kind).recent, now: Date())
+            else { continue }
+            let key = "workout-enrich:\(kind.rawValue)"
+            // The ordinary phase is running and covers the same workouts.
+            guard !configurationMutationInProgress, !activeSyncs.contains(key) else { continue }
+            activeSyncs.insert(key)
+            await runRecentWorkoutEnrichment(kind)
+            activeSyncs.remove(key)
+            // An ordinary run that asked while this one held the phase.
+            if pendingResync.remove(key) != nil { await runGuardedWorkoutEnrichment(kind, reason: .incremental) }
+        }
+    }
+
+    private func runRecentWorkoutEnrichment(_ kind: WorkoutEnrichmentKind) async {
+        let typeID = HealthTypeCatalog.workoutIdentifier
+        await ensureTransport()
+        guard let transport, await allowsSync(types: [typeID]) else { return }
+        let config = await store.configuration
+        let from = await limitedSyncStart(max(
+            Calendar.current.startOfDay(for: config.startDate),
+            Date().addingTimeInterval(-RecentWorkoutSchedule.window)))
+        let enricher = SeriesEnricher(healthStore: healthStore)
+        var streamAccess = WorkoutStreamAccess()
+        do {
+            let workouts = try await fetchWorkouts(endedAfter: from)
+            var sent = 0
+            // Newest first: background time may end before the last one.
+            for workout in workouts.reversed() {
+                try Task.checkCancellation()
+                let prepared = try await enrichmentBatches(
+                    kind, for: workout, enricher: enricher, streamAccess: &streamAccess,
+                    budget: config.maxEnrichmentPointsPerBatch, reason: .incremental)
+                if try await uploadRecentWorkoutEnrichment(
+                    kind, batches: prepared.batches, workoutUUID: workout.uuid,
+                    transport: transport, streamFingerprints: prepared.fingerprints) { sent += 1 }
+            }
+            await store.finishRecentWorkoutPass(kind, workouts: Set(workouts.map(\.uuid.uuidString)))
+            if sent > 0 {
+                await eventLog.log(.info, type: typeID, "Workout \(kind.rawValue): sent for \(sent) recent workout(s)")
+            }
+        } catch {
+            await recordWorkoutEnrichmentFailure(kind, error: error)
+        }
+        await logSkippedWorkoutMetrics(streamAccess)
+        notifyChanged()
+    }
+
+    /// Upload one workout of a recent pass. False, and nothing sent, when the
+    /// server already acknowledged as many route points.
+    func uploadRecentWorkoutEnrichment(
+        _ kind: WorkoutEnrichmentKind, batches: [SyncBatch], workoutUUID: UUID,
+        transport: SyncTransport, streamFingerprints: [String: String] = [:]
+    ) async throws -> Bool {
+        guard !batches.isEmpty else { return false }
+        let routePoints = batches.flatMap(\.routes).reduce(0) { $0 + $1.points.count }
+        if kind == .routes,
+           await store.workoutEnrichmentState(kind).recent?.routePoints?[workoutUUID.uuidString] == routePoints {
+            return false
+        }
+        try await uploadEnrichmentBatches(kind, batches: batches, transport: transport)
+        await store.recordRecentWorkoutEnrichment(
+            kind, workoutUUID: workoutUUID, routePoints: routePoints, streamFingerprints: streamFingerprints)
+        return true
     }
 
     private func runWorkoutEnrichmentSync(
@@ -306,24 +412,29 @@ extension HealthSyncEngine {
             notifyChanged()
         } catch {
             await logSkippedWorkoutMetrics(streamAccess)
-            switch PassFailure(error) {
-            case .authorizationNotDetermined:
-                await store.recordWorkoutEnrichmentError(kind, error: SyncError.authorizationNotDetermined)
-                await eventLog.log(.error, type: typeID, "Workout \(kind.rawValue): Health access not determined")
-            case .databaseLocked:
-                noteHealthDatabaseLocked()
-                // Device locked — expected in background; watermark untouched.
-                await eventLog.log(.warn, type: typeID, "Workout \(kind.rawValue): Health database locked — will retry on next wake")
-            case .cancelled:
-                // Background time expired mid-phase. Not a failure: the watermark
-                // sits at the last fully-acked workout and the next wake resumes.
-                await eventLog.log(.debug, type: typeID, "Workout \(kind.rawValue): cancelled — will resume on next wake")
-            case .failed(let error):
-                await store.recordWorkoutEnrichmentError(kind, error: error)
-                await eventLog.log(.error, type: typeID, "Workout \(kind.rawValue) sync failed: \(error)")
-            }
+            await recordWorkoutEnrichmentFailure(kind, error: error)
         }
         notifyChanged()
+    }
+
+    private func recordWorkoutEnrichmentFailure(_ kind: WorkoutEnrichmentKind, error: any Error) async {
+        let typeID = HealthTypeCatalog.workoutIdentifier
+        switch PassFailure(error) {
+        case .authorizationNotDetermined:
+            await store.recordWorkoutEnrichmentError(kind, error: SyncError.authorizationNotDetermined)
+            await eventLog.log(.error, type: typeID, "Workout \(kind.rawValue): Health access not determined")
+        case .databaseLocked:
+            noteHealthDatabaseLocked()
+            // Device locked — expected in background; watermark untouched.
+            await eventLog.log(.warn, type: typeID, "Workout \(kind.rawValue): Health database locked — will retry on next wake")
+        case .cancelled:
+            // Background time expired mid-phase. Not a failure: the watermark
+            // sits at the last fully-acked workout and the next wake resumes.
+            await eventLog.log(.debug, type: typeID, "Workout \(kind.rawValue): cancelled — will resume on next wake")
+        case .failed(let error):
+            await store.recordWorkoutEnrichmentError(kind, error: error)
+            await eventLog.log(.error, type: typeID, "Workout \(kind.rawValue) sync failed: \(error)")
+        }
     }
 
     func logSkippedWorkoutMetrics(_ access: WorkoutStreamAccess) async {
@@ -433,6 +544,14 @@ extension HealthSyncEngine {
         _ kind: WorkoutEnrichmentKind, batches: [SyncBatch], workoutEnd: Date,
         transport: SyncTransport, streamFingerprints: [String: String] = [:]
     ) async throws {
+        try await uploadEnrichmentBatches(kind, batches: batches, transport: transport)
+        await store.advanceWorkoutEnrichmentWatermark(
+            kind, to: workoutEnd, workouts: 1, streamFingerprints: streamFingerprints)
+    }
+
+    private func uploadEnrichmentBatches(
+        _ kind: WorkoutEnrichmentKind, batches: [SyncBatch], transport: SyncTransport
+    ) async throws {
         for batch in batches {
             try Task.checkCancellation()
             let result = try await transport.upload(batch)
@@ -440,8 +559,6 @@ extension HealthSyncEngine {
                 + batch.series.reduce(0) { $0 + $1.points.count }
             await store.recordWorkoutEnrichmentBatch(kind, payloads: points, bytes: result.bytesSent)
         }
-        await store.advanceWorkoutEnrichmentWatermark(
-            kind, to: workoutEnd, workouts: 1, streamFingerprints: streamFingerprints)
     }
 
     /// All workouts whose `endDate` is at or after `endedAfter`, ascending by end
