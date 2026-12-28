@@ -88,6 +88,15 @@ steps:
 https://pulshealth.com/setup/#url=https%3A%2F%2Fsync.example.com&token=REPLACE_WITH_TOKEN&user=5ea4d000-0000-4000-8000-000000000001&types=HKQuantityTypeIdentifierBodyMass,HKQuantityTypeIdentifierBodyFatPercentage,HKWorkoutTypeIdentifier&daily=HKQuantityTypeIdentifierStepCount&workouts=enhanced,routes
 ```
 
+### On Android
+
+PulsHealth for Android opens the same links. It reads Apple's identifiers and sends
+what Health Connect has for them, to `POST /v1/records`. Health Connect's own type
+names, such as `ElevationGainedRecord`, work in `types` too, and an iPhone counts them
+as left out. A value for one device is left out, because Android does not tell a watch
+from a phone, and weeks and months are the calendar's. A one-time link sends records
+and no aggregates.
+
 ## One link for each person
 
 Give every person their own `user` and their own `token`, and make the link for

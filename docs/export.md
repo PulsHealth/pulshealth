@@ -451,6 +451,32 @@ off for intervals that do not (5 hours, 7 minutes) and for a month series that
 starts on the 29th–31st; replay those with the aggregate lines filtered out and
 let the phone's next sync recompute them.
 
+### On Android
+
+The Android app's Export tab makes the same files from Health Connect, also
+without a server. The layouts, the columns and the options are those above.
+What differs:
+
+- `type` is a metric of the [records protocol](protocol/records.md), such as
+  `heart_rate` or `steps`, because Android has types of its own. JSON and JSONL
+  hold the lines of that protocol instead of the iPhone's.
+- One row is one reading: a heart rate record with 200 readings is 200 rows with
+  the same `uuid`. A state, such as a sleep stage, has its number in `value` and
+  its name in `label`.
+- Totals are Health Connect's own, which count a step once when a watch and a
+  phone both recorded it. Total calories are the exception: Android adds an
+  estimate for every gap, so those are the records' own, from the app and device
+  with the most. Every app and device is in them, so `deviceFilter` is
+  always `all`.
+- Android records no speed or course with a point of a workout's route. Those
+  two columns stay empty.
+- An app may read only the last 30 days until you also allow older data, and it
+  reads nothing while another app is in front. Without the first, the export
+  says from which day on it is complete. For the second it waits until you are
+  back.
+- Routes are read one workout at a time, and only if you allow them. The export
+  says how many were not.
+
 ## See also
 
 - The [API reference](../server/api/openapi.json) and the

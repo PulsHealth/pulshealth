@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_options">View options</string>
+    <string name="explore_expand">Expand all</string>
+    <string name="explore_collapse">Collapse all</string>
+    <string name="explore_hide_empty">Hide types without data</string>
+    <string name="explore_sort">Sort by</string>
+    <string name="explore_sort_data">Data first</string>
+    <string name="explore_sort_name">Name</string>
+    <string name="explore_sort_recent">Most recent</string>
+    <string name="explore_no_data">No data</string>
+    <string name="explore_no_access">No access</string>
+    <string name="explore_start">See your health data</string>
+    <string name="explore_start_text">PulsHealth reads it from Health Connect on this phone.</string>
+    <string name="explore_allow">Allow Access</string>
+    <string name="explore_allow_more">Allow more types</string>
+    <string name="explore_just_now">Just now</string>
+
+    <string name="explore_empty">Health Connect has nothing here yet.</string>
+    <string name="explore_empty_window">None in this period</string>
+    <string name="explore_failed">Health Connect didn’t answer.</string>
+    <string name="explore_retry">Try Again</string>
+    <string name="explore_history">Only the last 30 days are allowed.</string>
+    <string name="explore_past_month">Past 30 days</string>
+    <string name="explore_past_year">Past year</string>
+
+    <string name="explore_window_week">7 days</string>
+    <string name="explore_window_month">30 days</string>
+    <string name="explore_window_year">1 year</string>
+    <string name="explore_chart_options">Chart options</string>
+    <string name="explore_value">Value</string>
+    <string name="explore_interval">Interval</string>
+    <string name="explore_average">Average</string>
+    <string name="explore_lowest">Lowest</string>
+    <string name="explore_highest">Highest</string>
+    <string name="explore_hour">Hourly</string>
+    <string name="explore_day">Daily</string>
+    <string name="explore_week">Weekly</string>
+    <string name="explore_month">Monthly</string>
+    <string-array name="explore_chart_titles">
+        <item>Hourly total</item><item>Hourly average</item><item>Hourly lowest</item><item>Hourly highest</item>
+        <item>Daily total</item><item>Daily average</item><item>Daily lowest</item><item>Daily highest</item>
+        <item>Weekly total</item><item>Weekly average</item><item>Weekly lowest</item><item>Weekly highest</item>
+        <item>Monthly total</item><item>Monthly average</item><item>Monthly lowest</item><item>Monthly highest</item>
+    </string-array>
+    <string name="explore_week_of">Week of %1$s</string>
+    <string name="explore_chart_description">%1$s, %2$s, from %3$s to %4$s</string>
+
+    <string name="explore_latest">Latest</string>
+    <string name="explore_today">Today</string>
+    <string name="explore_range">Range</string>
+    <string name="explore_median">Median</string>
+    <string name="explore_outside">%1$s of readings fall outside this chart</string>
+    <string name="explore_between">%1$s to %2$s</string>
+    <string name="explore_recorded">How it’s recorded</string>
+    <string name="explore_every">Usually every</string>
+    <string name="explore_per_day">Readings a day</string>
+    <string name="explore_gap">Longest gap</string>
+    <string name="explore_unknown_app">Unknown app</string>
+    <string name="explore_this_phone">This phone</string>
+    <string name="explore_values">Values</string>
+    <string name="explore_recent">Recent</string>
+    <string name="explore_show_more">Show More</string>
+
+    <string name="explore_nights">Each night</string>
+    <string name="explore_nights_by_week">Average night, by week</string>
+    <string name="explore_asleep">%1$s asleep</string>
+    <string name="explore_average_night">Average night</string>
+    <string name="explore_stage_deep">Deep</string>
+    <string name="explore_stage_light">Light</string>
+    <string name="explore_stage_rem">REM</string>
+    <string name="explore_stage_asleep">Asleep</string>
+    <string name="explore_stage_awake">Awake</string>
+    <string name="explore_recent_nights">Recent nights</string>
+
+    <string name="explore_time_per_week">Time per week</string>
+    <string name="explore_this_week">This week</string>
+    <string name="explore_daily_average">Daily average</string>
+    <string name="explore_weekly_average">Weekly average</string>
+    <string name="explore_by_activity">By activity</string>
+    <string name="explore_recent_workouts">Recent workouts</string>
+    <plurals name="explore_workouts">
+        <item quantity="one">%1$s workout</item>
+        <item quantity="other">%1$s workouts</item>
+    </plurals>
+    <string name="explore_none">None</string>
+    <string name="explore_over">mmHg, systolic over diastolic</string>
+
+    <string name="explore_duration_seconds">%1$d s</string>
+    <string name="explore_duration_minutes">%1$d min</string>
+    <string name="explore_duration_hours">%1$d h</string>
+    <string name="explore_duration_hours_minutes">%1$d h %2$d min</string>
+    <plurals name="explore_duration_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+
+    <!-- One sentence under a type's title: what the number means and where it comes from, never advice. -->
+    <string name="about_steps">The steps you take, counted by your phone when you carry it and your watch when you wear it.</string>
+    <string name="about_distance">How far you move: walking, running, riding and any other way your apps record.</string>
+    <string name="about_elevation_gained">How far you climb, on foot or on wheels, added up over the day.</string>
+    <string name="about_floors_climbed">The floors you climb. One floor is a rise of about 10 feet (3 meters).</string>
+    <string name="about_wheelchair_pushes">The wheelchair pushes you make, counted by a watch or an app.</string>
+    <string name="about_active_energy">An estimate of the energy you burn by moving, on top of what your body uses at rest.</string>
+    <string name="about_total_energy">An estimate of all the energy you burn: what your body uses at rest and by moving.</string>
+    <string name="about_step_cadence">How many steps you take per minute, recorded while you walk or run.</string>
+    <string name="about_speed">How fast you move, mostly recorded during workouts.</string>
+    <string name="about_power">The work you put in, in watts, measured by a power meter or estimated by a watch.</string>
+    <string name="about_cycling_cadence">How fast you turn the pedals, in revolutions per minute.</string>
+    <string name="about_activity_intensity">Time you spend moving moderately or vigorously, as judged by a watch or an app.</string>
+    <string name="about_planned_workouts">Workouts that a training app has planned for you.</string>
+    <string name="about_workouts">The workouts you record, with their activity, duration and distance.</string>
+    <string name="about_weight">Your weight, from a connected scale or added by hand.</string>
+    <string name="about_height">How tall you are, as you or an app recorded it.</string>
+    <string name="about_body_fat">The share of your weight that is fat, usually estimated by a smart scale.</string>
+    <string name="about_lean_body_mass">Your weight without the fat: muscle, bone, organs and water.</string>
+    <string name="about_bone_mass">The weight of your bones, estimated by a smart scale.</string>
+    <string name="about_body_water_mass">The weight of the water in your body, estimated by a smart scale.</string>
+    <string name="about_basal_metabolic_rate">The energy your body would use in a day of complete rest.</string>
+    <string name="about_heart_rate">How many times your heart beats per minute. A watch checks it through the day and more often during workouts.</string>
+    <string name="about_resting_heart_rate">Your heart rate when you are awake, calm and still.</string>
+    <string name="about_hrv_rmssd">How much the time between your heartbeats varies, in milliseconds, from one beat to the next.</string>
+    <string name="about_vo2_max">An estimate of the most oxygen your body can use during hard exercise. It is a common measure of cardio fitness.</string>
+    <string name="about_oxygen_saturation">The share of your red blood cells’ hemoglobin that is carrying oxygen.</string>
+    <string name="about_respiratory_rate">How many breaths you take per minute, mostly measured while you sleep.</string>
+    <string name="about_blood_pressure">The pressure in your arteries: the upper number as your heart beats, the lower one between beats.</string>
+    <string name="about_blood_glucose">The amount of sugar in your blood, from a glucose monitor, a finger-prick test or added by hand.</string>
+    <string name="about_body_temperature">Your body temperature, from a thermometer or added by hand. Where it is measured changes the number.</string>
+    <string name="about_skin_temperature_delta">How far your skin is above or below its usual temperature, measured by a watch or ring while you sleep.</string>
+    <string name="about_sleep">When you slept, and your time in light, deep and REM sleep when a device tracks stages.</string>
+    <string name="about_hydration">The water you drink, as logged by you or an app.</string>
+    <string name="about_nutrition_energy">The energy in what you eat and drink, as logged by you or a food app.</string>
+    <string name="about_nutrition_energy_from_fat">The part of the energy you eat that comes from fat.</string>
+    <string name="about_nutrition_caffeine">The caffeine you have from coffee, tea, other drinks, food and supplements.</string>
+    <string name="about_mindfulness">Time you spend on mindfulness, such as breathing exercises and meditation, recorded by apps.</string>
+    <string name="about_menstruation_flow">The days of your period that you logged, and how heavy the bleeding was.</string>
+    <string name="about_menstruation_period">The first and last day of each period you logged.</string>
+    <string name="about_intermenstrual_bleeding">Bleeding between periods that you logged.</string>
+    <string name="about_cervical_mucus">What your cervical mucus was like on the days you logged it. It changes through a menstrual cycle.</string>
+    <string name="about_ovulation_test">The results of ovulation tests that you logged or a connected test sent.</string>
+    <string name="about_basal_body_temperature">Your temperature at rest, taken as soon as you wake up. It is often used to follow a menstrual cycle.</string>
+    <string name="about_sexual_activity">Sexual activity that you logged, and whether protection was used if you noted it.</string>
+    <string name="about_nutrient">The %1$s in what you eat and drink, as logged by you or a food app.</string>
+
+</resources>

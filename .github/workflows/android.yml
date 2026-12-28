@@ -1,0 +1,254 @@
+name: Validate PulsHealth Android
+
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - "docs/protocol/metrics.json"
+      - "docs/protocol/fixtures/records/**"
+      - "scripts/gen-metrics-kotlin.py"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No run cancels another: the emulator's findings on the last push stay useful
+# while the next one builds.
+concurrency:
+  group: pulshealth-android-${{ github.sha }}
+
+# On a draft a failed job shows red on the pull request, but doesn't fail the
+# run: GitHub would send an email for every push of work in progress. A pull
+# request that is ready for review fails as usual.
+jobs:
+  build:
+    name: Test, lint and build
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
+    outputs:
+      built: ${{ steps.built.outputs.built }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The list of types is the protocol's
+        run: python3 ../scripts/gen-metrics-kotlin.py --check
+      # The JDK and the Android SDK are part of GitHub's image; Gradle fetches
+      # the platform it needs.
+      - name: Test, lint and build
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --console=plain :core:test :sync:testDebugUnitTest :app:testDebugUnitTest lintDebug assembleDebug :app:assembleRelease :app:assembleShrunk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apks
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/shrunk/app-shrunk.apk
+            android/seeder/build/outputs/apk/debug/seeder-debug.apk
+          retention-days: 7
+      - id: built
+        run: echo built=true >> "$GITHUB_OUTPUT"
+
+  emulator:
+    name: App against a real server, Android ${{ matrix.android }}
+    needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { android: 16, api: 36 }
+          - { android: 15, api: 35 }
+          - { android: 14, api: 34 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The server's side lives on its own branch until the app is released.
+      # Once both are in main, drop this and use the checkout above.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/project-thread-crsuty
+          path: server-branch
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apks
+          path: android
+      - name: Start the server
+        run: server-branch/scripts/bootstrap.sh --build --no-qr > /dev/null
+      - name: Start the emulator
+        run: android/e2e/start-emulator.sh ${{ matrix.api }}
+      - name: Run the app
+        run: |
+          set -a; . server-branch/server/.env; set +a
+          echo "::add-mask::$PULS_TOKEN"
+          adb install -t android/app/build/outputs/apk/shrunk/app-shrunk.apk
+          adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
+          mkdir -p pictures
+          scripts/demo-data/sample.py --out /tmp/pack.json.gz
+          scripts/demo-data/records.py --pack /tmp/pack.json.gz --days 28 --out /tmp/sample.ndjson.gz
+          python3 android/e2e/run.py --pictures pictures --sample /tmp/sample.ndjson.gz
+      - name: What the phone said
+        if: failure()
+        run: |
+          adb logcat -d -t 3000 | grep -iE 'pulshealth|AndroidRuntime|HealthConnect|WM-' | tail -200
+          adb exec-out screencap -p > pictures/failed.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures-${{ matrix.api }}
+          path: pictures
+          retention-days: 7
+
+  # Takes five hours, so only for a pull request with this label.
+  night:
+    name: Background sync, left alone for hours
+    needs: build
+    if: needs.build.outputs.built && contains(github.event.pull_request.labels.*.name, 'android night test')
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/project-thread-crsuty
+          path: server-branch
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apks
+          path: android
+      - name: Start the server
+        run: server-branch/scripts/bootstrap.sh --build --no-qr > /dev/null
+      - name: Start the emulator
+        run: android/e2e/start-emulator.sh
+      - name: Leave the app alone
+        run: |
+          set -a; . server-branch/server/.env; set +a
+          echo "::add-mask::$PULS_TOKEN"
+          adb install -t android/app/build/outputs/apk/shrunk/app-shrunk.apk
+          adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
+          python3 android/e2e/run.py seed night
+      - name: What the phone said
+        if: failure()
+        run: adb logcat -d | grep -iE 'PulsSync|AndroidRuntime|WM-' | tail -200
+
+  signin:
+    name: Signing in, asking for data and joining a business
+    needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/project-thread-crsuty
+          path: server-branch
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apks
+          path: android
+      - name: Start the server
+        run: server-branch/scripts/bootstrap.sh --build --no-qr > /dev/null
+      - name: Start a copy of the website
+        run: android/e2e/website.sh server-branch/server /tmp/website
+      - name: Start the emulator
+        run: android/e2e/start-emulator.sh
+      - name: Sign in, ask, answer, join and leave
+        env:
+          E2E_WEBSITE: /tmp/website
+        run: |
+          set -a; . server-branch/server/.env; set +a
+          echo "::add-mask::$PULS_TOKEN"
+          adb install -t android/app/build/outputs/apk/shrunk/app-shrunk.apk
+          adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
+          mkdir -p pictures
+          python3 android/e2e/run.py --pictures pictures seed signin requests collect
+      - name: What the phone and the website said
+        if: failure()
+        run: |
+          adb logcat -d -t 3000 | grep -iE 'pulshealth|AndroidRuntime|chromium|cr_|CustomTab' | tail -150
+          docker logs --tail 40 website
+          docker logs --tail 40 "$(docker ps -qf name=web-1)"
+          adb exec-out screencap -p > pictures/failed.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: signin-pictures
+          path: pictures
+          retention-days: 7
+
+  requests:
+    name: Asking for data and answering, against a real website and servers
+    needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/project-thread-crsuty
+          path: server-branch
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: server-branch/server/ingest/go.sum
+      - name: Ask and answer
+        run: JAVA_HOME="$JAVA_HOME_21_X64" android/e2e/requests.sh server-branch
+
+  export:
+    name: Export of ${{ matrix.days }} days against the records on the phone
+    needs: build
+    if: needs.build.outputs.built
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - days: 28
+            steps: fill first formats missing cancelled
+          # Android lets an app write only so much per quarter of an hour.
+          - days: 112
+            steps: fill large
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apks
+          path: android
+      - name: Start the emulator
+        run: android/e2e/start-emulator.sh
+      - name: Export
+        run: |
+          adb install -t android/app/build/outputs/apk/debug/app-debug.apk
+          adb install -t android/seeder/build/outputs/apk/debug/seeder-debug.apk
+          mkdir -p pictures
+          demo=scripts/demo-data
+          $demo/sample.py --out /tmp/pack.json.gz
+          $demo/records.py --pack /tmp/pack.json.gz --days ${{ matrix.days }} --out /tmp/sample.ndjson.gz
+          python3 android/e2e/export.py --sample /tmp/sample.ndjson.gz \
+            --pictures pictures --files /tmp/exports ${{ matrix.steps }}
+      - name: What the phone said
+        if: failure()
+        run: adb logcat -d -t 5000 | grep -iE 'pulshealth|AndroidRuntime|HealthConnect|Seeder' | tail -200
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: export-pictures-${{ matrix.days }}
+          path: pictures
+          retention-days: 7

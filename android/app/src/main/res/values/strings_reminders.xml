@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Reminders</string>
+    <string name="reminders_on">Remind me when data stops</string>
+    <string name="reminders_after">After</string>
+    <plurals name="reminders_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="reminders_weekly">Repeat every week</string>
+    <string name="reminders_not_allowed">Notifications are off</string>
+
+    <string name="reminder_quiet">%1$s stopped getting data</string>
+    <string name="reminder_quiet_text">Nothing since %1$s. Open PulsHealth to catch up.</string>
+    <string name="reminder_refused">%1$s needs a look</string>
+    <string name="reminder_refused_text">Some data hasn’t arrived since %1$s. Open PulsHealth to see why.</string>
+    <plurals name="reminder_many">
+        <item quantity="one">%1$d connection stopped getting data</item>
+        <item quantity="other">%1$d connections stopped getting data</item>
+    </plurals>
+    <string name="reminder_many_text">Open PulsHealth to catch up.</string>
+
+    <string name="reminder_ask_allow">Remind you when data stops?</string>
+    <plurals name="reminder_ask_allow_text">
+        <item quantity="one">After %1$d day without data.</item>
+        <item quantity="other">After %1$d days without data.</item>
+    </plurals>
+    <string name="reminder_ask_sooner">Remind you sooner next time?</string>
+    <string name="reminder_ask_sooner_text">After 3 days without data, then every week until it’s back.</string>
+    <string name="reminder_yes">Remind Me</string>
+    <string name="reminder_no">No Thanks</string>
+</resources>

@@ -160,6 +160,13 @@ are excluded. Health records remain sensitive and can be identifying even withou
 names. Organizers see a request-specific participant code, not account email or
 personal database access.
 
+PulsHealth for Android answers with the same protocol and Apple's identifiers. It sends
+the types Health Connect has under the same meaning and shows the others as "Not
+available on this phone"; one that is required is still agreed to and never arrives.
+A long record becomes one value per reading. Its credential is encrypted with a key
+in the Android Keystore, and the phone keeps the ID, type and start of each sent
+record, never a reading.
+
 Each iPhone enrollment has a device-bound Keychain credential, protected and
 backup-excluded sync state, and its own engine, anchors and logs. Signing out
 stops local sharing; re-enabling requires an explicit action. Multiple ongoing

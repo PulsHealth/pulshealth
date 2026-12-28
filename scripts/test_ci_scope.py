@@ -7,7 +7,7 @@ from ci_scope import component_scopes, scopes
 
 class ScopeTests(unittest.TestCase):
     def test_component_only_changes(self):
-        for path in ("PulsHealth/Sources/AppModel.swift", ".github/PULL_REQUEST_TEMPLATE.md"):
+        for path in ("PulsHealth/Sources/AppModel.swift", "android/core/build.gradle.kts", ".github/workflows/android.yml", ".github/PULL_REQUEST_TEMPLATE.md"):
             with self.subTest(path=path):
                 self.assertEqual(scopes([path]), {"backend": False, "site": False})
 

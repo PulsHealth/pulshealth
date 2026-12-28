@@ -172,6 +172,14 @@ has one row for each answer, and Grafana's **Survey answers** dashboard shows it
 The API and webhooks are documented on the viewer at `/business/docs`
 (`web/app/business/docs/page.tsx`).
 
+## Members with Android
+
+PulsHealth for Android joins by the same links. It uploads Health Connect records to
+`POST /v1/records` on the business's server (`docs/protocol/records.md`), with the
+person's `X-User-ID` and the collection's key, so the server must have that address.
+Record IDs are made anew for each business, as on the iPhone. An item that Android has
+nothing for is named in `unavailable`. Messages and surveys need PulsHealth Share.
+
 ## For the iPhone app
 
 Base address: the host of the invitation link. JSON in and out, times in

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_link_broken">This request link isn’t complete. Ask for it again.</string>
+    <string name="sharing_not_opened">Can’t open this request</string>
+    <string name="sharing_closed">This request has expired or was closed. Ask for a new link.</string>
+    <string name="sharing_title">Share your data?</string>
+    <string name="sharing_title_once">Share a copy of your data?</string>
+    <string name="sharing_title_study">Share your data with this study?</string>
+    <string name="sharing_title_group">Share your data with this group?</string>
+    <string name="sharing_once">Once</string>
+    <string name="sharing_ongoing">Keeps sending</string>
+    <string name="sharing_no_end">When you stop</string>
+    <plurals name="sharing_days_ago">
+        <item quantity="one">%1$d day before you join</item>
+        <item quantity="other">%1$d days before you join</item>
+    </plurals>
+    <plurals name="sharing_days_on">
+        <item quantity="one">%1$d day after you join</item>
+        <item quantity="other">%1$d days after you join</item>
+    </plurals>
+    <string name="sharing_goes_to">Goes to</string>
+    <string name="sharing_kept">Kept for</string>
+    <string name="sharing_kept_open">Not specified</string>
+    <plurals name="sharing_kept_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="sharing_agree_to">What you agree to</string>
+    <string name="sharing_contact">Contact: %1$s</string>
+    <string name="sharing_agreement">By tapping Continue, you agree to share this with whoever made this request, who is responsible for your data.</string>
+    <string name="sharing_agreement_named">By tapping Continue, you agree to share this with %1$s, which is responsible for your data.</string>
+    <string name="sharing_sign_in">Sign In to Continue</string>
+    <string name="sharing_sign_in_failed">You aren’t signed in yet. Try again.</string>
+    <string name="sharing_failed">You haven’t joined yet. Try again.</string>
+    <string name="sharing_answered">You already answered this request, and it’s over.</string>
+    <string name="sharing_nothing_here">This phone has nothing this request asks for.</string>
+    <string name="sharing_move">Send from This Phone</string>
+    <string name="sharing_whoever">whoever made this request</string>
+    <string name="sharing_details_author">PulsHealth hasn’t checked who made this request. Continue only if you know them.</string>
+    <string name="sharing_details_stored">PulsHealth stores what you send, and %1$s can download it. You can stop at any time.</string>
+    <string name="sharing_details_stored_once">PulsHealth stores what you send, and %1$s can download it.</string>
+    <string name="sharing_details_code">They see a code for you. Your name, email and the names of your apps and devices are not sent to them.</string>
+    <string name="sharing_details_kept_open">No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account.</string>
+    <plurals name="sharing_details_kept">
+        <item quantity="one">PulsHealth keeps each reading for %1$d day after it arrives.</item>
+        <item quantity="other">PulsHealth keeps each reading for %1$d days after it arrives.</item>
+    </plurals>
+    <string name="sharing_details_copies">Copies they download are theirs to keep or delete.</string>
+    <string name="sharing_details_values">Aggregates cover finished hours, days, weeks or months only.</string>
+
+    <string name="sharing_requests">Requests</string>
+    <string name="sharing_unnamed">Request for health data</string>
+    <string name="sharing_stopped">Stopped</string>
+    <string name="sharing_held">Not sending from this phone</string>
+    <string name="sharing_problem">The last sync didn’t finish. Nothing is lost: PulsHealth keeps trying.</string>
+    <string name="sharing_stop">Stop Sharing</string>
+    <string name="sharing_stop_delete">Stop and Ask to Delete</string>
+    <string name="sharing_stop_title">Stop sharing?</string>
+    <string name="sharing_stop_why">Nothing more is sent.</string>
+    <string name="sharing_ask_deletion">Ask to Delete Shared Data</string>
+    <string name="sharing_delete_title">Ask to delete what you shared?</string>
+    <string name="sharing_delete_why">%1$s gets the request and deletes it from PulsHealth. Copies already downloaded are theirs to keep or delete.</string>
+    <string name="sharing_deletion_requested">You asked for what you shared to be deleted.</string>
+    <string name="sharing_deletion_confirmed">What you shared was deleted.</string>
+</resources>

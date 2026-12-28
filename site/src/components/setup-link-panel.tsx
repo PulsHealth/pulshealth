@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import Link from "next/link";
 import { Check, Copy, Server, TriangleAlert } from "lucide-react";
 
-import { AppStoreBadge } from "@/components/app-store-badge";
+import { AppStoreBadge, GOOGLE_PLAY_URL } from "@/components/app-store-badge";
 import { Button } from "@/components/ui/button";
 import { readSetupLink, type LinkKind, type SetupLink } from "@/lib/setup-link";
 
@@ -19,20 +19,24 @@ const isIPhoneOrIPad = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent)
   || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
+type Phone = "iphone" | "android" | "none";
+const readPhone = (): Phone =>
+  isIPhoneOrIPad() ? "iphone" : /Android/.test(navigator.userAgent) ? "android" : "none";
+
 const WORDS = {
   setup: {
     title: "Send Health data to this server?",
-    lede: "Whoever sent you this link wants PulsHealth, an iPhone app, to send some of your Health data here:",
+    lede: "Whoever sent you this link wants the PulsHealth app to send some of your Health data here:",
     choose: "The app lists what this server asks for. Switch off anything you don’t want to send, then tap Continue.",
     emptyTitle: "This page opens setup links",
-    empty: "A setup link connects PulsHealth on an iPhone to a server and lists the Health data that server asks for.",
+    empty: "A setup link connects PulsHealth on a phone to a server and lists the Health data that server asks for.",
   },
   once: {
     title: "Send a copy of your Health data to this server?",
-    lede: "Whoever sent you this link wants PulsHealth, an iPhone app, to send one copy of some of your Health data here. Nothing is sent after that.",
+    lede: "Whoever sent you this link wants the PulsHealth app to send one copy of some of your Health data here. Nothing is sent after that.",
     choose: "The app lists what this server asks for and for which dates. Switch off anything you don’t want to send, then tap Continue.",
     emptyTitle: "This page opens one-time links",
-    empty: "A one-time link asks PulsHealth on an iPhone to send one copy of some Health data to a server, and nothing after that.",
+    empty: "A one-time link asks PulsHealth on a phone to send one copy of some Health data to a server, and nothing after that.",
   },
 } satisfies Record<LinkKind, object>;
 
@@ -44,20 +48,20 @@ const WORDS = {
  */
 export function SetupLinkPanel({ kind }: { kind: LinkKind }) {
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => undefined);
-  const onIPhone = useSyncExternalStore(never, isIPhoneOrIPad, () => undefined);
+  const phone = useSyncExternalStore(never, readPhone, () => undefined);
   // The export cannot know either; the browser fills both in at once.
-  if (hash === undefined || onIPhone === undefined) return <div className="min-h-[60vh]" aria-busy="true" />;
+  if (hash === undefined || phone === undefined) return <div className="min-h-[60vh]" aria-busy="true" />;
 
   const link = readSetupLink(hash, kind);
   if (link.state === "none") return <NoLink kind={kind} />;
   if (link.state === "broken") return <BrokenLink />;
-  return <ReadyLink kind={kind} link={link} onIPhone={onIPhone} />;
+  return <ReadyLink kind={kind} link={link} phone={phone} />;
 }
 
-function ReadyLink({ kind, link, onIPhone }: {
+function ReadyLink({ kind, link, phone }: {
   kind: LinkKind;
   link: Extract<SetupLink, { state: "ready" }>;
-  onIPhone: boolean;
+  phone: Phone;
 }) {
   return (
     <>
@@ -81,17 +85,21 @@ function ReadyLink({ kind, link, onIPhone }: {
         {!link.encrypted && " This server’s connection is not encrypted, so use it only on a network you trust."}
       </p>
 
-      {onIPhone ? (
+      {phone !== "none" ? (
         <ol className="mt-8 space-y-7">
           <Step number={1} title="Get PulsHealth">
             <p>It’s free. If you already have it, make sure it’s up to date.</p>
-            <AppStoreBadge className="mt-3" />
+            {phone === "iphone" ? <AppStoreBadge className="mt-3" /> : (
+              <Button asChild variant="outline" size="lg" className="mt-3">
+                <a href={GOOGLE_PLAY_URL}>Get It on Google Play</a>
+              </Button>
+            )}
           </Step>
           <Step number={2} title="Come back here and open the link">
             <Button asChild size="lg" className="mt-2 h-12 w-full text-base">
               <a href={link.appLink}>Open in PulsHealth</a>
             </Button>
-            <p className="mt-3 text-sm">If nothing happens, open this page in Safari and try again.</p>
+            <p className="mt-3 text-sm">If nothing happens, open this page in {phone === "iphone" ? "Safari" : "Chrome"} and try again.</p>
           </Step>
           <Step number={3} title="Choose what to send">
             <p>{WORDS[kind].choose}</p>
@@ -99,7 +107,7 @@ function ReadyLink({ kind, link, onIPhone }: {
         </ol>
       ) : (
         <div className="mt-8 rounded-2xl border bg-card p-5">
-          <h2 className="font-semibold">Open this page on your iPhone</h2>
+          <h2 className="font-semibold">Open this page on your phone</h2>
           <p className="mt-1 text-muted-foreground">
             Open the message with the link there, or copy the address and send it to yourself.
           </p>

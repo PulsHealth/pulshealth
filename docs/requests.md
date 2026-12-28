@@ -72,6 +72,11 @@ are the same. The app writes version 2 only for a request that needs it, because
 an app that knows only version 1 refuses it instead of sending daily values.
 Weeks and months count from `startDay`.
 
+PulsHealth for Android reads and writes the same links. What only Android has goes in
+one more list, `android`, whose entries look like those of `metrics` and use Health
+Connect's type names. An iPhone ignores the list. A request made on Android whose
+data an iPhone has none of has an empty `metrics`, which an iPhone refuses.
+
 Links are reusable templates, not single-use enrollment credentials. Anyone
 with a link can read or alter it. Names are not verified.
 `title`, `requester`, `purpose` and `contact` are always there and never empty,

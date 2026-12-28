@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">Unlock your Health Data</string>
+    <string name="intro_explore">See what Health Connect holds, how much, and where it came from.</string>
+    <string name="intro_export">Save any of it to CSV, JSON or JSONL files.</string>
+    <string name="intro_connections">Connect a server or share selected data with others.</string>
+
+    <string name="intro_export_title">Export your data</string>
+    <string name="intro_export_text">Export your health data to CSV, JSON or JSONL files.</string>
+    <string name="intro_samples">Every reading, as it was recorded.</string>
+    <string name="intro_aggregates">Hourly or daily summaries, like steps per day.</string>
+
+    <string name="intro_sync_title">Always in sync</string>
+    <string name="intro_sync_text">Keep your own copy or share selected health data with others.</string>
+    <string name="intro_server">Sync automatically to your own server or PulsHealth’s.</string>
+    <string name="intro_share">Review who’s asking and what they need, then share once or on an ongoing basis.</string>
+
+    <string name="intro_health_title">Which health data would you like to use?</string>
+    <string name="intro_page">Page %1$d of %2$d</string>
+    <string name="close">Close</string>
+</resources>

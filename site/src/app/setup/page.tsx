@@ -9,7 +9,7 @@ import { SetupLinkPanel } from "@/components/setup-link-panel";
  */
 export const metadata: Metadata = {
   title: "Open a Setup Link in PulsHealth",
-  description: "Opens a link that connects PulsHealth on your iPhone to a server and lists the Health data it asks for.",
+  description: "Opens a link that connects PulsHealth on your phone to a server and lists the Health data it asks for.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
   alternates: { canonical: "/setup/" },

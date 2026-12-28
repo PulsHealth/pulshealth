@@ -9,7 +9,7 @@ import { SetupLinkPanel } from "@/components/setup-link-panel";
  */
 export const metadata: Metadata = {
   title: "Open a One-Time Link in PulsHealth",
-  description: "Opens a link that asks PulsHealth on your iPhone to send one copy of some Health data to a server.",
+  description: "Opens a link that asks PulsHealth on your phone to send one copy of some Health data to a server.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
   alternates: { canonical: "/once/" },

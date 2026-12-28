@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PulsHealth</string>
+    <string name="tab_explore">Explore</string>
+    <string name="tab_export">Export</string>
+    <string name="tab_connections">Connections</string>
+    <string name="tab_settings">Settings</string>
+    <string name="version">Version</string>
+
+    <string name="connections_none">Where should your data go?</string>
+    <string name="connections_add">Add a Connection</string>
+    <string name="connections_add_title">Add a connection</string>
+    <string name="pulshealth_server">PulsHealth server</string>
+    <string name="pulshealth_sign_in">Sign In</string>
+    <string name="pulshealth_signed_in">Signed in</string>
+    <string name="pulshealth_create">Create Account</string>
+    <string name="pulshealth_full">Currently Full</string>
+    <string name="pulshealth_full_text">The PulsHealth server is full right now. Create an account to join the waitlist, and we’ll email you when there is room.</string>
+    <string name="no_browser">This needs a web browser, and this phone has none.</string>
+    <string name="account">PulsHealth account</string>
+    <string name="account_manage">Manage account</string>
+    <string name="account_delete">Delete account</string>
+    <string name="share_title">Share with someone</string>
+    <string name="scan_button">Scan a Code</string>
+    <string name="scan_pairing">Scan Pairing Code</string>
+    <string name="scan_title">Scan a code</string>
+    <string name="scan_point">Point the camera at a PulsHealth QR code.</string>
+    <string name="scan_not_ours">This is not a PulsHealth code.</string>
+    <string name="scan_no_camera">The camera can’t be used. Go back and paste the link instead.</string>
+    <string name="scan_off">Allow the camera in Android’s settings, or go back and paste the link instead.</string>
+    <string name="scan_settings">Open Settings</string>
+    <string name="share_paste">Paste a Link</string>
+
+    <string name="request">Request</string>
+    <string name="not_verified">Not verified</string>
+    <string name="setup_title">Send your data to this server?</string>
+    <string name="setup_title_named">Send your data to %1$s?</string>
+    <string name="setup_existing">You already send to this server. Continuing replaces its saved token, and the data you send becomes what is chosen below.</string>
+    <string name="setup_other_user">You already send to this server as a different user. It keeps each record once, for the user it came from first.</string>
+    <string name="request_asks">What it asks for</string>
+    <string name="request_nothing">Nothing this phone can send</string>
+    <plurals name="request_left_out">
+        <item quantity="one">%1$d item in this link can’t be sent from this phone and is left out.</item>
+        <item quantity="other">%1$d items in this link can’t be sent from this phone and are left out.</item>
+    </plurals>
+    <string name="starts_from">Starts from</string>
+    <string name="agreement">By tapping Continue, you agree to share this with whoever runs this server, who is responsible for your data.</string>
+    <string name="link_refused">The server didn’t accept this link. It may have expired or been replaced. Ask whoever sent it for a new one.</string>
+    <string name="link_unreachable">The server can’t be reached right now. Check your connection and try again, or tell whoever sent you the link.</string>
+
+    <string name="privacy_details">Privacy Details</string>
+    <string name="details_straight">Your data goes straight from this phone to this server. PulsHealth hasn’t checked who runs it, and can’t get back what was sent. Continue only if you know who sent you the link.</string>
+    <string name="details_apps">Each record includes the app and the device that recorded it. Your name and email are not sent.</string>
+    <string name="details_apps_only">Each record includes the app and the device that recorded it.</string>
+    <string name="details_stop">To stop, disconnect this server in Connections. What it already has stays there.</string>
+    <string name="details_copy">What you send stays on that server. Ask whoever sent you the link if you want it deleted. PulsHealth notes the server, dates and types on this phone only.</string>
+
+    <string name="copy_title">Send a copy of your data to this server?</string>
+    <string name="copy_title_named">Send a copy of your data to %1$s?</string>
+    <string name="copy_again">You sent this server a copy on %1$s. Continuing sends another.</string>
+    <string name="first_day">First day</string>
+    <string name="last_day">Last day</string>
+    <string name="copy_not_over">These days aren’t over yet.</string>
+    <string name="copy_sending">Sending your copy</string>
+    <plurals name="copy_so_far">
+        <item quantity="one">Sent %1$s record so far</item>
+        <item quantity="other">Sent %1$s records so far</item>
+    </plurals>
+    <string name="copy_keep_open">Keep PulsHealth open.</string>
+    <string name="stop">Stop</string>
+    <string name="copy_sent">Sent, and finished</string>
+    <string name="no_access">No access</string>
+    <string name="copy_short">Only the last 30 days were sent. To send older data, allow it in Health Connect.</string>
+    <string name="copy_stays">The copy stays on the server. Ask whoever sent you the link to delete it.</string>
+    <string name="copy_forget">Remove From List</string>
+    <string name="done">Done</string>
+
+    <string name="more">More</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="connect_title">Your server</string>
+    <string name="connect_paste">Paste Pairing Code</string>
+    <string name="connect_or">or type it in</string>
+    <string name="connect_address">Address</string>
+    <string name="connect_token">Token</string>
+    <string name="connect_user">User ID</string>
+    <string name="connect_button">Connect</string>
+    <string name="connect_connecting">Connecting…</string>
+    <string name="connect_nothing">There is no PulsHealth code or link on the clipboard.</string>
+    <string name="connect_incomplete">This isn’t complete. Copy the whole code or link, or ask for a new one.</string>
+    <string name="connect_bad_user">The user ID isn’t valid.</string>
+    <string name="connect_bad_address">That isn’t a valid address. Start it with https://.</string>
+    <string name="connect_not_encrypted">This server needs https. Add a certificate to it, then use its https:// address.</string>
+    <string name="connect_has_password">Leave the user name and password out of the address.</string>
+
+    <string name="status_ready">Ready to sync</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_syncing">Syncing…</string>
+    <string name="status_current">Up to date</string>
+    <string name="last_sync">Last sync %1$s</string>
+    <string name="sync_now">Sync Now</string>
+    <string name="allow_health">Allow Health Access</string>
+
+    <string name="problem_unreachable">Can’t reach the server</string>
+    <string name="problem_not_trusted">Can’t make a secure connection</string>
+    <string name="problem_token">The server doesn’t accept this token</string>
+    <string name="problem_user">This token belongs to another user</string>
+    <string name="problem_needs_update">This server can’t take data from Android yet. Update it.</string>
+    <string name="problem_refused">The server refused some data</string>
+    <string name="problem_busy">The server is busy</string>
+    <string name="problem_token_lost">Connect to your server again</string>
+    <string name="problem_health_connect">Can’t read Health Connect</string>
+    <string name="problem_health_connect_busy">Health Connect is busy</string>
+    <string name="problem_background">Background sync isn’t allowed</string>
+    <string name="health_connect_missing">Health Connect isn’t available on this phone</string>
+
+    <plurals name="sent">
+        <item quantity="one">%1$s record sent</item>
+        <item quantity="other">%1$s records sent</item>
+    </plurals>
+
+    <string name="raw_samples">Raw Samples</string>
+    <plurals name="types">
+        <item quantity="one">%1$d type</item>
+        <item quantity="other">%1$d types</item>
+    </plurals>
+    <plurals name="types_missing">
+        <item quantity="one">%1$d type without access</item>
+        <item quantity="other">%1$d types without access</item>
+    </plurals>
+    <string name="sync_from">Sync data from</string>
+    <string name="from_all">The beginning</string>
+    <string name="from_all_button">The Beginning</string>
+    <string name="apply">Apply</string>
+    <string name="rename">Rename</string>
+    <string name="save">Save</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+
+    <string name="access">Access</string>
+    <string name="access_background">Sync in the background</string>
+    <string name="access_history">Data older than 30 days</string>
+    <string name="access_maps">Workout maps</string>
+    <plurals name="maps_waiting">
+        <item quantity="one">%1$d to allow</item>
+        <item quantity="other">%1$d to allow</item>
+    </plurals>
+    <string name="access_title">Your Health Data</string>
+    <string name="access_what">PulsHealth reads the health data you choose from Health Connect to show it to you, export it, and send it to the servers you connect and the people whose request you accept.</string>
+    <string name="access_when">If you allow it, this also happens in the background, while the app is closed.</string>
+    <string name="access_continue">Continue</string>
+    <string name="allow">Allow</string>
+    <string name="update">Update</string>
+
+    <string name="status_history">Sending your history</string>
+    <string name="type_waiting">Waiting</string>
+    <string name="type_synced">Synced %1$s</string>
+    <string name="show_all">Show All %1$d</string>
+    <string name="show_less">Show Less</string>
+    <string name="type_last_sync">Last sync</string>
+    <string name="type_never">Never</string>
+    <string name="type_none">None</string>
+    <string name="type_sent">Records sent</string>
+    <string name="type_oldest">Oldest</string>
+    <string name="type_newest">Newest</string>
+    <string name="type_history">History</string>
+    <string name="type_history_sent">All sent</string>
+    <string name="type_history_open">Not all sent yet</string>
+    <string name="type_last_error">Last error</string>
+    <string name="send_again">Send Everything Again</string>
+    <string name="send_again_button">Send Again</string>
+    <string name="send_again_title">Send everything again?</string>
+    <string name="send_again_all">Sends every synced type again from the start date. Your server skips what it already has.</string>
+    <string name="send_again_type">Sends all %1$s data again from the start date. Your server skips what it already has.</string>
+    <string name="connection_settings">Connection settings</string>
+    <string name="edit_connection">Edit connection details</string>
+    <string name="test_connection">Test Connection</string>
+    <string name="test_running">Testing…</string>
+    <string name="test_works">It works</string>
+    <string name="health_access">Health access</string>
+    <string name="activity_errors">Errors</string>
+    <string name="activity_share">Share report</string>
+    <string name="copy_sent_on">Sent once on %1$s</string>
+
+    <string name="activity">Activity</string>
+    <string name="activity_none">Nothing yet</string>
+    <string name="run_nothing">Nothing new</string>
+    <string name="run_manual">Sync Now</string>
+    <string name="run_foreground">Opened</string>
+    <string name="run_periodic">Background</string>
+    <plurals name="run_sent">
+        <item quantity="one">%1$d sent</item>
+        <item quantity="other">%1$d sent</item>
+    </plurals>
+    <plurals name="run_values">
+        <item quantity="one">%1$d aggregate</item>
+        <item quantity="other">%1$d aggregates</item>
+    </plurals>
+    <plurals name="run_deleted">
+        <item quantity="one">%1$d deleted</item>
+        <item quantity="other">%1$d deleted</item>
+    </plurals>
+    <plurals name="run_maps">
+        <item quantity="one">%1$d map</item>
+        <item quantity="other">%1$d maps</item>
+    </plurals>
+
+    <string name="disconnect">Disconnect</string>
+    <string name="disconnect_title">Disconnect this server?</string>
+    <string name="disconnect_text">Your phone stops sending. What the server already has stays there.</string>
+
+    <string name="connection_history">Connection history</string>
+    <string name="history_none">No past connections</string>
+    <string name="help">Help</string>
+    <string name="report_problem">Report a problem</string>
+    <string name="show_introduction">Show the introduction</string>
+    <string name="source_code">Source code</string>
+
+    <string name="pro">PulsHealth Pro</string>
+    <string name="pro_free">Free for now</string>
+    <string name="pro_free_until">Free until %1$s</string>
+    <string name="pro_free_detail">Everything is included. You pay only if you choose a plan later.</string>
+    <string name="pro_included">Included</string>
+    <string name="pro_history">Every year, not just 30 days</string>
+    <string name="pro_history_detail">Sync your full history</string>
+    <string name="pro_types">Every data type</string>
+    <string name="pro_types_detail">Sync as many as you like</string>
+    <string name="pro_future">Every future app feature</string>
+    <string name="pro_future_detail">Hosting is sold separately</string>
+    <string name="pro_plans">Plans</string>
+    <string name="pro_yearly">Yearly</string>
+    <string name="pro_yearly_detail">$1.00/month, billed yearly</string>
+    <string name="pro_save" formatted="false">Save 50%</string>
+    <string name="pro_lifetime">Lifetime</string>
+    <string name="pro_lifetime_detail">Pay once, yours forever</string>
+    <string name="pro_monthly">Monthly</string>
+    <string name="pro_monthly_detail">Cancel anytime</string>
+
+    <string name="privacy">Privacy</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="profile">Profile</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_birthday">Date of birth</string>
+    <string name="profile_sex">Biological sex</string>
+    <string name="profile_unset">Not set</string>
+    <string name="profile_female">Female</string>
+    <string name="profile_male">Male</string>
+    <string name="profile_other">Other</string>
+    <string name="profile_clear">Clear</string>
+    <string name="profile_send">Send to</string>
+    <string name="privacy_what">PulsHealth reads the data you allow and sends it only to the servers you connect and the people whose request you accept.</string>
+    <string name="privacy_maps">A workout’s map is sent only if you allow it.</string>
+    <string name="privacy_deleted">What you delete in Health Connect is deleted from your server too.</string>
+    <string name="privacy_stop">To stop, disconnect the server here or take the access away in Health Connect.</string>
+</resources>

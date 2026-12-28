@@ -55,6 +55,16 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
           Accounts are by invitation. To join, ask the person who runs this viewer for an invite link. Forgotten your password? <a href="/forgot-password">Reset it by email</a>.
         </p>
       )}
+      {signupsOpen() && next.startsWith("/account") && (
+        // The address both app stores have for deleting an account, which
+        // people also open signed out. Only accounts from a sign-up can be
+        // deleted there.
+        <p className="form-hint" style={{ margin: "10px 0 0", lineHeight: 1.5 }}>
+          To delete your PulsHealth account, sign in and choose Delete account. This permanently removes the account and
+          all its health records. Can&apos;t sign in? Write to{" "}
+          <a href="mailto:support@pulshealth.com" style={{ textDecoration: "underline" }}>support@pulshealth.com</a>.
+        </p>
+      )}
       {demoUserId() && !session && (
         <p className="form-hint" style={{ margin: "10px 0 0", lineHeight: 1.5 }}>
           Just looking? <a href="/demo" style={{ textDecoration: "underline" }}>Explore the demo</a>, with sample data and
