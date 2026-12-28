@@ -325,7 +325,7 @@ public struct AggregateList: Equatable, Sendable {
 public enum AggregateProgress: Equatable, Sendable {
     /// Turned off: keeps its progress, computes nothing.
     case off
-    /// The last run failed.
+    /// It keeps failing (`AggregateSyncState.lastingError`).
     case failed(String)
     /// Nothing computed yet.
     case notSynced
@@ -339,19 +339,15 @@ public enum AggregateProgress: Equatable, Sendable {
     public init(config: AggregateConfig, state: AggregateSyncState?, now: Date = Date()) {
         if !config.enabled {
             self = .off
-        } else if let error = state?.lastError {
+        } else if let error = state?.lastingError {
             self = .failed(error)
         } else if let state, state.fullRecomputeStartedAt != nil, state.lastFullRecomputeAt == nil {
             // A first pass (or one after Recompute) moves `computedThrough`
             // with it. The monthly repair pass also sets the start marker, but
             // the series is current through it, so it does not count.
             self = .catchingUp(through: state.computedThrough)
-        } else if let through = state?.computedThrough {
-            // The open bucket is not sent until it has ended and settled, so
-            // a value one interval plus the settle delay old (and an hour of
-            // slack for the next trigger) is as current as it gets.
-            let lag = config.approximateIntervalSeconds + config.settleDelay + 3_600
-            self = now.timeIntervalSince(through) <= lag ? .upToDate : .behind(through: through)
+        } else if let state, let through = state.computedThrough {
+            self = state.isBehind(config, now: now) ? .behind(through: through) : .upToDate
         } else {
             self = .notSynced
         }

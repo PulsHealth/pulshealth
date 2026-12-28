@@ -85,6 +85,9 @@ import Testing
             wakeLog: WakeLog(directory: directory), accessPolicy: { .free })
         #expect(await !engine.allowsSync())
         #expect(await store.configuration.enabledTypes.count == 6)
+        // A run let through before the plan went missing reads on unclamped.
+        #expect(await engine.limitedSyncStart(.distantPast) == .distantPast)
+        #expect(await engine.syncReadableDates([:], for: ["a"]).isEmpty)
         do {
             _ = try await engine.reconcile(type: "a")
             Issue.record("Over-limit reconciliation must stop before HealthKit or transport work")
@@ -99,6 +102,32 @@ import Testing
         #expect(await engine.limitedSyncStart(old) > old)
         let dates = await engine.syncReadableDates([:], for: ["a"])
         #expect(dates["a"] != nil)
+    }
+
+    /// A launch in which the App Store has not reported Pro sends nothing. It
+    /// must not leave a 30-day limit behind either: Pro coming back would then
+    /// look like wider access and send every type's whole history again.
+    @Test func aPausedSelectionKeepsNoHistoryLimit() async {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let types = HealthTypeCatalog.all.filter { $0.sampleType != nil }.map(\.identifier).sorted().prefix(6)
+        let store = SyncStateStore(directory: directory, tokenStore: InMemoryTokenStore())
+        var config = SyncConfiguration()
+        config.enabledTypes = Set(types)
+        config.startDate = .distantPast
+        await store.setConfiguration(config)
+        let engine = HealthSyncEngine(store: store, eventLog: SyncEventLog(directory: directory),
+            wakeLog: WakeLog(directory: directory), accessPolicy: { .free })
+        // HealthKit's own answer, "no limit", is given here: the package's test
+        // runner has no HealthKit entitlement to ask it with.
+        _ = await engine.noteReadableHistory([:], policy: .free, config: config)
+        for type in types { #expect(await store.state(for: type).readableSince == nil) }
+
+        // Within the plan the 30 days do apply, and are noted.
+        config.enabledTypes.remove(types[types.startIndex])
+        await store.setConfiguration(config)
+        _ = await engine.noteReadableHistory([:], policy: .free, config: config)
+        for type in config.enabledTypes { #expect(await store.state(for: type).readableSince != nil) }
     }
 
     @Test func freeHistoryIsRecentThirtyCalendarDaysAcrossDST() throws {

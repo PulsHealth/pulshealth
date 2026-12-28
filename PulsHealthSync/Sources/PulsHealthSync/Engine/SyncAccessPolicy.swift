@@ -70,8 +70,17 @@ extension HealthSyncEngine {
         return allowed
     }
 
-    func limitedSyncStart(_ start: Date) async -> Date {
+    /// The limit for what a run already let through by `allowsSync` reads. The
+    /// App Store can fail to report a plan for a moment in the middle of one.
+    /// Its 30 days must not apply then: older samples would be left behind an
+    /// anchor, and the date noted would start whole series over later.
+    func policyWithinRun() async -> SyncAccessPolicy {
         let policy = await accessPolicy()
+        return policy.allows(await store.configuration) ? policy : .unrestricted
+    }
+
+    func limitedSyncStart(_ start: Date) async -> Date {
+        let policy = await policyWithinRun()
         return max(start, policy.earliestDate() ?? start)
     }
 
@@ -80,7 +89,7 @@ extension HealthSyncEngine {
     func syncReadableDates(
         _ healthDates: [String: Date], for identifiers: Set<String>, lastPeriodStart: Date? = nil
     ) async -> [String: Date] {
-        guard let earliest = await accessPolicy().earliestDate(reaching: lastPeriodStart) else { return healthDates }
+        guard let earliest = await policyWithinRun().earliestDate(reaching: lastPeriodStart) else { return healthDates }
         var dates = healthDates
         for id in identifiers { dates[id] = max(dates[id] ?? earliest, earliest) }
         return dates

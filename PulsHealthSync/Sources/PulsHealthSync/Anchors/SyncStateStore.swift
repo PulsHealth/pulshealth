@@ -137,6 +137,9 @@ public struct AggregateSyncState: Codable, Sendable, Equatable {
     public var totalBytesUploaded: Int
     public var lastError: String?
     public var lastErrorAt: Date?
+    /// When the first of the failures in a row happened. Nil after a success,
+    /// and in files from before 2.8.
+    public var failingSince: Date?
     /// iOS 27 limited history access: the earliest readable date of the
     /// series' type the last run computed under. Buckets that end before it,
     /// or straddle it, were neither computed nor uploaded, yet the watermark
@@ -160,6 +163,49 @@ public struct AggregateSyncState: Codable, Sendable, Equatable {
     }
 }
 
+/// Tells a failure that stays from one that the next run clears. HealthKit can
+/// be too busy to answer once, and nobody can do anything about that.
+enum LastingFailure {
+    /// How far apart the first and the latest failure in a row must be.
+    static let interval: TimeInterval = 120
+
+    static func error(_ error: String?, since: Date?, latest: Date?) -> String? {
+        guard let error, let since, let latest else { return error }
+        return latest.timeIntervalSince(since) >= interval ? error : nil
+    }
+}
+
+extension AggregateSyncState {
+    /// `lastError`, once a later run failed too: what a screen shows.
+    public var lastingError: String? {
+        LastingFailure.error(lastError, since: failingSince, latest: lastErrorAt)
+    }
+
+    /// Whether values that have ended and settled are still to be sent. The
+    /// open one is not sent before that; an hour is slack for the next run.
+    public func isBehind(_ config: AggregateConfig, now: Date = Date()) -> Bool {
+        guard let computedThrough else { return false }
+        // A month counts as its average length, and may be longer.
+        let longer = config.intervalUnit == .month ? Double(config.intervalValue) * 86_400 : 0
+        return now.timeIntervalSince(computedThrough)
+            > config.approximateIntervalSeconds + longer + config.settleDelay + 3_600
+    }
+
+    /// Whether bringing the series up to date reads only recent days: its
+    /// history was sent whole, and no repair pass is due or under way.
+    func catchesUpQuickly(now: Date = Date()) -> Bool {
+        guard let lastFullRecomputeAt, fullRecomputeStartedAt == nil else { return false }
+        return now.timeIntervalSince(lastFullRecomputeAt) <= AggregateSchedule.fullRecomputeInterval
+    }
+}
+
+extension ActivitySummaryState {
+    /// `lastError`, once a later run failed too: what a screen shows.
+    public var lastingError: String? {
+        LastingFailure.error(lastError, since: failingSince, latest: lastErrorAt)
+    }
+}
+
 /// Everything we persist about activity-summary (activity rings) sync progress.
 /// There is exactly one activity-summary stream per device (unlike aggregates,
 /// which are per-config), so this is a singleton. Like aggregates it has no
@@ -176,6 +222,8 @@ public struct ActivitySummaryState: Codable, Sendable, Equatable {
     public var totalBytesUploaded: Int
     public var lastError: String?
     public var lastErrorAt: Date?
+    /// See `AggregateSyncState.failingSince`.
+    public var failingSince: Date?
     /// iOS 27 limited history access: the earliest readable date the last
     /// run read the rings under. Days before it were not uploaded; a widened
     /// grant recomputes every day from the start date. Nil = unlimited.
@@ -1276,6 +1324,7 @@ public actor SyncStateStore {
             s.totalBatchesUploaded += 1
             s.totalBytesUploaded += bytes
             s.lastError = nil
+            s.failingSince = nil
         }
     }
 
@@ -1298,14 +1347,17 @@ public actor SyncStateStore {
             s.totalBatchesUploaded += 1
             s.totalBytesUploaded += bytes
             s.lastError = nil
+            s.failingSince = nil
         }
     }
 
     public func recordAggregateError(configID: UUID, error: Error) {
         let text = errorText(error)
         updateAggregate(configID) { s in
+            let now = Date()
+            s.failingSince = s.failingSince ?? (s.lastError == nil ? nil : s.lastErrorAt) ?? now
             s.lastError = text
-            s.lastErrorAt = Date()
+            s.lastErrorAt = now
         }
     }
 
@@ -1375,14 +1427,17 @@ public actor SyncStateStore {
             s.totalBatchesUploaded += 1
             s.totalBytesUploaded += bytes
             s.lastError = nil
+            s.failingSince = nil
         }
     }
 
     public func recordActivitySummaryError(error: Error) {
         let text = errorText(error)
         updateActivitySummary { s in
+            let now = Date()
+            s.failingSince = s.failingSince ?? (s.lastError == nil ? nil : s.lastErrorAt) ?? now
             s.lastError = text
-            s.lastErrorAt = Date()
+            s.lastErrorAt = now
         }
     }
 

@@ -387,7 +387,7 @@ Sources/
 │   │                     Samples are the library's (AggregateChoices.swift).
 │   ├── AggregateScope.swift  The scope, the edit helper, and Sync's status
 │   │                       line per aggregate (Waiting for Apply, Up to date,
-│   │                       Catching up, an error).
+│   │                       Catching up, an error that lasted).
 │   ├── AggregateTypeView.swift  A type's aggregates: one row each, its menu
 │   │                       Value / Every / Devices (checkmarks; only legal
 │   │                       functions; choices that would duplicate another

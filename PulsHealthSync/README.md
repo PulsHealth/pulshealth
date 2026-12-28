@@ -291,7 +291,8 @@ the package does with it.
 6. Deletions arrive as anchored-query tombstones and ride along in the same batch.
 
 `syncAllEnabled` runs its phases so the cheap, immediately useful data lands
-first: activity rings, the recent aggregate window (below), the raw types, the
+first: activity rings, the recent aggregate window (below), while a history is
+still being sent the aggregates that fell behind meanwhile, the raw types, the
 full aggregate pass, then workout routes and streams (`WorkoutEnrichmentSync`).
 Observer wakes do not run the last two, and a short visit may end before them.
 So a wake that uploaded a workout, and every incremental full sync that still
@@ -473,7 +474,9 @@ Four safeguards handle this:
   backfill; the server ignores what it already has. Aggregate series, the
   rings and the enrichment phases notice on their next run and start over
   from the start date. The same date (within a day) resets nothing, and a
-  narrowing only records the new date.
+  narrowing only records the new date. While the selection is over the app's
+  plan nothing syncs and no date is noted, so a launch in which the App Store
+  has not reported the plan costs no re-read.
 - **A widening must be proved.** A type set to *None* in Settings drops out
   of `earliestAuthorizedSampleDate(for:)` exactly like one set to Full Access,
   and every query for it comes back empty without an error. Treated as a

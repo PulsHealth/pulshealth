@@ -239,12 +239,18 @@ public actor WakeLog {
     /// a background task's expiration handler (`.expired`) and its work task's
     /// trailing completion can't clobber each other — the expiration fires first
     /// and is the truthful outcome.
+    ///
+    /// `metLock`: HealthKit refused a read because the device was locked. A
+    /// wake that sent nothing then was skipped, not completed.
     @discardableResult
-    public func finish(wakeID: UUID, outcome: WakeRecord.Outcome) -> WakeRecord? {
+    public func finish(
+        wakeID: UUID, outcome: WakeRecord.Outcome, metLock: Bool = false
+    ) -> WakeRecord? {
         guard let i = records.lastIndex(where: { $0.id == wakeID }) else { return nil }
         guard records[i].outcome == .running else { return nil }
         records[i].endedAt = Date()
-        records[i].outcome = outcome
+        records[i].outcome = outcome == .completed && metLock && records[i].batches == 0
+            ? .skippedLocked : outcome
         persistNow()
         return records[i]
     }

@@ -330,6 +330,7 @@ final class SharingModel {
             let status = await engine.snapshot()
             let config = await engine.store.configuration
             var errors = status.compactMap { $0.state.lastError }
+            if let error = await engine.store.activitySummaryState.lastError { errors.append(error) }
             for aggregate in config.aggregates {
                 if let error = await engine.store.aggregateState(for: aggregate.id).lastError { errors.append(error) }
             }

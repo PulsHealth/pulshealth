@@ -230,6 +230,28 @@ extension HealthSyncEngine {
         await fanOutAggregates(pending, reason: reason, pass: .priority)
     }
 
+    /// Ahead of a raw sweep that still has history to send: the aggregates
+    /// that were up to date once and are not now. Each reads about a week.
+    /// Whatever needs more waits for `syncAllAggregates`.
+    func syncOverdueAggregates(behind rawTypes: [String], reason: SyncReason) async {
+        var hasHistoryToSend = false
+        for id in rawTypes where !hasHistoryToSend {
+            hasHistoryToSend = await !store.state(for: id).backfillComplete
+        }
+        guard hasHistoryToSend, let configurationUse = beginConfigurationUse() else { return }
+        defer { activeSyncs.remove(configurationUse) }
+        await fanOutAggregates(await overdueAggregates(), reason: reason, pass: .scheduled)
+    }
+
+    func overdueAggregates(now: Date = Date()) async -> [AggregateConfig] {
+        var overdue: [AggregateConfig] = []
+        for config in await store.configuration.aggregates where config.enabled {
+            let state = await store.aggregateState(for: config.id)
+            if state.isBehind(config, now: now), state.catchesUpQuickly(now: now) { overdue.append(config) }
+        }
+        return overdue
+    }
+
     /// The enabled aggregate configs of `types`: what an observer wake runs.
     func syncAggregates(forTypes types: Set<String>) async {
         guard let configurationUse = beginConfigurationUse() else { return }
@@ -265,6 +287,9 @@ extension HealthSyncEngine {
                 inFlight -= 1
                 addNext(&group)
             }
+        }
+        if reason == .incremental {
+            await eventLog.log(.info, "Aggregates: \(configs.count) checked\(Task.isCancelled ? ", stopped early" : "")")
         }
         notifyChanged()
     }
@@ -484,10 +509,13 @@ extension HealthSyncEngine {
                 await store.markAggregateFullRecompute(configID: configID, at: now)
             }
             let elapsed = (ContinuousClock.now - runStart).seconds
-            await eventLog.log(
-                .info, type: typeID,
-                "Aggregate \(agg.summaryLabel): \(totalBuckets) buckets in \(chunks.count) batch(es), \(String(format: "%.1f", elapsed))s\(fullPass ? " (full recompute)" : "")\(pass == .priority ? " (recent window)" : "")\(clamped ? " (from \(window.from.formatted(date: .abbreviated, time: .omitted)) — Health access is limited to recent history)" : "")"
-            )
+            // An ordinary run is one line for all of them (`fanOutAggregates`).
+            if reason != .incremental || fullPass || clamped {
+                await eventLog.log(
+                    .info, type: typeID,
+                    "Aggregate \(agg.summaryLabel): \(totalBuckets) buckets in \(chunks.count) batch(es), \(String(format: "%.1f", elapsed))s\(fullPass ? " (full recompute)" : "")\(pass == .priority ? " (recent window)" : "")\(clamped ? " (from \(window.from.formatted(date: .abbreviated, time: .omitted)) — Health access is limited to recent history)" : "")"
+                )
+            }
         } catch {
             switch PassFailure(error) {
             case .authorizationNotDetermined:

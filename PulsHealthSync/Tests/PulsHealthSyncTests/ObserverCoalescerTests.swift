@@ -266,6 +266,27 @@ import Testing
         #expect(await eventually { delivery.count == 1 })
         #expect(await eventually { await observerWakes(engine).first?.outcome == .skippedLocked })
     }
+
+    /// Seen on a phone on Dec 28, 2026: an app opened just as it locked read
+    /// nothing, and the log said the sync had completed.
+    @Test func aForegroundPassThatFindsHealthLockedIsNotCompleted() async {
+        let engine = await makeEngine(window: 0, enabled: ["a"])
+        await engine.useProtectedData(false)
+        let locked = await engine.beginWake(.foreground, detail: "foreground")
+        await WakeScope.$current.withValue(locked) { await engine.syncAllEnabled(reason: .incremental) }
+        await engine.finishWake(locked)
+        #expect(await engine.wakeLog.recent().last?.outcome == .skippedLocked)
+
+        // What did go out before the lock makes it a completed one.
+        await engine.useProtectedData(true)
+        let partial = await engine.beginWake(.foreground, detail: "foreground")
+        await WakeScope.$current.withValue(partial) {
+            await engine.reportWakeBatch(type: "a", samples: 1, deletions: 0, bytes: 10)
+            await engine.noteHealthDatabaseLocked()
+        }
+        await engine.finishWake(partial)
+        #expect(await engine.wakeLog.recent().last?.outcome == .completed)
+    }
 }
 
 extension HealthSyncEngine {

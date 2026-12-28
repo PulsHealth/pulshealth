@@ -528,10 +528,13 @@ import Testing
         let configID = UUID()
         struct Boom: Error {}
         await store.recordAggregateError(configID: configID, error: Boom())
-        #expect(await store.aggregateState(for: configID).lastError != nil)
+        let failed = await store.aggregateState(for: configID)
+        #expect(failed.lastError != nil)
+        #expect(failed.lastingError == nil, "one failure is not shown")
         await store.recordAggregateUpload(
             configID: configID, newComputedThrough: Date(), buckets: 1, bytes: 1)
         #expect(await store.aggregateState(for: configID).lastError == nil)
+        #expect(await store.aggregateState(for: configID).failingSince == nil)
     }
 
     @Test func resetClearsWatermarkAndCounters() async {
