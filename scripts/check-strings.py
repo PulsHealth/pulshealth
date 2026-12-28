@@ -21,7 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "en"
 # The languages the apps ship in, besides the source.
-LANGUAGES: list[str] = []
+LANGUAGES: list[str] = [
+    "ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "uk", "zh-Hans", "zh-Hant",
+]
 
 CATALOGS = [
     "PulsHealth/Sources/Resources/Localizable.xcstrings",

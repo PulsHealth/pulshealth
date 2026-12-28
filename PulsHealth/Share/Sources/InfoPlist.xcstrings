@@ -5,10 +5,106 @@
       "comment" : "Shown by iOS when it asks for permission. PulsHealth is a name.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم PulsHealth Share الكاميرا لمسح رمز QR الخاص بالدعوة ضوئيًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share verwendet die Kamera, um den QR-Code einer Einladung zu scannen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PulsHealth Share uses the camera to scan an invitation’s QR code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share usa la cámara para escanear el código QR de una invitación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share utilise l’appareil photo pour scanner le code QR d’une invitation."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth Share משתמש במצלמה כדי לסרוק את קוד ה-QR של הזמנה."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share usa la fotocamera per scansionare il codice QR di un invito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Shareは、招待のQRコードをスキャンするためにカメラを使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share는 카메라를 사용하여 초대의 QR 코드를 스캔합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share gebruikt de camera om de QR-code van een uitnodiging te scannen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share używa aparatu do skanowania kodu QR zaproszenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth Share usa a câmera para escanear o código QR de um convite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share использует камеру, чтобы сканировать QR-код приглашения."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share, davetin QR kodunu taramak için kamerayı kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share використовує камеру, щоб сканувати QR-код запрошення."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share 使用相机扫描邀请的二维码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share 會使用相機來掃描邀請的 QR 碼。"
           }
         }
       }
@@ -17,10 +113,106 @@
       "comment" : "Shown by iOS when it asks for permission. PulsHealth is a name.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ PulsHealth Share البيانات الصحية التي توافق على مشاركتها ويرسلها إلى الشركة أو الفريق أو الدراسة التي دعتك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share liest die Gesundheitsdaten, deren Weitergabe du zustimmst, und sendet sie an das Unternehmen, das Team oder die Studie, von der du eingeladen wurdest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PulsHealth Share reads the health data you agree to share and sends it to the business, team or study that invited you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share lee los datos de salud que aceptas compartir y los envía a la empresa, el equipo o el estudio que te invitó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share lit les données de santé que vous acceptez de partager et les envoie à l’entreprise, à l’équipe ou à l’étude qui vous a invité."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth Share קורא את נתוני הבריאות שהסכמת לשתף ושולח אותם לעסק, לצוות או למחקר שהזמינו אותך."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share legge i dati sanitari che accetti di condividere e li invia all’azienda, al team o allo studio che ti ha invitato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Shareは、あなたが共有に同意したヘルスケアデータを読み取り、あなたを招待した事業者、チーム、または研究に送信します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share는 사용자가 공유하기로 동의한 건강 데이터를 읽어 사용자를 초대한 업체, 팀 또는 연구에 보냅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share leest de gezondheidsgegevens waarvan je het delen goedkeurt en verstuurt ze naar het bedrijf, het team of het onderzoek dat je heeft uitgenodigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share odczytuje dane zdrowotne, na których udostępnianie się zgadzasz, i wysyła je do firmy, zespołu lub badania, od których masz zaproszenie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth Share lê os dados de saúde que você concorda em compartilhar e os envia à empresa, equipe ou estudo que convidou você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share читает данные о здоровье, которыми Вы согласились поделиться, и отправляет их компании, команде или исследованию, которые Вас пригласили."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share, paylaşmayı kabul ettiğiniz sağlık verilerini okur ve sizi davet eden işletmeye, takıma veya araştırmaya gönderir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share читає дані про здоровʼя, якими ви погоджуєтеся поділитися, і надсилає їх компанії, команді або дослідженню, що вас запросили."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share 会读取你同意共享的健康数据，并将其发送给邀请你的企业、团队或研究项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share 會讀取你同意分享的健康資料，並將其傳送給邀請你的企業、團隊或研究。"
           }
         }
       }
@@ -29,10 +221,106 @@
       "comment" : "Shown by iOS when it asks for permission. PulsHealth is a name.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يكتب PulsHealth Share أي بيانات صحية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share schreibt keine Gesundheitsdaten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PulsHealth Share does not write health data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share no escribe datos de salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share n’écrit pas de données de santé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth Share אינו כותב נתוני בריאות."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share non scrive dati sanitari."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Shareはヘルスケアデータを書き込みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share는 건강 데이터를 기록하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share schrijft geen gezondheidsgegevens."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share nie zapisuje danych zdrowotnych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth Share não grava dados de saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share не записывает данные о здоровье."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share sağlık verisi yazmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share не записує дані про здоровʼя."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share 不会写入健康数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth Share 不會寫入健康資料。"
           }
         }
       }
