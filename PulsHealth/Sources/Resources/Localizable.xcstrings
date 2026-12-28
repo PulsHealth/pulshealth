@@ -3476,6 +3476,9 @@
     },
     "The app and device behind each reading." : {},
     "The connection could not be saved. Wait for any sync or connection request to finish, then try again." : {},
+    "The contribution receipt could not be verified." : {
+      "comment" : "The server did not confirm that it got the data"
+    },
     "The copy stays on the server. Ask whoever sent you the link to delete it." : {},
     "The data you shared was deleted. Ask about copies they downloaded." : {},
     "The first sync brings over your past data, then it keeps up from there." : {},
@@ -3615,6 +3618,7 @@
       }
     },
     "This request’s sharing period has ended." : {},
+    "This request’s sharing period has not started." : {},
     "This request’s sync state is unreadable. Unlock the iPhone and reopen the app." : {},
     "This starts a new aggregate. The %@ already sent stays on your server." : {
       "comment" : "An aggregate’s name as it is on its row, such as Daily total; put it in quotation marks if grammar asks."

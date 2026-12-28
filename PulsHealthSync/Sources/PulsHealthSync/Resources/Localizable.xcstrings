@@ -721,6 +721,9 @@
     "Daily summary" : {
       "comment" : "A way to write an export as CSV: one row per day"
     },
+    "Daily summary is too large. Choose a shorter range or Separate datasets." : {
+      "comment" : "An export failed. Daily summary and Separate datasets are the names of two layouts to choose from"
+    },
     "Daily summary needs every aggregate to use a 1-day interval. Change the intervals or choose another layout." : {
       "comment" : "Daily summary is a layout of the exported file. An aggregate is a total or an average of the readings, such as one a day."
     },

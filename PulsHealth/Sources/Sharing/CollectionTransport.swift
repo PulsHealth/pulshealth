@@ -71,7 +71,7 @@ actor CollectionTransport: SyncTransport {
     func upload(_ batch: SyncBatch) async throws -> UploadResult {
         guard enabled else { throw CancellationError() }
         try Task.checkCancellation()
-        guard Date() >= enrollment.start else { throw CollectionError("This request’s sharing period has not started.") }
+        guard Date() >= enrollment.start else { throw CollectionError(String(localized: "This request’s sharing period has not started.")) }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let data = try encoder.encode(CollectionBatch(batch, enrollment: enrollment))
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -87,7 +87,7 @@ actor CollectionTransport: SyncTransport {
         }
         struct Receipt: Decodable { var batchID: UUID; var digest: String }
         let receipt = try JSONDecoder().decode(Receipt.self, from: body)
-        guard receipt.batchID == batch.batchID, receipt.digest == digest else { throw CollectionError("The contribution receipt could not be verified.") }
+        guard receipt.batchID == batch.batchID, receipt.digest == digest else { throw CollectionError(String(localized: "The contribution receipt could not be verified.", comment: "The server did not confirm that it got the data")) }
         return UploadResult(bytesSent: data.count, duration: Date().timeIntervalSince(started))
     }
 }

@@ -440,7 +440,9 @@ final class CSVExportWriter: ExportWriter {
             }
             if summary[key]?[series] == nil { summaryCells += 1 }
             guard summaryCells <= 1_000_000 else {
-                throw HealthExportError.invalidOptions("Daily summary is too large. Choose a shorter range or Separate datasets.")
+                throw HealthExportError.invalidOptions(String(
+                    localized: "Daily summary is too large. Choose a shorter range or Separate datasets.", bundle: .module,
+                    comment: "An export failed. Daily summary and Separate datasets are the names of two layouts to choose from"))
             }
             summary[key]?[series] = row[7]
             summaryColumns.insert(series)
