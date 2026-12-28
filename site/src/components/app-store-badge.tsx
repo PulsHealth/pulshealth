@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { externalRel } from "@/lib/external-link";
 import { cn } from "@/lib/utils";
 import type { AppStorePlacement } from "@/lib/analytics-preferences";
 
@@ -15,7 +16,7 @@ export function AppStoreBadge({ className, href = APP_STORE_URL, appName = "Puls
       href={href}
       data-analytics-placement={placement}
       target="_blank"
-      rel="noopener noreferrer"
+      rel={externalRel(href)}
       aria-label={`Download ${appName} on the App Store`}
       className={cn("inline-block shrink-0", className)}
     >
