@@ -64,6 +64,13 @@ struct LanguageView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            // Built anew after a choice, the page opens where the check mark is.
+            list.onAppear { if let choice = language.choice { proxy.scrollTo(choice, anchor: .center) } }
+        }
+    }
+
+    private var list: some View {
         List {
             Section {
                 row(
@@ -72,7 +79,7 @@ struct LanguageView: View {
             }
             Section {
                 ForEach(codes, id: \.self) { code in
-                    row(AppLanguage.ownName(of: code), detail: AppLanguage.name(of: code), code: code)
+                    row(AppLanguage.ownName(of: code), detail: AppLanguage.name(of: code), code: code).id(code)
                 }
             }
         }
