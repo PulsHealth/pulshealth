@@ -64,6 +64,19 @@ import Testing
         ]
     }
 
+    /// JSON has its keys in another order in every run, and names the zone and
+    /// the app version it was made with. One object per line, in both formats.
+    private static func sorted(_ text: String) throws -> String {
+        try text.split(separator: "\n").map { line in
+            let isListed = line.hasSuffix(",")
+            guard var object = try? JSONSerialization.jsonObject(
+                with: Data((isListed ? line.dropLast() : line).utf8)) as? [String: Any] else { return String(line) }
+            for key in ["clientVersion", "timeZoneID"] where object[key] != nil { object[key] = "test" }
+            let data = try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])
+            return String(decoding: data, as: UTF8.self) + (isListed ? "," : "")
+        }.joined(separator: "\n")
+    }
+
     /// Every file of an export in every format, layout and kind of date.
     private static func everyFile() throws -> String {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("language-\(UUID().uuidString)")
@@ -75,8 +88,9 @@ import Testing
             let writer = writer(folder)
             for batch in batches() { _ = try writer.write(batch) }
             for file in try writer.finish().sorted(by: { $0.url.lastPathComponent < $1.url.lastPathComponent }) {
+                let text = try String(contentsOf: file.url, encoding: .utf8)
                 parts.append("=== \(name)/\(file.url.lastPathComponent)\n"
-                    + (try String(contentsOf: file.url, encoding: .utf8)))
+                    + (file.url.pathExtension == "csv" ? text : try sorted(text)))
             }
         }
         for layout in ExportCSVLayout.allCases {
@@ -93,10 +107,9 @@ import Testing
             }
         }
         try write("json") { JSONExportWriter(directory: $0, baseName: "t") }
-        try write("jsonl") { JSONLExportWriter(directory: $0, baseName: "t", clientVersion: "test") }
+        try write("jsonl") { JSONLExportWriter(directory: $0, baseName: "t") }
         parts.append("=== name\n" + HealthExporter.timestamp(date(0), timeZone: TimeZone(secondsFromGMT: 0)!))
-        return parts.joined(separator: "\n")
-            .replacingOccurrences(of: "\"clientVersion\":\"\(PulsProtocol.clientVersion)\"", with: "\"clientVersion\":\"test\"") + "\n"
+        return parts.joined(separator: "\n") + "\n"
     }
 
     @Test func filesAreTheSameInEveryLanguage() throws {
