@@ -21,9 +21,7 @@ struct ChosenDataRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                     if !names.isEmpty {
-                        Text(names.prefix(3).joined(separator: ", ")
-                            + (names.count > 3 ? " and \(names.count - 3) more" : "")
-                            + (note.map { ", \($0)" } ?? ""))
+                        Text(summary)
                             .font(.subheadline).foregroundStyle(.secondary)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     }
@@ -33,5 +31,15 @@ struct ChosenDataRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+
+    /// "Steps, Heart Rate, Weight and 4 more, one total a day".
+    private var summary: String {
+        let list = names.prefix(3).formatted(.list(type: .and, width: .narrow))
+        let more = names.count - 3
+        let chosen = more > 0
+            ? String(localized: "\(list) and \(more) more", comment: "The first three names of a longer list, then how many others it has")
+            : list
+        return [chosen, note].compactMap { $0 }.formatted(.list(type: .and, width: .narrow))
     }
 }

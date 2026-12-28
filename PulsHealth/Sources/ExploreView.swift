@@ -98,8 +98,8 @@ struct ExploreView: View {
     @ViewBuilder private var accessCards: some View {
         if model.needsAuthorization && model.authorizationRequested {
             CardSection(
-                "Health access incomplete",
-                subtitle: "Some types you turned on still need your permission."
+                String(localized: "Health access incomplete"),
+                subtitle: String(localized: "Some types you turned on still need your permission.")
             ) {
                 // The Connections tab's Apply bar only appears while
                 // changes are staged, so in this exact situation (types
@@ -124,8 +124,8 @@ struct ExploreView: View {
         // left, and without this the app just looks idle and healthy.
         if model.readsLookBlocked {
             CardSection(
-                "No data is coming through",
-                subtitle: "Every type you turned on came back empty. Apple Health has no data for them yet, or access is off. Check Settings → Privacy & Security → Health → PulsHealth."
+                String(localized: "No data is coming through"),
+                subtitle: String(localized: "Every type you turned on came back empty. Apple Health has no data for them yet, or access is off. Check Settings → Privacy & Security → Health → PulsHealth.")
             ) {
                 Button("Open Health Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -188,7 +188,7 @@ struct ExploreView: View {
                         HStack(spacing: 12) {
                             TypeIcon(group)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(group.rawValue)
+                                Text(group.localizedName)
                                     .fontWeight(.semibold)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text("Types: \(types.count)")
@@ -196,19 +196,19 @@ struct ExploreView: View {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
-                            categoryDisclosure(expanded: expanded)
+                            DisclosureChevron(isOpen: expanded)
                         }
                     } else {
                         HStack(spacing: 12) {
                             TypeIcon(group)
-                            Text(group.rawValue)
+                            Text(group.localizedName)
                                 .fontWeight(.semibold)
                             Spacer()
-                            Text("\(types.count)")
+                            Text(verbatim: types.count.formatted())
                                 .font(.subheadline)
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
-                            categoryDisclosure(expanded: expanded)
+                            DisclosureChevron(isOpen: expanded)
                         }
                     }
                 }
@@ -224,14 +224,6 @@ struct ExploreView: View {
                 }
             }
         }
-    }
-
-    private func categoryDisclosure(expanded: Bool) -> some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.tertiary)
-            .rotationEffect(.degrees(expanded ? 90 : 0))
-            .accessibilityHidden(true)
     }
 
     private var optionsMenu: some View {
@@ -303,7 +295,7 @@ struct ExploreView: View {
             guard model.explore.quickFactsLoaded else { return types }
             return types.filter { latestSample($0) != nil } + types.filter { latestSample($0) == nil }
         case .name:
-            return types.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+            return types.sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
         case .recent:
             let dated = types.compactMap { d in latestSample(d).map { (d, $0) } }
                 .sorted { $0.1 > $1.1 }
@@ -349,9 +341,9 @@ enum ExploreSort: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dataFirst: "Data First"
-        case .name: "Name"
-        case .recent: "Most Recent"
+        case .dataFirst: String(localized: "Data First", comment: "A sort order: types with data come first")
+        case .name: String(localized: "Name", comment: "A sort order: by name")
+        case .recent: String(localized: "Most Recent", comment: "A sort order: the newest data first")
         }
     }
 }
@@ -385,9 +377,9 @@ private struct ExploreTypeRow: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(descriptor.displayName)
+                    Text(descriptor.localizedName)
                     if showsCategory {
-                        Text(descriptor.group.rawValue)
+                        Text(descriptor.group.localizedName)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -406,7 +398,7 @@ private struct ExploreTypeRow: View {
             ProgressView().controlSize(.small)
         } else if let status, status.isPaused {
             Image(systemName: "pause.circle.fill").foregroundStyle(.orange)
-                .accessibilityLabel(status.pausedUntilText ?? "Paused")
+                .accessibilityLabel(status.pausedUntilText ?? String(localized: "Paused", comment: "Automatic sync of this type is paused"))
         } else if let last = facts?.latestStart ?? profile?.latestStart {
             Text(last.relativeString)
                 .font(.subheadline)

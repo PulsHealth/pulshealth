@@ -9,14 +9,48 @@ extension Int {
     }
 
     var compactString: String {
-        if self >= 1_000_000 { return String(format: "%.1fM", Double(self) / 1_000_000) }
-        if self >= 10_000 { return String(format: "%.0fK", Double(self) / 1_000) }
-        return formatted()
+        guard self >= 10_000 else { return formatted() }
+        // "12K" and "1.2M" in English everywhere: its regions differ ("12k", "10L").
+        let current = Locale.current
+        let locale = current.language.languageCode == .english ? Locale(identifier: "en_US") : current
+        return formatted(
+            .number.notation(.compactName).precision(.fractionLength(self >= 1_000_000 ? 1 : 0)).locale(locale))
+    }
+}
+
+extension Double {
+    /// Exactly this many decimals, no thousands separator, in the phone's digits.
+    func fixed(_ decimals: Int = 0) -> String {
+        formatted(.number.precision(.fractionLength(decimals)).grouping(.never))
+    }
+}
+
+/// A number with its unit of time, as short as a tile or a chart needs it.
+enum ShortTime {
+    static func milliseconds(_ number: String) -> String {
+        String(localized: "\(number) ms", comment: "Milliseconds, short")
+    }
+    static func seconds(_ number: String) -> String {
+        String(localized: "\(number) s", comment: "Seconds, short")
+    }
+    static func minutes(_ number: String) -> String {
+        String(localized: "\(number) min", comment: "Minutes, short")
+    }
+    static func hours(_ number: String) -> String {
+        String(localized: "\(number) h", comment: "Hours, short")
     }
 }
 
 extension TimeInterval {
     var shortDuration: String {
+        if self < 1 { return ShortTime.milliseconds((self * 1000).fixed()) }
+        if self < 90 { return ShortTime.seconds(fixed(1)) }
+        if self < 5_400 { return ShortTime.minutes((self / 60).fixed()) }
+        return ShortTime.hours((self / 3600).fixed(1))
+    }
+
+    /// `shortDuration` in English, for the logs.
+    var logDuration: String {
         if self < 1 { return String(format: "%.0f ms", self * 1000) }
         if self < 90 { return String(format: "%.1f s", self) }
         if self < 5_400 { return String(format: "%.0f min", self / 60) }
@@ -27,7 +61,7 @@ extension TimeInterval {
 extension Date {
     var relativeString: String {
         // The formatter puts no time at all in the future: "in 0s".
-        if abs(timeIntervalSinceNow) < 1 { return "just now" }
+        if abs(timeIntervalSinceNow) < 1 { return String(localized: "just now", comment: "When something happened, on its own or after a label") }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
         return formatter.localizedString(for: self, relativeTo: Date())
@@ -40,13 +74,32 @@ extension HealthTypeDescriptor {
     var plainUnit: String? {
         switch unitString {
         case nil, "count": nil
-        case "count/min": identifier.contains("HeartRate") ? "bpm" : "per min"
+        case "count/min":
+            identifier.contains("HeartRate")
+                ? String(localized: "bpm", comment: "Unit after a number: heart beats per minute")
+                : String(localized: "per min", comment: "Unit after a number: times per minute, such as breaths")
         case "degC": "°C"
-        case "dBASPL": "dB"
-        case "mcS": "µS"
-        case "ml/kg*min": "mL/kg·min"
+        case "dBASPL": String(localized: "dB", comment: "Unit after a number: decibels")
+        case "mcS": String(localized: "µS", comment: "Unit after a number: microsiemens")
+        case "ml/kg*min": String(localized: "mL/kg·min", comment: "Unit after a number: milliliters per kilogram per minute")
         // One MET is 1 kcal per kilogram per hour.
-        case "kcal/hr*kg": "MET"
+        case "kcal/hr*kg": String(localized: "MET", comment: "Unit after a number: metabolic equivalent of task")
+        case "kcal": String(localized: "kcal", comment: "Unit after a number: kilocalories")
+        case "m": String(localized: "m", comment: "Unit after a number: meters")
+        case "cm": String(localized: "cm", comment: "Unit after a number: centimeters")
+        case "kg": String(localized: "kg", comment: "Unit after a number: kilograms")
+        case "g": String(localized: "g", comment: "Unit after a number: grams")
+        case "mg": String(localized: "mg", comment: "Unit after a number: milligrams")
+        case "mcg": String(localized: "mcg", comment: "Unit after a number: micrograms")
+        case "L": String(localized: "L", comment: "Unit after a number: liters")
+        case "mL": String(localized: "mL", comment: "Unit after a number: milliliters")
+        case "L/min": String(localized: "L/min", comment: "Unit after a number: liters per minute")
+        case "mg/dL": String(localized: "mg/dL", comment: "Unit after a number: milligrams per deciliter")
+        case "mmHg": String(localized: "mmHg", comment: "Unit after a number: millimeters of mercury")
+        case "min": String(localized: "min", comment: "Unit after a number: minutes")
+        case "ms": String(localized: "ms", comment: "Unit after a number: milliseconds")
+        case "W": String(localized: "W", comment: "Unit after a number: watts")
+        case "IU": String(localized: "IU", comment: "Unit after a number: international units, of insulin")
         default: unitString
         }
     }
@@ -106,21 +159,21 @@ extension HealthTypeDescriptor {
         case ("m", "DistanceWalkingRunning"), ("m", "DistanceCycling"), ("m", "DistanceWheelchair"),
              ("m", "DistanceRowing"), ("m", "DistancePaddleSports"), ("m", "DistanceSkatingSports"),
              ("m", "DistanceCrossCountrySkiing"), ("m", "DistanceDownhillSnowSports"):
-            return miles ? DisplayUnit(label: "mi", factor: 1 / 1_609.344) : DisplayUnit(label: "km", factor: 0.001)
+            return miles ? DisplayUnit(label: String(localized: "mi", comment: "Unit after a number: miles"), factor: 1 / 1_609.344) : DisplayUnit(label: String(localized: "km", comment: "Unit after a number: kilometers"), factor: 0.001)
         case ("m", "DistanceSwimming"):
-            return us ? DisplayUnit(label: "yd", factor: 1 / 0.9144) : DisplayUnit(label: "m")
+            return us ? DisplayUnit(label: String(localized: "yd", comment: "Unit after a number: yards"), factor: 1 / 0.9144) : DisplayUnit(label: String(localized: "m", comment: "Unit after a number: meters"))
         case ("m", "Height"), ("m", "WaistCircumference"), ("m", "HipCircumference"), ("m", "WalkingStepLength"):
-            return us ? DisplayUnit(label: "in", factor: 1 / 0.0254) : DisplayUnit(label: "cm", factor: 100)
+            return us ? DisplayUnit(label: String(localized: "in", comment: "Unit after a number: inches"), factor: 1 / 0.0254) : DisplayUnit(label: String(localized: "cm", comment: "Unit after a number: centimeters"), factor: 100)
         case ("m", "RunningStrideLength"), ("m", "UnderwaterDepth"), ("m", "SixMinuteWalkTestDistance"):
-            return us ? DisplayUnit(label: "ft", factor: 1 / 0.3048) : DisplayUnit(label: "m")
+            return us ? DisplayUnit(label: String(localized: "ft", comment: "Unit after a number: feet"), factor: 1 / 0.3048) : DisplayUnit(label: String(localized: "m", comment: "Unit after a number: meters"))
         case ("m/s", _):
-            return miles ? DisplayUnit(label: "mph", factor: 3_600 / 1_609.344) : DisplayUnit(label: "km/h", factor: 3.6)
+            return miles ? DisplayUnit(label: String(localized: "mph", comment: "Unit after a number: miles per hour"), factor: 3_600 / 1_609.344) : DisplayUnit(label: String(localized: "km/h", comment: "Unit after a number: kilometers per hour"), factor: 3.6)
         case ("kg", _) where us:
-            return DisplayUnit(label: "lb", factor: 1 / 0.45359237)
+            return DisplayUnit(label: String(localized: "lb", comment: "Unit after a number: pounds"), factor: 1 / 0.45359237)
         case ("degC", _) where us:
             return DisplayUnit(label: "°F", factor: 1.8, offset: 32)
         case ("mL", _) where us:
-            return DisplayUnit(label: "fl oz", factor: 1 / 29.5735295625)
+            return DisplayUnit(label: String(localized: "fl oz", comment: "Unit after a number: US fluid ounces"), factor: 1 / 29.5735295625)
         default:
             return DisplayUnit(canonical: unitString, label: plainUnit)
         }

@@ -10,7 +10,7 @@ struct TypeDetailView: View {
         List {
             TypeSyncDetailsSections(status: status)
         }
-        .navigationTitle(status.descriptor.displayName)
+        .navigationTitle(status.descriptor.localizedName)
         .navigationBarTitleDisplayMode(.large)
     }
 }
@@ -19,10 +19,10 @@ extension TypeSyncStatus.Activity {
     /// The word a person reads, not the enum case.
     var label: String {
         switch self {
-        case .idle: "Idle"
-        case .backfilling: "Sending your history"
-        case .syncing: "Syncing"
-        case .failed: "Failed"
+        case .idle: String(localized: "Idle", comment: "Status of a type: nothing is being sent")
+        case .backfilling: String(localized: "Sending your history")
+        case .syncing: String(localized: "Syncing", comment: "Status of a type")
+        case .failed: String(localized: "Failed", comment: "Status of a type")
         }
     }
 
@@ -41,7 +41,7 @@ extension TypeSyncStatus {
     /// otherwise. The weekday is added when the pause runs past today (it
     /// can last six hours).
     var pausedUntilText: String? {
-        pausedUntilTime.map { "Paused until \($0)" }
+        pausedUntilTime.map { String(localized: "Paused until \($0)", comment: "A time, or a weekday and a time") }
     }
 
     /// The end of the pause alone: "3:40 PM", or "Mon 1:10 AM".
@@ -81,21 +81,21 @@ struct TypeSyncDetailsSections: View {
     @ViewBuilder var body: some View {
         Section {
             LazyVGrid(columns: gridColumns, spacing: 16) {
-                StatTile(label: "Last sync", value: state.lastSyncAt?.relativeString ?? "Never")
+                StatTile(label: String(localized: "Last sync"), value: state.lastSyncAt?.relativeString ?? String(localized: "Never", comment: "Under “Last sync”"))
                 StatTile(
-                    label: isActivitySummary ? "Days sent" : "Readings sent",
+                    label: isActivitySummary ? String(localized: "Days sent", comment: "Label over a number") : String(localized: "Readings sent", comment: "Label over a number"),
                     value: state.totalSamplesExported.compactString)
-                StatTile(label: "Oldest", value: day(state.earliestExported))
-                StatTile(label: "Newest", value: day(state.latestExported))
+                StatTile(label: String(localized: "Oldest", comment: "Label over a date"), value: day(state.earliestExported))
+                StatTile(label: String(localized: "Newest", comment: "Label over a date"), value: day(state.latestExported))
             }
             .padding(.vertical, 6)
             if status.isPaused {
-                StatusDot(text: status.pausedUntilText ?? "Paused", color: .orange)
+                StatusDot(text: status.pausedUntilText ?? String(localized: "Paused", comment: "Automatic sync of this type is paused"), color: .orange)
             } else if status.activity != .idle {
                 StatusDot(text: status.activity.label, color: status.activity.color)
             }
             if let eta = status.estimatedSecondsRemaining {
-                LabeledContent("Time left", value: "About \(eta.shortDuration)")
+                LabeledContent("Time left", value: String(localized: "About \(eta.shortDuration)", comment: "The time left, such as “5 min”"))
             }
         }
         .task { if model.serverSupportsStats { await model.refreshServerStats() } }
@@ -118,8 +118,8 @@ struct TypeSyncDetailsSections: View {
                 // builder would attach one dialog per section.
                 .confirmationDialog(
                     isActivitySummary
-                        ? "Send all \(status.descriptor.displayName) data again from the start date? Days already on your server are updated."
-                        : "Send all \(status.descriptor.displayName) data again from the start date? Your server skips what it already has.",
+                        ? "Send all \(status.descriptor.localizedName) data again from the start date? Days already on your server are updated."
+                        : "Send all \(status.descriptor.localizedName) data again from the start date? Your server skips what it already has.",
                     isPresented: $confirmReset, titleVisibility: .visible
                 ) {
                     Button("Send Again", role: .destructive) {
@@ -145,20 +145,20 @@ struct TypeSyncDetailsSections: View {
     }
 
     private func day(_ date: Date?) -> String {
-        date?.formatted(date: .abbreviated, time: .omitted) ?? "None"
+        date?.formatted(date: .abbreviated, time: .omitted) ?? String(localized: "None", comment: "In place of a date or a value there is none of")
     }
 
     private func errorSection(_ error: String) -> some View {
         Section("Last error") {
             Text(error).font(.subheadline).foregroundStyle(.red)
             if let at = state.lastErrorAt {
-                LabeledContent("At", value: at.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent(String(localized: "At", comment: "When the last error happened; a date and time follow"), value: at.formatted(date: .abbreviated, time: .shortened))
             }
             if status.isPaused, let paused = status.pausedUntilText {
                 LabeledContent("Automatic sync") {
                     HStack(spacing: 8) {
                         Text(paused)
-                        DetailsButton(label: "About paused syncs") {
+                        DetailsButton(label: String(localized: "About paused syncs")) {
                             Text("Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours.")
                             Text("Sync Now tries again right away. Changing the server settings also lifts the pause.")
                         }
@@ -171,15 +171,15 @@ struct TypeSyncDetailsSections: View {
     // MARK: - Technical details
 
     @ViewBuilder private var progressRows: some View {
-        LabeledContent("First sync complete", value: state.backfillComplete ? "Yes" : "No")
+        LabeledContent("First sync complete", value: state.backfillComplete ? String(localized: "Yes") : String(localized: "No"))
         if !isActivitySummary {
-            LabeledContent("Anchor", value: state.anchorData.map { "\($0.count) bytes" } ?? "None")
+            LabeledContent("Anchor", value: state.anchorData.map { String(localized: "\($0.count) bytes") } ?? String(localized: "None", comment: "In place of a date or a value there is none of"))
             LabeledContent("Deletions sent", value: state.totalDeletionsExported.formatted())
         }
         LabeledContent("Uploads", value: state.totalBatchesUploaded.formatted())
         LabeledContent("Uploaded (gzip)", value: state.totalBytesUploaded.byteString)
         if let rate = status.currentRate {
-            LabeledContent("Current rate", value: "\(Int(rate)) readings/s")
+            LabeledContent("Current rate", value: String(localized: "\(rate.rounded(.towardZero).fixed()) readings/s", comment: "Readings per second"))
         }
         if let duration = state.lastSyncDuration {
             LabeledContent("Last upload took", value: duration.shortDuration)
@@ -212,7 +212,7 @@ struct TypeSyncDetailsSections: View {
             } else if let error = model.serverStatsError {
                 Text("Server numbers unavailable: \(error)").font(.subheadline).foregroundStyle(.secondary)
             } else {
-                LabeledContent("Rows on the server", value: "None")
+                LabeledContent("Rows on the server", value: String(localized: "None", comment: "In place of a date or a value there is none of"))
             }
         }
         if let at = state.lastReconcileAt {
@@ -237,7 +237,7 @@ struct TypeSyncDetailsSections: View {
             .disabled(running)
             Spacer()
             if running { ProgressView() }
-            DetailsButton(label: "About reconciling") {
+            DetailsButton(label: String(localized: "About reconciling")) {
                 Text("Compares each month on this iPhone with your server, sends anything missing, and removes what Health no longer has.")
                 Text("A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data.")
             }

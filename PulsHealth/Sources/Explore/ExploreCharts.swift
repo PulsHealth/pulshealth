@@ -15,6 +15,12 @@ func formatValue(_ value: Double) -> String {
     return value.formatted(.number.precision(.fractionLength(0...2)))
 }
 
+/// The two ends of a mark, as VoiceOver reads a chart.
+private enum ChartLabel {
+    static var from: String { String(localized: "From", comment: "For VoiceOver: where a range in a chart starts") }
+    static var to: String { String(localized: "To", comment: "For VoiceOver: where a range in a chart ends") }
+}
+
 // MARK: - Value range
 
 /// Fixed-width bins as columns: the shape of the data, without a count axis.
@@ -55,8 +61,14 @@ struct HistogramChart: View {
 
     private var computedReadout: String? {
         guard let bin = selectedBin else { return nil }
-        let unitText = unit.map { " \($0)" } ?? ""
-        return "\(formatValue(bin.lower)) to \(formatValue(bin.upper))\(unitText) · \(bin.count.formatted()) readings"
+        let range = String(
+            localized: "\(formatValue(bin.lower)) to \(withUnit(bin.upper))",
+            comment: "A range of values; the second one may have a unit after it")
+        return "\(range) · \(String(localized: "\(bin.count) readings"))"
+    }
+
+    private func withUnit(_ value: Double) -> String {
+        formatValue(value) + (unit.map { " \($0)" } ?? "")
     }
 
     private static let labelWidth: CGFloat = 64
@@ -73,7 +85,7 @@ struct HistogramChart: View {
             // A rectangle from zero, not a BarMark with xStart/xEnd —
             // that one is an interval bar floating at y.
             RectangleMark(
-                xStart: .value("From", bin.lower), xEnd: .value("To", bin.upper),
+                xStart: .value(ChartLabel.from, bin.lower), xEnd: .value(ChartLabel.to, bin.upper),
                 yStart: .value("Readings", 0), yEnd: .value("Readings", bin.count))
             .foregroundStyle(selectedBin == nil || selectedBin?.id == bin.id ? color : color.opacity(0.4))
         }
@@ -100,12 +112,14 @@ struct HistogramChart: View {
     }
 
     private var accessibilityText: String {
-        guard let peak = bins.max(by: { $0.count < $1.count }) else { return "Empty histogram" }
+        guard let peak = bins.max(by: { $0.count < $1.count }) else { return String(localized: "Empty histogram") }
         let outside = histogram.belowCount + histogram.aboveCount
-        return "Value histogram, \(bins.count) bins from \(formatValue(histogram.lowerBound)) to "
-            + "\(formatValue(histogram.upperBound)) \(unit ?? ""); most readings between "
-            + "\(formatValue(peak.lower)) and \(formatValue(peak.upper))"
-            + (outside > 0 ? "; \(outside.formatted()) readings outside the axis" : "")
+        let shape = String(
+            localized: "Value histogram, \(bins.count) bins from \(formatValue(histogram.lowerBound)) to \(withUnit(histogram.upperBound)); most readings between \(formatValue(peak.lower)) and \(formatValue(peak.upper))",
+            comment: "For VoiceOver: the number of bars, the range they cover, and the range of the tallest one")
+        return outside > 0
+            ? "\(shape); \(String(localized: "\(outside) readings outside the axis", comment: "For VoiceOver: readings the chart leaves out"))"
+            : shape
     }
 }
 
@@ -190,7 +204,7 @@ struct ShareBars: View {
 
 /// A duration the way the type pages say it: "7 h 20 min", "3 d 4 h", "45 s".
 func durationString(_ seconds: TimeInterval) -> String {
-    if seconds < 60 { return String(format: "%.0f s", seconds) }
+    if seconds < 60 { return ShortTime.seconds(seconds.fixed()) }
     let formatter = seconds >= 86_400 ? durationFormatterDays : durationFormatterHours
     return formatter.string(from: seconds) ?? ""
 }
@@ -220,6 +234,14 @@ enum TimeWindow: String, CaseIterable, Identifiable {
     case year = "1 y"
 
     var id: String { rawValue }
+
+    /// The raw value in the phone's language.
+    var title: String {
+        switch self {
+        case .month: String(localized: "30 d", comment: "30 days: a segment to pick, very short")
+        case .year: String(localized: "1 y", comment: "1 year: a segment to pick, very short")
+        }
+    }
 
     var seconds: TimeInterval {
         switch self {
@@ -311,7 +333,8 @@ struct DailyCountsChart: View {
     private var computedReadout: String? {
         guard let selected else { return nil }
         let date = selected.day.formatted(date: .abbreviated, time: .omitted)
-        return "\(window == .year ? "Week of " + date : date) · \(selected.count.formatted()) readings"
+        let when = window == .year ? String(localized: "Week of \(date)", comment: "The date the week starts on") : date
+        return "\(when) · \(String(localized: "\(selected.count) readings"))"
     }
 
     var body: some View {
@@ -368,7 +391,7 @@ struct DailyCountsChart: View {
 
     private var accessibilityText: String {
         let total = dailyCounts.reduce(0) { $0 + $1.count }
-        return "Readings over time: \(total.formatted()) readings across \(dailyCounts.count.formatted()) days"
+        return String(localized: "Readings over time: \(total) readings across \(dailyCounts.count) days", comment: "For VoiceOver")
     }
 
     /// The 30 d window scrolls back through the year; the year is the whole
@@ -433,7 +456,7 @@ struct AggregatePreviewChart: View {
         // A bucket of a day or more starts at midnight, which says nothing.
         let hasTime = selected.end.timeIntervalSince(selected.start) < 82_800
         let when = selected.start.formatted(date: .abbreviated, time: hasTime ? .shortened : .omitted)
-        guard let value = selected.value else { return "\(when) · no data" }
+        guard let value = selected.value else { return "\(when) · \(String(localized: "no data", comment: "After a date: nothing was recorded then"))" }
         return "\(when) · \(formatValue(value))" + (unit.map { " \($0)" } ?? "")
     }
 
@@ -528,8 +551,8 @@ struct AggregatePreviewChart: View {
         // A tenth of the bucket off each side, so neighbours do not merge.
         let inset = bucket.end.timeIntervalSince(bucket.start) * 0.1
         RectangleMark(
-            xStart: .value("From", bucket.start.addingTimeInterval(inset)),
-            xEnd: .value("To", bucket.end.addingTimeInterval(-inset)),
+            xStart: .value(ChartLabel.from, bucket.start.addingTimeInterval(inset)),
+            xEnd: .value(ChartLabel.to, bucket.end.addingTimeInterval(-inset)),
             yStart: .value(name, 0), yEnd: .value(name, value))
         .foregroundStyle(selected == nil || selected?.start == bucket.start ? color : color.opacity(0.4))
     }
@@ -555,9 +578,14 @@ struct AggregatePreviewChart: View {
     private var accessibilityText: String {
         let values = buckets.compactMap(\.value)
         guard let low = values.min(), let high = values.max() else {
-            return "\(function.displayName): no data in this window"
+            return String(localized: "\(function.displayName): no data in this window", comment: "For VoiceOver: a chart of, for example, Average")
         }
-        return "\(function.displayName) over \(buckets.count) buckets, from \(formatValue(low)) to "
-            + "\(formatValue(high)) \(unit ?? ""), \(buckets.count - values.count) empty"
+        let highest = formatValue(high) + (unit.map { " \($0)" } ?? "")
+        return [
+            String(
+                localized: "\(function.displayName) over \(buckets.count) buckets, from \(formatValue(low)) to \(highest)",
+                comment: "For VoiceOver: a chart of, for example, Average; how many intervals it has, its lowest and highest value"),
+            String(localized: "\(buckets.count - values.count) empty", comment: "For VoiceOver: how many of the chart’s intervals have no data"),
+        ].formatted(.list(type: .and, width: .narrow))
     }
 }
