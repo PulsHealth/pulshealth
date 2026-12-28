@@ -100,6 +100,23 @@ not its API connection.
 The Compose stack runs it as the `mcp` service on `127.0.0.1:8082` in HTTP
 mode, pointed at `http://api:8081` over the internal network.
 
+### MCP Registry entry
+
+[`server.json`](server.json) is this server's entry in the official
+[MCP Registry](https://modelcontextprotocol.io/registry/about): the published
+image, started over stdio, for someone with their own PulsHealth server. The
+registry accepts a version only when its image is public and carries the
+`io.modelcontextprotocol.server.name` label, which images up to 0.5.0 lack. So
+with a server release, set both versions in `server.json` to it, and once the
+images are published run, from this directory:
+
+```bash
+mcp-publisher login github    # as an owner of the PulsHealth organization
+mcp-publisher publish
+```
+
+A published version cannot be changed, only followed by a newer one.
+
 ### Environment
 
 | Variable | Meaning |
@@ -110,6 +127,7 @@ mode, pointed at `http://api:8081` over the internal network.
 | `PULS_MCP_OAUTH_SECRET` | OAuth (below): the HMAC-SHA256 key the web viewer signs access tokens with. At least 32 characters, never `change-me`. |
 | `PULS_MCP_URL` | OAuth: this server's public URL, path included (`https://mcp.example.com/mcp`) — the resource identifier, and the only `aud` a token may carry. https, or http for a loopback host. |
 | `PULS_MCP_OAUTH_ISSUER` | OAuth: the authorization server's issuer, the viewer's public origin (its `WEB_PUBLIC_URL`; Compose passes that). OAuth is on when the secret or the URL is set, and then all three are required — a partial setting stops startup. The issuer alone leaves OAuth off. |
+| `PULS_MCP_OPENAI_CHALLENGE` | Only for listing this server in ChatGPT's directory: the token OpenAI shows for its domain check, served as plain text at `/.well-known/openai-apps-challenge` without a sign-in. Public, not a credential. Empty (the default) serves nothing. |
 | `PULS_TIME_ZONE` | Legacy fallback IANA zone. A selected user's `timeZone` from `GET /v1/users?user=...` takes precedence, including for OAuth callers. The selected user’s zone is refreshed for every incoming tool, resource, or prompt request and reused only within that request. For older APIs without per-user zones, an explicit setting wins; otherwise the API's top-level `timeZone` is used, falling back to UTC when absent. |
 | `TRUST_PROXY_HEADERS` | `--http` mode: whether the auth-failure limiter keys on the **last** `X-Forwarded-For` entry (the one a trusted proxy appended) instead of the TCP peer. Same switch, default (`false`) and spelling rule as ingest's and the API's: `true/false`, `1/0`, `yes/no`, `on/off`, any case; anything else stops startup. |
 | `PULS_USER_ID` | Optional. Pins this instance to one person: every API request names that user, and a tool call naming anyone else is refused without asking the API. Empty (the default) leaves the choice to each call, falling back to the API's own default user. Compose sets it from `PULS_MCP_USER_ID`. It binds stdio and the static token only: an OAuth access token is always pinned to its own `sub`. |

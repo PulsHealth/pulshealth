@@ -14,6 +14,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -75,7 +76,14 @@ type config struct {
 	// oauth is non-nil when PULS_MCP_OAUTH_SECRET, PULS_MCP_URL and
 	// PULS_MCP_OAUTH_ISSUER are set (oauth.go).
 	oauth *oauthConfig
+	// openAIChallenge is the token OpenAI's plugin directory gives out to
+	// prove who runs this hostname (PULS_MCP_OPENAI_CHALLENGE). Public, not a
+	// credential. Empty means nothing is served.
+	openAIChallenge string
 }
+
+// openAIChallengePath is where OpenAI looks for the token.
+const openAIChallengePath = "/.well-known/openai-apps-challenge"
 
 func loadConfig(getenv func(string) string) (config, error) {
 	cfg := config{
@@ -111,6 +119,7 @@ func loadConfig(getenv func(string) string) (config, error) {
 		return cfg, err
 	}
 	cfg.oauth = oauth
+	cfg.openAIChallenge = strings.TrimSpace(getenv("PULS_MCP_OPENAI_CHALLENGE"))
 	return cfg, nil
 }
 
@@ -209,7 +218,7 @@ func run(httpAddr string, logger *slog.Logger) error {
 
 	httpSrv := &http.Server{
 		Addr:              httpAddr,
-		Handler:           svc.httpHandler(server, authenticator{staticToken: cfg.mcpToken, oauth: cfg.oauth, now: time.Now}, cfg.trustProxyHeaders, logger),
+		Handler:           withOpenAIChallenge(cfg.openAIChallenge, svc.httpHandler(server, authenticator{staticToken: cfg.mcpToken, oauth: cfg.oauth, now: time.Now}, cfg.trustProxyHeaders, logger)),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		// No WriteTimeout: an answer waits on the product API, which has
@@ -261,6 +270,23 @@ func zoneLogValue(loc *time.Location) string {
 		return "the product API's"
 	}
 	return loc.String()
+}
+
+// withOpenAIChallenge answers OpenAI's domain check with the token and nothing
+// else, and leaves every other request to next.
+func withOpenAIChallenge(token string, next http.Handler) http.Handler {
+	if token == "" {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != openAIChallengePath || (r.Method != http.MethodGet && r.Method != http.MethodHead) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = io.WriteString(w, token)
+	})
 }
 
 // httpHandler serves /mcp behind the bearer token and /healthz without it,

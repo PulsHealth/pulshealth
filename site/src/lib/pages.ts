@@ -101,4 +101,12 @@ export const STATIC_PAGES: SearchItem[] = [
     href: '/privacy',
     icon: 'Shield',
   },
+  {
+    id: 'page-terms',
+    type: 'page',
+    title: 'Terms of Service',
+    description: 'What you agree to when you use PulsHealth, its accounts and its AI connections',
+    href: '/terms',
+    icon: 'Shield',
+  },
 ];

@@ -51,6 +51,7 @@ const columns: { heading: string; links: FooterLink[] }[] = [
 
 const legalLinks: FooterLink[] = [
   { title: "Privacy", href: "/privacy/" },
+  { title: "Terms", href: "/terms/" },
   { title: "Security", href: "/docs/security/" },
   { title: "Apache-2.0 license", href: `${GITHUB_URL}/blob/main/LICENSE`, external: true },
 ]

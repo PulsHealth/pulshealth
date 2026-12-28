@@ -31,6 +31,11 @@ without a database, the app's sample screens, and Seeder in
 [`tools/simulator-seeder`](../../tools/simulator-seeder/README.md). Run it after a
 change to `sample.py` or `routes.json`.
 
+`extras.py` sends what `sample.py`'s person lacks: invented ECG results,
+medication doses and moods, for an account whose testers try every MCP tool, such
+as the one an assistant directory's reviewers sign in to. Run it after `load.py`,
+and again on the same schedule.
+
 `records.py --out` writes one file for an app that fills Health Connect; its
 header comment says how to move it to today. `--url` sends the same records to a
 server that has `POST /v1/records`.

@@ -14,7 +14,10 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
 # Final stage: static binary, no shell, no libc
 FROM gcr.io/distroless/static-debian12:nonroot
 ARG BUILD_COMMIT=unknown
-LABEL org.opencontainers.image.revision=$BUILD_COMMIT \
+# The server name is how the official MCP Registry checks that this image and
+# server.json belong together (server_json_test.go).
+LABEL io.modelcontextprotocol.server.name="io.github.PulsHealth/pulshealth" \
+      org.opencontainers.image.revision=$BUILD_COMMIT \
       org.opencontainers.image.source="https://github.com/PulsHealth/pulshealth"
 COPY --from=build /mcp /mcp
 EXPOSE 8082
