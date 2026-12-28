@@ -590,7 +590,7 @@ extension HealthSyncEngine {
         var predicates = [
             HKQuery.predicateForSamples(withStart: endedAfter, end: nil, options: .strictEndDate),
         ]
-        if let earliest = await accessPolicy().earliestDate() {
+        if let earliest = await policyWithinRun().earliestDate() {
             // Match the raw sweep: a workout crossing the plan boundary is
             // excluded in full, including its older route and sensor points.
             predicates.append(HKQuery.predicateForSamples(

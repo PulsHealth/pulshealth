@@ -155,6 +155,8 @@ public actor HealthSyncEngine {
     var readableHistoryCheckedAt: ContinuousClock.Instant?
 
     var lastReadableAccessPolicy: SyncAccessPolicy?
+    /// Dates whose unproved widening is in the event log already, by type.
+    var unconfirmedWidenings: [String: Date] = [:]
     let accessPolicy: @Sendable () async -> SyncAccessPolicy
 
     public init(

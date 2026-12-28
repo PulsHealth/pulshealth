@@ -85,6 +85,9 @@ import Testing
             wakeLog: WakeLog(directory: directory), accessPolicy: { .free })
         #expect(await !engine.allowsSync())
         #expect(await store.configuration.enabledTypes.count == 6)
+        // A run let through before the plan went missing reads on unclamped.
+        #expect(await engine.limitedSyncStart(.distantPast) == .distantPast)
+        #expect(await engine.syncReadableDates([:], for: ["a"]).isEmpty)
         do {
             _ = try await engine.reconcile(type: "a")
             Issue.record("Over-limit reconciliation must stop before HealthKit or transport work")

@@ -192,10 +192,9 @@ extension AggregateSyncState {
     }
 
     /// Whether bringing the series up to date reads only recent days: its
-    /// history was sent whole, no repair pass is due or under way, and no
-    /// limit on readable history could have been lifted since.
+    /// history was sent whole, and no repair pass is due or under way.
     func catchesUpQuickly(now: Date = Date()) -> Bool {
-        guard let lastFullRecomputeAt, fullRecomputeStartedAt == nil, readableSince == nil else { return false }
+        guard let lastFullRecomputeAt, fullRecomputeStartedAt == nil else { return false }
         return now.timeIntervalSince(lastFullRecomputeAt) <= AggregateSchedule.fullRecomputeInterval
     }
 }

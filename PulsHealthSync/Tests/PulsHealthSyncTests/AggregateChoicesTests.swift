@@ -274,19 +274,17 @@ private let sleep = "HKCategoryTypeIdentifierSleepAnalysis"
         let behind = AggregateConfig(typeIdentifier: steps, function: .sum)
         let current = AggregateConfig(typeIdentifier: heartRate, function: .average)
         let never = AggregateConfig(typeIdentifier: weight, function: .average)
-        let limited = AggregateConfig(typeIdentifier: heartRate, function: .max)
         let repairDue = AggregateConfig(typeIdentifier: heartRate, function: .min)
         let store = SyncStateStore(directory: directory, tokenStore: InMemoryTokenStore())
         var config = SyncConfiguration()
-        config.aggregates = [behind, current, never, limited, repairDue]
+        config.aggregates = [behind, current, never, repairDue]
         await store.setConfiguration(config)
-        for (aggregate, days) in [(behind, 3.0), (current, 0.5), (limited, 3), (repairDue, 3)] {
+        for (aggregate, days) in [(behind, 3.0), (current, 0.5), (repairDue, 3)] {
             await store.updateAggregate(aggregate.id) {
                 $0.computedThrough = now.addingTimeInterval(-days * 86_400)
                 $0.lastFullRecomputeAt = now.addingTimeInterval(-10 * 86_400)
             }
         }
-        await store.updateAggregate(limited.id) { $0.readableSince = now.addingTimeInterval(-30 * 86_400) }
         await store.updateAggregate(repairDue.id) { $0.lastFullRecomputeAt = now.addingTimeInterval(-60 * 86_400) }
         let engine = HealthSyncEngine(store: store, eventLog: SyncEventLog(directory: directory),
             wakeLog: WakeLog(directory: directory))

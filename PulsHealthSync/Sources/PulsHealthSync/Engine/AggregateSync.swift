@@ -288,6 +288,9 @@ extension HealthSyncEngine {
                 addNext(&group)
             }
         }
+        if reason == .incremental {
+            await eventLog.log(.info, "Aggregates: \(configs.count) checked\(Task.isCancelled ? ", stopped early" : "")")
+        }
         notifyChanged()
     }
 
@@ -506,10 +509,13 @@ extension HealthSyncEngine {
                 await store.markAggregateFullRecompute(configID: configID, at: now)
             }
             let elapsed = (ContinuousClock.now - runStart).seconds
-            await eventLog.log(
-                .info, type: typeID,
-                "Aggregate \(agg.summaryLabel): \(totalBuckets) buckets in \(chunks.count) batch(es), \(String(format: "%.1f", elapsed))s\(fullPass ? " (full recompute)" : "")\(pass == .priority ? " (recent window)" : "")\(clamped ? " (from \(window.from.formatted(date: .abbreviated, time: .omitted)) — Health access is limited to recent history)" : "")"
-            )
+            // An ordinary run is one line for all of them (`fanOutAggregates`).
+            if reason != .incremental || fullPass || clamped {
+                await eventLog.log(
+                    .info, type: typeID,
+                    "Aggregate \(agg.summaryLabel): \(totalBuckets) buckets in \(chunks.count) batch(es), \(String(format: "%.1f", elapsed))s\(fullPass ? " (full recompute)" : "")\(pass == .priority ? " (recent window)" : "")\(clamped ? " (from \(window.from.formatted(date: .abbreviated, time: .omitted)) — Health access is limited to recent history)" : "")"
+                )
+            }
         } catch {
             switch PassFailure(error) {
             case .authorizationNotDetermined:

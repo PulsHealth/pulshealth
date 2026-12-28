@@ -68,7 +68,7 @@ extension HealthSyncEngine {
     /// aggregate's (`SyncAccessPolicy.earliestDate(reaching:)`).
     func readableLimit(for identifier: String, recorded: Date?, lastPeriodStart: Date? = nil) async -> ReadableLimit {
         guard let healthDates = await currentReadableHistory(for: [identifier]) else {
-            let policy = await accessPolicy()
+            let policy = await policyWithinRun()
             return ReadableLimit(since: policy.limitingRecordedDate(recorded, lastPeriodStart: lastPeriodStart), isFresh: false)
         }
         let dates = await syncReadableDates(healthDates, for: [identifier], lastPeriodStart: lastPeriodStart)
@@ -90,7 +90,9 @@ extension HealthSyncEngine {
         let older = await ReadableHistory.hasHistory(
             of: identifier, endingBefore: recorded, in: healthStore)
         let resolved = ReadableHistory.resolve(recorded: recorded, reported: reported, olderHistoryFound: older)
-        if !older {
+        // Once for each type and date: the log keeps 2,000 lines, and every
+        // run asks again.
+        if !older, unconfirmedWidenings.updateValue(recorded, forKey: identifier) != recorded {
             await eventLog.log(
                 .debug, type: identifier,
                 "Health access reports a wider limit (\(Self.day(reported))), but nothing older than \(Self.day(recorded)) can be read — access may be set to None; still reading only from \(Self.day(recorded))")
