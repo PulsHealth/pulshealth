@@ -59,6 +59,14 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(problems("%lld days", "pl", plural(one="%lld dzień", other="%lld dnia"), english),
                          ["plural forms missing: few, many"])
 
+    def test_two_numbers(self):
+        def text(one, other):
+            return {"stringUnit": {"state": "translated", "value": "%#@count@"}, "substitutions": {
+                "count": {"argNum": 2, "formatSpecifier": "lld", **plural(one=one, other=other)}}}
+        english = text("%1$lld of %arg day", "%1$lld of %arg days")
+        self.assertEqual(problems("%lld of %lld days", "de", text("%1$lld von %arg Tag", "%1$lld von %arg Tagen"), english), [])
+        self.assertTrue(problems("%lld of %lld days", "de", text("%1$@ von %arg Tag", "%1$lld von %arg Tagen"), english))
+
     def test_unused_text(self):
         self.assertEqual(len(problems("Old", "de", unit("Alt"), extractionState="stale")), 1)
 

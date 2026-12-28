@@ -144,6 +144,9 @@ def check_localization(key, entry, language):
         for path, unit in leaves(substitution):
             if unit.get("state") != "translated":
                 problems.append(f"state is {unit.get('state')} ({name})")
+            fullest = max((placeholders(inner["value"]) for _, inner in leaves(given or substitution)), key=len)
+            if problem := check_text(fullest, unit.get("value", ""), True):
+                problems.append(f"{problem} ({name})")
     for name in source.get("substitutions", {}):
         if name not in target.get("substitutions", {}):
             problems.append(f"substitution {name} is missing")

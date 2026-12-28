@@ -39,6 +39,12 @@ cd PulsHealthSync && TEST_RUNNER_PULS_WRITE_CATALOG=1 xcodebuild test \
   -only-testing:PulsHealthSyncTests/CatalogVocabularyTests
 cd web && npm run gen:catalog
 
+# After changing a text in an app or the package: bring the String Catalogs up
+# to date (Mac), then what CI checks (anywhere). Health type names, descriptions
+# and recorded values have a generator of their own.
+python3 scripts/gen-health-type-strings.py && python3 scripts/sync-strings.py
+python3 scripts/check-strings.py               # --missing de: what a language lacks
+
 # App-only tests always regenerate the Xcode project.
 python3 scripts/test-ios.py --ios 27.0 --suite app
 
@@ -486,6 +492,17 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   (no `/done`), since that would tell it of a short night. No plan, price, export
   or own server belongs in Share. Its links are `pulsshare://`, because two apps
   cannot share `puls://`.
+- **Every text on screen is translatable; nothing that leaves the screen is.**
+  The English sentence is the key (`String(localized:)`, in the package with
+  `bundle: .module`); a count's plural forms are in the catalog, never
+  `count == 1 ? "" : "s"`, and a sentence is never glued from parts. Health
+  types use the table `HealthTypes` (`localizedName`, `HealthTypeText`). Files,
+  logs, headers, saved states and whatever a server gets stay English
+  (`displayName`, `logDescription`); `ExportLanguageTests` compares an export
+  byte for byte, also with `--language de`. No code may decide by a displayed
+  text: errors are saved with a `SyncFailureKind`. Words of a business or a
+  server are shown as they came (`Text(verbatim:)`). A shared file's texts must
+  be in both apps' catalogs, which `sync-strings.py` sees to.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before
