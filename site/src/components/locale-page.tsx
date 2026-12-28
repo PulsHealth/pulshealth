@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { FaqList } from "@/components/faq-list";
 import { externalRel } from "@/lib/external-link";
 import { GITHUB_URL } from "@/lib/github";
-import { APP_IS_TRANSLATED, TEXTS } from "@/lib/locales";
+import { TEXTS } from "@/lib/locales";
 import { LANGUAGE_ALTERNATES, LOCALES, type LocalePath } from "@/lib/locales/list";
 import home from "@/app/home.module.css";
 import styles from "./locale-page.module.css";
@@ -54,7 +54,6 @@ export function LocalePage({ locale }: { locale: LocalePath }) {
             {appStore("hero")}
             <a href="https://app.pulshealth.com/demo" className={home.secondaryButton}>{text.tryDemo} <ArrowRight size={16} aria-hidden /></a>
           </div>
-          <p className={styles.note}>{APP_IS_TRANSLATED ? text.webInEnglish : text.appInEnglish}</p>
         </div>
       </section>
 

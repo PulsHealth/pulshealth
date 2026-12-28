@@ -126,9 +126,9 @@ and support stay in English. Nobody is redirected by language.
 - `tests/locales.test.ts` fails when `en.ts`, a translation or one of the answers
   in `faq.ts` that these pages repeat changes. Bring all languages in step, then
   run `bun scripts/stamp-locales.ts`.
-- `APP_IS_TRANSLATED` in `index.ts` removes the line that the app is in English.
-  Turn it on only when that version is on the App Store. Then also use the
-  translated name of the export tab in every `exportStep2`.
+- When an app version in these languages is on the App Store, use the translated
+  name of the export tab in every `exportStep2` and a translated screenshot.
+  Until then no page may say that the app is available in its language.
 - A new language also needs `src/app/<path>/page.tsx`.
 
 ## Sharing preview

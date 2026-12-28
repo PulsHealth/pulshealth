@@ -13,10 +13,6 @@ export const en = {
   noAccount: "No account needed to export",
   getApp: "Get PulsHealth on the App Store",
   tryDemo: "Try the web dashboard with sample data",
-  /** Shown while APP_IS_TRANSLATED is false. */
-  appInEnglish: "The app, the web dashboard and the guides are in English for now.",
-  /** Shown once APP_IS_TRANSLATED is true. */
-  webInEnglish: "The web dashboard and the guides are in English.",
   screenshotAlt: "PulsHealth on an iPhone, with charts for activity, heart rate, sleep and workouts",
 
   exportHeading: "Open your health data on a Mac or PC",

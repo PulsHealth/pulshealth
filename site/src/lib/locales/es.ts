@@ -10,8 +10,6 @@ export const es: LocaleText = {
   noAccount: "Exporta sin crear una cuenta",
   getApp: "Descargar PulsHealth en el App Store",
   tryDemo: "Probar el panel web con datos de ejemplo",
-  appInEnglish: "Por ahora, la app, el panel web y las guías están en inglés.",
-  webInEnglish: "El panel web y las guías están en inglés.",
   screenshotAlt: "PulsHealth en un iPhone, con gráficos de actividad, frecuencia cardiaca, sueño y entrenamientos",
 
   exportHeading: "Abre tus datos de salud en un Mac o PC",

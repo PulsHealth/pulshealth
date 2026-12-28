@@ -10,8 +10,6 @@ export const zh: LocaleText = {
   noAccount: "导出无需账户",
   getApp: "在 App Store 下载 PulsHealth",
   tryDemo: "用示例数据试用网页仪表盘",
-  appInEnglish: "目前，App、网页仪表盘和指南均为英文。",
-  webInEnglish: "网页仪表盘和指南为英文。",
   screenshotAlt: "iPhone 上的 PulsHealth，显示活动、心率、睡眠和体能训练图表",
 
   exportHeading: "在 Mac 或 PC 上打开你的健康数据",
