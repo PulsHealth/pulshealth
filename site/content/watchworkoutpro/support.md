@@ -8,10 +8,6 @@ Create, save, import, and schedule structured workouts on your iPhone for Apple 
 
 Email [support@pulshealth.com](mailto:support@pulshealth.com?subject=Watch%20Workout%20Pro%20support) with “Watch Workout Pro” in the subject. Include your iOS version and the action that failed. Do not send connection keys, payment details, or private health information.
 
-## Is Watch Workout Pro free?
-
-Yes. Watch Workout Pro is 100% free, including AI workout creation and weekly repeats.
-
 ## Watch scheduling
 
 Allow scheduling when prompted, keep your paired devices connected, and open the iPhone app to sync. A saved workout and a successful submission to Apple are separate from confirming that it appears on your Watch. Sessions outside the current publication window stay locally until eligible. Apple's Workout app runs and records the session; Watch Workout Pro does not include a separate Watch app.
