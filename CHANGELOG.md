@@ -55,6 +55,9 @@ pauses (nothing is lost) until the server is updated.
 - `server/mcp/server.json`, the MCP server's entry for the official
   [MCP Registry](https://registry.modelcontextprotocol.io), and the image label
   the registry checks it against. Nothing changes for an installed server.
+- `PULS_MCP_OPENAI_CHALLENGE`, only for listing your own MCP server in ChatGPT's
+  directory: OpenAI's domain-check token, served at
+  `/.well-known/openai-apps-challenge`. Empty, as by default, nothing is served.
 
 ## [0.5.0] - 2026-12-25
 

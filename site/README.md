@@ -174,7 +174,7 @@ from anywhere, it locates the repository itself.
 Retired URLs with replacement content have redirect stubs under `public/`
 (including `/ai/`, `/privacy-protect/`, `/docs/self-hosting/` and `/license/`).
 These use an immediate meta refresh, a destination canonical and `noindex`,
-the same convention as `/app/`, `/ios/`, `/sync/` and `/terms/`. They stay out
+the same convention as `/app/`, `/ios/` and `/sync/`. They stay out
 of the sitemap; Search Console exclusions for these stubs and the private
 `app.pulshealth.com` viewer are intentional.
 Related metrics on a type page link only to types with a knowledge-base

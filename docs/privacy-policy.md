@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-23**
+**Last updated: 2026-12-28**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -688,7 +688,7 @@ opens the form), or the developer invites you. What happens to your data:
   revokes every connection the same way, and a connection unused for 60
   days lapses on its own.
   **What the assistant reads goes to its provider** — for Claude,
-  Anthropic — **under that provider's terms and privacy policy, not this
+  Anthropic; for ChatGPT, OpenAI — **under that provider's terms and privacy policy, not this
   one.** The developer does not choose, see or control what the provider
   keeps, and revoking a connection stops further reads but does not delete
   what the provider already received. The developer sends your data to no

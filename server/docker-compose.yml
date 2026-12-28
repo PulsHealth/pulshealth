@@ -264,6 +264,9 @@ services:
       PULS_MCP_OAUTH_SECRET: ${PULS_MCP_OAUTH_SECRET:-}
       PULS_MCP_URL: ${PULS_MCP_URL:-}
       PULS_MCP_OAUTH_ISSUER: ${PULS_MCP_OAUTH_ISSUER:-${WEB_PUBLIC_URL:-}}
+      # Only to list this server in ChatGPT's directory: OpenAI's public
+      # domain-check token, served at /.well-known/openai-apps-challenge.
+      PULS_MCP_OPENAI_CHALLENGE: ${PULS_MCP_OPENAI_CHALLENGE:-}
     ports:
       # Loopback only: the token grants read access to the health data, so
       # publish it only through an HTTPS proxy, like the API (e.g.
