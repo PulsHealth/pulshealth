@@ -71,6 +71,8 @@ public actor HealthSyncEngine {
     let aggregateUploads = AggregateUploads()
     /// A look at HealthKit while the device reports itself locked, and when.
     private var lockedProbe: (readable: Bool, at: ContinuousClock.Instant)?
+    /// Wakes under way that found Health locked, for `finishWake`.
+    private var lockedWakes: Set<UUID> = []
     /// Types (and "agg:<uuid>" aggregate-config keys) with a sync currently
     /// running (prevents overlapping runs per type/config).
     var activeSyncs: Set<String> = []
@@ -195,9 +197,10 @@ public actor HealthSyncEngine {
 
     /// Close a wake opened with `beginWake`, recording its outcome.
     public func finishWake(_ context: WakeContext, outcome: WakeRecord.Outcome = .completed) async {
-        let finished = await wakeLog.finish(wakeID: context.id, outcome: outcome)
+        let metLock = lockedWakes.remove(context.id) != nil
+        let finished = await wakeLog.finish(wakeID: context.id, outcome: outcome, metLock: metLock)
         if let finished {
-            await eventLog.log(.info, "Wake [\(context.trigger.rawValue)] \(outcome.rawValue) — \(finished.summary)")
+            await eventLog.log(.info, "Wake [\(context.trigger.rawValue)] \(finished.outcome.rawValue) — \(finished.summary)")
         }
         notifyChanged()
     }
@@ -687,6 +690,7 @@ public actor HealthSyncEngine {
 
     /// Called from every `PassFailure.databaseLocked` branch.
     func noteHealthDatabaseLocked() {
+        if let wake = WakeScope.current { lockedWakes.insert(wake.id) }
         for c in databaseLockedContinuations.values { c.yield(()) }
     }
 
@@ -727,6 +731,7 @@ public actor HealthSyncEngine {
         // warning for every one of them, several times a night, for nothing.
         // Anchors and watermarks are untouched; the next unlocked run catches up.
         guard await isHealthDataAccessible() else {
+            if let wake = WakeScope.current { lockedWakes.insert(wake.id) }
             await eventLog.log(
                 .info,
                 "Device locked — HealthKit is unreadable; skipping \(reason.rawValue) sync of \(sampleIDs.count) types")
@@ -826,7 +831,11 @@ public actor HealthSyncEngine {
         if reason == .incremental {
             await eventLog.log(.info, "Starting incremental sync of \(ids.count) types (merged batches)")
             await syncTypesMerged(ids, reason: reason)
-            await eventLog.log(.info, "Completed incremental sync of \(ids.count) types")
+            let metLock = WakeScope.current.map { lockedWakes.contains($0.id) } ?? false
+            await eventLog.log(
+                .info, metLock
+                    ? "Incremental sync of \(ids.count) types met a locked Health database, the rest waits for the next wake"
+                    : "Completed incremental sync of \(ids.count) types")
             notifyChanged()
             return
         }
