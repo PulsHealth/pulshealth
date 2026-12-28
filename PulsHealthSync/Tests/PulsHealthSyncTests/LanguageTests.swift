@@ -92,10 +92,11 @@ import Testing
                 }
             }
         }
-        try write("json") { JSONExportWriter(directory: $0, baseName: "t", clientVersion: "test") }
+        try write("json") { JSONExportWriter(directory: $0, baseName: "t") }
         try write("jsonl") { JSONLExportWriter(directory: $0, baseName: "t", clientVersion: "test") }
         parts.append("=== name\n" + HealthExporter.timestamp(date(0), timeZone: TimeZone(secondsFromGMT: 0)!))
-        return parts.joined(separator: "\n") + "\n"
+        return parts.joined(separator: "\n")
+            .replacingOccurrences(of: "\"clientVersion\":\"\(PulsProtocol.clientVersion)\"", with: "\"clientVersion\":\"test\"") + "\n"
     }
 
     @Test func filesAreTheSameInEveryLanguage() throws {
@@ -128,14 +129,14 @@ import Testing
     }
 
     @Test func logsStayEnglish() {
-        #expect(TransportError.network("offline").logDescription == "Network error: offline")
+        #expect(TransportError.notConfigured.logDescription == "Server URL or auth token not configured")
         #expect(TransportError.serverError(status: 1_401, body: "no").logDescription == "Server returned 1401: no")
     }
 }
 
 @Suite struct SyncFailureKindTests {
     @Test func errorsHaveTheirKind() {
-        #expect(SyncFailureKind(TransportError.network("offline")) == .network)
+        #expect(SyncFailureKind(TransportError.network(URLError(.timedOut))) == .network)
         #expect(SyncFailureKind(TransportError.serverError(status: 401, body: "")) == .rejectedToken)
         #expect(SyncFailureKind(TransportError.serverError(status: 403, body: "")) == .forbidden)
         #expect(SyncFailureKind(TransportError.serverError(status: 500, body: "")) == .other)
