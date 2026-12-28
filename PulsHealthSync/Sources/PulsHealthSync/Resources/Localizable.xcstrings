@@ -7442,7 +7442,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giorni con anelli Attività"
+            "value" : "Giorni con anelli di Attività"
           }
         },
         "ja" : {
@@ -7460,7 +7460,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dagen met Activiteit-ringen"
+            "value" : "Dagen met Activiteitsringen"
           }
         },
         "pl" : {
@@ -7496,7 +7496,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "健身记录圆环天数"
+            "value" : "健身圆环天数"
           }
         },
         "zh-Hant" : {
@@ -7543,7 +7543,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli anelli Attività non sono stati letti fino alla fine"
+            "value" : "Gli anelli di Attività non sono stati letti fino alla fine"
           }
         },
         "ja" : {
@@ -7561,7 +7561,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De Activiteit-ringen zijn niet tot het einde gelezen"
+            "value" : "De Activiteitsringen zijn niet tot het einde gelezen"
           }
         },
         "pl" : {
@@ -7597,7 +7597,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "健身记录圆环未完整读取"
+            "value" : "健身圆环未完整读取"
           }
         },
         "zh-Hant" : {
@@ -12131,7 +12131,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי לכלול א.ק.ג. או סדרות פעימות לב, יש לבחור JSONL."
+            "value" : "כדי לכלול אק״ג או סדרות פעימות לב, יש לבחור JSONL."
           }
         },
         "it" : {
@@ -16696,7 +16696,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كل تمرين، مع معدل نبضات القلب والوتيرة والأجزاء"
+            "value" : "كل تمرين، مع معدل نبض القلب والوتيرة والأجزاء"
           }
         },
         "de" : {
@@ -16708,7 +16708,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cada entrenamiento, con frecuencia cardiaca, ritmo y parciales"
+            "value" : "cada entreno, con frecuencia cardiaca, ritmo y parciales"
           }
         },
         "fr" : {
@@ -16720,7 +16720,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כל אימון, עם דופק, קצב וזמני ביניים"
+            "value" : "כל אימון, עם קצב לב, קצב וזמני ביניים"
           }
         },
         "it" : {
@@ -16774,7 +16774,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "кожне тренування з пульсом, темпом і відрізками"
+            "value" : "кожне тренування з серцевим ритмом, темпом і відрізками"
           }
         },
         "zh-Hans" : {
@@ -16809,7 +16809,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "el tipo, el tiempo, la distancia y la energía de cada entrenamiento"
+            "value" : "el tipo, el tiempo, la distancia y la energía de cada entreno"
           }
         },
         "fr" : {
@@ -16922,7 +16922,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הקלטות א.ק.ג."
+            "value" : "הקלטות אק״ג"
           }
         },
         "it" : {
@@ -17515,7 +17515,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los entrenamientos, sin su ruta"
+            "value" : "Todos los entrenos, sin su ruta"
           }
         },
         "fr" : {
@@ -32769,7 +32769,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una tabla para cada tipo de datos de salud. Una columna «dataset» distingue los datos sin procesar, los datos agregados y las series de entrenamiento. Las rutas quedan con los entrenamientos."
+            "value" : "Una tabla para cada tipo de datos de salud. Una columna «dataset» distingue los datos sin procesar, los datos agregados y las series de entreno. Las rutas quedan con los entrenos."
           }
         },
         "fr" : {
@@ -35762,7 +35762,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lettura degli anelli Attività…"
+            "value" : "Lettura degli anelli di Attività…"
           }
         },
         "ja" : {
@@ -35780,7 +35780,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activiteit-ringen lezen…"
+            "value" : "Activiteitsringen lezen…"
           }
         },
         "pl" : {
@@ -35816,7 +35816,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在读取健身记录圆环…"
+            "value" : "正在读取健身圆环…"
           }
         },
         "zh-Hant" : {
@@ -35946,7 +35946,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leyendo las rutas de entrenamiento…"
+            "value" : "Leyendo las rutas de entreno…"
           }
         },
         "fr" : {
@@ -36047,7 +36047,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leyendo las series de entrenamiento…"
+            "value" : "Leyendo las series de entreno…"
           }
         },
         "fr" : {
@@ -36348,7 +36348,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La conciliación solo abarca tipos de cantidad, de categoría y de entrenamiento (%@)"
+            "value" : "La conciliación solo abarca tipos de cantidad, de categoría y de entreno (%@)"
           }
         },
         "fr" : {
@@ -37155,7 +37155,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tablas separadas para datos sin procesar, datos agregados, entrenamientos y otros datos."
+            "value" : "Tablas separadas para datos sin procesar, datos agregados, entrenos y otros datos."
           }
         },
         "fr" : {
@@ -38237,7 +38237,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "תיעודים של מצב נפשי"
+            "value" : "תיעודים של הלך רוח"
           }
         },
         "it" : {
@@ -38291,7 +38291,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записи про душевний стан"
+            "value" : "Записи про настрій"
           }
         },
         "zh-Hans" : {
@@ -60545,7 +60545,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puntos de rutas de entrenamiento"
+            "value" : "Puntos de rutas de entreno"
           }
         },
         "fr" : {
@@ -60646,7 +60646,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rutas de entrenamiento: %@"
+            "value" : "Rutas de entreno: %@"
           }
         },
         "fr" : {
@@ -60747,7 +60747,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rutas de entrenamiento: no se leyeron hasta el final"
+            "value" : "Rutas de entreno: no se leyeron hasta el final"
           }
         },
         "fr" : {
@@ -60848,7 +60848,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puntos de series de entrenamiento"
+            "value" : "Puntos de series de entreno"
           }
         },
         "fr" : {
@@ -60949,7 +60949,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series de entrenamiento: %@"
+            "value" : "Series de entreno: %@"
           }
         },
         "fr" : {
@@ -61050,7 +61050,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series de entrenamiento: no se leyeron hasta el final"
+            "value" : "Series de entreno: no se leyeron hasta el final"
           }
         },
         "fr" : {
@@ -61151,7 +61151,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrenamientos"
+            "value" : "Entrenos"
           }
         },
         "fr" : {

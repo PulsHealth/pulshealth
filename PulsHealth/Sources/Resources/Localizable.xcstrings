@@ -1952,7 +1952,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ в кровати"
+            "value" : "%@ в постели"
           }
         },
         "tr" : {
@@ -1976,7 +1976,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "臥床 %@"
+            "value" : "床上時間 %@"
           }
         }
       }
@@ -19703,13 +19703,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld entrenamiento"
+                  "value" : "%lld entreno"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld entrenamientos"
+                  "value" : "%lld entrenos"
                 }
               }
             }
@@ -24797,7 +24797,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حول معدل نبضات القلب والسرعة واللفات"
+            "value" : "حول معدل نبض القلب والسرعة واللفات"
           }
         },
         "de" : {
@@ -24821,7 +24821,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מידע על דופק, מהירות והקפות"
+            "value" : "מידע על קצב לב, מהירות והקפות"
           }
         },
         "it" : {
@@ -24875,7 +24875,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Про пульс, швидкість і кола"
+            "value" : "Про серцевий ритм, швидкість і кола"
           }
         },
         "zh-Hans" : {
@@ -26512,7 +26512,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadir a cada entrenamiento"
+            "value" : "Añadir a cada entreno"
           }
         },
         "fr" : {
@@ -27012,7 +27012,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade lo que se registró durante cada entrenamiento, no solo sus totales:"
+            "value" : "Añade lo que se registró durante cada entreno, no solo sus totales:"
           }
         },
         "fr" : {
@@ -31481,7 +31481,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El identificador que la app Salud da a cada lectura. Los entrenamientos siempre conservan el suyo."
+            "value" : "El identificador que la app Salud da a cada lectura. Los entrenos siempre conservan el suyo."
           }
         },
         "fr" : {
@@ -31781,7 +31781,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se aplica a los entrenamientos que se sincronicen a partir de ahora."
+            "value" : "Se aplica a los entrenos que se sincronicen a partir de ahora."
           }
         },
         "fr" : {
@@ -32571,19 +32571,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نوم"
+            "value" : "نائم"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlaf"
+            "value" : "Schlafend"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dormido"
+            "value" : "Durmiendo"
           }
         },
         "fr" : {
@@ -32619,7 +32619,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slaap"
+            "value" : "In slaap"
           }
         },
         "pl" : {
@@ -32649,7 +32649,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сон"
+            "value" : "У сні"
           }
         },
         "zh-Hans" : {
@@ -33388,7 +33388,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Promedio despierto"
+            "value" : "Promedio en vigilia"
           }
         },
         "fr" : {
@@ -33436,7 +33436,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Média acordado"
+            "value" : "Média sem dormir"
           }
         },
         "ru" : {
@@ -33590,7 +33590,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Despierto"
+            "value" : "Vigilia"
           }
         },
         "fr" : {
@@ -33620,7 +33620,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "깨어 있음"
+            "value" : "각성"
           }
         },
         "nl" : {
@@ -33638,7 +33638,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acordado"
+            "value" : "Sem dormir"
           }
         },
         "ru" : {
@@ -44294,13 +44294,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temel"
+            "value" : "Yüzeyel"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Основний"
+            "value" : "Повільний"
           }
         },
         "zh-Hans" : {
@@ -48581,7 +48581,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深層"
+            "value" : "深睡"
           }
         }
       }
@@ -50707,7 +50707,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada tramo de un entrenamiento multideporte"
+            "value" : "Cada tramo de un entreno multideporte"
           }
         },
         "fr" : {
@@ -51021,7 +51021,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "א.ק.ג."
+            "value" : "אק״ג"
           }
         },
         "it" : {
@@ -52414,7 +52414,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "datos ampliados de entrenamientos"
+            "value" : "datos ampliados de entrenos"
           }
         },
         "fr" : {
@@ -57789,7 +57789,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportado, con una salvedad. Por ejemplo, un entrenamiento cuya ruta no se pudo leer."
+            "value" : "Exportado, con una salvedad. Por ejemplo, un entreno cuya ruta no se pudo leer."
           }
         },
         "fr" : {
@@ -64210,7 +64210,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معدل نبضات القلب والقدرة والوتيرة والسرعة بمرور الوقت"
+            "value" : "معدل نبض القلب والقدرة والوتيرة والسرعة بمرور الوقت"
           }
         },
         "de" : {
@@ -64234,7 +64234,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "דופק, הספק, קדנס ומהירות לאורך זמן"
+            "value" : "קצב לב, הספק, קדנס ומהירות לאורך זמן"
           }
         },
         "it" : {
@@ -64288,7 +64288,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пульс, потужність, каденс і швидкість у часі"
+            "value" : "Серцевий ритм, потужність, каденс і швидкість у часі"
           }
         },
         "zh-Hans" : {
@@ -64310,7 +64310,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معدل نبضات القلب والسرعة واللفات"
+            "value" : "معدل نبض القلب والسرعة واللفات"
           }
         },
         "de" : {
@@ -64334,7 +64334,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "דופק, מהירות והקפות"
+            "value" : "קצב לב, מהירות והקפות"
           }
         },
         "it" : {
@@ -64388,7 +64388,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пульс, швидкість і кола"
+            "value" : "Серцевий ритм, швидкість і кола"
           }
         },
         "zh-Hans" : {
@@ -66757,7 +66757,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ベッドにいる時間"
+            "value" : "就寝"
           }
         },
         "ko" : {
@@ -66787,7 +66787,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В кровати"
+            "value" : "В постели"
           }
         },
         "tr" : {
@@ -66833,7 +66833,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incluir entrenamientos"
+            "value" : "Incluir entrenos"
           }
         },
         "fr" : {
@@ -67053,7 +67053,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inconcludente"
+            "value" : "Non valido"
           }
         },
         "ja" : {
@@ -67065,7 +67065,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "판정 불가"
+            "value" : "불분명"
           }
         },
         "nl" : {
@@ -67077,7 +67077,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnoza niejednoznaczna"
+            "value" : "Wynik niejednoznaczny"
           }
         },
         "pt-BR" : {
@@ -67089,7 +67089,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неопределенный результат"
+            "value" : "Неоднозначный результат"
           }
         },
         "tr" : {
@@ -67101,7 +67101,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Непереконливий результат"
+            "value" : "Непереконливий"
           }
         },
         "zh-Hans" : {
@@ -67124,7 +67124,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "غير حاسم: معدل نبضات القلب مرتفع"
+            "value" : "غير حاسم: معدل نبض القلب مرتفع"
           }
         },
         "de" : {
@@ -67148,13 +67148,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא חד-משמעי: דופק גבוה"
+            "value" : "לא חד-משמעי: קצב לב גבוה"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inconcludente: frequenza cardiaca alta"
+            "value" : "Non valido: frequenza cardiaca alta"
           }
         },
         "ja" : {
@@ -67166,7 +67166,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "판정 불가: 높은 심박수"
+            "value" : "불분명: 높은 심박수"
           }
         },
         "nl" : {
@@ -67178,7 +67178,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnoza niejednoznaczna: wysokie tętno"
+            "value" : "Wynik niejednoznaczny: wysokie tętno"
           }
         },
         "pt-BR" : {
@@ -67190,7 +67190,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неопределенный результат: высокий пульс"
+            "value" : "Неоднозначный результат: высокий пульс"
           }
         },
         "tr" : {
@@ -67202,7 +67202,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Непереконливий: високий пульс"
+            "value" : "Непереконливий: високий серцевий ритм"
           }
         },
         "zh-Hans" : {
@@ -67225,7 +67225,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "غير حاسم: معدل نبضات القلب منخفض"
+            "value" : "غير حاسم: معدل نبض القلب منخفض"
           }
         },
         "de" : {
@@ -67249,13 +67249,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא חד-משמעי: דופק נמוך"
+            "value" : "לא חד-משמעי: קצב לב נמוך"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inconcludente: frequenza cardiaca bassa"
+            "value" : "Non valido: frequenza cardiaca bassa"
           }
         },
         "ja" : {
@@ -67267,7 +67267,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "판정 불가: 낮은 심박수"
+            "value" : "불분명: 낮은 심박수"
           }
         },
         "nl" : {
@@ -67279,7 +67279,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnoza niejednoznaczna: niskie tętno"
+            "value" : "Wynik niejednoznaczny: niskie tętno"
           }
         },
         "pt-BR" : {
@@ -67291,7 +67291,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неопределенный результат: низкий пульс"
+            "value" : "Неоднозначный результат: низкий пульс"
           }
         },
         "tr" : {
@@ -67303,7 +67303,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Непереконливий: низький пульс"
+            "value" : "Непереконливий: низький серцевий ритм"
           }
         },
         "zh-Hans" : {
@@ -67356,7 +67356,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inconcludente: registrazione scadente"
+            "value" : "Non valido: registrazione scadente"
           }
         },
         "ja" : {
@@ -67368,7 +67368,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "판정 불가: 기록 상태 불량"
+            "value" : "불분명: 기록 상태 불량"
           }
         },
         "nl" : {
@@ -67380,7 +67380,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnoza niejednoznaczna: niewyraźny odczyt"
+            "value" : "Wynik niejednoznaczny: niewyraźny odczyt"
           }
         },
         "pt-BR" : {
@@ -67392,7 +67392,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неопределенный результат: плохая запись"
+            "value" : "Неоднозначный результат: плохая запись"
           }
         },
         "tr" : {
@@ -90239,7 +90239,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آخر"
+            "value" : "أخرى"
           }
         },
         "de" : {
@@ -100728,7 +100728,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrenamientos recientes"
+            "value" : "Entrenos recientes"
           }
         },
         "fr" : {
@@ -101897,7 +101897,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "REM"
+            "value" : "Швидкий"
           }
         },
         "zh-Hans" : {
@@ -105551,7 +105551,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "תוצאות מאפליקציית ״א.ק.ג.״ של Apple"
+            "value" : "תוצאות מאפליקציית ״אק״ג״ של Apple"
           }
         },
         "it" : {
@@ -119882,7 +119882,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phases de sommeil sur 30 jours"
+            "value" : "Phases du sommeil sur 30 jours"
           }
         },
         "he" : {
@@ -119912,7 +119912,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slaapfases over 30 dagen"
+            "value" : "Slaapfasen over 30 dagen"
           }
         },
         "pl" : {
@@ -119924,7 +119924,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fases do sono em 30 dias"
+            "value" : "Estágios do sono em 30 dias"
           }
         },
         "ru" : {
@@ -119982,7 +119982,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phases de sommeil sur un an"
+            "value" : "Phases du sommeil sur un an"
           }
         },
         "he" : {
@@ -120012,7 +120012,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slaapfases over een jaar"
+            "value" : "Slaapfasen over een jaar"
           }
         },
         "pl" : {
@@ -120024,7 +120024,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fases do sono em um ano"
+            "value" : "Estágios do sono em um ano"
           }
         },
         "ru" : {
@@ -143285,7 +143285,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مع معدل نبضات القلب واللفات"
+            "value" : "مع معدل نبض القلب واللفات"
           }
         },
         "de" : {
@@ -143309,7 +143309,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "עם דופק והקפות"
+            "value" : "עם קצב לב והקפות"
           }
         },
         "it" : {
@@ -143363,7 +143363,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "З пульсом і колами"
+            "value" : "З серцевим ритмом і колами"
           }
         },
         "zh-Hans" : {
@@ -143487,7 +143487,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مع المسارات ومعدل نبضات القلب واللفات"
+            "value" : "مع المسارات ومعدل نبض القلب واللفات"
           }
         },
         "de" : {
@@ -143511,7 +143511,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "עם מסלולים, דופק והקפות"
+            "value" : "עם מסלולים, קצב לב והקפות"
           }
         },
         "it" : {
@@ -143565,7 +143565,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "З маршрутами, пульсом і колами"
+            "value" : "З маршрутами, серцевим ритмом і колами"
           }
         },
         "zh-Hans" : {
@@ -144210,7 +144210,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Límite de puntos por entrenamiento"
+            "value" : "Límite de puntos por entreno"
           }
         },
         "fr" : {
@@ -144311,7 +144311,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruta del entrenamiento"
+            "value" : "Ruta del entreno"
           }
         },
         "fr" : {
@@ -144412,7 +144412,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "rutas de entrenamiento"
+            "value" : "rutas de entreno"
           }
         },
         "fr" : {
@@ -144512,7 +144512,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiempo de entrenamiento por semana en un año"
+            "value" : "Tiempo de entreno por semana en un año"
           }
         },
         "fr" : {
@@ -144613,7 +144613,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrenamientos"
+            "value" : "Entrenos"
           }
         },
         "fr" : {
@@ -144713,7 +144713,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrenamientos por actividad"
+            "value" : "Entrenos por actividad"
           }
         },
         "fr" : {
@@ -146306,7 +146306,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عمرك، لنطاقات معدل نبضات القلب"
+            "value" : "عمرك، لنطاقات معدل نبض القلب"
           }
         },
         "de" : {
@@ -146330,7 +146330,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הגיל שלך, לאזורי דופק"
+            "value" : "הגיל שלך, לאזורי קצב לב"
           }
         },
         "it" : {
@@ -146384,7 +146384,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вік — для зон пульсу"
+            "value" : "Ваш вік — для зон серцевого ритму"
           }
         },
         "zh-Hans" : {

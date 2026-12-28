@@ -12899,7 +12899,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Último entrenamiento, el %@"
+            "value" : "Último entreno, el %@"
           }
         },
         "fr" : {
@@ -13000,7 +13000,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Último entrenamiento, hoy"
+            "value" : "Último entreno, hoy"
           }
         },
         "fr" : {
@@ -13101,7 +13101,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Último entrenamiento, ayer"
+            "value" : "Último entreno, ayer"
           }
         },
         "fr" : {
@@ -26832,7 +26832,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrenamiento"
+            "value" : "Entreno"
           }
         },
         "fr" : {
