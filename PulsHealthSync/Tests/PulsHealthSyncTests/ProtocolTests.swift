@@ -544,7 +544,7 @@ final class RequestRecorder: @unchecked Sendable {
         guard case .unreachable(let atsDetail) = await ats.run() else {
             Issue.record("expected unreachable"); return
         }
-        #expect(atsDetail.contains("App Transport Security"))
+        #expect(atsDetail.contains("iOS blocks plain http"))
 
         let (timeout, _) = makeTester { _ in .failure(.timedOut) }
         guard case .unreachable(let timeoutDetail) = await timeout.run() else {
