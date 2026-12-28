@@ -4,6 +4,7 @@ import { getAllTypes } from "@/lib/api";
 import { getPublishedPosts } from "@/lib/blog";
 import { docHref, getAllDocs } from "@/lib/docs";
 import { STATIC_PAGES } from "@/lib/pages";
+import { LOCALES } from "@/lib/locales/list";
 
 export const dynamic = "force-static";
 
@@ -35,6 +36,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
+  // The short translated pages. Which one belongs to which language is in each page's head.
+  const localeEntries: MetadataRoute.Sitemap = LOCALES.map(({ path }) => ({
+    url: `${baseUrl}/${path}/`,
+    lastModified: contentModified([`site/src/lib/locales/${path}.ts`]),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   // Documentation rendered from the repository
   const docEntries: MetadataRoute.Sitemap = getAllDocs().map((doc) => ({
     url: `${baseUrl}${withSlash(docHref(doc.slug))}`,
@@ -61,5 +70,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticEntries, ...docEntries, ...blogEntries, ...typeEntries];
+  return [...staticEntries, ...localeEntries, ...docEntries, ...blogEntries, ...typeEntries];
 }
