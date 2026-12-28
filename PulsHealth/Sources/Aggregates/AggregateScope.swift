@@ -89,43 +89,12 @@ extension AppModel {
     }
 }
 
-extension ServerModel {
-    /// Aggregates with values still to be sent. The status at the top of the
-    /// page is not "Synced" before they are.
-    var aggregatesBehind: Int {
-        appliedConfig.aggregates.filter {
-            switch AggregateProgress(config: $0, state: aggregateStates[$0.id]) {
-            case .notSynced, .catchingUp, .behind, .failed: true
-            case .off, .synced: false
-            }
-        }.count
-    }
-
-    /// What lasting errors say, one for each aggregate that has one.
-    var aggregateFailures: [String] {
-        appliedConfig.aggregates.compactMap {
-            guard case .failed(let message) = AggregateProgress(config: $0, state: aggregateStates[$0.id])
-            else { return nil }
-            return message
-        }
-    }
-}
-
 /// An aggregate's line under its name on Sync screens.
 enum AggregateStatus: Equatable {
     case waitingForApply
     case progress(AggregateProgress)
 
-    var text: String { text(isSyncing: false) }
-
-    /// While a sync runs, whatever is still to be sent says so.
-    func text(isSyncing: Bool) -> String {
-        if isSyncing, case .progress(let progress) = self {
-            switch progress {
-            case .notSynced, .behind: return "Syncing"
-            default: break
-            }
-        }
+    var text: String {
         switch self {
         case .waitingForApply: return "Waiting for Apply"
         case .progress(let progress):
@@ -136,7 +105,8 @@ enum AggregateStatus: Equatable {
             case .catchingUp(let through):
                 guard let through else { return "Catching up" }
                 return "Catching up, \(through.formatted(.dateTime.month(.abbreviated).year()))"
-            case .synced(let date), .behind(let date): return date.map { "Synced \($0.ago)" } ?? "Synced"
+            case .upToDate: return "Up to date"
+            case .behind(let through): return "Through \(through.formatted(date: .abbreviated, time: .omitted))"
             }
         }
     }
@@ -156,7 +126,7 @@ enum AggregateStatus: Equatable {
             case .progress(.catchingUp): 2
             case .progress(.notSynced): 3
             case .progress(.behind): 4
-            case .progress(.synced): 5
+            case .progress(.upToDate): 5
             case .progress(.off): 6
             }
         }

@@ -331,10 +331,10 @@ public enum AggregateProgress: Equatable, Sendable {
     case notSynced
     /// Its first full pass is running; `through` is how far it got.
     case catchingUp(through: Date?)
-    /// Everything that has ended and settled is sent; `at` is the last run.
-    case synced(at: Date?)
-    /// It was up to date once, and newer values are still to be sent.
-    case behind(lastSynced: Date?)
+    /// Its newest settled value has been sent.
+    case upToDate
+    /// Sent up to `through`, which is further back than settling explains.
+    case behind(through: Date)
 
     public init(config: AggregateConfig, state: AggregateSyncState?, now: Date = Date()) {
         if !config.enabled {
@@ -346,9 +346,8 @@ public enum AggregateProgress: Equatable, Sendable {
             // with it. The monthly repair pass also sets the start marker, but
             // the series is current through it, so it does not count.
             self = .catchingUp(through: state.computedThrough)
-        } else if let state, state.computedThrough != nil {
-            self = state.isBehind(config, now: now)
-                ? .behind(lastSynced: state.lastComputedAt) : .synced(at: state.lastComputedAt)
+        } else if let state, let through = state.computedThrough {
+            self = state.isBehind(config, now: now) ? .behind(through: through) : .upToDate
         } else {
             self = .notSynced
         }

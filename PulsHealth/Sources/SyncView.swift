@@ -280,19 +280,6 @@ struct SyncView: View {
                 detail: problem.isWholeServer ? nil : lastSync,
                 message: problem.message)
         }
-        let failures = model.server.aggregateFailures
-        if let message = failures.first {
-            return SyncStatus(
-                symbol: "exclamationmark", color: .red,
-                title: "\(failures.count) aggregate\(failures.count == 1 ? "" : "s") failing",
-                detail: lastSync, message: message)
-        }
-        let behind = model.server.aggregatesBehind
-        if let last, behind > 0 {
-            return SyncStatus(
-                symbol: "clock", color: .gray, title: "Last sync \(last.ago)",
-                detail: "\(behind) aggregate\(behind == 1 ? "" : "s") left to sync")
-        }
         if let last { return SyncStatus(symbol: "checkmark", color: .green, title: "Synced \(last.ago)") }
         return SyncStatus(symbol: "clock", color: .gray, title: "Not synced yet")
     }
@@ -576,7 +563,7 @@ private struct AggregatedTypeRow: View {
             TypeIcon(descriptor)
             VStack(alignment: .leading, spacing: 3) {
                 Text(descriptor.displayName)
-                Text([list.summary(for: descriptor.identifier), status.map { waits ? "waiting" : $0.isFailure ? "not synced" : $0.text(isSyncing: model.server.isBusySyncing).lowercasedFirst }]
+                Text([list.summary(for: descriptor.identifier), status.map { waits ? "waiting" : $0.isFailure ? "not synced" : $0.text.lowercasedFirst }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)

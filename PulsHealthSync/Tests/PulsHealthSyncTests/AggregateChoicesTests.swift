@@ -243,15 +243,14 @@ private let sleep = "HKCategoryTypeIdentifierSleepAnalysis"
         state.fullRecomputeStartedAt = nil
         state.lastFullRecomputeAt = now
         state.computedThrough = now.addingTimeInterval(-20 * 3_600)
-        state.lastComputedAt = now.addingTimeInterval(-60)
-        #expect(AggregateProgress(config: daily, state: state, now: now) == .synced(at: state.lastComputedAt))
+        #expect(AggregateProgress(config: daily, state: state, now: now) == .upToDate)
 
         // The monthly repair pass does not make a current series look behind.
         state.fullRecomputeStartedAt = now
-        #expect(AggregateProgress(config: daily, state: state, now: now) == .synced(at: state.lastComputedAt))
+        #expect(AggregateProgress(config: daily, state: state, now: now) == .upToDate)
 
         state.computedThrough = now.addingTimeInterval(-5 * 86_400)
-        let behind = AggregateProgress.behind(lastSynced: state.lastComputedAt)
+        let behind = AggregateProgress.behind(through: try #require(state.computedThrough))
         #expect(AggregateProgress(config: daily, state: state, now: now) == behind)
 
         // One failure is not shown; the same one two minutes on is. A file

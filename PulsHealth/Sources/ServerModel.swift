@@ -808,9 +808,6 @@ final class ServerModel: Identifiable {
         isSyncingAll || continuedBackfillPending || typesBackfilling > 0
     }
 
-    /// Whether a run that also brings the aggregates up to date is under way.
-    var isBusySyncing: Bool { !isPaused && !syncPausedByPlan && backfillActive }
-
     /// Whether an export should wait for this server's backfill
     /// (`AppModel.exportBlockedByBackfill`).
     var holdsUpExport: Bool {
