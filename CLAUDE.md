@@ -102,6 +102,9 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   this date with HealthKit's readable-history limit. The existing recorded
   `readableSince` and widening checks reopen history after upgrading; never just
   lift the predicate while keeping an anchor acquired under a narrower limit.
+  While a selection is over the limit no date is recorded at all
+  (`refreshReadableHistory`), or one launch without Pro (a TestFlight or Xcode
+  build, a slow StoreKit) would later send every type's history again.
   Explore receives HealthKit-only dates. The Export tab and Data Requests check
   subscription history before generating files; no file-count quota exists.
   Hosting is separate. Product setup and real-device acceptance are recorded in

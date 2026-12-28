@@ -118,7 +118,8 @@ extension HealthSyncEngine {
     /// A widened type another run holds is left alone — not even its new
     /// date is written, or that run could ack a page read under the old
     /// limit after the record says there is none — for the next refresh,
-    /// which is then not rate-limited. At most every `readableHistoryInterval` unless
+    /// which is then not rate-limited. A selection over the plan's limit is not
+    /// synced, so nothing is noted or reset for it. At most every `readableHistoryInterval` unless
     /// `force`; call it before claiming types. Does nothing before iOS 27.
     @discardableResult
     public func refreshReadableHistory(force: Bool = false) async -> [String: Date] {
@@ -132,6 +133,17 @@ extension HealthSyncEngine {
         let config = await store.configuration
         guard let healthDates = await currentReadableHistory(for: config.observedTypeIdentifiers) else {
             return readableHistory
+        }
+        // Over the plan nothing is read, so there is no date to note. Noting
+        // the plan's 30 days had every type start its history over once the
+        // plan came back, even after a single launch in which the App Store
+        // had not reported it.
+        guard policy.allows(config) else {
+            lastReadableAccessPolicy = policy
+            readableHistory = healthDates
+            readableHistoryCheckedAt = .now
+            notifyChanged()
+            return healthDates
         }
         let current = await syncReadableDates(healthDates, for: config.observedTypeIdentifiers)
         var deferred = false

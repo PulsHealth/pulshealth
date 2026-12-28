@@ -473,7 +473,9 @@ Four safeguards handle this:
   backfill; the server ignores what it already has. Aggregate series, the
   rings and the enrichment phases notice on their next run and start over
   from the start date. The same date (within a day) resets nothing, and a
-  narrowing only records the new date.
+  narrowing only records the new date. While the selection is over the app's
+  plan nothing syncs and no date is noted, so a launch in which the App Store
+  has not reported the plan costs no re-read.
 - **A widening must be proved.** A type set to *None* in Settings drops out
   of `earliestAuthorizedSampleDate(for:)` exactly like one set to Full Access,
   and every query for it comes back empty without an error. Treated as a

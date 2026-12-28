@@ -101,6 +101,31 @@ import Testing
         #expect(dates["a"] != nil)
     }
 
+    /// A launch in which the App Store has not reported Pro sends nothing. It
+    /// must not leave a 30-day limit behind either: Pro coming back would then
+    /// look like wider access and send every type's whole history again.
+    @Test func aPausedSelectionKeepsNoHistoryLimit() async {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let types = HealthTypeCatalog.all.filter { $0.sampleType != nil }.map(\.identifier).sorted().prefix(6)
+        let store = SyncStateStore(directory: directory, tokenStore: InMemoryTokenStore())
+        var config = SyncConfiguration()
+        config.enabledTypes = Set(types)
+        config.startDate = .distantPast
+        await store.setConfiguration(config)
+        let engine = HealthSyncEngine(store: store, eventLog: SyncEventLog(directory: directory),
+            wakeLog: WakeLog(directory: directory), accessPolicy: { .free })
+        await engine.useProtectedData(true)
+        await engine.refreshReadableHistory(force: true)
+        for type in types { #expect(await store.state(for: type).readableSince == nil) }
+
+        // Within the plan the 30 days do apply, and are noted.
+        config.enabledTypes.remove(types[types.startIndex])
+        await store.setConfiguration(config)
+        await engine.refreshReadableHistory(force: true)
+        for type in config.enabledTypes { #expect(await store.state(for: type).readableSince != nil) }
+    }
+
     @Test func freeHistoryIsRecentThirtyCalendarDaysAcrossDST() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
