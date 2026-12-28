@@ -185,7 +185,7 @@ extension AggregateSyncState {
     /// open one is not sent before that; an hour is slack for the next run.
     public func isBehind(_ config: AggregateConfig, now: Date = Date()) -> Bool {
         guard let computedThrough else { return false }
-        // A month counts as 30 days, and may have 31.
+        // A month counts as its average length, and may be longer.
         let longer = config.intervalUnit == .month ? Double(config.intervalValue) * 86_400 : 0
         return now.timeIntervalSince(computedThrough)
             > config.approximateIntervalSeconds + longer + config.settleDelay + 3_600

@@ -95,8 +95,8 @@ extension ServerModel {
     var aggregatesBehind: Int {
         appliedConfig.aggregates.filter {
             switch AggregateProgress(config: $0, state: aggregateStates[$0.id]) {
-            case .notSynced, .catchingUp, .behind: true
-            case .off, .failed, .synced: false
+            case .notSynced, .catchingUp, .behind, .failed: true
+            case .off, .synced: false
             }
         }.count
     }
