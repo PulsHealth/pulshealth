@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { AiSetupPrompt } from "@/components/ai-setup-prompt";
+import { en } from "@/lib/locales/en";
 import { PageHero } from "@/components/page-hero";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCatalog, getCatalogByGroup } from "@/lib/catalog";
@@ -150,7 +151,7 @@ export default function DocsPage() {
       />
       <section className="container mx-auto max-w-5xl px-4 py-16">
         <div className="mb-12">
-          <AiSetupPrompt />
+          <AiSetupPrompt text={en.prompt} />
           <p className="mt-3 text-sm text-muted-foreground">
             For AI tools: <a href="/llms.txt" className={textLink}>documentation index</a>
             {" · "}<a href="/docs/setup.md" className={textLink}>setup guide as Markdown</a>

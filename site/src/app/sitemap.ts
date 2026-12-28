@@ -14,6 +14,7 @@ const withSlash = (href: string) => (href.endsWith("/") ? href : `${href}/`);
 function staticSources(href: string): string[] {
   const route = href.replace(/^\/|\/$/g, "");
   const sources = [`site/src/app/${route ? `${route}/` : ""}page.tsx`];
+  if (!route) sources.push("site/src/components/home-page.tsx", "site/src/lib/locales/en.ts");
   if (route.startsWith("examples/")) sources.splice(0, 1, "site/src/app/examples/[slug]/page.tsx", "site/src/lib/examples.ts", "site/src/lib/example-data.ts", "site/src/lib/example-recorded.json", "site/src/components/examples/example-demo.tsx", "site/src/components/examples/report-visuals.tsx", "site/src/components/examples/year-review.tsx", "site/src/components/examples/marathon-review.tsx", "site/src/components/examples/route-studio.tsx", "site/src/lib/example-report.ts", "site/src/components/examples/race-performance.tsx", "site/src/components/examples/workout-analysis.tsx", "site/src/lib/route-comparisons.ts", "site/src/components/examples/run-replay.tsx", "site/src/components/examples/sleep-review.tsx", "site/src/lib/sleep-report.ts", "site/src/lib/sleep-overview.ts", "site/src/components/examples/sleep-overview-visuals.tsx", "site/src/lib/sleep-recorded.json", "site/src/components/examples/sensor-review.tsx", "site/src/lib/sensor-report.ts", "site/src/lib/sensor-recorded.json");
   if (route === "friend-flex/privacy") sources.push("site/content/friend-flex/privacy-policy.md");
   if (route === "privacy") sources.push("docs/privacy-policy.md");
@@ -36,10 +37,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  // The short translated pages. Which one belongs to which language is in each page's head.
+  // The main page in other languages. Which one belongs to which language is in each page's head.
   const localeEntries: MetadataRoute.Sitemap = LOCALES.map(({ path }) => ({
     url: `${baseUrl}/${path}/`,
-    lastModified: contentModified([`site/src/lib/locales/${path}.ts`]),
+    lastModified: contentModified([`site/src/lib/locales/${path}.ts`, "site/src/components/home-page.tsx"]),
     changeFrequency: "monthly",
     priority: 0.7,
   }));

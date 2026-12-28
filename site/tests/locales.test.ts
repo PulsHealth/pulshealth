@@ -1,23 +1,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TEXTS } from "../src/lib/locales";
-import { en, type LocaleText } from "../src/lib/locales/en";
-import { stampFor } from "../src/lib/locales/stamp";
+import { en } from "../src/lib/locales/en";
+import { flatten, stampFor } from "../src/lib/locales/stamp";
 import stamps from "../src/lib/locales/stamps.json";
 
 test("every translation was compared with the current English", () => {
   for (const [path, text] of Object.entries(TEXTS)) {
     assert.deepEqual(stamps[path as keyof typeof stamps], stampFor(text),
-      `${path}: the English text, a fact in faq.ts or this translation changed. Bring them in step, then run: bun scripts/stamp-locales.ts`);
+      `${path}: the English main page, a home question in faq.ts or this translation changed. Bring them in step, then run: bun scripts/stamp-locales.ts`);
   }
 });
 
-test("translations keep numbers and product names", () => {
-  const kept = (value: string) => (value.match(/\d+|PulsHealth|CSV|JSON|Excel|Numbers|Claude|ChatGPT|iOS|iPhone|App Store|Pro\b/g) ?? []).sort();
+test("translations have every text and keep numbers, links and product names", () => {
+  const kept = (value: string) => value.match(/\d+|https:[^\s]+\/[\w.]*|[[\]]|PulsHealth|CSV|JSON|Claude|ChatGPT|Gemini|Cursor|Qwen|MCP|PostgreSQL|API|SDK|iPhone|App Store|Lifetime|Pro\b/g) ?? [];
+  const english = flatten(en);
   for (const [path, text] of Object.entries(TEXTS)) {
-    for (const key of Object.keys(en) as Array<keyof LocaleText>) {
-      assert.ok(text[key].trim(), `${path}.${key} is empty`);
-      for (const word of kept(en[key])) assert.ok(text[key].includes(word), `${path}.${key} lost "${word}"`);
+    const translated = flatten(text);
+    assert.deepEqual(Object.keys(translated).sort(), Object.keys(english).sort(), `${path}: not the same set of texts`);
+    for (const [place, value] of Object.entries(english)) {
+      assert.ok(translated[place].trim(), `${path}.${place} is empty`);
+      for (const word of kept(value)) assert.ok(translated[place].includes(word), `${path}.${place} lost "${word}"`);
     }
   }
 });

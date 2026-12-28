@@ -6,7 +6,8 @@ import { SearchProvider } from "@/components/search-context";
 import { SearchDialogLoader } from "@/components/search-dialog-loader";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { EnglishOnly, LocaleHeader } from "@/components/locale-chrome";
+import { EnglishOnly, PageLanguage } from "@/components/locale-chrome";
+import { en } from "@/lib/locales/en";
 import { SiteAnalytics } from "@/components/site-analytics";
 
 const geistSans = Geist({
@@ -87,9 +88,10 @@ export default async function RootLayout({
         <SiteAnalytics />
         <ThemeProvider>
           <SearchProvider>
-            <EnglishOnly fallback={<LocaleHeader />}><SiteHeader /></EnglishOnly>
+            <PageLanguage />
+            <EnglishOnly><SiteHeader text={en.header} /></EnglishOnly>
             {children}
-            <EnglishOnly><SiteFooter /></EnglishOnly>
+            <EnglishOnly><SiteFooter text={en.footer} /></EnglishOnly>
             <SearchDialogLoader />
           </SearchProvider>
         </ThemeProvider>

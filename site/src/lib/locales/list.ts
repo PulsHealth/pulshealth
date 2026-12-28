@@ -1,4 +1,4 @@
-/** The languages with a short page of their own. Everything else on the site is English only. */
+/** The languages that have the main page. Everything else on the site is English only. */
 export const LOCALES = [
   { path: "de", tag: "de", name: "Deutsch" },
   { path: "es", tag: "es", name: "Español" },
