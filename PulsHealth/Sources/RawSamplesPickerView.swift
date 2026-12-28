@@ -47,12 +47,12 @@ struct PendingChangesBar: View {
     @ViewBuilder private func summary(_ server: ServerModel) -> some View {
         let selected = server.config.observedTypeIdentifiers.count
         let changes = server.isSettingUpInitialSync
-            ? "\(selected) type\(selected == 1 ? "" : "s") selected" : server.pendingChangesSummary
+            ? String(localized: "\(selected) types selected", comment: "How many health data types are chosen for the first sync") : server.pendingChangesSummary
         if model.connections.isEmpty || model.connections.first === server && model.connections.count == 1 {
             Text(changes)
         } else {
             ViewThatFits(in: .horizontal) {
-                Text("\(server.name) · \(changes)").lineLimit(1)
+                Text(verbatim: "\(server.name) · \(changes)").lineLimit(1)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(server.name).lineLimit(1).truncationMode(.middle)
                     Text(changes).fixedSize(horizontal: false, vertical: true)

@@ -39,22 +39,25 @@ struct BenchmarkView: View {
             }
 
             if !results.isEmpty {
-                Section("Results\(elapsed.map { " — total \($0.shortDuration)" } ?? "")") {
+                Section(elapsed.map {
+                    String(localized: "Results — total \($0.shortDuration)", comment: "Section title with the time the measurement took")
+                } ?? String(localized: "Results")) {
                     ForEach(results) { result in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(result.descriptor.displayName)
+                            Text(result.descriptor.localizedName)
                             HStack(spacing: 12) {
-                                Text("\(result.state.totalSamplesExported.compactString) samples")
-                                Text(result.state.totalBytesUploaded.byteString + " gzip")
+                                Text("\(result.state.totalSamplesExported.compactString) samples", comment: "A shortened number of health readings: 12K samples")
+                                Text("\(result.state.totalBytesUploaded.byteString) gzip", comment: "A file size after gzip compression")
                                 if let rate = throughput(result) {
-                                    Text("\(Int(rate))/s").bold().monospacedDigit()
+                                    Text("\(Int(rate).formatted())/s", comment: "Readings per second").bold().monospacedDigit()
                                 }
                             }
                             .font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     if let total = totalRate {
-                        LabeledContent("Aggregate throughput", value: "\(Int(total)) samples/s")
+                        LabeledContent("Aggregate throughput", value: String(
+                            localized: "\(Int(total).formatted(.number.grouping(.never))) samples/s", comment: "Readings per second"))
                     }
                 }
             }

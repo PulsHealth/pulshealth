@@ -31,11 +31,21 @@ struct ExportOptionsView: View {
                 Toggle("Source and device details", isOn: $export.draft.csvOptions.includeSourceDetails)
                 Toggle("Sample metadata", isOn: $export.draft.csvOptions.includeMetadata)
             } header: {
-                header("Columns", about: "About columns") {
-                    explanation("Readable type names", "Writes “Heart Rate” instead of HKQuantityTypeIdentifierHeartRate.")
-                    explanation("Record IDs", "Apple Health’s ID for each reading. Workouts always keep theirs.")
-                    explanation("Source and device details", "The app and device behind each reading.")
-                    explanation("Sample metadata", "Everything else Apple Health stores with a reading, as JSON.")
+                header(String(localized: "Columns", comment: "Section title: the columns of a table"), about: String(localized: "About columns")) {
+                    explanation(
+                        String(localized: "Readable type names"),
+                        String(
+                            localized: "Writes “Heart Rate” instead of HKQuantityTypeIdentifierHeartRate.",
+                            comment: "The file is written in English, so leave “Heart Rate” as it is"))
+                    explanation(
+                        String(localized: "Record IDs"),
+                        String(localized: "Apple Health’s ID for each reading. Workouts always keep theirs."))
+                    explanation(
+                        String(localized: "Source and device details"),
+                        String(localized: "The app and device behind each reading."))
+                    explanation(
+                        String(localized: "Sample metadata"),
+                        String(localized: "Everything else Apple Health stores with a reading, as JSON."))
                 }
             }
             Section {
@@ -43,15 +53,17 @@ struct ExportOptionsView: View {
                     ForEach(ExportCSVLayout.allCases) { Text($0.title).tag($0) }
                 }
                 Picker("Split large tables", selection: $export.draft.csvOptions.rowsPerFile) {
-                    Text("Off").tag(Int?.none)
+                    Text("Off", comment: "Large tables are not split").tag(Int?.none)
                     Text("100,000 rows").tag(Int?.some(100_000))
                     Text("1,000,000 rows").tag(Int?.some(1_000_000))
                 }
                 Toggle("Zip into one file", isOn: $export.draft.zipped)
             } header: {
-                header("Files", about: "About files") {
+                header(String(localized: "Files"), about: String(localized: "About files")) {
                     ForEach(ExportCSVLayout.allCases) { explanation($0.title, $0.explanation) }
-                    explanation("Split large tables", "Starts a new file after this many rows. Every file repeats the header.")
+                    explanation(
+                        String(localized: "Split large tables"),
+                        String(localized: "Starts a new file after this many rows. Every file repeats the header."))
                 }
             }
         }

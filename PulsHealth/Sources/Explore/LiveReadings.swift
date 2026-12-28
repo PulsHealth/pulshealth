@@ -79,7 +79,9 @@ extension TimeWindow {
 
     /// A bar's date for the card's title.
     func label(_ start: Date) -> String {
-        (self == .year ? "Week of " : "") + start.formatted(date: .abbreviated, time: .omitted)
+        let date = start.formatted(date: .abbreviated, time: .omitted)
+        return self == .year
+            ? String(localized: "Week of \(date)", comment: "The week that starts on this date: Week of Sep 28, 2026") : date
     }
 }
 
@@ -88,9 +90,16 @@ struct WindowPicker: View {
 
     var body: some View {
         Picker("Window", selection: $window) {
-            ForEach(TimeWindow.allCases) { Text($0.rawValue).tag($0) }
+            ForEach(TimeWindow.allCases) { Text(Self.title($0)).tag($0) }
         }
         .pickerStyle(.segmented)
+    }
+
+    private static func title(_ window: TimeWindow) -> String {
+        switch window {
+        case .month: String(localized: "30 d", comment: "30 days, as short as possible: a button above a chart")
+        case .year: String(localized: "1 y", comment: "1 year, as short as possible: a button above a chart")
+        }
     }
 }
 

@@ -43,11 +43,11 @@ struct SleepNightsSection: View {
 
     private static func name(_ stage: SleepNight.Stage) -> String {
         switch stage {
-        case .deep: "Deep"
-        case .core: "Core"
-        case .rem: "REM"
-        case .unspecified: "Asleep"
-        case .awake: "Awake"
+        case .deep: String(localized: "Deep", comment: "A sleep stage, as Apple Health calls it")
+        case .core: String(localized: "Core", comment: "A sleep stage, as Apple Health calls it")
+        case .rem: String(localized: "REM", comment: "A sleep stage, as Apple Health calls it")
+        case .unspecified: String(localized: "Asleep", comment: "Sleep without a known stage. Must differ from the names of the stages")
+        case .awake: String(localized: "Awake", comment: "Awake during the night, shown beside the sleep stages")
         }
     }
 
@@ -61,24 +61,26 @@ struct SleepNightsSection: View {
         }
     }
 
-    private static let inBedName = "In bed"
+    private static let inBedName = String(localized: "In bed", comment: "Time in bed, shown beside the sleep stages")
 
     var body: some View {
         let shown = shown
         let bars = bars(shown)
         let selected = selection.flatMap { date in bars.first { $0.start == window.bucket(of: date).start } }
         let slept = shown.filter { $0.asleep > 0 }
-        CardSection(selected.map(readout) ?? (window == .month ? "Each night" : "Average night, by week")) {
+        CardSection(selected.map(readout) ?? (window == .month
+            ? String(localized: "Each night", comment: "Card title: a chart with a bar per night")
+            : String(localized: "Average night, by week", comment: "Card title: a chart with a bar per week"))) {
             WindowPicker(window: $window)
             if bars.isEmpty {
-                Text("None").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 220)
+                Text("None", comment: "No nights in the shown period").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 220)
             } else {
                 chart(bars, selected: selected)
                 if !slept.isEmpty {
                     Divider()
                     StatRow {
-                        StatTile(label: "Average asleep", value: average(slept.map(\.asleep)))
-                        StatTile(label: "Average awake", value: average(slept.map { $0.stages[.awake] ?? 0 }))
+                        StatTile(label: String(localized: "Average asleep", comment: "Average time asleep per night"), value: average(slept.map(\.asleep)))
+                        StatTile(label: String(localized: "Average awake", comment: "Average time awake per night"), value: average(slept.map { $0.stages[.awake] ?? 0 }))
                     }
                 }
                 if nights.filter({ $0.day >= window.range.lowerBound }).count > shown.count {
@@ -94,8 +96,10 @@ struct SleepNightsSection: View {
     }
 
     private func readout(_ bar: Bar) -> String {
-        window.label(bar.start) + " · "
-            + (bar.asleep > 0 ? "\(durationString(bar.asleep)) asleep" : "\(durationString(bar.inBed)) in bed")
+        let time = bar.asleep > 0
+            ? String(localized: "\(durationString(bar.asleep)) asleep", comment: "How long a night's sleep was: 7h 20m asleep")
+            : String(localized: "\(durationString(bar.inBed)) in bed", comment: "How long someone was in bed: 7h 20m in bed")
+        return "\(window.label(bar.start)) · \(time)"
     }
 
     private func chart(_ bars: [Bar], selected: Bar?) -> some View {
@@ -124,13 +128,13 @@ struct SleepNightsSection: View {
         .chartYAxis {
             AxisMarks(values: .automatic(desiredCount: 5)) { value in
                 AxisGridLine()
-                AxisValueLabel { if let hours = value.as(Double.self) { Text("\(formatValue(hours)) h") } }
+                AxisValueLabel { if let hours = value.as(Double.self) { Text("\(formatValue(hours)) h", comment: "Hours, short, on a chart's axis") } }
             }
         }
         .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 240)
-        .accessibilityLabel("Sleep stages over \(window == .month ? "30 days" : "a year")")
+        .accessibilityLabel(window == .month ? "Sleep stages over 30 days" : "Sleep stages over a year")
     }
 }
 

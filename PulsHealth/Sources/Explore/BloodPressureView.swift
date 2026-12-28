@@ -42,21 +42,21 @@ struct BloodPressureSection: View {
         let selected = selection.flatMap { date in bars.first { $0.interval.start == window.bucket(of: date).start } }
         CardSection(
             selected.map { "\(window.label($0.interval.start)) · \(Self.text($0.systolic, $0.diastolic))" }
-                ?? (window == .month ? "Daily average" : "Weekly average"),
-            subtitle: "mmHg, systolic over diastolic"
+                ?? (window == .month ? String(localized: "Daily average") : String(localized: "Weekly average")),
+            subtitle: String(localized: "mmHg, systolic over diastolic", comment: "The unit, then the order of the two numbers in 118/76")
         ) {
             WindowPicker(window: $window)
             if bars.isEmpty {
-                Text("None").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 200)
+                Text("None", comment: "No blood pressure readings in the shown period").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 200)
             } else {
                 chart(bars, selected: selected)
                 Divider()
                 StatRow {
                     if let latest = readings.last {
-                        StatTile(label: "Latest", value: Self.text(latest.systolic, latest.diastolic))
+                        StatTile(label: String(localized: "Latest", comment: "The newest blood pressure reading"), value: Self.text(latest.systolic, latest.diastolic))
                     }
                     StatTile(
-                        label: "Average", value: Self.text(Self.mean(shown, \.systolic), Self.mean(shown, \.diastolic)))
+                        label: String(localized: "Average"), value: Self.text(Self.mean(shown, \.systolic), Self.mean(shown, \.diastolic)))
                 }
             }
         }
@@ -81,7 +81,7 @@ struct BloodPressureSection: View {
         .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
-        .accessibilityLabel("Blood pressure over \(window == .month ? "30 days" : "a year")")
+        .accessibilityLabel(window == .month ? "Blood pressure over 30 days" : "Blood pressure over a year")
     }
 }
 

@@ -27,17 +27,19 @@ struct WorkoutsSections: View {
         let selected = selection.flatMap { date in
             weeks.first { $0.start == TimeWindow.year.bucket(of: date).start }
         }
-        CardSection(selected.map(readout) ?? "Time per week") {
+        CardSection(selected.map(readout) ?? String(localized: "Time per week", comment: "Card title: workout time")) {
             chart(weeks, selected: selected)
             Divider()
             StatRow {
-                StatTile(label: "This week", value: time(weeks.last.flatMap { $0.start == thisWeek ? $0.duration : nil } ?? 0))
+                StatTile(
+                    label: String(localized: "This week"),
+                    value: time(weeks.last.flatMap { $0.start == thisWeek ? $0.duration : nil } ?? 0))
                 if let average = average(weeks, before: thisWeek) {
-                    StatTile(label: "Weekly average", value: time(average))
+                    StatTile(label: String(localized: "Weekly average"), value: time(average))
                 }
             }
         }
-        RecentReadings(title: "Recent workouts", rows: workouts.reversed().map(row))
+        RecentReadings(title: String(localized: "Recent workouts"), rows: workouts.reversed().map(row))
     }
 
     /// Over every finished week since the first workout, the empty ones too.
@@ -50,13 +52,14 @@ struct WorkoutsSections: View {
 
     /// Hours and minutes: a big week is "26h", not "1d 2h".
     private func time(_ seconds: TimeInterval) -> String {
-        guard seconds > 0 else { return "None" }
+        guard seconds > 0 else { return String(localized: "None", comment: "No workout time in this week") }
         return Duration.seconds(seconds.rounded()).formatted(
             .units(allowed: [.hours, .minutes], width: .narrow, maximumUnitCount: 2))
     }
 
     private func readout(_ week: Week) -> String {
-        "\(TimeWindow.year.label(week.start)) · \(time(week.duration)) · \(week.count) \(week.count == 1 ? "workout" : "workouts")"
+        let count = String(localized: "\(week.count) workouts")
+        return "\(TimeWindow.year.label(week.start)) · \(time(week.duration)) · \(count)"
     }
 
     private func row(_ workout: WorkoutReading) -> RecentReadings.Row {
@@ -66,7 +69,7 @@ struct WorkoutsSections: View {
             parts.append("\(formatValue(unit.value(meters))) \(unit.label ?? "")")
         }
         return RecentReadings.Row(
-            id: workout.id, title: TypeKnowledge.humanize(workout.activity), detail: workout.start.readingLabel,
+            id: workout.id, title: TypeKnowledge.valueName(workout.activity), detail: workout.start.readingLabel,
             value: parts.joined(separator: " · "))
     }
 
@@ -81,7 +84,7 @@ struct WorkoutsSections: View {
         .chartYAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine()
-                AxisValueLabel { if let hours = value.as(Double.self) { Text("\(formatValue(hours)) h") } }
+                AxisValueLabel { if let hours = value.as(Double.self) { Text("\(formatValue(hours)) h", comment: "Hours, short, on a chart's axis") } }
             }
         }
         .chartXAxis { AxisMarks { _ in AxisValueLabel() } }

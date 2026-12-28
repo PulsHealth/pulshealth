@@ -17,9 +17,9 @@ struct MoodSections: View {
         let kind: String
     }
 
-    private static let emotion = "Emotion"
-    private static let dailyMood = "Daily mood"
-    private static let average = "Weekly average"
+    private static let emotion = String(localized: "Emotion", comment: "A State of Mind entry about one moment, as Apple Health calls it. Must differ from Daily mood")
+    private static let dailyMood = String(localized: "Daily mood", comment: "A State of Mind entry about a whole day, as Apple Health calls it. Must differ from Emotion")
+    private static let average = String(localized: "Weekly average")
 
     /// Every entry, or over the year each week's average.
     private var points: [Point] {
@@ -44,17 +44,19 @@ struct MoodSections: View {
         let selected = selection.flatMap { date in
             points.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
         }
-        CardSection(selected.map(readout) ?? (window == .month ? "How pleasant each entry was" : "How pleasant, by week")) {
+        CardSection(selected.map(readout) ?? (window == .month
+            ? String(localized: "How pleasant each entry was", comment: "Card title: State of Mind entries, from unpleasant to pleasant")
+            : String(localized: "How pleasant, by week", comment: "Card title: State of Mind entries, from unpleasant to pleasant"))) {
             WindowPicker(window: $window)
             if points.isEmpty {
-                Text("None").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 200)
+                Text("None", comment: "No State of Mind entries in the shown period").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 200)
             } else {
                 chart(points, selected: selected)
             }
         }
         let feelings = feelings
         if !feelings.isEmpty {
-            CardSection("Most common feelings", subtitle: "Past year") {
+            CardSection(String(localized: "Most common feelings"), subtitle: String(localized: "Past year")) {
                 ShareBars(rows: feelings, color: color)
             }
         }
@@ -65,20 +67,20 @@ struct MoodSections: View {
             .sorted { ($1.value, $0.key) < ($0.value, $1.key) }.prefix(8)
             .map {
                 ShareBars.Row(
-                    label: TypeKnowledge.humanize($0.key), measure: Double($0.value), measureText: $0.value.formatted())
+                    id: $0.key, label: TypeKnowledge.valueName($0.key), measure: Double($0.value), measureText: $0.value.formatted())
             }
     }
 
     /// Apple's own seven steps, for a number nobody knows by itself.
     private static func word(_ valence: Double) -> String {
         switch valence {
-        case ..<(-0.714): "Very unpleasant"
-        case ..<(-0.428): "Unpleasant"
-        case ..<(-0.142): "Slightly unpleasant"
-        case ..<0.143: "Neutral"
-        case ..<0.429: "Slightly pleasant"
-        case ..<0.715: "Pleasant"
-        default: "Very pleasant"
+        case ..<(-0.714): String(localized: "Very unpleasant", comment: "One of Apple Health's seven steps for State of Mind")
+        case ..<(-0.428): String(localized: "Unpleasant", comment: "One of Apple Health's seven steps for State of Mind")
+        case ..<(-0.142): String(localized: "Slightly unpleasant", comment: "One of Apple Health's seven steps for State of Mind")
+        case ..<0.143: String(localized: "Neutral", comment: "One of Apple Health's seven steps for State of Mind")
+        case ..<0.429: String(localized: "Slightly pleasant", comment: "One of Apple Health's seven steps for State of Mind")
+        case ..<0.715: String(localized: "Pleasant", comment: "One of Apple Health's seven steps for State of Mind")
+        default: String(localized: "Very pleasant", comment: "One of Apple Health's seven steps for State of Mind")
         }
     }
 
@@ -119,7 +121,8 @@ struct MoodSections: View {
         .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
-        .accessibilityLabel("How pleasant entries were over \(window == .month ? "30 days" : "a year")")
+        .accessibilityLabel(
+            window == .month ? "How pleasant entries were over 30 days" : "How pleasant entries were over a year")
     }
 }
 

@@ -237,14 +237,14 @@ final class ExploreModel {
             try await store.save(profile)
             await engine.eventLog.log(
                 profile.isComplete ? .info : .warn, type: id,
-                "Analysis of \(name) finished: \(profile.sampleCount.formatted()) samples, "
-                    + "\(profile.scanDuration.shortDuration)"
+                "Analysis of \(name) finished: \(profile.sampleCount.logString) samples, "
+                    + "\(profile.scanDuration.logDuration)"
                     + (profile.isComplete ? "" : " (incomplete)"))
         } catch is CancellationError {
             await engine.eventLog.log(.info, type: id, "Analysis of \(name) cancelled")
         } catch {
-            let message = Self.friendlyMessage(for: error)
-            errors[id] = message
+            errors[id] = Self.friendlyMessage(for: error)
+            let message = Self.friendlyText(for: error)?.english ?? error.logDescription
             await engine.eventLog.log(.warn, type: id, "Analysis of \(name) failed: \(message)")
         }
     }
@@ -269,24 +269,28 @@ final class ExploreModel {
         } catch {
             // Not fatal: the scan runs and reports what it could not read.
             await engine.eventLog.log(
-                .warn, type: id, "Health access request before analysis failed: \(error.localizedDescription)")
+                .warn, type: id, "Health access request before analysis failed: \(error.logDescription)")
         }
     }
 
     static func friendlyMessage(for error: Error) -> String {
-        if let error = error as? HealthExploreError {
-            switch error {
-            case .deviceLocked:
-                return "Unlock your iPhone to read Health data, then try again."
-            case .healthDataUnavailable:
-                return "Health data is not available on this device."
-            case .notAuthorized:
-                return "PulsHealth does not have Health access for this type yet. Analyze it to ask, or allow it under Settings → Privacy & Security → Health."
-            default:
-                return error.localizedDescription
-            }
+        friendlyText(for: error).map { String(localized: $0) } ?? error.localizedDescription
+    }
+
+    /// Nil when the error's own description has to do.
+    private static func friendlyText(for error: Error) -> LocalizedStringResource? {
+        switch error as? HealthExploreError {
+        case .deviceLocked:
+            "Unlock your iPhone to read Health data, then try again."
+        case .healthDataUnavailable:
+            "Health data is not available on this device."
+        case .notAuthorized:
+            LocalizedStringResource(
+                "PulsHealth does not have Health access for this type yet. Analyze it to ask, or allow it under Settings → Privacy & Security → Health.",
+                comment: "Analyze is the button on the same page. The path is in the iPhone's Settings")
+        default:
+            nil
         }
-        return error.localizedDescription
     }
 }
 

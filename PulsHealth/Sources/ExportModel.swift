@@ -35,7 +35,7 @@ final class ExportModel {
         let result: ExportResult
         /// The draft the run was started from, as it was then.
         let draft: ExportDraft
-        /// The range actually used: a preset's title, or the custom dates.
+        /// The range actually used, for the screen: a preset's title, or the custom dates.
         let rangeLabel: String
         /// The app left the foreground at some point during the run. iOS locks
         /// HealthKit with the device, so this is the usual reason behind a list
@@ -216,6 +216,8 @@ final class ExportModel {
         let selection = draft.selection()
         let dates = draft.dates()
         let rangeLabel = draft.rangeLabel()
+        // Both for the activity log, so in English.
+        let logRange = draft.logRangeLabel()
         let coverage = "\(selection.types.count) type\(selection.types.count == 1 ? "" : "s")"
             + (selection.aggregates.isEmpty
                 ? "" : ", \(selection.aggregates.count) aggregate\(selection.aggregates.count == 1 ? "" : "s")")
@@ -243,7 +245,7 @@ final class ExportModel {
         // The activity log is the app's account of what it did; an export belongs
         // in it. Counts and outcomes only, like every other line there.
         await engine.eventLog.log(
-            .info, "Export to \(zipped ? "zipped " : "")\(format.title) (\(rangeLabel), \(coverage)) started")
+            .info, "Export to \(zipped ? "zipped " : "")\(format.title) (\(logRange), \(coverage)) started")
 
         // Progress arrives on the exporter's executor, once per written batch
         // — hundreds of times over a large export, in bursts. Newest-only
@@ -291,21 +293,62 @@ final class ExportModel {
             let missing = result.failures.count + result.unmappableSamples.count
             await engine.eventLog.log(
                 result.isComplete ? .info : .warn,
-                "Export finished (\(rangeLabel), \(coverage)): \(result.writtenRows.formatted()) rows, "
-                    + "\(Int(result.totalBytes).byteString), \(result.duration.shortDuration)"
+                "Export finished (\(logRange), \(coverage)): \(result.writtenRows.logString) rows, "
+                    + "\(Int(result.totalBytes).logByteString), \(result.duration.logDuration)"
                     + (result.isComplete ? "" : " — incomplete, \(missing) type\(missing == 1 ? "" : "s") not fully read"))
         case .failure(let error):
             // A throw always means no files (`HealthExporter.run`).
             state = .idle
             if let copy = ExportFailureCopy(error: error) {
                 notice = .failed(copy)
-                await engine.eventLog.log(.error, "Export failed: \(copy.title)")
+                await engine.eventLog.log(.error, "Export failed: \(Self.logTitle(of: error))")
             } else {
                 notice = .cancelled
                 await engine.eventLog.log(.info, "Export cancelled — nothing kept")
             }
         }
         task = nil
+    }
+
+    /// `ExportFailureCopy`'s title in English, for the activity log.
+    private static func logTitle(of error: Error) -> String {
+        switch error as? HealthExportError {
+        case .healthDataUnavailable: "Health Isn't Available Here"
+        case .deviceLocked: "iPhone Is Locked"
+        case .nothingSelected: "Nothing Selected"
+        case .noData: "Nothing to Export"
+        case .failed: "Nothing Could Be Read"
+        case .invalidOptions: "Check Export Options"
+        case .writeFailed: "The Files Couldn't Be Written"
+        case nil: "The Export Didn't Finish"
+        }
+    }
+}
+
+// Numbers for the activity log, in English whatever the phone speaks.
+
+extension Int {
+    var logString: String { formatted(.number.locale(Locale(identifier: "en_US"))) }
+
+    /// `byteString`, which has no language to set: "57 KB", "4.2 MB", "1.23 GB".
+    var logByteString: String {
+        if self == 0 { return "Zero KB" }
+        if self < 1_000 { return self == 1 ? "1 byte" : "\(self) bytes" }
+        let (divisor, unit, digits) = self < 999_500 ? (1e3, "KB", 0) : self < 999_950_000 ? (1e6, "MB", 1) : (1e9, "GB", 2)
+        let number = (Double(self) / divisor)
+            .formatted(
+                .number.precision(.fractionLength(0...digits)).rounded(rule: .toNearestOrAwayFromZero)
+                    .locale(Locale(identifier: "en_US")))
+        return "\(number) \(unit)"
+    }
+}
+
+extension TimeInterval {
+    var logDuration: String {
+        if self < 1 { return String(format: "%.0f ms", self * 1000) }
+        if self < 90 { return String(format: "%.1f s", self) }
+        if self < 5_400 { return String(format: "%.0f min", self / 60) }
+        return String(format: "%.1f h", self / 3600)
     }
 }
 
@@ -419,13 +462,27 @@ struct ExportDraft: Equatable {
         if customStart > dayStart { customStart = dayStart }
     }
 
-    /// The range in words, for the log and the finished summary: a preset's
+    /// The range in words, for the running and finished screens: a preset's
     /// title, or "Mar 1 – Jun 30, 2026".
     func rangeLabel(calendar: Calendar = .current) -> String {
-        guard customRange else { return range.title }
+        customRange ? customLabel(calendar: calendar, locale: .autoupdatingCurrent) : range.title
+    }
+
+    /// The same in English, for the activity log.
+    func logRangeLabel(calendar: Calendar = .current) -> String {
+        guard !customRange else { return customLabel(calendar: calendar, locale: Locale(identifier: "en_US")) }
+        return switch range {
+        case .last30Days: "Last 30 days"
+        case .last90Days: "Last 90 days"
+        case .lastYear: "Last year"
+        case .allTime: "All time"
+        }
+    }
+
+    private func customLabel(calendar: Calendar, locale: Locale) -> String {
         let start = calendar.startOfDay(for: customStart)
         let last = lastCustomDay(calendar: calendar)
-        if start == last { return start.formatted(date: .abbreviated, time: .omitted) }
-        return (start..<last).formatted(date: .abbreviated, time: .omitted)
+        if start == last { return start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale)) }
+        return (start..<last).formatted(Date.IntervalFormatStyle(date: .abbreviated, time: .omitted, locale: locale))
     }
 }
