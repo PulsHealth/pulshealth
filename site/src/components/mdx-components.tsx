@@ -1,3 +1,4 @@
+import { externalRel } from "@/lib/external-link";
 import React from "react";
 import { type MDXComponents } from "mdx/types";
 import Link from "next/link";
@@ -152,7 +153,7 @@ export const mdxComponents: MDXComponents = {
         <a
           href={href}
           target="_blank"
-          rel="noopener noreferrer"
+          rel={externalRel(href)}
           className="inline"
           {...props}
         >

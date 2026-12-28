@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { GITHUB_URL } from "@/lib/github"
 import { APP_STORE_URL } from "@/components/app-store-badge"
+import { externalRel } from "@/lib/external-link"
 
 type FooterLink = { title: string; href: string; external?: boolean }
 
@@ -61,7 +62,7 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 
   if (link.external) {
     return (
-      <a href={link.href} data-analytics-placement={link.href === APP_STORE_URL ? "footer" : undefined} target="_blank" rel="noopener noreferrer" className={className}>
+      <a href={link.href} data-analytics-placement={link.href === APP_STORE_URL ? "footer" : undefined} target="_blank" rel={externalRel(link.href)} className={className}>
         {link.title}
       </a>
     )

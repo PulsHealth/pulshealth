@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-23**
+**Last updated: 2026-12-28**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -865,6 +865,10 @@ you change it or clear site data. Do Not Track and Global Privacy Control are
 respected. Old referral campaign cookies are removed. Previously collected
 anonymous daily counters remain separate from Umami visitor/session reports;
 periods when visitor tracking was disabled cannot be reconstructed.
+
+When you open the App Store from this website, your browser can tell Apple that you
+came from pulshealth.com. Apple gives us only totals of the resulting views,
+downloads and purchases, never who made them.
 
 Referral links count aggregate clicks before opening the normal homepage, without
 remembering the campaign on your device. Separate, direct App Store campaign

@@ -5,6 +5,8 @@ import { MarkdownAsync, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypePrettyCode, { type Options as PrettyCodeOptions } from "rehype-pretty-code";
 
+import { externalRel } from "@/lib/external-link";
+
 /**
  * Render a Markdown file from elsewhere in the repository as part of a page.
  *
@@ -120,7 +122,7 @@ function makeComponents(docRepoPath: string, routes: RouteMap): Components {
       const resolved = resolveRepoLink(href ?? "", docRepoPath, routes);
       const external = /^https?:/.test(resolved);
       return (
-        <a href={resolved} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+        <a href={resolved} target={external ? "_blank" : undefined} rel={external ? externalRel(resolved) : undefined}>
           {children}
         </a>
       );
