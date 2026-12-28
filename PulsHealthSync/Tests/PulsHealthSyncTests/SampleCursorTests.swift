@@ -128,7 +128,7 @@ import Testing
         // Everything before and after the instant still arrives, exactly once.
         #expect(elsewhere.map(\.start) == [0, 2, 3].map { base.addingTimeInterval($0) })
         let note = try #require(result.outcome.skipNote)
-        #expect(note.contains("1 instant(s)"))
+        #expect(note.contains("1 point in time"))
         #expect(note.contains("(\(seen) read)"))
     }
 

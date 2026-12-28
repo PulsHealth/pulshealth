@@ -126,7 +126,7 @@ struct CustomAggregateSheet: View {
         case .minute, .hour: String(localized: "Preview · Last 7 Days", comment: "Above a chart")
         case .day: String(localized: "Preview · Last 30 Days", comment: "Above a chart")
         case .week: String(localized: "Preview · Last 6 Months", comment: "Above a chart")
-        case .month: String(localized: "Preview · Last Year", comment: "Above a chart")
+        case .month: String(localized: "Preview · Last 12 months", comment: "Above a chart")
         }
     }
 

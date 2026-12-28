@@ -20,7 +20,7 @@ category_values:
   description: A negative result was recorded.
 - value: 2
   name: luteinizingHormoneSurge
-  description: An LH surge was recorded; deprecated positive is an alias for this value.
+  description: An LH surge was recorded.
 - value: 3
   name: indeterminate
   description: An inconclusive result was recorded.

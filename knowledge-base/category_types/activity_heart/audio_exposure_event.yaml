@@ -17,7 +17,7 @@ clinical_ranges: null
 category_values:
 - value: 1
   name: loudEnvironment
-  description: Named exposure notification; numeric code is not a level or severity score.
+  description: The kind of notification. It does not say how severe it was.
 ios_introduced:
   version: '13.0'
   year: 2019

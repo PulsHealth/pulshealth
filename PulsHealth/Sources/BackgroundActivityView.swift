@@ -51,7 +51,7 @@ struct BackgroundActivityView: View {
                     Text(error).foregroundStyle(.red).multilineTextAlignment(.trailing)
                 }
             }
-            Text("Pending means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it.")
+            Text("“Request pending” means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -183,7 +183,7 @@ private extension WakeRecord.Outcome {
         case .expired: String(localized: "Expired", comment: "Outcome of background work: iOS ended the time before it was done")
         case .failed: String(localized: "Failed", comment: "Outcome of background work")
         case .interrupted: String(localized: "Interrupted", comment: "Outcome of background work: the app was closed before it was done")
-        case .skippedLocked: String(localized: "Skippedlocked", comment: "Outcome of background work: skipped, because the iPhone was locked")
+        case .skippedLocked: String(localized: "Skipped, iPhone locked", comment: "Outcome of background work: skipped, because the iPhone was locked")
         }
     }
 }

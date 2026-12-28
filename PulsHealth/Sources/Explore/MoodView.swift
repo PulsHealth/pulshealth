@@ -56,7 +56,7 @@ struct MoodSections: View {
         }
         let feelings = feelings
         if !feelings.isEmpty {
-            CardSection(String(localized: "Most common feelings"), subtitle: String(localized: "Past year")) {
+            CardSection(String(localized: "Most common feelings"), subtitle: String(localized: "Last 12 months")) {
                 ShareBars(rows: feelings, color: color)
             }
         }

@@ -102,8 +102,8 @@ struct CollectionTermsRows: View {
         LabeledContent("Dates", value: dates)
         LabeledContent(
             "Kept for", value: request.hasOpenRetention
-                ? String(localized: "Not specified, by PulsHealth", comment: "After “Kept for”: for how long, and by whom")
-                : String(localized: "\(request.retentionDays) days, by PulsHealth", comment: "After “Kept for”: for how long, and by whom"))
+                ? String(localized: "Not specified, on PulsHealth", comment: "After “Kept for”: for how long, and where")
+                : String(localized: "\(request.retentionDays) days, on PulsHealth", comment: "After “Kept for”: for how long, and where"))
     }
 
     private var dates: String {

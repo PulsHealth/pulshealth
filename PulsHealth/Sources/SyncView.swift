@@ -143,7 +143,7 @@ struct SyncView: View {
     private var initialSyncSection: some View {
         CardSection(
             String(localized: "Ready for your first sync"),
-            subtitle: String(localized: "Review your types and history, then tap Apply to start.", comment: "Apply is a button")
+            subtitle: String(localized: "Review your types and history, then tap Apply & Start Sync.", comment: "Apply & Start Sync is a button")
         ) {
             Image(systemName: "checklist").foregroundStyle(.tint)
         } content: {
@@ -395,7 +395,7 @@ struct SyncView: View {
         }
         let span = (summary.earliest..<summary.latest).formatted(.interval.day().month(.abbreviated).year())
         return String(
-            localized: "iOS lets PulsHealth read \(summary.typesText) only from between \(span), so older data has not been synced.",
+            localized: "iOS lets PulsHealth read \(summary.typesText) only from a date in \(span), so older data has not been synced.",
             comment: "A list of health data types, then a span of dates, such as Sep 1 – 12, 2026: each type starts on a day in it")
     }
 

@@ -171,12 +171,12 @@ public struct ConnectionTester: Sendable {
         case .appTransportSecurityRequiresSecureConnection:
             return if let host {
                 String(
-                    localized: "App Transport Security blocks plain http:// to \(host). Use https://, or a local-network host.",
-                    bundle: .module, comment: "App Transport Security is a part of iOS. The placeholder is a server’s host name.")
+                    localized: "iOS blocks plain http:// to \(host). Use https://, or a local-network host.",
+                    bundle: .module, comment: "The placeholder is a server’s host name.")
             } else {
                 String(
-                    localized: "App Transport Security blocks plain http:// to the server. Use https://, or a local-network host.",
-                    bundle: .module, comment: "App Transport Security is a part of iOS.")
+                    localized: "iOS blocks plain http:// to the server. Use https://, or a local-network host.",
+                    bundle: .module)
             }
         case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
              .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid,

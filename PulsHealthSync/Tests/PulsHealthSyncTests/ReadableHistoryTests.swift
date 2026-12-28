@@ -283,9 +283,9 @@ private func local(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0, _
     @Test func theReconciliationSummarySaysWhereItStarted() {
         var report = ReconciliationReport(type: "HKQuantityTypeIdentifierStepCount")
         report.windowsChecked = 2
-        #expect(report.summary == "2 windows in sync")
+        #expect(report.summary == "2 months match")
         report.readableSince = local(2026, 9, 1)
-        #expect(report.summary.hasPrefix("2 windows in sync (from "))
+        #expect(report.summary.hasPrefix("2 months match (from "))
         #expect(report.summary.contains("Health access is limited to recent history"))
     }
 }
