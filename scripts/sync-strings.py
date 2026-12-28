@@ -50,6 +50,14 @@ def sync(catalog, sources):
     # Another table than Localizable is kept by hand (HealthTypes, InfoPlist).
     subprocess.run(["xcrun", "xcstringstool", "sync", str(catalog),
                     *[part for source in sources for part in ("--stringsdata", str(source))]], check=True)
+    # Xcode numbers the placeholders of a new English text and leaves it "new".
+    # It is the text itself, so there is nothing to translate.
+    text = json.loads(catalog.read_text())
+    for entry in text["strings"].values():
+        unit = entry.get("localizations", {}).get("en", {}).get("stringUnit", {})
+        if unit.get("state") == "new":
+            unit["state"] = "translated"
+    catalog.write_text(json.dumps(text, ensure_ascii=False, indent=2, separators=(",", " : ")) + "\n")
 
 
 def main():

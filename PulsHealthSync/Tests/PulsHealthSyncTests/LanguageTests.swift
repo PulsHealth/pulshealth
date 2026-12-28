@@ -1,0 +1,173 @@
+import Foundation
+import Testing
+@testable import PulsHealthSync
+
+/// Files, headers and everything sent stay as they are whatever the phone's
+/// language is. Run once more under another language and region:
+///
+///     scripts/test-ios.py --suite package --language de --only-testing PulsHealthSyncTests/ExportLanguageTests
+///
+/// Both runs compare with the same file, `Fixtures/export-files.txt`, so the
+/// two exports are the same byte for byte. After a wanted change of the files,
+/// write it anew with TEST_RUNNER_PULS_WRITE_EXPORT_FIXTURE=1.
+@Suite struct ExportLanguageTests {
+    private static let fixture = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().appendingPathComponent("Fixtures/export-files.txt")
+
+    private static let heartRate = "HKQuantityTypeIdentifierHeartRate"
+    private static let sleep = "HKCategoryTypeIdentifierSleepAnalysis"
+    private static let workoutID = UUID(uuidString: "AAAAAAAA-0000-4000-8000-000000000001")!
+
+    private static func id(_ n: Int) -> UUID {
+        UUID(uuidString: "00000000-0000-4000-8000-" + String(repeating: "0", count: 11) + "\(n)")!
+    }
+    private static func date(_ seconds: Double) -> Date { Date(timeIntervalSince1970: 1_750_000_000 + seconds) }
+
+    private static func batches() -> [SyncBatch] {
+        var reading = SyncSample(uuid: id(1), type: heartRate, kind: .quantity, start: date(0.25), end: date(1.5),
+                                 value: 12_345.678, unit: "count/min", sourceName: "Grüße, \"Uhr\"",
+                                 metadata: ["note": .string("a;b"), "number": .number(1_234.5)])
+        reading.sourceBundleID = "org.example.writer"; reading.sourceVersion = "2.1"; reading.device = "Watch"
+        let night = SyncSample(uuid: id(2), type: sleep, kind: .category, start: date(-30_000), end: date(0),
+                               category: 3, sourceName: "Apple Watch")
+        let workout = SyncSample(
+            uuid: workoutID, type: HealthTypeCatalog.workoutIdentifier, kind: .workout, start: date(0), end: date(1_800),
+            sourceName: "Apple Watch",
+            workout: WorkoutDetail(activityType: "running", duration: 1_800.5, totalEnergyKcal: 1_312.25,
+                                   totalDistanceMeters: 5_012.5))
+        let ecg = SyncSample(uuid: id(3), type: HealthTypeCatalog.electrocardiogramIdentifier, kind: .ecg,
+                             start: date(0), end: date(30),
+                             ecg: ECGDetail(classification: "sinusRhythm", symptomsStatus: "none", voltagesUV: [1.5, -2, 3]))
+        let day = AggregateFunction.allCases.map { function in
+            AggregateSampleRow(type: heartRate, function: function, intervalValue: 1, intervalUnit: .day,
+                               deviceFilter: function == .average ? .watch : .all,
+                               bucketStart: date(-50_000), bucketEnd: date(36_400), value: 1_061.5, unit: "count/min")
+        }
+        func batch(_ type: String, samples: [SyncSample] = [], routes: [RoutePayload] = [],
+                   series: [WorkoutSeriesPayload] = [], aggregates: [AggregateSampleRow] = [],
+                   rings: [ActivitySummaryRow] = []) -> SyncBatch {
+            SyncBatch(batchID: id(9), deviceID: "device", type: type, reason: .manual, samples: samples, deletions: [],
+                      routes: routes, series: series, aggregates: aggregates, activitySummaries: rings,
+                      exportedAt: date(0))
+        }
+        return [
+            batch(heartRate, samples: [reading]),
+            batch(sleep, samples: [night]),
+            batch(HealthTypeCatalog.workoutIdentifier, samples: [workout],
+                  routes: [RoutePayload(workoutUUID: workoutID, points: [RoutePoint(t: date(1), lat: 1.25, lon: -2.5)])],
+                  series: [WorkoutSeriesPayload(workoutUUID: workoutID, type: heartRate, unit: "count/min",
+                                                points: [SeriesPoint(t: date(1), value: 1_120.5)])]),
+            batch(HealthTypeCatalog.electrocardiogramIdentifier, samples: [ecg]),
+            batch(heartRate, aggregates: day),
+            batch(HealthTypeCatalog.activitySummaryIdentifier,
+                  rings: [ActivitySummaryRow(date: date(-50_000), localDate: "2025-06-15", moveKcal: 1_412.5)]),
+        ]
+    }
+
+    /// Every file of an export in every format, layout and kind of date.
+    private static func everyFile() throws -> String {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("language-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var parts: [String] = []
+        func write(_ name: String, _ writer: (URL) -> any ExportWriter) throws {
+            let folder = directory.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let writer = writer(folder)
+            for batch in batches() { _ = try writer.write(batch) }
+            for file in try writer.finish().sorted(by: { $0.url.lastPathComponent < $1.url.lastPathComponent }) {
+                parts.append("=== \(name)/\(file.url.lastPathComponent)\n"
+                    + (try String(contentsOf: file.url, encoding: .utf8)))
+            }
+        }
+        for layout in ExportCSVLayout.allCases {
+            for format in ExportCSVDateFormat.allCases {
+                for readable in [false, true] {
+                    var options = ExportCSVOptions()
+                    options.layout = layout; options.dateFormat = format; options.readableTypeNames = readable
+                    options.includeSourceDetails = true; options.includeMetadata = true
+                    try write("\(layout.rawValue)-\(format.rawValue)\(readable ? "-names" : "")") {
+                        CSVExportWriter(directory: $0, baseName: "t", timeZone: TimeZone(secondsFromGMT: 0)!,
+                                        options: options, categoryLabels: [sleep: [3: "asleepCore"]])
+                    }
+                }
+            }
+        }
+        try write("json") { JSONExportWriter(directory: $0, baseName: "t", clientVersion: "test") }
+        try write("jsonl") { JSONLExportWriter(directory: $0, baseName: "t", clientVersion: "test") }
+        parts.append("=== name\n" + HealthExporter.timestamp(date(0), timeZone: TimeZone(secondsFromGMT: 0)!))
+        return parts.joined(separator: "\n") + "\n"
+    }
+
+    @Test func filesAreTheSameInEveryLanguage() throws {
+        let files = try Self.everyFile()
+        if ProcessInfo.processInfo.environment["PULS_WRITE_EXPORT_FIXTURE"] == "1" {
+            try FileManager.default.createDirectory(at: Self.fixture.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try files.write(to: Self.fixture, atomically: true, encoding: .utf8)
+        }
+        let expected = try String(contentsOf: Self.fixture, encoding: .utf8)
+        #expect(files == expected, "in \(Locale.current.identifier)")
+    }
+
+    /// The run in another language is only worth something if it is in one.
+    @Test func theRunIsInTheLanguageAskedFor() {
+        if let language = ProcessInfo.processInfo.environment["PULS_LANGUAGE"] {
+            #expect(Locale.current.language.languageCode?.identifier == language)
+        }
+    }
+}
+
+@Suite struct LocalizedNameTests {
+    /// `scripts/gen-health-type-strings.py` writes the catalog; a type it has
+    /// not seen would show English in every language.
+    @Test(.enabled(if: Bundle.module.preferredLocalizations.first == "en"))
+    func englishNamesAreTheCatalogsOwn() {
+        for type in HealthTypeCatalog.definitions {
+            #expect(type.localizedName == type.displayName)
+            #expect(type.group.localizedName == type.group.rawValue)
+        }
+    }
+
+    @Test func logsStayEnglish() {
+        #expect(TransportError.network("offline").logDescription == "Network error: offline")
+        #expect(TransportError.serverError(status: 1_401, body: "no").logDescription == "Server returned 1401: no")
+    }
+}
+
+@Suite struct SyncFailureKindTests {
+    @Test func errorsHaveTheirKind() {
+        #expect(SyncFailureKind(TransportError.network("offline")) == .network)
+        #expect(SyncFailureKind(TransportError.serverError(status: 401, body: "")) == .rejectedToken)
+        #expect(SyncFailureKind(TransportError.serverError(status: 403, body: "")) == .forbidden)
+        #expect(SyncFailureKind(TransportError.serverError(status: 500, body: "")) == .other)
+        #expect(SyncFailureKind.rejectedToken.isRefusal && SyncFailureKind.forbidden.isRefusal)
+        #expect(!SyncFailureKind.network.isRefusal && !SyncFailureKind.other.isRefusal)
+    }
+
+    /// 2.7 saved the English text alone.
+    @Test(arguments: [
+        ("Network error: The Internet connection appears to be offline.", SyncFailureKind.network),
+        ("Server returned 401: unauthorized", .rejectedToken),
+        ("Server returned 403: token is bound to another device", .forbidden),
+        ("Server returned 500: oops", .other),
+        ("Health access has not been requested.", .other),
+    ])
+    func messagesSavedByOlderVersionsKeepTheirMeaning(text: String, kind: SyncFailureKind) throws {
+        var state = TypeSyncState(identifier: "type")
+        state.lastError = text
+        let saved = try JSONEncoder.puls.encode(state)
+        #expect(!String(decoding: saved, as: UTF8.self).contains("lastErrorKind"))
+        let read = try JSONDecoder.puls.decode(TypeSyncState.self, from: saved)
+        #expect(read.failureKind == kind)
+    }
+
+    /// A message in the phone's language, which nothing may read.
+    @Test func theStoredKindDecidesNotTheText() {
+        var state = TypeSyncState(identifier: "type")
+        state.lastError = "Der Server hat mit 401 geantwortet"
+        state.lastErrorKind = .rejectedToken
+        #expect(state.failureKind == .rejectedToken)
+        #expect(state.readableError == ConnectionTestResult.tokenRejected.message)
+        state.lastError = nil
+        #expect(state.failureKind == nil)
+    }
+}

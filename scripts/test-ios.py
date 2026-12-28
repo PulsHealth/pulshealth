@@ -63,6 +63,7 @@ def screen_tests(root):
 class Runner:
     def __init__(self, root, artifacts, label=""):
         self.root, self.artifacts, self.label = root, artifacts, label
+        self.language = None
         self.device = None
         self.owned_devices = set()
         self.setup_errors = []
@@ -171,6 +172,8 @@ class Runner:
         # The app's tests take up to 13 minutes on GitHub's machines.
         command += ["-destination-timeout", "600", "-parallel-testing-enabled", "NO",
                     "-resultBundlePath", str(self.artifacts / (name + ".xcresult"))]
+        if self.language:
+            command += ["-testLanguage", self.language, "-testRegion", self.language.split("-")[0].upper()]
         command += ["-only-testing:" + test for test in ([only] if only else part[1] if part else [])]
         self.command(command, name + "-tests", self.root / directory(component), timeout=1800)
         summary = json.loads(subprocess.check_output([
@@ -236,22 +239,29 @@ def main():
     parser.add_argument("--download-runtime", action="store_true", help="Allow downloading the pinned runtime (CI)")
     parser.add_argument("--signed", action="store_true", help="Ad-hoc signed simulator for StoreKitTest and Keychain acceptance")
     parser.add_argument("--only-testing", help="Focused test identifier, requires --suite app, share or package")
+    parser.add_argument("--language", help="Run in this language and its region, for example de; requires --only-testing")
     parser.add_argument("--simulators", type=int, default=1,
                         help="Share the app's screen tests between this many simulators (a fast Mac: 3)")
     parser.add_argument("--artifacts", type=Path)
     args = parser.parse_args()
     if args.only_testing and args.suite == "all":
         parser.error("Choose one suite for focused tests")
+    if args.language and not args.only_testing:
+        parser.error("Another language is for focused tests: most compare English texts")
     if args.simulators < 1 or args.simulators > 1 and (args.only_testing or args.suite in ("package", "share")):
         parser.error("Several simulators are for the app's whole suite")
     artifacts = (args.artifacts or state_dir(ROOT) / "ios" / timestamp().replace(":", "-")).resolve()
     artifacts.mkdir(parents=True, exist_ok=False)
     runner = Runner(ROOT, artifacts)
+    if args.language:
+        runner.language = args.language
+        # xcodebuild hands these on to the tests, without the prefix.
+        os.environ["TEST_RUNNER_PULS_LANGUAGE"] = args.language.split("-")[0]
     runners = [runner] + [Runner(ROOT, artifacts, f"simulator-{number}-") for number in range(2, args.simulators + 1)]
     inputs = fingerprint(ROOT, IOS_INPUTS)
     receipt = {"source_sha": git(ROOT, "rev-parse", "HEAD"), "inputs_sha256": inputs,
                "started_at": timestamp(), "status": "failed", "runtime_version": args.ios,
-               "suite": args.suite, "only_testing": args.only_testing,
+               "suite": args.suite, "only_testing": args.only_testing, "language": args.language,
                "method": "signed-simulator" if args.signed else "automated", "signed": args.signed, "simulators": args.simulators, "results": {}}
     try:
         runner.command(["xcodebuild", "-version"], "xcode-version")
