@@ -1,4 +1,5 @@
 import Foundation
+import PulsHealthSync
 
 /// One knowledge-base article, decoded from the bundled `knowledge.json`
 /// (rendered by `scripts/gen-knowledge-json.py` from `knowledge-base/`).
@@ -23,7 +24,12 @@ struct TypeKnowledge: Decodable, Sendable {
         case categoryValues = "category_values"
     }
 
-    /// The enum name as words: `asleepCore` → "Asleep core", `asleepREM` →
+    /// A recorded value's name on screen, in the phone's language.
+    static func valueName(_ name: String) -> String {
+        HealthTypeText.text(.value, name, english: humanize(name))
+    }
+
+    /// The enum name as English words: `asleepCore` → "Asleep core", `asleepREM` →
     /// "Asleep REM", `notPresent` → "Not present". The names are the
     /// `HKCategoryValue…` cases minus their prefix.
     /// A workout's name has underscores instead: `core_training` → "Core
@@ -60,12 +66,22 @@ struct TypeKnowledge: Decodable, Sendable {
 extension TypeKnowledge.CategoryValue {
     /// `name` as words, or the raw value when the article has no name.
     var displayName: String {
-        if let name, !name.isEmpty { return TypeKnowledge.humanize(name) }
-        return value.map { "Value \($0)" } ?? "Unnamed value"
+        if let name, !name.isEmpty { return TypeKnowledge.valueName(name) }
+        return value.map(TypeKnowledge.unnamed) ?? String(localized: "Unnamed value", comment: "A recorded value that Health gives no name")
+    }
+
+    /// `description` in the phone's language.
+    var localizedDescription: String? {
+        description.map { HealthTypeText.text(.valuedesc, $0, english: $0) }
     }
 }
 
 extension TypeKnowledge {
+    /// A value known by its number only.
+    static func unnamed(_ value: Int) -> String {
+        String(localized: "Value \(String(value))", comment: "A recorded value without a name: its number")
+    }
+
     /// Reuse the bundled category vocabulary for CSV; keep unknown values numeric.
     static var exportCategoryLabels: [String: [Int: String]] {
         articles.mapValues { article in

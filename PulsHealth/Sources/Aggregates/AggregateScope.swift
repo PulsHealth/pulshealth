@@ -100,7 +100,8 @@ enum AggregateStatus: Equatable {
         case .progress(let progress):
             switch progress {
             case .off: return "Off"
-            case .failed(let message): return message
+            case .failed(let message, let kind):
+                return kind == .rejectedToken ? ConnectionTestResult.tokenRejected.message : message
             case .notSynced: return "Not synced yet"
             case .catchingUp(let through):
                 guard let through else { return "Catching up" }
@@ -112,8 +113,12 @@ enum AggregateStatus: Equatable {
     }
 
     var isFailure: Bool {
-        if case .progress(.failed) = self { return true }
-        return false
+        failureKind != nil
+    }
+
+    var failureKind: SyncFailureKind? {
+        if case .progress(.failed(_, let kind)) = self { return kind }
+        return nil
     }
 
     /// One line for a type with several aggregates: the one needing the

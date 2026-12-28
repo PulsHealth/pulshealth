@@ -77,14 +77,14 @@ struct MemberConnectionView: View {
     }
 
     private func isSendingFirstCopy(_ record: MemberRecord) -> Bool {
-        record.status(isSyncing: memberships.syncing.contains(id), policy: policy) == "Syncing"
+        record.status(isSyncing: memberships.syncing.contains(id), policy: policy) == .syncing
     }
 
     private func summary(_ record: MemberRecord) -> String {
         if isSendingFirstCopy(record) { return "Sending. Keep \(AppName.current) open." }
         if !record.isOver, record.isPausedByBusiness { return "Paused by \(record.business)" }
         if !record.isPausedByPerson, record.isWaiting { return "Waiting for \(record.business) to approve you" }
-        let status = record.status(isSyncing: false, policy: policy)
+        let status = record.status(isSyncing: false, policy: policy).label
         return record.lastSent.map { "\(status), last sent \($0.ago)" } ?? "\(status), nothing sent yet"
     }
 

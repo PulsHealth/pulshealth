@@ -1,0 +1,70 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Activity" : {
+      "comment" : "Group of health data types: steps, distance, energy"
+    },
+    "Body" : {
+      "comment" : "Group of health data types: weight, height"
+    },
+    "Cycle Tracking" : {
+      "comment" : "Group of health data types: menstrual cycle"
+    },
+    "Heart" : {
+      "comment" : "Group of health data types"
+    },
+    "Network error: %@" : {
+      "comment" : "Then the reason, as iOS gives it."
+    },
+    "Nutrition" : {
+      "comment" : "Group of health data types"
+    },
+    "Other" : {
+      "comment" : "Group of health data types that fit nowhere else"
+    },
+    "Respiratory" : {
+      "comment" : "Group of health data types: breathing"
+    },
+    "Server returned %@: %@" : {
+      "comment" : "An error. First an HTTP status code such as 500, then the server’s own words.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Server returned %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Server URL or auth token not configured" : {
+
+    },
+    "Sleep" : {
+      "comment" : "Group of health data types"
+    },
+    "Symptoms" : {
+      "comment" : "Group of health data types"
+    },
+    "This server does not support this app version (server protocol %@, app protocol %@)" : {
+      "comment" : "Both placeholders are version numbers, such as 2, 3 and 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This server does not support this app version (server protocol %1$@, app protocol %2$@)"
+          }
+        }
+      }
+    },
+    "This server does not support this app version (server protocol none, app protocol %@)" : {
+      "comment" : "The server named no protocol version. The placeholder is a version number."
+    },
+    "Vitals" : {
+      "comment" : "Group of health data types: vital signs"
+    },
+    "Workouts" : {
+      "comment" : "Group of health data types"
+    }
+  },
+  "version" : "1.0"
+}

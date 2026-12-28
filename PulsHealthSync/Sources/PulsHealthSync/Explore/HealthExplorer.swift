@@ -396,8 +396,11 @@ public final class HealthExplorer: Sendable {
         if let error = error as? HKError, error.code == .errorDatabaseInaccessible {
             return HealthExploreError.deviceLocked
         }
-        return HealthExploreError.queryFailed(
-            ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit))
+        let reason = ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit)
+        switch (error as? HKError)?.code {
+        case .errorAuthorizationNotDetermined, .errorAuthorizationDenied: return HealthExploreError.notAuthorized(reason)
+        default: return HealthExploreError.queryFailed(reason)
+        }
     }
 
     /// Start of the oldest (`.forward`) or newest (`.reverse`) sample, or nil

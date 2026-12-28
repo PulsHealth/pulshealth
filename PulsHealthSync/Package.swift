@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "PulsHealthSync",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
     ],
@@ -17,6 +18,8 @@ let package = Package(
             // their own PrivacyInfo.xcprivacy for App Store scanning.
             resources: [
                 .copy("Resources/PrivacyInfo.xcprivacy"),
+                .process("Resources/Localizable.xcstrings"),
+                .process("Resources/HealthTypes.xcstrings"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),

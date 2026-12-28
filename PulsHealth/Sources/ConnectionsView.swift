@@ -27,7 +27,7 @@ struct ConnectionsView: View {
                     } label: {
                         TimelineView(.everyMinute) { _ in
                             ConnectionRow(
-                                title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal",
+                                title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal", isPersonal: !server.sharesWithSomeone,
                                 detail: server.connectionDetail, status: server.connectionStatus, symbol: "externaldrive")
                         }
                     }
@@ -53,7 +53,7 @@ struct ConnectionsView: View {
                     let status = ConnectionPresentation.sharing(enrollment, running: model.sharing.running.contains(enrollment.id), enabled: model.sharing.isEnabled(enrollment.id))
                     ConnectionRow(title: enrollment.request.title, ownership: DataRequest.given(enrollment.request.organizer).map { "Managed by \($0)" } ?? DataRequest.noName,
                                   detail: enrollment.lastReceived.map { "Last received \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "\(enrollment.metrics.count) metrics · \(enrollment.request.mode == "once" ? "One time" : "Ongoing")",
-                                  status: status.label, symbol: status.symbol)
+                                  status: status.status, symbol: status.symbol)
                 }
             }
             if let problem = model.sharing.connectionListProblem {
@@ -106,14 +106,14 @@ private extension ServerModel {
         return [address == name ? nil : address, receipt].compactMap(\.self).joined(separator: " · ")
     }
 
-    var connectionStatus: String {
-        if !isConnected { return "Finish setup" }
-        if isPaused { return "Paused" }
-        if syncPausedByPlan { return "Paused by plan" }
-        if backfillActive || isSyncingAll { return "Syncing" }
-        if isRefused { return "No longer accepted" }
-        if typesFailed > 0 { return "Needs attention" }
-        return lastSync == nil ? "Active" : "Synced"
+    var connectionStatus: ConnectionStatus {
+        if !isConnected { return .finishSetup }
+        if isPaused { return .paused }
+        if syncPausedByPlan { return .pausedByPlan }
+        if backfillActive || isSyncingAll { return .syncing }
+        if isRefused { return .refused }
+        if typesFailed > 0 { return .needsAttention }
+        return lastSync == nil ? .active : .synced
     }
 }
 
@@ -143,20 +143,24 @@ struct ConnectionNotice: View {
 struct ConnectionRow: View {
     var title: String
     var ownership: String
+    /// On a server of the person's own, not shared with anyone.
+    var isPersonal = false
     var detail: String
-    var status: String
+    var status: ConnectionStatus
     var symbol: String
     private var statusColor: Color {
-        if status == "Syncing" { return .blue }
-        if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup", "No longer accepted"].contains(status) { return .orange }
-        if ["Synced", "Active"].contains(status) { return .green }
-        return .secondary
+        switch status.tone {
+        case .busy: .blue
+        case .attention: .orange
+        case .good: .green
+        case .quiet: .secondary
+        }
     }
     var body: some View {
         ConnectionSurface {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
-                    Image(systemName: ownership.hasPrefix("Personal") ? "externaldrive" : "person.2").accessibilityHidden(true)
+                    Image(systemName: isPersonal ? "externaldrive" : "person.2").accessibilityHidden(true)
                     Text(ownership)
                 }
                 .font(.caption).foregroundStyle(.secondary)
@@ -166,9 +170,9 @@ struct ConnectionRow: View {
                     Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).padding(.top, 3)
                 }
                 HStack(spacing: 6) {
-                    if status == "Syncing" { ProgressView().controlSize(.mini).tint(statusColor) }
+                    if status == .syncing { ProgressView().controlSize(.mini).tint(statusColor) }
                     else { Circle().fill(statusColor).frame(width: 6, height: 6) }
-                    Text(status).font(.subheadline.weight(.medium)).foregroundStyle(statusColor)
+                    Text(status.label).font(.subheadline.weight(.medium)).foregroundStyle(statusColor)
                 }
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }

@@ -6,9 +6,12 @@ import PulsHealthSync
 
 extension HealthTypeDescriptor {
     /// The one search over types — Explore, both type pickers and the export
-    /// series list: the name, the category or the identifier, ignoring case.
+    /// series list: the name, the category or the identifier, ignoring case. The English
+    /// name and category are found too, whatever the phone's language.
     func matchesSearch(_ text: String) -> Bool {
-        displayName.localizedCaseInsensitiveContains(text)
+        localizedName.localizedCaseInsensitiveContains(text)
+            || displayName.localizedCaseInsensitiveContains(text)
+            || group.localizedName.localizedCaseInsensitiveContains(text)
             || group.rawValue.localizedCaseInsensitiveContains(text)
             || identifier.localizedCaseInsensitiveContains(text)
     }

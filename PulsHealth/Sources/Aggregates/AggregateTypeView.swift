@@ -154,7 +154,7 @@ private struct AggregateRow: View {
         let defaultNote = config.isDailyDefault ? "Default" : nil
         guard scope == .sync else { return defaultNote.map { ($0, false) } }
         let status = model.aggregateStatus(config)
-        let line = TransportError.readable(status.text)
+        let line = status.text
         let text = [defaultNote, defaultNote == nil ? line : line.lowercasedFirst]
             .compactMap { $0 }.joined(separator: " · ")
         return (text, status.isFailure)
@@ -306,7 +306,7 @@ private struct AggregateOptionsSheet: View {
         let state = model.aggregateStates[configID]
         let status = AggregateStatus.progress(AggregateProgress(config: applied, state: state))
         return Section("Status") {
-            Text(TransportError.readable(status.text))
+            Text(status.text)
                 .foregroundStyle(status.isFailure ? Color.red : .primary)
             LabeledContent("Sent through", value: state?.computedThrough?.formatted(date: .abbreviated, time: .shortened) ?? "Nothing yet")
             LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).formatted())
@@ -333,14 +333,6 @@ private struct AggregateOptionsSheet: View {
 }
 
 extension String {
-    /// "daily total" from "Daily total", for a label inside a sentence.
-    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
     /// "5 minutes" → "5 minutes"; "minute" → "Minute".
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-    /// "a daily total", "an hourly average", "an average every 5 minutes".
-    var withArticle: String {
-        let silentH = lowercased().hasPrefix("hour")
-        let vowel = first.map { "aeiou".contains($0.lowercased()) } ?? false
-        return (vowel || silentH ? "an " : "a ") + self
-    }
 }

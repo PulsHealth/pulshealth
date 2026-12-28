@@ -55,6 +55,11 @@ extension HealthTypeDescriptor {
     /// and cuts off what does not fit an iPhone, so the longest names get a
     /// shorter one; lists, exports and the protocol keep `displayName`.
     var pageTitle: String {
+        shortName.map { HealthTypeText.text(.title, identifier, english: $0) } ?? localizedName
+    }
+
+    /// In English, the names too long for a title.
+    private var shortName: String? {
         switch identifier {
         case "HKDataTypeIdentifierHeartbeatSeries": "Heartbeat Series"
         case "HKQuantityTypeIdentifierDistanceWalkingRunning": "Walk + Run Distance"
@@ -85,7 +90,7 @@ extension HealthTypeDescriptor {
         case "HKQuantityTypeIdentifierElectrodermalActivity": "Skin Conductance"
         case "HKQuantityTypeIdentifierForcedExpiratoryVolume1": "Expiratory Volume"
         case "HKQuantityTypeIdentifierSixMinuteWalkTestDistance": "Six-Minute Walk"
-        default: displayName
+        default: nil
         }
     }
 

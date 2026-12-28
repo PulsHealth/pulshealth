@@ -21,6 +21,8 @@ public struct TypeSyncState: Codable, Sendable, Equatable {
     /// Time from a sample's endDate to its upload, for the most recent incremental batch.
     public var lastObservedLatency: TimeInterval?
     public var lastError: String?
+    /// Its kind; read `failureKind`. Nil in files from before 2.8.
+    var lastErrorKind: SyncFailureKind?
     public var lastErrorAt: Date?
     /// Most recent server reconciliation pass (nil = never reconciled).
     public var lastReconcileAt: Date?
@@ -136,6 +138,8 @@ public struct AggregateSyncState: Codable, Sendable, Equatable {
     public var totalBatchesUploaded: Int
     public var totalBytesUploaded: Int
     public var lastError: String?
+    /// Its kind; read `failureKind`. Nil in files from before 2.8.
+    var lastErrorKind: SyncFailureKind?
     public var lastErrorAt: Date?
     /// When the first of the failures in a row happened. Nil after a success,
     /// and in files from before 2.8.
@@ -1138,6 +1142,7 @@ public actor SyncStateStore {
         let terminal = (error as? TransportError)?.startsCooldown == true
         update(identifier) { s in
             s.lastError = text
+            s.lastErrorKind = SyncFailureKind(error)
             s.lastErrorAt = now
             if terminal { s.recordTerminalFailure(at: now) }
         }
@@ -1357,6 +1362,7 @@ public actor SyncStateStore {
             let now = Date()
             s.failingSince = s.failingSince ?? (s.lastError == nil ? nil : s.lastErrorAt) ?? now
             s.lastError = text
+            s.lastErrorKind = SyncFailureKind(error)
             s.lastErrorAt = now
         }
     }

@@ -997,8 +997,8 @@ final class ServerModel: Identifiable {
     /// stopped it.
     var isRefused: Bool {
         guard appliedConfig.isSetUpByLink else { return false }
-        return (statuses.compactMap(\.state.lastError) + aggregateStates.values.compactMap(\.lastError))
-            .contains(where: TransportError.isRefusal)
+        return (statuses.compactMap(\.state.failureKind) + aggregateStates.values.compactMap(\.failureKind))
+            .contains(where: \.isRefusal)
     }
 
     /// The server's host, when only a phone on the same network can reach it.

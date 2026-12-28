@@ -71,7 +71,7 @@ public struct IngestReceipt: Sendable, Equatable, Decodable {
     }
 }
 
-public enum TransportError: Error, LocalizedError, CustomStringConvertible {
+public enum TransportError: Error, LocalizedFailure, CustomStringConvertible {
     case notConfigured
     case serverError(status: Int, body: String)
     case network(Error)
@@ -80,52 +80,39 @@ public enum TransportError: Error, LocalizedError, CustomStringConvertible {
     /// `serverError` so the UI can name the cause instead of showing a raw 400.
     case unsupportedProtocol(supportedVersions: [Int])
 
-    /// How a stored `lastError` begins when the server was never reached.
-    public static let networkPrefix = "Network error: "
-
-    /// Whether a stored `lastError` says that the server knows this phone's
-    /// token no longer, or not for this phone.
-    public static func isRefusal(_ message: String) -> Bool {
-        [401, 403].contains { message.hasPrefix(serverPrefix($0)) }
-    }
-
-    /// Whether a stored `lastError` says that the server refused the token: a
-    /// 401, which every type gets until someone changes the token.
-    public static func isRejectedToken(_ storedError: String) -> Bool {
-        storedError.hasPrefix(serverPrefix(401))
-    }
-
-    /// A stored `lastError` for a person to read. The event log keeps the
-    /// server's own answer.
-    public static func readable(_ storedError: String) -> String {
-        isRejectedToken(storedError) ? ConnectionTestResult.tokenRejected.message : storedError
-    }
-
-    private static func serverPrefix(_ status: Int) -> String { "Server returned \(status): " }
-
     /// The response body is kept only in scrubbed, capped form: it is shown
     /// on screen, but it is also what ends up in `lastError` and the event log,
     /// and a server (or a proxy in front of it) may echo headers or return a
     /// whole HTML page.
-    public var errorDescription: String? {
+    public var text: LocalizedStringResource {
         switch self {
         case .notConfigured:
-            return "Server URL or auth token not configured"
+            return LocalizedStringResource("Server URL or auth token not configured", bundle: .package)
         case .serverError(let status, let body):
-            let summary = ServerErrorSummary.summarize(body)
-            return Self.serverPrefix(status) + "\(ErrorScrubber.scrub(summary, limit: ErrorScrubber.displayLimit))"
+            let summary = ErrorScrubber.scrub(ServerErrorSummary.summarize(body), limit: ErrorScrubber.displayLimit)
+            return LocalizedStringResource(
+                "Server returned \(String(status)): \(summary)", bundle: .package,
+                comment: "An error. First an HTTP status code such as 500, then the server’s own words.")
         case .network(let error):
-            return Self.networkPrefix + "\(ErrorScrubber.scrub(error.localizedDescription, limit: ErrorScrubber.displayLimit))"
+            let reason = ErrorScrubber.scrub(error.localizedDescription, limit: ErrorScrubber.displayLimit)
+            return LocalizedStringResource(
+                "Network error: \(reason)", bundle: .package, comment: "Then the reason, as iOS gives it.")
         case .unsupportedProtocol(let versions):
             // Built from integers only — nothing here needs scrubbing.
-            let list = versions.isEmpty ? "none" : versions.map(String.init).joined(separator: ", ")
-            return "This server does not support this app version (server protocol \(list), app protocol \(PulsProtocol.version))"
+            guard !versions.isEmpty else {
+                return LocalizedStringResource(
+                    "This server does not support this app version (server protocol none, app protocol \(String(PulsProtocol.version)))",
+                    bundle: .package, comment: "The server named no protocol version. The placeholder is a version number.")
+            }
+            return LocalizedStringResource(
+                "This server does not support this app version (server protocol \(versions.map(String.init).joined(separator: ", ")), app protocol \(String(PulsProtocol.version)))",
+                bundle: .package, comment: "Both placeholders are version numbers, such as 2, 3 and 1.")
         }
     }
 
     /// `"\(error)"` on an enum would otherwise dump the associated values —
     /// the entire raw response body — into whichever log interpolated it.
-    public var description: String { errorDescription ?? "Transport error" }
+    public var description: String { text.english }
 
     /// Server 4xx errors won't succeed on retry, nor will a network failure
     /// that is about the request itself rather than the path to the server

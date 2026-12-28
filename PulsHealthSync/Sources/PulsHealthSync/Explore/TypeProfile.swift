@@ -413,6 +413,8 @@ public enum HealthExploreError: Error, LocalizedError, Sendable, Equatable {
     case unknownType(String)
     case unsupportedKind(String)
     case queryFailed(String)
+    /// HealthKit refused the query: access was not asked for yet, or not given.
+    case notAuthorized(String)
 
     public var errorDescription: String? {
         switch self {
@@ -424,7 +426,7 @@ public enum HealthExploreError: Error, LocalizedError, Sendable, Equatable {
             return "Unknown type identifier: \(identifier)"
         case .unsupportedKind(let detail):
             return "Not supported for this type: \(detail)"
-        case .queryFailed(let reason):
+        case .queryFailed(let reason), .notAuthorized(let reason):
             return "HealthKit query failed: \(reason)"
         }
     }

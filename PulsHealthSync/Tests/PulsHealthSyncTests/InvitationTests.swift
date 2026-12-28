@@ -29,10 +29,10 @@ import Testing
     }
 
     @Test func aRefusalIsNotAnotherFailure() {
-        #expect(TransportError.isRefusal(TransportError.serverError(status: 401, body: "").localizedDescription))
-        #expect(TransportError.isRefusal(TransportError.serverError(status: 403, body: "{}").localizedDescription))
-        #expect(!TransportError.isRefusal(TransportError.serverError(status: 500, body: "401").localizedDescription))
-        #expect(!TransportError.isRefusal(TransportError.network(URLError(.timedOut)).localizedDescription))
+        #expect(SyncFailureKind(TransportError.serverError(status: 401, body: "")).isRefusal)
+        #expect(SyncFailureKind(TransportError.serverError(status: 403, body: "{}")).isRefusal)
+        #expect(!SyncFailureKind(TransportError.serverError(status: 500, body: "401")).isRefusal)
+        #expect(!SyncFailureKind(TransportError.network(URLError(.timedOut))).isRefusal)
     }
 
     /// What is sent is what the app on the other phone reads.

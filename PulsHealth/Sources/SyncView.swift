@@ -301,15 +301,15 @@ struct SyncView: View {
     /// `isWholeServer`: every type is stopped by it, and the title says it all.
     private var problem: (title: String, message: String?, color: Color, isWholeServer: Bool)? {
         let failed = model.statuses
-            .compactMap { status -> (at: Date, message: String)? in
-                guard let message = status.state.lastError else { return nil }
-                return (status.state.lastErrorAt ?? .distantPast, message)
+            .compactMap { status -> (at: Date, message: String, kind: SyncFailureKind)? in
+                guard let message = status.state.lastError, let kind = status.state.failureKind else { return nil }
+                return (status.state.lastErrorAt ?? .distantPast, message, kind)
             }
             .max { $0.at < $1.at }
         let test = model.lastConnectionTest.flatMap { $0.url == model.appliedConfig.serverURL ? $0 : nil }
         if let failed, test.map({ !$0.result.isSuccess || $0.at < failed.at }) ?? true {
-            if failed.message.hasPrefix(TransportError.networkPrefix) { return ("Can’t reach the server", nil, .red, true) }
-            if TransportError.isRejectedToken(failed.message) { return ("The server rejected the token", nil, .red, true) }
+            if failed.kind == .network { return ("Can’t reach the server", nil, .red, true) }
+            if failed.kind == .rejectedToken { return ("The server rejected the token", nil, .red, true) }
             return ("\(model.typesFailed) type\(model.typesFailed == 1 ? "" : "s") failing", failed.message, .red, false)
         }
         if let test, !test.result.isSuccess {
@@ -318,20 +318,20 @@ struct SyncView: View {
         return nil
     }
 
-    /// Whether `error` is only what the status card already says about the
+    /// Whether an error of this kind is only what the status card already says about the
     /// whole server, so the type it stopped is waiting rather than failing.
-    private func isWaiting(_ error: String?) -> Bool {
-        guard let error else { return false }
-        if model.server.isRefused { return TransportError.isRefusal(error) }
+    private func isWaiting(_ kind: SyncFailureKind?) -> Bool {
+        guard let kind else { return false }
+        if model.server.isRefused { return kind.isRefusal }
         guard problem?.isWholeServer == true else { return false }
-        return error.hasPrefix(TransportError.networkPrefix) || TransportError.isRejectedToken(error)
+        return kind == .network || kind == .rejectedToken
     }
 
     /// Types automatic syncs are skipping after a refused upload
     /// (`TypeSyncStatus.cooldownUntil`): named when there is one, counted
     /// when there are more. Each type's own row says until when.
     private var pausedSummary: String? {
-        let paused = model.statuses.filter { $0.isPaused && !isWaiting($0.state.lastError) }
+        let paused = model.statuses.filter { $0.isPaused && !isWaiting($0.state.failureKind) }
         guard let first = paused.first else { return nil }
         if paused.count == 1, let time = first.pausedUntilTime {
             return "\(first.descriptor.displayName) paused until \(time) after a refused upload. Sync Now retries."
@@ -425,7 +425,7 @@ struct SyncView: View {
                 }
                 ForEach(shown) { status in
                     NavigationLink(value: SyncRoute.type(status.id)) {
-                        TypeRow(status: status, isWaiting: isWaiting(status.state.lastError))
+                        TypeRow(status: status, isWaiting: isWaiting(status.state.failureKind))
                     }
                 }
                 showAllButton(count: sorted.count, expanded: $showsAllRaw)
@@ -552,13 +552,13 @@ private struct AggregatedTypeRow: View {
     @Environment(AppModel.self) private var model
     let descriptor: HealthTypeDescriptor
     /// Whether the page already says this error about the whole server.
-    let isWaiting: @MainActor (String) -> Bool
+    let isWaiting: @MainActor (SyncFailureKind?) -> Bool
 
     var body: some View {
         let list = AggregateList(model.appliedConfig.aggregates)
         let status = AggregateStatus.combined(
             list.configs(for: descriptor.identifier).map(model.aggregateStatus))
-        let waits = status.map { $0.isFailure && isWaiting($0.text) } ?? false
+        let waits = isWaiting(status?.failureKind)
         HStack(spacing: 12) {
             TypeIcon(descriptor)
             VStack(alignment: .leading, spacing: 3) {

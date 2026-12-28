@@ -100,7 +100,7 @@ final class MembershipTests: XCTestCase {
         let id = try XCTUnwrap(model.connections.first?.id)
         await model.pause(id)
         try await wait("Paused") { model.connections.first?.isPausedByPerson == true }
-        XCTAssertEqual(model.connections.first?.status(isSyncing: false, policy: .free), "Paused")
+        XCTAssertEqual(model.connections.first?.status(isSyncing: false, policy: .free), .paused)
         await model.resume(id, skipping: false)
         XCTAssertNil(model.problem)
         try await wait("Resumed") { model.connections.first?.isPausedByPerson == false }

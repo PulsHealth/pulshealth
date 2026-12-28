@@ -1,0 +1,2145 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@\n%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@\n%2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · Sync Now retries" : {
+
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ aggregates" : {
+
+    },
+    "%@ and its goal over %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and its goal over %2$@"
+          }
+        }
+      }
+    },
+    "%@ confirmed it has your copy. Nothing else will be sent." : {
+
+    },
+    "%@ confirmed what it received. Some of your data could not be read." : {
+
+    },
+    "%@ gave it to you." : {
+
+    },
+    "%@ h" : {
+
+    },
+    "%@ needs the camera to read the code. The camera is used for nothing else and no images are saved." : {
+
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@ of readings fall outside this chart" : {
+
+    },
+    "%@ samples" : {
+
+    },
+    "%@ stopped arriving" : {
+
+    },
+    "%@ works only on your home network." : {
+
+    },
+    "%@: only from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: only from %2$@"
+          }
+        }
+      }
+    },
+    "%@’s server isn’t taking data right now. Nothing is lost: %@ keeps trying." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@’s server isn’t taking data right now. Nothing is lost: %2$@ keeps trying."
+          }
+        }
+      }
+    },
+    "%@%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld · %@ samples" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld · %2$@ samples"
+          }
+        }
+      }
+    },
+    "%lld days" : {
+
+    },
+    "%lld del" : {
+
+    },
+    "%lld failed" : {
+
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld warning%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld warning%2$@"
+          }
+        }
+      }
+    },
+    "%lld/s" : {
+
+    },
+    "•" : {
+
+    },
+    "1 hour" : {
+
+    },
+    "1,000,000 rows" : {
+
+    },
+    "5 minutes" : {
+
+    },
+    "6 hours" : {
+
+    },
+    "15 minutes" : {
+
+    },
+    "24 hours" : {
+
+    },
+    "30 days of Pro, on us" : {
+
+    },
+    "100,000 rows" : {
+
+    },
+    "A daily total or average for each measurement, computed on this iPhone." : {
+
+    },
+    "A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data." : {
+
+    },
+    "A new start date computes the aggregate again from there." : {
+
+    },
+    "A pairing link is waiting. The Connections tab opens with it filled in when you finish." : {
+
+    },
+    "A type iOS never showed in the Health permission sheet fails here too. Check Settings → Privacy & Security → Health → PulsHealth, then export again." : {
+
+    },
+    "A web address" : {
+
+    },
+    "About heart rate, speed and laps" : {
+
+    },
+    "Access ends" : {
+
+    },
+    "Account" : {
+
+    },
+    "Account details" : {
+
+    },
+    "Active" : {
+      "comment" : "Status of a connection"
+    },
+    "Activity" : {
+      "comment" : "Group of health data types: steps, distance, energy"
+    },
+    "Add" : {
+
+    },
+    "Add a connection" : {
+
+    },
+    "Add a connection for this user?" : {
+
+    },
+    "Add Aggregate" : {
+
+    },
+    "Add Another Aggregate" : {
+
+    },
+    "Add raw samples" : {
+
+    },
+    "Add this server?" : {
+
+    },
+    "Add to each workout" : {
+
+    },
+    "Add to Export" : {
+
+    },
+    "Add to Sync" : {
+
+    },
+    "Add: %@" : {
+
+    },
+    "Address that takes the file" : {
+
+    },
+    "Adds what was recorded during each workout, not just its totals:" : {
+
+    },
+    "Advanced" : {
+
+    },
+    "After" : {
+
+    },
+    "after %@" : {
+
+    },
+    "Age" : {
+
+    },
+    "Aggregate throughput" : {
+
+    },
+    "Aggregates" : {
+
+    },
+    "Aggregates aren’t available for this type." : {
+
+    },
+    "All devices" : {
+
+    },
+    "All passed" : {
+
+    },
+    "All types" : {
+
+    },
+    "All Types" : {
+
+    },
+    "Allow Camera Access" : {
+
+    },
+    "Allow Sound and Banners" : {
+
+    },
+    "Already on the server" : {
+
+    },
+    "Also stop sharing" : {
+
+    },
+    "Always in Sync" : {
+
+    },
+    "Anchor" : {
+
+    },
+    "and %lld more, all listed in the manifest file." : {
+
+    },
+    "and %lld more." : {
+
+    },
+    "Any value, interval or device, with a preview" : {
+
+    },
+    "Anything not sent yet stays on this iPhone." : {
+
+    },
+    "Apple Health has no %@ data, or PulsHealth may not read it. iOS does not tell apps which." : {
+
+    },
+    "Apple Health has nothing for any type PulsHealth can read, or access hasn't been allowed." : {
+
+    },
+    "Apple Watch" : {
+
+    },
+    "Apple Watch data can reach iPhone late. A value is sent once this long has passed after its interval ends, and recent values are checked again on later syncs." : {
+
+    },
+    "Apply & Start Sync" : {
+
+    },
+    "Apply Changes" : {
+
+    },
+    "Apply your changes first." : {
+
+    },
+    "Ask someone for their data" : {
+
+    },
+    "Asked by" : {
+
+    },
+    "At" : {
+
+    },
+    "Automatic sync" : {
+
+    },
+    "Background" : {
+
+    },
+    "Background wakes, 24h" : {
+
+    },
+    "Batch size" : {
+
+    },
+    "Benchmark" : {
+
+    },
+    "BG Processing safety net" : {
+
+    },
+    "Billed each month" : {
+
+    },
+    "Billed once a year" : {
+
+    },
+    "Biological sex" : {
+
+    },
+    "Blood pressure over %@" : {
+
+    },
+    "Body" : {
+      "comment" : "Group of health data types: weight, height"
+    },
+    "Breakdown" : {
+
+    },
+    "Buy Lifetime for %@" : {
+
+    },
+    "Buying Lifetime does not cancel an existing subscription. Manage it in your Apple Account to stop renewal." : {
+
+    },
+    "By trigger (all time)" : {
+
+    },
+    "Camera Access" : {
+
+    },
+    "Camera Access Is Off" : {
+
+    },
+    "Can’t open this invitation" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cancel Export" : {
+
+    },
+    "Change" : {
+
+    },
+    "Change this type’s aggregates?" : {
+
+    },
+    "Change to %@?" : {
+
+    },
+    "Changed aggregates compute a new series when applied. Values already sent stay on your server." : {
+
+    },
+    "Charged once to your Apple Account. No renewal. Lifetime unlocks all current and future PulsHealth app features; PulsHealth server, hosting and other services are excluded." : {
+
+    },
+    "Charged to your Apple Account. Renews at %@ per %@ unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Charged to your Apple Account. Renews at %1$@ per %2$@ unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store."
+          }
+        }
+      }
+    },
+    "Chart options" : {
+
+    },
+    "Check Health access" : {
+      "comment" : "Status of a connection, and the link that explains it. Health is Apple's app."
+    },
+    "Check your account" : {
+
+    },
+    "Checking your plan" : {
+
+    },
+    "Choose" : {
+
+    },
+    "Choose a Health Type" : {
+
+    },
+    "Choose All" : {
+
+    },
+    "Choose billing" : {
+
+    },
+    "Choose different settings for each aggregate." : {
+
+    },
+    "Choose None" : {
+
+    },
+    "Choose types" : {
+
+    },
+    "Choose where PulsHealth keeps a live copy of your Health data. You can change it later." : {
+
+    },
+    "Choose your data now. Connect a server on Connections before applying." : {
+
+    },
+    "Chosen" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear export selection?" : {
+
+    },
+    "Clear Log" : {
+
+    },
+    "Clear Search" : {
+
+    },
+    "Clear Selection" : {
+
+    },
+    "Close" : {
+
+    },
+    "Collapse All" : {
+
+    },
+    "Collapsed" : {
+
+    },
+    "Common Set" : {
+
+    },
+    "Compares each month on this iPhone with your server, sends anything missing, and removes what Health no longer has." : {
+
+    },
+    "Completed" : {
+      "comment" : "Status of a connection"
+    },
+    "Completed and expired connections, and copies you sent once, will appear here." : {
+
+    },
+    "Computed values, such as a daily average" : {
+
+    },
+    "Concurrent types" : {
+
+    },
+    "Connect a server, or share with someone." : {
+
+    },
+    "Connect PulsHealth Server" : {
+
+    },
+    "Connect server" : {
+
+    },
+    "Connect Your Server" : {
+
+    },
+    "Connected to the PulsHealth server" : {
+
+    },
+    "Connecting your account…" : {
+
+    },
+    "Connection" : {
+
+    },
+    "Connection details" : {
+
+    },
+    "Connection history" : {
+
+    },
+    "Connection settings" : {
+
+    },
+    "Connections" : {
+
+    },
+    "Consent form" : {
+
+    },
+    "Consent form, %@" : {
+
+    },
+    "Contact" : {
+
+    },
+    "Contacting the App Store" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Copies that were sent stay where they are." : {
+
+    },
+    "Create Account" : {
+
+    },
+    "Create Account & Join Waitlist" : {
+
+    },
+    "Create Export" : {
+
+    },
+    "Creating your export" : {
+
+    },
+    "CSV" : {
+
+    },
+    "Current password" : {
+
+    },
+    "Current rate" : {
+
+    },
+    "Currently Full" : {
+
+    },
+    "Custom Aggregate" : {
+
+    },
+    "Custom interval" : {
+
+    },
+    "Custom…" : {
+
+    },
+    "Cycle Tracking" : {
+      "comment" : "Group of health data types: menstrual cycle"
+    },
+    "Data" : {
+
+    },
+    "Data to sync" : {
+
+    },
+    "Date" : {
+
+    },
+    "Date of birth" : {
+
+    },
+    "Dates" : {
+
+    },
+    "Days" : {
+
+    },
+    "Debug" : {
+
+    },
+    "Delay to upload" : {
+
+    },
+    "Delete account" : {
+
+    },
+    "Delete shared data" : {
+
+    },
+    "Deletion confirmed" : {
+
+    },
+    "Deletion requested" : {
+
+    },
+    "Deletions sent" : {
+
+    },
+    "Destination" : {
+
+    },
+    "Details" : {
+
+    },
+    "Developer" : {
+
+    },
+    "Developer tools" : {
+
+    },
+    "Device" : {
+
+    },
+    "Devices" : {
+
+    },
+    "Diastolic" : {
+
+    },
+    "Disable Developer Mode" : {
+
+    },
+    "Discard All Changes" : {
+
+    },
+    "Dismiss" : {
+
+    },
+    "Don’t Wait" : {
+
+    },
+    "Done" : {
+
+    },
+    "Earliest requested time" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Edit %@" : {
+
+    },
+    "Edit connection details" : {
+
+    },
+    "Edit Export Selection" : {
+
+    },
+    "Email" : {
+
+    },
+    "Enable" : {
+
+    },
+    "Enable Developer Mode?" : {
+
+    },
+    "End" : {
+
+    },
+    "Ended" : {
+      "comment" : "Status of a connection"
+    },
+    "Ends" : {
+
+    },
+    "Enter your code" : {
+
+    },
+    "Error" : {
+
+    },
+    "Errors" : {
+
+    },
+    "Ethics approval" : {
+
+    },
+    "Every" : {
+
+    },
+    "Every %lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Every %1$lld %2$@"
+          }
+        }
+      }
+    },
+    "Every individual measurement" : {
+
+    },
+    "Every option includes all current and future app features. Server, hosting and other services are separate." : {
+
+    },
+    "Every value is computed and sent again from the start. Your server replaces the ones it has." : {
+
+    },
+    "Expand All" : {
+
+    },
+    "Expanded" : {
+
+    },
+    "EXPIRED" : {
+
+    },
+    "Expired / interrupted" : {
+
+    },
+    "Explore" : {
+
+    },
+    "Export" : {
+
+    },
+    "Export cancelled. Nothing was kept." : {
+
+    },
+    "Export complete" : {
+
+    },
+    "Export incomplete" : {
+
+    },
+    "Exported with omissions" : {
+
+    },
+    "Exported, with a caveat. For example a workout whose route could not be read." : {
+
+    },
+    "FAILED" : {
+
+    },
+    "Features: %@" : {
+
+    },
+    "Female" : {
+
+    },
+    "Files" : {
+
+    },
+    "Files in the ZIP" : {
+
+    },
+    "Filter" : {
+
+    },
+    "Finish Contribution" : {
+
+    },
+    "Finish setting up your server on the Connections tab. Apply there starts the first sync with your selected types and history." : {
+
+    },
+    "Finish setup" : {
+      "comment" : "Status of a connection that is not set up yet"
+    },
+    "Finish This Contribution" : {
+
+    },
+    "Finish this contribution?" : {
+
+    },
+    "First sync" : {
+
+    },
+    "First sync complete" : {
+
+    },
+    "Format" : {
+
+    },
+    "Free sync includes 5 types and the most recent 30 days. Pro unlocks more types and earlier history." : {
+
+    },
+    "From" : {
+
+    },
+    "From %@" : {
+
+    },
+    "Function" : {
+
+    },
+    "Generate New ID" : {
+
+    },
+    "Goal" : {
+
+    },
+    "Goes to" : {
+
+    },
+    "Goes to %@" : {
+
+    },
+    "Grant Health Access" : {
+
+    },
+    "Health access" : {
+
+    },
+    "Health Access" : {
+
+    },
+    "Health access is limited to recent history, so iOS let PulsHealth read nothing older. Give each type Full Access under Settings → Privacy & Security → Health → PulsHealth, then export again." : {
+
+    },
+    "Health access is probably off. Apple doesn’t let apps check." : {
+
+    },
+    "Health access starts %@" : {
+
+    },
+    "Heart" : {
+      "comment" : "Group of health data types"
+    },
+    "Heart rate, speed and laps" : {
+
+    },
+    "Hide Types Without Data" : {
+
+    },
+    "Hides this category's types" : {
+
+    },
+    "History from" : {
+
+    },
+    "Hours" : {
+
+    },
+    "How it works" : {
+
+    },
+    "How often" : {
+
+    },
+    "How pleasant entries were over %@" : {
+
+    },
+    "How to Set One Up" : {
+
+    },
+    "https://" : {
+
+    },
+    "Include workouts" : {
+
+    },
+    "Info" : {
+
+    },
+    "INTERRUPTED" : {
+
+    },
+    "Interval" : {
+
+    },
+    "Invitation" : {
+
+    },
+    "iOS has already asked about this data." : {
+
+    },
+    "iOS lets PulsHealth read only recent %@ data." : {
+
+    },
+    "iPhone" : {
+
+    },
+    "JSON" : {
+
+    },
+    "JSONL" : {
+
+    },
+    "Keep Connection" : {
+
+    },
+    "Keep PulsHealth open until this finishes. Your screen stays awake." : {
+
+    },
+    "Keep PulsHealth open." : {
+
+    },
+    "Kept for" : {
+
+    },
+    "Kind" : {
+
+    },
+    "Known to them as" : {
+
+    },
+    "Last background wake" : {
+
+    },
+    "Last completion" : {
+
+    },
+    "Last computed" : {
+
+    },
+    "Last error" : {
+
+    },
+    "Last export" : {
+
+    },
+    "Last granted by iOS" : {
+
+    },
+    "Last outcome" : {
+
+    },
+    "Last received" : {
+
+    },
+    "Last reconciliation" : {
+
+    },
+    "Last submitted" : {
+
+    },
+    "Last upload took" : {
+
+    },
+    "Late Apple Watch Data" : {
+
+    },
+    "Layout" : {
+
+    },
+    "Learn more" : {
+
+    },
+    "Leave" : {
+
+    },
+    "Leave %@?" : {
+
+    },
+    "Leave It Out" : {
+
+    },
+    "Link" : {
+
+    },
+    "Loading request…" : {
+
+    },
+    "LOCKED" : {
+
+    },
+    "Log" : {
+
+    },
+    "Low Power" : {
+
+    },
+    "Male" : {
+
+    },
+    "Manage Account" : {
+
+    },
+    "Manage Apple Subscriptions" : {
+
+    },
+    "Match Raw Samples" : {
+
+    },
+    "Measure" : {
+
+    },
+    "Measures how fast this iPhone reads every type you turned on. Nothing is sent, and your syncing doesn’t change." : {
+
+    },
+    "Median between background wakes" : {
+
+    },
+    "Minimum level" : {
+
+    },
+    "More options" : {
+
+    },
+    "More Options…" : {
+
+    },
+    "Name" : {
+
+    },
+    "Name (optional)" : {
+
+    },
+    "Name or email" : {
+
+    },
+    "Needs attention" : {
+      "comment" : "Status of a connection"
+    },
+    "Network error: %@" : {
+      "comment" : "Then the reason, as iOS gives it."
+    },
+    "Neutral" : {
+
+    },
+    "New Export" : {
+
+    },
+    "New in last upload" : {
+
+    },
+    "Newest on the server" : {
+
+    },
+    "Night" : {
+
+    },
+    "No data" : {
+
+    },
+    "No data selection changes" : {
+
+    },
+    "No Health Data" : {
+
+    },
+    "No longer accepted" : {
+      "comment" : "Status of a connection: the server takes no more data from this iPhone"
+    },
+    "No past connections" : {
+
+    },
+    "No raw samples are sent. Tap Edit to choose types." : {
+
+    },
+    "No raw samples selected. Tap Edit to choose types." : {
+
+    },
+    "No values" : {
+
+    },
+    "No wakes recorded yet." : {
+
+    },
+    "None" : {
+
+    },
+    "None in the past year" : {
+
+    },
+    "Not a valid UUID." : {
+
+    },
+    "Not approved yet" : {
+      "comment" : "Status of a connection: the business has to approve the person"
+    },
+    "Not enabled on this iPhone" : {
+      "comment" : "Status of a connection"
+    },
+    "Not exported" : {
+
+    },
+    "Not in the file" : {
+
+    },
+    "Not Now" : {
+
+    },
+    "Not sent" : {
+
+    },
+    "Not set" : {
+
+    },
+    "not synced" : {
+
+    },
+    "Not Yet" : {
+
+    },
+    "Nothing has arrived yet" : {
+
+    },
+    "Nothing is sent until you choose your data and tap Apply." : {
+
+    },
+    "Nothing is uploaded until you review and apply on Connections." : {
+
+    },
+    "Nothing more is sent." : {
+
+    },
+    "Nothing more is sent. Ask %@ to delete what it already has." : {
+
+    },
+    "Nothing selected yet" : {
+
+    },
+    "Nothing this iPhone can send." : {
+
+    },
+    "Notifications are off for %@." : {
+
+    },
+    "Nutrition" : {
+      "comment" : "Group of health data types"
+    },
+    "Off" : {
+
+    },
+    "OK" : {
+
+    },
+    "Oldest on the server" : {
+
+    },
+    "On" : {
+
+    },
+    "One time" : {
+
+    },
+    "One-time copy" : {
+
+    },
+    "Only from %@" : {
+
+    },
+    "Open" : {
+
+    },
+    "Open Export" : {
+
+    },
+    "Open Health Settings" : {
+
+    },
+    "Open iPhone Settings" : {
+
+    },
+    "Open Settings" : {
+
+    },
+    "Open this with PulsHealth: https://apps.apple.com/app/id6757657354" : {
+
+    },
+    "Open Your Connection" : {
+
+    },
+    "Optional" : {
+
+    },
+    "Optional. Your gift continues without a purchase. Buying starts paid access immediately; the gift does not delay subscription billing." : {
+
+    },
+    "Options" : {
+
+    },
+    "Options…" : {
+
+    },
+    "Other" : {
+      "comment" : "Group of health data types that fit nowhere else"
+    },
+    "Overview" : {
+
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Paste a link" : {
+
+    },
+    "Paste It Instead" : {
+
+    },
+    "Paste Pairing Code" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Pause Sharing" : {
+
+    },
+    "Paused" : {
+      "comment" : "Status of a connection"
+    },
+    "Paused by plan" : {
+      "comment" : "Status of a connection: the free plan's limits stopped it"
+    },
+    "Pay once, yours for life" : {
+
+    },
+    "Pending means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {
+
+    },
+    "Performance" : {
+
+    },
+    "Plan" : {
+
+    },
+    "Pleasant" : {
+
+    },
+    "Pleasantness" : {
+
+    },
+    "Point the camera at a PulsHealth QR code." : {
+
+    },
+    "Preview · Last %@" : {
+
+    },
+    "Privacy" : {
+
+    },
+    "Privacy details" : {
+
+    },
+    "Privacy Policy" : {
+
+    },
+    "Pro access is verified. Check your Apple Account for renewal details." : {
+
+    },
+    "Pro in this test build" : {
+
+    },
+    "Pro includes all current and future PulsHealth app features. PulsHealth server, hosting and other services are separate. Apple Health permissions determine what data you can read." : {
+
+    },
+    "Pro purchases are currently unavailable. You can keep using Free." : {
+
+    },
+    "Profile" : {
+
+    },
+    "PulsHealth" : {
+
+    },
+    "PulsHealth %@" : {
+
+    },
+    "PulsHealth account" : {
+
+    },
+    "PulsHealth left the foreground during this export. If the iPhone locked, Health data became unreadable from that moment, which is the usual cause of the failures above. Keep the app open and export again." : {
+
+    },
+    "PulsHealth Pro" : {
+
+    },
+    "PulsHealth request" : {
+
+    },
+    "PulsHealth request QR code" : {
+
+    },
+    "PulsHealth server" : {
+
+    },
+    "PulsHealth’s privacy policy" : {
+
+    },
+    "Quick choices" : {
+
+    },
+    "Range" : {
+
+    },
+    "Raw Samples" : {
+
+    },
+    "Readable type names" : {
+
+    },
+    "Reading from HealthKit…" : {
+
+    },
+    "Readings" : {
+
+    },
+    "Ready for your first sync?" : {
+
+    },
+    "Ready to share" : {
+
+    },
+    "Ready to use" : {
+
+    },
+    "Receipt" : {
+
+    },
+    "Recent wakes" : {
+
+    },
+    "Recipient" : {
+
+    },
+    "Recompute" : {
+
+    },
+    "Recompute this aggregate?" : {
+
+    },
+    "Reconcile with Server" : {
+
+    },
+    "Reconciling…" : {
+
+    },
+    "Record IDs" : {
+
+    },
+    "Redeem Code" : {
+
+    },
+    "Reload Account" : {
+
+    },
+    "Remind me if it stops" : {
+
+    },
+    "Remind me when data stops" : {
+
+    },
+    "Reminder" : {
+
+    },
+    "Reminders" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove Aggregate" : {
+
+    },
+    "Remove all selected data types and aggregates from this export?" : {
+
+    },
+    "Remove Connection" : {
+
+    },
+    "Remove connection?" : {
+
+    },
+    "Remove from This iPhone" : {
+
+    },
+    "Remove from This List" : {
+
+    },
+    "Remove from this list?" : {
+
+    },
+    "Remove raw samples" : {
+
+    },
+    "Remove the Aggregates you added too?" : {
+
+    },
+    "Remove this connection from your iPhone?" : {
+
+    },
+    "Remove: %@" : {
+
+    },
+    "Removing…" : {
+
+    },
+    "Repeat every week" : {
+
+    },
+    "Request" : {
+
+    },
+    "Request Could Not Be Opened" : {
+
+    },
+    "Request data" : {
+
+    },
+    "Request Deletion" : {
+
+    },
+    "Request deletion of shared data" : {
+
+    },
+    "Request pending" : {
+
+    },
+    "Required" : {
+
+    },
+    "Respiratory" : {
+      "comment" : "Group of health data types: breathing"
+    },
+    "Restore" : {
+
+    },
+    "Restore Purchases" : {
+
+    },
+    "Results%@" : {
+
+    },
+    "Resume" : {
+
+    },
+    "Resume from Now" : {
+
+    },
+    "Review" : {
+
+    },
+    "Review Changes" : {
+
+    },
+    "Ring" : {
+
+    },
+    "Route" : {
+
+    },
+    "Rows" : {
+
+    },
+    "Rows on the server" : {
+
+    },
+    "Run Throughput Benchmark" : {
+
+    },
+    "Same as Sync" : {
+
+    },
+    "Same as Synced" : {
+
+    },
+    "Sample metadata" : {
+
+    },
+    "Samples" : {
+
+    },
+    "Samples via wakes" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save & Apply" : {
+
+    },
+    "Save %lld%%" : {
+
+    },
+    "Save a copy" : {
+
+    },
+    "Scan a code" : {
+
+    },
+    "Scan Code" : {
+
+    },
+    "Scan Pairing Code" : {
+
+    },
+    "Scheduled" : {
+      "comment" : "Status of a connection: it starts later"
+    },
+    "Search data types" : {
+
+    },
+    "See Pro" : {
+
+    },
+    "See PulsHealth Pro" : {
+
+    },
+    "Select a type to explore its readings and trends." : {
+
+    },
+    "Send Again" : {
+
+    },
+    "Send all %@ data again from the start date? Days already on your server are updated." : {
+
+    },
+    "Send all %@ data again from the start date? Your server skips what it already has." : {
+
+    },
+    "Send available data" : {
+
+    },
+    "Send Everything Again" : {
+
+    },
+    "Send everything again?" : {
+
+    },
+    "Send History Now" : {
+
+    },
+    "Send It Too" : {
+
+    },
+    "Send Now" : {
+
+    },
+    "Send what was recorded while paused?" : {
+
+    },
+    "Send your history now?" : {
+
+    },
+    "Sending a long history can take a while. It goes fastest with PulsHealth open and your iPhone unlocked and plugged in. If it stops, it continues where it left off." : {
+
+    },
+    "Sending your copy" : {
+
+    },
+    "Sending…" : {
+
+    },
+    "Sends %lld data types from %@ onward." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sends %1$lld data types from %2$@ onward."
+          }
+        }
+      }
+    },
+    "Sends every synced type again from the start date. Your server skips what it already has." : {
+
+    },
+    "Sent" : {
+      "comment" : "Status of a connection: one copy was sent and nothing follows"
+    },
+    "Sent %@" : {
+
+    },
+    "Sent %@ records so far" : {
+
+    },
+    "Sent in part %@" : {
+
+    },
+    "Sent through" : {
+
+    },
+    "Sent to" : {
+
+    },
+    "Sent, and finished" : {
+
+    },
+    "Sent, with something missing" : {
+
+    },
+    "Server" : {
+
+    },
+    "Server numbers unavailable: %@" : {
+
+    },
+    "Server returned %@: %@" : {
+      "comment" : "An error. First an HTTP status code such as 500, then the server’s own words.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Server returned %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Server URL" : {
+
+    },
+    "Server URL or auth token not configured" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Share from This iPhone Instead" : {
+
+    },
+    "Share Link" : {
+
+    },
+    "Share or Save to Files" : {
+
+    },
+    "Share QR Code" : {
+
+    },
+    "Share with someone" : {
+
+    },
+    "Sharing continues until they confirm the deletion." : {
+
+    },
+    "Sharing unavailable" : {
+
+    },
+    "Show %lld Types Without Data" : {
+
+    },
+    "Show All %lld" : {
+
+    },
+    "Show All Types" : {
+
+    },
+    "Show Developer tools in Settings." : {
+
+    },
+    "Show It in Connections Again" : {
+
+    },
+    "Show Less" : {
+
+    },
+    "Show More" : {
+
+    },
+    "Shows this category's types" : {
+
+    },
+    "Sign in" : {
+
+    },
+    "Sign In" : {
+
+    },
+    "Sign in to your\nPulsHealth account" : {
+
+    },
+    "Sign in, then tap Connect this iPhone." : {
+
+    },
+    "Sign Out" : {
+
+    },
+    "Signed in" : {
+
+    },
+    "Signed In" : {
+
+    },
+    "Signing in…" : {
+
+    },
+    "Size" : {
+
+    },
+    "Sleep" : {
+      "comment" : "Group of health data types"
+    },
+    "Sleep stages over %@" : {
+
+    },
+    "Some of your data could not be read. What is missing is listed below." : {
+
+    },
+    "Sort By" : {
+
+    },
+    "Source" : {
+
+    },
+    "Source and device details" : {
+
+    },
+    "Split large tables" : {
+
+    },
+    "Stage" : {
+
+    },
+    "Start" : {
+
+    },
+    "Start a new export?" : {
+
+    },
+    "Start Benchmark" : {
+
+    },
+    "Starts from" : {
+
+    },
+    "Status" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Submission error" : {
+
+    },
+    "Subscribe for %@ per %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Subscribe for %1$@ per %2$@"
+          }
+        }
+      }
+    },
+    "Suggested" : {
+
+    },
+    "Symptoms" : {
+      "comment" : "Group of health data types"
+    },
+    "Sync" : {
+
+    },
+    "Sync data from" : {
+
+    },
+    "Sync Now" : {
+
+    },
+    "Sync Now tries again right away. Changing the server settings also lifts the pause." : {
+
+    },
+    "Sync settings" : {
+
+    },
+    "Synced" : {
+      "comment" : "Status of a connection: everything was sent"
+    },
+    "Syncing" : {
+      "comment" : "Status of a connection"
+    },
+    "Syncing to this server will stop. Local credentials and sync progress will be removed. Data already on the server stays there." : {
+
+    },
+    "Systolic" : {
+
+    },
+    "Technical details" : {
+
+    },
+    "Tell %@ who you are" : {
+
+    },
+    "Terms" : {
+
+    },
+    "Terms of Use" : {
+
+    },
+    "Test Connection" : {
+
+    },
+    "Testing Connection…" : {
+
+    },
+    "Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required." : {
+
+    },
+    "Thanks for being an early PulsHealth user. No subscription required, and no automatic charge." : {
+
+    },
+    "The copy stays on the server. Ask whoever sent you the link to delete it." : {
+
+    },
+    "The data you shared was deleted. Ask about copies they downloaded." : {
+
+    },
+    "The longest sleep of each day. Naps are left out." : {
+
+    },
+    "The page you signed in to sent a pairing code for %@, which is not the PulsHealth server. It is filled in below as your own server. Tap Continue only if you trust that server." : {
+
+    },
+    "The PulsHealth server is full right now. Create an account to join the waitlist, and we’ll email you when there is room." : {
+
+    },
+    "They choose" : {
+
+    },
+    "They see this next to your data. You don’t need an account." : {
+
+    },
+    "This aggregate is off." : {
+
+    },
+    "This one is deleted from your iPhone. Copies you saved or sent are kept." : {
+
+    },
+    "This server does not support this app version (server protocol %@, app protocol %@)" : {
+      "comment" : "Both placeholders are version numbers, such as 2, 3 and 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This server does not support this app version (server protocol %1$@, app protocol %2$@)"
+          }
+        }
+      }
+    },
+    "This server does not support this app version (server protocol none, app protocol %@)" : {
+      "comment" : "The server named no protocol version. The placeholder is a version number."
+    },
+    "This starts a new aggregate. The %@ already sent stays on your server." : {
+
+    },
+    "Through" : {
+
+    },
+    "Time" : {
+
+    },
+    "Time left" : {
+
+    },
+    "Time recorded by two devices at once is counted twice." : {
+
+    },
+    "Time taken" : {
+
+    },
+    "To" : {
+
+    },
+    "To check, open Settings → Privacy & Security → Health → PulsHealth." : {
+
+    },
+    "To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth." : {
+
+    },
+    "To sync all of it, open Settings → Privacy & Security → Health → PulsHealth and give each type Full Access. PulsHealth then syncs the earlier history by itself." : {
+
+    },
+    "Token" : {
+
+    },
+    "Try Again" : {
+
+    },
+    "Try the rest again" : {
+
+    },
+    "Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours." : {
+
+    },
+    "Turn it back on" : {
+
+    },
+    "Turn On" : {
+
+    },
+    "Turn the camera on for %@ in Settings → Privacy & Security → Camera, or go back and paste the link instead." : {
+
+    },
+    "Type" : {
+
+    },
+    "Types: %lld" : {
+
+    },
+    "Unapplied changes" : {
+
+    },
+    "Undo" : {
+
+    },
+    "Undo Aggregate Changes" : {
+
+    },
+    "Undo raw sample changes for %@" : {
+
+    },
+    "Unpleasant" : {
+
+    },
+    "Unzipped" : {
+
+    },
+    "Update" : {
+
+    },
+    "Update Export Selection" : {
+
+    },
+    "Update Sync Selection" : {
+
+    },
+    "Uploaded (gzip)" : {
+
+    },
+    "Uploads" : {
+
+    },
+    "Uploads received" : {
+
+    },
+    "Use PulsHealth Server" : {
+
+    },
+    "User ID" : {
+
+    },
+    "User ID (UUID)" : {
+
+    },
+    "Uses this server’s current history settings." : {
+
+    },
+    "Validate Aggregate Functions" : {
+
+    },
+    "Value" : {
+
+    },
+    "Values sent" : {
+
+    },
+    "Verified" : {
+
+    },
+    "Verified business" : {
+
+    },
+    "View Export in Progress" : {
+
+    },
+    "View Gift" : {
+
+    },
+    "View Options" : {
+
+    },
+    "View Pro" : {
+
+    },
+    "Vitals" : {
+      "comment" : "Group of health data types: vital signs"
+    },
+    "Wait" : {
+
+    },
+    "waiting" : {
+
+    },
+    "Waiting for confirmation" : {
+
+    },
+    "Wakes, last 7 days" : {
+
+    },
+    "Wakes, last 24h" : {
+
+    },
+    "Warnings" : {
+
+    },
+    "Week" : {
+
+    },
+    "What is already on your server stays." : {
+
+    },
+    "What it asks for" : {
+
+    },
+    "What the address needs" : {
+
+    },
+    "What they get" : {
+
+    },
+    "What they see" : {
+
+    },
+    "What was sent" : {
+
+    },
+    "What you agree to" : {
+
+    },
+    "What you agreed to" : {
+
+    },
+    "What you share" : {
+
+    },
+    "Where should your data go?" : {
+
+    },
+    "Window" : {
+
+    },
+    "Withdraw" : {
+
+    },
+    "Withdraw from %@?" : {
+
+    },
+    "Withdrawn" : {
+      "comment" : "Status of a connection: the person stopped taking part"
+    },
+    "Without %@, %@ is left out of your server’s daily metrics." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Without %1$@, %2$@ is left out of your server’s daily metrics."
+          }
+        }
+      }
+    },
+    "Workout route" : {
+
+    },
+    "Workout time per week over a year" : {
+
+    },
+    "Workouts" : {
+      "comment" : "Group of health data types"
+    },
+    "You asked for your data to be deleted. They have not confirmed yet." : {
+
+    },
+    "You can export once your history has been sent." : {
+
+    },
+    "You left" : {
+
+    },
+    "Your code" : {
+
+    },
+    "Your gift ends automatically and returns to Free. There is no automatic charge." : {
+
+    },
+    "Your history is being sent. Wait for it to finish." : {
+
+    },
+    "Your plan" : {
+
+    },
+    "Your PulsHealth account is ready. Tap %@ to continue." : {
+
+    },
+    "Your request is ready" : {
+
+    },
+    "Your selection is kept. Review it before exporting, sending or applying sync settings." : {
+
+    },
+    "Your server" : {
+
+    },
+    "Zip into one file" : {
+
+    }
+  },
+  "version" : "1.0"
+}

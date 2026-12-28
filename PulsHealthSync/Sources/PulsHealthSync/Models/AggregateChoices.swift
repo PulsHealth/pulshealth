@@ -326,7 +326,7 @@ public enum AggregateProgress: Equatable, Sendable {
     /// Turned off: keeps its progress, computes nothing.
     case off
     /// It keeps failing (`AggregateSyncState.lastingError`).
-    case failed(String)
+    case failed(String, SyncFailureKind)
     /// Nothing computed yet.
     case notSynced
     /// Its first full pass is running; `through` is how far it got.
@@ -340,7 +340,7 @@ public enum AggregateProgress: Equatable, Sendable {
         if !config.enabled {
             self = .off
         } else if let error = state?.lastingError {
-            self = .failed(error)
+            self = .failed(error, state?.failureKind ?? .other)
         } else if let state, state.fullRecomputeStartedAt != nil, state.lastFullRecomputeAt == nil {
             // A first pass (or one after Recompute) moves `computedThrough`
             // with it. The monthly repair pass also sets the start marker, but

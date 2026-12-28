@@ -420,15 +420,14 @@ extension MemberRecord {
         !isCovered && (policy.maximumTypes.map { selection.typeIdentifiers.count > $0 } ?? false)
     }
 
-    /// One of the words `ConnectionRow` has a color for, or one that needs none.
-    func status(isSyncing: Bool, policy: SyncAccessPolicy) -> String {
-        if isOver { return invitation.isOnce && hasCaughtUp ? "Sent" : "Ended" }
-        if isPausedByPerson || isPausedByBusiness { return "Paused" }
-        if isWaiting { return "Not approved yet" }
-        if isOverPlan(policy) { return "Paused by plan" }
-        if serverError != nil { return "Needs attention" }
-        if !silent.isEmpty { return "Check Health access" }
-        return isSyncing && !hasCaughtUp ? "Syncing" : "Active"
+    func status(isSyncing: Bool, policy: SyncAccessPolicy) -> ConnectionStatus {
+        if isOver { return invitation.isOnce && hasCaughtUp ? .sent : .ended }
+        if isPausedByPerson || isPausedByBusiness { return .paused }
+        if isWaiting { return .notApproved }
+        if isOverPlan(policy) { return .pausedByPlan }
+        if serverError != nil { return .needsAttention }
+        if !silent.isEmpty { return .checkHealthAccess }
+        return isSyncing && !hasCaughtUp ? .syncing : .active
     }
 
     /// The host of the business's own server, where the readings go.
