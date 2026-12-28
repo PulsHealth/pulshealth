@@ -10546,7 +10546,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Імовірно, доступ до Здоровʼя вимкнено. Apple не дає програмам це перевірити."
+            "value" : "Імовірно, доступ до даних програми «Здоровʼя» вимкнено. Apple не дозволяє програмам це перевіряти."
           }
         },
         "zh-Hans" : {
@@ -10869,7 +10869,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أوافق على الانضمام"
+            "value" : "أوافق على المشاركة"
           }
         },
         "de" : {
@@ -12579,7 +12579,105 @@
       }
     },
     "Language" : {
-      "comment" : "The language the app is shown in"
+      "comment" : "The language the app is shown in",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שפה"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言"
+          }
+        }
+      }
     },
     "Last night" : {
       "comment" : "What a question is about: the sleep",
@@ -13205,7 +13303,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonar"
+            "value" : "Dejar de compartir"
           }
         },
         "fr" : {
@@ -13241,7 +13339,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlaat"
+            "value" : "Stop met delen"
           }
         },
         "pl" : {
@@ -13305,7 +13403,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Abandonar %@?"
+            "value" : "¿Dejar de compartir con %@?"
           }
         },
         "fr" : {
@@ -13341,7 +13439,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ verlaten?"
+            "value" : "Stoppen met delen met %@?"
           }
         },
         "pl" : {
@@ -15260,7 +15358,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko lub email"
+            "value" : "Imię i nazwisko lub adres e-mail"
           }
         },
         "pt-BR" : {
@@ -16917,13 +17015,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يُرسل أي شيء حتى تتم الموافقة عليك."
+            "value" : "لا يُرسل أي شيء حتى تتم الموافقة على مشاركتك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wird nichts gesendet, bis du genehmigt wurdest."
+            "value" : "Es wird nichts gesendet, bis deine Teilnahme genehmigt wurde."
           }
         },
         "es" : {
@@ -16977,13 +17075,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada é enviado até que aprovem você."
+            "value" : "Nada será enviado até que sua participação seja aprovada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не отправляется, пока Вас не одобрят."
+            "value" : "Данные не отправляются до одобрения Вашего участия."
           }
         },
         "tr" : {
@@ -16995,19 +17093,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нічого не надсилається, доки вас не схвалять."
+            "value" : "Нічого не надсилається, доки вашу участь не схвалять."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对方批准你之前，不会发送任何内容。"
+            "value" : "在对方批准你参与之前，不会发送任何内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在對方核准你之前，不會傳送任何資料。"
+            "value" : "在對方核准你參與之前，不會傳送任何資料。"
           }
         }
       }
@@ -19754,7 +19852,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحتفظ PulsHealth بالرسائل التي تصلك من %1$@ لتسليمها. لا يمكن لـ %2$@ معرفة ما إذا كنت قد قرأتها."
+            "value" : "يحتفظ PulsHealth بالرسائل التي يكتبها لك %1$@ لتسليمها إليك. لا يمكن لـ %2$@ معرفة ما إذا كنت قد قرأتها."
           }
         },
         "de" : {
@@ -21067,7 +21165,105 @@
       }
     },
     "Same as iPhone" : {
-      "comment" : "Choice of language: the one the iPhone is set to"
+      "comment" : "Choice of language: the one the iPhone is set to",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثل iPhone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie auf dem iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual que el iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme l’iPhone"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמו ב‑iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come su iPhone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneと同じ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone과 동일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelfde als iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak jak na iPhonie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual ao iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как на iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ile aynı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як на iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 iPhone 相同"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與 iPhone 相同"
+          }
+        }
+      }
     },
     "Save a copy" : {
       "localizations" : {
@@ -24139,7 +24335,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi riceve i tuoi dati lo vede accanto a essi. Non ti serve un account."
+            "value" : "Il destinatario vede questa informazione accanto ai tuoi dati. Non ti serve un account."
           }
         },
         "ja" : {
@@ -25920,7 +26116,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في انتظار موافقة %@ عليك"
+            "value" : "في انتظار موافقة %@ على مشاركتك"
           }
         },
         "de" : {
@@ -25986,7 +26182,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ожидается одобрение. Решает %@"
+            "value" : "Ожидается одобрение Вашего участия (%@)"
           }
         },
         "tr" : {
@@ -25998,19 +26194,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очікується, доки вас схвалить %@"
+            "value" : "Очікується схвалення вашої участі (%@)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在等待“%@”批准你"
+            "value" : "正在等待“%@”批准你参与"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在等待 %@ 核准你"
+            "value" : "正在等待 %@ 核准你的參與申請"
           }
         }
       }
@@ -26434,7 +26630,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando abandones"
+            "value" : "Cuando dejes de compartir"
           }
         },
         "fr" : {
@@ -26470,7 +26666,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wanneer je weggaat"
+            "value" : "Wanneer je stopt met delen"
           }
         },
         "pl" : {
@@ -26583,7 +26779,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você saiu"
+            "value" : "Você não participa mais"
           }
         },
         "ru" : {
@@ -27438,25 +27634,25 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzaj danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzaj danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzaje danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzaje danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzajów danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzajów danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzaju danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Możesz tu udostępnić maksymalnie %arg rodzaju danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   }
                 }
@@ -28318,7 +28514,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonaste"
+            "value" : "Dejaste de compartir"
           }
         },
         "fr" : {
@@ -28507,13 +28703,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يُطلب منك مشاركة شيء إضافي."
+            "value" : "طُلب منك مشاركة المزيد من البيانات."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du wirst gebeten, noch etwas zu teilen."
+            "value" : "Du wirst gebeten, weitere Daten zu teilen."
           }
         },
         "es" : {
@@ -28555,13 +28751,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je wordt gevraagd om nog iets te delen."
+            "value" : "Je wordt gevraagd om meer gegevens te delen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otrzymujesz prośbę o udostępnienie czegoś więcej."
+            "value" : "Prośba o udostępnienie dodatkowych danych."
           }
         },
         "pt-BR" : {
@@ -28573,19 +28769,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вас просят поделиться еще чем-то."
+            "value" : "Вас просят поделиться дополнительными данными."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sizden daha fazlasını paylaşmanız isteniyor."
+            "value" : "Sizden daha fazla veri paylaşmanız isteniyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вас просять поділитися ще чимось."
+            "value" : "Вас просять поділитися додатковими даними."
           }
         },
         "zh-Hans" : {

@@ -56,7 +56,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share는 카메라를 사용하여 초대의 QR 코드를 스캔합니다."
+            "value" : "PulsHealth Share는 초대장의 QR 코드를 스캔하기 위해 카메라를 사용합니다."
           }
         },
         "nl" : {
@@ -116,13 +116,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ PulsHealth Share البيانات الصحية التي توافق على مشاركتها ويرسلها إلى الشركة أو الفريق أو الدراسة التي دعتك."
+            "value" : "يقرأ PulsHealth Share البيانات الصحية التي توافق على مشاركتها ويرسلها إلى الجهة التي دعتك، سواء كانت شركة أو فريقًا أو جهةً تُجري دراسة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share liest die Gesundheitsdaten, deren Weitergabe du zustimmst, und sendet sie an das Unternehmen, das Team oder die Studie, von der du eingeladen wurdest."
+            "value" : "PulsHealth Share liest die Gesundheitsdaten, deren Weitergabe du zustimmst, und sendet sie dorthin, woher deine Einladung kommt: an das Unternehmen, das Team oder die Studie."
           }
         },
         "en" : {
@@ -140,7 +140,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share lit les données de santé que vous acceptez de partager et les envoie à l’entreprise, à l’équipe ou à l’étude qui vous a invité."
+            "value" : "PulsHealth Share lit les données de santé que vous acceptez de partager et les envoie à l’entreprise, à l’équipe ou à l’étude à l’origine de votre invitation."
           }
         },
         "he" : {
@@ -158,13 +158,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Shareは、あなたが共有に同意したヘルスケアデータを読み取り、あなたを招待した事業者、チーム、または研究に送信します。"
+            "value" : "PulsHealth Shareは、あなたが共有に同意したヘルスケアデータを読み取り、あなたを招待した事業者、チーム、または研究グループに送信します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share는 사용자가 공유하기로 동의한 건강 데이터를 읽어 사용자를 초대한 업체, 팀 또는 연구에 보냅니다."
+            "value" : "PulsHealth Share는 사용자가 공유에 동의한 건강 데이터를 읽어 사용자를 초대한 업체, 팀 또는 연구진에게 보냅니다."
           }
         },
         "nl" : {
@@ -176,7 +176,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share odczytuje dane zdrowotne, na których udostępnianie się zgadzasz, i wysyła je do firmy, zespołu lub badania, od których masz zaproszenie."
+            "value" : "PulsHealth Share odczytuje dane zdrowotne, które zgadzasz się udostępnić, i wysyła je do firmy lub zespołu, od których pochodzi zaproszenie, albo na potrzeby badania, do którego Cię zaproszono."
           }
         },
         "pt-BR" : {
@@ -188,7 +188,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share читает данные о здоровье, которыми Вы согласились поделиться, и отправляет их компании, команде или исследованию, которые Вас пригласили."
+            "value" : "PulsHealth Share читает данные о здоровье, которыми Вы согласились поделиться, и отправляет их тому, кто Вас пригласил: компании, команде или организаторам исследования."
           }
         },
         "tr" : {
@@ -200,7 +200,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share читає дані про здоровʼя, якими ви погоджуєтеся поділитися, і надсилає їх компанії, команді або дослідженню, що вас запросили."
+            "value" : "PulsHealth Share читає дані про здоровʼя, якими ви погодилися поділитися, і надсилає їх тим, хто вас запросив: компанії, команді або організаторам дослідження."
           }
         },
         "zh-Hans" : {
@@ -212,7 +212,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share 會讀取你同意分享的健康資料，並將其傳送給邀請你的企業、團隊或研究。"
+            "value" : "PulsHealth Share 會讀取你同意分享的健康資料，並將其傳送給邀請你的企業、團隊或研究單位。"
           }
         }
       }

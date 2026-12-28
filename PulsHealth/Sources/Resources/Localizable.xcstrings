@@ -21988,19 +21988,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Monat, für den Health nichts liefert, bleibt unverändert: Eine Datenart ohne Zugriff auf Health sieht genauso aus wie eine ohne Daten."
+            "value" : "Liefert Health für einen Monat keine Daten, bleibt dieser Monat unverändert. PulsHealth kann nicht unterscheiden, ob der Lesezugriff für eine Datenart deaktiviert ist oder ob keine Daten vorliegen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si Salud no devuelve nada de un mes, ese mes no se toca: un tipo con el acceso a Salud desactivado se ve igual que uno sin datos."
+            "value" : "Si Salud no devuelve datos de un mes, ese mes no se modifica. PulsHealth no puede distinguir entre un tipo de datos sin permiso de lectura y uno sin datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un mois pour lequel Santé ne renvoie rien n’est pas modifié : un type dont l’accès à Santé est désactivé se lit comme un type sans données."
+            "value" : "Si Santé ne renvoie aucune donnée pour un mois, ce mois reste inchangé. PulsHealth ne peut pas distinguer un type de données dont l’accès en lecture est désactivé d’un type pour lequel il n’existe aucune donnée."
           }
         },
         "he" : {
@@ -22042,7 +22042,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um mês para o qual o app Saúde não retorna nada não é alterado: um tipo sem acesso ao app Saúde parece igual a um tipo sem dados."
+            "value" : "Se o app Saúde não retornar dados de um mês, esse mês ficará inalterado. O PulsHealth não consegue distinguir entre a falta de permissão para ler um tipo de dado e a ausência de dados desse tipo."
           }
         },
         "ru" : {
@@ -22060,7 +22060,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Місяць, для якого Здоровʼя нічого не повертає, лишається без змін: тип із вимкненим доступом до Здоровʼя виглядає так само, як тип без даних."
+            "value" : "Якщо програма «Здоровʼя» не повертає даних за певний місяць, дані за цей місяць залишаються без змін. PulsHealth не може визначити, чи доступ до читання даних цього типу вимкнено, чи даних немає."
           }
         },
         "zh-Hans" : {
@@ -29472,7 +29472,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Además, dejar de compartir"
+            "value" : "Dejar de compartir también"
           }
         },
         "fr" : {
@@ -31168,7 +31168,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ليس في تطبيق صحتي أي بيانات من النوع \"%@\"، أو لا يُسمح لـ PulsHealth بقراءتها. لا يُخبر iOS التطبيقات بأي الحالتين."
+            "value" : "ليس في تطبيق صحتي أي بيانات من النوع \"%@\"، أو لا يُسمح لـ PulsHealth بقراءتها. لا يوضّح iOS للتطبيقات أيّ الحالتين تنطبق."
           }
         },
         "de" : {
@@ -31274,91 +31274,91 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health enthält nichts zu den Datenarten, die PulsHealth lesen kann, oder der Zugriff wurde nicht erlaubt."
+            "value" : "Für keine der Datenarten, die PulsHealth lesen kann, liegen in Apple Health Daten vor, oder der Zugriff wurde nicht erlaubt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La app Salud no tiene nada de ningún tipo que PulsHealth pueda leer, o no se ha permitido el acceso."
+            "value" : "La app Salud no contiene datos de ninguno de los tipos que PulsHealth puede leer o no se ha autorizado el acceso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Santé n’a rien pour les types que PulsHealth peut lire, ou l’accès n’a pas été autorisé."
+            "value" : "Apple Santé ne contient aucune donnée des types que PulsHealth peut lire, ou l’accès n’a pas été autorisé."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ב״בריאות״ של Apple אין דבר עבור אף סוג ש-PulsHealth יכול לקרוא, או שהגישה לא אושרה."
+            "value" : "ב״בריאות״ של Apple אין נתונים מאף אחד מהסוגים ש-PulsHealth יכול לקרוא, או שהגישה לא אושרה."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Salute non ha nulla per nessun tipo che PulsHealth può leggere, oppure l’accesso non è stato consentito."
+            "value" : "Apple Salute non contiene dati di nessuno dei tipi che PulsHealth può leggere, oppure l’accesso non è stato consentito."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealthが読み取れる種類のデータがAppleヘルスケアに1つもないか、アクセスが許可されていません。"
+            "value" : "Appleヘルスケアに、PulsHealthが読み取れる種類のデータが1つもないか、アクセスが許可されていません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth에서 읽을 수 있는 모든 유형에 대해 Apple 건강에 데이터가 없거나, 접근이 허용되지 않았습니다."
+            "value" : "Apple 건강에 PulsHealth가 읽을 수 있는 유형의 데이터가 하나도 없거나 접근이 허용되지 않았습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Gezondheid heeft niets voor de types die PulsHealth kan lezen, of er is geen toegang gegeven."
+            "value" : "Apple Gezondheid bevat geen gegevens van de types die PulsHealth kan lezen, of er is geen toegang gegeven."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplikacja Zdrowie nie ma nic w żadnym rodzaju danych, który PulsHealth może odczytać, albo nie zezwolono na dostęp."
+            "value" : "W aplikacji Zdrowie nie ma danych żadnego z rodzajów, które może odczytać PulsHealth, albo nie zezwolono na dostęp."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O app Saúde não tem nada para nenhum tipo que o PulsHealth pode ler, ou o acesso não foi permitido."
+            "value" : "O app Saúde não contém dados de nenhum dos tipos que o PulsHealth pode ler, ou o acesso não foi permitido."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Apple Здоровье нет данных ни одного типа, который может читать PulsHealth, или доступ не разрешен."
+            "value" : "В Apple Здоровье нет данных ни одного из типов, которые может читать PulsHealth, или доступ не разрешен."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Sağlık’ta PulsHealth’in okuyabildiği türlerin hiçbirine ait veri yok veya erişime izin verilmedi."
+            "value" : "Apple Sağlık’ta PulsHealth’in okuyabildiği veri türlerinin hiçbirine ait veri yok veya erişime izin verilmedi."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Apple Здоровʼя немає даних жодного типу, який може читати PulsHealth, або доступ не дозволено."
+            "value" : "В Apple Здоровʼя немає даних жодного з типів, які може читати PulsHealth, або доступ не надано."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对于 PulsHealth 可读取的所有类型，Apple 健康中都没有数据，或者尚未允许访问。"
+            "value" : "Apple 健康中没有 PulsHealth 可读取的任何类型的数据，或者尚未允许访问。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 PulsHealth 可讀取的類型中，Apple「健康」沒有任何資料，或尚未允許取用。"
+            "value" : "Apple「健康」中沒有任何 PulsHealth 可讀取的資料，或尚未允許取用。"
           }
         }
       }
@@ -31369,7 +31369,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يحتوي تطبيق صحتي على بيانات من النوع \"%@\"، أو تم رفض إذن القراءة. لا يُخبر iOS التطبيقات بأي الحالتين."
+            "value" : "لا يحتوي تطبيق صحتي على بيانات من النوع \"%@\"، أو رُفض طلب الوصول إليها للقراءة. لا يوضّح iOS للتطبيقات أيّ الحالتين تنطبق."
           }
         },
         "de" : {
@@ -32412,7 +32412,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "상대방이 다운로드한 사본에 대해서는 이 요청을 만든 사람에게 문의하세요."
+            "value" : "이 요청을 보낸 개인이나 단체가 다운로드한 사본에 대해서는 해당 개인이나 단체에 문의하세요."
           }
         },
         "nl" : {
@@ -32454,13 +32454,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于对方已下载的副本，请询问发出此请求的人。"
+            "value" : "如需了解请求发起方已下载的副本，请向其咨询。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如需處理對方已下載的副本，請詢問提出此請求的人。"
+            "value" : "如需處理對方已下載的副本，請詢問提出此請求的個人或機構。"
           }
         }
       }
@@ -35355,7 +35355,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ömür Boyu’nu satın almak mevcut bir aboneliği iptal etmez. Yenilemeyi durdurmak için aboneliğinizi Apple Hesabı’nızdan yönetin."
+            "value" : "Ömür Boyu seçeneğini satın almak mevcut bir aboneliği iptal etmez. Yenilemeyi durdurmak için aboneliğinizi Apple Hesabı’nızdan yönetin."
           }
         },
         "uk" : {
@@ -35390,7 +35390,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. Für deine Daten verantwortlich ist %1$@."
+            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. %1$@ ist für deine Daten verantwortlich."
           }
         },
         "es" : {
@@ -35485,13 +35485,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@، وهو الشخص المسؤول عن بياناتك."
+            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@. ويتحمّل متلقّي البيانات المسؤولية عن بياناتك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. Für deine Daten verantwortlich ist %1$@."
+            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. %1$@ ist für deine Daten verantwortlich."
           }
         },
         "es" : {
@@ -35597,7 +35597,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al tocar Continuar, aceptas compartir esto con quien hizo esta solicitud, que es responsable de tus datos."
+            "value" : "Al tocar Continuar, aceptas compartir esto con quien hizo esta solicitud. Esa persona u organización es responsable de tus datos."
           }
         },
         "fr" : {
@@ -35615,7 +35615,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toccando Continua, accetti di condividere questi dati con chi ha fatto questa richiesta, che è responsabile dei tuoi dati."
+            "value" : "Toccando Continua, accetti di condividere questi dati con chi ha presentato questa richiesta. Chi ha presentato questa richiesta è responsabile dei tuoi dati."
           }
         },
         "ja" : {
@@ -35627,7 +35627,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘계속’을 탭하면 이 요청을 만들었으며 내 데이터를 책임지는 사람에게 이 데이터를 공유하는 데 동의하는 것입니다."
+            "value" : "‘계속’을 탭하면 이 요청을 보낸 개인 또는 단체에 이 데이터를 공유하는 데 동의하는 것입니다. 내 데이터에 대한 책임은 해당 개인 또는 단체에 있습니다."
           }
         },
         "nl" : {
@@ -35645,7 +35645,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ao tocar em Continuar, você concorda em compartilhar isto com quem fez esta solicitação, que é responsável pelos seus dados."
+            "value" : "Ao tocar em Continuar, você concorda em compartilhar estes dados com quem fez esta solicitação. Quem fez a solicitação é responsável pelos seus dados."
           }
         },
         "ru" : {
@@ -35669,13 +35669,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点“继续”，即表示你同意将这些内容共享给发出此请求的人，由对方对你的数据负责。"
+            "value" : "轻点“继续”，即表示你同意与发起此请求的一方共享这些内容。对方对你的数据负责。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下「繼續」，即表示你同意將這些資料分享給提出此請求的人。對方對你的資料負責。"
+            "value" : "點一下「繼續」，即表示你同意將這些資料分享給提出此請求的個人或機構。對方對你的資料負責。"
           }
         }
       }
@@ -37402,7 +37402,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird deinem Apple Account berechnet. Verlängert sich für %@ pro Monat, wenn nicht mindestens 24 Stunden vor Ablauf des Zeitraums gekündigt wird. Verwalten oder kündigen kannst du im App Store."
+            "value" : "Wird deinem Apple Account berechnet. Das Abo verlängert sich für %@ pro Monat, wenn du es nicht mindestens 24 Stunden vor Ablauf des Zeitraums kündigst. Du kannst dein Abo im App Store verwalten oder kündigen."
           }
         },
         "es" : {
@@ -37444,7 +37444,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In rekening gebracht via je Apple Account. Wordt verlengd voor %@ per maand, tenzij je minstens 24 uur voor het einde van de periode opzegt. Beheer of zeg op in de App Store."
+            "value" : "In rekening gebracht via je Apple Account. Wordt verlengd voor %@ per maand, tenzij je minstens 24 uur voor het einde van de periode opzegt. Beheer je abonnement in de App Store of zeg het daar op."
           }
         },
         "pl" : {
@@ -37502,7 +37502,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird deinem Apple Account berechnet. Verlängert sich für %@ pro Jahr, wenn nicht mindestens 24 Stunden vor Ablauf des Zeitraums gekündigt wird. Verwalten oder kündigen kannst du im App Store."
+            "value" : "Wird deinem Apple Account berechnet. Das Abo verlängert sich für %@ pro Jahr, wenn du es nicht mindestens 24 Stunden vor Ablauf des Zeitraums kündigst. Du kannst dein Abo im App Store verwalten oder kündigen."
           }
         },
         "es" : {
@@ -37544,7 +37544,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In rekening gebracht via je Apple Account. Wordt verlengd voor %@ per jaar, tenzij je minstens 24 uur voor het einde van de periode opzegt. Beheer of zeg op in de App Store."
+            "value" : "In rekening gebracht via je Apple Account. Wordt verlengd voor %@ per jaar, tenzij je minstens 24 uur voor het einde van de periode opzegt. Beheer je abonnement in de App Store of zeg het daar op."
           }
         },
         "pl" : {
@@ -39526,7 +39526,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez où PulsHealth conserve une copie toujours à jour de vos données de santé. Vous pourrez changer plus tard."
+            "value" : "Choisissez où PulsHealth conserve une copie de vos données de santé mise à jour en continu. Vous pourrez modifier ce choix plus tard."
           }
         },
         "he" : {
@@ -39544,7 +39544,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ヘルスケアデータの最新のコピーをPulsHealthがどこに保存するかを選んでください。あとで変更できます。"
+            "value" : "PulsHealthがヘルスケアデータのコピーを保存し、随時更新する場所を選んでください。保存先はあとで変更できます。"
           }
         },
         "ko" : {
@@ -39586,7 +39586,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть, де PulsHealth зберігатиме актуальну копію ваших даних Здоровʼя. Це можна змінити пізніше."
+            "value" : "Виберіть, де PulsHealth зберігатиме постійно оновлювану копію ваших даних із програми «Здоровʼя». Ви зможете змінити це пізніше."
           }
         },
         "zh-Hans" : {
@@ -39598,7 +39598,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇 PulsHealth 要將你的健康資料即時副本存放在哪裡。你可以稍後更改。"
+            "value" : "選擇 PulsHealth 要在哪裡儲存持續更新的健康資料副本。你可以稍後更改儲存位置。"
           }
         }
       }
@@ -41111,37 +41111,37 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقارن كل شهر على هذا الـ iPhone بما في خادمك، ويرسل كل ما هو ناقص، ويزيل ما لم يعد موجودًا في تطبيق صحتي."
+            "value" : "يقارن بيانات كل شهر على هذا الـ iPhone ببيانات الشهر نفسه على خادمك، ويرسل البيانات الناقصة، ويزيل ما لم يعد موجودًا في تطبيق صحتي."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vergleicht jeden Monat auf diesem iPhone mit deinem Server, sendet alles, was fehlt, und entfernt, was in Health nicht mehr vorhanden ist."
+            "value" : "Vergleicht für jeden Monat die Daten auf diesem iPhone mit denen auf deinem Server, sendet fehlende Daten und entfernt, was in Health nicht mehr vorhanden ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compara cada mes de este iPhone con tu servidor, envía lo que falte y elimina del servidor lo que Salud ya no tiene."
+            "value" : "Compara los datos de este iPhone con los de tu servidor mes a mes, envía los que faltan y elimina del servidor los que ya no están en Salud."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compare chaque mois sur cet iPhone avec votre serveur, envoie ce qui manque et supprime ce que Santé n’a plus."
+            "value" : "Compare, pour chaque mois, les données de cet iPhone à celles de votre serveur, envoie les données manquantes et supprime celles qui ne figurent plus dans Santé."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "משווה כל חודש ב-iPhone הזה עם השרת שלך, שולח את מה שחסר ומסיר את מה שכבר לא קיים ב״בריאות״."
+            "value" : "משווה את הנתונים ב-iPhone הזה לנתונים בשרת שלך עבור כל חודש, שולח את הנתונים החסרים ומסיר את מה שכבר לא קיים ב״בריאות״."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confronta ogni mese su questo iPhone con il tuo server, invia ciò che manca e rimuove ciò che Salute non ha più."
+            "value" : "Per ogni mese, confronta i dati su questo iPhone con quelli sul tuo server, invia i dati mancanti e rimuove quelli che non sono più presenti in Salute."
           }
         },
         "ja" : {
@@ -41159,37 +41159,37 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vergelijkt elke maand op deze iPhone met je server, verstuurt wat ontbreekt en verwijdert wat Gezondheid niet meer heeft."
+            "value" : "Vergelijkt voor elke maand de gegevens op deze iPhone met die op je server, verstuurt ontbrekende gegevens en verwijdert gegevens die niet meer in Gezondheid staan."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porównuje każdy miesiąc na tym iPhonie z Twoim serwerem, wysyła to, czego brakuje, i usuwa to, czego aplikacja Zdrowie już nie ma."
+            "value" : "Porównuje dane z każdego miesiąca na tym iPhonie z danymi na Twoim serwerze, wysyła brakujące dane i usuwa te, których nie ma już w aplikacji Zdrowie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compara cada mês neste iPhone com o seu servidor, envia o que falta e remove o que o app Saúde não tem mais."
+            "value" : "Compara, mês a mês, os dados deste iPhone com os do seu servidor, envia o que falta e remove o que já não consta no app Saúde."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сравнивает каждый месяц на этом iPhone с Вашим сервером, отправляет недостающее и удаляет то, чего больше нет в приложении «Здоровье»."
+            "value" : "Сравнивает данные на этом iPhone с данными на Вашем сервере за каждый месяц, отправляет недостающие данные и удаляет те, которых больше нет в приложении «Здоровье»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu iPhone’daki her ayı sunucunuzla karşılaştırır, eksik olanları gönderir ve Sağlık’ta artık bulunmayanları kaldırır."
+            "value" : "Her ay için bu iPhone’daki verileri sunucunuzdaki verilerle karşılaştırır, eksik verileri gönderir ve artık Sağlık uygulamasında bulunmayan verileri kaldırır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Порівнює кожен місяць на цьому iPhone з вашим сервером, надсилає те, чого бракує, і видаляє те, чого в Здоровʼї вже немає."
+            "value" : "Порівнює дані на цьому iPhone з даними на вашому сервері за кожен місяць, надсилає відсутні дані й видаляє ті, яких більше немає в програмі «Здоровʼя»."
           }
         },
         "zh-Hans" : {
@@ -41201,7 +41201,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "逐月比較這部 iPhone 與你的伺服器，傳送缺少的資料，並移除「健康」中已不存在的資料。"
+            "value" : "逐月比較這部 iPhone 和你伺服器上的資料，傳送缺少的資料，並移除「健康」中已不存在的資料。"
           }
         }
       }
@@ -44121,7 +44121,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النسخ التي نزّلوها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+            "value" : "للمستلم أن يحتفظ بالنسخ التي نزّلها أو يحذفها."
           }
         },
         "de" : {
@@ -44139,7 +44139,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les copies téléchargées par le destinataire lui appartiennent : il peut les garder ou les supprimer."
+            "value" : "Le destinataire peut conserver ou supprimer les copies qu’il a téléchargées."
           }
         },
         "he" : {
@@ -44169,19 +44169,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gedownloade kopieën zijn van de ontvanger, die ze zelf kan bewaren of verwijderen."
+            "value" : "De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pobrane kopie należą do odbiorcy, który może je zachować lub usunąć."
+            "value" : "Odbiorca może zachować lub usunąć pobrane kopie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As cópias baixadas pertencem a quem as baixou, que pode mantê-las ou apagá-las."
+            "value" : "O destinatário pode manter ou apagar as cópias que baixou."
           }
         },
         "ru" : {
@@ -60690,7 +60690,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis synchroniseren omvat 5 types en de laatste 30 dagen. Pro ontgrendelt meer types en eerdere geschiedenis."
+            "value" : "Met gratis synchronisatie kun je 5 types over de laatste 30 dagen synchroniseren. Met Pro kun je meer types en oudere gegevens synchroniseren."
           }
         },
         "pl" : {
@@ -60714,7 +60714,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz eşzamanlama 5 türü ve en son 30 günü kapsar. Pro, daha fazla türün ve daha eski geçmişin kilidini açar."
+            "value" : "Ücretsiz eşzamanlama 5 türü ve en son 30 günü kapsar. Pro, daha fazla türün ve daha eski verilerin kilidini açar."
           }
         },
         "uk" : {
@@ -63687,7 +63687,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Імовірно, доступ до Здоровʼя вимкнено. Apple не дає програмам це перевірити."
+            "value" : "Імовірно, доступ до даних програми «Здоровʼя» вимкнено. Apple не дозволяє програмам це перевіряти."
           }
         },
         "zh-Hans" : {
@@ -66418,7 +66418,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أوافق على الانضمام"
+            "value" : "أوافق على المشاركة"
           }
         },
         "de" : {
@@ -70953,7 +70953,105 @@
       }
     },
     "Language" : {
-      "comment" : "The language the app is shown in"
+      "comment" : "The language the app is shown in",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שפה"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言"
+          }
+        }
+      }
     },
     "Laps and segments" : {
       "localizations" : {
@@ -73954,7 +74052,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonar"
+            "value" : "Dejar de compartir"
           }
         },
         "fr" : {
@@ -73990,7 +74088,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlaat"
+            "value" : "Stop met delen"
           }
         },
         "pl" : {
@@ -74054,7 +74152,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Abandonar %@?"
+            "value" : "¿Dejar de compartir con %@?"
           }
         },
         "fr" : {
@@ -74090,7 +74188,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ verlaten?"
+            "value" : "Stoppen met delen met %@?"
           }
         },
         "pl" : {
@@ -79025,7 +79123,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko lub email"
+            "value" : "Imię i nazwisko lub adres e-mail"
           }
         },
         "pt-BR" : {
@@ -81883,7 +81981,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم تُحدد مدة للاحتفاظ بما ترسله. يخزّنه PulsHealth إلى أن يحذفه مستلموه بناءً على طلبك، أو يحذف أي منكما حسابه. النسخ التي ينزّلونها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+            "value" : "لم تُحدّد مدة للاحتفاظ بما ترسله. يحتفظ PulsHealth بما ترسله إلى أن يحذفه المستلم بناءً على طلبك أو يحذف أحدكما حسابه. للمستلم أن يحتفظ بالنسخ التي ينزّلها أو يحذفها."
           }
         },
         "de" : {
@@ -81901,7 +81999,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune durée n’est fixée pour la conservation de ce que vous envoyez. PulsHealth le stocke jusqu’à ce que le destinataire le supprime à votre demande, ou que l’un de vous supprime son compte. Les copies téléchargées par le destinataire lui appartiennent : il peut les garder ou les supprimer."
+            "value" : "Aucune durée de conservation n’est définie pour les données que vous envoyez. PulsHealth les conserve jusqu’à ce que le destinataire les supprime à votre demande ou que l’un de vous supprime son compte. Le destinataire peut conserver ou supprimer les copies qu’il télécharge."
           }
         },
         "he" : {
@@ -81913,7 +82011,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è indicato per quanto tempo verrà conservato ciò che invii. PulsHealth lo conserva finché chi lo riceve non lo elimina su tua richiesta, o finché tu o chi lo riceve non elimina il proprio account. Chi scarica delle copie può decidere se conservarle o eliminarle."
+            "value" : "Non è stato stabilito un periodo di conservazione per i dati che invii. PulsHealth li conserva finché il destinatario non li elimina su tua richiesta o finché uno dei due non elimina il proprio account. Il destinatario può decidere se conservare o eliminare le copie che scarica."
           }
         },
         "ja" : {
@@ -81931,19 +82029,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is geen termijn ingesteld voor het bewaren van wat je verstuurt. PulsHealth bewaart het totdat de ontvanger het op jouw verzoek verwijdert, of totdat een van jullie het eigen account verwijdert. Gedownloade kopieën zijn van de ontvanger, die ze zelf kan bewaren of verwijderen."
+            "value" : "Er is geen termijn ingesteld voor het bewaren van wat je verstuurt. PulsHealth bewaart het totdat de ontvanger het op jouw verzoek verwijdert, of totdat een van jullie het eigen account verwijdert. De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie ustalono, jak długo wysłane przez Ciebie dane będą przechowywane. PulsHealth przechowuje je, dopóki odbiorca nie usunie ich na Twoją prośbę albo dopóki jedno z Was nie usunie swojego konta. Pobrane kopie należą do odbiorcy, który może je zachować lub usunąć."
+            "value" : "Nie ustalono, jak długo wysłane przez Ciebie dane będą przechowywane. PulsHealth przechowuje je, dopóki odbiorca nie usunie ich na Twoją prośbę albo dopóki jedno z Was nie usunie swojego konta. Odbiorca może zachować lub usunąć pobrane kopie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há um prazo definido para guardar o que você envia. O PulsHealth guarda esses dados até que quem os recebe os apague a pedido seu, ou até que um de vocês apague a própria conta. As cópias baixadas pertencem a quem as baixou, que pode mantê-las ou apagá-las."
+            "value" : "Não há prazo definido para a conservação dos dados que você envia. O PulsHealth guarda esses dados até que o destinatário os apague a pedido seu ou até que um de vocês apague a própria conta. O destinatário pode manter ou apagar as cópias que baixar."
           }
         },
         "ru" : {
@@ -84968,7 +85066,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "더 이상 아무것도 전송되지 않습니다. PulsHealth에서는 각 측정값을 도착한 지 %lld일 후에 삭제합니다."
+                  "value" : "더 이상 아무것도 전송되지 않습니다. PulsHealth는 각 측정값을 받은 날로부터 %lld일 후에 삭제합니다."
                 }
               }
             }
@@ -85124,7 +85222,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "不会再发送任何内容。每个读数在到达 %lld 天后，PulsHealth 会将其删除。"
+                  "value" : "不会再发送任何内容。PulsHealth 会在收到每个读数 %lld 天后将其删除。"
                 }
               }
             }
@@ -85173,7 +85271,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שום דבר נוסף לא יישלח. מה שכבר שלחת נשאר אצל PulsHealth עד שמחיקתו תתבקש על ידך."
+            "value" : "שום דבר נוסף לא יישלח. מה שכבר שלחת יישאר אצל PulsHealth עד לקבלת בקשת מחיקה ממך."
           }
         },
         "it" : {
@@ -88152,7 +88250,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "רכישה חד-פעמית. כל תכונות אפליקציית PulsHealth, הנוכחיות והעתידיות, כלולות. שרת PulsHealth, אירוח ושירותים אחרים הם בנפרד. אם כבר יש לך מינוי, יש לנהל אותו בחשבון Apple שלך כדי להפסיק את חידושו."
+            "value" : "רכישה חד-פעמית. כל תכונות אפליקציית PulsHealth, הנוכחיות והעתידיות, כלולות. שרת PulsHealth, שירותי אירוח ושירותים אחרים אינם כלולים ברכישה. אם רכשת מינוי בעבר, יש לנהל אותו בחשבון Apple שלך כדי להפסיק את חידושו."
           }
         },
         "it" : {
@@ -89798,7 +89896,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional. Seu presente continua sem uma compra. Ao comprar, o acesso pago começa imediatamente; o presente não adia a cobrança da assinatura."
+            "value" : "Opcional. Seu presente continua válido mesmo que você não compre nada. Se você fizer a compra, o acesso pago começará imediatamente. O presente não adia a cobrança da assinatura."
           }
         },
         "ru" : {
@@ -89828,7 +89926,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選購。即使不購買，你的贈禮仍會繼續有效。購買後會立即開始付費使用權；贈禮不會延後訂閱的計費。"
+            "value" : "是否購買由你決定。即使不購買，你的贈禮仍會繼續有效。購買後，付費使用權會立即生效，贈禮不會延後訂閱的計費時間。"
           }
         }
       }
@@ -94450,13 +94548,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro comprend toutes les fonctionnalités actuelles et futures de l’app PulsHealth. Le serveur PulsHealth, l’hébergement et les autres services sont à part. Les autorisations d’Apple Santé déterminent les données que vous pouvez lire."
+            "value" : "Pro comprend toutes les fonctionnalités actuelles et futures de l’app PulsHealth. Le serveur PulsHealth, l’hébergement et les autres services sont distincts. Les autorisations accordées dans Apple Santé déterminent les données que vous pouvez lire."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‏Pro כולל את כל תכונות אפליקציית PulsHealth, הנוכחיות והעתידיות. שרת PulsHealth, אירוח ושירותים אחרים הם בנפרד. ההרשאות של ״בריאות״ של Apple קובעות אילו נתונים ניתנים לקריאה."
+            "value" : "‏Pro כולל את כל התכונות הנוכחיות והעתידיות של אפליקציית PulsHealth. שרת PulsHealth, שירותי אירוח ושירותים אחרים אינם כלולים ב-Pro. ההרשאות ב״בריאות״ של Apple קובעות אילו נתונים אפשר לקרוא."
           }
         },
         "it" : {
@@ -94468,13 +94566,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proには、現在と今後のPulsHealthアプリの全機能が含まれます。PulsHealthサーバー、ホスティング、その他のサービスは別です。読み取れるデータは、Appleヘルスケアのアクセス許可によって決まります。"
+            "value" : "Proには、現在と今後のPulsHealthアプリの全機能が含まれます。PulsHealthサーバー、ホスティング、その他のサービスは別です。読み取れるデータは、Appleヘルスケアでのアクセス許可によって決まります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro에는 현재와 향후의 모든 PulsHealth 앱 기능이 포함됩니다. PulsHealth 서버, 호스팅 및 기타 서비스는 별도입니다. 읽을 수 있는 데이터는 Apple 건강 권한에 따라 결정됩니다."
+            "value" : "Pro에는 현재와 향후의 모든 PulsHealth 앱 기능이 포함됩니다. PulsHealth 서버, 호스팅 및 기타 서비스는 별도입니다. 읽을 수 있는 데이터는 Apple 건강에서 허용한 접근 권한에 따라 결정됩니다."
           }
         },
         "nl" : {
@@ -94498,7 +94596,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro включает все текущие и будущие функции приложения PulsHealth. Сервер PulsHealth, хостинг и другие услуги в Pro не входят. Какие данные Вы можете читать, определяют разрешения Apple Здоровья."
+            "value" : "Pro включает все текущие и будущие функции приложения PulsHealth. Сервер PulsHealth, хостинг и другие услуги в Pro не входят. Разрешения в Apple Здоровье определяют, какие данные Вы можете читать."
           }
         },
         "tr" : {
@@ -94510,19 +94608,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro містить усі поточні й майбутні функції програми PulsHealth. Сервер PulsHealth, хостинг та інші послуги — окремо. Які дані можна читати, визначають дозволи Apple Здоровʼя."
+            "value" : "Pro містить усі поточні й майбутні функції програми PulsHealth. Сервер PulsHealth, хостинг та інші послуги — окремо. Дозволи в Apple Здоровʼя визначають, які дані можна читати."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro 包含 PulsHealth App 当前和未来的所有功能。不包含 PulsHealth 服务器、托管及其他服务。你可以读取哪些数据，取决于 Apple 健康的权限。"
+            "value" : "Pro 包含 PulsHealth App 当前和未来的所有功能。不包含 PulsHealth 服务器、托管及其他服务。你可以读取哪些数据，取决于你在 Apple 健康中授予的权限。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro 包含目前和未來所有的 PulsHealth App 功能。不包含 PulsHealth 伺服器、代管和其他服務。你可以讀取哪些資料，取決於 Apple「健康」權限。"
+            "value" : "Pro 包含目前和未來所有的 PulsHealth App 功能。不包含 PulsHealth 伺服器、代管和其他服務。你可以讀取哪些資料，取決於你在 Apple「健康」中授予的權限。"
           }
         }
       }
@@ -95836,37 +95934,37 @@
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld يوم بعد وصولها. النسخ التي ينزّلونها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld يوم بعد وصولها. للمستلم أن يحتفظ بالنسخ التي ينزّلها أو يحذفها."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة يوم واحد بعد وصولها. النسخ التي ينزّلونها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة يوم واحد بعد وصولها. للمستلم أن يحتفظ بالنسخ التي ينزّلها أو يحذفها."
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة يومين بعد وصولها. النسخ التي ينزّلونها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة يومين بعد وصولها. للمستلم أن يحتفظ بالنسخ التي ينزّلها أو يحذفها."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld أيام بعد وصولها. النسخ التي ينزّلونها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld أيام بعد وصولها. للمستلم أن يحتفظ بالنسخ التي ينزّلها أو يحذفها."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld يومًا بعد وصولها. النسخ التي ينزّلونها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld يومًا بعد وصولها. للمستلم أن يحتفظ بالنسخ التي ينزّلها أو يحذفها."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld يوم بعد وصولها. النسخ التي ينزّلونها ملك لهم، ولهم الاحتفاظ بها أو حذفها."
+                  "value" : "يحتفظ PulsHealth بكل قراءة لمدة %lld يوم بعد وصولها. للمستلم أن يحتفظ بالنسخ التي ينزّلها أو يحذفها."
                 }
               }
             }
@@ -95932,13 +96030,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth conserve chaque mesure pendant %lld jour après son arrivée. Les copies téléchargées par le destinataire lui appartiennent : il peut les garder ou les supprimer."
+                  "value" : "PulsHealth conserve chaque mesure pendant %lld jour après sa réception. Le destinataire peut conserver ou supprimer les copies qu’il télécharge."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth conserve chaque mesure pendant %lld jours après son arrivée. Les copies téléchargées par le destinataire lui appartiennent : il peut les garder ou les supprimer."
+                  "value" : "PulsHealth conserve chaque mesure pendant %lld jours après sa réception. Le destinataire peut conserver ou supprimer les copies qu’il télécharge."
                 }
               }
             }
@@ -96004,7 +96102,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth에서는 각 측정값을 도착한 후 %lld일 동안 보관합니다. 상대방이 다운로드한 사본의 보관이나 삭제는 상대방이 결정합니다."
+                  "value" : "PulsHealth는 각 측정값을 받은 후 %lld일 동안 보관합니다. 상대방이 다운로드한 사본의 보관이나 삭제는 상대방이 결정합니다."
                 }
               }
             }
@@ -96016,13 +96114,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth bewaart elke meting gedurende %lld dag na aankomst. Gedownloade kopieën zijn van de ontvanger, die ze zelf kan bewaren of verwijderen."
+                  "value" : "PulsHealth bewaart elke meting gedurende %lld dag na aankomst. De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth bewaart elke meting gedurende %lld dagen na aankomst. Gedownloade kopieën zijn van de ontvanger, die ze zelf kan bewaren of verwijderen."
+                  "value" : "PulsHealth bewaart elke meting gedurende %lld dagen na aankomst. De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
                 }
               }
             }
@@ -96034,25 +96132,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dzień od jego otrzymania. Pobrane kopie należą do odbiorcy, który może je zachować lub usunąć."
+                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dzień od jego otrzymania. Odbiorca może zachować lub usunąć pobrane kopie."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dni od jego otrzymania. Pobrane kopie należą do odbiorcy, który może je zachować lub usunąć."
+                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dni od jego otrzymania. Odbiorca może zachować lub usunąć pobrane kopie."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dni od jego otrzymania. Pobrane kopie należą do odbiorcy, który może je zachować lub usunąć."
+                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dni od jego otrzymania. Odbiorca może zachować lub usunąć pobrane kopie."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dnia od jego otrzymania. Pobrane kopie należą do odbiorcy, który może je zachować lub usunąć."
+                  "value" : "PulsHealth przechowuje każdy odczyt przez %lld dnia od jego otrzymania. Odbiorca może zachować lub usunąć pobrane kopie."
                 }
               }
             }
@@ -96064,13 +96162,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O PulsHealth guarda cada leitura por %lld dia após a chegada. As cópias baixadas pertencem a quem as baixou, que pode mantê-las ou apagá-las."
+                  "value" : "O PulsHealth guarda cada leitura por %lld dia após recebê-la. O destinatário pode manter ou apagar as cópias que baixar."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O PulsHealth guarda cada leitura por %lld dias após a chegada. As cópias baixadas pertencem a quem as baixou, que pode mantê-las ou apagá-las."
+                  "value" : "O PulsHealth guarda cada leitura por %lld dias após recebê-la. O destinatário pode manter ou apagar as cópias que baixar."
                 }
               }
             }
@@ -97442,7 +97540,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth przechowuje to, co wysyłasz, a %@ może to pobrać. Możesz zakończyć w dowolnej chwili."
+            "value" : "PulsHealth przechowuje to, co wysyłasz, a %@ może to pobrać. Możesz zakończyć udostępnianie w dowolnej chwili."
           }
         },
         "pt-BR" : {
@@ -97530,7 +97628,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보내는 데이터는 PulsHealth에서 저장하며, 이 요청을 만든 사람이 다운로드할 수 있습니다."
+            "value" : "보내는 데이터는 PulsHealth에서 저장하며, 이 요청을 보낸 개인이나 단체가 다운로드할 수 있습니다."
           }
         },
         "nl" : {
@@ -97572,13 +97670,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth 会存储你发送的内容，发出此请求的人可以下载这些内容。"
+            "value" : "PulsHealth 会存储你发送的内容，发起此请求的一方可以下载这些内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth 會儲存你傳送的內容，且提出此請求的人可以下載。"
+            "value" : "PulsHealth 會儲存你傳送的內容，且提出此請求的個人或機構可以下載。"
           }
         }
       }
@@ -97630,7 +97728,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보내는 데이터는 PulsHealth에서 저장하며, 이 요청을 만든 사람이 다운로드할 수 있습니다. 언제든지 중단할 수 있습니다."
+            "value" : "PulsHealth는 보내는 데이터를 저장하며, 이 요청을 보낸 개인이나 단체는 해당 데이터를 다운로드할 수 있습니다. 언제든지 공유를 중단할 수 있습니다."
           }
         },
         "nl" : {
@@ -97642,7 +97740,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth przechowuje to, co wysyłasz, a osoba lub organizacja, od której pochodzi ta prośba, może to pobrać. Możesz zakończyć w dowolnej chwili."
+            "value" : "PulsHealth przechowuje to, co wysyłasz, a osoba lub organizacja, od której pochodzi ta prośba, może to pobrać. Możesz zakończyć udostępnianie w dowolnej chwili."
           }
         },
         "pt-BR" : {
@@ -97672,13 +97770,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth 会存储你发送的内容，发出此请求的人可以下载这些内容。你可以随时停止。"
+            "value" : "PulsHealth 会存储你发送的内容，发起此请求的一方可以下载这些内容。你可以随时停止共享。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth 會儲存你傳送的內容，且提出此請求的人可以下載。你可以隨時停止。"
+            "value" : "PulsHealth 會儲存你傳送的內容，且提出此請求的個人或機構可以下載。你可以隨時停止。"
           }
         }
       }
@@ -97988,7 +98086,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم استلام عملية الشراء. استعِد المشتريات إذا لم يظهر الوصول بعد."
+            "value" : "تم استلام عملية الشراء. إذا لم يتفعّل الوصول بعد، فاستعِد المشتريات."
           }
         },
         "de" : {
@@ -98006,19 +98104,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Achat reçu. Restaurez les achats si l’accès n’est pas encore apparu."
+            "value" : "Achat reçu. Restaurez vos achats si votre accès n’est pas encore activé."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הרכישה התקבלה. אם הגישה עדיין לא הופיעה, יש לשחזר רכישות."
+            "value" : "הרכישה התקבלה. אם הגישה עדיין לא הופעלה, יש לשחזר רכישות."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acquisto ricevuto. Ripristina gli acquisti se l’accesso non è ancora comparso."
+            "value" : "Acquisto ricevuto. Ripristina gli acquisti se l’accesso non è ancora attivo."
           }
         },
         "ja" : {
@@ -98042,13 +98140,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakup odebrany. Jeśli dostęp jeszcze się nie pojawił, odtwórz zakupy."
+            "value" : "Otrzymano informację o zakupie. Jeśli nadal nie masz dostępu, odtwórz zakupy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compra recebida. Restaure as compras se o acesso ainda não tiver aparecido."
+            "value" : "Compra recebida. Restaure as compras se o acesso ainda não tiver sido liberado."
           }
         },
         "ru" : {
@@ -98060,7 +98158,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satın alma alındı. Erişim henüz görünmüyorsa satın alınanları geri yükleyin."
+            "value" : "Satın alma bilgisi alındı. Henüz erişiminiz yoksa satın alınanları geri yükleyin."
           }
         },
         "uk" : {
@@ -103759,7 +103857,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新の詳細は現在利用できません。このサブスクリプションの管理は、Apple Accountで確認してください。"
+            "value" : "現在、更新の詳細を確認できません。このサブスクリプションを管理するには、Apple Accountを確認してください。"
           }
         },
         "ko" : {
@@ -106531,13 +106629,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "راجع من يطلب وما يحتاج إليه، ثم شارك مرة واحدة أو بشكل مستمر."
+            "value" : "راجع هوية مقدّم الطلب والبيانات التي يحتاج إليها، ثم شاركها مرة واحدة أو بشكل مستمر."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieh dir an, wer fragt und was gebraucht wird, und teile dann einmalig oder fortlaufend."
+            "value" : "Prüfe, wer die Anfrage stellt und welche Daten benötigt werden. Teile deine Daten dann einmalig oder fortlaufend."
           }
         },
         "es" : {
@@ -106597,7 +106695,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Посмотрите, кто запрашивает данные и что нужно, затем поделитесь один раз или делитесь постоянно."
+            "value" : "Проверьте, кто запрашивает данные и какие именно. Затем поделитесь ими один раз или настройте постоянную передачу."
           }
         },
         "tr" : {
@@ -107531,7 +107629,105 @@
       }
     },
     "Same as iPhone" : {
-      "comment" : "Choice of language: the one the iPhone is set to"
+      "comment" : "Choice of language: the one the iPhone is set to",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثل iPhone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie auf dem iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual que el iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme l’iPhone"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמו ב‑iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come su iPhone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneと同じ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone과 동일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelfde als iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak jak na iPhonie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual ao iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как на iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ile aynı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як на iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 iPhone 相同"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與 iPhone 相同"
+          }
+        }
+      }
     },
     "Same as Sync" : {
       "localizations" : {
@@ -110015,7 +110211,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” verilerinin tümü başlangıç tarihinden itibaren yeniden gönderilsin mi? Zaten sunucunuzda olan günler güncellenir."
+            "value" : "“%@” verilerinin tümü başlangıç tarihinden itibaren yeniden gönderilsin mi? Sunucunuzda zaten kayıtlı olan günlere ait veriler güncellenir."
           }
         },
         "uk" : {
@@ -110027,13 +110223,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要从开始日期起重新发送所有“%@”数据吗？你的服务器上已有的日期会更新。"
+            "value" : "要从开始日期起重新发送所有“%@”数据吗？对于服务器上已有记录的日期，相应的数据将会更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要從開始日期起再次傳送所有「%@」資料嗎？你的伺服器上已有資料的日期會更新。"
+            "value" : "要從開始日期起再次傳送所有「%@」資料嗎？如果伺服器上已有某天的資料，就會更新當天的資料。"
           }
         }
       }
@@ -110115,7 +110311,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” verilerinin tümü başlangıç tarihinden itibaren yeniden gönderilsin mi? Sunucunuz zaten elinde olanları atlar."
+            "value" : "“%@” verilerinin tümü başlangıç tarihinden itibaren yeniden gönderilsin mi? Sunucunuz zaten kayıtlı olan verileri atlar."
           }
         },
         "uk" : {
@@ -112170,7 +112366,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eşzamanlanan her türü başlangıç tarihinden itibaren yeniden gönderir. Sunucunuz zaten elinde olanları atlar."
+            "value" : "Eşzamanlanan her türü başlangıç tarihinden itibaren yeniden gönderir. Sunucunuz zaten kayıtlı olan verileri atlar."
           }
         },
         "uk" : {
@@ -112188,7 +112384,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從開始日期起，再次傳送每種已同步的類型。你的伺服器會略過已有的資料。"
+            "value" : "從開始日期起，重新傳送所有已同步類型的資料。你的伺服器會略過已有的資料。"
           }
         }
       }
@@ -113253,49 +113449,49 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم الإرسال. لا تشمل البيانات التي لم تسمح بها في تطبيق صحتي."
+            "value" : "تم الإرسال. لم تُضمَّن البيانات التي لم تسمح بالوصول إليها في تطبيق صحتي."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gesendet. Daten, die du in Apple Health nicht erlaubt hast, sind nicht enthalten."
+            "value" : "Gesendet. Daten, für die du in Apple Health keinen Zugriff erlaubt hast, sind nicht enthalten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviado. Los datos que no has permitido en la app Salud no se incluyen."
+            "value" : "Enviado. No se incluyen los datos a los que no has permitido el acceso en la app Salud."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyé. Les données que vous n’avez pas autorisées dans Apple Santé ne sont pas incluses."
+            "value" : "Envoyé. Les données auxquelles vous n’avez pas autorisé l’accès dans Apple Santé ne sont pas incluses."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "נשלח. נתונים שלא אישרת ב״בריאות״ של Apple אינם כלולים."
+            "value" : "נשלח. נתונים שלא אישרת גישה אליהם ב״בריאות״ של Apple לא נכללו."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invio completato. I dati che non hai consentito in Apple Salute non sono inclusi."
+            "value" : "Invio completato. Sono esclusi i dati per i quali non hai consentito l’accesso in Apple Salute."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "送信しました。Appleヘルスケアで許可していないデータは含まれていません。"
+            "value" : "送信しました。Appleヘルスケアで読み取りを許可していないデータは含まれていません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전송되었습니다. Apple 건강에서 허용하지 않은 데이터는 포함되지 않습니다."
+            "value" : "전송되었습니다. Apple 건강에서 접근을 허용하지 않은 데이터는 포함되지 않습니다."
           }
         },
         "nl" : {
@@ -113307,13 +113503,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysłano. Nie obejmuje danych, na które nie zezwolono w aplikacji Zdrowie."
+            "value" : "Wysłano. Pominięto dane, do których nie przyznano dostępu w aplikacji Zdrowie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviado. Os dados que você não permitiu no app Saúde não estão incluídos."
+            "value" : "Enviado. Os dados aos quais você não autorizou o acesso no app Saúde não foram incluídos."
           }
         },
         "ru" : {
@@ -113325,7 +113521,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gönderildi. Apple Sağlık’ta izin vermediğiniz veriler dahil değildir."
+            "value" : "Gönderildi. Apple Sağlık’ta erişim izni vermediğiniz veriler dahil edilmedi."
           }
         },
         "uk" : {
@@ -113343,7 +113539,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已傳送。不包含你未在 Apple「健康」中允許的資料。"
+            "value" : "已傳送。你未在 Apple「健康」中允許取用的資料不包含在內。"
           }
         }
       }
@@ -115257,7 +115453,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل تريد مشاركة بياناتك مع هذه الدراسة؟"
+            "value" : "هل تريد مشاركة بياناتك مع فريق هذه الدراسة؟"
           }
         },
         "de" : {
@@ -115281,7 +115477,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לשתף את הנתונים שלך עם המחקר הזה?"
+            "value" : "לשתף את הנתונים שלך עם צוות המחקר הזה?"
           }
         },
         "it" : {
@@ -115293,7 +115489,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この研究とデータを共有しますか？"
+            "value" : "この研究のためにデータを共有しますか？"
           }
         },
         "ko" : {
@@ -115323,7 +115519,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поделиться своими данными с этим исследованием?"
+            "value" : "Поделиться своими данными в рамках этого исследования?"
           }
         },
         "tr" : {
@@ -115335,19 +115531,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поділитися даними із цим дослідженням?"
+            "value" : "Поділитися даними в межах цього дослідження?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要与此研究共享你的数据吗？"
+            "value" : "要与此研究项目共享你的数据吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要與此研究分享你的資料嗎？"
+            "value" : "要將你的資料分享給這項研究的團隊嗎？"
           }
         }
       }
@@ -126058,7 +126254,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bedankt dat je er vroeg bij was als gebruiker van PulsHealth. Geniet van 30 dagen Pro, van ons cadeau. Geen abonnement nodig."
+            "value" : "Bedankt dat je er vroeg bij was als gebruiker van PulsHealth. Je krijgt van ons 30 dagen Pro cadeau. Geen abonnement nodig."
           }
         },
         "pl" : {
@@ -128343,7 +128539,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na serwerze PulsHealth nie ma teraz miejsc. Utwórz konto, aby dołączyć do listy oczekujących, a gdy zwolni się miejsce, wyślemy Ci email."
+            "value" : "Na serwerze PulsHealth nie ma teraz miejsc. Utwórz konto, aby dołączyć do listy oczekujących, a gdy zwolni się miejsce, wyślemy Ci e-mail."
           }
         },
         "pt-BR" : {
@@ -130301,7 +130497,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die andere Seite sieht einen Code für dich. Dein Name, deine E-Mail-Adresse und die Namen deiner Apps und Geräte werden ihr nicht gesendet."
+            "value" : "Die andere Seite sieht einen dir zugeordneten Code. Dein Name, deine E-Mail-Adresse und die Namen deiner Apps und Geräte werden ihr nicht gesendet."
           }
         },
         "es" : {
@@ -130319,7 +130515,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הצד השני רואה קוד במקום הפרטים שלך. השם והדוא״ל שלך ושמות האפליקציות והמכשירים שלך אינם נשלחים אליו."
+            "value" : "הצד השני רואה קוד שמייצג אותך. השם שלך, כתובת הדוא״ל שלך ושמות האפליקציות והמכשירים שלך אינם נשלחים אליו."
           }
         },
         "it" : {
@@ -130343,31 +130539,31 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zij zien een code voor jou. Je naam, je e-mailadres en de namen van je apps en apparaten worden niet naar hen verstuurd."
+            "value" : "Zij zien een code die aan jou is gekoppeld. Je naam, je e-mailadres en de namen van je apps en apparaten worden niet naar hen verstuurd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odbiorca widzi przypisany Ci kod. Twoje imię i nazwisko, email oraz nazwy Twoich aplikacji i urządzeń nie są do niego wysyłane."
+            "value" : "Odbiorca widzi przypisany Ci kod. Twoje imię i nazwisko, adres e-mail oraz nazwy Twoich aplikacji i urządzeń nie są do niego wysyłane."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quem recebe vê um código no lugar da sua identidade. Seu nome, seu e-mail e os nomes dos seus apps e dispositivos não são enviados a quem recebe."
+            "value" : "O destinatário vê um código associado a você. Seu nome, seu e-mail e os nomes dos seus apps e dispositivos não são enviados ao destinatário."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Они видят Ваш код. Ваше имя, эл. почта и названия Ваших приложений и устройств им не отправляются."
+            "value" : "Получатель видит присвоенный Вам код. Ваше имя, адрес электронной почты и названия Ваших приложений и устройств ему не отправляются."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sizin için bir kod görürler. Adınız, e-postanız ve uygulamalarınızla aygıtlarınızın adları onlara gönderilmez."
+            "value" : "Karşı taraf size atanmış bir kod görür. Adınız, e-posta adresiniz ve kullandığınız uygulama ve aygıtların adları karşı tarafa gönderilmez."
           }
         },
         "uk" : {
@@ -130379,13 +130575,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对方会看到一个代表你的代码。你的姓名、电子邮件，以及你的 App 和设备的名称不会发送给对方。"
+            "value" : "对方会看到一个代表你的代码。你的姓名、电子邮件地址以及你的 App 和设备的名称都不会发送给对方。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對方看到的你是一組代碼。你的姓名、電子郵件，以及你的 App 和裝置名稱都不會傳送給對方。"
+            "value" : "對方會看到一組代表你的代碼。你的姓名、電子郵件地址，以及你使用的 App 和裝置的名稱都不會傳送給對方。"
           }
         }
       }
@@ -130426,7 +130622,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi riceve i tuoi dati lo vede accanto a essi. Non ti serve un account."
+            "value" : "Il destinatario vede questa informazione accanto ai tuoi dati. Non ti serve un account."
           }
         },
         "ja" : {
@@ -131227,7 +131423,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo iPhone non è ancora collegato. Accedi e tocca “Connect this iPhone” per tornare a PulsHealth."
+            "value" : "Questo iPhone non è ancora connesso. Accedi e tocca “Connect this iPhone” per tornare a PulsHealth."
           }
         },
         "ja" : {
@@ -131487,7 +131683,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個檔案已從你的 iPhone 刪除。你儲存或傳送的副本會保留。"
+            "value" : "這個檔案會從你的 iPhone 刪除。你已儲存或傳送的副本會保留。"
           }
         }
       }
@@ -131645,7 +131841,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit verzoek bevat geschiedenis die buiten je abonnement valt. Upgrade naar Pro voordat je meedoet."
+            "value" : "Dit verzoek bevat oudere gegevens die buiten je abonnement vallen. Upgrade naar Pro voordat je meedoet."
           }
         },
         "pl" : {
@@ -140381,7 +140577,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في انتظار موافقة %@ عليك"
+            "value" : "في انتظار موافقة %@ على مشاركتك"
           }
         },
         "de" : {
@@ -140447,7 +140643,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ожидается одобрение. Решает %@"
+            "value" : "Ожидается одобрение Вашего участия (%@)"
           }
         },
         "tr" : {
@@ -140459,19 +140655,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очікується, доки вас схвалить %@"
+            "value" : "Очікується схвалення вашої участі (%@)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在等待“%@”批准你"
+            "value" : "正在等待“%@”批准你参与"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在等待 %@ 核准你"
+            "value" : "正在等待 %@ 核准你的參與申請"
           }
         }
       }
@@ -142339,7 +142535,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakres Twojej zgody"
+            "value" : "Zakres udzielonej zgody"
           }
         },
         "pt-BR" : {
@@ -142499,7 +142695,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando abandones"
+            "value" : "Cuando dejes de compartir"
           }
         },
         "fr" : {
@@ -142535,7 +142731,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wanneer je weggaat"
+            "value" : "Wanneer je stopt met delen"
           }
         },
         "pl" : {
@@ -143451,7 +143647,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair"
+            "value" : "Deixar de participar"
           }
         },
         "ru" : {
@@ -143545,13 +143741,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zanim usuniesz to połączenie, wycofaj się i dokończ oczekujące prośby o usunięcie danych."
+            "value" : "Zanim usuniesz to połączenie, wycofaj się z udziału i dopilnuj, aby wszystkie oczekujące prośby o usunięcie danych zostały rozpatrzone."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saia do compartilhamento e resolva as solicitações de exclusão pendentes antes de remover esta conexão."
+            "value" : "Deixe de participar e resolva as solicitações de exclusão pendentes antes de remover esta conexão."
           }
         },
         "ru" : {
@@ -143592,7 +143788,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل تريد الانسحاب من %@؟"
+            "value" : "هل تريد الانسحاب من طلب المشاركة المقدّم من %@؟"
           }
         },
         "de" : {
@@ -143628,13 +143824,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@への参加を撤回しますか？"
+            "value" : "%@からのリクエストへの参加を撤回しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 참여를 철회하겠습니까?"
+            "value" : "%@ 측의 요청에 대한 참여를 철회하겠습니까?"
           }
         },
         "nl" : {
@@ -143652,7 +143848,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair do compartilhamento com %@?"
+            "value" : "Deixar de participar da solicitação de %@?"
           }
         },
         "ru" : {
@@ -143753,7 +143949,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair desta solicitação?"
+            "value" : "Deixar de participar desta solicitação?"
           }
         },
         "ru" : {
@@ -143854,7 +144050,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você saiu"
+            "value" : "Você não participa mais"
           }
         },
         "ru" : {
@@ -145522,7 +145718,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonaste"
+            "value" : "Dejaste de compartir"
           }
         },
         "fr" : {
@@ -146352,7 +146548,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무료 제공 Pro 이용은 자동으로 종료됩니다. 이후 자동으로 청구되지 않습니다."
+            "value" : "무료 이용 기간은 자동으로 종료됩니다. 이후 자동으로 요금이 청구되지 않습니다."
           }
         },
         "nl" : {
@@ -146400,7 +146596,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的贈送使用權會自動結束。之後不會自動扣款。"
+            "value" : "你獲贈的使用權會自動到期。之後不會自動扣款。"
           }
         }
       }
@@ -146470,7 +146666,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu presente do Pro de cortesia está ativo. Nenhuma compra ativa do Pro foi encontrada para esta Conta Apple."
+            "value" : "Seu acesso de cortesia ao Pro está ativo. Nenhuma compra ativa do Pro foi encontrada para esta Conta Apple."
           }
         },
         "ru" : {
@@ -146500,7 +146696,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你獲贈的 Pro 使用中。找不到此 Apple 帳號的有效 Pro 購買項目。"
+            "value" : "你獲贈的 Pro 使用權已生效。找不到此 Apple 帳號的有效 Pro 購買項目。"
           }
         }
       }
@@ -147183,7 +147379,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hediyeniz otomatik olarak sona erer ve Ücretsiz plana döner. Otomatik ücret alınmaz."
+            "value" : "Hediyeniz otomatik olarak sona erer ve Ücretsiz plana dönersiniz. Otomatik ücret alınmaz."
           }
         },
         "uk" : {

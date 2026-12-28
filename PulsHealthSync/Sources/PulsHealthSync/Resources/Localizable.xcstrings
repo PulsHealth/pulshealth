@@ -7164,7 +7164,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link poprosił PulsHealth o wysłanie Twoich danych zdrowotnych na ten serwer. Kontynuuj tylko wtedy, gdy link pochodzi z Twojego własnego serwera."
+            "value" : "Za pośrednictwem linku aplikacja PulsHealth otrzymała prośbę o wysłanie Twoich danych zdrowotnych na ten serwer. Kontynuuj tylko wtedy, gdy link pochodzi z Twojego własnego serwera."
           }
         },
         "pt-BR" : {
@@ -7176,7 +7176,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка просит PulsHealth отправлять Ваши данные о здоровье на этот сервер. Продолжайте, только если она получена от Вашего собственного сервера."
+            "value" : "По ссылке в PulsHealth поступил запрос на отправку Ваших данных о здоровье на этот сервер. Продолжайте, только если ссылка получена от Вашего собственного сервера."
           }
         },
         "tr" : {
@@ -7188,7 +7188,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Посилання просить PulsHealth надсилати ваші дані про здоровʼя на цей сервер. Продовжуйте, лише якщо воно надійшло з вашого власного сервера."
+            "value" : "Через посилання до PulsHealth надійшов запит на надсилання ваших даних про здоровʼя на цей сервер. Продовжуйте, лише якщо посилання надійшло з вашого власного сервера."
           }
         },
         "zh-Hans" : {
@@ -8930,7 +8930,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يُرجع تطبيق صحتي أي بيانات للأنواع المحددة في هذا النطاق الزمني. جرّب نطاقًا أطول، أو إذا كنت تتوقع وجود بيانات، فقد يكون الوصول إلى بيانات صحتي متوقفًا لهذه الأنواع: لا يُخبر iOS التطبيقات بأي الحالتين. تحقق من الإعدادات ← الخصوصية والأمن ← صحتي ← PulsHealth."
+            "value" : "لم يُرجع تطبيق صحتي أي بيانات للأنواع المحددة في هذا النطاق الزمني. جرّب نطاقًا أطول، أو إذا كنت تتوقع وجود بيانات، فقد يكون الوصول إلى بيانات صحتي متوقفًا لهذه الأنواع: لا يوضّح iOS للتطبيقات أيّ الحالتين تنطبق. تحقق من الإعدادات ← الخصوصية والأمن ← صحتي ← PulsHealth."
           }
         },
         "de" : {
@@ -11105,7 +11105,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. Für deine Daten verantwortlich ist %1$@."
+            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. %1$@ ist für deine Daten verantwortlich."
           }
         },
         "es" : {
@@ -11200,13 +11200,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@، وهو الشخص المسؤول عن بياناتك."
+            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@. ويتحمّل متلقّي البيانات المسؤولية عن بياناتك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. Für deine Daten verantwortlich ist %1$@."
+            "value" : "Wenn du auf „Weiter“ tippst, stimmst du zu, dies mit %1$@ zu teilen. %1$@ ist für deine Daten verantwortlich."
           }
         },
         "es" : {
@@ -11313,7 +11313,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al tocar Continuar, aceptas compartir esto con quien hizo esta solicitud, que es responsable de tus datos."
+            "value" : "Al tocar Continuar, aceptas compartir esto con quien hizo esta solicitud. Esa persona u organización es responsable de tus datos."
           }
         },
         "fr" : {
@@ -11331,7 +11331,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toccando Continua, accetti di condividere questi dati con chi ha fatto questa richiesta, che è responsabile dei tuoi dati."
+            "value" : "Toccando Continua, accetti di condividere questi dati con chi ha presentato questa richiesta. Chi ha presentato questa richiesta è responsabile dei tuoi dati."
           }
         },
         "ja" : {
@@ -11343,7 +11343,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘계속’을 탭하면 이 요청을 만들었으며 내 데이터를 책임지는 사람에게 이 데이터를 공유하는 데 동의하는 것입니다."
+            "value" : "‘계속’을 탭하면 이 요청을 보낸 개인 또는 단체에 이 데이터를 공유하는 데 동의하는 것입니다. 내 데이터에 대한 책임은 해당 개인 또는 단체에 있습니다."
           }
         },
         "nl" : {
@@ -11361,7 +11361,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ao tocar em Continuar, você concorda em compartilhar isto com quem fez esta solicitação, que é responsável pelos seus dados."
+            "value" : "Ao tocar em Continuar, você concorda em compartilhar estes dados com quem fez esta solicitação. Quem fez a solicitação é responsável pelos seus dados."
           }
         },
         "ru" : {
@@ -11385,13 +11385,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点“继续”，即表示你同意将这些内容共享给发出此请求的人，由对方对你的数据负责。"
+            "value" : "轻点“继续”，即表示你同意与发起此请求的一方共享这些内容。对方对你的数据负责。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下「繼續」，即表示你同意將這些資料分享給提出此請求的人。對方對你的資料負責。"
+            "value" : "點一下「繼續」，即表示你同意將這些資料分享給提出此請求的個人或機構。對方對你的資料負責。"
           }
         }
       }
@@ -11414,7 +11414,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al tocar Continuar, aceptas compartir esto con quien administra este servidor, que es responsable de tus datos."
+            "value" : "Al tocar Continuar, aceptas compartir esto con quien administra este servidor. Esa persona u organización es responsable de tus datos."
           }
         },
         "fr" : {
@@ -11432,7 +11432,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toccando Continua, accetti di condividere questi dati con chi gestisce questo server, che è responsabile dei tuoi dati."
+            "value" : "Toccando Continua, accetti di condividere questi dati con chi gestisce questo server. Chi gestisce questo server è responsabile dei tuoi dati."
           }
         },
         "ja" : {
@@ -11444,7 +11444,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘계속’을 탭하면 이 서버를 운영하며 내 데이터를 책임지는 사람에게 이 데이터를 공유하는 데 동의하는 것입니다."
+            "value" : "‘계속’을 탭하면 이 서버의 운영자에게 이 데이터를 공유하는 데 동의하는 것입니다. 내 데이터에 대한 책임은 해당 운영자에게 있습니다."
           }
         },
         "nl" : {
@@ -11462,7 +11462,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ao tocar em Continuar, você concorda em compartilhar isto com quem opera este servidor, que é responsável pelos seus dados."
+            "value" : "Ao tocar em Continuar, você concorda em compartilhar estes dados com quem opera este servidor. Quem opera o servidor é responsável pelos seus dados."
           }
         },
         "ru" : {
@@ -11486,13 +11486,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点“继续”，即表示你同意将这些内容共享给运行此服务器的人，由对方对你的数据负责。"
+            "value" : "轻点“继续”，即表示你同意与此服务器的运营方共享这些内容。运营方对你的数据负责。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下「繼續」，即表示你同意將這些資料分享給運作此伺服器的人。對方對你的資料負責。"
+            "value" : "點一下「繼續」，即表示你同意將這些資料分享給此伺服器的營運者。對方對你的資料負責。"
           }
         }
       }
@@ -13021,31 +13021,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es war nicht feststellbar, wie viel vom Verlauf für %@ iOS PulsHealth lesen lässt. Deshalb wurde dafür nichts gesendet, was Daten auf dem Server überschreiben oder löschen könnte."
+            "value" : "Es ließ sich nicht feststellen, wie weit zurück PulsHealth die Daten für „%@“ unter iOS lesen darf. Deshalb wurde für diese Datenart nichts gesendet, was Daten auf dem Server überschreiben oder löschen könnte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo determinar cuánto historial de %@ permite iOS leer a PulsHealth, así que no se envió nada de ese tipo que pudiera sobrescribir o eliminar datos del servidor."
+            "value" : "No se pudo determinar hasta qué fecha permite iOS que PulsHealth consulte el historial de «%@». Por eso, no se envió nada de ese tipo que pudiera sobrescribir o eliminar datos del servidor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de savoir quelle part de l’historique « %@ » iOS laisse PulsHealth lire : rien de ce qui pourrait écraser ou supprimer des données du serveur n’a donc été envoyé pour ce type."
+            "value" : "Impossible de déterminer jusqu’à quelle date iOS autorise PulsHealth à remonter dans l’historique de « %@ ». Pour ce type de données, rien n’a donc été envoyé qui puisse écraser ou supprimer des données sur le serveur."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא ניתן היה לדעת כמה היסטוריה iOS מאפשר ל-PulsHealth לקרוא עבור %@, ולכן לא נשלח עבור הסוג הזה דבר שעלול לדרוס או למחוק נתונים בשרת."
+            "value" : "לא ניתן היה לקבוע עד כמה רחוק בעבר iOS מאפשר ל-PulsHealth לקרוא נתונים מסוג %@. לכן לא נשלח עבור סוג זה דבר שעלול להחליף או למחוק נתונים בשרת."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato possibile stabilire quanta cronologia iOS permetta a PulsHealth di leggere per %@, quindi per questo tipo non è stato inviato nulla che potesse sovrascrivere o eliminare dati sul server."
+            "value" : "Non è stato possibile stabilire fino a che punto iOS consenta a PulsHealth di risalire nella cronologia di “%@”. Per questo tipo di dati non è stato quindi inviato nulla che potesse sovrascrivere o eliminare dati sul server."
           }
         },
         "ja" : {
@@ -13063,13 +13063,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kon niet vaststellen hoeveel geschiedenis iOS PulsHealth laat lezen voor %@. Daarom is er hiervoor niets verstuurd wat gegevens op de server zou kunnen overschrijven of verwijderen."
+            "value" : "Het is niet duidelijk hoe ver PulsHealth van iOS mag teruggaan in de gegevens voor ‘%@’. Daarom is er voor dit type niets verstuurd dat gegevens op de server zou kunnen overschrijven of verwijderen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się ustalić, jak dużo historii „%@” iOS pozwala odczytać PulsHealth, więc nie wysłano dla tych danych niczego, co mogłoby nadpisać lub usunąć dane na serwerze."
+            "value" : "Nie udało się ustalić, jak daleko wstecz system iOS pozwala aplikacji PulsHealth odczytywać dane typu „%@”. Dlatego dla tego rodzaju danych nie wysłano niczego, co mogłoby nadpisać lub usunąć dane na serwerze."
           }
         },
         "pt-BR" : {
@@ -13087,7 +13087,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth’in ne kadar “%@” geçmişini okumasına iOS’in izin verdiği belirlenemedi; bu nedenle bu tür için sunucu verilerinin üzerine yazabilecek veya onları silebilecek hiçbir şey gönderilmedi."
+            "value" : "iOS’in PulsHealth’e “%@” verilerini ne kadar geriye dönük okuma izni verdiği belirlenemedi. Bu nedenle bu veri türü için sunucudaki verilerin üzerine yazabilecek veya bu verileri silebilecek hiçbir şey gönderilmedi."
           }
         },
         "uk" : {
@@ -18736,7 +18736,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Health hat keine Messwerte für %1$@ geliefert, aber der Server hat %2$@. Eine Datenart ohne Zugriff auf Health sieht genauso aus wie eine ohne Daten, daher wurde nichts gelöscht. Prüfe Einstellungen → Datenschutz & Sicherheit → Health → PulsHealth."
+            "value" : "Health hat keine Messwerte für „%1$@“ geliefert, auf dem Server sind jedoch %2$@ vorhanden. PulsHealth kann nicht unterscheiden, ob der Lesezugriff deaktiviert ist oder ob keine Daten vorliegen. Daher wurde nichts gelöscht. Prüfe Einstellungen → Datenschutz & Sicherheit → Health → PulsHealth."
           }
         },
         "en" : {
@@ -18748,13 +18748,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salud no devolvió lecturas de %1$@, pero el servidor tiene %2$@. Un tipo con el acceso a Salud desactivado se ve igual que uno sin datos, así que no se eliminó nada. Revisa Ajustes → Privacidad y seguridad → Salud → PulsHealth."
+            "value" : "Salud no devolvió lecturas de %1$@, pero el servidor tiene %2$@. PulsHealth no puede distinguir entre la falta de permiso de lectura y la ausencia de datos, así que no se eliminó nada. Revisa Ajustes → Privacidad y seguridad → Salud → PulsHealth."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Santé n’a renvoyé aucune mesure « %1$@ », mais le serveur en a %2$@. Un type dont l’accès à Santé est désactivé se lit comme un type sans données : rien n’a donc été supprimé. Vérifiez Réglages → Confidentialité et sécurité → Santé → PulsHealth."
+            "value" : "Santé n’a renvoyé aucune mesure pour « %1$@ », mais le serveur en contient %2$@. PulsHealth ne peut pas déterminer si l’accès en lecture est désactivé ou s’il n’existe aucune donnée. Rien n’a donc été supprimé. Vérifiez les autorisations dans Réglages → Confidentialité et sécurité → Santé → PulsHealth."
           }
         },
         "he" : {
@@ -18796,13 +18796,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O app Saúde não retornou nenhuma amostra de %1$@, mas o servidor tem %2$@. Um tipo sem acesso ao app Saúde parece igual a um tipo sem dados, por isso nada foi apagado. Verifique Ajustes → Privacidade e Segurança → Saúde → PulsHealth."
+            "value" : "O app Saúde não retornou nenhuma amostra de %1$@, mas o servidor tem %2$@. O PulsHealth não consegue distinguir entre a falta de permissão de leitura e a ausência de dados. Por isso, nada foi apagado. Confira as permissões em Ajustes → Privacidade e Segurança → Saúde → PulsHealth."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Здоровье» не вернуло данных «%1$@», а на сервере измерений: %2$@. Тип с выключенным доступом выглядит так же, как тип без данных, поэтому ничего не удалено. Проверьте Настройки → Конфиденциальность и безопасность → Здоровье → PulsHealth."
+            "value" : "Приложение «Здоровье» не вернуло ни одного измерения для типа «%1$@». Количество измерений на сервере: %2$@. Невозможно определить, отключен ли доступ на чтение или данных нет, поэтому ничего не удалено. Проверьте Настройки → Конфиденциальность и безопасность → Здоровье → PulsHealth."
           }
         },
         "tr" : {
@@ -18814,7 +18814,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Здоровʼя не повернуло записів «%1$@», а на сервері їх %2$@. Тип із вимкненим доступом до Здоровʼя виглядає так само, як тип без даних, тому нічого не видалено. Перевірте Параметри → Приватність і безпека → Здоровʼя → PulsHealth."
+            "value" : "Програма «Здоровʼя» не повернула жодного запису типу «%1$@», а на сервері їх %2$@. Неможливо визначити, чи вимкнено доступ до читання, чи даних немає, тому нічого не видалено. Перевірте Параметри → Приватність і безпека → Здоровʼя → PulsHealth."
           }
         },
         "zh-Hans" : {
@@ -20392,7 +20392,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPhone에서 만든 %@ 파일의 ZIP입니다. 도착하면 PulsHealth에서 삭제합니다."
+            "value" : "이 iPhone에서 %@ 파일을 압축해 만든 ZIP 파일입니다. 전송이 완료되면 PulsHealth가 이 ZIP 파일을 삭제합니다."
           }
         },
         "nl" : {
@@ -20493,7 +20493,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPhone에서 만든 %@ 파일의 ZIP입니다. 공유하고 나면 PulsHealth에서 삭제합니다."
+            "value" : "이 iPhone에서 %@ 파일을 압축해 만든 ZIP 파일입니다. 공유가 끝나면 PulsHealth가 이 ZIP 파일을 삭제합니다."
           }
         },
         "nl" : {
@@ -30083,7 +30083,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بعد إرساله، لا يمكن حذفه إلا لمن هو بحوزته."
+            "value" : "بعد إرسال الملف، لا يستطيع حذفه إلا من لديه نسخة منه."
           }
         },
         "de" : {
@@ -35259,7 +35259,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il semplice http:// è consentito solo per gli host della rete locale (localhost, *.local, 10.x, 172.16–31.x, 192.168.x, 169.254.x). Usa https:// per %@."
+            "value" : "L’uso di http:// senza crittografia è consentito solo per gli host della rete locale (localhost, *.local, 10.x, 172.16–31.x, 192.168.x, 169.254.x). Usa https:// per %@."
           }
         },
         "ja" : {
@@ -35537,7 +35537,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth vermerkt Server, Zeitraum und Datenarten im Verbindungsverlauf, nur auf diesem iPhone."
+            "value" : "PulsHealth vermerkt den Server, die Datumsangaben und die Datenarten im Verbindungsverlauf. Diese Angaben werden nur auf diesem iPhone gespeichert."
           }
         },
         "es" : {
@@ -35549,7 +35549,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth garde une trace du serveur, des dates et des types dans Historique des connexions, sur cet iPhone uniquement."
+            "value" : "PulsHealth enregistre le serveur, les dates et les types de données dans Historique des connexions, uniquement sur cet iPhone."
           }
         },
         "he" : {
@@ -35603,7 +35603,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth sunucuyu, tarihleri ve türleri Bağlantı geçmişi’nde not olarak tutar; yalnızca bu iPhone’da."
+            "value" : "PulsHealth, sunucuyu, tarihleri ve veri türlerini yalnızca bu iPhone’da, “Bağlantı geçmişi” bölümünde kaydeder."
           }
         },
         "uk" : {
@@ -40234,19 +40234,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plan Gratis no puede enviar fechas tan antiguas."
+            "value" : "El plan Gratis no permite enviar datos tan antiguos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La formule gratuite ne peut pas envoyer de dates aussi anciennes."
+            "value" : "La formule gratuite ne permet pas d’envoyer de données aussi anciennes."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "התוכנית החינמית לא יכולה לשלוח תאריכים ישנים כל כך."
+            "value" : "בתוכנית החינמית אי אפשר לשלוח נתונים מתקופה מוקדמת כל כך."
           }
         },
         "it" : {
@@ -40276,25 +40276,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan darmowy nie może wysyłać danych z tak dawnych dni."
+            "value" : "Plan darmowy nie może wysyłać danych sprzed tak długiego czasu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plano Grátis não pode enviar datas tão antigas."
+            "value" : "O plano Grátis não permite enviar dados tão antigos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бесплатный план не может отправлять данные за такие давние даты."
+            "value" : "На бесплатном плане нельзя отправлять данные за столь давний период."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz plan bu kadar eski tarihleri gönderemez."
+            "value" : "Ücretsiz plan bu kadar eski verileri gönderemez."
           }
         },
         "uk" : {
@@ -40306,13 +40306,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费版无法发送这么早的日期。"
+            "value" : "免费版无法发送这么早的数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費版無法傳送這麼早的日期。"
+            "value" : "免費版無法傳送這麼久以前的資料。"
           }
         }
       }
@@ -40672,13 +40672,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %arg tipo em todos os seus servidores, e seus outros servidores já enviam %2$lld."
+                      "value" : "O limite do plano Grátis é de %arg tipo de dados no total, somando todos os seus servidores. Seus outros servidores já enviam %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %arg tipos em todos os seus servidores, e seus outros servidores já enviam %2$lld."
+                      "value" : "O limite do plano Grátis é de %arg tipos de dados no total, somando todos os seus servidores. Seus outros servidores já enviam %2$lld."
                     }
                   }
                 }
@@ -41195,13 +41195,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %1$lld tipos em todos os seus servidores. Desative %arg tipo que só este servidor recebe."
+                      "value" : "O limite do plano Grátis é de %1$lld tipos de dados no total, somando todos os seus servidores. Desative %arg tipo que só este servidor recebe."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %1$lld tipos em todos os seus servidores. Desative %arg tipos que só este servidor recebe."
+                      "value" : "O limite do plano Grátis é de %1$lld tipos de dados no total, somando todos os seus servidores. Desative %arg tipos que só este servidor recebe."
                     }
                   }
                 }
@@ -41678,25 +41678,25 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaj danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaj danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaje danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaje danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzajów danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzajów danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaju danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaju danych łącznie na wszystkie Twoje serwery. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   }
                 }
@@ -41718,13 +41718,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %arg tipo em todos os seus servidores. Desative %2$lld para continuar."
+                      "value" : "O limite do plano Grátis é de %arg tipo de dados no total, somando todos os seus servidores. Desative %2$lld para continuar."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %arg tipos em todos os seus servidores. Desative %2$lld para continuar."
+                      "value" : "O limite do plano Grátis é de %arg tipos de dados no total, somando todos os seus servidores. Desative %2$lld para continuar."
                     }
                   }
                 }
@@ -42201,25 +42201,25 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaj danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaj danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaje danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaje danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzajów danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzajów danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaju danych. Aby kontynuować, wyłącz: %2$lld."
+                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaju danych. Aby kontynuować, wyłącz tyle rodzajów danych: %2$lld."
                     }
                   }
                 }
@@ -44709,7 +44709,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les éléments que vous avez choisis vont directement de cet iPhone au serveur utilisé par %1$@, %2$@. PulsHealth ne reçoit jamais vos mesures."
+            "value" : "Les éléments que vous avez choisis sont envoyés directement de cet iPhone au serveur utilisé par %1$@ (%2$@). PulsHealth ne reçoit jamais vos mesures."
           }
         },
         "he" : {
@@ -51748,7 +51748,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ist eine einzelne Kopie. PulsHealth kann sie nicht zurückholen, bitte also %@, sie zu löschen."
+            "value" : "Das ist eine einzelne Kopie. PulsHealth kann sie nicht zurückholen. Bitte daher %@, sie zu löschen."
           }
         },
         "es" : {
@@ -53090,7 +53090,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo server non è più collegato."
+            "value" : "Questo server non è più connesso."
           }
         },
         "ja" : {
@@ -56047,61 +56047,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Code, eine ID, welche Daten du sendest, wann und wie viel, sowie die App- und iOS-Version dieses iPhone."
+            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Code, eine ID sowie die Versionen der App und von iOS auf diesem iPhone. Außerdem speichert PulsHealth Angaben dazu, welche Daten du wann und in welcher Menge sendest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu código, un ID, qué elementos envías, cuándo y cuánto, y la versión de la app y de iOS de este iPhone."
+            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu código, un identificador y las versiones de la app y de iOS en este iPhone. También registra qué elementos envías, cuándo los envías y qué cantidad de datos envías."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour montrer à %@ qui est connecté, PulsHealth conserve votre code, un identifiant, les éléments que vous envoyez, quand et en quelle quantité, ainsi que la version de l’app et d’iOS de cet iPhone."
+            "value" : "Pour indiquer à %@ qui est connecté, PulsHealth conserve votre code, un identifiant ainsi que les versions de l’app et d’iOS sur cet iPhone. PulsHealth conserve aussi des informations sur les éléments envoyés, le moment des envois et la quantité de données envoyées."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להציג עבור %@ מי מחובר, PulsHealth שומר את הקוד שלך, מזהה, אילו פריטים נשלחים ממך, מתי וכמה, ואת גרסת האפליקציה וגרסת iOS של ה-iPhone הזה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את הקוד שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר מידע על הפריטים שנשלחים, מועד השליחה וכמות הנתונים שנשלחים."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per mostrare a %@ chi è collegato, PulsHealth conserva il tuo codice, un ID, quali elementi invii, quando e quanto, e la versione dell’app e di iOS di questo iPhone."
+            "value" : "Per mostrare a %@ chi è connesso, PulsHealth conserva il tuo codice, un ID e le versioni dell’app e di iOS su questo iPhone. Registra anche quali elementi invii, quando li invii e la quantità di dati inviata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "だれが接続しているかを%@に示すため、PulsHealthは、あなたのコード、ID、送信する項目とその時期と量、このiPhoneのアプリとiOSのバージョンを保管します。"
+            "value" : "だれが接続しているかを%@に示すため、PulsHealthはあなたのコード、ID、このiPhoneのアプリとiOSのバージョンを保存します。また、どの項目をいつ、どれだけ送信したかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 코드, ID, 보내는 항목과 시기 및 양, 이 iPhone의 앱 및 iOS 버전을 보관합니다."
+            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 코드, ID, 이 iPhone의 앱 및 iOS 버전을 저장합니다. 또한 어떤 항목을 언제 얼마나 보냈는지 기록합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je code, een ID, welke onderdelen je verstuurt, wanneer en hoeveel, en de app- en iOS-versie van deze iPhone."
+            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je code, een ID en de versies van de app en van iOS op deze iPhone. PulsHealth houdt ook bij welke onderdelen je verstuurt, wanneer je dat doet en hoeveel gegevens je verstuurt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje: Twój kod, identyfikator, informacje o tym, które dane wysyłasz, kiedy i ile, oraz wersję aplikacji i iOS na tym iPhonie."
+            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje Twój kod, identyfikator oraz informacje o wersjach aplikacji i systemu iOS na tym iPhonie. Zapisuje też, jakie dane wysyłasz, kiedy i w jakiej ilości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu código, um ID, quais itens você envia, quando e quanto, e a versão do app e do iOS deste iPhone."
+            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu código, um ID e as versões do app e do iOS deste iPhone. Também registra quais itens você envia, quando os envia e qual é a quantidade de dados enviada."
           }
         },
         "ru" : {
@@ -56125,13 +56125,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的代码、一个 ID、你发送哪些项目、发送的时间和数量，以及此 iPhone 的 App 版本和 iOS 版本。"
+            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的代码、一个 ID 以及此 iPhone 上的 App 版本和 iOS 版本。PulsHealth 还会记录你发送了哪些项目、发送时间和数据量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的代碼、一組 ID、你傳送哪些項目、傳送的時間和數量，以及這部 iPhone 的 App 和 iOS 版本。"
+            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的代碼、一組 ID，以及這部 iPhone 上的 App 版本和 iOS 版本。PulsHealth 也會記錄你傳送了哪些項目、何時傳送，以及傳送的資料量。"
           }
         }
       }
@@ -56148,61 +56148,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deine E-Mail-Adresse, eine ID, welche Daten du sendest, wann und wie viel, sowie die App- und iOS-Version dieses iPhone."
+            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deine E-Mail-Adresse, eine ID sowie die Versionen der App und von iOS auf diesem iPhone. Außerdem speichert PulsHealth Angaben dazu, welche Daten du wann und in welcher Menge sendest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu correo electrónico, un ID, qué elementos envías, cuándo y cuánto, y la versión de la app y de iOS de este iPhone."
+            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu correo electrónico, un identificador y las versiones de la app y de iOS en este iPhone. También registra qué elementos envías, cuándo los envías y qué cantidad de datos envías."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour montrer à %@ qui est connecté, PulsHealth conserve votre e-mail, un identifiant, les éléments que vous envoyez, quand et en quelle quantité, ainsi que la version de l’app et d’iOS de cet iPhone."
+            "value" : "Pour indiquer à %@ qui est connecté, PulsHealth conserve votre adresse e-mail, un identifiant ainsi que les versions de l’app et d’iOS sur cet iPhone. PulsHealth conserve aussi des informations sur les éléments envoyés, le moment des envois et la quantité de données envoyées."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להציג עבור %@ מי מחובר, PulsHealth שומר את הדוא״ל שלך, מזהה, אילו פריטים נשלחים ממך, מתי וכמה, ואת גרסת האפליקציה וגרסת iOS של ה-iPhone הזה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את כתובת הדוא״ל שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר מידע על הפריטים שנשלחים, מועד השליחה וכמות הנתונים שנשלחים."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per mostrare a %@ chi è collegato, PulsHealth conserva la tua email, un ID, quali elementi invii, quando e quanto, e la versione dell’app e di iOS di questo iPhone."
+            "value" : "Per mostrare a %@ chi è connesso, PulsHealth conserva il tuo indirizzo email, un ID e le versioni dell’app e di iOS su questo iPhone. Registra anche quali elementi invii, quando li invii e la quantità di dati inviata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "だれが接続しているかを%@に示すため、PulsHealthは、あなたのメールアドレス、ID、送信する項目とその時期と量、このiPhoneのアプリとiOSのバージョンを保管します。"
+            "value" : "だれが接続しているかを%@に示すため、PulsHealthはあなたのメールアドレス、ID、このiPhoneのアプリとiOSのバージョンを保存します。また、どの項目をいつ、どれだけ送信したかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이메일, ID, 보내는 항목과 시기 및 양, 이 iPhone의 앱 및 iOS 버전을 보관합니다."
+            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이메일 주소, ID, 이 iPhone의 앱 및 iOS 버전을 저장합니다. 또한 어떤 항목을 언제 얼마나 보냈는지 기록합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je e-mailadres, een ID, welke onderdelen je verstuurt, wanneer en hoeveel, en de app- en iOS-versie van deze iPhone."
+            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je e-mailadres, een ID en de versies van de app en van iOS op deze iPhone. PulsHealth houdt ook bij welke onderdelen je verstuurt, wanneer je dat doet en hoeveel gegevens je verstuurt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje: Twój email, identyfikator, informacje o tym, które dane wysyłasz, kiedy i ile, oraz wersję aplikacji i iOS na tym iPhonie."
+            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje Twój adres e-mail, identyfikator oraz informacje o wersjach aplikacji i systemu iOS na tym iPhonie. Zapisuje też, jakie dane wysyłasz, kiedy i w jakiej ilości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu e-mail, um ID, quais itens você envia, quando e quanto, e a versão do app e do iOS deste iPhone."
+            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu e-mail, um ID e as versões do app e do iOS deste iPhone. Também registra quais itens você envia, quando os envia e qual é a quantidade de dados enviada."
           }
         },
         "ru" : {
@@ -56214,7 +56214,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kimin bağlı olduğunu görebilsin diye PulsHealth e-postanızı, bir tanımlayıcıyı, hangi öğeleri ne zaman ve ne kadar gönderdiğinizi ve bu iPhone’daki uygulama ve iOS sürümünü saklar."
+            "value" : "%@ kimin bağlı olduğunu görebilsin diye PulsHealth e-posta adresinizi, bir tanımlayıcıyı, hangi öğeleri ne zaman ve ne kadar gönderdiğinizi ve bu iPhone’daki uygulama ve iOS sürümünü saklar."
           }
         },
         "uk" : {
@@ -56226,13 +56226,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的电子邮件、一个 ID、你发送哪些项目、发送的时间和数量，以及此 iPhone 的 App 版本和 iOS 版本。"
+            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的电子邮件地址、一个 ID 以及此 iPhone 上的 App 版本和 iOS 版本。PulsHealth 还会记录你发送了哪些项目、发送时间和数据量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的電子郵件、一組 ID、你傳送哪些項目、傳送的時間和數量，以及這部 iPhone 的 App 和 iOS 版本。"
+            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的電子郵件地址、一組 ID，以及這部 iPhone 上的 App 版本和 iOS 版本。PulsHealth 也會記錄你傳送了哪些項目、何時傳送，以及傳送的資料量。"
           }
         }
       }
@@ -56249,61 +56249,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Namen und deine E-Mail-Adresse, eine ID, welche Daten du sendest, wann und wie viel, sowie die App- und iOS-Version dieses iPhone."
+            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Namen und deine E-Mail-Adresse, eine ID sowie die Versionen der App und von iOS auf diesem iPhone. Außerdem speichert PulsHealth Angaben dazu, welche Daten du wann und in welcher Menge sendest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu nombre y tu correo electrónico, un ID, qué elementos envías, cuándo y cuánto, y la versión de la app y de iOS de este iPhone."
+            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu nombre y tu correo electrónico, un identificador y las versiones de la app y de iOS en este iPhone. También registra qué elementos envías, cuándo los envías y qué cantidad de datos envías."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour montrer à %@ qui est connecté, PulsHealth conserve votre nom et votre e-mail, un identifiant, les éléments que vous envoyez, quand et en quelle quantité, ainsi que la version de l’app et d’iOS de cet iPhone."
+            "value" : "Pour indiquer à %@ qui est connecté, PulsHealth conserve votre nom et votre adresse e-mail, un identifiant ainsi que les versions de l’app et d’iOS sur cet iPhone. PulsHealth conserve aussi des informations sur les éléments envoyés, le moment des envois et la quantité de données envoyées."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להציג עבור %@ מי מחובר, PulsHealth שומר את השם והדוא״ל שלך, מזהה, אילו פריטים נשלחים ממך, מתי וכמה, ואת גרסת האפליקציה וגרסת iOS של ה-iPhone הזה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם וכתובת הדוא״ל שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר מידע על הפריטים שנשלחים, מועד השליחה וכמות הנתונים שנשלחים."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per mostrare a %@ chi è collegato, PulsHealth conserva il tuo nome e la tua email, un ID, quali elementi invii, quando e quanto, e la versione dell’app e di iOS di questo iPhone."
+            "value" : "Per mostrare a %@ chi è connesso, PulsHealth conserva il tuo nome e il tuo indirizzo email, un ID e le versioni dell’app e di iOS su questo iPhone. Registra anche quali elementi invii, quando li invii e la quantità di dati inviata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "だれが接続しているかを%@に示すため、PulsHealthは、あなたの名前とメールアドレス、ID、送信する項目とその時期と量、このiPhoneのアプリとiOSのバージョンを保管します。"
+            "value" : "だれが接続しているかを%@に示すため、PulsHealthはあなたの名前とメールアドレス、ID、このiPhoneのアプリとiOSのバージョンを保存します。また、どの項目をいつ、どれだけ送信したかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이름과 이메일, ID, 보내는 항목과 시기 및 양, 이 iPhone의 앱 및 iOS 버전을 보관합니다."
+            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이름과 이메일 주소, ID, 이 iPhone의 앱 및 iOS 버전을 저장합니다. 또한 어떤 항목을 언제 얼마나 보냈는지 기록합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je naam en e-mailadres, een ID, welke onderdelen je verstuurt, wanneer en hoeveel, en de app- en iOS-versie van deze iPhone."
+            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je naam en e-mailadres, een ID en de versies van de app en van iOS op deze iPhone. PulsHealth houdt ook bij welke onderdelen je verstuurt, wanneer je dat doet en hoeveel gegevens je verstuurt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje: Twoje imię i nazwisko oraz email, identyfikator, informacje o tym, które dane wysyłasz, kiedy i ile, oraz wersję aplikacji i iOS na tym iPhonie."
+            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje Twoje imię i nazwisko oraz adres e-mail, identyfikator oraz informacje o wersjach aplikacji i systemu iOS na tym iPhonie. Zapisuje też, jakie dane wysyłasz, kiedy i w jakiej ilości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu nome e e-mail, um ID, quais itens você envia, quando e quanto, e a versão do app e do iOS deste iPhone."
+            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu nome e seu e-mail, um ID e as versões do app e do iOS deste iPhone. Também registra quais itens você envia, quando os envia e qual é a quantidade de dados enviada."
           }
         },
         "ru" : {
@@ -56315,7 +56315,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kimin bağlı olduğunu görebilsin diye PulsHealth adınızı ve e-postanızı, bir tanımlayıcıyı, hangi öğeleri ne zaman ve ne kadar gönderdiğinizi ve bu iPhone’daki uygulama ve iOS sürümünü saklar."
+            "value" : "%@ kimin bağlı olduğunu görebilsin diye PulsHealth adınızı ve e-posta adresinizi, bir tanımlayıcıyı, hangi öğeleri ne zaman ve ne kadar gönderdiğinizi ve bu iPhone’daki uygulama ve iOS sürümünü saklar."
           }
         },
         "uk" : {
@@ -56327,13 +56327,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的姓名和电子邮件、一个 ID、你发送哪些项目、发送的时间和数量，以及此 iPhone 的 App 版本和 iOS 版本。"
+            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的姓名和电子邮件地址、一个 ID 以及此 iPhone 上的 App 版本和 iOS 版本。PulsHealth 还会记录你发送了哪些项目、发送时间和数据量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的姓名和電子郵件、一組 ID、你傳送哪些項目、傳送的時間和數量，以及這部 iPhone 的 App 和 iOS 版本。"
+            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的姓名和電子郵件地址、一組 ID，以及這部 iPhone 上的 App 版本和 iOS 版本。PulsHealth 也會記錄你傳送了哪些項目、何時傳送，以及傳送的資料量。"
           }
         }
       }
@@ -56350,61 +56350,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Namen oder deine E-Mail-Adresse, eine ID, welche Daten du sendest, wann und wie viel, sowie die App- und iOS-Version dieses iPhone."
+            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Namen oder deine E-Mail-Adresse, eine ID sowie die Versionen der App und von iOS auf diesem iPhone. Außerdem speichert PulsHealth Angaben dazu, welche Daten du wann und in welcher Menge sendest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu nombre o tu correo electrónico, un ID, qué elementos envías, cuándo y cuánto, y la versión de la app y de iOS de este iPhone."
+            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu nombre o tu correo electrónico, un identificador y las versiones de la app y de iOS en este iPhone. También registra qué elementos envías, cuándo los envías y qué cantidad de datos envías."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour montrer à %@ qui est connecté, PulsHealth conserve votre nom ou votre e-mail, un identifiant, les éléments que vous envoyez, quand et en quelle quantité, ainsi que la version de l’app et d’iOS de cet iPhone."
+            "value" : "Pour indiquer à %@ qui est connecté, PulsHealth conserve votre nom ou votre adresse e-mail, un identifiant ainsi que les versions de l’app et d’iOS sur cet iPhone. PulsHealth conserve aussi des informations sur les éléments envoyés, le moment des envois et la quantité de données envoyées."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להציג עבור %@ מי מחובר, PulsHealth שומר את השם או הדוא״ל שלך, מזהה, אילו פריטים נשלחים ממך, מתי וכמה, ואת גרסת האפליקציה וגרסת iOS של ה-iPhone הזה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם שלך או את כתובת הדוא״ל שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר מידע על הפריטים שנשלחים, מועד השליחה וכמות הנתונים שנשלחים."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per mostrare a %@ chi è collegato, PulsHealth conserva il tuo nome o la tua email, un ID, quali elementi invii, quando e quanto, e la versione dell’app e di iOS di questo iPhone."
+            "value" : "Per mostrare a %@ chi è connesso, PulsHealth conserva il tuo nome o il tuo indirizzo email, un ID e le versioni dell’app e di iOS su questo iPhone. Registra anche quali elementi invii, quando li invii e la quantità di dati inviata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "だれが接続しているかを%@に示すため、PulsHealthは、あなたの名前またはメールアドレス、ID、送信する項目とその時期と量、このiPhoneのアプリとiOSのバージョンを保管します。"
+            "value" : "だれが接続しているかを%@に示すため、PulsHealthはあなたの名前またはメールアドレス、ID、このiPhoneのアプリとiOSのバージョンを保存します。また、どの項目をいつ、どれだけ送信したかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이름 또는 이메일, ID, 보내는 항목과 시기 및 양, 이 iPhone의 앱 및 iOS 버전을 보관합니다."
+            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이름 또는 이메일 주소, ID, 이 iPhone의 앱 및 iOS 버전을 저장합니다. 또한 어떤 항목을 언제 얼마나 보냈는지 기록합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je naam of e-mailadres, een ID, welke onderdelen je verstuurt, wanneer en hoeveel, en de app- en iOS-versie van deze iPhone."
+            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je naam of e-mailadres, een ID en de versies van de app en van iOS op deze iPhone. PulsHealth houdt ook bij welke onderdelen je verstuurt, wanneer je dat doet en hoeveel gegevens je verstuurt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje: Twoje imię i nazwisko lub email, identyfikator, informacje o tym, które dane wysyłasz, kiedy i ile, oraz wersję aplikacji i iOS na tym iPhonie."
+            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje Twoje imię i nazwisko lub adres e-mail, identyfikator oraz informacje o wersjach aplikacji i systemu iOS na tym iPhonie. Zapisuje też, jakie dane wysyłasz, kiedy i w jakiej ilości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu nome ou e-mail, um ID, quais itens você envia, quando e quanto, e a versão do app e do iOS deste iPhone."
+            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu nome ou seu e-mail, um ID e as versões do app e do iOS deste iPhone. Também registra quais itens você envia, quando os envia e qual é a quantidade de dados enviada."
           }
         },
         "ru" : {
@@ -56416,7 +56416,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kimin bağlı olduğunu görebilsin diye PulsHealth adınızı veya e-postanızı, bir tanımlayıcıyı, hangi öğeleri ne zaman ve ne kadar gönderdiğinizi ve bu iPhone’daki uygulama ve iOS sürümünü saklar."
+            "value" : "%@ kimin bağlı olduğunu görebilsin diye PulsHealth adınızı veya e-posta adresinizi, bir tanımlayıcıyı, hangi öğeleri ne zaman ve ne kadar gönderdiğinizi ve bu iPhone’daki uygulama ve iOS sürümünü saklar."
           }
         },
         "uk" : {
@@ -56428,13 +56428,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的姓名或电子邮件、一个 ID、你发送哪些项目、发送的时间和数量，以及此 iPhone 的 App 版本和 iOS 版本。"
+            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的姓名或电子邮件地址、一个 ID 以及此 iPhone 上的 App 版本和 iOS 版本。PulsHealth 还会记录你发送了哪些项目、发送时间和数据量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的姓名或電子郵件、一組 ID、你傳送哪些項目、傳送的時間和數量，以及這部 iPhone 的 App 和 iOS 版本。"
+            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的姓名或電子郵件地址、一組 ID，以及這部 iPhone 上的 App 版本和 iOS 版本。PulsHealth 也會記錄你傳送了哪些項目、何時傳送，以及傳送的資料量。"
           }
         }
       }
@@ -56451,61 +56451,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Namen, eine ID, welche Daten du sendest, wann und wie viel, sowie die App- und iOS-Version dieses iPhone."
+            "value" : "Um %@ zu zeigen, wer verbunden ist, speichert PulsHealth deinen Namen, eine ID sowie die Versionen der App und von iOS auf diesem iPhone. Außerdem speichert PulsHealth Angaben dazu, welche Daten du wann und in welcher Menge sendest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu nombre, un ID, qué elementos envías, cuándo y cuánto, y la versión de la app y de iOS de este iPhone."
+            "value" : "Para mostrar a %@ quién está conectado, PulsHealth guarda tu nombre, un identificador y las versiones de la app y de iOS en este iPhone. También registra qué elementos envías, cuándo los envías y qué cantidad de datos envías."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour montrer à %@ qui est connecté, PulsHealth conserve votre nom, un identifiant, les éléments que vous envoyez, quand et en quelle quantité, ainsi que la version de l’app et d’iOS de cet iPhone."
+            "value" : "Pour indiquer à %@ qui est connecté, PulsHealth conserve votre nom, un identifiant ainsi que les versions de l’app et d’iOS sur cet iPhone. PulsHealth conserve aussi des informations sur les éléments envoyés, le moment des envois et la quantité de données envoyées."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להציג עבור %@ מי מחובר, PulsHealth שומר את השם שלך, מזהה, אילו פריטים נשלחים ממך, מתי וכמה, ואת גרסת האפליקציה וגרסת iOS של ה-iPhone הזה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר מידע על הפריטים שנשלחים, מועד השליחה וכמות הנתונים שנשלחים."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per mostrare a %@ chi è collegato, PulsHealth conserva il tuo nome, un ID, quali elementi invii, quando e quanto, e la versione dell’app e di iOS di questo iPhone."
+            "value" : "Per mostrare a %@ chi è connesso, PulsHealth conserva il tuo nome, un ID e le versioni dell’app e di iOS su questo iPhone. Registra anche quali elementi invii, quando li invii e la quantità di dati inviata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "だれが接続しているかを%@に示すため、PulsHealthは、あなたの名前、ID、送信する項目とその時期と量、このiPhoneのアプリとiOSのバージョンを保管します。"
+            "value" : "だれが接続しているかを%@に示すため、PulsHealthはあなたの名前、ID、このiPhoneのアプリとiOSのバージョンを保存します。また、どの項目をいつ、どれだけ送信したかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이름, ID, 보내는 항목과 시기 및 양, 이 iPhone의 앱 및 iOS 버전을 보관합니다."
+            "value" : "누가 연결되어 있는지 %@에 보여 주기 위해 PulsHealth는 내 이름, ID, 이 iPhone의 앱 및 iOS 버전을 저장합니다. 또한 어떤 항목을 언제 얼마나 보냈는지 기록합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je naam, een ID, welke onderdelen je verstuurt, wanneer en hoeveel, en de app- en iOS-versie van deze iPhone."
+            "value" : "Om %@ te laten zien wie er verbonden is, bewaart PulsHealth je naam, een ID en de versies van de app en van iOS op deze iPhone. PulsHealth houdt ook bij welke onderdelen je verstuurt, wanneer je dat doet en hoeveel gegevens je verstuurt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje: Twoje imię i nazwisko, identyfikator, informacje o tym, które dane wysyłasz, kiedy i ile, oraz wersję aplikacji i iOS na tym iPhonie."
+            "value" : "Aby pokazać odbiorcy %@, kto jest połączony, PulsHealth przechowuje Twoje imię i nazwisko, identyfikator oraz informacje o wersjach aplikacji i systemu iOS na tym iPhonie. Zapisuje też, jakie dane wysyłasz, kiedy i w jakiej ilości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu nome, um ID, quais itens você envia, quando e quanto, e a versão do app e do iOS deste iPhone."
+            "value" : "Para mostrar a %@ quem está conectado, o PulsHealth guarda seu nome, um ID e as versões do app e do iOS deste iPhone. Também registra quais itens você envia, quando os envia e qual é a quantidade de dados enviada."
           }
         },
         "ru" : {
@@ -56529,13 +56529,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的姓名、一个 ID、你发送哪些项目、发送的时间和数量，以及此 iPhone 的 App 版本和 iOS 版本。"
+            "value" : "为了让“%@”知道有谁已连接，PulsHealth 会保存你的姓名、一个 ID 以及此 iPhone 上的 App 版本和 iOS 版本。PulsHealth 还会记录你发送了哪些项目、发送时间和数据量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的姓名、一組 ID、你傳送哪些項目、傳送的時間和數量，以及這部 iPhone 的 App 和 iOS 版本。"
+            "value" : "為了讓 %@ 知道誰已連線，PulsHealth 會保留你的姓名、一組 ID，以及這部 iPhone 上的 App 版本和 iOS 版本。PulsHealth 也會記錄你傳送了哪些項目、何時傳送，以及傳送的資料量。"
           }
         }
       }
@@ -60380,7 +60380,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat je verstuurt, blijft op die server staan. Vraag degene die je de link heeft gestuurd als je het wilt laten verwijderen."
+            "value" : "Wat je verstuurt, blijft op die server staan. Wil je de gegevens laten verwijderen, vraag dat dan aan degene die je de link heeft gestuurd."
           }
         },
         "pl" : {
@@ -61239,13 +61239,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ترسل بالفعل إلى هذا الخادم كمستخدم مختلف. يحتفظ الخادم بكل قراءة مرة واحدة فقط، لذا لن يحتوي أي من الاتصالين على كل شيء."
+            "value" : "أنت ترسل بيانات بالفعل إلى هذا الخادم بهوية مستخدم آخر. يحتفظ الخادم بكل قراءة مرة واحدة فقط، لذا لن تتوفر البيانات كاملة في أيّ من الاتصالين."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du sendest bereits als ein anderer Benutzer an diesen Server. Der Server speichert jeden Messwert nur einmal, daher hätte keine der beiden Verbindungen alles."
+            "value" : "Du sendest bereits als anderer Benutzer Daten an diesen Server. Der Server speichert jeden Messwert nur einmal. Daher hätte keine der beiden Verbindungen alle Daten."
           }
         },
         "es" : {
@@ -61257,19 +61257,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous envoyez déjà des données à ce serveur avec un autre identifiant utilisateur. Le serveur ne conserve chaque mesure qu’une seule fois : aucune des deux connexions n’aurait donc tout."
+            "value" : "Vous envoyez déjà des données à ce serveur avec un autre identifiant utilisateur. Le serveur ne conserve chaque mesure qu’une seule fois. Aucune des deux connexions n’aurait donc toutes les données."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כבר נשלחים ממך נתונים לשרת הזה עם משתמש אחר. השרת שומר כל מדידה פעם אחת בלבד, ולכן באף אחד מהחיבורים לא יהיה הכול."
+            "value" : "כבר נשלחים ממך נתונים לשרת הזה בזהות של משתמש אחר. השרת שומר כל מדידה פעם אחת בלבד, ולכן אף אחד משני החיבורים לא יכלול את כל הנתונים."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invii già dati a questo server con un altro utente. Il server conserva ogni rilevazione una volta sola, quindi nessuna delle due connessioni avrebbe tutto."
+            "value" : "Invii già dati a questo server come altro utente. Il server conserva ogni rilevazione una sola volta, quindi nessuna delle due connessioni avrebbe tutti i dati."
           }
         },
         "ja" : {
@@ -61287,7 +61287,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je verstuurt al naar deze server als een andere gebruiker. De server bewaart elke meting maar één keer, dus geen van beide verbindingen zou alles hebben."
+            "value" : "Je verstuurt al gegevens naar deze server als een andere gebruiker. De server bewaart elke meting maar één keer. Geen van beide verbindingen zou dus alle gegevens bevatten."
           }
         },
         "pl" : {
@@ -61299,7 +61299,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você já envia para este servidor como outro usuário. O servidor guarda cada leitura uma única vez, por isso nenhuma das duas conexões teria tudo."
+            "value" : "Você já envia dados para este servidor como outro usuário. Como o servidor guarda cada leitura uma única vez, nenhuma das duas conexões teria todos os dados."
           }
         },
         "ru" : {
@@ -61329,7 +61329,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你已以不同的使用者身分傳送資料到此伺服器。伺服器對每筆讀數只保留一次，因此兩個連線都不會有完整的資料。"
+            "value" : "你已經以另一個使用者身分將資料傳送到此伺服器。伺服器對每筆讀數只保留一次，因此兩個連線都不會有完整的資料。"
           }
         }
       }
@@ -61351,25 +61351,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya envías datos a este servidor. Si continúas, se reemplaza el token guardado y los datos que envías pasan a ser los elegidos abajo."
+            "value" : "Ya envías datos a este servidor. Si continúas, se sustituirá el token guardado para este servidor y a partir de entonces se enviarán los datos que selecciones a continuación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous envoyez déjà des données à ce serveur. Si vous continuez, son jeton enregistré est remplacé, et les données que vous envoyez deviennent celles choisies ci-dessous."
+            "value" : "Vous envoyez déjà des données à ce serveur. Si vous continuez, le jeton enregistré pour ce serveur sera remplacé et vous enverrez désormais les données sélectionnées ci-dessous."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כבר נשלחים ממך נתונים לשרת הזה. המשך מחליף את האסימון השמור שלו, והנתונים הנשלחים ממך יהיו מה שנבחר למטה."
+            "value" : "כבר נשלחים ממך נתונים לשרת הזה. בחירה ב״המשך״ תחליף את האסימון השמור שלו, ומעתה יישלחו הנתונים שנבחרו למטה."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invii già dati a questo server. Se continui, il token salvato viene sostituito e i dati che invii diventano quelli scelti qui sotto."
+            "value" : "Invii già dati a questo server. Se continui, il token salvato verrà sostituito e da quel momento invierai i dati selezionati qui sotto."
           }
         },
         "ja" : {
@@ -61387,7 +61387,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je verstuurt al naar deze server. Als je doorgaat, wordt het bewaarde token vervangen en verstuur je voortaan de gegevens die hieronder zijn gekozen."
+            "value" : "Je verstuurt al gegevens naar deze server. Als je doorgaat, wordt het bewaarde token vervangen en verstuur je voortaan de gegevens die hieronder zijn gekozen."
           }
         },
         "pl" : {
@@ -61399,7 +61399,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você já envia para este servidor. Ao continuar, o token salvo dele é substituído, e os dados que você envia passam a ser os escolhidos abaixo."
+            "value" : "Você já envia dados para este servidor. Se continuar, o token salvo para este servidor será substituído e você passará a enviar os dados selecionados abaixo."
           }
         },
         "ru" : {
@@ -61439,7 +61439,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تزامن بالفعل مع هذا الخادم. يؤدي الاقتران مجددًا إلى استبدال رمز الوصول المحفوظ له."
+            "value" : "تجري حاليًا مزامنة بياناتك مع هذا الخادم. يؤدي الاقتران مجددًا إلى استبدال رمز الوصول المحفوظ له."
           }
         },
         "de" : {
@@ -61511,13 +61511,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sunucuyla zaten eşzamanlıyorsunuz. Yeniden eşlemek, kayıtlı erişim anahtarını değiştirir."
+            "value" : "Verilerinizi bu sunucuyla zaten eşzamanlıyorsunuz. Yeniden eşlerseniz kayıtlı erişim anahtarı değiştirilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ви вже синхронізуєте дані із цим сервером. Повторне підключення замінить його збережений токен."
+            "value" : "Ви вже синхронізуєте дані із цим сервером. Якщо повторно створити пару із сервером, збережений для нього токен буде замінено."
           }
         },
         "zh-Hans" : {
@@ -61546,13 +61546,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst die Verbindung jederzeit beenden. Dann werden keine neuen Daten mehr gesendet. PulsHealth kann nicht zurückholen, was bereits gesendet wurde, bitte also %@, es zu löschen."
+            "value" : "Du kannst die Verbindung jederzeit beenden. Dann werden keine neuen Daten mehr gesendet. PulsHealth kann bereits gesendete Daten nicht zurückholen. Bitte daher %@, sie zu löschen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes abandonar en cualquier momento, y así no se envían datos nuevos. PulsHealth no puede retirar lo que ya se envió, así que pide a %@ que lo elimine."
+            "value" : "Puedes dejar de compartir en cualquier momento. Así dejarán de enviarse datos nuevos. PulsHealth no puede retirar los datos ya enviados, así que pide a %@ que los elimine."
           }
         },
         "fr" : {
@@ -61588,7 +61588,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je kunt op elk moment weggaan. Dan worden er geen nieuwe gegevens meer verstuurd. PulsHealth kan niet terughalen wat al is verstuurd, dus vraag %@ om het te verwijderen."
+            "value" : "Je kunt op elk moment stoppen met delen. Dan worden er geen nieuwe gegevens meer verstuurd. PulsHealth kan niet terughalen wat al is verstuurd. Vraag %@ daarom om die gegevens te verwijderen."
           }
         },
         "pl" : {
@@ -61665,7 +61665,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כבר שלחת לשרת הזה עותק ב-%@. המשך שולח עותק נוסף."
+            "value" : "כבר שלחת עותק לשרת הזה ב-%@. אם בוחרים להמשיך, יישלח עותק נוסף."
           }
         },
         "it" : {
@@ -61695,7 +61695,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopię na ten serwer wysłano już %@. Kontynuowanie wyśle kolejną."
+            "value" : "Kopię wysłano już na ten serwer w dniu %@. Jeśli zdecydujesz się kontynuować, zostanie wysłana kolejna kopia."
           }
         },
         "pt-BR" : {
@@ -61896,7 +61896,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie zawiera Twojego imienia i nazwiska, emaila ani innych danych profilu PulsHealth."
+            "value" : "Nie zawiera Twojego imienia i nazwiska, adresu e-mail ani innych danych profilu PulsHealth."
           }
         },
         "pt-BR" : {
@@ -61914,7 +61914,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adınız, e-postanız ve diğer PulsHealth profil ayrıntılarınız dosyada yer almaz."
+            "value" : "Adınız, e-posta adresiniz ve diğer PulsHealth profil ayrıntılarınız dosyada yer almaz."
           }
         },
         "uk" : {
@@ -61926,13 +61926,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "其中不包含你的姓名、电子邮件和其他 PulsHealth 个人资料详细信息。"
+            "value" : "其中不包含你的姓名、电子邮件地址和其他 PulsHealth 个人资料详细信息。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不包含你的姓名、電子郵件和其他 PulsHealth 個人檔案詳細資訊。"
+            "value" : "不包含你的姓名、電子郵件地址和其他 PulsHealth 個人檔案詳細資訊。"
           }
         }
       }
@@ -61996,7 +61996,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje imię i nazwisko, email oraz inne dane profilu PulsHealth nie są wysyłane."
+            "value" : "Twoje imię i nazwisko, adres e-mail oraz inne dane profilu PulsHealth nie są wysyłane."
           }
         },
         "pt-BR" : {
@@ -62014,7 +62014,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adınız, e-postanız ve diğer PulsHealth profil ayrıntılarınız gönderilmez."
+            "value" : "Adınız, e-posta adresiniz ve diğer PulsHealth profil ayrıntılarınız gönderilmez."
           }
         },
         "uk" : {
@@ -62026,13 +62026,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不会发送你的姓名、电子邮件和其他 PulsHealth 个人资料详细信息。"
+            "value" : "不会发送你的姓名、电子邮件地址和其他 PulsHealth 个人资料详细信息。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不會傳送你的姓名、電子郵件和其他 PulsHealth 個人檔案詳細資訊。"
+            "value" : "不會傳送你的姓名、電子郵件地址和其他 PulsHealth 個人檔案詳細資訊。"
           }
         }
       }
