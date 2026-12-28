@@ -86,7 +86,7 @@ public extension HealthTypeDescriptor.Group {
 /// sentence what to do with the label, in quotation marks if grammar asks.
 public extension String {
     /// The language this app is showing, which can differ from the phone's.
-    private static var language: String {
+    fileprivate static var language: String {
         Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en").language.languageCode?.identifier ?? "en"
     }
 
@@ -106,5 +106,19 @@ public extension String {
         let silentH = label.hasPrefix("hour")
         let vowel = label.first.map { "aeiou".contains($0) } ?? false
         return (vowel || silentH ? "an " : "a ") + label
+    }
+}
+
+public extension Sequence<String> {
+    /// "Running, today at 8:12 AM, 31 min": facts side by side. A list style
+    /// would put an "and" before the last one in most languages.
+    var joinedByCommas: String {
+        let comma = switch String.language {
+        case "ar": "، "
+        case "ja": "、"
+        case "zh": "，"
+        default: ", "
+        }
+        return joined(separator: comma)
     }
 }

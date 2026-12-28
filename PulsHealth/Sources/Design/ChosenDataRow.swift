@@ -1,3 +1,4 @@
+import PulsHealthSync
 import SwiftUI
 
 /// The row that opens a data picker and names what is chosen in it, so that no
@@ -35,11 +36,11 @@ struct ChosenDataRow: View {
 
     /// "Steps, Heart Rate, Weight and 4 more, one total a day".
     private var summary: String {
-        let list = names.prefix(3).formatted(.list(type: .and, width: .narrow))
+        let list = names.prefix(3).joinedByCommas
         let more = names.count - 3
         let chosen = more > 0
             ? String(localized: "\(list) and \(more) more", comment: "The first three names of a longer list, then how many others it has")
             : list
-        return [chosen, note].compactMap { $0 }.formatted(.list(type: .and, width: .narrow))
+        return [chosen, note].compactMap { $0 }.joinedByCommas
     }
 }

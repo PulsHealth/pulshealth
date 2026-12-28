@@ -150,7 +150,7 @@ extension SurveyOccasion {
             return [
                 Self.activity(name), Self.moment(start),
                 String(localized: "\(minutes) min", comment: "Minutes, short: how long a workout was"),
-            ].formatted(.list(type: .and, width: .narrow))
+            ].joinedByCommas
         case "shortSleep":
             guard let end else { return nil }
             return Calendar.current.isDateInToday(end)

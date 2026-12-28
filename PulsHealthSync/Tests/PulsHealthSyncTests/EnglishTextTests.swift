@@ -6,6 +6,11 @@ import Testing
 /// The expected ones are what the app said before its texts could be
 /// translated, so a change to the catalog or the code that alters them shows.
 @Suite struct EnglishTextTests {
+    @Test func factsAreJoinedByCommas() {
+        #expect(["Running", "today", "31 min"].joinedByCommas == "Running, today, 31 min")
+        #expect(["Running"].prefix(3).joinedByCommas == "Running")
+    }
+
     private static let steps = "HKQuantityTypeIdentifierStepCount"
     private static let heartRate = "HKQuantityTypeIdentifierHeartRate"
 

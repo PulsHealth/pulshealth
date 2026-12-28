@@ -74,7 +74,7 @@ public struct SetupSelection: Sendable, Equatable {
     static func sentence(_ amounts: [String]) -> String {
         guard let last = amounts.last else { return "" }
         guard amounts.count > 1 else { return last.uppercasedFirst }
-        let others = amounts.dropLast().formatted(.list(type: .and, width: .narrow))
+        let others = amounts.dropLast().joinedByCommas
         return String(
             localized: "\(others), and \(last)", bundle: .module,
             comment: "Amounts of data, such as: every reading, and one total a day. The first placeholder can be a list with commas.")

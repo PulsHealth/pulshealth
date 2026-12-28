@@ -586,6 +586,6 @@ struct AggregatePreviewChart: View {
                 localized: "\(function.displayName) over \(buckets.count) buckets, from \(formatValue(low)) to \(highest)",
                 comment: "For VoiceOver: a chart of, for example, Average; how many intervals it has, its lowest and highest value"),
             String(localized: "\(buckets.count - values.count) empty", comment: "For VoiceOver: how many of the chart’s intervals have no data"),
-        ].formatted(.list(type: .and, width: .narrow))
+        ].joinedByCommas
     }
 }

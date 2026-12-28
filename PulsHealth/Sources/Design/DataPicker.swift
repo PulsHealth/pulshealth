@@ -101,7 +101,7 @@ struct DataPicker<Trailing: View, Extras: View, Choices: View>: View {
             : String(localized: "Collapsed", comment: "A list section that is closed")
         guard chosen > 0 else { return disclosure }
         return [String(localized: "\(chosen) of \(count) chosen", comment: "How many of a category's types are chosen"), disclosure]
-            .formatted(.list(type: .and, width: .narrow))
+            .joinedByCommas
     }
 
     @ViewBuilder private func rows(_ type: HealthTypeDescriptor, showsCategory: Bool) -> some View {
