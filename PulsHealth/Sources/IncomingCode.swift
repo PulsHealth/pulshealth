@@ -26,7 +26,7 @@ enum IncomingCode: Equatable {
         var errorDescription: String? {
             switch self {
             case .notAPulsHealthCode:
-                "This isn’t a PulsHealth code. PulsHealth can open invitations, setup links, one-time links, pairing codes and data requests."
+                String(localized: "This isn’t a PulsHealth code. PulsHealth can open invitations, setup links, one-time links, pairing codes and data requests.")
             case .unusable(let reason): reason
             }
         }

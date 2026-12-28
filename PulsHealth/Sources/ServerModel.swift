@@ -145,8 +145,8 @@ final class ServerModel: Identifiable {
 
     var automaticName: String {
         let shown = isConnected ? appliedConfig : config
-        if PulsHealthDatabase.isSignedIn(shown) { return "PulsHealth server" }
-        return address ?? "Server"
+        if PulsHealthDatabase.isSignedIn(shown) { return String(localized: "PulsHealth server", comment: "The server PulsHealth runs, as opposed to one of the person's own") }
+        return address ?? String(localized: "Server", comment: "Name of a connection that has no address yet")
     }
 
     /// `host[:port][/path]`, which is shown wherever the name does not say it.
@@ -256,7 +256,7 @@ final class ServerModel: Identifiable {
         // Other screens share this draft. Their plain Save must not silently
         // commit a new database without the Sync screen's first-backfill Apply.
         guard !isSettingUpInitialSync || wholeHistory else {
-            app.lastErrorMessage = "Finish setting up your server on the Connections tab and tap Apply to start its first sync."
+            app.lastErrorMessage = String(localized: "Finish setting up your server on the Connections tab and tap Apply to start its first sync.", comment: "Connections and Apply are a tab and a button of the app")
             return false
         }
         guard connectionEditCanStart() else { return false }
@@ -280,11 +280,11 @@ final class ServerModel: Identifiable {
         let identity = ServerIdentity(configuration: submitted)
         let current = ServerIdentity(configuration: appliedConfig)
         guard current == nil || identity != nil else {
-            app.lastErrorMessage = "This connection needs a server address. To stop sending to it, remove the connection."
+            app.lastErrorMessage = String(localized: "This connection needs a server address. To stop sending to it, remove the connection.")
             return false
         }
         if let other = app.server(matching: identity), other !== self {
-            app.lastErrorMessage = "You already have a connection to this server as this user: \(other.name)."
+            app.lastErrorMessage = String(localized: "You already have a connection to this server as this user: \(other.name).", comment: "%@ is the name of the connection")
             return false
         }
         // Nothing is lost by putting a server where there is none.
@@ -296,7 +296,7 @@ final class ServerModel: Identifiable {
         }
         let previousProfile = await engine.store.configuration.userProfilePayload
         guard await engine.configure(submitted, confirmServerIdentity: confirmed, clearAuthToken: clearAuthToken) else {
-            app.lastErrorMessage = "The connection could not be saved. Wait for any sync or connection request to finish, then try again."
+            app.lastErrorMessage = String(localized: "The connection could not be saved. Wait for any sync or connection request to finish, then try again.")
             await engine.eventLog.log(.warn, "Server change was not applied")
             return false
         }
@@ -379,7 +379,7 @@ final class ServerModel: Identifiable {
         // between this and `isSyncingAll = true` below; and only once there is
         // new work, so an Apply that enabled nothing new says nothing.
         guard !isSyncingAll, !continuedBackfillPending else {
-            app.lastErrorMessage = "A sync is running. The history of the new types is sent on the next Sync Now."
+            app.lastErrorMessage = String(localized: "A sync is running. The history of the new types is sent on the next Sync Now.", comment: "Sync Now is a button")
             return true
         }
 
@@ -549,11 +549,11 @@ final class ServerModel: Identifiable {
     private func connectionEditCanStart() -> Bool {
         guard !isUpdatingConnection else { return false }
         guard activeConnectionTests == 0 else {
-            app.lastErrorMessage = "A connection test is running. Nothing changed. Wait for it to finish, then try again."
+            app.lastErrorMessage = String(localized: "A connection test is running. Nothing changed. Wait for it to finish, then try again.")
             return false
         }
         guard !isSyncingAll, !continuedBackfillPending else {
-            app.lastErrorMessage = "A sync is running or waiting to start. Wait for it to finish, then try again."
+            app.lastErrorMessage = String(localized: "A sync is running or waiting to start. Wait for it to finish, then try again.")
             return false
         }
         return true
@@ -621,8 +621,11 @@ final class ServerModel: Identifiable {
     var syncPlanNotice: String? {
         guard syncPausedByPlan else { return nil }
         let count = plannedTypes(appliedConfig).count
-        let whose = policy.typesElsewhere.isEmpty ? "selected" : "selected across your servers"
-        return "\(count) health data types \(whose). Free sync includes 5."
+        return policy.typesElsewhere.isEmpty
+            ? String(localized: "\(count) health data types selected. Free sync includes 5.",
+                     comment: "Free: the plan that costs nothing. 5 is its limit of types.")
+            : String(localized: "\(count) health data types selected across your servers. Free sync includes 5.",
+                     comment: "Free: the plan that costs nothing. 5 is its limit of types.")
     }
 
     // MARK: - Staged changes
@@ -662,19 +665,23 @@ final class ServerModel: Identifiable {
         var parts: [String] = []
         let rawDelta = config.enabledTypes.symmetricDifference(appliedConfig.enabledTypes).count
         if rawDelta > 0 {
-            parts.append("\(rawDelta) raw type\(rawDelta == 1 ? "" : "s")")
+            parts.append(String(
+                localized: "\(rawDelta) raw types",
+                comment: "Changes waiting for Apply: health data types whose single measurements are sent"))
         }
         let aggregated = AggregateList.changedTypes(from: appliedConfig.aggregates, to: config.aggregates).count
         if aggregated > 0 {
-            parts.append("\(aggregated) aggregated type\(aggregated == 1 ? "" : "s")")
+            parts.append(String(
+                localized: "\(aggregated) aggregated types",
+                comment: "Changes waiting for Apply: health data types sent as totals or averages"))
         }
         if config.includeWorkoutRoutes != appliedConfig.includeWorkoutRoutes {
-            parts.append("workout routes")
+            parts.append(String(localized: "workout routes", comment: "Changes waiting for Apply, in a list such as: 2 raw types · workout routes"))
         }
         if config.includeWorkoutEnhancedData != appliedConfig.includeWorkoutEnhancedData {
-            parts.append("enhanced workout data")
+            parts.append(String(localized: "enhanced workout data", comment: "Changes waiting for Apply, in a list such as: 2 raw types · enhanced workout data"))
         }
-        return parts.isEmpty ? "configuration" : parts.joined(separator: " · ")
+        return parts.isEmpty ? String(localized: "configuration", comment: "Changes waiting for Apply, when nothing more exact can be said") : parts.joined(separator: " · ")
     }
 
     // MARK: - Syncing
@@ -729,7 +736,7 @@ final class ServerModel: Identifiable {
         // a second one would run alongside it (the button is disabled on
         // `backfillActive` too — this is the model's own guard).
         guard !continuedBackfillPending, typesBackfilling == 0 else {
-            app.lastErrorMessage = "Your history is already being sent. It continues in the background."
+            app.lastErrorMessage = String(localized: "Your history is already being sent. It continues in the background.", comment: "History: the health data recorded so far")
             return
         }
         // iOS 26: run as a continued-processing task so the backfill keeps going
@@ -879,9 +886,9 @@ final class ServerModel: Identifiable {
     // MARK: - Resets
 
     func resetType(_ identifier: String) async {
-        let name = HealthTypeCatalog.descriptor(for: identifier)?.displayName ?? identifier
+        let name = HealthTypeCatalog.localizedName(for: identifier)
         guard await engine.resetType(identifier) else {
-            app.lastErrorMessage = "\(name) is syncing right now. Wait for it to finish, then reset."
+            app.lastErrorMessage = String(localized: "\(name) is syncing right now. Wait for it to finish, then reset.", comment: "%@ is a health data type, such as Heart Rate")
             return
         }
         await engine.eventLog.log(
@@ -894,7 +901,7 @@ final class ServerModel: Identifiable {
 
     func resetAll() async {
         guard await engine.resetAll() else {
-            app.lastErrorMessage = "A sync is in progress. Wait for it to finish, then reset."
+            app.lastErrorMessage = String(localized: "A sync is in progress. Wait for it to finish, then reset.")
             return
         }
         await engine.eventLog.log(.warn, "All anchors reset")
@@ -905,7 +912,13 @@ final class ServerModel: Identifiable {
     func resetAggregate(id: UUID) async {
         let aggregate = config.aggregates.first { $0.id == id }
         guard await engine.resetAggregate(configID: id) else {
-            app.lastErrorMessage = "\(aggregate?.label ?? "This aggregate") is being computed right now. Wait for it to finish, then recompute."
+            app.lastErrorMessage = if let label = aggregate?.label {
+                String(localized: "\(label) is being computed right now. Wait for it to finish, then recompute.",
+                       comment: "%@ is an aggregate, such as Daily total")
+            } else {
+                String(localized: "This aggregate is being computed right now. Wait for it to finish, then recompute.",
+                       comment: "Aggregate: a computed value such as a daily total")
+            }
             return
         }
         await engine.eventLog.log(
@@ -968,7 +981,7 @@ final class ServerModel: Identifiable {
     /// (`ServerFieldsDraft.connectionTestUserID`).
     func testConnection(url: URL, token: String, userID: String? = nil, session: URLSession? = nil) async -> ConnectionTestResult {
         guard !isUpdatingConnection else {
-            return .unreachable("The server connection is changing. Wait for it to finish, then test again.")
+            return .unreachable(String(localized: "The server connection is changing. Wait for it to finish, then test again."))
         }
         activeConnectionTests += 1
         defer { activeConnectionTests -= 1 }

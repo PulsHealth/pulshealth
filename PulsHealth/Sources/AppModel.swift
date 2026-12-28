@@ -362,12 +362,12 @@ final class AppModel {
     func connect(_ setup: DatabaseSetup, editing edited: ServerModel? = nil) async -> String? {
         var setup = setup
         guard let identity = setup.identity(in: edited?.appliedConfig ?? newConnection) else {
-            return "Enter the server’s address."
+            return String(localized: "Enter the server’s address.")
         }
         guard let known = server(matching: identity) else {
             var configuration = newConnection
             configuration.userID = identity.userID
-            guard setup.commitNewConnection(to: &configuration) else { return "Enter the server’s address." }
+            guard setup.commitNewConnection(to: &configuration) else { return String(localized: "Enter the server’s address.") }
             let server = emptyServer()
             server.config = configuration
             server.isSettingUpInitialSync = true
@@ -380,7 +380,7 @@ final class AppModel {
         _ = setup.commit(to: &known.config)
         guard await known.applyDatabaseConfiguration() else {
             known.config = draft
-            return lastErrorMessage ?? "Nothing was changed. Try again."
+            return lastErrorMessage ?? String(localized: "Nothing was changed. Try again.")
         }
         select(known)
         initialSyncReviewRequested = UUID()
@@ -646,7 +646,7 @@ final class AppModel {
         // must never commit a database still waiting for Sync's review.
         if isSettingUpInitialSync {
             completeOnboarding()
-            lastErrorMessage = "Finish setting up your server on the Connections tab and tap Apply to start its first sync."
+            lastErrorMessage = String(localized: "Finish setting up your server on the Connections tab and tap Apply to start its first sync.", comment: "Connections and Apply are a tab and a button of the app")
             return
         }
         draftIsPreselected = false
@@ -786,7 +786,7 @@ final class AppModel {
         } catch {
             // Not fatal: the export runs and reports what it could not read.
             await engine.eventLog.log(
-                .warn, "Health access request before export failed: \(error.localizedDescription)")
+                .warn, "Health access request before export failed: \(error.logDescription)")
         }
         await refreshNeedsAuthorization()
         // As after Apply's sheet: it may just have limited history (iOS 27)
@@ -849,21 +849,20 @@ final class AppModel {
             return
         }
         let names = stillPending
-            .map { HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0 }
-            .joined(separator: ", ")
+            .map { HealthTypeCatalog.localizedName(for: $0) }
+            .formatted(.list(type: .and, width: .narrow))
         // Blood pressure is the known case: iOS 26 leaves it off the sheet
         // (FB22735935); iOS 27.0 lists it again. The hint stays for any type
         // a sheet leaves out, so it only names the bug where it applies.
-        let cause: String
         if #available(iOS 27, *) {
-            cause = ""
+            authorizationHint = String(
+                localized: "iOS didn't include some types in the permission sheet: \(names). Enable them manually in Settings → Privacy & Security → Health → PulsHealth.",
+                comment: "%@ is a list of health data types. The path is through Apple's Settings app, as it is named there.")
         } else {
-            cause = " (a known iOS 26 bug that iOS 27 fixes)"
+            authorizationHint = String(
+                localized: "iOS didn't include some types in the permission sheet (a known iOS 26 bug that iOS 27 fixes): \(names). Enable them manually in Settings → Privacy & Security → Health → PulsHealth.",
+                comment: "%@ is a list of health data types. The path is through Apple's Settings app, as it is named there.")
         }
-        authorizationHint = """
-        iOS didn't include some types in the permission sheet\(cause): \(names). \
-        Enable them manually in Settings → Privacy & Security → Health → PulsHealth.
-        """
     }
 
     /// The app's single HealthKit permission prompt. Called from Apply/Save when
@@ -972,7 +971,7 @@ final class AppModel {
             server.pendingServerChange = nil
             server.config = draft
             if server !== servers[0] { drop(server) }
-            return lastErrorMessage ?? "Nothing was changed. Try again."
+            return lastErrorMessage ?? String(localized: "Nothing was changed. Try again.")
         }
         select(server)
         return nil
@@ -983,7 +982,7 @@ final class AppModel {
     /// Keep the reviewed request stable until it is dismissed, regardless of delivery method.
     func openRequestLink(_ text: String) throws {
         guard dataRequests.pending == nil, !dataRequests.isBusy, sharing.invitation == nil else {
-            throw CollectionError("Finish or close the current request before opening another.")
+            throw CollectionError(String(localized: "Finish or close the current request before opening another.", comment: "A request is someone asking for a copy of health data"))
         }
         switch try RequestInvitation(text) {
         case .file:
@@ -1017,11 +1016,11 @@ final class AppModel {
         case .pairing(let payload): offerPairing(payload)
         case .once(let link):
             guard offerOneTime(link) else {
-                throw CollectionError("Finish or close the link that is open before opening another.")
+                throw CollectionError(String(localized: "Finish or close the link that is open before opening another."))
             }
         case .member(let link):
             guard !isReviewingLink else {
-                throw CollectionError("Finish or close the link that is open before opening another.")
+                throw CollectionError(String(localized: "Finish or close the link that is open before opening another."))
             }
             openMember(link)
         }
@@ -1133,7 +1132,7 @@ final class AppModel {
             case .failure(let failure):
                 pairingLinkPrompt = .rejected(PairingConfirmation.rejectionMessage(for: failure))
                 await engine.eventLog.log(
-                    .warn, "Pairing link not used: \(failure.errorDescription ?? "unreadable")")
+                    .warn, "Pairing link not used: \(failure.logDescription)")
             }
         }
     }
@@ -1261,7 +1260,7 @@ final class AppModel {
             existing.config = configuration
             guard await existing.applyConfiguration(syncNewTypes: true) else {
                 existing.config = draft
-                setupProblem = lastErrorMessage ?? "Nothing was changed. Try again."
+                setupProblem = lastErrorMessage ?? String(localized: "Nothing was changed. Try again.")
                 lastErrorMessage = shown
                 return
             }

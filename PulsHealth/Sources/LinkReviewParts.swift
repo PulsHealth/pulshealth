@@ -30,7 +30,8 @@ struct LinkHeader: View {
                             .textSelection(.enabled)
                         // Not a Label: a list spaces its icon like a row's.
                         // Only the icon is orange, which is hard to read as text.
-                        Text("\(Text(Image(systemName: "exclamationmark.triangle.fill")).foregroundStyle(.orange)) \(SetupLinkReview.unverified)")
+                        (Text(Image(systemName: "exclamationmark.triangle.fill")).foregroundStyle(.orange)
+                            + Text(verbatim: " \(SetupLinkReview.unverified)"))
                             .font(.footnote)
                     }
                 }
@@ -43,7 +44,7 @@ struct LinkHeader: View {
                 if let destination {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Image(systemName: "server.rack").foregroundStyle(.secondary).accessibilityHidden(true)
-                        Text("Goes to \(Text(verbatim: destination).bold())").textSelection(.enabled)
+                        Text("Goes to \(Text(verbatim: destination).bold())", comment: "%@ is the address of the server that gets the data").textSelection(.enabled)
                     }
                 }
             }
@@ -113,7 +114,8 @@ struct LinkDataSection: View {
                     )) {
                         LinkDataRow(
                             icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
-                            name: "GPS routes", detail: "GPS maps")
+                            name: String(localized: "GPS routes", comment: "Where a workout went"),
+                            detail: String(localized: "GPS maps", comment: "What is sent of a workout's route"))
                     }
                 }
             }
@@ -168,7 +170,9 @@ struct TypeRows<Item: Identifiable, Row: View>: View {
             let types = Set(items.map(type)).count, on = Set(items.filter(isOn).map(type)).count
             return Category(
                 group: group, items: items, types: types,
-                count: (on < types ? "\(on) of " : "") + "\(types) \(types == 1 ? "type" : "types")")
+                count: on < types
+                    ? String(localized: "\(on) of \(types) types", comment: "How many health data types of a category are switched on")
+                    : String(localized: "\(types) types", comment: "Number of health data types"))
         }
     }
 
@@ -184,7 +188,7 @@ struct TypeRows<Item: Identifiable, Row: View>: View {
                     DisclosureGroup {
                         ForEach(category.items) { row($0) }
                     } label: {
-                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.rawValue, detail: category.count)
+                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.localizedName, detail: category.count)
                             .accessibilityElement(children: .combine)
                     }
                     .accessibilityIdentifier("items.\(category.id)")
@@ -232,7 +236,7 @@ struct LinkContinueBar: View {
     let canContinue: Bool
     /// The prefix of the two accessibility identifiers.
     let identifier: String
-    var title = "Continue"
+    var title = String(localized: "Continue", comment: "Button")
     /// Opens what the agreement leaves out, right below it.
     var showDetails: (() -> Void)? = nil
     let action: () -> Void

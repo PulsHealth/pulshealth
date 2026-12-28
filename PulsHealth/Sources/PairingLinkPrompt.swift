@@ -119,6 +119,8 @@ struct PastePairingCodeRow: View {
         }
         // The token never appears here: no failure description carries one.
         problem = unusable?.errorDescription
-            ?? "That is not a pairing code. Copy the line starting with puls://pair from your server's pairing block (make pairing), then paste again."
+            ?? String(
+                localized: "That is not a pairing code. Copy the line starting with puls://pair from your server's pairing block (make pairing), then paste again.",
+                comment: "puls://pair and make pairing are typed exactly like that. The pairing block is what the server prints.")
     }
 }

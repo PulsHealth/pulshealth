@@ -82,7 +82,7 @@ private struct CodeScannerView: View {
         ContentUnavailableView {
             Label("Camera Access", systemImage: "qrcode.viewfinder")
         } description: {
-            Text("\(AppName.current) needs the camera to read the code. The camera is used for nothing else and no images are saved.")
+            Text("\(AppName.current) needs the camera to read the code. The camera is used for nothing else and no images are saved.", comment: "%@ is the app's name")
         } actions: {
             VStack(spacing: 16) {
                 Button {
@@ -109,7 +109,7 @@ private struct CodeScannerView: View {
         ContentUnavailableView {
             Label("Camera Access Is Off", systemImage: "video.slash")
         } description: {
-            Text("Turn the camera on for \(AppName.current) in Settings → Privacy & Security → Camera, or go back and paste the link instead.")
+            Text("Turn the camera on for \(AppName.current) in Settings → Privacy & Security → Camera, or go back and paste the link instead.", comment: "%@ is the app's name. The path is through Apple's Settings app, as it is named there.")
         } actions: {
             VStack(spacing: 16) {
                 Button {
@@ -211,7 +211,7 @@ private final class ScannerViewController: UIViewController, AVCaptureMetadataOu
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input)
         else {
-            onFailure?("No camera is available on this device. Go back and paste the link instead.")
+            onFailure?(String(localized: "No camera is available on this device. Go back and paste the link instead."))
             return
         }
         session.beginConfiguration()
@@ -219,7 +219,7 @@ private final class ScannerViewController: UIViewController, AVCaptureMetadataOu
         let output = AVCaptureMetadataOutput()
         guard session.canAddOutput(output) else {
             session.commitConfiguration()
-            onFailure?("This device cannot scan QR codes. Go back and paste the link instead.")
+            onFailure?(String(localized: "This device cannot scan QR codes. Go back and paste the link instead."))
             return
         }
         session.addOutput(output)
