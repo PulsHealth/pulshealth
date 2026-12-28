@@ -40334,37 +40334,37 @@
                   "zero" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوع عبر جميع خوادمك، وعدد الأنواع التي ترسلها خوادمك الأخرى بالفعل: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوع عبر جميع خوادمك، وعدد الأنواع التي تتلقاها خوادمك الأخرى بالفعل: %2$lld."
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى نوع واحد عبر جميع خوادمك، وعدد الأنواع التي ترسلها خوادمك الأخرى بالفعل: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى نوع واحد عبر جميع خوادمك، وعدد الأنواع التي تتلقاها خوادمك الأخرى بالفعل: %2$lld."
                     }
                   },
                   "two" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى نوعين عبر جميع خوادمك، وعدد الأنواع التي ترسلها خوادمك الأخرى بالفعل: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى نوعين عبر جميع خوادمك، وعدد الأنواع التي تتلقاها خوادمك الأخرى بالفعل: %2$lld."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg أنواع عبر جميع خوادمك، وعدد الأنواع التي ترسلها خوادمك الأخرى بالفعل: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg أنواع عبر جميع خوادمك، وعدد الأنواع التي تتلقاها خوادمك الأخرى بالفعل: %2$lld."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوعًا عبر جميع خوادمك، وعدد الأنواع التي ترسلها خوادمك الأخرى بالفعل: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوعًا عبر جميع خوادمك، وعدد الأنواع التي تتلقاها خوادمك الأخرى بالفعل: %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوع عبر جميع خوادمك، وعدد الأنواع التي ترسلها خوادمك الأخرى بالفعل: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوع عبر جميع خوادمك، وعدد الأنواع التي تتلقاها خوادمك الأخرى بالفعل: %2$lld."
                     }
                   }
                 }
@@ -40386,13 +40386,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Im kostenlosen Tarif wird über alle deine Server hinweg nur %arg Datenart gesendet und deine anderen Server senden bereits %2$lld."
+                      "value" : "Im kostenlosen Tarif wird über alle deine Server hinweg nur %arg Datenart gesendet und deine anderen Server erhalten bereits %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %arg Datenarten gesendet und deine anderen Server senden bereits %2$lld."
+                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %arg Datenarten gesendet und deine anderen Server erhalten bereits %2$lld."
                     }
                   }
                 }
@@ -40442,13 +40442,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "El plan Gratis envía hasta %arg tipo en total entre todos tus servidores, y tus otros servidores ya envían %2$lld."
+                      "value" : "El plan Gratis envía hasta %arg tipo en total entre todos tus servidores, y tus otros servidores ya reciben %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "El plan Gratis envía hasta %arg tipos en total entre todos tus servidores, y tus otros servidores ya envían %2$lld."
+                      "value" : "El plan Gratis envía hasta %arg tipos en total entre todos tus servidores, y tus otros servidores ya reciben %2$lld."
                     }
                   }
                 }
@@ -40498,19 +40498,19 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת סוג אחד לכל היותר בכל השרתים שלך יחד, והשרתים האחרים שלך כבר שולחים %2$lld."
+                      "value" : "התוכנית החינמית שולחת סוג אחד לכל היותר בכל השרתים שלך יחד, והשרתים האחרים שלך כבר מקבלים %2$lld."
                     }
                   },
                   "two" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת עד שני סוגים בכל השרתים שלך יחד, והשרתים האחרים שלך כבר שולחים %2$lld."
+                      "value" : "התוכנית החינמית שולחת עד שני סוגים בכל השרתים שלך יחד, והשרתים האחרים שלך כבר מקבלים %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת עד %arg סוגים בכל השרתים שלך יחד, והשרתים האחרים שלך כבר שולחים %2$lld."
+                      "value" : "התוכנית החינמית שולחת עד %arg סוגים בכל השרתים שלך יחד, והשרתים האחרים שלך כבר מקבלים %2$lld."
                     }
                   }
                 }
@@ -40532,13 +40532,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Il piano Gratis invia al massimo %arg tipo in totale su tutti i tuoi server, e gli altri tuoi server ne inviano già %2$lld."
+                      "value" : "Il piano Gratis invia al massimo %arg tipo in totale su tutti i tuoi server, e gli altri tuoi server ne ricevono già %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Il piano Gratis invia al massimo %arg tipi in totale su tutti i tuoi server, e gli altri tuoi server ne inviano già %2$lld."
+                      "value" : "Il piano Gratis invia al massimo %arg tipi in totale su tutti i tuoi server, e gli altri tuoi server ne ricevono già %2$lld."
                     }
                   }
                 }
@@ -40560,7 +40560,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "無料版で送信できるのは、すべてのサーバーを合わせて%arg種類までです。ほかのサーバーですでに%2$lld種類を送信しています。"
+                      "value" : "無料版で送信できるのは、すべてのサーバーを合わせて%arg種類までです。ほかのサーバーにすでに%2$lld種類を送信しています。"
                     }
                   }
                 }
@@ -40604,13 +40604,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Met het gratis abonnement verstuur je maximaal %arg type voor al je servers samen, en je andere servers versturen er al %2$lld."
+                      "value" : "Met het gratis abonnement verstuur je maximaal %arg type voor al je servers samen, en je andere servers ontvangen er al %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Met het gratis abonnement verstuur je maximaal %arg types voor al je servers samen, en je andere servers versturen er al %2$lld."
+                      "value" : "Met het gratis abonnement verstuur je maximaal %arg types voor al je servers samen, en je andere servers ontvangen er al %2$lld."
                     }
                   }
                 }
@@ -40672,13 +40672,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O limite do plano Grátis é de %arg tipo de dados no total, somando todos os seus servidores. Seus outros servidores já enviam %2$lld."
+                      "value" : "O limite do plano Grátis é de %arg tipo de dados no total, somando todos os seus servidores. Seus outros servidores já recebem %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O limite do plano Grátis é de %arg tipos de dados no total, somando todos os seus servidores. Seus outros servidores já enviam %2$lld."
+                      "value" : "O limite do plano Grátis é de %arg tipos de dados no total, somando todos os seus servidores. Seus outros servidores já recebem %2$lld."
                     }
                   }
                 }
@@ -40740,13 +40740,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %arg tür gönderir ve diğer sunucularınız zaten %2$lld tür gönderiyor."
+                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %arg tür gönderir ve diğer sunucularınız zaten %2$lld tür alıyor."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %arg tür gönderir ve diğer sunucularınız zaten %2$lld tür gönderiyor."
+                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %arg tür gönderir ve diğer sunucularınız zaten %2$lld tür alıyor."
                     }
                   }
                 }
@@ -40768,25 +40768,25 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типу на всіх ваших серверах разом, а інші ваші сервери вже надсилають %2$lld."
+                      "value" : "Безплатний тариф надсилає до %arg типу на всіх ваших серверах разом, а інші ваші сервери вже отримують %2$lld."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типів на всіх ваших серверах разом, а інші ваші сервери вже надсилають %2$lld."
+                      "value" : "Безплатний тариф надсилає до %arg типів на всіх ваших серверах разом, а інші ваші сервери вже отримують %2$lld."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типів на всіх ваших серверах разом, а інші ваші сервери вже надсилають %2$lld."
+                      "value" : "Безплатний тариф надсилає до %arg типів на всіх ваших серверах разом, а інші ваші сервери вже отримують %2$lld."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типу на всіх ваших серверах разом, а інші ваші сервери вже надсилають %2$lld."
+                      "value" : "Безплатний тариф надсилає до %arg типу на всіх ваших серверах разом, а інші ваші сервери вже отримують %2$lld."
                     }
                   }
                 }
@@ -40808,7 +40808,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "免费版在你的所有服务器上合计最多可发送 %arg 种类型，而你的其他服务器已在发送 %2$lld 种。"
+                      "value" : "免费版在你的所有服务器上合计最多可发送 %arg 种类型，而你的其他服务器已在接收 %2$lld 种。"
                     }
                   }
                 }
@@ -40830,7 +40830,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "免費版在你的所有伺服器上合計最多可傳送 %arg 種資料，而你的其他伺服器已傳送 %2$lld 種。"
+                      "value" : "免費版在你的所有伺服器上合計最多可傳送 %arg 種資料，而你的其他伺服器已接收 %2$lld 種。"
                     }
                   }
                 }
