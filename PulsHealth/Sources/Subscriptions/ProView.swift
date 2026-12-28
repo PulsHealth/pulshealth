@@ -473,8 +473,8 @@ struct ProView: View {
     private func isLifetime(_ product: Product) -> Bool { product.id == SubscriptionStore.lifetimeID }
     private func planName(_ product: Product) -> String {
         isLifetime(product) ? String(localized: "Lifetime", comment: "Name of the plan that is paid once")
-            : (isAnnual(product) ? String(localized: "Yearly", comment: "Name of the plan paid by the year")
-                : String(localized: "Monthly", comment: "Name of the plan paid by the month"))
+            : (isAnnual(product) ? String(localized: "plan.yearly", defaultValue: "Yearly", comment: "Name of the plan paid by the year")
+                : String(localized: "plan.monthly", defaultValue: "Monthly", comment: "Name of the plan paid by the month"))
     }
     private func isAnnual(_ product: Product) -> Bool { product.id == SubscriptionStore.annualID }
 

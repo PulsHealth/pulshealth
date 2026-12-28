@@ -723,14 +723,23 @@
         }
       }
     },
-    "Start" : {
-      "comment" : "Button: opens a survey"
-    },
     "Starts from" : {
       "comment" : "Followed by the date of the oldest data that is sent"
     },
     "Stay in touch" : {
       "comment" : "Title of the question whether to turn on notifications"
+    },
+    "survey.start" : {
+      "comment" : "Button: opens a survey",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
     },
     "Surveys" : {},
     "Synced" : {

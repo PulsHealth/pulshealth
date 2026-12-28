@@ -17,7 +17,7 @@ struct SurveyCard: View {
             }
             .accessibilityElement(children: .combine)
             if round.survey.isSupported {
-                Button(action: start) { Text("Start", comment: "Button: opens a survey").frame(maxWidth: .infinity) }
+                Button(action: start) { Text(String(localized: "survey.start", defaultValue: "Start", comment: "Button: opens a survey")).frame(maxWidth: .infinity) }
                     .filledButtonStyle()
                     .controlSize(.large)
                     .accessibilityIdentifier("survey.start")

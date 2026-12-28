@@ -484,7 +484,7 @@ private struct ValueRangeSection: View {
     }
 
     var body: some View {
-        CardSection(readout ?? String(localized: "Range", comment: "Title over the lowest, median and highest value")) {
+        CardSection(readout ?? String(localized: "card.range", defaultValue: "Range", comment: "Title over the lowest, median and highest value")) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 8) { tiles }
                 VStack(alignment: .leading, spacing: 12) { tiles }

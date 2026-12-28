@@ -17,7 +17,7 @@ func formatValue(_ value: Double) -> String {
 
 /// The two ends of a mark, as VoiceOver reads a chart.
 private enum ChartLabel {
-    static var from: String { String(localized: "From", comment: "For VoiceOver: where a range in a chart starts") }
+    static var from: String { String(localized: "chart.from", defaultValue: "From", comment: "For VoiceOver: where a range in a chart starts") }
     static var to: String { String(localized: "To", comment: "For VoiceOver: where a range in a chart ends") }
 }
 

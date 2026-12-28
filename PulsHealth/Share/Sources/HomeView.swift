@@ -376,8 +376,11 @@ struct RequestLabel: View {
     }
 
     static func title(_ request: MemberInbox.Request) -> String {
-        request.items.count == 1 
-            ? String(localized: "Share your \(request.items[0].name.lowercased()) too?", comment: "%@ is an item of health data, such as “sleep”")
+        // Small letters only in English: German, for one, never writes a noun so.
+        let isEnglish = Bundle.main.preferredLocalizations.first?.hasPrefix("en") ?? true
+        let name = request.items.first.map { isEnglish ? $0.name.lowercased() : $0.name } ?? ""
+        return request.items.count == 1
+            ? String(localized: "Share your \(name) too?", comment: "%@ is an item of health data, such as “sleep”")
             : String(localized: "Share more?", comment: "A business asks for more health data")
     }
 }

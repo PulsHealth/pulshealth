@@ -1556,6 +1556,18 @@
     "Cancel" : {},
     "Cancel anytime" : {},
     "Cancel Export" : {},
+    "card.range" : {
+      "comment" : "Title over the lowest, median and highest value",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Range"
+          }
+        }
+      }
+    },
     "Catching up" : {
       "comment" : "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”: its history is still being sent"
     },
@@ -1572,6 +1584,18 @@
     "Charged to your Apple Account. Renews at %@ per month unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store." : {},
     "Charged to your Apple Account. Renews at %@ per year unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store." : {},
     "Chart options" : {},
+    "chart.from" : {
+      "comment" : "For VoiceOver: where a range in a chart starts",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        }
+      }
+    },
     "Check Again" : {
       "comment" : "Button"
     },
@@ -2099,7 +2123,7 @@
       }
     },
     "From" : {
-      "comment" : "Before a date, the first day\nFor VoiceOver: where a range in a chart starts"
+      "comment" : "Before a date, the first day"
     },
     "From %@" : {
       "comment" : "The date an aggregate starts at\nThe date an aggregate starts on"
@@ -2487,18 +2511,12 @@
     "mmHg, systolic over diastolic" : {
       "comment" : "The unit, then the order of the two numbers in 118/76"
     },
-    "Monthly" : {
-      "comment" : "Name of the plan paid by the month"
-    },
     "Monthly latest" : {
       "comment" : "Title of a chart of the last value in each month"
     },
     "More options" : {},
     "More Options…" : {},
     "Most common feelings" : {},
-    "Most Recent" : {
-      "comment" : "A sort order: the newest data first"
-    },
     "Move" : {
       "comment" : "An activity ring, as Apple calls it in the Activity app"
     },
@@ -2509,7 +2527,7 @@
       "comment" : "Unit after a number: milliseconds"
     },
     "Name" : {
-      "comment" : "A person's name\nA sort order: by name"
+      "comment" : "A person's name"
     },
     "Name (optional)" : {},
     "Name or email" : {},
@@ -2853,6 +2871,30 @@
       "comment" : "Small label above a server's name: it is the person's own"
     },
     "Plan" : {},
+    "plan.monthly" : {
+      "comment" : "Name of the plan paid by the month",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        }
+      }
+    },
+    "plan.yearly" : {
+      "comment" : "Name of the plan paid by the year",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        }
+      }
+    },
     "Pleasant" : {
       "comment" : "One of Apple Health's seven steps for State of Mind"
     },
@@ -3386,6 +3428,30 @@
     "Some types you turned on still need your permission." : {},
     "Something went wrong." : {},
     "Sort By" : {},
+    "sort.name" : {
+      "comment" : "A sort order: by name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "sort.recent" : {
+      "comment" : "A sort order: the newest data first",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most Recent"
+          }
+        }
+      }
+    },
     "Source" : {},
     "Source and device details" : {},
     "Source code" : {},
@@ -3887,9 +3953,6 @@
     },
     "Year" : {
       "comment" : "The past year. Short: one of five buttons side by side"
-    },
-    "Yearly" : {
-      "comment" : "Name of the plan paid by the year"
     },
     "Yes" : {},
     "Yesterday" : {},
