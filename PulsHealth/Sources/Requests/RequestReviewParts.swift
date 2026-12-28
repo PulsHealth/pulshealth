@@ -5,6 +5,21 @@ import PulsHealthSync
 // sharing have in common, beyond what every link's review has
 // (`LinkReviewParts`).
 
+extension DataRequest {
+    /// Who asks, on screen. What stands in for a name nobody gave is stored in
+    /// English, for whatever phone opens the request.
+    static func shownName(_ name: String) -> String {
+        name == noName ? String(localized: "No name given", comment: "In place of a person’s name") : name
+    }
+}
+
+/// Two sentences, one after the other.
+func sentences(_ first: String, _ second: String) -> String {
+    String(
+        localized: "\(first) \(second)",
+        comment: "Two whole sentences, one after the other. Leave the space out if the language writes none between sentences.")
+}
+
 /// One type a request asks for.
 struct RequestedItem: Identifiable {
     let id: String
@@ -13,7 +28,7 @@ struct RequestedItem: Identifiable {
     /// The invitation does not work without it, so it has no switch.
     var isNeeded = false
 
-    var name: String { HealthTypeCatalog.descriptor(for: type)?.displayName ?? type }
+    var name: String { HealthTypeCatalog.localizedName(for: type) }
 }
 
 /// What it asks for, with a switch for each type that may be left out.
@@ -26,7 +41,9 @@ struct RequestedDataSection: View {
         Section("What it asks for") {
             TypeRows(items: items, type: \.type, isOn: { $0.isNeeded || includes($0.id) }) { item in
                 if item.isNeeded {
-                    row(item, detail: "\(item.detail), needed to join").accessibilityElement(children: .combine)
+                    row(item, detail: String(
+                        localized: "\(item.detail), needed to join",
+                        comment: "%@ is how much of a kind of data is asked for, such as “Every reading”")).accessibilityElement(children: .combine)
                 } else {
                     Toggle(isOn: Binding(get: { includes(item.id) }, set: { set(item.id, $0) })) {
                         row(item, detail: item.detail)

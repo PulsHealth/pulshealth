@@ -49,7 +49,9 @@ struct RequestDraft: Equatable {
         where aggregates.contains(where: { $0.intervalUnit == unit }) {
             let first = Calendar.gregorianCurrent.date(byAdding: component, value: 1, to: days.lowerBound)
             if let first, first > days.upperBound {
-                return "A \(unit == .month ? "monthly" : "weekly") value needs a whole \(unit.rawValue). Choose more days."
+                return unit == .month
+                    ? String(localized: "A monthly value needs a whole month. Choose more days.")
+                    : String(localized: "A weekly value needs a whole week. Choose more days.")
             }
         }
         return nil
@@ -85,7 +87,7 @@ struct RequestDraft: Equatable {
 
     /// Why a file can't hold this.
     var fileProblem: String? {
-        fileMetrics.count > 30 ? "A file can have up to 30 Raw Samples and Aggregates together." : nil
+        fileMetrics.count > 30 ? String(localized: "A file can have up to 30 Raw Samples and Aggregates together.") : nil
     }
 
     /// Why PulsHealth's own server can't take this. It stores readings and
@@ -94,12 +96,16 @@ struct RequestDraft: Equatable {
         let refused = HealthTypeCatalog.all.first {
             selection.typeIdentifiers.contains($0.identifier) && ![.quantity, .category].contains($0.kind)
         }
-        if let refused { return "The PulsHealth server can’t take \(refused.displayName)." }
-        if let other = sortedAggregates.first(where: { RequestedAggregate($0) == nil }) {
-            let name = HealthTypeCatalog.descriptor(for: other.typeIdentifier)?.displayName ?? other.typeIdentifier
-            return "The PulsHealth server takes one value an hour, day, week or month. Change \(name) in Aggregates."
+        if let refused {
+            return String(localized: "The PulsHealth server can’t take \(refused.localizedName).", comment: "%@ is a kind of health data")
         }
-        return metrics.count > 30 ? "The PulsHealth server takes up to 30 types at a time." : nil
+        if let other = sortedAggregates.first(where: { RequestedAggregate($0) == nil }) {
+            let name = HealthTypeCatalog.localizedName(for: other.typeIdentifier)
+            return String(
+                localized: "The PulsHealth server takes one value an hour, day, week or month. Change \(name) in Aggregates.",
+                comment: "%@ is a kind of health data. Aggregates is the name of a page.")
+        }
+        return metrics.count > 30 ? String(localized: "The PulsHealth server takes up to 30 types at a time.") : nil
     }
 }
 
@@ -112,7 +118,7 @@ extension RequestDraft {
         var destination: DataRequest.Destination?
         if uploads {
             guard let url = URL(string: endpoint.trimmingCharacters(in: .whitespacesAndNewlines)), let host = url.host()
-            else { throw DataRequest.Invalid("Enter an address on your server that starts with https://.") }
+            else { throw CollectionError(String(localized: "Enter an address on your server that starts with https://.")) }
             destination = .init(name: String(host.prefix(80)), url: url)
         }
         // Its limits count bytes, so accents and emoji leave room for less.
@@ -136,9 +142,11 @@ extension ServerModel {
     /// Why this server can't be asked to take someone's data; nil when it can.
     var requestProblem: String? {
         if canInvite { return nil }
-        if isPaused { return "Paused" }
-        if serverCapabilities == nil { return "Can’t be reached, or needs an update" }
-        return appliedConfig.userID == PulsDefaultUser.id ? "Needs a server update" : "Only the server’s owner can ask"
+        if isPaused { return String(localized: "Paused", comment: "Status of a connection") }
+        if serverCapabilities == nil { return String(localized: "Can’t be reached, or needs an update", comment: "What is wrong with a server") }
+        return appliedConfig.userID == PulsDefaultUser.id
+            ? String(localized: "Needs a server update", comment: "What is wrong with a server")
+            : String(localized: "Only the server’s owner can ask", comment: "Why this server can’t be asked to take someone’s data")
     }
 
     /// The link that asks for `draft`. The server makes a user and a key for
@@ -155,7 +163,7 @@ extension ServerModel {
         let link = draft.isOnce
             ? payload.oneTimeLink(firstDay: DataRequest.day(draft.firstDay), lastDay: DataRequest.day(draft.lastDay))
             : payload.setupLink
-        guard let link else { throw CollectionError("Choose the data to ask for.") }
+        guard let link else { throw CollectionError(String(localized: "Choose the data to ask for.")) }
         return link
     }
 }
@@ -183,14 +191,15 @@ extension SharingModel {
             historyDays: 30, durationDays: 90, retentionDays: CollectionRequest.openRetention, metrics: draft.metrics,
             startAt: Int64(start.timeIntervalSince1970 * 1000), endAt: CollectionRequest.noEnd)))
         guard let code = response.invite, let link = CollectionInvitation.link(id: response.result.id, code: code) else {
-            throw CollectionError("The link didn’t arrive. Try again.")
+            throw CollectionError(String(localized: "The link didn’t arrive. Try again."))
         }
         return link
     }
 }
 
 extension CollectionRequest {
-    /// What people agree to, made of what they are shown anyway.
+    /// What people agree to, made of what they are shown anyway. It goes to the
+    /// server and to other phones, so it stays in English.
     static func consentText(purpose: String?) -> String {
         [
             purpose.map { "What it’s for: \($0)" },

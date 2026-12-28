@@ -15,7 +15,7 @@ struct CollectionMetric: Codable, Hashable, Identifiable, Sendable {
     var id: String {
         [type, function, interval?.rawValue, devices?.rawValue].compactMap { $0 }.joined(separator: ":")
     }
-    var name: String { HealthTypeCatalog.descriptor(for: type)?.displayName ?? type }
+    var name: String { HealthTypeCatalog.localizedName(for: type) }
     var detail: String {
         DataRequest.detail(
             type: type, function: AggregateFunction(rawValue: function), interval: interval ?? .day,
@@ -89,13 +89,18 @@ struct SharingPeriod {
         }
         let startsToday = isMidnight(start) && calendar.isDate(start, inSameDayAs: now)
         guard let end else {
-            return "From \(startsToday ? "today" : words(start, showsTime: !isMidnight(start))), until you stop"
+            if startsToday { return String(localized: "From today, until you stop", comment: "When data is shared") }
+            let day = words(start, showsTime: !isMidnight(start))
+            return String(localized: "From \(day), until you stop", comment: "When data is shared. %@ is a date.")
         }
-        let first = startsToday ? "Today" : words(start, showsTime: !isMidnight(start))
+        let first = startsToday
+            ? String(localized: "Today", comment: "The only day, or the first day of a range such as “Today to Mar 21, 2027”")
+            : words(start, showsTime: !isMidnight(start))
         // The midnight that ends a day belongs to that day.
         let last = isMidnight(end) ? (calendar.date(byAdding: .day, value: -1, to: end) ?? end) : end
         if isMidnight(start), isMidnight(end), calendar.isDate(last, inSameDayAs: start) { return first }
-        return "\(first) to \(words(last, showsTime: !isMidnight(end)))"
+        let final = words(last, showsTime: !isMidnight(end))
+        return String(localized: "\(first) to \(final)", comment: "A range of dates")
     }
 }
 struct CollectionEnrollment: Codable, Identifiable, Sendable {
@@ -136,9 +141,9 @@ struct CollectionInvitation: Identifiable {
                   url.pathComponents.count == 3, url.pathComponents[1] == "collect",
                   url.path == "/collect/" + url.lastPathComponent,
                   let id = UUID(uuidString: url.lastPathComponent)
-            else { throw CollectionError("This request link is not valid.") }
+            else { throw CollectionError(String(localized: "This request link is not valid.")) }
             if let code = url.fragment, code.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) == nil {
-                throw CollectionError("This request link is not valid.")
+                throw CollectionError(String(localized: "This request link is not valid."))
             }
             self.id = id; self.code = url.fragment
             return
@@ -150,10 +155,10 @@ struct CollectionInvitation: Identifiable {
               items.filter({ $0.name == "id" }).count == 1,
               items.filter({ $0.name == "invite" }).count <= 1,
               let value = items.first(where: { $0.name == "id" })?.value, let id = UUID(uuidString: value)
-        else { throw CollectionError("This invitation is not valid.") }
+        else { throw CollectionError(String(localized: "This invitation is not valid.")) }
         let code = items.first(where: { $0.name == "invite" })?.value
         if let code, code.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) == nil {
-            throw CollectionError("This invitation is not valid.")
+            throw CollectionError(String(localized: "This invitation is not valid."))
         }
         self.id = id; self.code = code
     }
@@ -163,6 +168,7 @@ struct CollectionInvitation: Identifiable {
     }
     init(id: UUID, code: String? = nil) { self.id = id; self.code = code }
 }
+/// Its message is for the screen, in the phone's language.
 struct CollectionError: LocalizedError { var errorDescription: String?; init(_ message: String) { errorDescription = message } }
 
 /// Both delivery methods enter the same review flow; parsing never starts sharing.
@@ -178,7 +184,7 @@ enum RequestInvitation {
 
     init(_ text: String) throws {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: text) else { throw CollectionError("Enter a valid request link.") }
+        guard let url = URL(string: text) else { throw CollectionError(String(localized: "Enter a valid request link.")) }
         if url.scheme == "puls", url.host == "request" {
             self = .file(try DataRequest.parse(text))
         } else {

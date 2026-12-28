@@ -41,8 +41,8 @@ struct RequestDataView: View {
         Form {
             Section {
                 Picker("How often", selection: $sharing.requestDraft.isOnce) {
-                    Text("Sync").tag(false)
-                    Text("One time").tag(true)
+                    Text("Sync", comment: "How often: data keeps coming").tag(false)
+                    Text("One time", comment: "How often: one copy, nothing after it").tag(true)
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -50,12 +50,12 @@ struct RequestDataView: View {
             }
             Section("Data") {
                 NavigationLink { RawSamplesPicker(scope: .request) } label: {
-                    ChosenDataRow(title: "Raw Samples", names: names(draft.raw), symbol: "waveform.path.ecg", color: .red)
+                    ChosenDataRow(title: String(localized: "Raw Samples"), names: names(draft.raw), symbol: "waveform.path.ecg", color: .red)
                 }
                 .accessibilityIdentifier("requestData.raw")
                 NavigationLink { AggregatesPicker(scope: .request) } label: {
                     ChosenDataRow(
-                        title: "Aggregates", names: names(AggregateList(draft.aggregates).typeIdentifiers), note: aggregatesNote, symbol: "chart.bar.fill",
+                        title: String(localized: "Aggregates"), names: names(AggregateList(draft.aggregates).typeIdentifiers), note: aggregatesNote, symbol: "chart.bar.fill",
                         color: .orange)
                 }
                 .accessibilityIdentifier("requestData.aggregates")
@@ -63,10 +63,10 @@ struct RequestDataView: View {
             if draft.isOnce {
                 Section("Days") {
                     DatePicker(
-                        "From", selection: $sharing.requestDraft.firstDay, in: ...draft.lastDay,
+                        String(localized: "From", comment: "Before a date, the first day"), selection: $sharing.requestDraft.firstDay, in: ...draft.lastDay,
                         displayedComponents: .date)
                     DatePicker(
-                        "Through", selection: $sharing.requestDraft.lastDay, in: draft.firstDay...Date(),
+                        String(localized: "Through", comment: "Before a date, the last day, which is included"), selection: $sharing.requestDraft.lastDay, in: draft.firstDay...Date(),
                         displayedComponents: .date)
                 }
             }
@@ -81,9 +81,9 @@ struct RequestDataView: View {
                 if destination == .file { fileRows }
             }
             Section("What they see") {
-                RequestField(title: "Your name", text: $sharing.requestDraft.name)
+                RequestField(title: String(localized: "Your name"), text: $sharing.requestDraft.name)
                     .textContentType(.name)
-                RequestField(title: "Message", text: $sharing.requestDraft.message, axis: .vertical)
+                RequestField(title: String(localized: "Message"), text: $sharing.requestDraft.message, axis: .vertical)
             }
         }
         .disabled(isBusy)
@@ -92,7 +92,7 @@ struct RequestDataView: View {
         .safeAreaInset(edge: .bottom) {
             LinkContinueBar(
                 problem: misfit ?? problem, agreement: nil, isBusy: isBusy, canContinue: canCreate,
-                identifier: "requestData", title: "Create Link"
+                identifier: "requestData", title: String(localized: "Create Link", comment: "Button")
             ) { Task { await create() } }
         }
         .onChange(of: draft) { problem = nil }
@@ -113,7 +113,7 @@ struct RequestDataView: View {
             HStack {
                 Text("Server")
                 Spacer()
-                Text("Choose").foregroundStyle(.secondary)
+                Text("Choose", comment: "Nothing is chosen yet").foregroundStyle(.secondary)
             }
         }
     }
@@ -121,16 +121,16 @@ struct RequestDataView: View {
     @ViewBuilder private var fileRows: some View {
         @Bindable var sharing = model.sharing
         Picker("Format", selection: $sharing.requestDraft.format) {
-            Text("CSV").tag(ExportFormat.csv)
-            Text("JSON").tag(ExportFormat.json)
-            Text("JSONL").tag(ExportFormat.jsonl)
+            Text(verbatim: "CSV").tag(ExportFormat.csv)
+            Text(verbatim: "JSON").tag(ExportFormat.json)
+            Text(verbatim: "JSONL").tag(ExportFormat.jsonl)
         }
         Picker("Sent to", selection: $sharing.requestDraft.uploads) {
-            Text("They choose").tag(false)
+            Text("They choose", comment: "Where the file is sent: the other person decides").tag(false)
             Text("A web address").tag(true)
         }
         if draft.uploads {
-            TextField("https://", text: $sharing.requestDraft.endpoint)
+            TextField(String("https://"), text: $sharing.requestDraft.endpoint)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .accessibilityLabel("Address that takes the file")
             Link("What the address needs", destination: URL(string: "https://pulshealth.com/docs/requests/")!)
@@ -138,7 +138,7 @@ struct RequestDataView: View {
     }
 
     private func names(_ types: Set<String>) -> [String] {
-        HealthTypeCatalog.all.filter { types.contains($0.identifier) }.map(\.displayName)
+        HealthTypeCatalog.all.filter { types.contains($0.identifier) }.map(\.localizedName)
     }
 
     /// "one total a day", or how many there are when they differ too much to say.
@@ -147,8 +147,10 @@ struct RequestDataView: View {
         var amounts: [String] = []
         for amount in chosen.map(\.amount) where !amounts.contains(amount) { amounts.append(amount) }
         if amounts.count < 2 { return amounts.first }
-        if amounts.count == 2, Set(chosen.map(\.typeIdentifier)).count == 1 { return amounts.joined(separator: " and ") }
-        return chosen.allSatisfy(\.isDailyDefault) ? "one value a day" : "\(chosen.count) aggregates"
+        if amounts.count == 2, Set(chosen.map(\.typeIdentifier)).count == 1 { return amounts.formatted(.list(type: .and)) }
+        return chosen.allSatisfy(\.isDailyDefault)
+            ? String(localized: "one value a day", comment: "How much is asked for, after a list of data types and a comma")
+            : String(localized: "\(chosen.count) aggregates", comment: "How much is asked for, after a list of data types and a comma")
     }
 
     private func create() async {
@@ -207,8 +209,8 @@ private struct RequestDestinationRow: View {
     var symbol = "server.rack"
     var isChosen = false
 
-    static let pulsHealth = Self(title: "PulsHealth server", detail: PulsHealthDatabase.viewerURL.host())
-    static let file = Self(title: "A file", detail: nil, symbol: "doc.fill")
+    static let pulsHealth = Self(title: String(localized: "PulsHealth server"), detail: PulsHealthDatabase.viewerURL.host())
+    static let file = Self(title: String(localized: "A file", comment: "Where the data goes: into a file, not to a server"), detail: nil, symbol: "doc.fill")
 
     var body: some View {
         HStack(spacing: 14) {
@@ -247,7 +249,7 @@ private struct RequestDestinationView: View {
                 // once it is connected. Opened directly, like this page itself: a
                 // route would go into the Connections tab's path, below it.
                 NavigationLink { ServerSettingsView(scanOnArrival: false, preferred: .own) } label: {
-                    TileRow(title: "Another server", symbol: "plus", color: .gray)
+                    TileRow(title: String(localized: "Another server"), symbol: "plus", color: .gray)
                 }
             }
         }

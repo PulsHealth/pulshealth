@@ -55,6 +55,7 @@ struct CollectionBatch: Encodable, Sendable {
         deletions = batch.deletions.map { Self.key($0.uuid, enrollment: e.id) }
     }
 }
+/// Its errors stay in English: only the log of the request's own engine has them.
 actor CollectionTransport: SyncTransport {
     let enrollment: CollectionEnrollment
     private let token: String

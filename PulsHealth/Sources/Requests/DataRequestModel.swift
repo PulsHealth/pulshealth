@@ -92,7 +92,7 @@ final class DataRequestModel {
                 try request.validate()
                 let requestedRange = try request.bounds()
                 guard (await accessPolicy()).allowsExport(start: requestedRange.start) else {
-                    error = "This asks for more than the last 30 days, which needs PulsHealth Pro."
+                    error = String(localized: "This asks for more than the last 30 days, which needs PulsHealth Pro.")
                     return
                 }
                 await authorize(request.selection())
@@ -132,8 +132,8 @@ final class DataRequestModel {
                 let mayHaveArrived = sending
                 discardAfterFailure()
                 // Stopping needs no message, unless it may have come too late.
-                error = mayHaveArrived ? "Stopped. The file may already have arrived."
-                    : ranOutOfTime ? "This stopped because PulsHealth was in the background. Try again and keep it open." : nil
+                error = mayHaveArrived ? String(localized: "Stopped. The file may already have arrived.")
+                    : ranOutOfTime ? String(localized: "This stopped because PulsHealth was in the background. Try again and keep it open.") : nil
             } catch {
                 self.error = error.localizedDescription
                 if result == nil { discardAfterFailure() }
@@ -154,7 +154,7 @@ final class DataRequestModel {
                 isBusy = false; sending = false; task = nil
             }
             do { try await send(request, result: result) }
-            catch is CancellationError { error = "Stopped. The file may already have arrived." }
+            catch is CancellationError { error = String(localized: "Stopped. The file may already have arrived.") }
             catch { self.error = error.localizedDescription }
         }
     }

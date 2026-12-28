@@ -147,8 +147,8 @@ final class OneTimeModel {
         problem = inTime ? nil : Self.outOfTime
     }
 
-    private static let outOfTime =
-        "iOS paused PulsHealth in the background. Tap Continue to send the rest, and keep PulsHealth open."
+    private static let outOfTime = String(
+        localized: "iOS paused PulsHealth in the background. Tap Continue to send the rest, and keep PulsHealth open.")
 
     private func perform(_ authorize: @escaping Authorize) async {
         guard let review else { return }
@@ -217,26 +217,27 @@ final class OneTimeModel {
     // MARK: - What it says
 
     private static func nothingSent(_ result: OneTimeSender.Result) -> String {
-        result.issues.first.map { "Nothing was sent. \($0.message)." }
-            ?? "Nothing was sent: PulsHealth found no data for these dates. "
-                + "If you expected some, check its access in the Settings app, under Privacy & Security → Health."
+        result.issues.first.map {
+            String(localized: "Nothing was sent. \($0.message).", comment: "%@ is the reason, a sentence without its period")
+        } ?? String(
+            localized: "Nothing was sent: PulsHealth found no data for these dates. If you expected some, check its access in the Settings app, under Privacy & Security → Health.")
     }
 
     private static func reason(_ error: any Error, hasSent: Bool) -> String {
         let rest = hasSent
-            ? "What was already sent stays on the server. Tap Continue to send the rest."
-            : "Nothing was sent."
+            ? String(localized: "What was already sent stays on the server. Tap Continue to send the rest.")
+            : String(localized: "Nothing was sent.")
         switch error {
         case is CancellationError:
-            return "Stopped. \(rest)"
+            return sentences(String(localized: "Stopped.", comment: "A sentence of its own: the person stopped the sending"), rest)
         case HealthExportError.deviceLocked:
-            return "Health can’t be read while the iPhone is locked. \(rest)"
+            return sentences(String(localized: "Health can’t be read while the iPhone is locked."), rest)
         case TransportError.serverError(status: 401, body: _), TransportError.serverError(status: 403, body: _):
-            return "The server no longer accepts this link. Ask whoever sent it for a new one."
+            return String(localized: "The server no longer accepts this link. Ask whoever sent it for a new one.")
         case is TransportError:
-            return "The server stopped answering. \(rest)"
+            return sentences(String(localized: "The server stopped answering."), rest)
         default:
-            return "Something went wrong. \(rest)"
+            return sentences(String(localized: "Something went wrong."), rest)
         }
     }
 

@@ -6,13 +6,25 @@ struct CollectionSummaryView: View {
     let request: CollectionRequest
     var body: some View {
         Section {
-            Text(request.title).font(.title2.bold())
-            LabeledContent("Asked by", value: request.organizer)
+            Text(request.shownTitle).font(.title2.bold())
+            LabeledContent("Asked by", value: DataRequest.shownName(request.organizer))
             if let purpose = DataRequest.given(request.purpose) { Text(purpose) }
         }
         Section("How it works") {
             CollectionTermsRows(request: request)
             if let contact = DataRequest.given(request.contact) { LabeledContent("Contact", value: contact) }
+        }
+    }
+}
+private extension CollectionEnrollment {
+    /// The service's `status` on screen; one this version does not know as it is.
+    var statusLabel: String {
+        switch status {
+        case "active": String(localized: "Active", comment: "Status of a connection")
+        case "paused": String(localized: "Paused", comment: "Status of a connection")
+        case "stopped": String(localized: "Stopped", comment: "Status of a connection: the person stopped taking part")
+        case "complete": String(localized: "Complete", comment: "Status of a connection: everything was sent")
+        default: status.capitalized
         }
     }
 }
@@ -28,7 +40,7 @@ struct SharingDetailView: View {
             if let e = model.sharing.enrollments.first(where: { $0.id == enrollmentID }) {
                 CollectionSummaryView(request: e.request)
                 Section("What you share") {
-                    LabeledContent("Status", value: e.status.capitalized)
+                    LabeledContent("Status", value: e.statusLabel)
                     // Resuming starts over from that moment, and an older
                     // request has no dates of its own.
                     if e.start != e.request.sharingStart { LabeledContent("Dates", value: e.period.text()) }
@@ -50,7 +62,7 @@ struct SharingDetailView: View {
                         }
                         Button("Withdraw", role: .destructive) { confirmStop = true }
                     }.disabled(model.sharing.busy)
-                    .confirmationDialog("Withdraw from \(DataRequest.given(e.request.organizer) ?? "this request")?", isPresented: $confirmStop, titleVisibility: .visible) {
+                    .confirmationDialog(e.request.withdrawalQuestion, isPresented: $confirmStop, titleVisibility: .visible) {
                         Button("Withdraw", role: .destructive) { Task { await model.sharing.change("stop", enrollment: e) } }
                     } message: { Text(e.request.withdrawalNote) }
                     .confirmationDialog("Finish this contribution?", isPresented: $confirmFinish, titleVisibility: .visible) {
@@ -78,7 +90,7 @@ struct ConnectionDeletionView: View {
     @State private var sent = false
     var body: some View {
         Form {
-            LabeledContent("Recipient", value: enrollment.request.organizer)
+            LabeledContent("Recipient", value: DataRequest.shownName(enrollment.request.organizer))
             if sent || enrollment.deletionStatus == "requested" {
                 Label("Waiting for confirmation", systemImage: "clock")
                 Text("You asked for your data to be deleted. They have not confirmed yet.")
