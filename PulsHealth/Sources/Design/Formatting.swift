@@ -10,18 +10,19 @@ extension Int {
 
     var compactString: String {
         guard self >= 10_000 else { return formatted() }
-        // "12K" and "1.2M" in English everywhere: its regions differ ("12k", "10L").
-        let current = Locale.current
-        let locale = current.language.languageCode == .english ? Locale(identifier: "en_US") : current
-        return formatted(
-            .number.notation(.compactName).precision(.fractionLength(self >= 1_000_000 ? 1 : 0)).locale(locale))
+        // English is the same in all its regions, which write "12k" or "10L".
+        if Locale.current.language.languageCode == .english {
+            if self >= 1_000_000 { return String(format: "%.1fM", Double(self) / 1_000_000) }
+            return String(format: "%.0fK", Double(self) / 1_000)
+        }
+        return formatted(.number.notation(.compactName).precision(.fractionLength(self >= 1_000_000 ? 1 : 0)))
     }
 }
 
 extension Double {
     /// Exactly this many decimals, no thousands separator, in the phone's digits.
     func fixed(_ decimals: Int = 0) -> String {
-        formatted(.number.precision(.fractionLength(decimals)).grouping(.never))
+        String(format: "%.\(decimals)f", locale: .current, self)
     }
 }
 
