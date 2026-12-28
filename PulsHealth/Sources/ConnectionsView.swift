@@ -113,7 +113,8 @@ private extension ServerModel {
         if backfillActive || isSyncingAll { return "Syncing" }
         if isRefused { return "No longer accepted" }
         if typesFailed > 0 { return "Needs attention" }
-        return lastSync == nil ? "Active" : "Synced"
+        if lastSync == nil { return "Active" }
+        return aggregatesBehind > 0 ? "Waiting to sync" : "Synced"
     }
 }
 

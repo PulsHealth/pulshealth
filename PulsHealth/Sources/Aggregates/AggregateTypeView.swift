@@ -154,7 +154,7 @@ private struct AggregateRow: View {
         let defaultNote = config.isDailyDefault ? "Default" : nil
         guard scope == .sync else { return defaultNote.map { ($0, false) } }
         let status = model.aggregateStatus(config)
-        let line = TransportError.readable(status.text)
+        let line = TransportError.readable(status.text(isSyncing: model.server.isBusySyncing))
         let text = [defaultNote, defaultNote == nil ? line : line.lowercasedFirst]
             .compactMap { $0 }.joined(separator: " · ")
         return (text, status.isFailure)
@@ -306,7 +306,7 @@ private struct AggregateOptionsSheet: View {
         let state = model.aggregateStates[configID]
         let status = AggregateStatus.progress(AggregateProgress(config: applied, state: state))
         return Section("Status") {
-            Text(TransportError.readable(status.text))
+            Text(TransportError.readable(status.text(isSyncing: model.server.isBusySyncing)))
                 .foregroundStyle(status.isFailure ? Color.red : .primary)
             LabeledContent("Sent through", value: state?.computedThrough?.formatted(date: .abbreviated, time: .shortened) ?? "Nothing yet")
             LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).formatted())

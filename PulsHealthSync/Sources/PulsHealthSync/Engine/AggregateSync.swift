@@ -230,6 +230,28 @@ extension HealthSyncEngine {
         await fanOutAggregates(pending, reason: reason, pass: .priority)
     }
 
+    /// Ahead of a raw sweep that still has history to send: the aggregates
+    /// that were up to date once and are not now. Each reads about a week.
+    /// Whatever needs more waits for `syncAllAggregates`.
+    func syncOverdueAggregates(behind rawTypes: [String], reason: SyncReason) async {
+        var hasHistoryToSend = false
+        for id in rawTypes where !hasHistoryToSend {
+            hasHistoryToSend = await !store.state(for: id).backfillComplete
+        }
+        guard hasHistoryToSend, let configurationUse = beginConfigurationUse() else { return }
+        defer { activeSyncs.remove(configurationUse) }
+        await fanOutAggregates(await overdueAggregates(), reason: reason, pass: .scheduled)
+    }
+
+    func overdueAggregates(now: Date = Date()) async -> [AggregateConfig] {
+        var overdue: [AggregateConfig] = []
+        for config in await store.configuration.aggregates where config.enabled {
+            let state = await store.aggregateState(for: config.id)
+            if state.isBehind(config, now: now), state.catchesUpQuickly(now: now) { overdue.append(config) }
+        }
+        return overdue
+    }
+
     /// The enabled aggregate configs of `types`: what an observer wake runs.
     func syncAggregates(forTypes types: Set<String>) async {
         guard let configurationUse = beginConfigurationUse() else { return }

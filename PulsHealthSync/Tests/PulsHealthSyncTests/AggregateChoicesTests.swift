@@ -243,17 +243,53 @@ private let sleep = "HKCategoryTypeIdentifierSleepAnalysis"
         state.fullRecomputeStartedAt = nil
         state.lastFullRecomputeAt = now
         state.computedThrough = now.addingTimeInterval(-20 * 3_600)
-        #expect(AggregateProgress(config: daily, state: state, now: now) == .upToDate)
+        state.lastComputedAt = now.addingTimeInterval(-60)
+        #expect(AggregateProgress(config: daily, state: state, now: now) == .synced(at: state.lastComputedAt))
 
         // The monthly repair pass does not make a current series look behind.
         state.fullRecomputeStartedAt = now
-        #expect(AggregateProgress(config: daily, state: state, now: now) == .upToDate)
+        #expect(AggregateProgress(config: daily, state: state, now: now) == .synced(at: state.lastComputedAt))
 
         state.computedThrough = now.addingTimeInterval(-5 * 86_400)
-        let through = try #require(state.computedThrough)
-        #expect(AggregateProgress(config: daily, state: state, now: now) == .behind(through: through))
+        let behind = AggregateProgress.behind(lastSynced: state.lastComputedAt)
+        #expect(AggregateProgress(config: daily, state: state, now: now) == behind)
 
+        // One failure is not shown; the same one two minutes on is. A file
+        // from before 2.8 has no first date, and its error is shown.
         state.lastError = "Refused"
+        state.lastErrorAt = now
         #expect(AggregateProgress(config: daily, state: state, now: now) == .failed("Refused"))
+        state.failingSince = now
+        #expect(AggregateProgress(config: daily, state: state, now: now) == behind)
+        state.failingSince = now.addingTimeInterval(-120)
+        #expect(AggregateProgress(config: daily, state: state, now: now) == .failed("Refused"))
+    }
+
+    /// What goes ahead of a history being sent: only what is behind and needs
+    /// no more than its recent days.
+    @Test func overdueAggregatesAreTheOnesThatCatchUpQuickly() async {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let now = Date()
+        let behind = AggregateConfig(typeIdentifier: steps, function: .sum)
+        let current = AggregateConfig(typeIdentifier: heartRate, function: .average)
+        let never = AggregateConfig(typeIdentifier: weight, function: .average)
+        let limited = AggregateConfig(typeIdentifier: heartRate, function: .max)
+        let repairDue = AggregateConfig(typeIdentifier: heartRate, function: .min)
+        let store = SyncStateStore(directory: directory, tokenStore: InMemoryTokenStore())
+        var config = SyncConfiguration()
+        config.aggregates = [behind, current, never, limited, repairDue]
+        await store.setConfiguration(config)
+        for (aggregate, days) in [(behind, 3.0), (current, 0.5), (limited, 3), (repairDue, 3)] {
+            await store.updateAggregate(aggregate.id) {
+                $0.computedThrough = now.addingTimeInterval(-days * 86_400)
+                $0.lastFullRecomputeAt = now.addingTimeInterval(-10 * 86_400)
+            }
+        }
+        await store.updateAggregate(limited.id) { $0.readableSince = now.addingTimeInterval(-30 * 86_400) }
+        await store.updateAggregate(repairDue.id) { $0.lastFullRecomputeAt = now.addingTimeInterval(-60 * 86_400) }
+        let engine = HealthSyncEngine(store: store, eventLog: SyncEventLog(directory: directory),
+            wakeLog: WakeLog(directory: directory))
+        #expect(await engine.overdueAggregates(now: now).map(\.id) == [behind.id])
     }
 }

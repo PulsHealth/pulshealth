@@ -89,12 +89,34 @@ extension AppModel {
     }
 }
 
+extension ServerModel {
+    /// Aggregates with values still to be sent. The status at the top of the
+    /// page is not "Synced" before they are.
+    var aggregatesBehind: Int {
+        appliedConfig.aggregates.filter {
+            switch AggregateProgress(config: $0, state: aggregateStates[$0.id]) {
+            case .notSynced, .catchingUp, .behind: true
+            case .off, .failed, .synced: false
+            }
+        }.count
+    }
+}
+
 /// An aggregate's line under its name on Sync screens.
 enum AggregateStatus: Equatable {
     case waitingForApply
     case progress(AggregateProgress)
 
-    var text: String {
+    var text: String { text(isSyncing: false) }
+
+    /// While a sync runs, whatever is still to be sent says so.
+    func text(isSyncing: Bool) -> String {
+        if isSyncing, case .progress(let progress) = self {
+            switch progress {
+            case .notSynced, .behind: return "Syncing"
+            default: break
+            }
+        }
         switch self {
         case .waitingForApply: return "Waiting for Apply"
         case .progress(let progress):
@@ -105,8 +127,7 @@ enum AggregateStatus: Equatable {
             case .catchingUp(let through):
                 guard let through else { return "Catching up" }
                 return "Catching up, \(through.formatted(.dateTime.month(.abbreviated).year()))"
-            case .upToDate: return "Up to date"
-            case .behind(let through): return "Through \(through.formatted(date: .abbreviated, time: .omitted))"
+            case .synced(let date), .behind(let date): return date.map { "Synced \($0.ago)" } ?? "Synced"
             }
         }
     }
@@ -126,7 +147,7 @@ enum AggregateStatus: Equatable {
             case .progress(.catchingUp): 2
             case .progress(.notSynced): 3
             case .progress(.behind): 4
-            case .progress(.upToDate): 5
+            case .progress(.synced): 5
             case .progress(.off): 6
             }
         }

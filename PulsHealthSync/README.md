@@ -291,7 +291,8 @@ the package does with it.
 6. Deletions arrive as anchored-query tombstones and ride along in the same batch.
 
 `syncAllEnabled` runs its phases so the cheap, immediately useful data lands
-first: activity rings, the recent aggregate window (below), the raw types, the
+first: activity rings, the recent aggregate window (below), while a history is
+still being sent the aggregates that fell behind meanwhile, the raw types, the
 full aggregate pass, then workout routes and streams (`WorkoutEnrichmentSync`).
 Observer wakes do not run the last two, and a short visit may end before them.
 So a wake that uploaded a workout, and every incremental full sync that still

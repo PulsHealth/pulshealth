@@ -616,12 +616,12 @@ public actor HealthSyncEngine {
                 state.totalBytesUploaded = s.totalBytesUploaded
                 state.latestExported = s.computedThrough
                 state.lastSyncAt = s.lastComputedAt
-                state.lastError = s.lastError
+                state.lastError = s.lastingError
                 state.lastErrorAt = s.lastErrorAt
                 state.readableSince = s.readableSince
                 out.append(TypeSyncStatus(
                     descriptor: descriptor, state: state,
-                    activity: activities[id] ?? (s.lastError != nil ? .failed : .idle)))
+                    activity: activities[id] ?? (state.lastError != nil ? .failed : .idle)))
                 continue
             }
             let state = await store.state(for: id)
@@ -767,6 +767,11 @@ public actor HealthSyncEngine {
         // that have never been computed, so it is a no-op after the first run.
         if hasAggregates {
             await syncRecentAggregates(reason: reason)          // phase 2
+        }
+        // While a history is being sent, phase 3 can take every visit there is
+        // for days, and the aggregates after it stood still meanwhile.
+        if hasAggregates {
+            await syncOverdueAggregates(behind: sampleIDs, reason: reason)
         }
         if reason == .incremental {                             // phase 3 (workouts: basic only)
             let workoutsBefore = workoutsUploaded
