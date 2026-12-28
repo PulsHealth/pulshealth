@@ -451,7 +451,7 @@ extension MemberRecord {
 extension Date {
     /// "4 min. ago", for the end of a sentence.
     var ago: String {
-        timeIntervalSinceNow > -60 ? "just now" : relativeString
+        timeIntervalSinceNow > -60 ? String(localized: "just now", comment: "A time, at the end of “Last sent just now”") : relativeString
     }
 }
 

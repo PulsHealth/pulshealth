@@ -12,6 +12,8 @@ struct News: Equatable {
         var round: String
         var about: SurveyOccasion?
         var options: [String]
+        /// The options as the buttons show them.
+        var titles: [String]
     }
 
     /// The same for the same thing, so that nothing is announced twice.
@@ -33,29 +35,30 @@ enum InboxNewsPlan {
         var due: [News] = [], coming: [News] = []
         for record in connections where !record.isOver {
             // A study is not named, as in the reminders.
-            let title = record.invitation.collection.ethicsRef == nil ? record.business : "Your study"
+            let title = record.invitation.collection.ethicsRef == nil ? record.business : String(localized: "Your study", comment: "Title of a notification: a study the person takes part in")
             func news(_ id: String, _ body: String, _ date: Date? = nil) -> News {
                 News(id: "\(record.id) \(id)", connection: record.id, title: title, body: body, date: date)
             }
             func asking(_ round: SurveyRound, _ date: Date? = nil) -> News {
-                var item = news("round \(round.id)", "You have questions to answer.", date)
+                var item = news("round \(round.id)", String(localized: "You have questions to answer.", comment: "Notification"), date)
                 if round.survey.lockScreen == true, let options = round.survey.quickOptions {
                     item.body = round.survey.questions[0].text
-                    item.question = .init(survey: round.survey.id, round: round.name, about: round.about, options: options)
+                    item.question = .init(survey: round.survey.id, round: round.name, about: round.about, options: options,
+                        titles: options.map(round.survey.questions[0].title))
                 }
                 return item
             }
             if let message = record.unreadMessages.first {
-                due.append(news("message \(message.id)", "You have a new message."))
+                due.append(news("message \(message.id)", String(localized: "You have a new message.", comment: "Notification")))
             }
             if let request = record.openRequest {
-                due.append(news("request \(request.id)", "You’re asked to share something more."))
+                due.append(news("request \(request.id)", String(localized: "You’re asked to share something more.", comment: "Notification: a business asks for more health data")))
             }
             for round in record.openRounds(at: now, timeZone: timeZone) where round.survey.isSupported {
                 due.append(asking(round))
                 if let again = round.survey.remindedAt, again > round.opensAt {
                     due.append(news(
-                        "again \(round.id) \(Int(again.timeIntervalSince1970))", "Your answers are still missing."))
+                        "again \(round.id) \(Int(again.timeIntervalSince1970))", String(localized: "Your answers are still missing.", comment: "Notification: a survey was not answered yet")))
                 }
             }
             for round in record.comingRounds(after: now, timeZone: timeZone) where round.survey.isSupported {
@@ -139,7 +142,7 @@ final class SystemNewsCenter: NewsCenter {
             info["survey"] = question.survey
             info["round"] = question.round
             info["about"] = question.about.flatMap { try? JSONEncoder().encode($0) }.map { String(decoding: $0, as: UTF8.self) }
-            content.categoryIdentifier = await category(for: question.options)
+            content.categoryIdentifier = await category(for: question)
         }
         content.userInfo = info
         try? await center.add(UNNotificationRequest(identifier: Self.prefix + item.id, content: content, trigger: trigger))
@@ -148,12 +151,15 @@ final class SystemNewsCenter: NewsCenter {
     /// The answers as buttons, which work while the iPhone is locked. One
     /// category for each set of answers, so that a notification that is already
     /// there keeps its own.
-    private func category(for options: [String]) async -> String {
-        let id = "answers " + options.joined(separator: "|")
+    private func category(for question: News.Question) async -> String {
+        let options = question.options, titles = question.titles
+        // The same answers in another language are another set.
+        let id = (["answers " + options.joined(separator: "|")] + (titles == options ? [] : [titles.joined(separator: "|")]))
+            .joined(separator: " ")
         var categories = await center.notificationCategories()
         guard !categories.contains(where: { $0.identifier == id }) else { return id }
         categories.insert(UNNotificationCategory(
-            identifier: id, actions: options.map { UNNotificationAction(identifier: $0, title: $0) }, intentIdentifiers: []))
+            identifier: id, actions: zip(options, titles).map { UNNotificationAction(identifier: $0, title: $1) }, intentIdentifiers: []))
         center.setNotificationCategories(categories)
         // iOS has them once it answers.
         _ = await center.notificationCategories()

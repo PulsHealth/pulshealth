@@ -16,16 +16,20 @@ extension AppModel {
 
 enum MemberPlan {
     static let showsDestination = false
-    static let ownPlan: String? = "Free"
+    static let ownPlan: String? = String(localized: "Free", comment: "The name of the plan that costs nothing")
 
     static func tooMany(limit: Int, excess: Int) -> String {
-        "The Free plan sends up to \(limit) types. This needs \(excess) more."
+        String(localized: "The Free plan sends up to \(limit) types. This needs \(excess) more.", comment: "Both numbers count types of health data. Free is the name of a plan.")
     }
     static func uncovered(_ business: String, limit: Int) -> String {
-        "The Free plan sends up to \(limit) types. Switch some off, or see Pro."
+        String(localized: "The Free plan sends up to \(limit) types. Switch some off, or see Pro.", comment: "Types of health data. Free and Pro are names of plans.")
     }
     static func notificationQuestion(_ business: String) -> (title: String, detail: String, accept: String) {
-        ("Keep your data flowing", "Get a reminder if \(business) stops getting your data.", "Turn On Reminders")
+        (
+            String(localized: "Keep your data flowing", comment: "Title of the question whether to turn on reminders"),
+            String(localized: "Get a reminder if \(business) stops getting your data.", comment: "%@ is the name of a business"),
+            String(localized: "Turn On Reminders", comment: "Button")
+        )
     }
     static func privacyNotes(_ business: String) -> [String] { [] }
 }

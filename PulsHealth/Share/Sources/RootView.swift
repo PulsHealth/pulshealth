@@ -161,7 +161,7 @@ struct OpenInvitationList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !listed.isEmpty {
-                Text("Or find yours")
+                Text("Or find yours", comment: "Above a list of businesses and studies whose invitation can be opened")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 16)
@@ -199,7 +199,7 @@ struct OpenInvitationList: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: link == nil ? "lock" : "chevron.right")
+                Image(systemName: link == nil ? "lock" : "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)

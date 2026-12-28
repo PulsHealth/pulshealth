@@ -98,7 +98,7 @@ struct MemberInvitationView: View {
             if hasForm {
                 LinkContinueBar(
                     problem: memberships.joiningProblem, agreement: nil, isBusy: false,
-                    canContinue: review.canContinue(policy), identifier: "invitation", title: "Read the consent form"
+                    canContinue: review.canContinue(policy), identifier: "invitation", title: String(localized: "Read the consent form", comment: "Button")
                 ) { path.append(.consent) }
             } else {
                 continueBar(review)
@@ -112,7 +112,7 @@ struct MemberInvitationView: View {
         let items = review.invitation.collection.items.filter { review.selection.contains($0.key) }
         return List {
             Group {
-                MemberHeader(invitation: review.invitation, title: "Share your data with \(review.business)?")
+                MemberHeader(invitation: review.invitation, title: String(localized: "Share your data with \(review.business)?", comment: "%@ is the name of a business"))
                 Section("What they get") {
                     MemberItems(items: items) { MemberItemRow(item: $0) }
                 }
@@ -127,7 +127,7 @@ struct MemberInvitationView: View {
     private func items(_ review: MemberReview) -> some View {
         Section("What they get") {
             MemberItems(items: review.invitation.collection.items) { item in
-                let detail = item.isAvailable ? item.detail : "Not available on this iPhone"
+                let detail = item.isAvailable ? item.detail : String(localized: "Not available on this iPhone")
                 if let isOn = review.isOn(item) {
                     Toggle(isOn: Binding(
                         get: { isOn }, set: { on in memberships.edit { $0.set(item, on: on) } }
@@ -141,28 +141,34 @@ struct MemberInvitationView: View {
 
     private func howItWorks(_ review: MemberReview) -> some View {
         Section {
-            if review.invitation.isOnce { LabeledContent("How often", value: "Once, nothing after that") }
-            if MemberPlan.showsDestination { LabeledContent("Goes to", value: review.invitation.collection.server) }
+            if review.invitation.isOnce { LabeledContent("How often", value: String(localized: "Once, nothing after that", comment: "How often data is sent")) }
+            if MemberPlan.showsDestination { LabeledContent(String(localized: "Goes to", comment: "Followed by the server that receives the data"), value: review.invitation.collection.server) }
             // What joining confirms, so it stays on the page itself.
-            LabeledContent("Age", value: "18 or older")
-            LabeledContent("Starts from", value: review.start(policy).map(\.longDay) ?? "Your first reading")
+            LabeledContent(String(localized: "Age", comment: "How old someone has to be"), value: String(localized: "18 or older", comment: "Age"))
+            LabeledContent(
+                String(localized: "Starts from", comment: "Followed by the date of the oldest data that is sent"),
+                value: review.start(policy).map(\.longDay) ?? String(localized: "Your first reading", comment: "After “Starts from”: everything there is"))
             if !review.invitation.isOnce {
-                LabeledContent("Ends", value: review.invitation.collection.endsAt.map(\.longDay) ?? "When you leave")
+                LabeledContent(
+                    String(localized: "Ends", comment: "Followed by the date the sharing ends"),
+                    value: review.invitation.collection.endsAt.map(\.longDay) ?? String(localized: "When you leave", comment: "After “Ends”"))
             }
             // Never who pays, or that anyone does. Without a business's plan the
             // person's own limits count, and they have to know those.
             if review.typesOverLimit(policy) > 0 {
                 MemberPlanLink(limit: .types)
             } else if let plan = MemberPlan.ownPlan, let days = policy.historyDays, review.isShortened(policy) {
-                LabeledContent("Your plan", value: "\(plan), last \(days) days")
+                LabeledContent("Your plan", value: String(localized: "\(plan), last \(days) days", comment: "The name of a plan, and how far back it sends data"))
                 MemberPlanLink(limit: .history)
             }
             if !review.invitation.isOnce, let days = review.invitation.collection.reminders.afterDays {
-                LabeledContent("Reminder", value: "After \(days) \(days == 1 ? "day" : "days") without data")
+                LabeledContent(
+                    String(localized: "Reminder", comment: "Followed by when it comes"),
+                    value: String(localized: "After \(days) days without data", comment: "When a reminder comes"))
             }
             // The study's own words: nobody at PulsHealth looks the number up.
-            if let approval = review.invitation.collection.ethicsRef { LabeledContent("Ethics approval", value: approval) }
-            if let code = review.invitation.code { LabeledContent("Known to them as", value: code) }
+            if let approval = review.invitation.collection.ethicsRef { LabeledContent(String(localized: "Ethics approval", comment: "Followed by the number of a study’s approval"), value: approval) }
+            if let code = review.invitation.code { LabeledContent(String(localized: "Known to them as", comment: "Followed by the name or code a business knows the person by"), value: code) }
         } header: {
             Text("How it works")
         } footer: {
@@ -206,14 +212,14 @@ struct MemberInvitationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                ShareLink(item: text, subject: Text("Consent form, \(review.business)")).labelStyle(.iconOnly)
+                ShareLink(item: text, subject: Text("Consent form, \(review.business)", comment: "Subject of an email; %@ is the name of a study")).labelStyle(.iconOnly)
                     .accessibilityLabel("Save a copy")
             }
         }
         .safeAreaInset(edge: .bottom) {
             LinkContinueBar(
                 problem: nil, agreement: nil, isBusy: false, canContinue: true, identifier: "invitation.consent",
-                title: "I agree to take part"
+                title: String(localized: "I agree to take part", comment: "Button")
             ) { path.append(.share) }
         }
     }
@@ -235,10 +241,10 @@ struct MemberInvitationView: View {
             Section {
                 VStack(spacing: 14) {
                     MemberLogo(business: review.invitation.business, side: 56)
-                    Text(asksForCode ? "Enter your code" : "Tell \(review.business) who you are")
+                    Text(asksForCode ? "Enter your code" : "Tell \(review.business) who you are", comment: "%@ is the name of a business")
                         .font(.title2.weight(.bold))
                         .accessibilityAddTraits(.isHeader)
-                    Text(asksForCode ? "\(review.business) gave it to you." : "They see this next to your data. You don’t need an account.")
+                    Text(asksForCode ? "\(review.business) gave it to you." : "They see this next to your data. You don’t need an account.", comment: "%@ is the name of a business")
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
@@ -304,7 +310,8 @@ struct MemberInvitationView: View {
         let question = MemberPlan.notificationQuestion(review.business)
         return ReminderQuestion(
             title: question.title, detail: question.detail,
-            accept: isDenied ? "Open iPhone Settings" : question.accept, decline: isDenied ? "Continue" : "Not Now",
+            accept: isDenied ? String(localized: "Open iPhone Settings", comment: "Button") : question.accept,
+            decline: isDenied ? String(localized: "Continue", comment: "Button") : String(localized: "Not Now", comment: "Button"),
             problem: memberships.joiningProblem, isBusy: memberships.isJoining
         ) { accepted in
             if accepted, isDenied {
@@ -342,7 +349,9 @@ struct MemberHeader: View {
                         Text(verbatim: invitation.business.name).font(.headline)
                         if invitation.business.verified {
                             // Not a Label: a list spaces its icon like a row's.
-                            Text("\(Image(systemName: "checkmark.seal.fill")) \(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified")")
+                            (invitation.collection.ethicsRef == nil
+                                ? Text("\(Image(systemName: "checkmark.seal.fill")) Verified business", comment: "%@ is a check mark")
+                                : Text("\(Image(systemName: "checkmark.seal.fill")) Verified", comment: "%@ is a check mark; a business or study that PulsHealth checked"))
                                 .accessibilityLabel(invitation.collection.ethicsRef == nil ? "Verified business" : "Verified")
                                 .font(.footnote)
                                 .foregroundStyle(.tint)
@@ -414,7 +423,7 @@ struct MemberItemRow: View {
 }
 
 extension MemberInvitation.Business {
-    var noticeLink: (title: String, address: URL)? { privacyNotice.map { ("\(name)’s privacy notice", $0) } }
+    var noticeLink: (title: String, address: URL)? { privacyNotice.map { (String(localized: "\(name)’s privacy notice", comment: "A link; %@ is the name of a business"), $0) } }
 }
 
 extension Date {
