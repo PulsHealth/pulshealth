@@ -125,10 +125,11 @@ import Testing
     /// Chosen in the app, with the iPhone still in English.
     @Test(arguments: ["de", "ar"]) func filesAreTheSameWhenTheAppHasItsOwnLanguage(_ code: String) throws {
         let expected = try String(contentsOf: Self.fixture, encoding: .utf8)
-        try AppLanguage.$testChoice.withValue(code) {
+        let files = try AppLanguage.$testChoice.withValue(code) {
             #expect(AppLanguage.locale.language.languageCode?.identifier == code)
-            #expect(try Self.everyFile() == expected)
+            return try Self.everyFile()
         }
+        #expect(files == expected)
     }
 
     /// The run in another language is only worth something if it is in one.
