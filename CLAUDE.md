@@ -502,7 +502,11 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   byte for byte, also with `--language de`. No code may decide by a displayed
   text: errors are saved with a `SyncFailureKind`. Words of a business or a
   server are shown as they came (`Text(verbatim:)`). A shared file's texts must
-  be in both apps' catalogs, which `sync-strings.py` sees to.
+  be in both apps' catalogs, which `sync-strings.py` sees to. The language on
+  screen is `AppLanguage`'s, the iPhone's or one chosen in the app, so a text is
+  looked up through the module's own `String(localized:)` and a date, number or
+  list is written with `shown(…)` or `joinedByAnd`, never `formatted()`.
+  `check-strings.py` refuses the plain forms, and a text kept in a `static let`.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before

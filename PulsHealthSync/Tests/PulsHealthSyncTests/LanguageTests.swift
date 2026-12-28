@@ -122,11 +122,87 @@ import Testing
         #expect(files == expected, "in \(Locale.current.identifier)")
     }
 
+    /// Chosen in the app, with the iPhone still in English.
+    @Test(arguments: ["de", "ar"]) func filesAreTheSameWhenTheAppHasItsOwnLanguage(_ code: String) throws {
+        let expected = try String(contentsOf: Self.fixture, encoding: .utf8)
+        try AppLanguage.$testChoice.withValue(code) {
+            #expect(AppLanguage.locale.language.languageCode?.identifier == code)
+            #expect(try Self.everyFile() == expected)
+        }
+    }
+
     /// The run in another language is only worth something if it is in one.
     @Test func theRunIsInTheLanguageAskedFor() {
         if let language = ProcessInfo.processInfo.environment["PULS_LANGUAGE"] {
             #expect(Locale.current.language.languageCode?.identifier == language)
         }
+    }
+}
+
+@Suite struct AppLanguageTests {
+    private let speaks = ["en", "de", "ar", "zh-Hans"]
+
+    @Test func theChoiceCountsUntilTheIPhoneSaysOtherwise() {
+        let choice = AppLanguage.Choice(code: "de", iPhoneLanguage: "en")
+        #expect(choice.valid(iPhoneLanguage: "en", available: speaks) == choice)
+        #expect(choice.valid(iPhoneLanguage: "ar", available: speaks) == nil, "Changed in the iPhone's Settings since")
+        #expect(choice.valid(iPhoneLanguage: "de", available: speaks) == nil)
+        #expect(AppLanguage.Choice(code: "de", iPhoneLanguage: nil).valid(iPhoneLanguage: "ar", available: speaks) != nil)
+    }
+
+    @Test func anUnknownLanguageIsNoChoice() throws {
+        #expect(AppLanguage.Choice(code: "xx", iPhoneLanguage: "en").valid(iPhoneLanguage: "en", available: speaks) == nil)
+        #expect(AppLanguage.Choice(code: "", iPhoneLanguage: "en").valid(iPhoneLanguage: "en", available: speaks) == nil)
+
+        let name = "language-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(AppLanguage.load(from: defaults) == nil)
+        AppLanguage.save(.init(code: "xx", iPhoneLanguage: AppLanguage.iPhoneLanguage), in: defaults)
+        #expect(AppLanguage.load(from: defaults) == nil)
+        #expect(defaults.string(forKey: AppLanguage.choiceKey) == nil, "Forgotten, not asked again at every launch")
+    }
+
+    @Test func theRestStaysAsOnTheIPhone() {
+        var parts = Locale.Components(identifier: "en_US")
+        parts.hourCycle = .zeroToTwentyThree
+        parts.measurementSystem = .metric
+        parts.calendar = .buddhist
+        let locale = AppLanguage.locale(for: "de", on: Locale(components: parts))
+        #expect(locale.language.languageCode == .german)
+        #expect(locale.region == .unitedStates)
+        #expect(locale.hourCycle == .zeroToTwentyThree)
+        #expect(locale.measurementSystem == .metric)
+        #expect(locale.calendar.identifier == .buddhist)
+
+        let american = AppLanguage.locale(for: "zh-Hans", on: Locale(identifier: "en_US"))
+        #expect(american.language.script == .hanSimplified)
+        #expect(american.measurementSystem == .us)
+        #expect(american.hourCycle == .oneToTwelve)
+        let digits = AppLanguage.locale(for: "de", on: Locale(identifier: "en_US@numbers=deva"))
+        #expect(digits.numberingSystem.identifier == "deva")
+    }
+
+    @Test func textsDatesAndNumbersFollowTheChoice() {
+        let steps = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierStepCount")!
+        AppLanguage.$testChoice.withValue("de") {
+            #expect(steps.localizedName == "Schritte")
+            #expect(1.5.shown(.number.precision(.fractionLength(1))) == 1.5.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.locale)))
+            #expect(Date(timeIntervalSince1970: 1_750_000_000).shown(.dateTime.month(.wide)) == "Juni")
+            #expect(["A", "B"].joinedByAnd == "A und B")
+            #expect(AppLanguage.name(of: "ar") == "Arabisch")
+            #expect(steps.displayName == "Steps", "What is sent and logged")
+            #expect(!AppLanguage.isRightToLeft)
+        }
+        AppLanguage.$testChoice.withValue("ar") { #expect(AppLanguage.isRightToLeft) }
+        #expect(AppLanguage.ownName(of: "de") == "Deutsch")
+        #expect(AppLanguage.ownName(of: "fr") == "Français")
+    }
+
+    @Test func withoutAChoiceItIsTheIPhones() {
+        #expect(AppLanguage.choice == nil)
+        #expect(AppLanguage.locale == .current)
+        #expect(AppLanguage.code == AppLanguage.iPhoneLanguage)
     }
 }
 
