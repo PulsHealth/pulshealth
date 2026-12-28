@@ -3,47 +3,48 @@ import Image from "next/image"
 import { GITHUB_URL } from "@/lib/github"
 import { APP_STORE_URL } from "@/components/app-store-badge"
 import { externalRel } from "@/lib/external-link"
+import type { LocaleText } from "@/lib/locales/en"
 import { LanguageLinks } from "@/components/locale-chrome"
 
 type FooterLink = { title: string; href: string; external?: boolean }
 
-const columns: { heading: string; links: FooterLink[] }[] = [
+const columnsOf = (text: LocaleText["footer"], appStoreUrl: string): { heading: string; links: FooterLink[] }[] => [
   {
     heading: "PulsHealth",
     links: [
-      { title: "Get the app", href: APP_STORE_URL, external: true },
-      { title: "App features", href: "/features/" },
-      { title: "Pro & pricing", href: "/pricing/" },
-      { title: "For businesses", href: "/business/" },
-      { title: "Dashboard", href: "https://app.pulshealth.com", external: true },
-      { title: "Self-hosting", href: "/server/" },
+      { title: text.getApp, href: appStoreUrl, external: true },
+      { title: text.features, href: "/features/" },
+      { title: text.pricing, href: "/pricing/" },
+      { title: text.business, href: "/business/" },
+      { title: text.dashboard, href: "https://app.pulshealth.com", external: true },
+      { title: text.selfHosting, href: "/server/" },
     ],
   },
   {
-    heading: "Resources",
+    heading: text.resources,
     links: [
-      { title: "Examples", href: "/examples/" },
-      { title: "Documentation", href: "/docs/" },
-      { title: "Knowledge base", href: "/knowledge-base/" },
-      { title: "Blog", href: "/blog/" },
-      { title: "Support & FAQ", href: "/support/" },
-      { title: "About", href: "/about/" },
-      { title: "Consulting", href: "/consulting/" },
+      { title: text.examples, href: "/examples/" },
+      { title: text.documentation, href: "/docs/" },
+      { title: text.knowledge, href: "/knowledge-base/" },
+      { title: text.blog, href: "/blog/" },
+      { title: text.support, href: "/support/" },
+      { title: text.about, href: "/about/" },
+      { title: text.consulting, href: "/consulting/" },
     ],
   },
   {
-    heading: "Developers",
+    heading: text.developers,
     links: [
       { title: "GitHub", href: GITHUB_URL, external: true },
-      { title: "Sync protocol", href: "/docs/protocol/" },
-      { title: "Use with AI", href: "/docs/ai/" },
-      { title: "Changelog", href: "/docs/changelog/" },
-      { title: "Roadmap", href: "/docs/roadmap/" },
-      { title: "Discussions", href: `${GITHUB_URL}/discussions`, external: true },
+      { title: text.protocol, href: "/docs/protocol/" },
+      { title: text.ai, href: "/docs/ai/" },
+      { title: text.changelog, href: "/docs/changelog/" },
+      { title: text.roadmap, href: "/docs/roadmap/" },
+      { title: text.discussions, href: `${GITHUB_URL}/discussions`, external: true },
     ],
   },
   {
-    heading: "More apps",
+    heading: text.moreApps,
     links: [
       { title: "Friend Flex", href: "/friend-flex/" },
       { title: "Watch Workout Pro", href: "/watch-workout-pro/" },
@@ -51,10 +52,10 @@ const columns: { heading: string; links: FooterLink[] }[] = [
   },
 ]
 
-const legalLinks: FooterLink[] = [
-  { title: "Privacy", href: "/privacy/" },
-  { title: "Security", href: "/docs/security/" },
-  { title: "Apache-2.0 license", href: `${GITHUB_URL}/blob/main/LICENSE`, external: true },
+const legalLinksOf = (text: LocaleText["footer"]): FooterLink[] => [
+  { title: text.privacy, href: "/privacy/" },
+  { title: text.security, href: "/docs/security/" },
+  { title: text.license, href: `${GITHUB_URL}/blob/main/LICENSE`, external: true },
 ]
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
@@ -63,7 +64,7 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 
   if (link.external) {
     return (
-      <a href={link.href} data-analytics-placement={link.href === APP_STORE_URL ? "footer" : undefined} target="_blank" rel={externalRel(link.href)} className={className}>
+      <a href={link.href} data-analytics-placement={link.href.startsWith("https://apps.apple.com/") ? "footer" : undefined} target="_blank" rel={externalRel(link.href)} className={className}>
         {link.title}
       </a>
     )
@@ -76,22 +77,23 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
   )
 }
 
-export function SiteFooter() {
+/** `home` is the main page in the language of `text`. */
+export function SiteFooter({ text, home = "/", appStoreUrl = APP_STORE_URL }: { text: LocaleText["footer"]; home?: string; appStoreUrl?: string }) {
   return (
     <footer className="site-footer border-t">
       <div className="container mx-auto max-w-7xl px-4 py-12">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
-            <Link href="/" className="flex items-center space-x-1.5">
+            <Link href={home} className="flex items-center space-x-1.5">
               <Image src="/logo.svg" alt="" width={28} height={28} />
               <span className="font-semibold">PulsHealth</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Sync, export, and control your Apple Health data. Your database. Your AI tools. Your choice.
+              {text.text}
             </p>
           </div>
 
-          {columns.map((column) => (
+          {columnsOf(text, appStoreUrl).map((column) => (
             <div key={column.heading}>
               <h2 className="mb-4 text-sm font-semibold">{column.heading}</h2>
               <ul className="space-y-2">
@@ -104,10 +106,10 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <nav aria-label="Legal" className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t pt-6">
-          {legalLinks.map((link) => <FooterLinkItem key={link.title} link={link} />)}
+        <nav aria-label={text.legal} className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t pt-6">
+          {legalLinksOf(text).map((link) => <FooterLinkItem key={link.title} link={link} />)}
         </nav>
-        <LanguageLinks className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground [&_a:hover]:text-foreground" />
+        <LanguageLinks label={text.languages} className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground [&_a:hover]:text-foreground" />
       </div>
     </footer>
   )

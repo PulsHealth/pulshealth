@@ -115,20 +115,21 @@ also includes it in search, sitemap and generated Markdown.
 
 ## Translated pages
 
-The site is in English. German, Spanish, French and Simplified Chinese have one
-short page each (`/de/`, `/es/`, `/fr/`, `/zh/`), which is not a copy of the
-homepage: it says what the app does, how to export, what is free and where data
-goes, then links to the English pages. Docs, blog, knowledge base, prices, privacy
-and support stay in English. Nobody is redirected by language.
+The site is in English. The main page, with its header and footer, also exists in
+German, Spanish, French and Simplified Chinese (`/de/`, `/es/`, `/fr/`, `/zh/`).
+Docs, blog, knowledge base, prices, privacy and support stay in English. Nobody is
+redirected by language.
 
-- Texts: `src/lib/locales/`. `en.ts` is the source and is not published.
+- There is one main page, `src/components/home-page.tsx`, shown with the words of
+  one language. A change of layout reaches every language at once.
+- Texts: `src/lib/locales/`. `en.ts` holds the words of the English main page,
+  header and footer. Its questions come from `src/lib/faq.ts`.
 - `list.ts` drives the addresses, language links, sitemap and export checks.
-- `tests/locales.test.ts` fails when `en.ts`, a translation or one of the answers
-  in `faq.ts` that these pages repeat changes. Bring all languages in step, then
-  run `bun scripts/stamp-locales.ts`.
-- When an app version in these languages is on the App Store, use the translated
-  name of the export tab in every `exportStep2` and a translated screenshot.
-  Until then no page may say that the app is available in its language.
+- `tests/locales.test.ts` fails when an English text on the main page or a
+  translation changes. Bring all languages in step, then run
+  `bun scripts/stamp-locales.ts`.
+- When an app version in these languages is on the App Store, use a translated app
+  screenshot. Until then no page may say that the app is available in its language.
 - A new language also needs `src/app/<path>/page.tsx`.
 
 ## Sharing preview
