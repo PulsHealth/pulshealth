@@ -10,9 +10,15 @@ import { AiSetupPrompt } from "@/components/ai-setup-prompt";
 import { FaqList } from "@/components/faq-list";
 import { faq } from "@/lib/faq";
 import { GITHUB_URL } from "@/lib/github";
+import { LANGUAGE_ALTERNATES } from "@/lib/locales/list";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    languages: LANGUAGE_ALTERNATES,
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: "PulsHealth blog" }] },
+  },
   openGraph: {
     title: "Export and sync your health data",
     description: "Sync, export, and control your Apple Health data with PulsHealth.",

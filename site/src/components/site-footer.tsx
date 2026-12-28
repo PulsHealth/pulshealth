@@ -3,6 +3,7 @@ import Image from "next/image"
 import { GITHUB_URL } from "@/lib/github"
 import { APP_STORE_URL } from "@/components/app-store-badge"
 import { externalRel } from "@/lib/external-link"
+import { LanguageLinks } from "@/components/locale-chrome"
 
 type FooterLink = { title: string; href: string; external?: boolean }
 
@@ -106,6 +107,7 @@ export function SiteFooter() {
         <nav aria-label="Legal" className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t pt-6">
           {legalLinks.map((link) => <FooterLinkItem key={link.title} link={link} />)}
         </nav>
+        <LanguageLinks className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground [&_a:hover]:text-foreground" />
       </div>
     </footer>
   )
