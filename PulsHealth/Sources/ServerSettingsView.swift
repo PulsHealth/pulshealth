@@ -181,7 +181,7 @@ struct ServerSettingsView: View {
             Section {
                 Label {
                     Text(isNew
-                        ? "Your PulsHealth account is ready. Tap Continue to continue."
+                        ? "Your PulsHealth account is ready. Tap Continue."
                         : "Your PulsHealth account is ready. Tap Save changes to continue.")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")

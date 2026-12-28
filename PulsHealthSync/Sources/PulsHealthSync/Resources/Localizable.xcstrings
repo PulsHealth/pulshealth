@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "-%lld orphans" : {
+    "%lld removed from server" : {
       "comment" : "Readings that were deleted on the server because Health no longer has them",
       "localizations" : {
         "ar" : {
@@ -10,37 +10,37 @@
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‎-%lld قراءة زائدة"
+                  "value" : "حُذفت %lld قراءة من الخادم"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "قراءة زائدة واحدة محذوفة"
+                  "value" : "حُذفت قراءة واحدة من الخادم"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "قراءتان زائدتان محذوفتان"
+                  "value" : "حُذفت قراءتان من الخادم"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‎-%lld قراءات زائدة"
+                  "value" : "حُذفت %lld قراءات من الخادم"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‎-%lld قراءة زائدة"
+                  "value" : "حُذفت %lld قراءة من الخادم"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‎-%lld قراءة زائدة"
+                  "value" : "حُذفت %lld قراءة من الخادم"
                 }
               }
             }
@@ -52,13 +52,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld verwaister"
+                  "value" : "%lld vom Server entfernt"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld verwaiste"
+                  "value" : "%lld vom Server entfernt"
                 }
               }
             }
@@ -70,13 +70,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld orphans"
+                  "value" : "%lld removed from server"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld orphans"
+                  "value" : "%lld removed from server"
                 }
               }
             }
@@ -88,13 +88,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld huérfana"
+                  "value" : "%lld eliminada del servidor"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld huérfanas"
+                  "value" : "%lld eliminadas del servidor"
                 }
               }
             }
@@ -106,13 +106,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld orpheline"
+                  "value" : "%lld supprimée du serveur"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld orphelines"
+                  "value" : "%lld supprimées du serveur"
                 }
               }
             }
@@ -124,19 +124,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‏‎-1 יתומה"
+                  "value" : "אחת הוסרה מהשרת"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‏‎-2 יתומות"
+                  "value" : "שתיים הוסרו מהשרת"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‏‎-%lld יתומות"
+                  "value" : "‏%lld הוסרו מהשרת"
                 }
               }
             }
@@ -148,13 +148,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld orfana"
+                  "value" : "%lld rimossa dal server"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld orfane"
+                  "value" : "%lld rimosse dal server"
                 }
               }
             }
@@ -166,7 +166,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "孤立データ-%lld件"
+                  "value" : "%lld件をサーバーから削除"
                 }
               }
             }
@@ -178,7 +178,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "서버에만 있던 샘플 -%lld개"
+                  "value" : "서버에서 %lld개 삭제됨"
                 }
               }
             }
@@ -190,13 +190,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld verweesde meting"
+                  "value" : "%lld van de server verwijderd"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld verweesde metingen"
+                  "value" : "%lld van de server verwijderd"
                 }
               }
             }
@@ -208,25 +208,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld osierocony"
+                  "value" : "%lld usunięty z serwera"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld osierocone"
+                  "value" : "%lld usunięte z serwera"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld osieroconych"
+                  "value" : "%lld usuniętych z serwera"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld osieroconego"
+                  "value" : "%lld usuniętego z serwera"
                 }
               }
             }
@@ -238,13 +238,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld órfã"
+                  "value" : "%lld removida do servidor"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld órfãs"
+                  "value" : "%lld removidas do servidor"
                 }
               }
             }
@@ -256,25 +256,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld лишнее"
+                  "value" : "%lld удалено с сервера"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld лишних"
+                  "value" : "%lld удалено с сервера"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld лишних"
+                  "value" : "%lld удалено с сервера"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld лишнего"
+                  "value" : "%lld удалено с сервера"
                 }
               }
             }
@@ -286,13 +286,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld fazla ölçüm"
+                  "value" : "%lld ölçüm sunucudan silindi"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld fazla ölçüm"
+                  "value" : "%lld ölçüm sunucudan silindi"
                 }
               }
             }
@@ -304,25 +304,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "−%lld зайвий"
+                  "value" : "%lld видалено із сервера"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "−%lld зайві"
+                  "value" : "%lld видалено із сервера"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "−%lld зайвих"
+                  "value" : "%lld видалено із сервера"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "−%lld зайвого"
+                  "value" : "%lld видалено із сервера"
                 }
               }
             }
@@ -334,7 +334,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld 条多余数据"
+                  "value" : "已从服务器移除 %lld 条"
                 }
               }
             }
@@ -346,7 +346,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "-%lld 筆多餘讀數"
+                  "value" : "已從伺服器移除 %lld 筆"
                 }
               }
             }
@@ -3118,7 +3118,7 @@
       }
     },
     "%@: %@, %@" : {
-      "comment" : "Such as: 2/12 windows repaired: +5 samples, -3 orphans",
+      "comment" : "Such as: 2/12 windows repaired: +5 samples, 3 removed from server",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6046,7 +6046,7 @@
         }
       }
     },
-    "%lld windows in sync" : {
+    "%lld months match" : {
       "comment" : "A window is a calendar month of readings that was compared with the server.",
       "localizations" : {
         "ar" : {
@@ -6055,37 +6055,37 @@
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld فترة متطابقة"
+                  "value" : "%lld شهر متطابق"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "فترة واحدة متطابقة"
+                  "value" : "شهر واحد متطابق"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "فترتان متطابقتان"
+                  "value" : "شهران متطابقان"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld فترات متطابقة"
+                  "value" : "%lld أشهر متطابقة"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld فترة متطابقة"
+                  "value" : "%lld شهرًا متطابقًا"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld فترة متطابقة"
+                  "value" : "%lld شهر متطابق"
                 }
               }
             }
@@ -6097,13 +6097,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Zeitfenster synchron"
+                  "value" : "%lld Monat stimmt überein"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Zeitfenster synchron"
+                  "value" : "%lld Monate stimmen überein"
                 }
               }
             }
@@ -6115,13 +6115,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld windows in sync"
+                  "value" : "%lld month matches"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld windows in sync"
+                  "value" : "%lld months match"
                 }
               }
             }
@@ -6133,13 +6133,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mes sincronizado"
+                  "value" : "%lld mes coincide"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld meses sincronizados"
+                  "value" : "%lld meses coinciden"
                 }
               }
             }
@@ -6151,13 +6151,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld période synchronisée"
+                  "value" : "%lld mois correspond"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld périodes synchronisées"
+                  "value" : "%lld mois correspondent"
                 }
               }
             }
@@ -6193,13 +6193,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mese sincronizzato"
+                  "value" : "%lld mese coincide"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mesi sincronizzati"
+                  "value" : "%lld mesi coincidono"
                 }
               }
             }
@@ -6223,7 +6223,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "월별 구간 %lld개 일치함"
+                  "value" : "%lld개월 일치함"
                 }
               }
             }
@@ -6235,13 +6235,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld periode gelijk"
+                  "value" : "%lld maand komt overeen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld perioden gelijk"
+                  "value" : "%lld maanden komen overeen"
                 }
               }
             }
@@ -6253,25 +6253,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld okres zsynchronizowany"
+                  "value" : "%lld miesiąc zgodny"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld okresy zsynchronizowane"
+                  "value" : "%lld miesiące zgodne"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld okresów zsynchronizowanych"
+                  "value" : "%lld miesięcy zgodnych"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld okresu zsynchronizowanego"
+                  "value" : "%lld miesiąca zgodnego"
                 }
               }
             }
@@ -6283,13 +6283,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mês em sincronia"
+                  "value" : "%lld mês confere"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld meses em sincronia"
+                  "value" : "%lld meses conferem"
                 }
               }
             }
@@ -6301,25 +6301,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld период совпадает"
+                  "value" : "%lld месяц совпадает"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld периода совпадают"
+                  "value" : "%lld месяца совпадают"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld периодов совпадают"
+                  "value" : "%lld месяцев совпадают"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld периода совпадают"
+                  "value" : "%lld месяца совпадают"
                 }
               }
             }
@@ -6331,13 +6331,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dönem eşzamanlı"
+                  "value" : "%lld ay eşleşiyor"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dönem eşzamanlı"
+                  "value" : "%lld ay eşleşiyor"
                 }
               }
             }
@@ -6349,25 +6349,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld період збігається із сервером"
+                  "value" : "%lld місяць збігається"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld періоди збігаються із сервером"
+                  "value" : "%lld місяці збігаються"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld періодів збігається із сервером"
+                  "value" : "%lld місяців збігаються"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld періоду збігається із сервером"
+                  "value" : "%lld місяця збігаються"
                 }
               }
             }
@@ -6379,7 +6379,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 个月份已同步"
+                  "value" : "%lld 个月一致"
                 }
               }
             }
@@ -6391,7 +6391,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 個時段已同步"
+                  "value" : "%lld 個月相符"
                 }
               }
             }
@@ -8723,204 +8723,203 @@
         }
       }
     },
-    "App Transport Security blocks plain http:// to %@. Use https://, or a local-network host." : {
-      "comment" : "App Transport Security is a part of iOS. The placeholder is a server’s host name.",
+    "iOS blocks plain http:// to %@. Use https://, or a local-network host." : {
+      "comment" : "The placeholder is a server’s host name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحظر App Transport Security اتصال ‎http://‎ العادي بـ %@. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
+            "value" : "يحظر iOS اتصال ‎http://‎ العادي بـ %@. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blockiert unverschlüsseltes http:// zu %@. Verwende https:// oder einen Host im lokalen Netzwerk."
+            "value" : "iOS blockiert unverschlüsseltes http:// zu %@. Verwende https:// oder einen Host im lokalen Netzwerk."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security bloquea http:// sin cifrar para %@. Usa https:// o un host de la red local."
+            "value" : "iOS bloquea http:// sin cifrar para %@. Usa https:// o un host de la red local."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security bloque les connexions http:// non chiffrées vers %@. Utilisez https://, ou un hôte du réseau local."
+            "value" : "iOS bloque les connexions http:// non chiffrées vers %@. Utilisez https://, ou un hôte du réseau local."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‏App Transport Security חוסם http://‎ לא מוצפן אל %@. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
+            "value" : "‏iOS חוסם http://‎ לא מוצפן אל %@. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blocca le connessioni http:// non cifrate verso %@. Usa https:// o un host della rete locale."
+            "value" : "iOS blocca le connessioni http:// non cifrate verso %@. Usa https:// o un host della rete locale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Securityにより、%@への暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
+            "value" : "iOSにより、%@への暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security에서 %@에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
+            "value" : "iOS에서 %@에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blokkeert onversleuteld http:// naar %@. Gebruik https:// of een host op het lokale netwerk."
+            "value" : "iOS blokkeert onversleuteld http:// naar %@. Gebruik https:// of een host op het lokale netwerk."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blokuje nieszyfrowane http:// do %@. Użyj https:// albo hosta w sieci lokalnej."
+            "value" : "iOS blokuje nieszyfrowane http:// do %@. Użyj https:// albo hosta w sieci lokalnej."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O App Transport Security bloqueia http:// sem criptografia para %@. Use https:// ou um host da rede local."
+            "value" : "O iOS bloqueia http:// sem criptografia para %@. Use https:// ou um host da rede local."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security блокирует незащищенный http:// для %@. Используйте https:// или адрес в локальной сети."
+            "value" : "iOS блокирует незащищенный http:// для %@. Используйте https:// или адрес в локальной сети."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security, %@ için şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
+            "value" : "iOS, %@ için şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security блокує незашифрований http:// до %@. Використайте https:// або адресу в локальній мережі."
+            "value" : "iOS блокує незашифрований http:// до %@. Використайте https:// або адресу в локальній мережі."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security 阻止了通过明文 http:// 连接 %@。请使用 https://，或使用本地网络主机。"
+            "value" : "iOS 阻止了通过明文 http:// 连接 %@。请使用 https://，或使用本地网络主机。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App 傳輸安全性（App Transport Security）會阻擋以純 http:// 連線至 %@。請使用 https://，或區域網路主機。"
+            "value" : "iOS 會阻擋以純 http:// 連線至 %@。請使用 https://，或區域網路主機。"
           }
         }
       }
     },
-    "App Transport Security blocks plain http:// to the server. Use https://, or a local-network host." : {
-      "comment" : "App Transport Security is a part of iOS.",
+    "iOS blocks plain http:// to the server. Use https://, or a local-network host." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحظر App Transport Security اتصال ‎http://‎ العادي بالخادم. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
+            "value" : "يحظر iOS اتصال ‎http://‎ العادي بالخادم. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blockiert unverschlüsseltes http:// zum Server. Verwende https:// oder einen Host im lokalen Netzwerk."
+            "value" : "iOS blockiert unverschlüsseltes http:// zum Server. Verwende https:// oder einen Host im lokalen Netzwerk."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security bloquea http:// sin cifrar para el servidor. Usa https:// o un host de la red local."
+            "value" : "iOS bloquea http:// sin cifrar para el servidor. Usa https:// o un host de la red local."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security bloque les connexions http:// non chiffrées vers le serveur. Utilisez https://, ou un hôte du réseau local."
+            "value" : "iOS bloque les connexions http:// non chiffrées vers le serveur. Utilisez https://, ou un hôte du réseau local."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‏App Transport Security חוסם http://‎ לא מוצפן אל השרת. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
+            "value" : "‏iOS חוסם http://‎ לא מוצפן אל השרת. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blocca le connessioni http:// non cifrate verso il server. Usa https:// o un host della rete locale."
+            "value" : "iOS blocca le connessioni http:// non cifrate verso il server. Usa https:// o un host della rete locale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Securityにより、サーバーへの暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
+            "value" : "iOSにより、サーバーへの暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security에서 서버에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
+            "value" : "iOS에서 서버에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blokkeert onversleuteld http:// naar de server. Gebruik https:// of een host op het lokale netwerk."
+            "value" : "iOS blokkeert onversleuteld http:// naar de server. Gebruik https:// of een host op het lokale netwerk."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security blokuje nieszyfrowane http:// do serwera. Użyj https:// albo hosta w sieci lokalnej."
+            "value" : "iOS blokuje nieszyfrowane http:// do serwera. Użyj https:// albo hosta w sieci lokalnej."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O App Transport Security bloqueia http:// sem criptografia para o servidor. Use https:// ou um host da rede local."
+            "value" : "O iOS bloqueia http:// sem criptografia para o servidor. Use https:// ou um host da rede local."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security блокирует незащищенный http:// для этого сервера. Используйте https:// или адрес в локальной сети."
+            "value" : "iOS блокирует незащищенный http:// для этого сервера. Используйте https:// или адрес в локальной сети."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security, sunucuya şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
+            "value" : "iOS, sunucuya şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security блокує незашифрований http:// до сервера. Використайте https:// або адресу в локальній мережі."
+            "value" : "iOS блокує незашифрований http:// до сервера. Використайте https:// або адресу в локальній мережі."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Transport Security 阻止了通过明文 http:// 连接服务器。请使用 https://，或使用本地网络主机。"
+            "value" : "iOS 阻止了通过明文 http:// 连接服务器。请使用 https://，或使用本地网络主机。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App 傳輸安全性（App Transport Security）會阻擋以純 http:// 連線至伺服器。請使用 https://，或區域網路主機。"
+            "value" : "iOS 會阻擋以純 http:// 連線至伺服器。請使用 https://，或區域網路主機。"
           }
         }
       }
@@ -28768,8 +28767,8 @@
         }
       }
     },
-    "No data types are selected. Choose some under Data Types on the Export tab." : {
-      "comment" : "Data Types and Export are names in the app.",
+    "No data types are selected. Choose some under Data on the Export tab." : {
+      "comment" : "Data and Export are names in the app.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -28780,7 +28779,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es sind keine Datenarten ausgewählt. Wähle im Tab „Export“ einige unter „Datenarten“ aus."
+            "value" : "Es sind keine Datenarten ausgewählt. Wähle im Tab „Export“ einige unter „Daten“ aus."
           }
         },
         "es" : {
@@ -28792,13 +28791,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun type de données n’est sélectionné. Choisissez-en sous Types de données dans l’onglet Export."
+            "value" : "Aucun type de données n’est sélectionné. Choisissez-en sous Données dans l’onglet Export."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא נבחרו סוגי נתונים. יש לבחור סוגים תחת ״סוגי נתונים״ בכרטיסייה ״ייצוא״."
+            "value" : "לא נבחרו סוגי נתונים. יש לבחור סוגים תחת ״נתונים״ בכרטיסייה ״ייצוא״."
           }
         },
         "it" : {
@@ -28822,7 +28821,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er zijn geen gegevenstypes geselecteerd. Kies er een paar onder Gegevenstypes op het tabblad Exporteer."
+            "value" : "Er zijn geen gegevenstypes geselecteerd. Kies er een paar onder Gegevens op het tabblad Exporteer."
           }
         },
         "pl" : {
@@ -28846,7 +28845,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veri türü seçilmedi. Dışa Aktar sekmesindeki Veri Türleri bölümünden seçim yapın."
+            "value" : "Veri türü seçilmedi. Dışa Aktar sekmesindeki Veriler bölümünden seçim yapın."
           }
         },
         "uk" : {
@@ -37754,7 +37753,7 @@
         }
       }
     },
-    "Skipped samples at %lld instant(s) where more than %@ samples share one start: %@" : {
+    "Skipped readings at %lld points in time, because more than %@ start at once: %@" : {
       "comment" : "Some readings of a health data type were not counted. How many points in time, a large number of readings that all start then, and a list of those points in time.",
       "localizations" : {
         "ar" : {
@@ -37763,37 +37762,37 @@
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تم تخطي قراءات عند %1$lld لحظة تشترك فيها أكثر من %2$@ قراءة في وقت البدء نفسه: %3$@"
+                  "value" : "تم تخطي قراءات عند %1$lld لحظة، لأن أكثر من %2$@ قراءة تبدأ في الوقت نفسه: %3$@"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تم تخطي قراءات عند لحظة واحدة تشترك فيها أكثر من %2$@ قراءة في وقت البدء نفسه: %3$@"
+                  "value" : "تم تخطي قراءات عند لحظة واحدة، لأن أكثر من %2$@ قراءة تبدأ في الوقت نفسه: %3$@"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تم تخطي قراءات عند لحظتين تشترك في كل منهما أكثر من %2$@ قراءة في وقت البدء نفسه: %3$@"
+                  "value" : "تم تخطي قراءات عند لحظتين، لأن أكثر من %2$@ قراءة تبدأ في الوقت نفسه: %3$@"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تم تخطي قراءات عند %1$lld لحظات تشترك في كل منها أكثر من %2$@ قراءة في وقت البدء نفسه: %3$@"
+                  "value" : "تم تخطي قراءات عند %1$lld لحظات، لأن أكثر من %2$@ قراءة تبدأ في الوقت نفسه: %3$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تم تخطي قراءات عند %1$lld لحظة تشترك في كل منها أكثر من %2$@ قراءة في وقت البدء نفسه: %3$@"
+                  "value" : "تم تخطي قراءات عند %1$lld لحظة، لأن أكثر من %2$@ قراءة تبدأ في الوقت نفسه: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تم تخطي قراءات عند %1$lld لحظة تشترك في كل منها أكثر من %2$@ قراءة في وقت البدء نفسه: %3$@"
+                  "value" : "تم تخطي قراءات عند %1$lld لحظة، لأن أكثر من %2$@ قراءة تبدأ في الوقت نفسه: %3$@"
                 }
               }
             }
@@ -37805,13 +37804,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Messwerte zu %1$lld Zeitpunkt übersprungen, an dem mehr als %2$@ Messwerte gleichzeitig beginnen: %3$@"
+                  "value" : "Messwerte zu %1$lld Zeitpunkt übersprungen, weil mehr als %2$@ gleichzeitig beginnen: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Messwerte zu %1$lld Zeitpunkten übersprungen, an denen jeweils mehr als %2$@ Messwerte gleichzeitig beginnen: %3$@"
+                  "value" : "Messwerte zu %1$lld Zeitpunkten übersprungen, weil jeweils mehr als %2$@ gleichzeitig beginnen: %3$@"
                 }
               }
             }
@@ -37823,13 +37822,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Skipped samples at %1$lld instant(s) where more than %2$@ samples share one start: %3$@"
+                  "value" : "Skipped readings at %1$lld point in time, because more than %2$@ start at once: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Skipped samples at %1$lld instant(s) where more than %2$@ samples share one start: %3$@"
+                  "value" : "Skipped readings at %1$lld points in time, because more than %2$@ start at once: %3$@"
                 }
               }
             }
@@ -37841,13 +37840,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se omitieron lecturas en %1$lld instante en el que más de %2$@ lecturas comparten el mismo inicio: %3$@"
+                  "value" : "Se omitieron lecturas en %1$lld momento, porque más de %2$@ empiezan a la vez: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se omitieron lecturas en %1$lld instantes en los que más de %2$@ lecturas comparten el mismo inicio: %3$@"
+                  "value" : "Se omitieron lecturas en %1$lld momentos, porque más de %2$@ empiezan a la vez: %3$@"
                 }
               }
             }
@@ -37859,13 +37858,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Mesures ignorées à %1$lld instant où plus de %2$@ mesures ont le même début : %3$@"
+                  "value" : "Mesures ignorées à %1$lld moment, car plus de %2$@ commencent en même temps : %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Mesures ignorées à %1$lld instants où plus de %2$@ mesures ont le même début : %3$@"
+                  "value" : "Mesures ignorées à %1$lld moments, car plus de %2$@ commencent en même temps : %3$@"
                 }
               }
             }
@@ -37877,19 +37876,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "דילוג על מדידות בנקודת זמן אחת שבה יותר מ-%2$@ מדידות מתחילות יחד: %3$@"
+                  "value" : "דילוג על מדידות בנקודת זמן אחת, כי יותר מ-%2$@ מתחילות יחד: %3$@"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "דילוג על מדידות בשתי נקודות זמן שבהן יותר מ-%2$@ מדידות מתחילות יחד: %3$@"
+                  "value" : "דילוג על מדידות בשתי נקודות זמן, כי יותר מ-%2$@ מתחילות יחד: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "דילוג על מדידות ב-%1$lld נקודות זמן שבהן יותר מ-%2$@ מדידות מתחילות יחד: %3$@"
+                  "value" : "דילוג על מדידות ב-%1$lld נקודות זמן, כי יותר מ-%2$@ מתחילות יחד: %3$@"
                 }
               }
             }
@@ -37901,13 +37900,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Rilevazioni saltate in %1$lld istante in cui più di %2$@ rilevazioni hanno lo stesso inizio: %3$@"
+                  "value" : "Rilevazioni saltate in %1$lld momento, perché più di %2$@ iniziano insieme: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Rilevazioni saltate in %1$lld istanti in cui più di %2$@ rilevazioni hanno lo stesso inizio: %3$@"
+                  "value" : "Rilevazioni saltate in %1$lld momenti, perché più di %2$@ iniziano insieme: %3$@"
                 }
               }
             }
@@ -37919,7 +37918,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "開始時刻が同じデータが%2$@件を超える時点が%1$lldか所あり、そのデータをスキップしました: %3$@"
+                  "value" : "%2$@件を超えるデータが同時に始まるため、%1$lldか所の時点のデータをスキップしました: %3$@"
                 }
               }
             }
@@ -37931,7 +37930,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%2$@개가 넘는 샘플의 시작 시각이 같은 시점 %1$lld개의 샘플을 건너뜀: %3$@"
+                  "value" : "한꺼번에 시작하는 샘플이 %2$@개가 넘어 %1$lld개 시점의 샘플을 건너뜀: %3$@"
                 }
               }
             }
@@ -37943,13 +37942,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Metingen overgeslagen op %1$lld tijdstip waarop meer dan %2$@ metingen tegelijk beginnen: %3$@"
+                  "value" : "Metingen overgeslagen op %1$lld tijdstip, omdat er meer dan %2$@ tegelijk beginnen: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Metingen overgeslagen op %1$lld tijdstippen waarop meer dan %2$@ metingen tegelijk beginnen: %3$@"
+                  "value" : "Metingen overgeslagen op %1$lld tijdstippen, omdat er meer dan %2$@ tegelijk beginnen: %3$@"
                 }
               }
             }
@@ -37961,25 +37960,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominięto odczyty w %1$lld chwili, w której ponad %2$@ odczytów ma ten sam początek: %3$@"
+                  "value" : "Pominięto odczyty w %1$lld chwili, bo ponad %2$@ zaczyna się jednocześnie: %3$@"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominięto odczyty w %1$lld chwilach, w których ponad %2$@ odczytów ma ten sam początek: %3$@"
+                  "value" : "Pominięto odczyty w %1$lld chwilach, bo ponad %2$@ zaczyna się jednocześnie: %3$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominięto odczyty w %1$lld chwilach, w których ponad %2$@ odczytów ma ten sam początek: %3$@"
+                  "value" : "Pominięto odczyty w %1$lld chwilach, bo ponad %2$@ zaczyna się jednocześnie: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pominięto odczyty w %1$lld chwili, w których ponad %2$@ odczytów ma ten sam początek: %3$@"
+                  "value" : "Pominięto odczyty w %1$lld chwili, bo ponad %2$@ zaczyna się jednocześnie: %3$@"
                 }
               }
             }
@@ -37991,13 +37990,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Amostras ignoradas em %1$lld instante em que mais de %2$@ amostras têm o mesmo início: %3$@"
+                  "value" : "Amostras ignoradas em %1$lld momento, porque mais de %2$@ começam ao mesmo tempo: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Amostras ignoradas em %1$lld instantes em que mais de %2$@ amostras têm o mesmo início: %3$@"
+                  "value" : "Amostras ignoradas em %1$lld momentos, porque mais de %2$@ começam ao mesmo tempo: %3$@"
                 }
               }
             }
@@ -38009,25 +38008,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущены измерения в %1$lld момент времени, когда одновременно начинается более %2$@ измерений: %3$@"
+                  "value" : "Пропущены измерения в %1$lld момент времени, так как одновременно начинается более %2$@: %3$@"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущены измерения в %1$lld момента времени, когда одновременно начинается более %2$@ измерений: %3$@"
+                  "value" : "Пропущены измерения в %1$lld момента времени, так как одновременно начинается более %2$@: %3$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущены измерения в %1$lld моментов времени, когда одновременно начинается более %2$@ измерений: %3$@"
+                  "value" : "Пропущены измерения в %1$lld моментов времени, так как одновременно начинается более %2$@: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущены измерения в %1$lld момента времени, когда одновременно начинается более %2$@ измерений: %3$@"
+                  "value" : "Пропущены измерения в %1$lld момента времени, так как одновременно начинается более %2$@: %3$@"
                 }
               }
             }
@@ -38039,13 +38038,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Aynı başlangıcı paylaşan ölçümlerin sayısı %2$@ değerini aşan %1$lld anda ölçümler atlandı: %3$@"
+                  "value" : "%1$lld anda ölçümler atlandı, çünkü aynı anda başlayanların sayısı %2$@ değerini aşıyor: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Aynı başlangıcı paylaşan ölçümlerin sayısı %2$@ değerini aşan %1$lld anda ölçümler atlandı: %3$@"
+                  "value" : "%1$lld anda ölçümler atlandı, çünkü aynı anda başlayanların sayısı %2$@ değerini aşıyor: %3$@"
                 }
               }
             }
@@ -38057,25 +38056,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущено записи в %1$lld моменті часу, коли одночасно починаються понад %2$@ записів: %3$@"
+                  "value" : "Пропущено записи в %1$lld моменті часу, бо одночасно починаються понад %2$@: %3$@"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущено записи в %1$lld моментах часу, коли одночасно починаються понад %2$@ записів: %3$@"
+                  "value" : "Пропущено записи в %1$lld моментах часу, бо одночасно починаються понад %2$@: %3$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущено записи в %1$lld моментах часу, коли одночасно починаються понад %2$@ записів: %3$@"
+                  "value" : "Пропущено записи в %1$lld моментах часу, бо одночасно починаються понад %2$@: %3$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Пропущено записи в %1$lld моменту часу, коли одночасно починаються понад %2$@ записів: %3$@"
+                  "value" : "Пропущено записи в %1$lld моменту часу, бо одночасно починаються понад %2$@: %3$@"
                 }
               }
             }
@@ -38087,7 +38086,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "已跳过 %1$lld 个时间点的数据，这些时间点各有超过 %2$@ 条数据的开始时间相同：%3$@"
+                  "value" : "已跳过 %1$lld 个时间点的数据，因为有超过 %2$@ 条数据同时开始：%3$@"
                 }
               }
             }
@@ -38099,7 +38098,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "已略過 %1$lld 個時間點的讀數，這些時間點各有超過 %2$@ 筆讀數的開始時間相同：%3$@"
+                  "value" : "已略過 %1$lld 個時間點的讀數，因為有超過 %2$@ 筆讀數同時開始：%3$@"
                 }
               }
             }
@@ -40841,7 +40840,7 @@
         }
       }
     },
-    "The Free plan sends up to %lld types across all your servers. Switch off %lld that your other servers don’t send." : {
+    "The Free plan sends up to %lld types across all your servers. Switch off %lld types that only this server gets." : {
       "comment" : "Both numbers count types of health data.",
       "localizations" : {
         "ar" : {
@@ -40851,44 +40850,44 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "zero" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوع عبر جميع خوادمك. عدد الأنواع التي يجب إيقافها، مما لا ترسله خوادمك الأخرى: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوع لا يتلقاه إلا هذا الخادم."
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى نوع واحد عبر جميع خوادمك. عدد الأنواع التي يجب إيقافها، مما لا ترسله خوادمك الأخرى: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف نوعًا واحدًا لا يتلقاه إلا هذا الخادم."
                     }
                   },
                   "two" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى نوعين عبر جميع خوادمك. عدد الأنواع التي يجب إيقافها، مما لا ترسله خوادمك الأخرى: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف نوعين لا يتلقاهما إلا هذا الخادم."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg أنواع عبر جميع خوادمك. عدد الأنواع التي يجب إيقافها، مما لا ترسله خوادمك الأخرى: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg أنواع لا يتلقاها إلا هذا الخادم."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوعًا عبر جميع خوادمك. عدد الأنواع التي يجب إيقافها، مما لا ترسله خوادمك الأخرى: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوعًا لا يتلقاها إلا هذا الخادم."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %arg نوع عبر جميع خوادمك. عدد الأنواع التي يجب إيقافها، مما لا ترسله خوادمك الأخرى: %2$lld."
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوع لا يتلقاها إلا هذا الخادم."
                     }
                   }
                 }
@@ -40903,20 +40902,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Im kostenlosen Tarif wird über alle deine Server hinweg nur %arg Datenart gesendet. Schalte %2$lld aus, und zwar nur solche, die deine anderen Server nicht senden."
+                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %1$lld Datenarten gesendet. Schalte %arg Datenart aus, die nur dieser Server erhält."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %arg Datenarten gesendet. Schalte %2$lld aus, und zwar nur solche, die deine anderen Server nicht senden."
+                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %1$lld Datenarten gesendet. Schalte %arg Datenarten aus, die nur dieser Server erhält."
                     }
                   }
                 }
@@ -40931,20 +40930,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "The Free plan sends up to %arg types across all your servers. Switch off %2$lld that your other servers don’t send."
+                      "value" : "The Free plan sends up to %1$lld types across all your servers. Switch off %arg type that only this server gets."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "The Free plan sends up to %arg types across all your servers. Switch off %2$lld that your other servers don’t send."
+                      "value" : "The Free plan sends up to %1$lld types across all your servers. Switch off %arg types that only this server gets."
                     }
                   }
                 }
@@ -40959,20 +40958,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "El plan Gratis envía hasta %arg tipo en total entre todos tus servidores. Desactiva %2$lld que tus otros servidores no envíen."
+                      "value" : "El plan Gratis envía hasta %1$lld tipos en total entre todos tus servidores. Desactiva %arg tipo que solo reciba este servidor."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "El plan Gratis envía hasta %arg tipos en total entre todos tus servidores. Desactiva %2$lld que tus otros servidores no envíen."
+                      "value" : "El plan Gratis envía hasta %1$lld tipos en total entre todos tus servidores. Desactiva %arg tipos que solo reciba este servidor."
                     }
                   }
                 }
@@ -40987,20 +40986,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "La formule gratuite envoie %arg type au maximum sur l’ensemble de vos serveurs. Désactivez-en %2$lld que vous n’envoyez pas à vos autres serveurs."
+                      "value" : "La formule gratuite envoie %1$lld types au maximum sur l’ensemble de vos serveurs. Désactivez %arg type que seul ce serveur reçoit."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "La formule gratuite envoie %arg types au maximum sur l’ensemble de vos serveurs. Désactivez-en %2$lld que vous n’envoyez pas à vos autres serveurs."
+                      "value" : "La formule gratuite envoie %1$lld types au maximum sur l’ensemble de vos serveurs. Désactivez %arg types que seul ce serveur reçoit."
                     }
                   }
                 }
@@ -41015,26 +41014,26 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת סוג אחד לכל היותר בכל השרתים שלך יחד. יש לכבות %2$lld מהסוגים שהשרתים האחרים שלך לא שולחים."
+                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות סוג אחד שרק השרת הזה מקבל."
                     }
                   },
                   "two" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת עד שני סוגים בכל השרתים שלך יחד. יש לכבות %2$lld מהסוגים שהשרתים האחרים שלך לא שולחים."
+                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות שני סוגים שרק השרת הזה מקבל."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת עד %arg סוגים בכל השרתים שלך יחד. יש לכבות %2$lld מהסוגים שהשרתים האחרים שלך לא שולחים."
+                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות %arg סוגים שרק השרת הזה מקבל."
                     }
                   }
                 }
@@ -41049,20 +41048,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Il piano Gratis invia al massimo %arg tipo in totale su tutti i tuoi server. Disattivane %2$lld che gli altri tuoi server non inviano."
+                      "value" : "Il piano Gratis invia al massimo %1$lld tipi in totale su tutti i tuoi server. Disattiva %arg tipo che riceve solo questo server."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Il piano Gratis invia al massimo %arg tipi in totale su tutti i tuoi server. Disattivane %2$lld che gli altri tuoi server non inviano."
+                      "value" : "Il piano Gratis invia al massimo %1$lld tipi in totale su tutti i tuoi server. Disattiva %arg tipi che riceve solo questo server."
                     }
                   }
                 }
@@ -41077,14 +41076,14 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "無料版で送信できるのは、すべてのサーバーを合わせて%arg種類までです。ほかのサーバーで送信していない%2$lld種類をオフにしてください。"
+                      "value" : "無料版で送信できるのは、すべてのサーバーを合わせて%1$lld種類までです。このサーバーだけが受け取る種類のうち%arg種類をオフにしてください。"
                     }
                   }
                 }
@@ -41099,14 +41098,14 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "무료 요금제에서는 모든 서버를 합쳐 유형을 최대 %arg개까지 보냅니다. 다른 서버로 보내지 않는 유형 중 %2$lld개를 끄세요."
+                      "value" : "무료 요금제에서는 모든 서버를 합쳐 유형을 최대 %1$lld개까지 보냅니다. 이 서버만 받는 유형 중 %arg개를 끄세요."
                     }
                   }
                 }
@@ -41121,20 +41120,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Met het gratis abonnement verstuur je maximaal %arg type voor al je servers samen. Schakel er %2$lld uit die je andere servers niet versturen."
+                      "value" : "Met het gratis abonnement verstuur je maximaal %1$lld types voor al je servers samen. Schakel %arg type uit dat alleen deze server krijgt."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Met het gratis abonnement verstuur je maximaal %arg types voor al je servers samen. Schakel er %2$lld uit die je andere servers niet versturen."
+                      "value" : "Met het gratis abonnement verstuur je maximaal %1$lld types voor al je servers samen. Schakel %arg types uit die alleen deze server krijgt."
                     }
                   }
                 }
@@ -41149,32 +41148,32 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaj danych łącznie na wszystkie Twoje serwery. Wyłącz %2$lld z tych, których nie wysyłasz na pozostałe serwery."
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaj, który otrzymuje tylko ten serwer."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaje danych łącznie na wszystkie Twoje serwery. Wyłącz %2$lld z tych, których nie wysyłasz na pozostałe serwery."
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaje, które otrzymuje tylko ten serwer."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %2$lld z tych, których nie wysyłasz na pozostałe serwery."
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzajów, które otrzymuje tylko ten serwer."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %arg rodzaju danych łącznie na wszystkie Twoje serwery. Wyłącz %2$lld z tych, których nie wysyłasz na pozostałe serwery."
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaju, które otrzymuje tylko ten serwer."
                     }
                   }
                 }
@@ -41189,20 +41188,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %arg tipo em todos os seus servidores. Desative %2$lld que seus outros servidores não enviam."
+                      "value" : "O plano Grátis envia até %1$lld tipos em todos os seus servidores. Desative %arg tipo que só este servidor recebe."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "O plano Grátis envia até %arg tipos em todos os seus servidores. Desative %2$lld que seus outros servidores não enviam."
+                      "value" : "O plano Grátis envia até %1$lld tipos em todos os seus servidores. Desative %arg tipos que só este servidor recebe."
                     }
                   }
                 }
@@ -41217,32 +41216,32 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %arg типа на все Ваши серверы вместе. Выключите %2$lld из тех, что не отправляются на другие Ваши серверы."
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg тип, который получает только этот сервер."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %arg типов на все Ваши серверы вместе. Выключите %2$lld из тех, что не отправляются на другие Ваши серверы."
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типа, которые получает только этот сервер."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %arg типов на все Ваши серверы вместе. Выключите %2$lld из тех, что не отправляются на другие Ваши серверы."
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типов, которые получает только этот сервер."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %arg типа на все Ваши серверы вместе. Выключите %2$lld из тех, что не отправляются на другие Ваши серверы."
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типа, которые получает только этот сервер."
                     }
                   }
                 }
@@ -41257,20 +41256,20 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %arg tür gönderir. Diğer sunucularınızın göndermediği %2$lld türü kapatın."
+                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %1$lld tür gönderir. Yalnızca bu sunucunun aldığı %arg türü kapatın."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %arg tür gönderir. Diğer sunucularınızın göndermediği %2$lld türü kapatın."
+                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %1$lld tür gönderir. Yalnızca bu sunucunun aldığı %arg türü kapatın."
                     }
                   }
                 }
@@ -41285,32 +41284,32 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типу на всіх ваших серверах разом. Вимкніть %2$lld з тих, яких інші ваші сервери не надсилають."
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg тип, який отримує лише цей сервер."
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типів на всіх ваших серверах разом. Вимкніть %2$lld з тих, яких інші ваші сервери не надсилають."
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типи, які отримує лише цей сервер."
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типів на всіх ваших серверах разом. Вимкніть %2$lld з тих, яких інші ваші сервери не надсилають."
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типів, які отримує лише цей сервер."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %arg типу на всіх ваших серверах разом. Вимкніть %2$lld з тих, яких інші ваші сервери не надсилають."
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типу, які отримує лише цей сервер."
                     }
                   }
                 }
@@ -41325,14 +41324,14 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "免费版在你的所有服务器上合计最多可发送 %arg 种类型。请关闭 %2$lld 种你的其他服务器未发送的类型。"
+                      "value" : "免费版在你的所有服务器上合计最多可发送 %1$lld 种类型。请关闭 %arg 种只有此服务器接收的类型。"
                     }
                   }
                 }
@@ -41347,14 +41346,14 @@
           },
           "substitutions" : {
             "count" : {
-              "argNum" : 1,
+              "argNum" : 2,
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "免費版在你的所有伺服器上合計最多可傳送 %arg 種資料。請關閉 %2$lld 種你的其他伺服器未傳送的資料。"
+                      "value" : "免費版在你的所有伺服器上合計最多可傳送 %1$lld 種資料。請關閉 %arg 種只有此伺服器接收的資料。"
                     }
                   }
                 }

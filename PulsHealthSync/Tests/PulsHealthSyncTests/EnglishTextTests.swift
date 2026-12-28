@@ -142,7 +142,7 @@ import Testing
         var report = ReconciliationReport(type: Self.steps)
         for windows in [1, 2] {
             report.windowsChecked = windows
-            #expect(report.localizedSummary == "\(windows) windows in sync")
+            #expect(report.localizedSummary == (windows == 1 ? "1 month matches" : "\(windows) months match"))
             #expect(report.localizedSummary == report.summary)
         }
         for count in [1, 2] {
@@ -154,7 +154,7 @@ import Testing
             #expect(report.localizedSummary == report.summary)
         }
         #expect(report.localizedSummary
-            == "2/2 windows repaired: +2 samples, -2 orphans; 2 windows left alone: Health returned nothing where the server has 2 rows")
+            == "2/2 windows repaired: +2 samples, 2 removed from server; 2 windows left alone: Health returned nothing where the server has 2 rows")
         report.readableSince = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(report.localizedSummary == report.summary)
     }
@@ -191,10 +191,10 @@ import Testing
         let one = "1970-01-01T00:00:00Z (20000 read)"
         outcome.skippedInstants = [instant]
         #expect(outcome.skipNote
-            == "Skipped samples at 1 instant(s) where more than 20000 samples share one start: \(one)")
+            == "Skipped readings at 1 point in time, because more than 20000 start at once: \(one)")
         outcome.skippedInstants = Array(repeating: instant, count: 5)
         #expect(outcome.skipNote
-            == "Skipped samples at 5 instant(s) where more than 20000 samples share one start: \(one), \(one), \(one) and 2 more")
+            == "Skipped readings at 5 points in time, because more than 20000 start at once: \(one), \(one), \(one) and 2 more")
     }
 
     // MARK: - Failures
@@ -206,7 +206,7 @@ import Testing
         }
         for (host, name) in [("h.example.com", "h.example.com"), (nil, "the server")] as [(String?, String)] {
             #expect(text(.appTransportSecurityRequiresSecureConnection, host)
-                == "App Transport Security blocks plain http:// to \(name). Use https://, or a local-network host.")
+                == "iOS blocks plain http:// to \(name). Use https://, or a local-network host.")
             #expect(text(.secureConnectionFailed, host).hasPrefix("TLS handshake with \(name) failed ("))
             #expect(text(.cannotFindHost, host) == "DNS could not resolve \(name).")
             #expect(text(.timedOut, host) == "Timed out waiting for \(name).")

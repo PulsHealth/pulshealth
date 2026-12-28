@@ -17,8 +17,7 @@ clinical_ranges: null
 category_values:
 - value: 0
   name: notApplicable
-  description: Code 0 is notApplicable. Recorded duration is derived from start and end timestamps; the code does
-    not measure engagement.
+  description: Shows how long the session lasted, not how focused you were.
 ios_introduced:
   version: '10.0'
   year: 2016

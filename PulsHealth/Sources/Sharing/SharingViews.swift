@@ -54,7 +54,7 @@ struct SharingDetailView: View {
                         if e.status == "active", model.sharing.isEnabled(e.id) {
                             Button(model.sharing.running.contains(e.id) ? "Sending…" : "Send available data") { model.sharing.send(e.id) }.disabled(model.sharing.running.contains(e.id))
                             if e.request.mode == "ongoing" { Button("Pause Sharing") { Task { await model.sharing.change("pause", enrollment: e) } } }
-                            else { Button("Finish This Contribution") { confirmFinish = true }.disabled(model.sharing.running.contains(e.id)) }
+                            else { Button("Finish Sharing") { confirmFinish = true }.disabled(model.sharing.running.contains(e.id)) }
                         } else if e.status == "paused", e.request.mode == "ongoing" {
                             Button("Resume from Now") { Task { await model.sharing.change("resume", enrollment: e) } }
                         } else if e.status == "active" {
@@ -65,8 +65,8 @@ struct SharingDetailView: View {
                     .confirmationDialog(e.request.withdrawalQuestion, isPresented: $confirmStop, titleVisibility: .visible) {
                         Button("Withdraw", role: .destructive) { Task { await model.sharing.change("stop", enrollment: e) } }
                     } message: { Text(e.request.withdrawalNote) }
-                    .confirmationDialog("Finish this contribution?", isPresented: $confirmFinish, titleVisibility: .visible) {
-                        Button("Finish Contribution") { Task { await model.sharing.change("finish", enrollment: e) } }
+                    .confirmationDialog("Finish sharing?", isPresented: $confirmFinish, titleVisibility: .visible) {
+                        Button("Finish Sharing") { Task { await model.sharing.change("finish", enrollment: e) } }
                     } message: { Text("Anything not sent yet stays on this iPhone.") }
                 }
                 Section {

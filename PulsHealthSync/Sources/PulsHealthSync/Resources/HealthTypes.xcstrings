@@ -61129,110 +61129,110 @@
         }
       }
     },
-    "valuedesc.An LH surge was recorded; deprecated positive is an alias for this value." : {
+    "valuedesc.An LH surge was recorded." : {
       "comment" : "Explains the recorded value “Luteinizing Hormone Surge”",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سُجِّل ارتفاع حاد في الهرمون الملوتن (LH)، والقيمة القديمة positive (\"إيجابية\") اسم بديل لهذه القيمة."
+            "value" : "سُجِّل ارتفاع حاد في الهرمون الملوتن (LH)."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein LH-Anstieg wurde erfasst. Der veraltete Wert „positiv“ bedeutet dasselbe."
+            "value" : "Ein LH-Anstieg wurde erfasst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An LH surge was recorded; deprecated positive is an alias for this value."
+            "value" : "An LH surge was recorded."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se registró un pico de LH; el antiguo valor «Positivo» equivale a este."
+            "value" : "Se registró un pico de LH."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un pic de LH a été enregistré ; l’ancienne valeur « positif », obsolète, est un alias de cette valeur."
+            "value" : "Un pic de LH a été enregistré."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "נרשמה עלייה חדה ב-LH. הערך הישן ״חיובית״ הוא שם נוסף לערך הזה."
+            "value" : "נרשמה עלייה חדה ב-LH."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È stato registrato un picco di LH; il valore obsoleto “positive” è un alias di questo valore."
+            "value" : "È stato registrato un picco di LH."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LHサージが記録されました。非推奨の「positive」はこの値の別名です。"
+            "value" : "LHサージが記録されました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "황체 형성 호르몬(LH) 급증이 기록되었습니다. 더 이상 쓰지 않는 ‘양성’ 값도 이 값과 같습니다."
+            "value" : "황체 형성 호르몬(LH) 급증이 기록되었습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is een LH-piek vastgelegd; de verouderde waarde ‘Positief’ is een andere naam voor deze waarde."
+            "value" : "Er is een LH-piek vastgelegd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano wyrzut LH. Wycofana wartość „positive” oznacza to samo."
+            "value" : "Zapisano wyrzut LH."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foi registrado um pico de LH; o valor obsoleto “positive” equivale a este."
+            "value" : "Foi registrado um pico de LH."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записан выброс ЛГ; устаревшее значение positive — другое название этого же значения."
+            "value" : "Записан выброс ЛГ."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LH artışı kaydedildi; kullanımdan kaldırılan “positive” değeri bununla aynıdır."
+            "value" : "LH artışı kaydedildi."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записано сплеск ЛГ; застаріле значення «позитивний» є іншою назвою цього значення."
+            "value" : "Записано сплеск ЛГ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已记录黄体生成素 (LH) 激增；已弃用的“阳性”值是该值的别名。"
+            "value" : "已记录黄体生成素 (LH) 激增。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記錄到黃體成長激素（LH）激增；已停用的「陽性」是此數值的別名。"
+            "value" : "記錄到黃體成長激素（LH）激增。"
           }
         }
       }
@@ -61989,114 +61989,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "睡著但階段不明；計算總睡眠時間時應保留。"
-          }
-        }
-      }
-    },
-    "valuedesc.Code 0 is notApplicable. Recorded duration is derived from start and end timestamps; the code does not measure engagement." : {
-      "comment" : "Explains the recorded value “Not Applicable”",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الرمز 0 يعني notApplicable (\"لا ينطبق\"). وتُستمد المدة المسجَّلة من وقتي البدء والانتهاء، ولا يقيس الرمز مدى الاندماج."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code 0 bedeutet „Nicht zutreffend“. Die erfasste Dauer ergibt sich aus Beginn und Ende. Der Code misst nicht, wie intensiv du dabei warst."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code 0 is notApplicable. Recorded duration is derived from start and end timestamps; the code does not measure engagement."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El código 0 significa «No aplicable». La duración registrada se obtiene de las horas de inicio y fin; el código no mide el grado de participación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le code 0 correspond à notApplicable. La durée enregistrée est déduite des heures de début et de fin ; le code ne mesure pas l’implication."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "קוד 0 הוא notApplicable. משך הזמן שנרשם מחושב לפי מועדי ההתחלה והסיום. הקוד אינו מודד את מידת המעורבות."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il codice 0 è notApplicable. La durata registrata si ricava dagli orari di inizio e fine; il codice non misura il coinvolgimento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コード0はnotApplicable（該当なし）です。記録された時間の長さは開始日時と終了日時から求められます。このコードは取り組みの度合いを示すものではありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "코드 0은 ‘해당 없음’입니다. 기록된 지속 시간은 시작 및 종료 시각으로 계산하며, 코드는 참여도를 측정하지 않습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code 0 betekent ‘Niet van toepassing’. De vastgelegde duur wordt afgeleid van het begin- en eindtijdstip; de code meet niet hoe aandachtig je was."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kod 0 to notApplicable. Zarejestrowany czas trwania wynika z godzin rozpoczęcia i zakończenia. Kod nie mierzy zaangażowania."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O código 0 é notApplicable. A duração registrada é calculada a partir dos horários de início e fim; o código não mede o envolvimento."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Код 0 означает «Неприменимо». Записанная длительность рассчитывается по времени начала и окончания; код не измеряет вовлеченность."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kod 0, notApplicable anlamına gelir. Kaydedilen süre, başlangıç ve bitiş zamanlarından hesaplanır; kod katılımı ölçmez."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Код 0 означає notApplicable. Записана тривалість визначається за часом початку й завершення; код не вимірює залученість."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "代码 0 表示“不适用”。记录的时长由开始和结束时间得出；该代码不衡量投入程度。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "代碼 0 代表 notApplicable（不適用）。記錄的時間長度由開始和結束時間得出；此代碼不衡量投入程度。"
           }
         }
       }
@@ -63505,6 +63397,114 @@
         }
       }
     },
+    "valuedesc.It felt severe." : {
+      "comment" : "Explains the recorded value “Severe”",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كان الشعور به شديدًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es fühlte sich stark an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It felt severe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se sintió grave."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressenti comme sévère."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הורגש כחמור."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percepito come grave."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重いと感じました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심하게 느껴졌습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het voelde ernstig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczuwane jako silne."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foi sentido como grave."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ощущалось сильно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şiddetli hissedildi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відчувалося сильно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感觉严重。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感覺嚴重。"
+          }
+        }
+      }
+    },
     "valuedesc.Light flow was recorded." : {
       "comment" : "Explains the recorded value “Light”",
       "extractionState" : "manual",
@@ -63933,114 +63933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記錄的流量為中量。"
-          }
-        }
-      }
-    },
-    "valuedesc.Named exposure notification; numeric code is not a level or severity score." : {
-      "comment" : "Explains the recorded value “Seven Day Limit”",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إشعار تعرض للصوت له اسم محدد، والرمز الرقمي ليس مستوى صوت ولا درجة شدة."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bezeichnung einer Mitteilung zur Lautstärke. Der Zahlencode ist weder ein Pegel noch ein Schweregrad."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Named exposure notification; numeric code is not a level or severity score."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aviso de exposición con nombre; el código numérico no es un nivel ni una puntuación de gravedad."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notification d’exposition désignée par un nom ; le code numérique n’est ni un niveau ni un score de gravité."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "התראה על סוג מסוים של חשיפה לקול. הקוד המספרי אינו מציין עוצמה או דרגת חומרה."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifica di esposizione identificata da un nome; il codice numerico non è un livello né un punteggio di gravità."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音へのばく露を知らせる通知の名称です。数値コードは音量レベルや重症度を示すものではありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "소리 노출 알림의 이름입니다. 숫자 코드는 소리 크기나 심각도 점수가 아닙니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benoemde melding over blootstelling aan geluid; de numerieke code is geen niveau of score voor de ernst."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nazwane powiadomienie o ekspozycji na dźwięk. Kod liczbowy nie oznacza poziomu ani nasilenia."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notificação de exposição identificada pelo nome; o código numérico não é um nível nem uma pontuação de gravidade."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Уведомление о воздействии звука с собственным названием; числовой код не обозначает уровень или степень тяжести."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adlandırılmış maruziyet bildirimi; sayısal kod bir düzey veya şiddet puanı değildir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Іменоване сповіщення про вплив звуку; числовий код не є рівнем чи оцінкою серйозності."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "特定类型的声音暴露通知；数字代码不是音量等级，也不是严重程度评分。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "特定名稱的音量暴露通知；數字代碼並非音量或嚴重程度分數。"
           }
         }
       }
@@ -66313,6 +66205,114 @@
         }
       }
     },
+    "valuedesc.Shows how long the session lasted, not how focused you were." : {
+      "comment" : "Explains the recorded value “Not Applicable”",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوضح مدة الجلسة، لا مدى تركيزك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie lange die Einheit gedauert hat, nicht, wie konzentriert du warst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows how long the session lasted, not how focused you were."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cuánto duró la sesión, no lo concentrado que estabas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique la durée de la séance, pas votre niveau de concentration."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מראה כמה זמן נמשך המפגש, לא את מידת הריכוז שלך."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quanto è durata la sessione, non il tuo livello di concentrazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションの長さを示すもので、集中の度合いを示すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션이 얼마나 오래 이어졌는지를 보여 주며, 얼마나 집중했는지는 보여 주지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat zien hoe lang de sessie duurde, niet hoe geconcentreerd je was."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje, jak długo trwała sesja, a nie poziom skupienia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quanto tempo a sessão durou, não o seu nível de concentração."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, сколько длилась сессия, а не насколько Вы были сосредоточены."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne kadar odaklandığınızı değil, seansın ne kadar sürdüğünü gösterir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує, скільки тривав сеанс, а не наскільки ви були зосереджені."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示这次练习持续了多久，而不是你有多专注。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示這次練習持續多久，而不是你有多專注。"
+          }
+        }
+      }
+    },
     "valuedesc.Sticky mucus observed." : {
       "comment" : "Explains the recorded value “Sticky”",
       "extractionState" : "manual",
@@ -66849,222 +66849,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主觀感受的症狀程度為中度。"
-          }
-        }
-      }
-    },
-    "valuedesc.Subjectively severe severity." : {
-      "comment" : "Explains the recorded value “Severe”",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الشدة كبيرة بحسب التقدير الشخصي."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subjektiv stark ausgeprägt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subjectively severe severity."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Síntoma percibido como grave."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intensité ressentie comme sévère."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "דרגה חמורה, לפי תחושה אישית."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intensità percepita come grave."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本人の感じた程度は重度です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "스스로 느낀 정도가 심합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als ernstig ervaren."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Silne nasilenie według subiektywnej oceny."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subjetivamente grave."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Субъективно сильная выраженность."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kişinin kendi değerlendirmesine göre şiddetli."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За відчуттями, сильно."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主观感觉为重度。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主觀感受的程度為嚴重。"
-          }
-        }
-      }
-    },
-    "valuedesc.Subjectively severe symptom severity." : {
-      "comment" : "Explains the recorded value “Severe”",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "العَرَض شديد بحسب التقدير الشخصي."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Symptom subjektiv stark ausgeprägt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subjectively severe symptom severity."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Síntoma percibido como grave."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intensité du symptôme ressentie comme sévère."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "תסמין חמור, לפי תחושה אישית."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sintomo percepito come grave."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自覚症状の程度は重度です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "스스로 느낀 증상의 정도가 심합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Symptoom als ernstig ervaren."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Silne nasilenie objawu według subiektywnej oceny."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sintoma subjetivamente grave."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Симптом субъективно сильный."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kişinin kendi değerlendirmesine göre şiddetli belirti."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Симптом, за відчуттями, сильний."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主观感觉症状为重度。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主觀感受的症狀程度為嚴重。"
           }
         }
       }
@@ -67821,6 +67605,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "居家檢測結果為無法判定。"
+          }
+        }
+      }
+    },
+    "valuedesc.The kind of notification. It does not say how severe it was." : {
+      "comment" : "Explains the recorded value “Seven Day Limit”",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نوع الإشعار. لا يوضح مدى الشدة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Art der Mitteilung. Sie sagt nicht, wie schwerwiegend es war."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The kind of notification. It does not say how severe it was."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tipo de aviso. No indica la gravedad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le type de notification. Il n’indique pas la gravité."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סוג ההתראה. הוא אינו מציין את מידת החומרה."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tipo di notifica. Non indica la gravità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知の種類です。どの程度深刻だったかを示すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림의 종류입니다. 얼마나 심각했는지는 나타내지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het soort melding. Het zegt niet hoe ernstig het was."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodzaj powiadomienia. Nie mówi, jak poważne to było."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tipo de notificação. Não indica a gravidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вид уведомления. Он не говорит о степени серьезности."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimin türü. Ne kadar ciddi olduğunu belirtmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вид сповіщення. Він не показує, наскільки це було серйозно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知的类型。它不表示严重程度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知的種類。它不表示嚴重程度。"
           }
         }
       }

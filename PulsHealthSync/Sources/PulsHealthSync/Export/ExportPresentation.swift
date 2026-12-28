@@ -184,8 +184,8 @@ public struct ExportFailureCopy: Sendable, Equatable {
             self.init(
                 title: String(localized: "Nothing Selected", bundle: .module, comment: "Title of a message about an export"),
                 message: String(
-                    localized: "No data types are selected. Choose some under Data Types on the Export tab.",
-                    bundle: .module, comment: "Data Types and Export are names in the app."),
+                    localized: "No data types are selected. Choose some under Data on the Export tab.",
+                    bundle: .module, comment: "Data and Export are names in the app."),
                 suggestion: .dataTypes)
         case .noData:
             // HealthKit answers a declined read exactly like an empty one, so

@@ -29,7 +29,7 @@ public struct ReconciliationReport: Sendable, Equatable {
         var parts: [String] = []
         if windowsMismatched == 0 {
             parts.append(String(
-                localized: "\(windowsChecked) windows in sync", bundle: .module,
+                localized: "\(windowsChecked) months match", bundle: .module,
                 comment: "A window is a calendar month of readings that was compared with the server."))
         } else {
             let windows = String(
@@ -38,11 +38,11 @@ public struct ReconciliationReport: Sendable, Equatable {
             let samples = String(
                 localized: "+\(samplesReuploaded) samples", bundle: .module, comment: "Readings that were sent to the server again")
             let orphans = String(
-                localized: "-\(orphanDeletionsSent) orphans", bundle: .module,
+                localized: "\(orphanDeletionsSent) removed from server", bundle: .module,
                 comment: "Readings that were deleted on the server because Health no longer has them")
             parts.append(String(
                 localized: "\(windows): \(samples), \(orphans)", bundle: .module,
-                comment: "Such as: 2/12 windows repaired: +5 samples, -3 orphans"))
+                comment: "Such as: 2/12 windows repaired: +5 samples, 3 removed from server"))
         }
         if windowsUnverified > 0 {
             parts.append(String(
@@ -60,8 +60,8 @@ public struct ReconciliationReport: Sendable, Equatable {
     /// In English, for the event log.
     public var summary: String {
         var counts = windowsMismatched == 0
-            ? "\(windowsChecked) windows in sync"
-            : "\(windowsMismatched)/\(windowsChecked) windows repaired: +\(samplesReuploaded) samples, -\(orphanDeletionsSent) orphans"
+            ? "\(windowsChecked) \(windowsChecked == 1 ? "month matches" : "months match")"
+            : "\(windowsMismatched)/\(windowsChecked) windows repaired: +\(samplesReuploaded) samples, \(orphanDeletionsSent) removed from server"
         if windowsUnverified > 0 {
             counts += "; \(windowsUnverified) \(windowsUnverified == 1 ? "window" : "windows") left alone: Health returned nothing where the server has \(orphanDeletionsWithheld) rows"
         }
@@ -125,7 +125,7 @@ enum ReconcileDigest {
     /// confirmed limit says the device truly has nothing. Nothing was sent
     /// in that case (no samples to re-upload, every deletion withheld), so
     /// the run fails with `SyncError.reconciliationUnreadable` instead of
-    /// recording "N windows in sync".
+    /// recording "N months match".
     static func looksUnreadable(localTotal: Int, serverTotal: Int64, readAccessConfirmed: Bool) -> Bool {
         orphanVerdict(localCount: localTotal, serverRows: serverTotal, readAccessConfirmed: readAccessConfirmed) == .withhold
     }

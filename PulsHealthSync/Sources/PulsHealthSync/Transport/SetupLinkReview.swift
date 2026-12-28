@@ -203,7 +203,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
                 localized: "The Free plan sends up to \(limit) types across all your servers. Switch off \(excess) to continue.",
                 bundle: .module, comment: "Both numbers count types of health data.")
             : String(
-                localized: "The Free plan sends up to \(limit) types across all your servers. Switch off \(excess) that your other servers don’t send.",
+                localized: "The Free plan sends up to \(limit) types across all your servers. Switch off \(excess) types that only this server gets.",
                 bundle: .module, comment: "Both numbers count types of health data.")
     }
 

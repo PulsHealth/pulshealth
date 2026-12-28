@@ -8939,8 +8939,8 @@
         }
       }
     },
-    "%lld days, by PulsHealth" : {
-      "comment" : "After “Kept for”: for how long, and by whom",
+    "%lld days, on PulsHealth" : {
+      "comment" : "After “Kept for”: for how long, and where",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -8990,13 +8990,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Tag, durch PulsHealth"
+                  "value" : "%lld Tag, bei PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Tage, durch PulsHealth"
+                  "value" : "%lld Tage, bei PulsHealth"
                 }
               }
             }
@@ -9008,13 +9008,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld days, by PulsHealth"
+                  "value" : "%lld day, on PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld days, by PulsHealth"
+                  "value" : "%lld days, on PulsHealth"
                 }
               }
             }
@@ -9026,13 +9026,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld día, por PulsHealth"
+                  "value" : "%lld día, en PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld días, por PulsHealth"
+                  "value" : "%lld días, en PulsHealth"
                 }
               }
             }
@@ -9044,13 +9044,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jour, par PulsHealth"
+                  "value" : "%lld jour, sur PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jours, par PulsHealth"
+                  "value" : "%lld jours, sur PulsHealth"
                 }
               }
             }
@@ -9062,19 +9062,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "יום אחד, על ידי PulsHealth"
+                  "value" : "יום אחד, ב-PulsHealth"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "יומיים, על ידי PulsHealth"
+                  "value" : "יומיים, ב-PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‏%lld ימים, על ידי PulsHealth"
+                  "value" : "‏%lld ימים, ב-PulsHealth"
                 }
               }
             }
@@ -9086,13 +9086,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorno, da PulsHealth"
+                  "value" : "%lld giorno, su PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorni, da PulsHealth"
+                  "value" : "%lld giorni, su PulsHealth"
                 }
               }
             }
@@ -9104,7 +9104,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld日間、PulsHealthが保管"
+                  "value" : "%lld日間、PulsHealthに保管"
                 }
               }
             }
@@ -9116,7 +9116,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld일, PulsHealth에서 보관"
+                  "value" : "%lld일, PulsHealth에 보관"
                 }
               }
             }
@@ -9128,13 +9128,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dag, door PulsHealth"
+                  "value" : "%lld dag, bij PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dagen, door PulsHealth"
+                  "value" : "%lld dagen, bij PulsHealth"
                 }
               }
             }
@@ -9176,13 +9176,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dia, pelo PulsHealth"
+                  "value" : "%lld dia, no PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dias, pelo PulsHealth"
+                  "value" : "%lld dias, no PulsHealth"
                 }
               }
             }
@@ -9194,25 +9194,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld день, хранит PulsHealth"
+                  "value" : "%lld день, в PulsHealth"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld дня, хранит PulsHealth"
+                  "value" : "%lld дня, в PulsHealth"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld дней, хранит PulsHealth"
+                  "value" : "%lld дней, в PulsHealth"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld дня, хранит PulsHealth"
+                  "value" : "%lld дня, в PulsHealth"
                 }
               }
             }
@@ -9224,13 +9224,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld gün, PulsHealth tarafından"
+                  "value" : "%lld gün, PulsHealth’te"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld gün, PulsHealth tarafından"
+                  "value" : "%lld gün, PulsHealth’te"
                 }
               }
             }
@@ -9272,7 +9272,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 天，由 PulsHealth 保留"
+                  "value" : "%lld 天，保留在 PulsHealth"
                 }
               }
             }
@@ -9284,7 +9284,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 天，由 PulsHealth 保留"
+                  "value" : "%lld 天，保留在 PulsHealth"
                 }
               }
             }
@@ -58978,84 +58978,84 @@
         }
       }
     },
-    "Finish Contribution" : {
+    "Finish Sharing" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إنهاء المساهمة"
+            "value" : "إنهاء المشاركة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beitrag abschließen"
+            "value" : "Teilen beenden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finalizar contribución"
+            "value" : "Terminar de compartir"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminer la contribution"
+            "value" : "Terminer le partage"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "סיום ההשתתפות"
+            "value" : "סיום השיתוף"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concludi partecipazione"
+            "value" : "Concludi condivisione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提供を終了"
+            "value" : "共有を終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "데이터 제공 끝내기"
+            "value" : "공유 끝내기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rond bijdrage af"
+            "value" : "Rond delen af"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakończ udział"
+            "value" : "Zakończ udostępnianie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar participação"
+            "value" : "Encerrar compartilhamento"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершить участие"
+            "value" : "Завершить передачу данных"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katkıyı Bitir"
+            "value" : "Paylaşımı Bitir"
           }
         },
         "uk" : {
@@ -59067,13 +59067,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成数据提供"
+            "value" : "结束共享"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "結束資料提供"
+            "value" : "結束分享"
           }
         }
       }
@@ -59581,202 +59581,102 @@
         }
       }
     },
-    "Finish This Contribution" : {
+    "Finish sharing?" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إنهاء هذه المساهمة"
+            "value" : "هل تريد إنهاء المشاركة؟"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diesen Beitrag abschließen"
+            "value" : "Teilen beenden?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finalizar esta contribución"
+            "value" : "¿Terminar de compartir?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminer cette contribution"
+            "value" : "Terminer le partage ?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "סיום ההשתתפות הזו"
+            "value" : "לסיים את השיתוף?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concludi questa partecipazione"
+            "value" : "Concludere la condivisione?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この提供を終了"
+            "value" : "共有を終了しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 데이터 제공 끝내기"
+            "value" : "공유를 끝내겠습니까?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rond deze bijdrage af"
+            "value" : "Delen afronden?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakończ ten udział"
+            "value" : "Zakończyć udostępnianie?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar esta participação"
+            "value" : "Encerrar o compartilhamento?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершить это участие"
+            "value" : "Завершить передачу данных?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu Katkıyı Bitir"
+            "value" : "Paylaşım bitirilsin mi?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершити це надсилання"
+            "value" : "Завершити надсилання?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成此次数据提供"
+            "value" : "要结束共享吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "結束這次資料提供"
-          }
-        }
-      }
-    },
-    "Finish this contribution?" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل تريد إنهاء هذه المساهمة؟"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesen Beitrag abschließen?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Finalizar esta contribución?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer cette contribution ?"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לסיים את ההשתתפות הזו?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concludere questa partecipazione?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この提供を終了しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 데이터 제공을 끝내겠습니까?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze bijdrage afronden?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończyć ten udział?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encerrar esta participação?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершить это участие?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu katkı bitirilsin mi?"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершити це надсилання?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要完成此次数据提供吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要結束這次資料提供嗎？"
+            "value" : "要結束分享嗎？"
           }
         }
       }
@@ -68633,7 +68533,7 @@
         }
       }
     },
-    "iOS lets PulsHealth read %@ only from between %@, so older data has not been synced." : {
+    "iOS lets PulsHealth read %@ only from a date in %@, so older data has not been synced." : {
       "comment" : "A list of health data types, then a span of dates, such as Sep 1 – 12, 2026: each type starts on a day in it",
       "localizations" : {
         "ar" : {
@@ -68651,7 +68551,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS lets PulsHealth read %1$@ only from between %2$@, so older data has not been synced."
+            "value" : "iOS lets PulsHealth read %1$@ only from a date in %2$@, so older data has not been synced."
           }
         },
         "es" : {
@@ -83686,8 +83586,8 @@
         }
       }
     },
-    "Not specified, by PulsHealth" : {
-      "comment" : "After “Kept for”: for how long, and by whom",
+    "Not specified, on PulsHealth" : {
+      "comment" : "After “Kept for”: for how long, and where",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -83698,49 +83598,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht angegeben, durch PulsHealth"
+            "value" : "Nicht angegeben, bei PulsHealth"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin especificar, por PulsHealth"
+            "value" : "Sin especificar, en PulsHealth"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durée non précisée, par PulsHealth"
+            "value" : "Durée non précisée, sur PulsHealth"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא צוין, על ידי PulsHealth"
+            "value" : "לא צוין, ב-PulsHealth"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non specificato, da PulsHealth"
+            "value" : "Non specificato, su PulsHealth"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "期間の指定なし、PulsHealthが保管"
+            "value" : "期間の指定なし、PulsHealthに保管"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지정되지 않음, PulsHealth에서 보관"
+            "value" : "지정되지 않음, PulsHealth에 보관"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duur niet gespecificeerd, door PulsHealth"
+            "value" : "Duur niet gespecificeerd, bij PulsHealth"
           }
         },
         "pl" : {
@@ -83752,19 +83652,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não especificado, pelo PulsHealth"
+            "value" : "Não especificado, no PulsHealth"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не указан, хранит PulsHealth"
+            "value" : "Не указан, в PulsHealth"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belirtilmemiş, PulsHealth tarafından"
+            "value" : "Belirtilmemiş, PulsHealth’te"
           }
         },
         "uk" : {
@@ -83776,13 +83676,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未说明期限，由 PulsHealth 保留"
+            "value" : "未说明期限，保留在 PulsHealth"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未指明，由 PulsHealth 保留"
+            "value" : "未指明，保留在 PulsHealth"
           }
         }
       }
@@ -90996,13 +90896,13 @@
         }
       }
     },
-    "Past year" : {
+    "Last 12 months" : {
       "comment" : "The time an analysis covers",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آخر سنة"
+            "value" : "آخر 12 شهرًا"
           }
         },
         "de" : {
@@ -91014,85 +90914,85 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Último año"
+            "value" : "Últimos 12 meses"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dernière année"
+            "value" : "12 derniers mois"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "השנה האחרונה"
+            "value" : "12 החודשים האחרונים"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ultimo anno"
+            "value" : "Ultimi 12 mesi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "過去1年間"
+            "value" : "過去12か月間"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지난 1년"
+            "value" : "최근 12개월"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afgelopen jaar"
+            "value" : "Laatste 12 maanden"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatni rok"
+            "value" : "Ostatnie 12 miesięcy"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Último ano"
+            "value" : "Últimos 12 meses"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Последний год"
+            "value" : "Последние 12 месяцев"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son bir yıl"
+            "value" : "Son 12 ay"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Останній рік"
+            "value" : "Останні 12 місяців"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "过去一年"
+            "value" : "最近 12 个月"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "過去一年"
+            "value" : "最近 12 個月"
           }
         }
       }
@@ -92302,48 +92202,48 @@
         }
       }
     },
-    "Pending means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {
+    "“Request pending” means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعني \"معلّق\" أن PulsHealth طلب من iOS وقتًا لإرسال ما فات. يقرر iOS ما إذا كان سيمنحه ومتى."
+            "value" : "تعني \"الطلب معلّق\" أن PulsHealth طلب من iOS وقتًا لإرسال ما فات. يقرر iOS ما إذا كان سيمنحه ومتى."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Ausstehend“ bedeutet, dass PulsHealth iOS um Zeit zum Aufholen gebeten hat. iOS entscheidet, ob und wann es sie gewährt."
+            "value" : "„Anfrage ausstehend“ bedeutet, dass PulsHealth iOS um Zeit zum Aufholen gebeten hat. iOS entscheidet, ob und wann es sie gewährt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Pendiente» significa que PulsHealth pidió tiempo a iOS para ponerse al día. iOS decide si se lo da y cuándo."
+            "value" : "«Solicitud pendiente» significa que PulsHealth pidió tiempo a iOS para ponerse al día. iOS decide si se lo da y cuándo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« En attente » signifie que PulsHealth a demandé à iOS du temps pour rattraper son retard. C’est iOS qui décide s’il l’accorde, et quand."
+            "value" : "« Demande en attente » signifie que PulsHealth a demandé à iOS du temps pour rattraper son retard. C’est iOS qui décide s’il l’accorde, et quand."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "״ממתין״ פירושו ש-PulsHealth ביקש מ-iOS זמן כדי להשלים את הפער. iOS מחליט אם לתת אותו ומתי."
+            "value" : "״בקשה ממתינה״ פירושו ש-PulsHealth ביקש מ-iOS זמן כדי להשלים את הפער. iOS מחליט אם לתת אותו ומתי."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“In attesa” significa che PulsHealth ha chiesto a iOS del tempo per recuperare. È iOS a decidere se e quando concederlo."
+            "value" : "“Richiesta in attesa” significa che PulsHealth ha chiesto a iOS del tempo per recuperare. È iOS a decidere se e quando concederlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「保留中」は、PulsHealthが遅れを取り戻すための時間をiOSに求めたことを示します。許可するかどうか、いつ許可するかはiOSが決めます。"
+            "value" : "「リクエスト保留中」は、PulsHealthが遅れを取り戻すための時間をiOSに求めたことを示します。許可するかどうか、いつ許可するかはiOSが決めます。"
           }
         },
         "ko" : {
@@ -92361,13 +92261,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Oczekuje” oznacza, że aplikacja PulsHealth poprosiła iOS o czas na nadrobienie zaległości. iOS decyduje, czy i kiedy go przyzna."
+            "value" : "„Żądanie oczekuje” oznacza, że aplikacja PulsHealth poprosiła iOS o czas na nadrobienie zaległości. iOS decyduje, czy i kiedy go przyzna."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Pendente” significa que o PulsHealth pediu tempo ao iOS para se atualizar. O iOS decide se e quando concede esse tempo."
+            "value" : "“Solicitação pendente” significa que o PulsHealth pediu tempo ao iOS para se atualizar. O iOS decide se e quando concede esse tempo."
           }
         },
         "ru" : {
@@ -92379,7 +92279,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Beklemede”, PulsHealth’in eksikleri göndermek için iOS’ten süre istediği anlamına gelir. Bu sürenin verilip verilmeyeceğine ve ne zaman verileceğine iOS karar verir."
+            "value" : "“İstek beklemede”, PulsHealth’in eksikleri göndermek için iOS’ten süre istediği anlamına gelir. Bu sürenin verilip verilmeyeceğine ve ne zaman verileceğine iOS karar verir."
           }
         },
         "uk" : {
@@ -92391,7 +92291,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“待处理”表示 PulsHealth 已向 iOS 请求补齐数据所需的时间。是否给予以及何时给予，由 iOS 决定。"
+            "value" : "“请求待处理”表示 PulsHealth 已向 iOS 请求补齐数据所需的时间。是否给予以及何时给予，由 iOS 决定。"
           }
         },
         "zh-Hant" : {
@@ -93723,13 +93623,13 @@
         }
       }
     },
-    "Preview · Last Year" : {
+    "Preview · Last 12 months" : {
       "comment" : "Above a chart",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معاينة · آخر سنة"
+            "value" : "معاينة · آخر 12 شهرًا"
           }
         },
         "de" : {
@@ -93741,85 +93641,85 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vista previa · Último año"
+            "value" : "Vista previa · Últimos 12 meses"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aperçu · Dernière année"
+            "value" : "Aperçu · 12 derniers mois"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "תצוגה מקדימה · השנה האחרונה"
+            "value" : "תצוגה מקדימה · 12 החודשים האחרונים"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anteprima · Ultimo anno"
+            "value" : "Anteprima · Ultimi 12 mesi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プレビュー · 過去1年間"
+            "value" : "プレビュー · 過去12か月間"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "미리보기 · 최근 1년"
+            "value" : "미리보기 · 최근 12개월"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorvertoning · Laatste jaar"
+            "value" : "Voorvertoning · Laatste 12 maanden"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podgląd · Ostatni rok"
+            "value" : "Podgląd · Ostatnie 12 miesięcy"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prévia · Último ano"
+            "value" : "Prévia · Últimos 12 meses"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Предпросмотр · Последний год"
+            "value" : "Предпросмотр · Последние 12 месяцев"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önizleme · Son Bir Yıl"
+            "value" : "Önizleme · Son 12 Ay"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перегляд · Останній рік"
+            "value" : "Перегляд · Останні 12 місяців"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "预览 · 最近一年"
+            "value" : "预览 · 最近 12 个月"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預覽 · 最近一年"
+            "value" : "預覽 · 最近 12 個月"
           }
         }
       }
@@ -106726,103 +106626,103 @@
         }
       }
     },
-    "Review your types and history, then tap Apply to start." : {
-      "comment" : "Apply is a button",
+    "Review your types and history, then tap Apply & Start Sync." : {
+      "comment" : "Apply & Start Sync is a button",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "راجع الأنواع والسجل، ثم اضغط على \"تطبيق\" للبدء."
+            "value" : "راجع الأنواع والسجل، ثم اضغط على \"تطبيق وبدء المزامنة\"."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüfe deine Datenarten und den Verlauf und tippe dann zum Starten auf „Anwenden“."
+            "value" : "Prüfe deine Datenarten und den Verlauf und tippe dann auf „Anwenden & synchronisieren“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revisa tus tipos y tu historial, y luego toca Aplicar para empezar."
+            "value" : "Revisa tus tipos y tu historial, y luego toca Aplicar y sincronizar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifiez vos types et votre historique, puis touchez Appliquer pour commencer."
+            "value" : "Vérifiez vos types et votre historique, puis touchez Appliquer et synchroniser."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש לבדוק את הסוגים ואת ההיסטוריה שלך, ואז להקיש על ״החלה״ כדי להתחיל."
+            "value" : "יש לבדוק את הסוגים ואת ההיסטוריה שלך, ואז להקיש על ״החלה והתחלת הסנכרון״."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controlla tipi e cronologia, poi tocca Applica per iniziare."
+            "value" : "Controlla tipi e cronologia, poi tocca Applica e sincronizza."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "種類と履歴を確認し、「適用」をタップして開始してください。"
+            "value" : "種類と履歴を確認し、「適用して同期を開始」をタップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "유형과 기록 범위를 검토한 다음 ‘적용’을 탭하여 시작하세요."
+            "value" : "유형과 기록 범위를 검토한 다음 ‘적용 후 동기화 시작’을 탭하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controleer je types en geschiedenis en tik op ‘Pas toe’ om te starten."
+            "value" : "Controleer je types en geschiedenis en tik op ‘Pas toe en synchroniseer’."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź rodzaje danych i historię, a potem stuknij w „Zastosuj”, aby rozpocząć."
+            "value" : "Sprawdź rodzaje danych i historię, a potem stuknij w „Zastosuj i synchronizuj”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revise seus tipos e o histórico e toque em Aplicar para começar."
+            "value" : "Revise seus tipos e o histórico e toque em Aplicar e sincronizar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверьте типы и историю, затем нажмите «Применить», чтобы начать."
+            "value" : "Проверьте типы и историю, затем нажмите «Применить и начать»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Türlerinizi ve geçmişinizi inceleyin, ardından başlamak için Uygula’ya dokunun."
+            "value" : "Türlerinizi ve geçmişinizi inceleyin, ardından Uygula ve Eşzamanla’ya dokunun."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перегляньте типи й історію, а потім торкніться «Застосувати», щоб почати."
+            "value" : "Перегляньте типи й історію, а потім торкніться «Застосувати й синхронізувати»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "检查你的类型和历史范围，然后轻点“应用”以开始。"
+            "value" : "检查你的类型和历史范围，然后轻点“应用并开始同步”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "檢視你的類型和歷史範圍，然後點一下「套用」開始。"
+            "value" : "檢視你的類型和歷史範圍，然後點一下「套用並開始同步」。"
           }
         }
       }
@@ -119662,103 +119562,103 @@
         }
       }
     },
-    "Skippedlocked" : {
+    "Skipped, iPhone locked" : {
       "comment" : "Outcome of background work: skipped, because the iPhone was locked",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم التخطي بسبب القفل"
+            "value" : "تم التخطي، iPhone مقفل"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Übersprungen (gesperrt)"
+            "value" : "Übersprungen, iPhone gesperrt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omitido (bloqueado)"
+            "value" : "Omitido, iPhone bloqueado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignoré (verrouillé)"
+            "value" : "Ignoré, iPhone verrouillé"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "דולג, נעול"
+            "value" : "דולג, ה-iPhone נעול"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saltato: bloccato"
+            "value" : "Saltato, iPhone bloccato"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロックのためスキップ"
+            "value" : "スキップ（iPhoneがロック中）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠겨 있어 건너뜀"
+            "value" : "건너뜀, iPhone 잠김"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overgeslagen: vergrendeld"
+            "value" : "Overgeslagen, iPhone vergrendeld"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pominięto: blokada"
+            "value" : "Pominięto, iPhone zablokowany"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorada (iPhone bloqueado)"
+            "value" : "Ignorada, iPhone bloqueado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пропущено: iPhone заблокирован"
+            "value" : "Пропущено, iPhone заблокирован"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilitli olduğu için atlandı"
+            "value" : "Atlandı, iPhone kilitli"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пропущено: iPhone заблоковано"
+            "value" : "Пропущено, iPhone заблоковано"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已跳过（锁定）"
+            "value" : "已跳过，iPhone 已锁定"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "因鎖定而略過"
+            "value" : "已略過，iPhone 已鎖定"
           }
         }
       }
@@ -132745,7 +132645,7 @@
         }
       }
     },
-    "This starts a new aggregate. The values already sent stays on your server." : {
+    "This starts a new aggregate. The values already sent stay on your server." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -148008,102 +147908,102 @@
         }
       }
     },
-    "Your PulsHealth account is ready. Tap Continue to continue." : {
+    "Your PulsHealth account is ready. Tap Continue." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حساب PulsHealth جاهز. اضغط على \"متابعة\" للمتابعة."
+            "value" : "حساب PulsHealth جاهز. اضغط على \"متابعة\"."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein PulsHealth-Account ist bereit. Tippe auf „Weiter“, um fortzufahren."
+            "value" : "Dein PulsHealth-Account ist bereit. Tippe auf „Weiter“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu cuenta de PulsHealth está lista. Toca Continuar para seguir."
+            "value" : "Tu cuenta de PulsHealth está lista. Toca Continuar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre compte PulsHealth est prêt. Touchez Continuer pour poursuivre."
+            "value" : "Votre compte PulsHealth est prêt. Touchez Continuer."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "חשבון PulsHealth שלך מוכן. יש להקיש על ״המשך״ כדי להמשיך."
+            "value" : "חשבון PulsHealth שלך מוכן. יש להקיש על ״המשך״."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo account PulsHealth è pronto. Tocca Continua per proseguire."
+            "value" : "Il tuo account PulsHealth è pronto. Tocca Continua."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealthアカウントの準備ができました。続けるには「続ける」をタップしてください。"
+            "value" : "PulsHealthアカウントの準備ができました。「続ける」をタップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth 계정이 준비되었습니다. 계속하려면 ‘계속’을 탭하세요."
+            "value" : "PulsHealth 계정이 준비되었습니다. ‘계속’을 탭하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je PulsHealth-account is klaar. Tik op ‘Ga door’ om verder te gaan."
+            "value" : "Je PulsHealth-account is klaar. Tik op ‘Ga door’."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje konto PulsHealth jest gotowe. Stuknij w „Kontynuuj”, aby przejść dalej."
+            "value" : "Twoje konto PulsHealth jest gotowe. Stuknij w „Kontynuuj”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua conta do PulsHealth está pronta. Toque em Continuar para prosseguir."
+            "value" : "Sua conta do PulsHealth está pronta. Toque em Continuar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш аккаунт PulsHealth готов. Нажмите «Продолжить», чтобы продолжить."
+            "value" : "Ваш аккаунт PulsHealth готов. Нажмите «Продолжить»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth hesabınız hazır. İlerlemek için Devam Et’e dokunun."
+            "value" : "PulsHealth hesabınız hazır. Devam Et’e dokunun."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш обліковий запис PulsHealth готовий. Торкніться «Продовжити», щоб іти далі."
+            "value" : "Ваш обліковий запис PulsHealth готовий. Торкніться «Продовжити»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 PulsHealth 账户已准备就绪。轻点“继续”以继续。"
+            "value" : "你的 PulsHealth 账户已准备就绪。请轻点“继续”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 PulsHealth 帳號已就緒。點一下「繼續」以繼續。"
+            "value" : "你的 PulsHealth 帳號已就緒。請點一下「繼續」。"
           }
         }
       }

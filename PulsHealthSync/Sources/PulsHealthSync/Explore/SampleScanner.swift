@@ -59,7 +59,7 @@ struct SampleCursor: Sendable {
                     comment: "A list of points in time, and how many more there are.")
             }
             return String(
-                localized: "Skipped samples at \(skippedInstants.count) instant(s) where more than \(String(SampleCursor.pageSize * SampleCursor.maxWidening)) samples share one start: \(list)",
+                localized: "Skipped readings at \(skippedInstants.count) points in time, because more than \(String(SampleCursor.pageSize * SampleCursor.maxWidening)) start at once: \(list)",
                 bundle: .module,
                 comment: "Some readings of a health data type were not counted. How many points in time, a large number of readings that all start then, and a list of those points in time.")
         }

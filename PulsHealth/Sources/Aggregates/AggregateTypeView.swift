@@ -64,7 +64,7 @@ struct AggregateTypeView: View {
                     "This starts a new aggregate. The \(old.label.lowercasedFirst) already sent stays on your server.",
                     comment: "An aggregate’s name as it is on its row, such as Daily total; put it in quotation marks if grammar asks.")
             } else {
-                Text("This starts a new aggregate. The values already sent stays on your server.")
+                Text("This starts a new aggregate. The values already sent stay on your server.")
             }
         }
     }

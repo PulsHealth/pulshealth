@@ -425,7 +425,7 @@ struct TypePageView: View {
 private func profileScope(_ profile: TypeProfile) -> String {
     guard let days = profile.lookbackDays else { return String(localized: "All history", comment: "An analysis covers every reading there is") }
     return days == 365
-        ? String(localized: "Past year", comment: "The time an analysis covers")
+        ? String(localized: "Last 12 months", comment: "The time an analysis covers")
         : String(localized: "Past \(days) days", comment: "The time an analysis covers")
 }
 
