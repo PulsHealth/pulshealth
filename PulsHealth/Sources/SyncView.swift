@@ -280,6 +280,13 @@ struct SyncView: View {
                 detail: problem.isWholeServer ? nil : lastSync,
                 message: problem.message)
         }
+        let failures = model.server.aggregateFailures
+        if let message = failures.first {
+            return SyncStatus(
+                symbol: "exclamationmark", color: .red,
+                title: "\(failures.count) aggregate\(failures.count == 1 ? "" : "s") failing",
+                detail: lastSync, message: message)
+        }
         let behind = model.server.aggregatesBehind
         if let last, behind > 0 {
             return SyncStatus(

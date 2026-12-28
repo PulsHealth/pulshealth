@@ -112,7 +112,7 @@ private extension ServerModel {
         if syncPausedByPlan { return "Paused by plan" }
         if backfillActive || isSyncingAll { return "Syncing" }
         if isRefused { return "No longer accepted" }
-        if typesFailed > 0 { return "Needs attention" }
+        if typesFailed > 0 || !aggregateFailures.isEmpty { return "Needs attention" }
         if lastSync == nil { return "Active" }
         return aggregatesBehind > 0 ? "Waiting to sync" : "Synced"
     }

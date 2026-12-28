@@ -100,6 +100,15 @@ extension ServerModel {
             }
         }.count
     }
+
+    /// What lasting errors say, one for each aggregate that has one.
+    var aggregateFailures: [String] {
+        appliedConfig.aggregates.compactMap {
+            guard case .failed(let message) = AggregateProgress(config: $0, state: aggregateStates[$0.id])
+            else { return nil }
+            return message
+        }
+    }
 }
 
 /// An aggregate's line under its name on Sync screens.
