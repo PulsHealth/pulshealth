@@ -64,7 +64,7 @@ struct ConnectionsView: View {
             ForEach(enrollments) { enrollment in
                 NavigationLink(value: SyncRoute.contribution(enrollment.id)) {
                     let status = ConnectionPresentation.sharing(enrollment, running: model.sharing.running.contains(enrollment.id), enabled: model.sharing.isEnabled(enrollment.id))
-                    ConnectionRow(title: enrollment.request.title, ownership: DataRequest.given(enrollment.request.organizer).map { String(localized: "Managed by \($0)", comment: "%@ is the name of a person or organization") } ?? DataRequest.noName,
+                    ConnectionRow(title: enrollment.request.shownTitle, ownership: DataRequest.given(enrollment.request.organizer).map { String(localized: "Managed by \($0)", comment: "%@ is the name of a person or organization") } ?? DataRequest.shownName(DataRequest.noName),
                                   detail: detail(of: enrollment),
                                   status: status.status, symbol: status.symbol)
                 }

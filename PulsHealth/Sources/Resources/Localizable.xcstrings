@@ -1,2144 +1,3945 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
-    "%@\n%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@\n%2$@"
-          }
-        }
-      }
-    },
-    "%@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ · Sync Now retries" : {
-
-    },
     "%@ %@" : {
+      "comment" : "Two whole sentences, one after the other. Leave the space out if the language writes none between sentences.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@ %2$@"
           }
         }
       }
     },
-    "%@ aggregates" : {
-
+    "%@ added" : {
+      "comment" : "A type of health data was added to the export"
     },
-    "%@ and its goal over %@" : {
+    "%@ aggregates" : {},
+    "%@ already has %@." : {
+      "comment" : "A type of health data, such as Steps, then an aggregate’s name as it is on its row, such as Daily total (in English: a daily total); put it in quotation marks if grammar asks.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ and its goal over %2$@"
+            "state" : "translated",
+            "value" : "%1$@ already has %2$@."
           }
         }
       }
+    },
+    "%@ and %lld more" : {
+      "comment" : "The first three names of a longer list, then how many others it has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ and %2$lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ and %2$lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ and its goal over 30 days" : {
+      "comment" : "A chart. The name of an activity ring"
+    },
+    "%@ and its goal over a year" : {
+      "comment" : "A chart. The name of an activity ring"
+    },
+    "%@ asleep" : {
+      "comment" : "How long a night's sleep was: 7h 20m asleep"
+    },
+    "%@ bpm" : {
+      "comment" : "Heart rate: beats per minute, short"
     },
     "%@ confirmed it has your copy. Nothing else will be sent." : {
-
+      "comment" : "%@ is the address of a server"
+    },
+    "%@ confirmed it has your file." : {
+      "comment" : "%@ is the address of a server"
     },
     "%@ confirmed what it received. Some of your data could not be read." : {
-
+      "comment" : "%@ is the address of a server"
     },
-    "%@ gave it to you." : {
-
+    "%@ d" : {
+      "comment" : "Days, short"
+    },
+    "%@ gave it to you." : {},
+    "%@ gzip" : {
+      "comment" : "A file size after gzip compression"
     },
     "%@ h" : {
-
+      "comment" : "Hours, short\nHours, short, on a chart's axis"
+    },
+    "%@ in bed" : {
+      "comment" : "How long someone was in bed: 7h 20m in bed"
+    },
+    "%@ in total" : {
+      "comment" : "A duration, such as “7h 20m”"
+    },
+    "%@ is being computed right now. Wait for it to finish, then recompute." : {
+      "comment" : "%@ is an aggregate, such as Daily total"
+    },
+    "%@ is syncing right now. Wait for it to finish, then reset." : {
+      "comment" : "%@ is a health data type, such as Heart Rate"
+    },
+    "%@ isn’t getting your data" : {
+      "comment" : "Title of a notification; %@ is the name of a business"
+    },
+    "%@ min" : {
+      "comment" : "Minutes, short"
+    },
+    "%@ ms" : {
+      "comment" : "Milliseconds, short"
+    },
+    "%@ needs a look" : {
+      "comment" : "Title of a notification; %@ is the name of a server"
     },
     "%@ needs the camera to read the code. The camera is used for nothing else and no images are saved." : {
-
+      "comment" : "%@ is the app's name"
     },
-    "%@ of %@" : {
+    "%@ of %@ %@" : {
+      "comment" : "An activity ring's value, its goal and their unit: 340 of 500 kcal",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ of %2$@"
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ %3$@"
           }
         }
       }
     },
-    "%@ of readings fall outside this chart" : {
-
+    "%@ of readings fall outside this chart" : {},
+    "%@ once. No subscription." : {
+      "comment" : "%@ is a price"
     },
-    "%@ samples" : {
-
+    "%@ over %lld buckets, from %@ to %@" : {
+      "comment" : "For VoiceOver: a chart of, for example, Average; how many intervals it has, its lowest and highest value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ over %2$lld buckets, from %3$@ to %4$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ over %2$lld buckets, from %3$@ to %4$@"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "%@ stopped arriving" : {
-
-    },
-    "%@ works only on your home network." : {
-
-    },
-    "%@: only from %@" : {
+    "%@ paused until %@ after a refused upload. Sync Now retries." : {
+      "comment" : "A health data type, then a time such as 3:40 PM. Sync Now is a button.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "%1$@ paused until %2$@ after a refused upload. Sync Now retries."
+          }
+        }
+      }
+    },
+    "%@ readings/s" : {
+      "comment" : "Readings per second"
+    },
+    "%@ s" : {
+      "comment" : "Seconds, short"
+    },
+    "%@ samples" : {
+      "comment" : "A shortened number of health readings: 12K samples\nRecorded measurements. %@ is a short number of 10,000 or more, such as 12K or 1.3M.\nThe number can be short, like 12K"
+    },
+    "%@ samples/s" : {
+      "comment" : "Readings per second"
+    },
+    "%@ seconds" : {
+      "comment" : "The number always has decimals, such as 2.0"
+    },
+    "%@ stopped arriving" : {},
+    "%@ stopped getting data" : {
+      "comment" : "Title of a notification; %@ is the name of a server"
+    },
+    "%@ to %@" : {
+      "comment" : "A range of dates\nA range of values; the second one may have a unit after it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "%@ Verified" : {
+      "comment" : "%@ is a check mark; a business or study that PulsHealth checked"
+    },
+    "%@ Verified business" : {
+      "comment" : "%@ is a check mark"
+    },
+    "%@ works only on your home network." : {},
+    "%@, last %lld days" : {
+      "comment" : "The name of a plan, and how far back it sends data",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, last %2$lld days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, last %2$lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, last sent %@" : {
+      "comment" : "The status, such as “Active”, and a time such as “4 min. ago” or “just now”",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, last sent %2$@"
+          }
+        }
+      }
+    },
+    "%@, locked" : {
+      "comment" : "A type of data that needs PulsHealth Pro"
+    },
+    "%@, needed to join" : {
+      "comment" : "%@ is how much of a kind of data is asked for, such as “Every reading”"
+    },
+    "%@, nothing sent yet" : {
+      "comment" : "%@ is the status, such as “Active”"
+    },
+    "%@: %@ → %@" : {
+      "comment" : "A setting, its old value and its new one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ → %3$@"
+          }
+        }
+      }
+    },
+    "%@: no data in this window" : {
+      "comment" : "For VoiceOver: a chart of, for example, Average"
+    },
+    "%@: only from %@" : {
+      "comment" : "Names of health data types, then the date from which they could be read",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@: only from %2$@"
           }
         }
       }
     },
+    "%@’s privacy notice" : {
+      "comment" : "A link; %@ is the name of a business"
+    },
     "%@’s server isn’t taking data right now. Nothing is lost: %@ keeps trying." : {
+      "comment" : "The name of a business, then the name of this app",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@’s server isn’t taking data right now. Nothing is lost: %2$@ keeps trying."
           }
         }
       }
     },
-    "%@%@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$@ · %3$@"
-          }
-        }
-      }
+    "%@/month, billed yearly" : {
+      "comment" : "%@ is a price"
     },
-    "%lld" : {
-
+    "%@/month, renews automatically. Cancel anytime in the App Store." : {
+      "comment" : "%@ is a price"
+    },
+    "%@/s" : {
+      "comment" : "Readings per second\nSamples sent per second, short"
+    },
+    "%@/year, renews automatically. Cancel anytime in the App Store." : {
+      "comment" : "%@ is a price"
     },
     "%lld · %@ samples" : {
+      "comment" : "How often iOS woke the app, then how many samples that brought. The second number can be short, like 12K",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$lld · %2$@ samples"
           }
         }
       }
     },
+    "%lld added" : {
+      "comment" : "How many types or aggregates were added",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld added"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld aggregated types" : {
+      "comment" : "Changes waiting for Apply: health data types sent as totals or averages",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aggregated type"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aggregated types"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld aggregates" : {
+      "comment" : "How much is asked for, after a list of data types and a comma",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aggregates"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aggregates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bytes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bytes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bytes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld changes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld connections stopped getting data" : {
+      "comment" : "Title of a notification",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld connection stopped getting data"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld connections stopped getting data"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days" : {
-
+      "comment" : "Under “Usually every” or “Longest gap”",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days, by PulsHealth" : {
+      "comment" : "After “Kept for”: for how long, and by whom",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days, by PulsHealth"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days, by PulsHealth"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld del" : {
-
+      "comment" : "Deleted samples. Very short, in a narrow row",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld del"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld del"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld empty" : {
+      "comment" : "For VoiceOver: how many of the chart’s intervals have no data",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld empty"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld empty"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld failed" : {
-
+      "comment" : "How many checks of the developer tools failed",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld failed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files" : {
+      "comment" : "How many files the export has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld health data types selected across your servers. Free sync includes 5." : {
+      "comment" : "Free: the plan that costs nothing. 5 is its limit of types.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld health data types selected across your servers. Free sync includes 5."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld health data types selected across your servers. Free sync includes 5."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld health data types selected. Free sync includes 5." : {
+      "comment" : "Free: the plan that costs nothing. 5 is its limit of types.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld health data types selected. Free sync includes 5."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld health data types selected. Free sync includes 5."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld metrics" : {
+      "comment" : "Kinds of health data that are shared",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld metrics"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld metrics"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld of %lld" : {
+      "comment" : "How many of a category's types are chosen",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$lld of %2$lld"
           }
         }
       }
     },
-    "%lld warning%@" : {
+    "%lld of %lld chosen" : {
+      "comment" : "How many of a category's types are chosen",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld warning%2$@"
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg of %2$lld chosen"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg of %2$lld chosen"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
-    "%lld/s" : {
-
+    "%lld of %lld types" : {
+      "comment" : "How many health data types of a category are switched on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$lld of %arg type"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$lld of %arg types"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "•" : {
-
+    "%lld raw types" : {
+      "comment" : "Changes waiting for Apply: health data types whose single measurements are sent",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raw type"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raw types"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "1 hour" : {
-
+    "%lld readings" : {
+      "comment" : "Recorded values of health data",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reading"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "1,000,000 rows" : {
-
+    "%lld readings are not in %@" : {
+      "comment" : "A number, then a unit such as kg",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld readings are not in %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld readings are not in %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "5 minutes" : {
-
+    "%lld readings are not in this unit" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings are not in this unit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings are not in this unit"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "6 hours" : {
-
+    "%lld readings could not be converted." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings could not be converted."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings could not be converted."
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "15 minutes" : {
-
+    "%lld readings outside the axis" : {
+      "comment" : "For VoiceOver: readings the chart leaves out",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings outside the axis"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings outside the axis"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "24 hours" : {
-
+    "%lld removed" : {
+      "comment" : "How many types or aggregates were removed",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "30 days of Pro, on us" : {
-
+    "%lld rows" : {
+      "comment" : "How many table rows the export has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "100,000 rows" : {
-
+    "%lld samples" : {
+      "comment" : "Recorded measurements",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sample"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld samples"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "A daily total or average for each measurement, computed on this iPhone." : {
-
+    "%lld samples could not be converted to the type's unit and are in no file. This is a bug in PulsHealth. Please report it." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sample could not be converted to the type's unit and are in no file. This is a bug in PulsHealth. Please report it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld samples could not be converted to the type's unit and are in no file. This is a bug in PulsHealth. Please report it."
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data." : {
-
+    "%lld samples scanned" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld samples scanned"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld samples scanned"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "A new start date computes the aggregate again from there." : {
-
+    "%lld types" : {
+      "comment" : "Number of health data types",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld type"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld types"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "A pairing link is waiting. The Connections tab opens with it filled in when you finish." : {
-
+    "%lld types failing" : {
+      "comment" : "Health data types that could not be sent",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld type failing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld types failing"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "A type iOS never showed in the Health permission sheet fails here too. Check Settings → Privacy & Security → Health → PulsHealth, then export again." : {
-
+    "%lld types paused after refused uploads. Sync Now retries." : {
+      "comment" : "Health data types. Sync Now is a button.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld types paused after refused uploads. Sync Now retries."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld types paused after refused uploads. Sync Now retries."
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "A web address" : {
-
+    "%lld types selected" : {
+      "comment" : "How many health data types are chosen for the first sync",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld type selected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld types selected"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "About heart rate, speed and laps" : {
-
+    "%lld types selected · export hasn’t started" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld type selected · export hasn’t started"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld types selected · export hasn’t started"
+                }
+              }
+            }
+          }
+        }
+      }
     },
+    "%lld types, about %@ left" : {
+      "comment" : "Health data types being sent, and a time such as 5 min",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld type, about %2$@ left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld types, about %2$@ left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld values" : {
+      "comment" : "Totals or averages, one for each hour or day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld value"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld values"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld warnings" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld warning"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld warnings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld workouts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workouts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 hour" : {},
+    "1 y" : {
+      "comment" : "1 year, as short as possible: a button above a chart\n1 year: a segment to pick, very short"
+    },
+    "1 ZIP file" : {},
+    "1,000,000 rows" : {},
+    "5 minutes" : {},
+    "6 hours" : {},
+    "7 d" : {
+      "comment" : "7 days: a segment to pick, very short"
+    },
+    "15 minutes" : {},
+    "18 or older" : {
+      "comment" : "Age"
+    },
+    "24 hours" : {},
+    "30 d" : {
+      "comment" : "30 days, as short as possible: a button above a chart\n30 days: a segment to pick, very short"
+    },
+    "30 days" : {
+      "comment" : "Short: one of five buttons side by side"
+    },
+    "30 days of Pro, on us" : {},
+    "90 days" : {
+      "comment" : "Short: one of five buttons side by side"
+    },
+    "100,000 rows" : {},
+    "A connection test is running. Nothing changed. Wait for it to finish, then try again." : {},
+    "A CSV file can’t hold these." : {
+      "comment" : "Below a kind of data that is missing from the file"
+    },
+    "A daily total or average for each measurement, computed on this iPhone." : {},
+    "A file" : {
+      "comment" : "Where the data goes: into a file, not to a server"
+    },
+    "A file can have up to 30 Raw Samples and Aggregates together." : {},
+    "A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data." : {},
+    "A monthly value needs a whole month. Choose more days." : {},
+    "A new start date computes the aggregate again from there." : {},
+    "A pairing link is waiting. The Connections tab opens with it filled in when you finish." : {},
+    "A study isn’t getting your data" : {
+      "comment" : "Title of a notification"
+    },
+    "A sync is in progress. Wait for it to finish, then reset." : {},
+    "A sync is running or waiting to start. Wait for it to finish, then try again." : {},
+    "A sync is running. The history of the new types is sent on the next Sync Now." : {
+      "comment" : "Sync Now is a button"
+    },
+    "A type iOS never showed in the Health permission sheet fails here too. Check Settings → Privacy & Security → Health → PulsHealth, then export again." : {},
+    "A web address" : {},
+    "A weekly value needs a whole week. Choose more days." : {},
+    "About %@" : {
+      "comment" : "The time left, such as “5 min”"
+    },
+    "About %lld values every 30 days." : {
+      "comment" : "How many values an aggregate makes, about",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld values every 30 days."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld values every 30 days."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About %lld values in this copy." : {
+      "comment" : "How many values an aggregate makes, about",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld values in this copy."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld values in this copy."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About %lld values in this export." : {
+      "comment" : "How many values an aggregate makes, about",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld values in this export."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %lld values in this export."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About %lld values since %@." : {
+      "comment" : "How many values an aggregate makes, about. The second placeholder is a date.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %1$lld values since %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "About %1$lld values since %2$@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About columns" : {},
+    "About files" : {},
+    "About heart rate, speed and laps" : {},
+    "About limited Health access" : {},
+    "About paused syncs" : {},
+    "About reconciling" : {},
+    "About these values" : {},
     "Access ends" : {
-
+      "comment" : "Label before a date"
     },
-    "Account" : {
-
-    },
-    "Account details" : {
-
-    },
+    "Account" : {},
+    "Account details" : {},
     "Active" : {
       "comment" : "Status of a connection"
     },
     "Activity" : {
-      "comment" : "Group of health data types: steps, distance, energy"
+      "comment" : "The app's log of what it synced, not exercise"
     },
-    "Add" : {
-
-    },
-    "Add a connection" : {
-
-    },
-    "Add a connection for this user?" : {
-
-    },
-    "Add Aggregate" : {
-
-    },
-    "Add Another Aggregate" : {
-
-    },
-    "Add raw samples" : {
-
-    },
-    "Add this server?" : {
-
-    },
-    "Add to each workout" : {
-
-    },
-    "Add to Export" : {
-
-    },
-    "Add to Sync" : {
-
-    },
-    "Add: %@" : {
-
-    },
-    "Address that takes the file" : {
-
-    },
-    "Adds what was recorded during each workout, not just its totals:" : {
-
-    },
-    "Advanced" : {
-
-    },
+    "Add" : {},
+    "Add a connection" : {},
+    "Add a connection for this user?" : {},
+    "Add Aggregate" : {},
+    "Add Another Aggregate" : {},
+    "Add raw samples" : {},
+    "Add this server?" : {},
+    "Add to each workout" : {},
+    "Add to Export" : {},
+    "Add to Sync" : {},
+    "Add: %@" : {},
+    "Address that takes the file" : {},
+    "Adds what was recorded during each workout, not just its totals:" : {},
+    "Advanced" : {},
     "After" : {
-
+      "comment" : "Followed by “7 days”: when a reminder comes"
     },
     "after %@" : {
-
+      "comment" : "%@ is the time since the app was last woken, like 12 min"
     },
-    "Age" : {
-
-    },
-    "Aggregate throughput" : {
-
-    },
-    "Aggregates" : {
-
-    },
-    "Aggregates aren’t available for this type." : {
-
-    },
-    "All devices" : {
-
-    },
-    "All passed" : {
-
-    },
-    "All types" : {
-
-    },
-    "All Types" : {
-
-    },
-    "Allow Camera Access" : {
-
-    },
-    "Allow Sound and Banners" : {
-
-    },
-    "Already on the server" : {
-
-    },
-    "Also stop sharing" : {
-
-    },
-    "Always in Sync" : {
-
-    },
-    "Anchor" : {
-
-    },
-    "and %lld more, all listed in the manifest file." : {
-
-    },
-    "and %lld more." : {
-
-    },
-    "Any value, interval or device, with a preview" : {
-
-    },
-    "Anything not sent yet stays on this iPhone." : {
-
-    },
-    "Apple Health has no %@ data, or PulsHealth may not read it. iOS does not tell apps which." : {
-
-    },
-    "Apple Health has nothing for any type PulsHealth can read, or access hasn't been allowed." : {
-
-    },
-    "Apple Watch" : {
-
-    },
-    "Apple Watch data can reach iPhone late. A value is sent once this long has passed after its interval ends, and recent values are checked again on later syncs." : {
-
-    },
-    "Apply & Start Sync" : {
-
-    },
-    "Apply Changes" : {
-
-    },
-    "Apply your changes first." : {
-
-    },
-    "Ask someone for their data" : {
-
-    },
-    "Asked by" : {
-
-    },
-    "At" : {
-
-    },
-    "Automatic sync" : {
-
-    },
-    "Background" : {
-
-    },
-    "Background wakes, 24h" : {
-
-    },
-    "Batch size" : {
-
-    },
-    "Benchmark" : {
-
-    },
-    "BG Processing safety net" : {
-
-    },
-    "Billed each month" : {
-
-    },
-    "Billed once a year" : {
-
-    },
-    "Biological sex" : {
-
-    },
-    "Blood pressure over %@" : {
-
-    },
-    "Body" : {
-      "comment" : "Group of health data types: weight, height"
-    },
-    "Breakdown" : {
-
-    },
-    "Buy Lifetime for %@" : {
-
-    },
-    "Buying Lifetime does not cancel an existing subscription. Manage it in your Apple Account to stop renewal." : {
-
-    },
-    "By trigger (all time)" : {
-
-    },
-    "Camera Access" : {
-
-    },
-    "Camera Access Is Off" : {
-
-    },
-    "Can’t open this invitation" : {
-
-    },
-    "Cancel" : {
-
-    },
-    "Cancel Export" : {
-
-    },
-    "Change" : {
-
-    },
-    "Change this type’s aggregates?" : {
-
-    },
-    "Change to %@?" : {
-
-    },
-    "Changed aggregates compute a new series when applied. Values already sent stay on your server." : {
-
-    },
-    "Charged once to your Apple Account. No renewal. Lifetime unlocks all current and future PulsHealth app features; PulsHealth server, hosting and other services are excluded." : {
-
-    },
-    "Charged to your Apple Account. Renews at %@ per %@ unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store." : {
+    "After %lld days without data" : {
+      "comment" : "When a reminder comes",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Charged to your Apple Account. Renews at %1$@ per %2$@ unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "After %lld day without data"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "After %lld days without data"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Chart options" : {
-
+    "After 3 days without data, then every week until it’s back." : {
+      "comment" : "When reminders come"
+    },
+    "Age" : {
+      "comment" : "How old someone has to be"
+    },
+    "Aggregate throughput" : {},
+    "Aggregates" : {
+      "comment" : "Daily or hourly summaries of the readings\nHeading: computed values such as daily totals\nTotals and averages per hour, day and so on"
+    },
+    "Aggregates aren’t available for this type." : {},
+    "Aggregates cover finished hours, days, weeks or months only." : {},
+    "All" : {
+      "comment" : "All time. Short: one of five buttons side by side"
+    },
+    "All devices" : {},
+    "All history" : {
+      "comment" : "An analysis covers every reading there is"
+    },
+    "All passed" : {},
+    "All permitted history" : {},
+    "All types" : {},
+    "All Types" : {},
+    "All your health history. Every data type." : {},
+    "Allow Camera Access" : {},
+    "Allow Sound and Banners" : {},
+    "Already on the server" : {},
+    "Also stop sharing" : {},
+    "Always in sync" : {},
+    "Always in Sync" : {},
+    "Analyze" : {
+      "comment" : "Button"
+    },
+    "Analyzing %@" : {
+      "comment" : "Progress; the name of a type of health data"
+    },
+    "Anchor" : {},
+    "and %lld more, all listed in the manifest file." : {
+      "comment" : "Ends a list of data types that could not be read",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more, all listed in the manifest file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more, all listed in the manifest file."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "and %lld more." : {
+      "comment" : "Ends a list of problems",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Another server" : {},
+    "Any value, interval or device, with a preview" : {},
+    "Anything not sent yet stays on this iPhone." : {},
+    "Apple could not verify this purchase. Pro has not been unlocked. Try restoring purchases." : {},
+    "Apple Health has no %@ data, or PulsHealth may not read it. iOS does not tell apps which." : {},
+    "Apple Health has nothing for any type PulsHealth can read, or access hasn't been allowed." : {},
+    "Apple Health holds no %@ data, or read access was declined. iOS does not tell apps which." : {
+      "comment" : "The name of a type of health data"
+    },
+    "Apple Health’s ID for each reading. Workouts always keep theirs." : {},
+    "Apple Watch" : {},
+    "Apple Watch data can reach iPhone late. A value is sent once this long has passed after its interval ends, and recent values are checked again on later syncs." : {},
+    "Applies to workouts synced from now on." : {},
+    "Apply & Start Sync" : {},
+    "Apply Changes" : {},
+    "Apply your changes first." : {},
+    "Ask %@ about copies they downloaded." : {
+      "comment" : "%@ is a person or a group"
+    },
+    "Ask someone for their data" : {},
+    "Ask whoever made this request about copies they downloaded." : {},
+    "Asked by" : {},
+    "Asleep" : {
+      "comment" : "Sleep without a known stage. Must differ from the names of the stages"
+    },
+    "At" : {
+      "comment" : "When the last error happened; a date and time follow"
+    },
+    "Atrial Fibrillation" : {
+      "comment" : "ECG result, in the words of Apple's ECG app"
+    },
+    "Automatic" : {
+      "comment" : "Syncing happens by itself"
+    },
+    "Automatic renewal is off. You keep Pro through the end of your current period." : {},
+    "Automatic sync" : {},
+    "Average" : {},
+    "Average asleep" : {
+      "comment" : "Average time asleep per night"
+    },
+    "Average awake" : {
+      "comment" : "Average time awake per night"
+    },
+    "Average night, by week" : {
+      "comment" : "Card title: a chart with a bar per week"
+    },
+    "Awake" : {
+      "comment" : "Awake during the night, shown beside the sleep stages"
+    },
+    "Background" : {
+      "comment" : "Work the app does while it is not open. One of two short segments"
+    },
+    "Background wakes, 24h" : {},
+    "Batch size" : {
+      "comment" : "A setting: how many readings one upload holds"
+    },
+    "Bearer token" : {
+      "comment" : "Placeholder. A technical term: the secret an app sends to a server"
+    },
+    "Benchmark" : {},
+    "BG Processing" : {
+      "comment" : "What woke the app: a long background task of iOS"
+    },
+    "BG Processing safety net" : {},
+    "Billed each month" : {},
+    "Billed once a year" : {},
+    "Biological sex" : {},
+    "Blood pressure" : {},
+    "Blood pressure over 30 days" : {},
+    "Blood pressure over a year" : {},
+    "bpm" : {
+      "comment" : "Unit after a number: heart beats per minute"
+    },
+    "Breakdown" : {},
+    "Buy Lifetime for %@" : {},
+    "Buying Lifetime does not cancel an existing subscription. Manage it in your Apple Account to stop renewal." : {},
+    "By tapping Continue, you agree to share this with %@, which is responsible for your data." : {
+      "comment" : "%@ is a group or an organization"
+    },
+    "By tapping Continue, you agree to share this with %@, who is responsible for your data." : {
+      "comment" : "%@ is a person"
+    },
+    "By tapping Continue, you agree to share this with whoever made this request, who is responsible for your data." : {},
+    "By trigger (all time)" : {},
+    "Camera Access" : {},
+    "Camera Access Is Off" : {},
+    "Can’t be reached, or needs an update" : {
+      "comment" : "What is wrong with a server"
+    },
+    "Can’t open this invitation" : {},
+    "Can’t reach the server" : {},
+    "Cancel" : {},
+    "Cancel anytime" : {},
+    "Cancel Export" : {},
+    "Catching up" : {
+      "comment" : "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”: its history is still being sent"
+    },
+    "Catching up, %@" : {
+      "comment" : "An aggregate’s history is still being sent; the month it has reached, such as Mar 2024."
+    },
+    "Change" : {},
+    "Change this type’s aggregates?" : {},
+    "Change to %@?" : {
+      "comment" : "Title of a question. An aggregate’s name as it is on its row, such as Daily total; put it in quotation marks if grammar asks."
+    },
+    "Changed aggregates compute a new series when applied. Values already sent stay on your server." : {},
+    "Charged once to your Apple Account. No renewal. Lifetime unlocks all current and future PulsHealth app features; PulsHealth server, hosting and other services are excluded." : {},
+    "Charged to your Apple Account. Renews at %@ per month unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store." : {},
+    "Charged to your Apple Account. Renews at %@ per year unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store." : {},
+    "Chart options" : {},
+    "Check Again" : {
+      "comment" : "Button"
     },
     "Check Health access" : {
       "comment" : "Status of a connection, and the link that explains it. Health is Apple's app."
     },
-    "Check your account" : {
-
+    "Check now" : {
+      "comment" : "Button"
     },
-    "Checking your plan" : {
-
+    "Check your account" : {},
+    "Checking Health access" : {
+      "comment" : "Status. Health is Apple's app."
     },
+    "Checking your plan" : {},
     "Choose" : {
-
+      "comment" : "Nothing is chosen yet"
     },
-    "Choose a Health Type" : {
-
+    "Choose a Health Type" : {},
+    "Choose All" : {},
+    "Choose All of %@" : {},
+    "Choose as many as you like, for all your servers." : {},
+    "Choose billing" : {},
+    "Choose different settings for each aggregate." : {},
+    "Choose None" : {},
+    "Choose None of %@" : {},
+    "Choose the data to ask for." : {},
+    "Choose types" : {},
+    "Choose where PulsHealth keeps a live copy of your Health data. You can change it later." : {},
+    "Choose Where to Sync" : {},
+    "Choose which data syncs and where it goes. Disconnect any time." : {},
+    "Choose your data now. Connect a server on Connections before applying." : {},
+    "Chosen" : {},
+    "Clear" : {},
+    "Clear export selection?" : {},
+    "Clear Log" : {},
+    "Clear Search" : {},
+    "Clear Selection" : {},
+    "Close" : {},
+    "cm" : {
+      "comment" : "Unit after a number: centimeters"
     },
-    "Choose All" : {
-
-    },
-    "Choose billing" : {
-
-    },
-    "Choose different settings for each aggregate." : {
-
-    },
-    "Choose None" : {
-
-    },
-    "Choose types" : {
-
-    },
-    "Choose where PulsHealth keeps a live copy of your Health data. You can change it later." : {
-
-    },
-    "Choose your data now. Connect a server on Connections before applying." : {
-
-    },
-    "Chosen" : {
-
-    },
-    "Clear" : {
-
-    },
-    "Clear export selection?" : {
-
-    },
-    "Clear Log" : {
-
-    },
-    "Clear Search" : {
-
-    },
-    "Clear Selection" : {
-
-    },
-    "Close" : {
-
-    },
-    "Collapse All" : {
-
-    },
+    "Collapse All" : {},
     "Collapsed" : {
-
+      "comment" : "A list section that is closed"
     },
-    "Common Set" : {
-
+    "Columns" : {
+      "comment" : "Section title: the columns of a table"
     },
-    "Compares each month on this iPhone with your server, sends anything missing, and removes what Health no longer has." : {
-
+    "Common Set" : {},
+    "Compares each month on this iPhone with your server, sends anything missing, and removes what Health no longer has." : {},
+    "Complete" : {
+      "comment" : "Status of a connection: everything was sent"
     },
     "Completed" : {
-      "comment" : "Status of a connection"
+      "comment" : "Outcome of background work\nStatus of a connection"
     },
-    "Completed and expired connections, and copies you sent once, will appear here." : {
-
+    "Completed and expired connections, and copies you sent once, will appear here." : {},
+    "Complimentary Pro" : {
+      "comment" : "Pro, given for free"
     },
-    "Computed values, such as a daily average" : {
-
-    },
+    "Computed values, such as a daily average" : {},
     "Concurrent types" : {
-
+      "comment" : "A setting: how many types of data sync at the same time"
     },
-    "Connect a server, or share with someone." : {
-
+    "configuration" : {
+      "comment" : "Changes waiting for Apply, when nothing more exact can be said"
     },
-    "Connect PulsHealth Server" : {
-
-    },
+    "Connect a server or share selected data with others." : {},
+    "Connect a server you run and control." : {},
+    "Connect a server, or share with someone." : {},
+    "Connect PulsHealth Server" : {},
     "Connect server" : {
-
+      "comment" : "Page title"
     },
-    "Connect Your Server" : {
-
-    },
-    "Connected to the PulsHealth server" : {
-
-    },
-    "Connecting your account…" : {
-
-    },
-    "Connection" : {
-
-    },
-    "Connection details" : {
-
-    },
-    "Connection history" : {
-
-    },
-    "Connection settings" : {
-
-    },
+    "Connect the open-source PulsHealth server you run on your own computer or cloud." : {},
+    "Connect Your Server" : {},
+    "Connected to the PulsHealth server" : {},
+    "Connecting your account…" : {},
+    "Connection" : {},
+    "Connection details" : {},
+    "Connection history" : {},
+    "Connection settings" : {},
+    "Connection test failed" : {},
     "Connections" : {
-
+      "comment" : "Name of a tab"
     },
-    "Consent form" : {
-
-    },
+    "Consent form" : {},
     "Consent form, %@" : {
-
+      "comment" : "Subject of an email; %@ is the name of a study"
     },
-    "Contact" : {
-
-    },
-    "Contacting the App Store" : {
-
-    },
+    "Contact" : {},
+    "Contacting the App Store" : {},
     "Continue" : {
-
+      "comment" : "Button"
     },
-    "Copies that were sent stay where they are." : {
-
+    "Continued" : {
+      "comment" : "What woke the app: a sync the person started goes on in the background"
     },
-    "Create Account" : {
-
+    "Copies that were sent stay where they are." : {},
+    "Copies they downloaded are theirs to keep or delete." : {},
+    "Core" : {
+      "comment" : "A sleep stage, as Apple Health calls it"
     },
-    "Create Account & Join Waitlist" : {
-
+    "Could not compute" : {
+      "comment" : "In place of a chart, above the reason"
     },
-    "Create Export" : {
-
+    "Could not read your rings" : {},
+    "Couldn’t connect" : {},
+    "Couldn’t connect to PulsHealth. Try again." : {},
+    "Create Account" : {},
+    "Create Account & Join Waitlist" : {},
+    "Create Export" : {},
+    "Create File" : {
+      "comment" : "Button"
     },
-    "Creating your export" : {
-
+    "Create Link" : {
+      "comment" : "Button"
     },
-    "CSV" : {
-
-    },
-    "Current password" : {
-
-    },
-    "Current rate" : {
-
-    },
-    "Currently Full" : {
-
-    },
-    "Custom Aggregate" : {
-
-    },
-    "Custom interval" : {
-
-    },
-    "Custom…" : {
-
-    },
-    "Cycle Tracking" : {
-      "comment" : "Group of health data types: menstrual cycle"
-    },
-    "Data" : {
-
-    },
-    "Data to sync" : {
-
-    },
-    "Date" : {
-
-    },
-    "Date of birth" : {
-
-    },
-    "Dates" : {
-
-    },
-    "Days" : {
-
-    },
-    "Debug" : {
-
-    },
-    "Delay to upload" : {
-
-    },
-    "Delete account" : {
-
-    },
-    "Delete shared data" : {
-
-    },
-    "Deletion confirmed" : {
-
-    },
-    "Deletion requested" : {
-
-    },
-    "Deletions sent" : {
-
-    },
-    "Destination" : {
-
-    },
-    "Details" : {
-
-    },
-    "Developer" : {
-
-    },
-    "Developer tools" : {
-
-    },
-    "Device" : {
-
-    },
-    "Devices" : {
-
-    },
-    "Diastolic" : {
-
-    },
-    "Disable Developer Mode" : {
-
-    },
-    "Discard All Changes" : {
-
-    },
-    "Dismiss" : {
-
-    },
-    "Don’t Wait" : {
-
-    },
-    "Done" : {
-
-    },
-    "Earliest requested time" : {
-
-    },
-    "Edit" : {
-
-    },
-    "Edit %@" : {
-
-    },
-    "Edit connection details" : {
-
-    },
-    "Edit Export Selection" : {
-
-    },
-    "Email" : {
-
-    },
-    "Enable" : {
-
-    },
-    "Enable Developer Mode?" : {
-
-    },
-    "End" : {
-
-    },
-    "Ended" : {
-      "comment" : "Status of a connection"
-    },
-    "Ends" : {
-
-    },
-    "Enter your code" : {
-
-    },
-    "Error" : {
-
-    },
-    "Errors" : {
-
-    },
-    "Ethics approval" : {
-
-    },
-    "Every" : {
-
-    },
-    "Every %lld %@" : {
+    "Creating your export" : {},
+    "Creating your file" : {},
+    "Creating your file: %lld rows" : {
+      "comment" : "Rows of a table, written so far",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Every %1$lld %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Creating your file: %lld rows"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Creating your file: %lld rows"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Every individual measurement" : {
-
+    "critical" : {
+      "comment" : "How warm the iPhone is: much too hot"
     },
-    "Every option includes all current and future app features. Server, hosting and other services are separate." : {
-
+    "Current password" : {},
+    "Current period through" : {
+      "comment" : "Label before a date"
     },
-    "Every value is computed and sent again from the start. Your server replaces the ones it has." : {
-
+    "Current rate" : {},
+    "Currently Full" : {},
+    "Custom" : {
+      "comment" : "Dates of one's own. Short: one of five buttons side by side"
     },
-    "Expand All" : {
-
+    "Custom Aggregate" : {},
+    "Custom interval" : {},
+    "Custom…" : {},
+    "Daily" : {
+      "comment" : "Every aggregate added is a daily one"
     },
+    "Daily average" : {},
+    "Daily average, by week" : {
+      "comment" : "Card title: a chart with a bar per week"
+    },
+    "Daily latest" : {
+      "comment" : "Title of a chart of the last value in each day"
+    },
+    "Daily mood" : {
+      "comment" : "A State of Mind entry about a whole day, as Apple Health calls it. Must differ from Emotion"
+    },
+    "Daily numbers cover finished days only." : {},
+    "Data" : {},
+    "Data First" : {
+      "comment" : "A sort order: types with data come first"
+    },
+    "Data to sync" : {},
+    "Date" : {},
+    "Date of birth" : {},
+    "Dates" : {},
+    "Days" : {},
+    "Days sent" : {
+      "comment" : "Label over a number"
+    },
+    "Days with data" : {
+      "comment" : "Label over a number"
+    },
+    "dB" : {
+      "comment" : "Unit after a number: decibels"
+    },
+    "Debug" : {},
+    "DEBUG" : {
+      "comment" : "Level of a log line, short"
+    },
+    "Deep" : {
+      "comment" : "A sleep stage, as Apple Health calls it"
+    },
+    "Default" : {
+      "comment" : "Marks the aggregate that PulsHealth suggests for a type of health data"
+    },
+    "Delay to upload" : {},
+    "Delete account" : {},
+    "Delete File" : {
+      "comment" : "Button"
+    },
+    "Delete shared data" : {},
+    "Deletion confirmed" : {},
+    "Deletion requested" : {},
+    "Deletions sent" : {},
+    "Destination" : {},
+    "Details" : {},
+    "Developer" : {},
+    "Developer tools" : {},
+    "Device" : {},
+    "Devices" : {},
+    "Diastolic" : {},
+    "Disable Developer Mode" : {},
+    "Discard All Changes" : {},
+    "Dismiss" : {},
+    "Don’t Wait" : {},
+    "Done" : {
+      "comment" : "Button"
+    },
+    "Each day" : {
+      "comment" : "Card title: a chart with a bar per day"
+    },
+    "Each leg of a multisport workout" : {},
+    "Each night" : {
+      "comment" : "Card title: a chart with a bar per night\nTitle of a chart of sleep"
+    },
+    "Earliest requested time" : {},
+    "ECGs" : {
+      "comment" : "Electrocardiograms"
+    },
+    "Edit" : {},
+    "Edit Aggregates" : {},
+    "Edit connection details" : {},
+    "Edit Export Selection" : {},
+    "Edit Raw Samples" : {},
+    "Email" : {
+      "comment" : "An email address"
+    },
+    "Emotion" : {
+      "comment" : "A State of Mind entry about one moment, as Apple Health calls it. Must differ from Daily mood"
+    },
+    "Empty histogram" : {},
+    "Enable" : {},
+    "Enable Developer Mode?" : {},
+    "End" : {},
+    "Ended" : {
+      "comment" : "Status of a connection"
+    },
+    "Ends" : {
+      "comment" : "Followed by the date the sharing ends"
+    },
+    "enhanced workout data" : {
+      "comment" : "Changes waiting for Apply, in a list such as: 2 raw types · enhanced workout data"
+    },
+    "Enter a valid request link." : {},
+    "Enter an address on your server that starts with https://." : {},
+    "Enter the server’s address." : {},
+    "Enter your code" : {},
+    "Error" : {},
+    "ERROR" : {
+      "comment" : "Level of a log line, short"
+    },
+    "Errors" : {},
+    "Ethics approval" : {
+      "comment" : "Followed by the number of a study’s approval"
+    },
+    "Every" : {
+      "comment" : "Then an interval: hour, day, week or month"
+    },
+    "Every %lld day" : {
+      "comment" : "How long each interval of an aggregate is; the number can be 1 to 1,000",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Every %lld hour" : {
+      "comment" : "How long each interval of an aggregate is; the number can be 1 to 1,000",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld hour"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Every %lld minute" : {
+      "comment" : "How long each interval of an aggregate is; the number can be 1 to 1,000",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld minute"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Every %lld month" : {
+      "comment" : "How long each interval of an aggregate is; the number can be 1 to 1,000",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld month"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Every %lld week" : {
+      "comment" : "How long each interval of an aggregate is; the number can be 1 to 1,000",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Every future app feature" : {},
+    "Every individual measurement" : {},
+    "Every option includes all current and future app features. Server, hosting and other services are separate." : {},
+    "Every reading, as it was recorded." : {},
+    "Every type you turned on came back empty. Apple Health has no data for them yet, or access is off. Check Settings → Privacy & Security → Health → PulsHealth." : {},
+    "Every value is computed and sent again from the start. Your server replaces the ones it has." : {},
+    "Every year, not just 30 days" : {},
+    "Everything else Apple Health stores with a reading, as JSON." : {},
+    "Exercise" : {
+      "comment" : "An activity ring, as Apple calls it in the Activity app"
+    },
+    "Expand All" : {},
     "Expanded" : {
-
+      "comment" : "A list section that is open"
+    },
+    "Expired" : {
+      "comment" : "Outcome of background work: iOS ended the time before it was done"
     },
     "EXPIRED" : {
-
+      "comment" : "Badge, short: iOS ended the time before the work was done"
     },
-    "Expired / interrupted" : {
-
-    },
+    "Expired / interrupted" : {},
     "Explore" : {
-
+      "comment" : "Name of a tab"
     },
     "Export" : {
-
+      "comment" : "Name of a tab"
     },
-    "Export cancelled. Nothing was kept." : {
-
-    },
-    "Export complete" : {
-
-    },
-    "Export incomplete" : {
-
-    },
-    "Exported with omissions" : {
-
-    },
-    "Exported, with a caveat. For example a workout whose route could not be read." : {
-
+    "Export and sync older data." : {},
+    "Export and sync your full history" : {},
+    "Export cancelled. Nothing was kept." : {},
+    "Export complete" : {},
+    "Export incomplete" : {},
+    "Export selection updated" : {},
+    "Export your data" : {},
+    "Export your full history." : {},
+    "Export your Health data to CSV, JSON or JSONL files." : {},
+    "Exported with omissions" : {},
+    "Exported, with a caveat. For example a workout whose route could not be read." : {},
+    "Failed" : {
+      "comment" : "Outcome of background work\nStatus of a type"
     },
     "FAILED" : {
-
+      "comment" : "Badge, short: the work failed"
+    },
+    "fair" : {
+      "comment" : "How warm the iPhone is: slightly warm"
     },
     "Features: %@" : {
-
+      "comment" : "%@ is a list of technical names the server gave"
+    },
+    "female" : {
+      "comment" : "Biological sex"
     },
     "Female" : {
-
+      "comment" : "Biological sex"
     },
-    "Files" : {
-
+    "File shared, and finished" : {},
+    "File size" : {},
+    "Files" : {},
+    "Files in the ZIP" : {},
+    "Filter" : {},
+    "Finish Contribution" : {},
+    "Finish or close the current request before opening another." : {
+      "comment" : "A request is someone asking for a copy of health data"
     },
-    "Files in the ZIP" : {
-
+    "Finish or close the link that is open before opening another." : {},
+    "Finish setting up your server on the Connections tab and tap Apply to start its first sync." : {
+      "comment" : "Connections and Apply are a tab and a button of the app"
     },
-    "Filter" : {
-
-    },
-    "Finish Contribution" : {
-
-    },
-    "Finish setting up your server on the Connections tab. Apply there starts the first sync with your selected types and history." : {
-
-    },
+    "Finish setting up your server on the Connections tab. Apply there starts the first sync with your selected types and history." : {},
     "Finish setup" : {
       "comment" : "Status of a connection that is not set up yet"
     },
-    "Finish This Contribution" : {
-
+    "Finish This Contribution" : {},
+    "Finish this contribution?" : {},
+    "Finishing · %lld samples" : {
+      "comment" : "Progress of an analysis",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Finishing · %lld samples"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Finishing · %lld samples"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Finish this contribution?" : {
-
+    "First sync" : {},
+    "First sync complete" : {},
+    "fl oz" : {
+      "comment" : "Unit after a number: US fluid ounces"
     },
-    "First sync" : {
-
+    "Foreground" : {
+      "comment" : "Why the app worked: the person opened it"
     },
-    "First sync complete" : {
-
+    "Format" : {},
+    "Free" : {
+      "comment" : "The name of the plan that costs nothing"
     },
-    "Format" : {
-
+    "Free sync includes 5 types and the most recent 30 days. Pro unlocks more types and earlier history." : {},
+    "Free syncs 5. Pro syncs them all." : {
+      "comment" : "5 types of data; Free and Pro are the plans"
     },
-    "Free sync includes 5 types and the most recent 30 days. Pro unlocks more types and earlier history." : {
-
+    "Free, last %lld days" : {
+      "comment" : "The Free plan, and how far back its data goes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Free, last %lld days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Free, last %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "From" : {
-
+      "comment" : "Before a date, the first day\nFor VoiceOver: where a range in a chart starts"
     },
     "From %@" : {
-
+      "comment" : "The date an aggregate starts at\nThe date an aggregate starts on"
     },
-    "Function" : {
-
+    "From %@, until you stop" : {
+      "comment" : "When data is shared. %@ is a date."
     },
-    "Generate New ID" : {
-
+    "From today, until you stop" : {
+      "comment" : "When data is shared"
     },
-    "Goal" : {
-
+    "ft" : {
+      "comment" : "Unit after a number: feet"
+    },
+    "Function" : {},
+    "g" : {
+      "comment" : "Unit after a number: grams"
+    },
+    "Generate New ID" : {},
+    "Get a reminder if %@ stops getting your data." : {
+      "comment" : "%@ is the name of a business"
+    },
+    "Get PulsHealth Pro" : {},
+    "Go beyond the last 30 days." : {},
+    "Goal" : {},
+    "Goal met" : {
+      "comment" : "On how many days the goal was met"
     },
     "Goes to" : {
-
+      "comment" : "Followed by the server that receives the data"
     },
     "Goes to %@" : {
-
+      "comment" : "%@ is the address of the server that gets the data"
     },
-    "Grant Health Access" : {
-
+    "GPS maps" : {
+      "comment" : "What is sent of a workout's route"
     },
-    "Health access" : {
-
+    "GPS routes" : {
+      "comment" : "Where a workout went"
     },
-    "Health Access" : {
-
+    "Grace period ends" : {
+      "comment" : "Label before a date"
     },
-    "Health access is limited to recent history, so iOS let PulsHealth read nothing older. Give each type Full Access under Settings → Privacy & Security → Health → PulsHealth, then export again." : {
-
+    "Grant Health Access" : {},
+    "Health access" : {},
+    "Health Access" : {},
+    "Health access changed" : {},
+    "Health access incomplete" : {},
+    "Health access is limited to recent history, so iOS let PulsHealth read nothing older. Give each type Full Access under Settings → Privacy & Security → Health → PulsHealth, then export again." : {},
+    "Health access is probably off. Apple doesn’t let apps check." : {},
+    "Health access starts %@" : {},
+    "Health can’t be read while the iPhone is locked." : {},
+    "Health data" : {
+      "comment" : "In place of the name of a kind of health data"
     },
-    "Health access is probably off. Apple doesn’t let apps check." : {
-
+    "Health data is locked. Unlock this iPhone and try again." : {},
+    "Health data is not available on this device." : {},
+    "Heart rate, power, cadence and speed over time" : {},
+    "Heart rate, speed and laps" : {},
+    "Heartbeat series" : {
+      "comment" : "A kind of health data"
     },
-    "Health access starts %@" : {
-
+    "Help" : {},
+    "Hide Types Without Data" : {},
+    "Hides this category's types" : {},
+    "Highest" : {
+      "comment" : "Label over the highest value"
     },
-    "Heart" : {
-      "comment" : "Group of health data types"
+    "History" : {
+      "comment" : "A setting: the date synced data starts at"
     },
-    "Heart rate, speed and laps" : {
-
+    "History from" : {},
+    "Hosting is sold separately" : {},
+    "Hourly latest" : {
+      "comment" : "Title of a chart of the last value in each hour"
     },
-    "Hide Types Without Data" : {
-
+    "Hourly or daily summaries, like steps per day." : {},
+    "Hours" : {},
+    "How it works" : {},
+    "How it’s recorded" : {},
+    "How often" : {},
+    "How pleasant each entry was" : {
+      "comment" : "Card title: State of Mind entries, from unpleasant to pleasant\nTitle of a chart of moods the person logged"
     },
-    "Hides this category's types" : {
-
+    "How pleasant entries were over 30 days" : {},
+    "How pleasant entries were over a year" : {},
+    "How pleasant, by week" : {
+      "comment" : "Card title: State of Mind entries, from unpleasant to pleasant"
     },
-    "History from" : {
-
+    "How to Set One Up" : {},
+    "hr" : {
+      "comment" : "Unit: hours, short"
     },
-    "Hours" : {
-
+    "I agree to take part" : {
+      "comment" : "Button"
     },
-    "How it works" : {
-
+    "Idle" : {
+      "comment" : "Status of a type: nothing is being sent"
     },
-    "How often" : {
-
+    "in" : {
+      "comment" : "Unit after a number: inches"
     },
-    "How pleasant entries were over %@" : {
-
+    "In bed" : {
+      "comment" : "Time in bed, shown beside the sleep stages"
     },
-    "How to Set One Up" : {
-
+    "Include workouts" : {},
+    "Included" : {
+      "comment" : "Workouts, or a part of them, are in the export"
     },
-    "https://" : {
-
+    "Inconclusive" : {
+      "comment" : "ECG result, in the words of Apple's ECG app"
     },
-    "Include workouts" : {
-
+    "Inconclusive: High Heart Rate" : {
+      "comment" : "ECG result, in the words of Apple's ECG app"
     },
-    "Info" : {
-
+    "Inconclusive: Low Heart Rate" : {
+      "comment" : "ECG result, in the words of Apple's ECG app"
+    },
+    "Inconclusive: Poor Recording" : {
+      "comment" : "ECG result, in the words of Apple's ECG app"
+    },
+    "Info" : {},
+    "INFO" : {
+      "comment" : "Level of a log line, short"
+    },
+    "Interrupted" : {
+      "comment" : "Outcome of background work: the app was closed before it was done"
     },
     "INTERRUPTED" : {
-
+      "comment" : "Badge, short: the app was closed before the work was done"
     },
-    "Interval" : {
-
+    "Interval" : {},
+    "Invitation" : {},
+    "iOS asks which data PulsHealth may read. Pick what you like. You can always add more later in the app." : {},
+    "iOS didn't include some types in the permission sheet (a known iOS 26 bug that iOS 27 fixes): %@. Enable them manually in Settings → Privacy & Security → Health → PulsHealth." : {
+      "comment" : "%@ is a list of health data types. The path is through Apple's Settings app, as it is named there."
     },
-    "Invitation" : {
-
+    "iOS didn't include some types in the permission sheet: %@. Enable them manually in Settings → Privacy & Security → Health → PulsHealth." : {
+      "comment" : "%@ is a list of health data types. The path is through Apple's Settings app, as it is named there."
     },
-    "iOS has already asked about this data." : {
-
+    "iOS has already asked about this data." : {},
+    "iOS lets PulsHealth read %@ only from %@, so older data has not been synced." : {
+      "comment" : "A list of health data types, then a date",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS lets PulsHealth read %1$@ only from %2$@, so older data has not been synced."
+          }
+        }
+      }
     },
-    "iOS lets PulsHealth read only recent %@ data." : {
-
+    "iOS lets PulsHealth read %@ only from between %@, so older data has not been synced." : {
+      "comment" : "A list of health data types, then a span of dates, such as Sep 1 – 12, 2026: each type starts on a day in it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS lets PulsHealth read %1$@ only from between %2$@, so older data has not been synced."
+          }
+        }
+      }
     },
-    "iPhone" : {
-
+    "iOS lets PulsHealth read only recent %@ data." : {},
+    "iOS paused PulsHealth in the background. Tap Continue to send the rest, and keep PulsHealth open." : {},
+    "iPhone" : {},
+    "It’s arriving" : {
+      "comment" : "The data that had stopped"
     },
-    "JSON" : {
-
+    "IU" : {
+      "comment" : "Unit after a number: international units, of insulin"
     },
-    "JSONL" : {
-
+    "just now" : {
+      "comment" : "A time, at the end of “Last sent just now”\nWhen something happened, on its own or after a label"
     },
-    "Keep Connection" : {
-
+    "kcal" : {
+      "comment" : "Unit after a number: kilocalories\nUnit: kilocalories"
     },
-    "Keep PulsHealth open until this finishes. Your screen stays awake." : {
-
+    "Keep Connection" : {},
+    "Keep PulsHealth open for the best progress." : {},
+    "Keep PulsHealth open until this finishes. Your screen stays awake." : {},
+    "Keep PulsHealth open." : {},
+    "Keep your data flowing" : {
+      "comment" : "Title of the question whether to turn on reminders"
     },
-    "Keep PulsHealth open." : {
-
+    "Keep your history in sync." : {},
+    "Keep your own copy or share selected Health data with others." : {},
+    "Keeps sending" : {
+      "comment" : "How often data is sent: on and on, until someone stops it"
     },
-    "Kept for" : {
-
+    "Kept for" : {},
+    "kg" : {
+      "comment" : "Unit after a number: kilograms"
     },
-    "Kind" : {
-
+    "Kind" : {},
+    "km" : {
+      "comment" : "Unit after a number: kilometers"
+    },
+    "km/h" : {
+      "comment" : "Unit after a number: kilometers per hour"
     },
     "Known to them as" : {
-
+      "comment" : "Followed by the name or code a business knows the person by"
     },
-    "Last background wake" : {
-
+    "L" : {
+      "comment" : "Unit after a number: liters"
     },
-    "Last completion" : {
-
+    "L/min" : {
+      "comment" : "Unit after a number: liters per minute"
     },
-    "Last computed" : {
-
+    "Laps and segments" : {},
+    "Last %lld days" : {
+      "comment" : "The days whose data is shared, up to today",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last %lld days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Last error" : {
-
+    "Last %lld days, and the next %lld" : {
+      "comment" : "The days whose data is shared. Both are numbers of days.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Last %arg days, and the next %2$lld"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Last %arg days, and the next %2$lld"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Last export" : {
-
+    "Last background wake" : {},
+    "Last completion" : {},
+    "Last computed" : {},
+    "Last error" : {},
+    "Last export" : {},
+    "Last granted by iOS" : {},
+    "Last outcome" : {},
+    "Last received" : {},
+    "Last received %@" : {
+      "comment" : "%@ is a date and time"
     },
-    "Last granted by iOS" : {
-
+    "Last reconciliation" : {},
+    "Last sent %@" : {
+      "comment" : "%@ is a time such as “4 min. ago” or “just now”\n%@ is how long ago, such as: 4 min. ago"
     },
-    "Last outcome" : {
-
+    "Last submitted" : {},
+    "Last sync" : {},
+    "Last sync %@" : {
+      "comment" : "%@ is how long ago, such as: 4 min. ago"
     },
-    "Last received" : {
-
+    "Last upload took" : {},
+    "Late Apple Watch Data" : {},
+    "Latest" : {
+      "comment" : "Label over how long ago the newest reading was\nThe newest blood pressure reading"
     },
-    "Last reconciliation" : {
-
+    "Layout" : {},
+    "lb" : {
+      "comment" : "Unit after a number: pounds"
     },
-    "Last submitted" : {
-
-    },
-    "Last upload took" : {
-
-    },
-    "Late Apple Watch Data" : {
-
-    },
-    "Layout" : {
-
-    },
-    "Learn more" : {
-
-    },
+    "Learn more" : {},
     "Leave" : {
-
+      "comment" : "Button: stops sharing with a business for good"
     },
-    "Leave %@?" : {
-
+    "Leave %@?" : {},
+    "Leave It Out" : {},
+    "Lifetime" : {
+      "comment" : "Name of the plan that is paid once"
     },
-    "Leave It Out" : {
-
+    "Lifetime Pro" : {
+      "comment" : "Status of the plan that is paid once"
     },
-    "Link" : {
-
+    "Limited Health history" : {
+      "comment" : "Health is Apple's app"
     },
-    "Loading request…" : {
-
-    },
+    "Link" : {},
+    "Loading request…" : {},
     "LOCKED" : {
-
+      "comment" : "Badge, short: skipped, because the iPhone was locked"
     },
     "Log" : {
-
+      "comment" : "Noun: the list of what the app did. One of two short segments"
     },
-    "Low Power" : {
-
+    "Longest gap" : {
+      "comment" : "Label over the longest time between two readings"
+    },
+    "Low Power" : {},
+    "Lowest" : {
+      "comment" : "Label over the lowest value"
+    },
+    "m" : {
+      "comment" : "Unit after a number: meters"
+    },
+    "Makes the export larger." : {},
+    "male" : {
+      "comment" : "Biological sex"
     },
     "Male" : {
-
+      "comment" : "Biological sex"
     },
-    "Manage Account" : {
-
+    "Manage Account" : {},
+    "Manage Apple Subscriptions" : {},
+    "Manage or cancel your subscription through your Apple Account." : {},
+    "Managed by %@" : {
+      "comment" : "%@ is the name of a person or organization"
     },
-    "Manage Apple Subscriptions" : {
-
+    "Manual" : {
+      "comment" : "Why the app worked: the person started a sync"
     },
-    "Match Raw Samples" : {
-
+    "Match Raw Samples" : {},
+    "mcg" : {
+      "comment" : "Unit after a number: micrograms"
     },
-    "Measure" : {
-
+    "Measure" : {},
+    "Measures how fast this iPhone reads every type you turned on. Nothing is sent, and your syncing doesn’t change." : {},
+    "Median" : {
+      "comment" : "Label over the median value"
     },
-    "Measures how fast this iPhone reads every type you turned on. Nothing is sent, and your syncing doesn’t change." : {
-
+    "Median between background wakes" : {},
+    "Merged batch limit" : {
+      "comment" : "A setting: the most readings in one upload that holds several types"
     },
-    "Median between background wakes" : {
-
+    "Message" : {},
+    "MET" : {
+      "comment" : "Unit after a number: metabolic equivalent of task"
     },
-    "Minimum level" : {
-
+    "mg" : {
+      "comment" : "Unit after a number: milligrams"
     },
-    "More options" : {
-
+    "mg/dL" : {
+      "comment" : "Unit after a number: milligrams per deciliter"
     },
-    "More Options…" : {
-
+    "mi" : {
+      "comment" : "Unit after a number: miles"
+    },
+    "min" : {
+      "comment" : "Unit after a number: minutes\nUnit: minutes, short"
+    },
+    "Minimum level" : {},
+    "Minimum, average and maximum of each" : {},
+    "mL" : {
+      "comment" : "Unit after a number: milliliters"
+    },
+    "mL/kg·min" : {
+      "comment" : "Unit after a number: milliliters per kilogram per minute"
+    },
+    "mmHg" : {
+      "comment" : "Unit after a number: millimeters of mercury"
+    },
+    "mmHg, systolic over diastolic" : {
+      "comment" : "The unit, then the order of the two numbers in 118/76"
+    },
+    "Monthly" : {
+      "comment" : "Name of the plan paid by the month"
+    },
+    "Monthly latest" : {
+      "comment" : "Title of a chart of the last value in each month"
+    },
+    "More options" : {},
+    "More Options…" : {},
+    "Most common feelings" : {},
+    "Most Recent" : {
+      "comment" : "A sort order: the newest data first"
+    },
+    "Move" : {
+      "comment" : "An activity ring, as Apple calls it in the Activity app"
+    },
+    "mph" : {
+      "comment" : "Unit after a number: miles per hour"
+    },
+    "ms" : {
+      "comment" : "Unit after a number: milliseconds"
     },
     "Name" : {
-
+      "comment" : "A person's name\nA sort order: by name"
     },
-    "Name (optional)" : {
-
-    },
-    "Name or email" : {
-
+    "Name (optional)" : {},
+    "Name or email" : {},
+    "Needs a server update" : {
+      "comment" : "What is wrong with a server"
     },
     "Needs attention" : {
       "comment" : "Status of a connection"
     },
-    "Network error: %@" : {
-      "comment" : "Then the reason, as iOS gives it."
-    },
     "Neutral" : {
-
+      "comment" : "One of Apple Health's seven steps for State of Mind"
     },
-    "New Export" : {
-
+    "Never" : {
+      "comment" : "Under “Last sync”"
     },
-    "New in last upload" : {
-
+    "New data in Health" : {},
+    "New Export" : {},
+    "New in last upload" : {},
+    "New readings sync as Apple Health records them. Nothing to remember, nothing to export." : {},
+    "Newest" : {
+      "comment" : "Label over a date"
     },
-    "Newest on the server" : {
-
+    "Newest on the server" : {},
+    "Night" : {},
+    "No" : {},
+    "No active Pro purchase was found for this Apple Account." : {},
+    "No camera is available on this device. Go back and paste the link instead." : {},
+    "no data" : {
+      "comment" : "After a date: nothing was recorded then"
     },
-    "Night" : {
-
+    "No data" : {},
+    "No data is coming through" : {},
+    "No data or no access" : {
+      "comment" : "Why a kind of data was not sent"
     },
-    "No data" : {
-
+    "No data selection changes" : {},
+    "No device" : {
+      "comment" : "Readings without a device name"
     },
-    "No data selection changes" : {
-
-    },
-    "No Health Data" : {
-
-    },
+    "No Health Data" : {},
     "No longer accepted" : {
       "comment" : "Status of a connection: the server takes no more data from this iPhone"
     },
-    "No past connections" : {
-
+    "No name given" : {
+      "comment" : "In place of a person’s name"
     },
-    "No raw samples are sent. Tap Edit to choose types." : {
-
+    "No past connections" : {},
+    "No raw samples are sent. Tap Edit to choose types." : {},
+    "No raw samples selected. Tap Edit to choose types." : {},
+    "No Result" : {
+      "comment" : "ECG result: none was given"
     },
-    "No raw samples selected. Tap Edit to choose types." : {
-
+    "No Thanks" : {
+      "comment" : "Button"
     },
+    "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account. Copies they download are theirs to keep or delete." : {},
     "No values" : {
-
+      "comment" : "In place of a chart"
     },
-    "No wakes recorded yet." : {
-
-    },
+    "No wakes recorded yet." : {},
     "None" : {
-
+      "comment" : "In place of a date or a value there is none of\nNo State of Mind entries in the shown period\nNo blood pressure readings in the shown period\nNo nights in the shown period\nNo value for this activity ring on this day\nNo workout time in this week"
     },
-    "None in the past year" : {
-
-    },
-    "Not a valid UUID." : {
-
-    },
+    "None in the past year" : {},
+    "Not a valid UUID." : {},
+    "Not analyzed" : {},
     "Not approved yet" : {
       "comment" : "Status of a connection: the business has to approve the person"
+    },
+    "Not available on this iPhone" : {},
+    "Not connected" : {
+      "comment" : "In place of a server's address\nIn place of a server's name"
     },
     "Not enabled on this iPhone" : {
       "comment" : "Status of a connection"
     },
-    "Not exported" : {
-
+    "Not exported" : {},
+    "Not in a CSV export" : {
+      "comment" : "Card title: what the CSV files leave out"
     },
-    "Not in the file" : {
-
-    },
+    "Not in the file" : {},
     "Not Now" : {
-
+      "comment" : "Button"
     },
-    "Not sent" : {
-
-    },
+    "Not sent" : {},
     "Not set" : {
-
+      "comment" : "In place of a name, email address, date of birth or sex\nNo biological sex chosen"
+    },
+    "Not specified, by PulsHealth" : {
+      "comment" : "After “Kept for”: for how long, and by whom"
     },
     "not synced" : {
-
+      "comment" : "Status of a type, after a dot or alone"
     },
-    "Not Yet" : {
-
+    "Not synced yet" : {
+      "comment" : "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”"
     },
-    "Nothing has arrived yet" : {
-
+    "Not Yet" : {},
+    "Nothing has arrived yet" : {},
+    "Nothing here yet" : {},
+    "Nothing in the past year" : {},
+    "Nothing in this window." : {
+      "comment" : "In place of a chart. This window: the time the chart covers"
     },
-    "Nothing is sent until you choose your data and tap Apply." : {
-
-    },
-    "Nothing is uploaded until you review and apply on Connections." : {
-
-    },
-    "Nothing more is sent." : {
-
-    },
+    "Nothing is sent until you choose your data and tap Apply." : {},
+    "Nothing is uploaded until you review and apply on Connections." : {},
+    "Nothing more is sent." : {},
     "Nothing more is sent. Ask %@ to delete what it already has." : {
-
+      "comment" : "%@ is the name of a business"
     },
-    "Nothing selected yet" : {
-
+    "Nothing more is sent. PulsHealth deletes each reading %lld days after it arrived." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing more is sent. PulsHealth deletes each reading %lld days after it arrived."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing more is sent. PulsHealth deletes each reading %lld days after it arrived."
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Nothing this iPhone can send." : {
-
+    "Nothing more is sent. What you already sent stays with PulsHealth until you request its deletion." : {},
+    "Nothing selected yet" : {},
+    "Nothing sent yet" : {},
+    "Nothing since %@. Open %@ to catch up." : {
+      "comment" : "Notification: a date such as “March 3”, then the name of this app",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing since %1$@. Open %2$@ to catch up."
+          }
+        }
+      }
+    },
+    "Nothing this iPhone can send." : {},
+    "Nothing was changed. Try again." : {},
+    "Nothing was sent: PulsHealth found no data for these dates. If you expected some, check its access in the Settings app, under Privacy & Security → Health." : {},
+    "Nothing was sent." : {},
+    "Nothing was sent. %@." : {
+      "comment" : "%@ is the reason, a sentence without its period"
+    },
+    "Nothing yet" : {
+      "comment" : "Up to when values were sent: none were"
     },
     "Notifications are off for %@." : {
-
+      "comment" : "%@ is the name of this app"
     },
-    "Nutrition" : {
-      "comment" : "Group of health data types"
+    "Observer" : {
+      "comment" : "What woke the app: Apple Health had new data"
+    },
+    "Observer delay" : {
+      "comment" : "A setting: how long the app waits after Health reports new data"
+    },
+    "of %@ %@" : {
+      "comment" : "Follows the day's value in large type: 340 of 500 kcal. The goal, then its unit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "of %lld days" : {
+      "comment" : "Follows a number in large type: 21 of 30 days",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Off" : {
-
+      "comment" : "A setting is switched off\nLarge tables are not split\nThe person does not share this item\nThis aggregate is switched off\nWhere an aggregate stands. Also shown in the middle of a line, after “Default · ”: turned off"
     },
-    "OK" : {
-
+    "OK" : {},
+    "Oldest" : {
+      "comment" : "Label over a date"
     },
-    "Oldest on the server" : {
-
-    },
+    "Oldest on the server" : {},
     "On" : {
-
+      "comment" : "A setting is switched on\nThis aggregate is switched on"
     },
+    "Once" : {
+      "comment" : "How often data is sent"
+    },
+    "Once, nothing after that" : {
+      "comment" : "How often data is sent"
+    },
+    "One file with every detail." : {},
+    "One record per line, for large exports." : {},
     "One time" : {
-
+      "comment" : "How often: one copy, nothing after it\nThe data is shared once"
     },
-    "One-time copy" : {
-
+    "one value a day" : {
+      "comment" : "How much is asked for, after a list of data types and a comma"
+    },
+    "One-time copy" : {},
+    "One-time purchase. All current and future PulsHealth app features are included. PulsHealth server, hosting and other services are separate. If you previously subscribed, manage that subscription in your Apple Account to stop its renewal." : {},
+    "Ongoing" : {
+      "comment" : "The data is shared again and again"
     },
     "Only from %@" : {
-
+      "comment" : "Below a kind of data that starts later than asked for. %@ is a date."
+    },
+    "Only the server’s owner can ask" : {
+      "comment" : "Why this server can’t be asked to take someone’s data"
     },
     "Open" : {
-
+      "comment" : "Button: opens the pasted link"
     },
-    "Open Export" : {
-
+    "Open %@ to catch up." : {
+      "comment" : "Notification. %@ is the name of this app"
     },
-    "Open Health Settings" : {
-
+    "Open %@ to check Health access." : {
+      "comment" : "Notification. %@ is the name of this app"
     },
+    "Open %@ to send it." : {
+      "comment" : "Notification: to send your data. %@ is the name of this app"
+    },
+    "Open Export" : {},
+    "Open Health Settings" : {},
     "Open iPhone Settings" : {
-
+      "comment" : "Button"
     },
-    "Open Settings" : {
-
+    "Open Settings" : {},
+    "Open the Settings app" : {
+      "comment" : "A step; the iPhone’s Settings app"
     },
     "Open this with PulsHealth: https://apps.apple.com/app/id6757657354" : {
-
+      "comment" : "Sent to someone else together with a link. Keep the address as it is."
     },
-    "Open Your Connection" : {
-
-    },
-    "Optional" : {
-
-    },
-    "Optional. Your gift continues without a purchase. Buying starts paid access immediately; the gift does not delay subscription billing." : {
-
-    },
+    "Open Your Connection" : {},
+    "Optional" : {},
+    "Optional. Your gift continues without a purchase. Buying starts paid access immediately; the gift does not delay subscription billing." : {},
     "Options" : {
-
+      "comment" : "Title of a sheet"
     },
-    "Options…" : {
-
+    "Options…" : {},
+    "other" : {
+      "comment" : "Biological sex"
     },
     "Other" : {
-      "comment" : "Group of health data types that fit nowhere else"
+      "comment" : "Biological sex"
     },
-    "Overview" : {
-
+    "Other data" : {
+      "comment" : "In place of the name of a kind of health data"
     },
+    "Overview" : {},
     "Page %lld of %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Page %1$lld of %2$lld"
           }
         }
       }
     },
-    "Paste a link" : {
-
-    },
-    "Paste It Instead" : {
-
-    },
-    "Paste Pairing Code" : {
-
-    },
-    "Pause" : {
-
-    },
-    "Pause Sharing" : {
-
-    },
-    "Paused" : {
-      "comment" : "Status of a connection"
-    },
-    "Paused by plan" : {
-      "comment" : "Status of a connection: the free plan's limits stopped it"
-    },
-    "Pay once, yours for life" : {
-
-    },
-    "Pending means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {
-
-    },
-    "Performance" : {
-
-    },
-    "Plan" : {
-
-    },
-    "Pleasant" : {
-
-    },
-    "Pleasantness" : {
-
-    },
-    "Point the camera at a PulsHealth QR code." : {
-
-    },
-    "Preview · Last %@" : {
-
-    },
-    "Privacy" : {
-
-    },
-    "Privacy details" : {
-
-    },
-    "Privacy Policy" : {
-
-    },
-    "Pro access is verified. Check your Apple Account for renewal details." : {
-
-    },
-    "Pro in this test build" : {
-
-    },
-    "Pro includes all current and future PulsHealth app features. PulsHealth server, hosting and other services are separate. Apple Health permissions determine what data you can read." : {
-
-    },
-    "Pro purchases are currently unavailable. You can keep using Free." : {
-
-    },
-    "Profile" : {
-
-    },
-    "PulsHealth" : {
-
-    },
-    "PulsHealth %@" : {
-
-    },
-    "PulsHealth account" : {
-
-    },
-    "PulsHealth left the foreground during this export. If the iPhone locked, Health data became unreadable from that moment, which is the usual cause of the failures above. Keep the app open and export again." : {
-
-    },
-    "PulsHealth Pro" : {
-
-    },
-    "PulsHealth request" : {
-
-    },
-    "PulsHealth request QR code" : {
-
-    },
-    "PulsHealth server" : {
-
-    },
-    "PulsHealth’s privacy policy" : {
-
-    },
-    "Quick choices" : {
-
-    },
-    "Range" : {
-
-    },
-    "Raw Samples" : {
-
-    },
-    "Readable type names" : {
-
-    },
-    "Reading from HealthKit…" : {
-
-    },
-    "Readings" : {
-
-    },
-    "Ready for your first sync?" : {
-
-    },
-    "Ready to share" : {
-
-    },
-    "Ready to use" : {
-
-    },
-    "Receipt" : {
-
-    },
-    "Recent wakes" : {
-
-    },
-    "Recipient" : {
-
-    },
-    "Recompute" : {
-
-    },
-    "Recompute this aggregate?" : {
-
-    },
-    "Reconcile with Server" : {
-
-    },
-    "Reconciling…" : {
-
-    },
-    "Record IDs" : {
-
-    },
-    "Redeem Code" : {
-
-    },
-    "Reload Account" : {
-
-    },
-    "Remind me if it stops" : {
-
-    },
-    "Remind me when data stops" : {
-
-    },
-    "Reminder" : {
-
-    },
-    "Reminders" : {
-
-    },
-    "Remove" : {
-
-    },
-    "Remove Aggregate" : {
-
-    },
-    "Remove all selected data types and aggregates from this export?" : {
-
-    },
-    "Remove Connection" : {
-
-    },
-    "Remove connection?" : {
-
-    },
-    "Remove from This iPhone" : {
-
-    },
-    "Remove from This List" : {
-
-    },
-    "Remove from this list?" : {
-
-    },
-    "Remove raw samples" : {
-
-    },
-    "Remove the Aggregates you added too?" : {
-
-    },
-    "Remove this connection from your iPhone?" : {
-
-    },
-    "Remove: %@" : {
-
-    },
-    "Removing…" : {
-
-    },
-    "Repeat every week" : {
-
-    },
-    "Request" : {
-
-    },
-    "Request Could Not Be Opened" : {
-
-    },
-    "Request data" : {
-
-    },
-    "Request Deletion" : {
-
-    },
-    "Request deletion of shared data" : {
-
-    },
-    "Request pending" : {
-
-    },
-    "Required" : {
-
-    },
-    "Respiratory" : {
-      "comment" : "Group of health data types: breathing"
-    },
-    "Restore" : {
-
-    },
-    "Restore Purchases" : {
-
-    },
-    "Results%@" : {
-
-    },
-    "Resume" : {
-
-    },
-    "Resume from Now" : {
-
-    },
-    "Review" : {
-
-    },
-    "Review Changes" : {
-
-    },
-    "Ring" : {
-
-    },
-    "Route" : {
-
-    },
-    "Rows" : {
-
-    },
-    "Rows on the server" : {
-
-    },
-    "Run Throughput Benchmark" : {
-
-    },
-    "Same as Sync" : {
-
-    },
-    "Same as Synced" : {
-
-    },
-    "Sample metadata" : {
-
-    },
-    "Samples" : {
-
-    },
-    "Samples via wakes" : {
-
-    },
-    "Save" : {
-
-    },
-    "Save & Apply" : {
-
-    },
-    "Save %lld%%" : {
-
-    },
-    "Save a copy" : {
-
-    },
-    "Scan a code" : {
-
-    },
-    "Scan Code" : {
-
-    },
-    "Scan Pairing Code" : {
-
-    },
-    "Scheduled" : {
-      "comment" : "Status of a connection: it starts later"
-    },
-    "Search data types" : {
-
-    },
-    "See Pro" : {
-
-    },
-    "See PulsHealth Pro" : {
-
-    },
-    "Select a type to explore its readings and trends." : {
-
-    },
-    "Send Again" : {
-
-    },
-    "Send all %@ data again from the start date? Days already on your server are updated." : {
-
-    },
-    "Send all %@ data again from the start date? Your server skips what it already has." : {
-
-    },
-    "Send available data" : {
-
-    },
-    "Send Everything Again" : {
-
-    },
-    "Send everything again?" : {
-
-    },
-    "Send History Now" : {
-
-    },
-    "Send It Too" : {
-
-    },
-    "Send Now" : {
-
-    },
-    "Send what was recorded while paused?" : {
-
-    },
-    "Send your history now?" : {
-
-    },
-    "Sending a long history can take a while. It goes fastest with PulsHealth open and your iPhone unlocked and plugged in. If it stops, it continues where it left off." : {
-
-    },
-    "Sending your copy" : {
-
-    },
-    "Sending…" : {
-
-    },
-    "Sends %lld data types from %@ onward." : {
+    "Past %lld days" : {
+      "comment" : "The time an analysis covers",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Sends %1$lld data types from %2$@ onward."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Past %lld days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Past %lld days"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Sends every synced type again from the start date. Your server skips what it already has." : {
-
+    "Past year" : {
+      "comment" : "The time an analysis covers"
     },
+    "Paste a link" : {},
+    "Paste It Instead" : {},
+    "Paste Pairing Code" : {},
+    "Pause" : {
+      "comment" : "Button: stop syncing for now\nButton: stops sending for now"
+    },
+    "Pause Sharing" : {},
+    "Paused" : {
+      "comment" : "Automatic sync of this type is paused\nStatus of a connection"
+    },
+    "Paused by %@" : {
+      "comment" : "%@ is the name of a business"
+    },
+    "Paused by iOS. Open Connections to continue." : {},
+    "Paused by plan" : {
+      "comment" : "Status of a connection: the free plan's limits stopped it"
+    },
+    "Paused until %@" : {
+      "comment" : "A time, or a weekday and a time"
+    },
+    "Pay once, yours for life" : {},
+    "Pay once, yours forever" : {},
+    "Pending means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {},
+    "per min" : {
+      "comment" : "Unit after a number: times per minute, such as breaths"
+    },
+    "Performance" : {},
+    "Personal" : {
+      "comment" : "Small label above a server's name: it is the person's own"
+    },
+    "Plan" : {},
+    "Pleasant" : {
+      "comment" : "One of Apple Health's seven steps for State of Mind"
+    },
+    "Pleasantness" : {},
+    "Point the camera at a PulsHealth QR code." : {},
+    "Preparing sync" : {
+      "comment" : "Status"
+    },
+    "Preview · Last 6 Months" : {
+      "comment" : "Above a chart"
+    },
+    "Preview · Last 7 Days" : {
+      "comment" : "Above a chart"
+    },
+    "Preview · Last 30 Days" : {
+      "comment" : "Above a chart"
+    },
+    "Preview · Last Year" : {
+      "comment" : "Above a chart"
+    },
+    "Privacy" : {
+      "comment" : "Link to the privacy policy"
+    },
+    "Privacy details" : {},
+    "Privacy Policy" : {},
+    "Pro · Billing grace" : {
+      "comment" : "Status: a payment failed, and Apple keeps the plan going while it tries again"
+    },
+    "Pro · Renewal off" : {
+      "comment" : "Status of the plan"
+    },
+    "Pro access is verified. Check your Apple Account for renewal details." : {},
+    "Pro in this test build" : {},
+    "Pro includes all current and future PulsHealth app features. PulsHealth server, hosting and other services are separate. Apple Health permissions determine what data you can read." : {},
+    "Pro includes older Apple Health data in one-time exports and Data Requests." : {},
+    "Pro includes older Apple Health data in the copy you send." : {},
+    "Pro is active" : {},
+    "Pro purchase options could not be loaded. Check your connection and try again." : {},
+    "Pro purchases are currently unavailable. You can keep using Free." : {},
+    "Pro remains available during Apple’s billing grace period. Review your payment details in the App Store." : {},
+    "Pro removes the app’s 30-day history limit for automatic sync." : {},
+    "Profile" : {},
+    "PulsHealth" : {},
+    "PulsHealth account" : {},
+    "PulsHealth didn’t send a pairing code. Connect again and tap Connect this iPhone." : {},
+    "PulsHealth does not have Health access for this type yet. Analyze it to ask, or allow it under Settings → Privacy & Security → Health." : {
+      "comment" : "Analyze is the button on the same page. The path is in the iPhone's Settings"
+    },
+    "PulsHealth is temporarily unavailable. Try again shortly." : {},
+    "PulsHealth keeps each reading for %lld days after it arrives. Copies they download are theirs to keep or delete." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "PulsHealth keeps each reading for %lld days after it arrives. Copies they download are theirs to keep or delete."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "PulsHealth keeps each reading for %lld days after it arrives. Copies they download are theirs to keep or delete."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PulsHealth left the foreground during this export. If the iPhone locked, Health data became unreadable from that moment, which is the usual cause of the failures above. Keep the app open and export again." : {},
+    "PulsHealth Managed Server" : {},
+    "PulsHealth Pro" : {},
+    "PulsHealth Pro has been restored." : {},
+    "PulsHealth Pro is active." : {},
+    "PulsHealth request" : {},
+    "PulsHealth request QR code" : {},
+    "PulsHealth returned an unexpected account response. Try again." : {},
+    "PulsHealth returned an unexpected response. Try again." : {},
+    "PulsHealth server" : {
+      "comment" : "The server PulsHealth runs, as opposed to one of the person's own"
+    },
+    "PulsHealth started before this iPhone was unlocked and couldn’t read its settings, so none are shown and nothing can be saved. Nothing is lost: close PulsHealth from the app switcher and open it again." : {},
+    "PulsHealth stores what you send, and %@ can download it." : {
+      "comment" : "%@ is a person or a group"
+    },
+    "PulsHealth stores what you send, and %@ can download it. You can stop at any time." : {
+      "comment" : "%@ is a person or a group"
+    },
+    "PulsHealth stores what you send, and whoever made this request can download it." : {},
+    "PulsHealth stores what you send, and whoever made this request can download it. You can stop at any time." : {},
+    "PulsHealth took too long to respond. Try again." : {},
+    "PulsHealth’s privacy policy" : {},
+    "Purchase pending approval. Pro will unlock when Apple confirms it." : {},
+    "Purchase received. Restore purchases if access has not appeared yet." : {},
+    "Purchases could not be restored. Please try again." : {},
+    "Quick choices" : {},
+    "Range" : {
+      "comment" : "Title over the lowest, median and highest value"
+    },
+    "Raw samples" : {},
+    "Raw Samples" : {
+      "comment" : "Every single reading, as opposed to aggregates\nHeading: single recorded measurements"
+    },
+    "Read the consent form" : {
+      "comment" : "Button"
+    },
+    "Readable type names" : {},
+    "Reading from HealthKit…" : {},
+    "Readings" : {
+      "comment" : "A segment to pick: how many readings each value has\nLabel over a number"
+    },
+    "Readings a day" : {
+      "comment" : "Label over the average number of readings per day"
+    },
+    "Readings over time: %lld readings across %lld days" : {
+      "comment" : "For VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Readings over time: %arg readings across %2$lld days"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Readings over time: %arg readings across %2$lld days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Readings per day" : {},
+    "Readings per week" : {},
+    "Readings sent" : {
+      "comment" : "Label over a number"
+    },
+    "Ready for your first sync" : {},
+    "Ready for your first sync?" : {},
+    "Ready to share" : {},
+    "Ready to use" : {},
+    "Receipt" : {},
+    "Recent recordings" : {
+      "comment" : "Card title: ECG recordings\nTitle of a list of ECGs"
+    },
+    "Recent wakes" : {},
+    "Recent workouts" : {},
+    "Recipient" : {},
+    "Recompute" : {},
+    "Recompute this aggregate?" : {},
+    "Reconcile with Server" : {},
+    "Reconciling…" : {},
+    "Record IDs" : {},
+    "Records processed" : {
+      "comment" : "Label of a number"
+    },
+    "Redeem Code" : {},
+    "Refresh" : {
+      "comment" : "What woke the app: a short background refresh by iOS. Noun"
+    },
+    "Reload Account" : {},
+    "REM" : {
+      "comment" : "A sleep stage, as Apple Health calls it"
+    },
+    "Remind Me" : {
+      "comment" : "Button"
+    },
+    "Remind me if it stops" : {},
+    "Remind me when data stops" : {},
+    "Remind you sooner next time?" : {},
+    "Reminder" : {
+      "comment" : "Followed by when it comes"
+    },
+    "Reminders" : {},
+    "Remove" : {},
+    "Remove Aggregate" : {},
+    "Remove all selected data types and aggregates from this export?" : {},
+    "Remove Connection" : {},
+    "Remove connection?" : {},
+    "Remove from This iPhone" : {},
+    "Remove from This List" : {},
+    "Remove from this list?" : {},
+    "Remove raw samples" : {},
+    "Remove the Aggregates you added too?" : {},
+    "Remove this connection from your iPhone?" : {},
+    "Remove: %@" : {},
+    "Removing…" : {},
+    "Renewal details are currently unavailable. Check your Apple Account to manage this subscription." : {},
+    "Renews" : {
+      "comment" : "Label before a date"
+    },
+    "Repeat every week" : {},
+    "Report a problem" : {},
+    "Request" : {
+      "comment" : "Noun: someone asks for data"
+    },
+    "Request Could Not Be Opened" : {},
+    "Request data" : {
+      "comment" : "Button: ask someone else for their health data"
+    },
+    "Request Deletion" : {},
+    "Request deletion of shared data" : {},
+    "Request for health data" : {
+      "comment" : "Title of a request whose author gave no name"
+    },
+    "Request from %@" : {
+      "comment" : "%@ is a person or a group"
+    },
+    "Request pending" : {},
+    "Required" : {},
+    "Restore" : {},
+    "Restore Purchases" : {},
+    "Results" : {},
+    "Results — total %@" : {
+      "comment" : "Section title with the time the measurement took"
+    },
+    "Results from Apple’s ECG app" : {},
+    "Resume" : {
+      "comment" : "Button: go on syncing after a pause\nButton: goes on sending after a pause"
+    },
+    "Resume from Now" : {},
+    "Return to the link" : {},
+    "Return to your Data Request" : {},
+    "Return to your export" : {},
+    "Return to your sync settings" : {},
+    "Review" : {},
+    "Review and apply before syncing starts" : {},
+    "Review Changes" : {},
+    "Review connection" : {
+      "comment" : "Page title: check a new connection before its first sync"
+    },
+    "Review who’s asking and what they need, then share once or on an ongoing basis." : {},
+    "Review your types and history, then tap Apply to start." : {
+      "comment" : "Apply is a button"
+    },
+    "Ring" : {},
+    "Rings" : {
+      "comment" : "Card title: the activity rings"
+    },
+    "Route" : {},
+    "Rows" : {},
+    "Rows on the server" : {},
+    "Rows written" : {
+      "comment" : "Label of a number"
+    },
+    "Run Throughput Benchmark" : {},
+    "Running" : {
+      "comment" : "Outcome of background work: not finished yet"
+    },
+    "Same as Sync" : {},
+    "Same as Synced" : {},
+    "Same history as Sync" : {
+      "comment" : "The aggregate starts at the date set for all synced data"
+    },
+    "Sample metadata" : {},
+    "Samples" : {},
+    "Samples sent" : {
+      "comment" : "Label above a number. Sample: one recorded measurement."
+    },
+    "Samples via wakes" : {},
+    "Save" : {},
+    "Save & Apply" : {},
+    "Save %@" : {
+      "comment" : "Badge on the yearly plan, short. %@ is a percentage: Save 40%"
+    },
+    "Save a copy" : {},
+    "Save any of it to CSV, JSON or JSONL files." : {},
+    "Save changes" : {},
+    "Scan a code" : {},
+    "Scan Code" : {},
+    "Scan Pairing Code" : {},
+    "Scheduled" : {
+      "comment" : "Status of a connection: it starts later"
+    },
+    "Scheduled to collect from %@. iOS controls background delivery." : {
+      "comment" : "%@ is a date and time"
+    },
+    "Search data types" : {},
+    "See Pro" : {},
+    "See PulsHealth Pro" : {},
+    "See what Apple Health holds, how much, and where it came from." : {},
+    "Select a type to explore its readings and trends." : {},
+    "Send Again" : {},
+    "Send all %@ data again from the start date? Days already on your server are updated." : {},
+    "Send all %@ data again from the start date? Your server skips what it already has." : {},
+    "Send available data" : {},
+    "Send Everything Again" : {},
+    "Send everything again?" : {},
+    "Send History Now" : {},
+    "Send It Too" : {},
+    "Send Now" : {},
+    "Send older history." : {},
+    "Send what was recorded while paused?" : {},
+    "Send What’s There" : {
+      "comment" : "Button: sends the file although something is missing from it"
+    },
+    "Send your history now?" : {},
+    "Sending a long history can take a while. It goes fastest with PulsHealth open and your iPhone unlocked and plugged in. If it stops, it continues where it left off." : {},
+    "Sending your copy" : {},
+    "Sending your file" : {},
+    "Sending your history" : {
+      "comment" : "Status. History: the health data recorded so far"
+    },
+    "Sending. Keep %@ open." : {
+      "comment" : "%@ is the name of this app"
+    },
+    "Sending…" : {},
+    "Sends %lld data types from %@ onward." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sends %1$lld data types from %2$@ onward."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sends %1$lld data types from %2$@ onward."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sends every synced type again from the start date. Your server skips what it already has." : {},
     "Sent" : {
       "comment" : "Status of a connection: one copy was sent and nothing follows"
     },
     "Sent %@" : {
-
+      "comment" : "One copy of the data was sent. %@ is a date and time."
     },
-    "Sent %@ records so far" : {
-
+    "Sent %lld records so far" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld records so far"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld records so far"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Sent in part %@" : {
-
+      "comment" : "Only part of the copy was sent. %@ is a date and time."
     },
-    "Sent through" : {
-
-    },
-    "Sent to" : {
-
-    },
-    "Sent, and finished" : {
-
-    },
-    "Sent, with something missing" : {
-
+    "Sent through" : {},
+    "Sent to" : {},
+    "Sent, and finished" : {},
+    "Sent, with something missing" : {},
+    "Sent. Data you haven’t allowed in Apple Health isn’t included." : {},
+    "serious" : {
+      "comment" : "How warm the iPhone is: hot"
     },
     "Server" : {
-
+      "comment" : "Name of a connection that has no address yet"
     },
-    "Server numbers unavailable: %@" : {
-
+    "Server credentials updated" : {},
+    "Server numbers unavailable: %@" : {},
+    "Server sign-in updated" : {},
+    "Server URL" : {},
+    "Settings" : {},
+    "Settings not loaded" : {},
+    "Settings unavailable" : {},
+    "Share a copy of your data?" : {},
+    "Share File" : {
+      "comment" : "Button"
     },
-    "Server returned %@: %@" : {
-      "comment" : "An error. First an HTTP status code such as 500, then the server’s own words.",
+    "Share from This iPhone Instead" : {},
+    "Share Link" : {},
+    "Share older history." : {},
+    "Share or Save to Files" : {},
+    "Share QR Code" : {},
+    "Share with someone" : {},
+    "Share your data with %@?" : {
+      "comment" : "%@ is the name of a business"
+    },
+    "Share your data with this group?" : {},
+    "Share your data with this study?" : {},
+    "Share your data?" : {},
+    "Shared connections couldn’t be loaded. Try again." : {},
+    "Shared with" : {
+      "comment" : "Small label above a name: the data is shared with that business or person"
+    },
+    "Sharing continues until they confirm the deletion." : {},
+    "Sharing could not be restored. Unlock the iPhone and reopen the app; existing state has been preserved." : {},
+    "Sharing isn’t available on this server yet." : {},
+    "Sharing state is unavailable." : {},
+    "Sharing state is unreadable. Unlock this iPhone and reopen PulsHealth." : {},
+    "Sharing unavailable" : {},
+    "Show %lld Types Without Data" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Server returned %1$@: %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show %lld Types Without Data"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show %lld Types Without Data"
+                }
+              }
+            }
           }
         }
       }
-    },
-    "Server URL" : {
-
-    },
-    "Server URL or auth token not configured" : {
-
-    },
-    "Settings" : {
-
-    },
-    "Share from This iPhone Instead" : {
-
-    },
-    "Share Link" : {
-
-    },
-    "Share or Save to Files" : {
-
-    },
-    "Share QR Code" : {
-
-    },
-    "Share with someone" : {
-
-    },
-    "Sharing continues until they confirm the deletion." : {
-
-    },
-    "Sharing unavailable" : {
-
-    },
-    "Show %lld Types Without Data" : {
-
     },
     "Show All %lld" : {
-
-    },
-    "Show All Types" : {
-
-    },
-    "Show Developer tools in Settings." : {
-
-    },
-    "Show It in Connections Again" : {
-
-    },
-    "Show Less" : {
-
-    },
-    "Show More" : {
-
-    },
-    "Shows this category's types" : {
-
-    },
-    "Sign in" : {
-
-    },
-    "Sign In" : {
-
-    },
-    "Sign in to your\nPulsHealth account" : {
-
-    },
-    "Sign in, then tap Connect this iPhone." : {
-
-    },
-    "Sign Out" : {
-
-    },
-    "Signed in" : {
-
-    },
-    "Signed In" : {
-
-    },
-    "Signing in…" : {
-
-    },
-    "Size" : {
-
-    },
-    "Sleep" : {
-      "comment" : "Group of health data types"
-    },
-    "Sleep stages over %@" : {
-
-    },
-    "Some of your data could not be read. What is missing is listed below." : {
-
-    },
-    "Sort By" : {
-
-    },
-    "Source" : {
-
-    },
-    "Source and device details" : {
-
-    },
-    "Split large tables" : {
-
-    },
-    "Stage" : {
-
-    },
-    "Start" : {
-
-    },
-    "Start a new export?" : {
-
-    },
-    "Start Benchmark" : {
-
-    },
-    "Starts from" : {
-
-    },
-    "Status" : {
-
-    },
-    "Stop" : {
-
-    },
-    "Submission error" : {
-
-    },
-    "Subscribe for %@ per %@" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Subscribe for %1$@ per %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show All %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show All %lld"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Suggested" : {
-
+    "Show All Types" : {},
+    "Show Developer tools in Settings." : {},
+    "Show It in Connections Again" : {},
+    "Show Less" : {},
+    "Show More" : {},
+    "Show the introduction" : {
+      "comment" : "Button: shows the first-run pages again"
     },
-    "Symptoms" : {
-      "comment" : "Group of health data types"
+    "Shows this category's types" : {},
+    "Sign in" : {},
+    "Sign In" : {},
+    "Sign in from Settings → Profile first." : {},
+    "Sign in from Settings → Profile, then review this invitation again." : {},
+    "Sign In to Continue" : {},
+    "Sign in to load sharing." : {},
+    "Sign in to your\nPulsHealth account" : {
+      "comment" : "Title on two lines; \\n is the line break"
     },
+    "Sign in with your PulsHealth account." : {},
+    "Sign in, then tap Connect this iPhone." : {},
+    "Sign Out" : {},
+    "Sign-in could not be verified. Try again." : {},
+    "Sign-in did not finish. Try again." : {},
+    "Sign-in didn’t finish: %@" : {
+      "comment" : "%@ is the reason, a sentence from iOS"
+    },
+    "Signed in" : {},
+    "Signed In" : {},
+    "Signing in…" : {},
+    "Since" : {
+      "comment" : "Label over the month of the first reading"
+    },
+    "Sinus Rhythm" : {
+      "comment" : "ECG result, in the words of Apple's ECG app"
+    },
+    "Size" : {},
+    "Skippedlocked" : {
+      "comment" : "Outcome of background work: skipped, because the iPhone was locked"
+    },
+    "Sleep stages over 30 days" : {},
+    "Sleep stages over a year" : {},
+    "Slightly pleasant" : {
+      "comment" : "One of Apple Health's seven steps for State of Mind"
+    },
+    "Slightly unpleasant" : {
+      "comment" : "One of Apple Health's seven steps for State of Mind"
+    },
+    "Some data" : {
+      "comment" : "In place of the name of a kind of health data"
+    },
+    "Some data could not be sent. Try again when connected." : {},
+    "Some data hasn’t arrived since %@. Open %@ to see why." : {
+      "comment" : "Notification: a date such as “March 3”, then the name of this app",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some data hasn’t arrived since %1$@. Open %2$@ to see why."
+          }
+        }
+      }
+    },
+    "Some of your data could not be read. What is missing is listed below." : {},
+    "Some Pro purchase options are currently unavailable. You can keep using PulsHealth Free and try again later." : {},
+    "Some types you turned on still need your permission." : {},
+    "Something went wrong." : {},
+    "Sort By" : {},
+    "Source" : {},
+    "Source and device details" : {},
+    "Source code" : {},
+    "Split large tables" : {},
+    "Stage" : {},
+    "Stand" : {
+      "comment" : "An activity ring, as Apple calls it in the Activity app"
+    },
+    "Start" : {},
+    "Start a new export?" : {},
+    "Start Benchmark" : {},
+    "Starting" : {
+      "comment" : "Progress of an analysis\nStatus: the history is about to be sent"
+    },
+    "Starts %@, the earliest iOS lets PulsHealth read." : {
+      "comment" : "Below a kind of data. %@ is a date."
+    },
+    "Starts a new file after this many rows. Every file repeats the header." : {},
+    "Starts from" : {
+      "comment" : "Followed by the date of the oldest data that is sent"
+    },
+    "Status" : {},
+    "Stop" : {
+      "comment" : "Button: stops the sending"
+    },
+    "Stopped" : {
+      "comment" : "Status of a connection: the person stopped taking part"
+    },
+    "Stopped on this iPhone. Open Connections when you’re online to tell the server." : {},
+    "Stopped on this iPhone. Updating the server…" : {},
+    "Stopped." : {
+      "comment" : "A sentence of its own: the person stopped the sending"
+    },
+    "Stopped. The file may already have arrived." : {},
+    "Submission error" : {},
+    "Subscribe for %@ per month" : {},
+    "Subscribe for %@ per year" : {},
+    "Suggested" : {},
     "Sync" : {
-
+      "comment" : "How often: data keeps coming"
     },
-    "Sync data from" : {
-
-    },
+    "Sync automatically to your own server or PulsHealth’s." : {},
+    "Sync changes ready" : {},
+    "Sync data from" : {},
+    "Sync every data type" : {},
     "Sync Now" : {
-
+      "comment" : "Button"
     },
-    "Sync Now tries again right away. Changing the server settings also lifts the pause." : {
-
+    "Sync Now retries" : {
+      "comment" : "Sync Now is a button: tapping it tries again"
     },
-    "Sync settings" : {
-
+    "Sync Now tries again right away. Changing the server settings also lifts the pause." : {},
+    "Sync paused" : {
+      "comment" : "Status"
     },
+    "Sync settings" : {},
+    "Sync unlimited types." : {},
     "Synced" : {
       "comment" : "Status of a connection: everything was sent"
     },
+    "synced %@" : {
+      "comment" : "After a dot. %@ is how long ago, such as: 4 min. ago"
+    },
+    "Synced %@" : {
+      "comment" : "%@ is how long ago, such as: 4 min. ago"
+    },
     "Syncing" : {
-      "comment" : "Status of a connection"
+      "comment" : "Status of a connection\nStatus of a type"
     },
-    "Syncing to this server will stop. Local credentials and sync progress will be removed. Data already on the server stays there." : {
-
+    "Syncing to this server will stop. Local credentials and sync progress will be removed. Data already on the server stays there." : {},
+    "Systolic" : {},
+    "Tap %@" : {
+      "comment" : "A step; %@ is the name of this app"
     },
-    "Systolic" : {
-
+    "Tap Privacy & Security, then Health" : {
+      "comment" : "A step; use the names in the iPhone’s Settings app"
     },
-    "Technical details" : {
-
+    "Technical details" : {},
+    "Tell %@ who you are" : {},
+    "Terms" : {},
+    "Terms of Use" : {},
+    "Test Connection" : {},
+    "Testing Connection…" : {},
+    "Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required." : {},
+    "Thanks for being an early PulsHealth user. No subscription required, and no automatic charge." : {},
+    "That is not a pairing code. Copy the line starting with puls://pair from your server's pairing block (make pairing), then paste again." : {
+      "comment" : "puls://pair and make pairing are typed exactly like that. The pairing block is what the server prints."
     },
-    "Tell %@ who you are" : {
-
-    },
-    "Terms" : {
-
-    },
-    "Terms of Use" : {
-
-    },
-    "Test Connection" : {
-
-    },
-    "Testing Connection…" : {
-
-    },
-    "Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required." : {
-
-    },
-    "Thanks for being an early PulsHealth user. No subscription required, and no automatic charge." : {
-
-    },
-    "The copy stays on the server. Ask whoever sent you the link to delete it." : {
-
-    },
-    "The data you shared was deleted. Ask about copies they downloaded." : {
-
-    },
-    "The longest sleep of each day. Naps are left out." : {
-
-    },
-    "The page you signed in to sent a pairing code for %@, which is not the PulsHealth server. It is filled in below as your own server. Tap Continue only if you trust that server." : {
-
-    },
-    "The PulsHealth server is full right now. Create an account to join the waitlist, and we’ll email you when there is room." : {
-
-    },
-    "They choose" : {
-
-    },
-    "They see this next to your data. You don’t need an account." : {
-
-    },
-    "This aggregate is off." : {
-
-    },
-    "This one is deleted from your iPhone. Copies you saved or sent are kept." : {
-
-    },
-    "This server does not support this app version (server protocol %@, app protocol %@)" : {
-      "comment" : "Both placeholders are version numbers, such as 2, 3 and 1.",
+    "The app and device behind each reading." : {},
+    "The connection could not be saved. Wait for any sync or connection request to finish, then try again." : {},
+    "The copy stays on the server. Ask whoever sent you the link to delete it." : {},
+    "The data you shared was deleted. Ask about copies they downloaded." : {},
+    "The first sync brings over your past data, then it keeps up from there." : {},
+    "The Free plan sends up to %lld types. Switch some off, or see Pro." : {
+      "comment" : "Types of health data. Free and Pro are names of plans.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "This server does not support this app version (server protocol %1$@, app protocol %2$@)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The Free plan sends up to %lld types. Switch some off, or see Pro."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The Free plan sends up to %lld types. Switch some off, or see Pro."
+                }
+              }
+            }
           }
         }
       }
     },
-    "This server does not support this app version (server protocol none, app protocol %@)" : {
-      "comment" : "The server named no protocol version. The placeholder is a version number."
+    "The Free plan sends up to %lld types. This needs %lld more." : {
+      "comment" : "Both numbers count types of health data. Free is the name of a plan.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types. This needs %2$lld more."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types. This needs %2$lld more."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
+    "The link didn’t arrive. Try again." : {},
+    "The longest sleep of each day. Naps are left out." : {},
+    "The page you signed in to sent a pairing code for %@, which is not the PulsHealth server. It is filled in below as your own server. Tap Continue only if you trust that server." : {},
+    "The pairing code from your PulsHealth account can’t be used. Sign in again and tap Connect this iPhone for a new one." : {},
+    "The PulsHealth server can’t take %@." : {
+      "comment" : "%@ is a kind of health data"
+    },
+    "The PulsHealth server is full right now. Create an account to join the waitlist, and we’ll email you when there is room." : {},
+    "The PulsHealth server takes one value an hour, day, week or month. Change %@ in Aggregates." : {
+      "comment" : "%@ is a kind of health data. Aggregates is the name of a page."
+    },
+    "The PulsHealth server takes up to 30 types at a time." : {},
+    "The purchase could not be completed. Please try again." : {},
+    "The returned connection is not a PulsHealth server." : {},
+    "The scan stopped early, so these numbers are too low." : {},
+    "The server and user ID changed (%@). It becomes a connection of its own, with its own history. What you have now stays as it is." : {
+      "comment" : "%@ says what it was and what it is now"
+    },
+    "The server changed (%@). It becomes a connection of its own, with its own history. What you have now stays as it is." : {
+      "comment" : "%@ says what it was and what it is now"
+    },
+    "The server confirmed it has your file." : {},
+    "The server connection could not be prepared. Sign in again." : {},
+    "The server connection did not match your PulsHealth account. Try signing in again." : {},
+    "The server connection is changing. Wait for it to finish, then test again." : {},
+    "The server did not return a sharing credential." : {},
+    "The server no longer accepts this link. Ask whoever sent it for a new one." : {},
+    "The server rejected the token" : {
+      "comment" : "Token: the server's access key"
+    },
+    "The server stopped answering." : {},
+    "The sign-in sheet couldn’t open. Try again." : {},
+    "The user ID changed (%@). It becomes a connection of its own, with its own history. What you have now stays as it is." : {
+      "comment" : "%@ says what it was and what it is now"
+    },
+    "These have no spreadsheet shape, so CSV leaves them out. Export as JSON or JSONL to include them." : {},
+    "They choose" : {
+      "comment" : "Where the file is sent: the other person decides"
+    },
+    "They see a code for you. Your name, email and the names of your apps and devices are not sent to them." : {},
+    "They see this next to your data. You don’t need an account." : {},
+    "This aggregate is being computed right now. Wait for it to finish, then recompute." : {
+      "comment" : "Aggregate: a computed value such as a daily total"
+    },
+    "This aggregate is off." : {},
+    "This asks for more than the last 30 days, which needs PulsHealth Pro." : {},
+    "This connection needs a server address. To stop sending to it, remove the connection." : {},
+    "This device cannot scan QR codes. Go back and paste the link instead." : {},
+    "This invitation has expired or was closed. Ask for a new link." : {},
+    "This invitation is not valid." : {},
+    "This iPhone isn’t connected yet. Sign in and tap Connect this iPhone to return to PulsHealth." : {},
+    "This isn’t a PulsHealth code. PulsHealth can open invitations, setup links, one-time links, pairing codes and data requests." : {},
+    "This one is deleted from your iPhone. Copies you saved or sent are kept." : {},
+    "This request includes data unavailable on this iOS version." : {},
+    "This request includes history outside your plan. Upgrade to Pro before joining." : {},
+    "This request is unavailable." : {},
+    "This request link is not valid." : {},
+    "This request needs more than %lld types. Choose fewer optional types or upgrade to Pro before joining." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This request needs more than %lld types. Choose fewer optional types or upgrade to Pro before joining."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This request needs more than %lld types. Choose fewer optional types or upgrade to Pro before joining."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This request’s sharing period has ended." : {},
+    "This request’s sync state is unreadable. Unlock the iPhone and reopen the app." : {},
     "This starts a new aggregate. The %@ already sent stays on your server." : {
-
+      "comment" : "An aggregate’s name as it is on its row, such as Daily total; put it in quotation marks if grammar asks."
     },
+    "This starts a new aggregate. The values already sent stays on your server." : {},
+    "This stopped because PulsHealth was in the background. Try again and keep it open." : {},
+    "This week" : {},
     "Through" : {
-
+      "comment" : "Before a date, the last day, which is included"
+    },
+    "through %@" : {
+      "comment" : "After “1,200 samples scanned · ”: the date the scan has reached"
+    },
+    "Through %@" : {
+      "comment" : "An aggregate was sent up to and including this date."
     },
     "Time" : {
-
+      "comment" : "A segment to pick: how long each value lasted"
     },
-    "Time left" : {
-
+    "Time left" : {},
+    "Time per week" : {
+      "comment" : "Card title: workout time\nTitle of a chart of workouts"
     },
-    "Time recorded by two devices at once is counted twice." : {
-
-    },
-    "Time taken" : {
-
-    },
+    "Time recorded by two devices at once is counted twice." : {},
+    "Time taken" : {},
     "To" : {
-
+      "comment" : "For VoiceOver: where a range in a chart ends"
     },
-    "To check, open Settings → Privacy & Security → Health → PulsHealth." : {
-
+    "To check, open Settings → Privacy & Security → Health → PulsHealth." : {},
+    "To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth." : {},
+    "To sync all of it, open Settings → Privacy & Security → Health → PulsHealth and give each type Full Access. PulsHealth then syncs the earlier history by itself." : {},
+    "Today" : {
+      "comment" : "The only day, or the first day of a range such as “Today to Mar 21, 2027”"
     },
-    "To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth." : {
-
-    },
-    "To sync all of it, open Settings → Privacy & Security → Health → PulsHealth and give each type Full Access. PulsHealth then syncs the earlier history by itself." : {
-
-    },
-    "Token" : {
-
-    },
+    "Token" : {},
     "Try Again" : {
-
+      "comment" : "Button"
     },
-    "Try the rest again" : {
-
+    "Try the rest again" : {},
+    "Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours." : {},
+    "Turn it back on" : {},
+    "Turn On" : {},
+    "Turn on %@" : {
+      "comment" : "A step; %@ is one or more items, such as “Sleep and Steps”"
     },
-    "Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours." : {
-
-    },
-    "Turn it back on" : {
-
-    },
-    "Turn On" : {
-
+    "Turn On Reminders" : {
+      "comment" : "Button"
     },
     "Turn the camera on for %@ in Settings → Privacy & Security → Camera, or go back and paste the link instead." : {
-
+      "comment" : "%@ is the app's name. The path is through Apple's Settings app, as it is named there."
     },
-    "Type" : {
-
-    },
+    "Type" : {},
     "Types: %lld" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Types: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Types: %lld"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Unapplied changes" : {
-
+    "Unapplied changes" : {},
+    "Undo" : {},
+    "Undo Aggregate Changes" : {},
+    "Undo raw sample changes for %@" : {},
+    "unknown" : {
+      "comment" : "How warm the iPhone is"
     },
-    "Undo" : {
-
-    },
-    "Undo Aggregate Changes" : {
-
-    },
-    "Undo raw sample changes for %@" : {
-
+    "Unknown type" : {},
+    "Unlimited automatic-sync types" : {},
+    "Unlock your Health Data" : {},
+    "Unlock your iPhone to read Health data, then try again." : {},
+    "Unnamed value" : {
+      "comment" : "A recorded value that Health gives no name"
     },
     "Unpleasant" : {
-
+      "comment" : "One of Apple Health's seven steps for State of Mind"
     },
-    "Unzipped" : {
-
+    "Unzipped" : {},
+    "Up to date" : {
+      "comment" : "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”"
     },
-    "Update" : {
-
+    "Update" : {},
+    "Update Export Selection" : {},
+    "Update Sync Selection" : {},
+    "Uploaded" : {
+      "comment" : "Label above an amount of data, such as 12 MB"
     },
-    "Update Export Selection" : {
-
+    "Uploaded (gzip)" : {},
+    "Uploads" : {},
+    "Uploads received" : {},
+    "Use PulsHealth Server" : {},
+    "User ID" : {},
+    "User ID (UUID)" : {},
+    "Uses this server’s current history settings." : {},
+    "Usually every" : {
+      "comment" : "Label over the usual time between two readings, such as “5 min” or “2 days”"
     },
-    "Update Sync Selection" : {
-
-    },
-    "Uploaded (gzip)" : {
-
-    },
-    "Uploads" : {
-
-    },
-    "Uploads received" : {
-
-    },
-    "Use PulsHealth Server" : {
-
-    },
-    "User ID" : {
-
-    },
-    "User ID (UUID)" : {
-
-    },
-    "Uses this server’s current history settings." : {
-
-    },
-    "Validate Aggregate Functions" : {
-
-    },
+    "Validate Aggregate Functions" : {},
     "Value" : {
-
+      "comment" : "What an aggregate computes: total, average, …"
     },
-    "Values sent" : {
-
+    "Value %@" : {
+      "comment" : "A recorded value without a name: its number"
     },
-    "Verified" : {
-
+    "Value histogram, %lld bins from %@ to %@; most readings between %@ and %@" : {
+      "comment" : "For VoiceOver: the number of bars, the range they cover, and the range of the tallest one",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Value histogram, %1$lld bins from %2$@ to %3$@; most readings between %4$@ and %5$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Value histogram, %1$lld bins from %2$@ to %3$@; most readings between %4$@ and %5$@"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Verified business" : {
-
+    "Values" : {
+      "comment" : "Title over the values a type records, such as Asleep and In bed"
     },
-    "View Export in Progress" : {
-
+    "Values sent" : {},
+    "Verified" : {},
+    "Verified business" : {},
+    "Very pleasant" : {
+      "comment" : "One of Apple Health's seven steps for State of Mind"
     },
-    "View Gift" : {
-
+    "Very unpleasant" : {
+      "comment" : "One of Apple Health's seven steps for State of Mind"
     },
-    "View Options" : {
-
+    "View Export in Progress" : {},
+    "View Gift" : {},
+    "View Options" : {},
+    "View Pro" : {},
+    "W" : {
+      "comment" : "Unit after a number: watts"
     },
-    "View Pro" : {
-
+    "Wait" : {},
+    "Wait %@ min for late data" : {
+      "comment" : "Minutes a finished interval is held back, in case more readings arrive"
     },
-    "Vitals" : {
-      "comment" : "Group of health data types: vital signs"
-    },
-    "Wait" : {
-
-    },
+    "Wait for account sign-in or sign-out to finish, then try again." : {},
+    "Wait for the export or sync that is running to finish." : {},
     "waiting" : {
-
+      "comment" : "Status of a type, after a dot: it is sent once the server answers again"
     },
-    "Waiting for confirmation" : {
-
+    "Waiting for %@ to approve you" : {
+      "comment" : "%@ is the name of a business"
     },
-    "Wakes, last 7 days" : {
-
+    "Waiting for Apply" : {
+      "comment" : "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”. Apply is a button."
     },
-    "Wakes, last 24h" : {
-
+    "Waiting for confirmation" : {},
+    "Wakes, last 7 days" : {},
+    "Wakes, last 24h" : {},
+    "WARN" : {
+      "comment" : "Level of a log line, short: a warning"
     },
-    "Warnings" : {
-
+    "Warnings" : {},
+    "Week" : {},
+    "Week of %@" : {
+      "comment" : "The date the week starts on\nThe week that starts on this date: Week of Sep 28, 2026"
     },
-    "Week" : {
-
+    "Weekly average" : {},
+    "Weekly latest" : {
+      "comment" : "Title of a chart of the last value in each week"
     },
-    "What is already on your server stays." : {
-
-    },
-    "What it asks for" : {
-
-    },
-    "What the address needs" : {
-
-    },
-    "What they get" : {
-
-    },
-    "What they see" : {
-
-    },
-    "What was sent" : {
-
-    },
-    "What you agree to" : {
-
-    },
-    "What you agreed to" : {
-
-    },
+    "What is already on your server stays." : {},
+    "What it asks for" : {},
+    "What the address needs" : {},
+    "What they get" : {},
+    "What they see" : {},
+    "What was already sent stays on the server. Tap Continue to send the rest." : {},
+    "What was sent" : {},
+    "What you agree to" : {},
+    "What you agreed to" : {},
     "What you share" : {
-
+      "comment" : "Title of the page about one connection"
     },
-    "Where should your data go?" : {
-
+    "When you leave" : {
+      "comment" : "After “Ends”"
     },
-    "Window" : {
-
+    "Where should your data go?" : {},
+    "Wherever you choose" : {
+      "comment" : "After “Goes to”: where a file is sent"
     },
-    "Withdraw" : {
-
+    "Which Health data would you like to use?" : {},
+    "Why there is no data" : {},
+    "Window" : {},
+    "With heart rate and laps" : {
+      "comment" : "What the export adds to each workout"
     },
+    "With routes" : {
+      "comment" : "What the export adds to each workout"
+    },
+    "With routes, heart rate, and laps" : {
+      "comment" : "What the export adds to each workout"
+    },
+    "Withdraw" : {},
+    "Withdraw and resolve pending deletion requests before removing this connection." : {},
     "Withdraw from %@?" : {
-
+      "comment" : "Stop taking part. %@ is a person or a group."
+    },
+    "Withdraw from this request?" : {
+      "comment" : "Stop taking part"
     },
     "Withdrawn" : {
       "comment" : "Status of a connection: the person stopped taking part"
     },
     "Without %@, %@ is left out of your server’s daily metrics." : {
+      "comment" : "First an aggregate’s name as it is on its row, such as Daily total (in English: a daily total); put it in quotation marks if grammar asks. Then a type of health data, such as Steps.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Without %1$@, %2$@ is left out of your server’s daily metrics."
           }
         }
       }
     },
+    "Workout point limit" : {
+      "comment" : "A setting: the most route and heart rate points in one upload"
+    },
     "Workout route" : {
-
+      "comment" : "A setting"
     },
-    "Workout time per week over a year" : {
-
+    "workout routes" : {
+      "comment" : "Changes waiting for Apply, in a list such as: 2 raw types · workout routes"
     },
+    "Workout time per week over a year" : {},
     "Workouts" : {
       "comment" : "Group of health data types"
     },
-    "You asked for your data to be deleted. They have not confirmed yet." : {
-
+    "Workouts by activity" : {},
+    "Write a review" : {
+      "comment" : "Opens the App Store"
     },
-    "You can export once your history has been sent." : {
-
+    "Writes “Heart Rate” instead of HKQuantityTypeIdentifierHeartRate." : {
+      "comment" : "The file is written in English, so leave “Heart Rate” as it is"
     },
-    "You left" : {
-
+    "yd" : {
+      "comment" : "Unit after a number: yards"
     },
-    "Your code" : {
-
+    "Year" : {
+      "comment" : "The past year. Short: one of five buttons side by side"
     },
-    "Your gift ends automatically and returns to Free. There is no automatic charge." : {
-
+    "Yearly" : {
+      "comment" : "Name of the plan paid by the year"
     },
-    "Your history is being sent. Wait for it to finish." : {
-
+    "Yes" : {},
+    "Yesterday" : {},
+    "You already have a connection to this server as this user: %@." : {
+      "comment" : "%@ is the name of the connection"
     },
-    "Your plan" : {
-
+    "You asked for your data to be deleted. They have not confirmed yet." : {},
+    "You can export once your history has been sent." : {},
+    "You left" : {},
+    "You Stay in Control" : {},
+    "You’re already connected. Open this connection from Connections." : {},
+    "You’re offline. Reconnect and try again." : {},
+    "Your account could not be reached. Try again." : {},
+    "Your account was saved. Wait for the current sync to finish, then save again to update this iPhone’s sync profile." : {},
+    "Your age, for heart rate zones" : {},
+    "Your code" : {},
+    "Your complimentary access ends automatically. There is no automatic charge afterward." : {},
+    "Your complimentary Pro gift is active. No active Pro purchase was found for this Apple Account." : {},
+    "Your export selection is saved. Pro lets you include older Apple Health data." : {},
+    "Your file is ready" : {},
+    "Your file is ready, with something missing" : {},
+    "Your file wasn’t confirmed" : {},
+    "Your first reading" : {
+      "comment" : "After “Starts from”: everything there is"
     },
-    "Your PulsHealth account is ready. Tap %@ to continue." : {
-
+    "Your full selection is available." : {},
+    "Your gift ends automatically and returns to Free. There is no automatic charge." : {},
+    "Your Health data hosted for you, with no server to set up." : {},
+    "Your history is already being sent. It continues in the background." : {
+      "comment" : "History: the health data recorded so far"
     },
-    "Your request is ready" : {
-
+    "Your history is being sent. Wait for it to finish." : {},
+    "Your name" : {},
+    "Your Own Server" : {},
+    "Your plan" : {},
+    "Your profile" : {
+      "comment" : "In place of a name, until there is one"
     },
-    "Your selection is kept. Review it before exporting, sending or applying sync settings." : {
-
+    "Your PulsHealth account is ready. Tap Continue to continue." : {},
+    "Your PulsHealth account is ready. Tap Save changes to continue." : {},
+    "Your request is ready" : {},
+    "Your selection is kept. Review it before exporting, sending or applying sync settings." : {},
+    "Your server" : {},
+    "Your server needs a look" : {
+      "comment" : "Title of a notification"
     },
-    "Your server" : {
-
+    "Your server stopped getting data" : {
+      "comment" : "Title of a notification"
     },
-    "Zip into one file" : {
-
+    "Your session expired. Sign in again." : {},
+    "Your Whole History" : {},
+    "Zip into one file" : {},
+    "µS" : {
+      "comment" : "Unit after a number: microsiemens"
     }
   },
   "version" : "1.0"

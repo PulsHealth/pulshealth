@@ -1,440 +1,914 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "!" : {
-
+    "%@ can’t receive data right now" : {
+      "comment" : "%@ is the name of a business"
     },
-    "%@ %@" : {
+    "%@ gave it to you." : {},
+    "%@ h" : {
+      "comment" : "Hours, short"
+    },
+    "%@ isn’t getting your data" : {
+      "comment" : "Title of a notification; %@ is the name of a business"
+    },
+    "%@ min" : {
+      "comment" : "Minutes, short\nMinutes, short: how long a workout was"
+    },
+    "%@ ms" : {
+      "comment" : "Milliseconds, short"
+    },
+    "%@ needs a look" : {
+      "comment" : "Title of a notification; %@ is the name of a server"
+    },
+    "%@ needs the camera to read the code. The camera is used for nothing else and no images are saved." : {
+      "comment" : "%@ is the app's name"
+    },
+    "%@ New" : {
+      "comment" : "%@ is a dot; marks a message that was not read"
+    },
+    "%@ of %@" : {
+      "comment" : "An answer on a scale: “7 of 10”",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
           }
         }
       }
     },
-    "%@ gave it to you." : {
-
+    "%@ paused this" : {
+      "comment" : "%@ is the name of a business"
     },
-    "%@ needs the camera to read the code. The camera is used for nothing else and no images are saved." : {
-
-    },
-    "%@ New" : {
-
+    "%@ s" : {
+      "comment" : "Seconds, short"
     },
     "%@ stopped arriving" : {
-
+      "comment" : "%@ is one or more items, such as “Sleep and Steps”"
+    },
+    "%@ stopped getting data" : {
+      "comment" : "Title of a notification; %@ is the name of a server"
     },
     "%@ Verified" : {
-
+      "comment" : "%@ is a check mark; a business or study that PulsHealth checked"
     },
-    "%@’s server can’t take them right now. They go by themselves as soon as it can." : {
-
+    "%@ Verified business" : {
+      "comment" : "%@ is a check mark"
     },
-    "%@’s server isn’t taking data right now. Nothing is lost: %@ keeps trying." : {
+    "%@, last %lld days" : {
+      "comment" : "The name of a plan, and how far back it sends data",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, last %2$lld days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, last %2$lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, last sent %@" : {
+      "comment" : "The status, such as “Active”, and a time such as “4 min. ago” or “just now”",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "%1$@, last sent %2$@"
+          }
+        }
+      }
+    },
+    "%@, nothing sent yet" : {
+      "comment" : "%@ is the status, such as “Active”"
+    },
+    "%@’s privacy notice" : {
+      "comment" : "A link; %@ is the name of a business"
+    },
+    "%@’s server can’t take them right now. They go by themselves as soon as it can." : {
+      "comment" : "%@ is the name of a business; they and them: the answers"
+    },
+    "%@’s server isn’t taking data right now. Nothing is lost: %@ keeps trying." : {
+      "comment" : "The name of a business, then the name of this app",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@’s server isn’t taking data right now. Nothing is lost: %2$@ keeps trying."
           }
         }
       }
     },
-    "%lld" : {
-
+    "%lld connections stopped getting data" : {
+      "comment" : "Title of a notification",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld connection stopped getting data"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld connections stopped getting data"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld days" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "0" : {
-
+    "%lld of %lld types" : {
+      "comment" : "How many health data types of a category are switched on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$lld of %arg type"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$lld of %arg types"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions, due %@" : {
+      "comment" : "A survey, and the last day to answer it: a weekday or a date such as “March 3”",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld question, due %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld questions, due %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions, due today" : {
+      "comment" : "A survey, and the last day to answer it",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question, due today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions, due today"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld types" : {
+      "comment" : "Number of health data types",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld type"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld types"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "18 or older" : {
+      "comment" : "Age"
+    },
+    "A study isn’t getting your data" : {
+      "comment" : "Title of a notification"
     },
     "Active" : {
       "comment" : "Status of a connection"
     },
-    "Add Details" : {
-
-    },
+    "Add Details" : {},
     "After" : {
-
+      "comment" : "Followed by “7 days”: when a reminder comes"
+    },
+    "After %lld days without data" : {
+      "comment" : "When a reminder comes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "After %lld day without data"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "After %lld days without data"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "After 3 days without data, then every week until it’s back." : {
+      "comment" : "When reminders come"
     },
     "Age" : {
-
+      "comment" : "How old someone has to be"
     },
-    "Allow Camera Access" : {
-
-    },
-    "Allow Sound and Banners" : {
-
-    },
+    "Allow Camera Access" : {},
+    "Allow Sound and Banners" : {},
     "Answered" : {
-
+      "comment" : "Above surveys and requests"
     },
-    "Answered surveys" : {
-
+    "Answered surveys" : {},
+    "Answers to surveys go straight to %@’s server too. PulsHealth only learns that you answered." : {
+      "comment" : "%@ is the name of a business"
     },
-    "Back" : {
-
+    "Back" : {},
+    "bpm" : {
+      "comment" : "Unit after a number: heart beats per minute"
     },
-    "Camera Access" : {
-
-    },
-    "Camera Access Is Off" : {
-
-    },
-    "Can’t open this" : {
-
-    },
-    "Can’t open this invitation" : {
-
-    },
-    "Cancel" : {
-
-    },
-    "Change this answer" : {
-
-    },
+    "Camera Access" : {},
+    "Camera Access Is Off" : {},
+    "Can’t open this" : {},
+    "Can’t open this invitation" : {},
+    "Cancel" : {},
+    "Change this answer" : {},
     "Check Health access" : {
       "comment" : "Status of a connection, and the link that explains it. Health is Apple's app."
     },
-    "Choose as many as you like." : {
-
+    "Check now" : {
+      "comment" : "Button"
     },
-    "Collect data from others" : {
-
+    "Check your answers" : {},
+    "Check your internet and Health access." : {
+      "comment" : "Health is Apple’s app"
     },
+    "Choose as many as you like." : {},
+    "cm" : {
+      "comment" : "Unit after a number: centimeters"
+    },
+    "Collect data from others" : {},
     "Completed" : {
       "comment" : "Status of a connection"
     },
-    "Consent form" : {
-
-    },
+    "Consent form" : {},
     "Consent form, %@" : {
-
+      "comment" : "Subject of an email; %@ is the name of a study"
     },
     "Continue" : {
-
+      "comment" : "Button"
     },
-    "Discard" : {
-
+    "dB" : {
+      "comment" : "Unit after a number: decibels"
     },
-    "Discard your answers?" : {
-
-    },
-    "Done" : {
-
-    },
-    "Email" : {
-
-    },
+    "Discard" : {},
+    "Discard your answers?" : {},
+    "Done" : {},
+    "Email" : {},
     "Ended" : {
       "comment" : "Status of a connection"
     },
     "Ends" : {
-
+      "comment" : "Followed by the date the sharing ends"
     },
-    "Enter another code" : {
-
-    },
-    "Enter Another Code" : {
-
-    },
-    "Enter the code they gave you." : {
-
-    },
-    "Enter your code" : {
-
-    },
+    "Enter another code" : {},
+    "Enter Another Code" : {},
+    "Enter the code they gave you." : {},
+    "Enter your code" : {},
     "Ethics approval" : {
-
+      "comment" : "Followed by the number of a study’s approval"
     },
     "Finish setup" : {
       "comment" : "Status of a connection that is not set up yet"
     },
+    "fl oz" : {
+      "comment" : "Unit after a number: US fluid ounces"
+    },
+    "ft" : {
+      "comment" : "Unit after a number: feet"
+    },
+    "g" : {
+      "comment" : "Unit after a number: grams"
+    },
     "Goes to" : {
-
+      "comment" : "Followed by the server that receives the data"
     },
     "Goes to %@" : {
-
+      "comment" : "%@ is the address of the server that gets the data"
     },
-    "Health access" : {
-
+    "GPS maps" : {
+      "comment" : "What is sent of a workout's route"
     },
-    "Health access is probably off. Apple doesn’t let apps check." : {
-
+    "GPS routes" : {
+      "comment" : "Where a workout went"
     },
-    "How it works" : {
-
+    "Health access" : {},
+    "Health access is probably off." : {
+      "comment" : "Health is Apple’s app"
     },
-    "How often" : {
-
+    "Health access is probably off. Apple doesn’t let apps check." : {},
+    "How it works" : {},
+    "How often" : {},
+    "How to fix it" : {},
+    "I agree to take part" : {
+      "comment" : "Button"
     },
-    "How to fix it" : {
-
+    "in" : {
+      "comment" : "Unit after a number: inches"
     },
     "Inbox" : {
-
+      "comment" : "A tab: messages and surveys. Short."
     },
-    "Invitation" : {
-
+    "Invitation" : {},
+    "Invite code" : {},
+    "It’s arriving" : {
+      "comment" : "The data that had stopped"
     },
-    "Invite code" : {
-
+    "IU" : {
+      "comment" : "Unit after a number: international units, of insulin"
+    },
+    "just now" : {
+      "comment" : "A time, at the end of “Last sent just now”\nWhen something happened, on its own or after a label"
+    },
+    "kcal" : {
+      "comment" : "Unit after a number: kilocalories"
+    },
+    "Keep %@ open." : {
+      "comment" : "%@ is the name of this app"
+    },
+    "kg" : {
+      "comment" : "Unit after a number: kilograms"
+    },
+    "km" : {
+      "comment" : "Unit after a number: kilometers"
+    },
+    "km/h" : {
+      "comment" : "Unit after a number: kilometers per hour"
+    },
+    "Know when %@ sends you something, or stops getting your data." : {
+      "comment" : "%@ is the name of a business"
     },
     "Known to them as" : {
-
+      "comment" : "Followed by the name or code a business knows the person by"
+    },
+    "L" : {
+      "comment" : "Unit after a number: liters"
+    },
+    "L/min" : {
+      "comment" : "Unit after a number: liters per minute"
+    },
+    "Last night" : {
+      "comment" : "What a question is about: the sleep"
+    },
+    "Last sent %@" : {
+      "comment" : "%@ is a time such as “4 min. ago” or “just now”"
+    },
+    "Last workout on %@" : {
+      "comment" : "What a question is about: a weekday, or a date such as “Mar 3”"
+    },
+    "Last workout today" : {
+      "comment" : "What a question is about: when the last workout was"
+    },
+    "Last workout yesterday" : {
+      "comment" : "What a question is about: when the last workout was"
+    },
+    "lb" : {
+      "comment" : "Unit after a number: pounds"
     },
     "Leave" : {
-
+      "comment" : "Button: stops sharing with a business for good"
     },
-    "Leave %@?" : {
-
+    "Leave %@?" : {},
+    "Leave It Out" : {},
+    "Log anytime" : {},
+    "m" : {
+      "comment" : "Unit after a number: meters"
     },
-    "Leave It Out" : {
-
+    "mcg" : {
+      "comment" : "Unit after a number: micrograms"
     },
-    "Log anytime" : {
-
-    },
-    "Messages" : {
-
-    },
+    "Messages" : {},
     "Messages and surveys from %@ show up here." : {
-
+      "comment" : "%@ is the name of a business"
     },
-    "More" : {
-
+    "MET" : {
+      "comment" : "Unit after a number: metabolic equivalent of task"
     },
-    "Name" : {
-
+    "mg" : {
+      "comment" : "Unit after a number: milligrams"
     },
-    "Name or email" : {
-
+    "mg/dL" : {
+      "comment" : "Unit after a number: milligrams per deciliter"
     },
-    "Needs a code" : {
-
+    "mi" : {
+      "comment" : "Unit after a number: miles"
     },
+    "min" : {
+      "comment" : "Unit after a number: minutes"
+    },
+    "mL" : {
+      "comment" : "Unit after a number: milliliters"
+    },
+    "mL/kg·min" : {
+      "comment" : "Unit after a number: milliliters per kilogram per minute"
+    },
+    "mmHg" : {
+      "comment" : "Unit after a number: millimeters of mercury"
+    },
+    "More" : {},
+    "mph" : {
+      "comment" : "Unit after a number: miles per hour"
+    },
+    "ms" : {
+      "comment" : "Unit after a number: milliseconds"
+    },
+    "Name" : {},
+    "Name or email" : {},
+    "Needs a code" : {},
     "Needs attention" : {
       "comment" : "Status of a connection"
     },
-    "Next" : {
-
+    "Next" : {},
+    "No" : {
+      "comment" : "An answer to a question"
     },
+    "No camera is available on this device. Go back and paste the link instead." : {},
     "No longer accepted" : {
       "comment" : "Status of a connection: the server takes no more data from this iPhone"
     },
-    "No, Thanks" : {
-
+    "No Thanks" : {
+      "comment" : "Button"
     },
+    "No, Thanks" : {},
     "Not approved yet" : {
       "comment" : "Status of a connection: the business has to approve the person"
     },
+    "Not available on this iPhone" : {},
     "Not enabled on this iPhone" : {
       "comment" : "Status of a connection"
     },
     "Not Now" : {
-
+      "comment" : "Button"
     },
-    "Nothing has arrived yet" : {
-
+    "Nothing has arrived yet" : {},
+    "Nothing here yet" : {},
+    "Nothing is being sent" : {},
+    "Nothing is lost. It goes when their server is back." : {
+      "comment" : "It: the health data"
     },
-    "Nothing here yet" : {
-
+    "Nothing is sent until they approve you." : {
+      "comment" : "They: a business"
     },
-    "Nothing more is sent." : {
-
-    },
+    "Nothing more is sent." : {},
     "Nothing more is sent. Ask %@ to delete what it already has." : {
-
+      "comment" : "%@ is the name of a business"
     },
-    "Nothing this iPhone can send." : {
-
+    "Nothing sent yet" : {},
+    "Nothing since %@. Open %@ to catch up." : {
+      "comment" : "Notification: a date such as “March 3”, then the name of this app",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing since %1$@. Open %2$@ to catch up."
+          }
+        }
+      }
     },
+    "Nothing this iPhone can send." : {},
     "Notifications are off for %@." : {
-
+      "comment" : "%@ is the name of this app"
+    },
+    "Off" : {
+      "comment" : "The person does not share this item"
+    },
+    "on %@ at %@" : {
+      "comment" : "When a workout started, in “Running, on Sunday at 8:12 AM, 31 min”: a weekday or a date such as “Mar 3”, then a time",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "On %@ at %@" : {
+      "comment" : "What a question is about: a weekday or a date such as “Mar 3”, then a time",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "Once, nothing after that" : {
+      "comment" : "How often data is sent"
+    },
+    "Open %@ to catch up." : {
+      "comment" : "Notification. %@ is the name of this app"
+    },
+    "Open %@ to check Health access." : {
+      "comment" : "Notification. %@ is the name of this app"
+    },
+    "Open %@ to send it." : {
+      "comment" : "Notification: to send your data. %@ is the name of this app"
     },
     "Open iPhone Settings" : {
-
+      "comment" : "Button"
     },
-    "Open Settings" : {
-
+    "Open Settings" : {},
+    "Open the Settings app" : {
+      "comment" : "A step; the iPhone’s Settings app"
     },
-    "Open your invitation" : {
-
-    },
+    "Open your invitation" : {},
     "Or find yours" : {
-
+      "comment" : "Above a list of businesses and studies whose invitation can be opened"
     },
-    "Paste It Instead" : {
-
-    },
+    "Paste It Instead" : {},
     "Pause" : {
-
+      "comment" : "Button: stops sending for now"
     },
     "Paused" : {
       "comment" : "Status of a connection"
     },
+    "Paused by %@" : {
+      "comment" : "%@ is the name of a business"
+    },
     "Paused by plan" : {
       "comment" : "Status of a connection: the free plan's limits stopped it"
     },
-    "Point the camera at a PulsHealth QR code." : {
-
+    "per min" : {
+      "comment" : "Unit after a number: times per minute, such as breaths"
     },
-    "Privacy details" : {
-
-    },
-    "Privacy Policy" : {
-
-    },
-    "PulsHealth’s privacy policy" : {
-
-    },
-    "Question %lld of %lld" : {
+    "Point the camera at a PulsHealth QR code." : {},
+    "Privacy details" : {},
+    "Privacy Policy" : {},
+    "PulsHealth keeps the messages %@ writes to you, to deliver them. %@ can’t see whether you read them." : {
+      "comment" : "Both %@ are the name of the same business",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "PulsHealth keeps the messages %1$@ writes to you, to deliver them. %2$@ can’t see whether you read them."
+          }
+        }
+      }
+    },
+    "PulsHealth’s privacy policy" : {},
+    "Question %lld of %lld" : {
+      "comment" : "Spoken: which question of a survey is on screen",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Question %1$lld of %2$lld"
           }
         }
       }
     },
-    "Remind me if it stops" : {
-
+    "Read the consent form" : {
+      "comment" : "Button"
     },
-    "Remind me when data stops" : {
-
+    "Remind Me" : {
+      "comment" : "Button"
     },
+    "Remind me if it stops" : {},
+    "Remind me when data stops" : {},
+    "Remind you sooner next time?" : {},
     "Reminder" : {
-
+      "comment" : "Followed by when it comes"
     },
-    "Reminders" : {
-
-    },
-    "Remove from This List" : {
-
-    },
-    "Repeat every week" : {
-
-    },
+    "Reminders" : {},
+    "Remove from This List" : {},
+    "Repeat every week" : {},
     "Resume" : {
-
+      "comment" : "Button: goes on sending after a pause"
     },
-    "Save a copy" : {
-
-    },
-    "Scan Code" : {
-
-    },
-    "Scan QR Code" : {
-
-    },
+    "Save a copy" : {},
+    "Scan Code" : {},
+    "Scan QR Code" : {},
     "Scheduled" : {
       "comment" : "Status of a connection: it starts later"
     },
-    "Send" : {
-
+    "Send" : {},
+    "Send Answers" : {
+      "comment" : "Button"
     },
-    "Send It Too" : {
-
-    },
-    "Send what was recorded while paused?" : {
-
+    "Send It Too" : {},
+    "Send what was recorded while paused?" : {},
+    "Sending your data" : {},
+    "Sending. Keep %@ open." : {
+      "comment" : "%@ is the name of this app"
     },
     "Sent" : {
       "comment" : "Status of a connection: one copy was sent and nothing follows"
     },
     "Share" : {
-
+      "comment" : "Button: shares the health data that was asked for"
+    },
+    "Share more?" : {
+      "comment" : "A business asks for more health data"
+    },
+    "Share your %@ too?" : {
+      "comment" : "%@ is an item of health data, such as “sleep”"
+    },
+    "Share your data with %@?" : {
+      "comment" : "%@ is the name of a business"
     },
     "Sharing" : {
-
+      "comment" : "A tab: whether the data arrives. Short."
     },
     "Show" : {
-
+      "comment" : "Followed by the names of businesses, to choose which one is on screen"
     },
-    "Skip This Question" : {
-
+    "Skip This Question" : {},
+    "Skipped" : {
+      "comment" : "In place of an answer"
+    },
+    "Some data hasn’t arrived since %@. Open %@ to see why." : {
+      "comment" : "Notification: a date such as “March 3”, then the name of this app",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some data hasn’t arrived since %1$@. Open %2$@ to see why."
+          }
+        }
+      }
     },
     "Start" : {
-
+      "comment" : "Button: opens a survey"
     },
     "Starts from" : {
-
+      "comment" : "Followed by the date of the oldest data that is sent"
     },
-    "Surveys" : {
-
+    "Stay in touch" : {
+      "comment" : "Title of the question whether to turn on notifications"
     },
+    "Surveys" : {},
     "Synced" : {
       "comment" : "Status of a connection: everything was sent"
     },
     "Syncing" : {
       "comment" : "Status of a connection"
     },
-    "Tell %@ who you are" : {
-
+    "Tap %@" : {
+      "comment" : "A step; %@ is the name of this app"
     },
-    "They see this next to your data. You don’t need an account." : {
-
+    "Tap Privacy & Security, then Health" : {
+      "comment" : "A step; use the names in the iPhone’s Settings app"
     },
+    "Tell %@ who you are" : {},
+    "The night to %@" : {
+      "comment" : "What a question is about: the sleep that ended on this weekday"
+    },
+    "They see this next to your data. You don’t need an account." : {},
+    "This device cannot scan QR codes. Go back and paste the link instead." : {},
+    "This has ended" : {
+      "comment" : "Sharing data with a business"
+    },
+    "This isn’t an invitation." : {},
     "To do" : {
-
+      "comment" : "Above surveys and requests"
     },
-    "Try Again" : {
-
+    "today at %@" : {
+      "comment" : "When a workout started, in “Running, today at 8:12 AM, 31 min”"
     },
-    "Turn it back on" : {
-
+    "Today at %@" : {
+      "comment" : "What a question is about: when something was measured"
+    },
+    "Try Again" : {},
+    "Turn it back on" : {},
+    "Turn on %@" : {
+      "comment" : "A step; %@ is one or more items, such as “Sleep and Steps”"
     },
     "Turn On Notifications" : {
-
+      "comment" : "Button"
     },
     "Turn the camera on for %@ in Settings → Privacy & Security → Camera, or go back and paste the link instead." : {
-
+      "comment" : "%@ is the app's name. The path is through Apple's Settings app, as it is named there."
     },
-    "Use the code or link you were given." : {
-
+    "Update %@ to answer this." : {
+      "comment" : "%@ is the name of this app"
     },
-    "Verified" : {
-
+    "Use the code or link you were given." : {},
+    "Verified" : {},
+    "Verified business" : {},
+    "W" : {
+      "comment" : "Unit after a number: watts"
     },
-    "Verified business" : {
-
+    "Waiting for %@" : {
+      "comment" : "%@ is the name of a business that has to approve the person"
     },
-    "What it asks for" : {
-
+    "Waiting for %@ to approve you" : {
+      "comment" : "%@ is the name of a business"
     },
-    "What they get" : {
-
+    "What it asks for" : {},
+    "What they get" : {},
+    "What they would get" : {},
+    "What you share" : {
+      "comment" : "Title of the page about one connection"
     },
-    "What they would get" : {
-
+    "When you leave" : {
+      "comment" : "After “Ends”"
     },
     "Withdrawn" : {
       "comment" : "Status of a connection: the person stopped taking part"
     },
-    "You decide." : {
-
+    "Workout" : {
+      "comment" : "A workout of no particular kind"
     },
-    "You left" : {
-
+    "yd" : {
+      "comment" : "Unit after a number: yards"
     },
-    "Your answer" : {
-
+    "Yes" : {
+      "comment" : "An answer to a question"
     },
-    "Your answers are saved" : {
-
+    "yesterday at %@" : {
+      "comment" : "When a workout started, in “Running, yesterday at 8:12 AM, 31 min”"
     },
-    "Your answers were sent" : {
-
+    "Yesterday at %@" : {
+      "comment" : "What a question is about: when something was measured"
     },
-    "Your code" : {
-
+    "You can share up to %lld types here. Switch %lld off to continue." : {
+      "comment" : "Both numbers count types of health data",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "You can share up to %arg types here. Switch %2$lld off to continue."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "You can share up to %arg types here. Switch %2$lld off to continue."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Your plan" : {
-
+    "You can share up to %lld types with %@ now. Switch some off to go on." : {
+      "comment" : "Types of health data; %@ is the name of a business",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can share up to %1$lld types with %2$@ now. Switch some off to go on."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can share up to %1$lld types with %2$@ now. Switch some off to go on."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You decide." : {},
+    "You have a new message." : {
+      "comment" : "Notification"
+    },
+    "You have questions to answer." : {
+      "comment" : "Notification"
+    },
+    "You left" : {},
+    "You paused sharing" : {},
+    "You’re asked to share something more." : {
+      "comment" : "Notification: a business asks for more health data"
+    },
+    "Your answer" : {},
+    "Your answers are saved" : {},
+    "Your answers are still missing." : {
+      "comment" : "Notification: a survey was not answered yet"
+    },
+    "Your answers were sent" : {},
+    "Your code" : {},
+    "Your data is arriving" : {},
+    "Your data was sent" : {},
+    "Your first reading" : {
+      "comment" : "After “Starts from”: everything there is"
+    },
+    "Your plan" : {},
+    "Your server needs a look" : {
+      "comment" : "Title of a notification"
+    },
+    "Your server stopped getting data" : {
+      "comment" : "Title of a notification"
+    },
+    "Your study" : {
+      "comment" : "Title of a notification: a study the person takes part in"
+    },
+    "µS" : {
+      "comment" : "Unit after a number: microsiemens"
     }
   },
   "version" : "1.0"

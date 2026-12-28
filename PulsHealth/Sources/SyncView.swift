@@ -476,7 +476,7 @@ struct SyncView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(descriptor.localizedName)
                             ForEach(model.config.aggregates.filter { $0.enabled && $0.typeIdentifier == descriptor.identifier }) { aggregate in
-                                Text(aggregate.summaryLabel).font(.caption).foregroundStyle(.secondary)
+                                Text(aggregate.localizedSummaryLabel).font(.caption).foregroundStyle(.secondary)
                                 if let date = aggregate.startDate {
                                     Text("From \(date.formatted(date: .abbreviated, time: .omitted))", comment: "The date an aggregate starts on")
                                         .font(.caption).foregroundStyle(.secondary)

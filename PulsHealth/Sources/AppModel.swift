@@ -1247,7 +1247,7 @@ final class AppModel {
         let result = await target.testConnection(
             url: review.payload.serverURL, token: review.payload.token, userID: review.payload.userID, session: session)
         if let problem = SetupLinkReview.problem(for: result) {
-            await engine.eventLog.log(.warn, "Setup link for \(review.serverLabel) not applied: \(result.message)")
+            await engine.eventLog.log(.warn, "Setup link for \(review.serverLabel) not applied: \(result.logMessage)")
             return fail(problem)
         }
 

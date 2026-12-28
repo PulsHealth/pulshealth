@@ -39,8 +39,10 @@ def build(scheme, derived):
 
 def texts(derived, target):
     """The .stringsdata files of a target: Debug, one architecture."""
-    found = [path for path in derived.glob(f"Build/Intermediates.noindex/*.build/**/{target}*.build/**/*.stringsdata")
-             if target in {part.removesuffix(".build").removesuffix("-t") for part in path.parts}]
+    # <project>.build/<configuration>/<target>.build/…
+    intermediates = derived / "Build/Intermediates.noindex"
+    found = [path for path in intermediates.glob("*.build/*/*.build/**/*.stringsdata")
+             if path.relative_to(intermediates).parts[2].removesuffix(".build").removesuffix("-t") == target]
     if not found:
         sys.exit(f"No extracted texts for {target} under {derived}")
     return found

@@ -29,34 +29,38 @@ public enum ConnectionTestResult: Sendable, Equatable {
     }
 
     /// User-facing one-liner.
-    public var message: String {
+    public var message: String { String(localized: text) }
+    /// `message` in English, for the event log.
+    public var logMessage: String { text.english }
+
+    private var text: LocalizedStringResource {
         switch self {
         case .ok(let capabilities):
             let name = capabilities.displayName
             return name.isEmpty
-                ? String(localized: "Connected.", bundle: .module, comment: "Result of a connection test")
-                : String(localized: "Connected to \(name).", bundle: .module, comment: "Result of a connection test. The placeholder is the server’s name.")
+                ? LocalizedStringResource("Connected.", bundle: .package, comment: "Result of a connection test")
+                : LocalizedStringResource("Connected to \(name).", bundle: .package, comment: "Result of a connection test. The placeholder is the server’s name.")
         case .okNoCapabilities:
-            return String(localized: "Connected. This server does not offer statistics or a check for missing data.", bundle: .module)
+            return LocalizedStringResource("Connected. This server does not offer statistics or a check for missing data.", bundle: .package)
         case .tokenRejected:
-            return String(localized: "The server rejected the token.", bundle: .module)
+            return LocalizedStringResource("The server rejected the token.", bundle: .package)
         case .userMismatch(let userID):
-            return String(
-                localized: "The token is bound to a different user ID than this app's (\(userID)). Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile.",
-                bundle: .module, comment: "The placeholder is this app’s user ID.")
+            return LocalizedStringResource(
+                "The token is bound to a different user ID than this app's (\(userID)). Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile.",
+                bundle: .package, comment: "The placeholder is this app’s user ID.")
         case .unsupportedProtocol(let versions):
             guard !versions.isEmpty else {
-                return String(
-                    localized: "This server does not support this app version (it speaks protocol none; this app speaks \(String(PulsProtocol.version))).",
-                    bundle: .module, comment: "The server named no protocol version. The placeholder is a version number.")
+                return LocalizedStringResource(
+                    "This server does not support this app version (it speaks protocol none; this app speaks \(String(PulsProtocol.version))).",
+                    bundle: .package, comment: "The server named no protocol version. The placeholder is a version number.")
             }
-            return String(
-                localized: "This server does not support this app version (it speaks protocol \(versions.map(String.init).joined(separator: ", ")); this app speaks \(String(PulsProtocol.version))).",
-                bundle: .module, comment: "Both placeholders are version numbers, such as 2, 3 and 1.")
+            return LocalizedStringResource(
+                "This server does not support this app version (it speaks protocol \(versions.map(String.init).joined(separator: ", ")); this app speaks \(String(PulsProtocol.version))).",
+                bundle: .package, comment: "Both placeholders are version numbers, such as 2, 3 and 1.")
         case .unreachable(let detail):
-            return String(localized: "Could not reach the server: \(detail)", bundle: .module, comment: "Then a sentence that says why.")
+            return LocalizedStringResource("Could not reach the server: \(detail)", bundle: .package, comment: "Then a sentence that says why.")
         case .serverError(let status):
-            return String(localized: "The server returned HTTP \(String(status)).", bundle: .module, comment: "The placeholder is an HTTP status code such as 500.")
+            return LocalizedStringResource("The server returned HTTP \(String(status)).", bundle: .package, comment: "The placeholder is an HTTP status code such as 500.")
         }
     }
 }

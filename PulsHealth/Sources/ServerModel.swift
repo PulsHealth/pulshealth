@@ -923,7 +923,7 @@ final class ServerModel: Identifiable {
         }
         await engine.eventLog.log(
             .warn, type: aggregate?.typeIdentifier,
-            "Aggregate \(aggregate.map { $0.label.lowercasedFirst } ?? id.uuidString) reset — the next sync computes it from the start")
+            "Aggregate \(aggregate?.logLabel.lowercasedFirst ?? id.uuidString) reset — the next sync computes it from the start")
         await refresh()
     }
 

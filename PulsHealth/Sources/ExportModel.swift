@@ -343,15 +343,6 @@ extension Int {
     }
 }
 
-extension TimeInterval {
-    var logDuration: String {
-        if self < 1 { return String(format: "%.0f ms", self * 1000) }
-        if self < 90 { return String(format: "%.1f s", self) }
-        if self < 5_400 { return String(format: "%.0f min", self / 60) }
-        return String(format: "%.1f h", self / 3600)
-    }
-}
-
 /// One `beginBackgroundTask` assertion, ended exactly once whether the run
 /// finishes first or iOS calls time on it.
 @MainActor

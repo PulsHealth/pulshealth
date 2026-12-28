@@ -1,56 +1,2487 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Activity" : {
-      "comment" : "Group of health data types: steps, distance, energy"
+    "-%lld orphans" : {
+      "comment" : "Readings that were deleted on the server because Health no longer has them",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "-%lld orphans"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "-%lld orphans"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Body" : {
-      "comment" : "Group of health data types: weight, height"
+    "…and %lld more warnings" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "…and %lld more warnings"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "…and %lld more warnings"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Cycle Tracking" : {
-      "comment" : "Group of health data types: menstrual cycle"
+    "%@" : {
+      "shouldTranslate" : false
     },
-    "Heart" : {
-      "comment" : "Group of health data types"
+    "%@ (%@ read)" : {
+      "comment" : "A point in time, and how many of its readings were read: a number above 20000.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ read)"
+          }
+        }
+      }
+    },
+    "%@ (from %@; Health access is limited to recent history)" : {
+      "comment" : "The result of a comparison with the server, then the date it began at.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (from %2$@; Health access is limited to recent history)"
+          }
+        }
+      }
+    },
+    "%@ + %lld more" : {
+      "comment" : "The name of an aggregate, such as Daily average, and how many more there are.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ + %2$lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ + %2$lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ and %@" : {
+      "comment" : "Names of types of health data",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@"
+          }
+        }
+      }
+    },
+    "%@ and %lld more" : {
+      "comment" : "A list of points in time, and how many more there are.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ and %2$lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ and %2$lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ from Apple Watch" : {
+      "comment" : "The placeholder is an amount of data, such as: one total a day"
+    },
+    "%@ from iPhone" : {
+      "comment" : "The placeholder is an amount of data, such as: one total a day"
+    },
+    "%@ is not a quantity type" : {
+      "comment" : "The reason after: Not supported for this type: The placeholder is a technical name."
+    },
+    "%@ is not allowed for %@" : {
+      "comment" : "The reason after: Not supported for this type: Both placeholders are technical names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is not allowed for %2$@"
+          }
+        }
+      }
+    },
+    "%@ is responsible for your data and decides how it is used." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "%@ refused the connection (is it running on that port?)." : {
+      "comment" : "The placeholder is a server’s host name."
+    },
+    "%@ sent a response that is not HTTP." : {
+      "comment" : "The placeholder is a server’s host name."
+    },
+    "%@ wrote this request. PulsHealth hasn’t checked who they are." : {
+      "comment" : "The placeholder is the name of a person or a business."
+    },
+    "%@, %@ and %@" : {
+      "comment" : "Names of types of health data",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ and %3$@"
+          }
+        }
+      }
+    },
+    "%@, %@ and %lld more types" : {
+      "comment" : "Names of types of health data, and how many more there are",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$@ and %3$lld more types"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$@ and %3$lld more types"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, and %@" : {
+      "comment" : "Amounts of data, such as: every reading, and one total a day. The first placeholder can be a list with commas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, and %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@, %@" : {
+      "comment" : "Such as: 2/12 windows repaired: +5 samples, -3 orphans",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@/%lld windows repaired" : {
+      "comment" : "Such as 2/12: how many of how many windows. A window is a calendar month of readings that was compared with the server.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@/%2$lld windows repaired"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@/%2$lld windows repaired"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days" : {
+      "comment" : "How long one interval of an aggregate is",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld hours" : {
+      "comment" : "How long one interval of an aggregate is",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items in this link can’t be sent from this iPhone and are left out." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "One item in this link can’t be sent from this iPhone and is left out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items in this link can’t be sent from this iPhone and are left out."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "comment" : "How long one interval of an aggregate is",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld months" : {
+      "comment" : "How long one interval of an aggregate is",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld readings could not be converted" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings could not be converted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld readings could not be converted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld weeks" : {
+      "comment" : "How long one interval of an aggregate is",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld windows in sync" : {
+      "comment" : "A window is a calendar month of readings that was compared with the server.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld windows in sync"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld windows in sync"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld windows left alone: Health returned nothing where the server has %@ rows" : {
+      "comment" : "A window is a calendar month of readings. Health is Apple’s app. The second number counts readings on the server.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld window left alone: Health returned nothing where the server has %2$@ rows"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld windows left alone: Health returned nothing where the server has %2$@ rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+%lld samples" : {
+      "comment" : "Readings that were sent to the server again",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld samples"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld samples"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A link asked PulsHealth to send your health data to this server. Continue only if the link came from your own server." : {},
+    "A requested data type isn't available on this version of iOS." : {},
+    "A sync or reconciliation is already running for %@. Try again when it finishes." : {
+      "comment" : "The placeholder is a technical name of a type of health data."
+    },
+    "Activity ring days" : {
+      "comment" : "What an export holds, beside a number of rows: days with activity rings"
+    },
+    "Activity rings were not read to the end" : {
+      "comment" : "Reading them for an export stopped early"
+    },
+    "Add a short destination name." : {},
+    "Aggregate %@: %@" : {
+      "comment" : "What the aggregate computes, such as: Average · 1 hour, then why it could not. An aggregate is a total or an average of the readings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggregate %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Aggregate %@: not computed to the end" : {
+      "comment" : "What the aggregate computes, such as: Average · 1 hour. An aggregate is a total or an average of the readings."
+    },
+    "Aggregate buckets" : {
+      "comment" : "What an export holds, beside a number of rows: the intervals totals and averages were computed for"
+    },
+    "Aggregates cover finished hours, days, weeks or months, so today’s may be left out." : {},
+    "Aggregates include completed periods only. Today's aggregate may not be included; generate again after its period ends to include it." : {
+      "comment" : "An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "All CSV-supported records in one table. The dataset column distinguishes raw records from aggregates; unused cells are blank." : {
+      "comment" : "“dataset” is the name of a column in the file. An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "All Devices" : {
+      "comment" : "Whose readings count"
+    },
+    "All time" : {
+      "comment" : "How far back an export reaches"
+    },
+    "An aggregate isn't supported for the requested data type." : {
+      "comment" : "An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "An aggregate's period isn't supported." : {
+      "comment" : "An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "App Transport Security blocks plain http:// to %@. Use https://, or a local-network host." : {
+      "comment" : "App Transport Security is a part of iOS. The placeholder is a server’s host name."
+    },
+    "App Transport Security blocks plain http:// to the server. Use https://, or a local-network host." : {
+      "comment" : "App Transport Security is a part of iOS."
+    },
+    "Apple Health returned no data for the selected types in this time range. Try a longer range — or, if you expected data, Health access may be off for these types: iOS doesn't tell apps which. Check Settings → Privacy & Security → Health → PulsHealth." : {
+      "comment" : "The path leads through the iPhone’s Settings app."
+    },
+    "Apple Watch Only" : {
+      "comment" : "Whose readings count"
+    },
+    "Average" : {
+      "comment" : "What an aggregate computes from the readings of an interval"
+    },
+    "Average every %lld days" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Average every %lld hours" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Average every %lld minutes" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Average every %lld months" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Average every %lld weeks" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Average every minute" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval"
+    },
+    "By tapping Continue, you agree to share this with %@, which is responsible for your data." : {
+      "comment" : "Continue is the button below. The placeholder is the name of a business."
+    },
+    "By tapping Continue, you agree to share this with %@, who is responsible for your data." : {
+      "comment" : "Continue is the button below. The placeholder is the name of a person."
+    },
+    "By tapping Continue, you agree to share this with whoever made this request, who is responsible for your data." : {
+      "comment" : "Continue is the button below."
+    },
+    "By tapping Continue, you agree to share this with whoever runs this server, who is responsible for your data." : {
+      "comment" : "Continue is the button below."
+    },
+    "Can be hundreds of megabytes and take several minutes." : {
+      "comment" : "An export of all health data"
+    },
+    "Cancelled." : {
+      "comment" : "The reason after: Could not reach the server:"
+    },
+    "Check Export Options" : {
+      "comment" : "Title of a message about an export"
+    },
+    "Choose between 1 and 30 different data types." : {},
+    "Choose daily aggregates to make a daily summary." : {
+      "comment" : "An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "Choose dates from 1900 through today. Requests cannot collect future data." : {},
+    "Choose JSONL to include ECG or heartbeat series." : {
+      "comment" : "JSONL is a file format. ECG and heartbeat series are types of health data."
+    },
+    "Choose up to 5 health data types or upgrade to PulsHealth Pro to sync this selection." : {
+      "comment" : "PulsHealth Pro is the name of the subscription."
+    },
+    "Computing aggregates…" : {
+      "comment" : "What a running export is doing"
+    },
+    "Connected to %@." : {
+      "comment" : "Result of a connection test. The placeholder is the server’s name."
+    },
+    "Connected." : {
+      "comment" : "Result of a connection test"
+    },
+    "Connected. This server does not offer statistics or a check for missing data." : {},
+    "Contact: %@" : {
+      "comment" : "Then an email address, a phone number or a few words on how to reach the author of a request."
+    },
+    "Continue" : {
+      "comment" : "Button"
+    },
+    "Could not reach the server: %@" : {
+      "comment" : "Then a sentence that says why."
+    },
+    "Could not tell how much %@ history iOS lets PulsHealth read, so nothing that could overwrite or delete server data was sent for it." : {
+      "comment" : "The placeholder is the name of a type of health data, such as Steps."
+    },
+    "Daily" : {
+      "comment" : "A choice: one value every day"
+    },
+    "Daily average" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval"
+    },
+    "Daily duration" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover"
+    },
+    "Daily maximum" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval"
+    },
+    "Daily minimum" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval"
+    },
+    "Daily numbers cover finished days, so today’s are left out." : {},
+    "Daily summary" : {
+      "comment" : "A way to write an export as CSV: one row per day"
+    },
+    "Daily summary needs every aggregate to use a 1-day interval. Change the intervals or choose another layout." : {
+      "comment" : "Daily summary is a layout of the exported file. An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "Daily total" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval"
+    },
+    "Date and time" : {
+      "comment" : "A way to write dates in a CSV file"
+    },
+    "Day" : {
+      "comment" : "A choice after “Every”: one value every day"
+    },
+    "Deletion records" : {
+      "comment" : "What an export holds, beside a number of rows"
+    },
+    "DNS could not resolve %@." : {
+      "comment" : "The placeholder is a server’s host name."
+    },
+    "DNS could not resolve the server." : {},
+    "Duration" : {
+      "comment" : "What an aggregate computes: how much time the readings of an interval cover"
+    },
+    "Duration every %lld days" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Duration every %lld hours" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Duration every %lld minutes" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Duration every %lld months" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Duration every %lld weeks" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Duration every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Duration every minute" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover"
+    },
+    "Each reading includes the name of the app or device that recorded it, such as the name you gave your Apple Watch." : {},
+    "each workout, with heart rate, pace and splits" : {
+      "comment" : "How much of the workouts is sent; may continue a list"
+    },
+    "each workout’s type, time, distance and energy" : {
+      "comment" : "How much of the workouts is sent; may continue a list"
+    },
+    "ECG recordings" : {
+      "comment" : "What an export holds, beside a number of rows. ECG: electrocardiogram"
+    },
+    "Enter the server’s URL." : {},
+    "Every day" : {
+      "comment" : "How much of the activity rings is asked for: each day of them"
+    },
+    "every reading" : {
+      "comment" : "How much of a data type is sent; continues or starts a list, so in lowercase where the language allows"
+    },
+    "Every reading" : {
+      "comment" : "How much of a data type is asked for"
+    },
+    "Every selected type failed, so no file was written. If the iPhone locked during the export, unlock it and try again; otherwise check Health access under Settings → Privacy & Security → Health → PulsHealth." : {
+      "comment" : "The path leads through the iPhone’s Settings app."
+    },
+    "Every workout, without its route" : {
+      "comment" : "How much of a data type is asked for"
+    },
+    "Finishing…" : {
+      "comment" : "What a running export is doing"
+    },
+    "Free sends %lld of these %lld" : {
+      "comment" : "Free is the plan without a subscription. Two numbers of data types, such as 5 of these 14.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Free sends %1$lld of these %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Free sends %1$lld of these %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Health access not granted — tap Grant Health Access on the Explore tab" : {
+      "comment" : "Grant Health Access is a button, Explore a tab."
+    },
+    "Health data can't be read while the iPhone is locked. Unlock it, keep PulsHealth open, and try again." : {},
+    "Health data cannot be read while the device is locked — unlock it and try again" : {},
+    "Health data is unavailable while the device is locked" : {},
+    "Health Isn't Available Here" : {
+      "comment" : "Title of a message about an export"
+    },
+    "Health returned no %@ samples, but the server has %@. A type whose Health access is off reads the same as one with no data, so nothing was deleted. Check Settings → Privacy & Security → Health → PulsHealth." : {
+      "comment" : "Health is Apple’s app. The name of a type of health data, such as Steps, then how many readings the server has.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health returned no %1$@ samples, but the server has %2$@. A type whose Health access is off reads the same as one with no data, so nothing was deleted. Check Settings → Privacy & Security → Health → PulsHealth."
+          }
+        }
+      }
+    },
+    "HealthKit is not available on this device" : {
+      "comment" : "HealthKit is Apple’s name for the store of health data on an iPhone."
+    },
+    "HealthKit query failed: %@" : {
+      "comment" : "Then the reason, as iOS gives it."
+    },
+    "Heartbeat series" : {
+      "comment" : "What an export holds, beside a number of rows: recordings of single heartbeats"
+    },
+    "Hour" : {
+      "comment" : "A choice after “Every”: one value every hour"
+    },
+    "Hourly" : {
+      "comment" : "A choice: one value every hour"
+    },
+    "Hourly average" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval"
+    },
+    "Hourly duration" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover"
+    },
+    "Hourly maximum" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval"
+    },
+    "Hourly minimum" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval"
+    },
+    "Hourly total" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval"
+    },
+    "HTML error page (no readable title)" : {
+      "comment" : "Stands for the server’s own words in: Server returned 502: …"
+    },
+    "iOS could not say how much Health history PulsHealth may read, so these files may start later than the range asked for. Export again to check." : {},
+    "iOS could not say how much Health history PulsHealth may read, so this copy may start later than the dates above" : {},
+    "iPhone Is Locked" : {
+      "comment" : "Title of a message about an export"
+    },
+    "iPhone Only" : {
+      "comment" : "Whose readings count"
+    },
+    "It is a ZIP of %@ files, made on this iPhone. PulsHealth deletes it once it has arrived." : {
+      "comment" : "It: the file that is sent. The placeholder is a file format, such as CSV."
+    },
+    "It is a ZIP of %@ files, made on this iPhone. PulsHealth deletes it once you’ve shared it." : {
+      "comment" : "It: the file that is sent. The placeholder is a file format, such as CSV."
+    },
+    "It is added to your connections. The others stay as they are." : {},
+    "It is not a PulsHealth pairing link." : {
+      "comment" : "Below: This Link Can’t Be Used"
+    },
+    "Keychain error: %@" : {
+      "comment" : "Keychain is where iOS stores passwords. Then the reason, as iOS gives it."
+    },
+    "Keychain returned an item of an unexpected shape" : {
+      "comment" : "Keychain is where iOS stores passwords."
+    },
+    "Last 30 days" : {
+      "comment" : "How far back an export reaches"
+    },
+    "Last 90 days" : {
+      "comment" : "How far back an export reaches"
+    },
+    "Last year" : {
+      "comment" : "How far back an export reaches"
+    },
+    "Latest" : {
+      "comment" : "What an aggregate takes from an interval: its last reading"
+    },
+    "Latest each day" : {
+      "comment" : "Name of an aggregate: the last reading of each interval"
+    },
+    "Latest each hour" : {
+      "comment" : "Name of an aggregate: the last reading of each interval"
+    },
+    "Latest each minute" : {
+      "comment" : "Name of an aggregate: the last reading of each interval"
+    },
+    "Latest each month" : {
+      "comment" : "Name of an aggregate: the last reading of each interval"
+    },
+    "Latest each week" : {
+      "comment" : "Name of an aggregate: the last reading of each interval"
+    },
+    "Latest every %lld days" : {
+      "comment" : "Name of an aggregate: the last reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Latest every %lld hours" : {
+      "comment" : "Name of an aggregate: the last reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Latest every %lld minutes" : {
+      "comment" : "Name of an aggregate: the last reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Latest every %lld months" : {
+      "comment" : "Name of an aggregate: the last reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Latest every %lld weeks" : {
+      "comment" : "Name of an aggregate: the last reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Latest every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Leave the user name and password out of the URL. The token goes in its own field." : {},
+    "Maximum" : {
+      "comment" : "What an aggregate computes: the highest reading of an interval"
+    },
+    "Maximum every %lld days" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Maximum every %lld hours" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Maximum every %lld minutes" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Maximum every %lld months" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Maximum every %lld weeks" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maximum every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Maximum every minute" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval"
+    },
+    "Minimum" : {
+      "comment" : "What an aggregate computes: the lowest reading of an interval"
+    },
+    "Minimum every %lld days" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Minimum every %lld hours" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Minimum every %lld minutes" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Minimum every %lld months" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Minimum every %lld weeks" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Minimum every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Minimum every minute" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval"
+    },
+    "Minute" : {
+      "comment" : "A choice after “Every”: one value every minute"
+    },
+    "Month" : {
+      "comment" : "A choice after “Every”: one value every month"
+    },
+    "Monthly" : {
+      "comment" : "A choice: one value every month"
+    },
+    "Monthly average" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval"
+    },
+    "Monthly duration" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover"
+    },
+    "Monthly maximum" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval"
+    },
+    "Monthly minimum" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval"
+    },
+    "Monthly total" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval"
+    },
+    "Most Recent" : {
+      "comment" : "What an aggregate takes from the readings of an interval"
     },
     "Network error: %@" : {
       "comment" : "Then the reason, as iOS gives it."
     },
-    "Nutrition" : {
-      "comment" : "Group of health data types"
+    "No data types are selected to export" : {},
+    "No data types are selected. Choose some under Data Types on the Export tab." : {
+      "comment" : "Data Types and Export are names in the app."
     },
-    "Other" : {
-      "comment" : "Group of health data types that fit nowhere else"
+    "No data was found to export. If you expected some, check this app's access under Settings → Privacy & Security → Health." : {
+      "comment" : "The path leads through the iPhone’s Settings app."
     },
-    "Respiratory" : {
-      "comment" : "Group of health data types: breathing"
+    "No destination was selected." : {},
+    "No network connection." : {},
+    "Not supported for this type: %@" : {
+      "comment" : "Then the reason."
+    },
+    "Not verified" : {
+      "comment" : "Below a server’s name: PulsHealth has not checked who runs it"
+    },
+    "Nothing could be exported" : {},
+    "Nothing could be exported: %@" : {
+      "comment" : "Then the reason."
+    },
+    "Nothing Could Be Read" : {
+      "comment" : "Title of a message about an export"
+    },
+    "Nothing Selected" : {
+      "comment" : "Title of a message about an export"
+    },
+    "Nothing to Export" : {
+      "comment" : "Title of a message about an export"
+    },
+    "Nothing was changed. You can still scan the pairing code or enter the server’s details by hand under Connections → Add a connection → Your server." : {
+      "comment" : "The path names a tab and two buttons of the app."
+    },
+    "Nothing was kept. You can try again." : {
+      "comment" : "After the reason why an export failed"
+    },
+    "Once you send it, only whoever has it can delete it." : {
+      "comment" : "It: the file that is sent"
+    },
+    "one average a day" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one average a minute" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one average a month" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one average a week" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one average an hour" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one average every %lld days" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one average every %lld hours" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one average every %lld minutes" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one average every %lld months" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one average every %lld weeks" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one average every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "One combined table" : {
+      "comment" : "A way to write an export as CSV"
+    },
+    "One file per data type" : {
+      "comment" : "A way to split an export into CSV files"
+    },
+    "One row per completed daily aggregate bucket, with a column for each series. Selected raw data stays in separate tables. Requires daily aggregates." : {
+      "comment" : "An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "One table for each health type. A dataset column distinguishes raw samples, aggregates and workout streams. Workout routes stay with workouts." : {
+      "comment" : "“dataset” is the name of a column in the file. An aggregate is a total or an average of the readings, such as one a day. Workout streams are values such as heart rate during a workout."
+    },
+    "one total a day" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one total a minute" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one total a month" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one total a week" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one total an hour" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "one total every %lld days" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one total every %lld hours" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one total every %lld minutes" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one total every %lld months" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "one total every %lld weeks" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "one total every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Pair with %@?" : {
+      "comment" : "Title of a question. The placeholder is a server’s address."
+    },
+    "Plain http:// is only allowed for local-network hosts (localhost, *.local, 10.x, 172.16–31.x, 192.168.x, 169.254.x). Use https:// for %@." : {
+      "comment" : "The placeholder is the host of the address that was typed."
+    },
+    "Preparing…" : {
+      "comment" : "What a running export is doing"
+    },
+    "PulsHealth can’t be reached. Check the connection and try again." : {},
+    "PulsHealth keeps a note of the server, dates and types in Connection history, on this iPhone only." : {
+      "comment" : "Connection history is a screen of the app."
+    },
+    "PulsHealth needs an update to open this." : {},
+    "Reading activity rings…" : {
+      "comment" : "What a running export is doing"
+    },
+    "Reading samples…" : {
+      "comment" : "What a running export is doing"
+    },
+    "Reading workout routes…" : {
+      "comment" : "What a running export is doing"
+    },
+    "Reading workout streams…" : {
+      "comment" : "What a running export is doing. Workout streams are values such as heart rate during a workout."
+    },
+    "Readings carry the name of the app or device that recorded them, such as the name you gave your Apple Watch." : {},
+    "Receipt not confirmed." : {},
+    "Reconciliation only covers quantity, category, and workout types (%@)" : {
+      "comment" : "Reconciliation compares the readings on the phone and on the server. The placeholder is a technical name."
+    },
+    "Rows per file must be greater than zero." : {},
+    "Samples" : {
+      "comment" : "What an export holds, beside a number of rows"
+    },
+    "Send a copy of your data to %@?" : {
+      "comment" : "Title. The placeholder is the name of a person or a business."
+    },
+    "Send a copy of your data to this server?" : {
+      "comment" : "Title"
+    },
+    "Send your data to %@?" : {
+      "comment" : "Title. The placeholder is the name of a person or a business."
+    },
+    "Send your data to this server?" : {
+      "comment" : "Title"
+    },
+    "Separate datasets" : {
+      "comment" : "A way to split an export into CSV files"
+    },
+    "Separate tables for samples, aggregates, workouts and other data." : {
+      "comment" : "An aggregate is a total or an average of the readings, such as one a day."
+    },
+    "server %@ → %@" : {
+      "comment" : "What changes, inside a sentence: the old and the new server address",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "server %1$@ → %2$@"
+          }
+        }
+      }
     },
     "Server returned %@: %@" : {
       "comment" : "An error. First an HTTP status code such as 500, then the server’s own words.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Server returned %1$@: %2$@"
           }
         }
       }
     },
-    "Server URL or auth token not configured" : {
-
+    "Server settings are being applied. Try again in a moment." : {},
+    "Server URL or auth token not configured" : {},
+    "Server URL or token missing." : {
+      "comment" : "The reason after: Could not reach the server:"
     },
-    "Sleep" : {
-      "comment" : "Group of health data types"
+    "Skipped samples at %lld instant(s) where more than %@ samples share one start: %@" : {
+      "comment" : "Some readings of a health data type were not counted. How many points in time, a large number of readings that all start then, and a list of those points in time.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped samples at %1$lld instant(s) where more than %2$@ samples share one start: %3$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skipped samples at %1$lld instant(s) where more than %2$@ samples share one start: %3$@"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "Symptoms" : {
-      "comment" : "Group of health data types"
+    "Start the URL with https:// (or http:// for a local-network host)." : {
+      "comment" : "Do not translate https:// and http://."
+    },
+    "State of Mind entries" : {
+      "comment" : "What an export holds, beside a number of rows. State of Mind is a feature of Apple’s Health app."
+    },
+    "Sum" : {
+      "comment" : "What an aggregate computes from the readings of an interval"
+    },
+    "Sync settings could not be read. Unlock your device and reopen the app." : {},
+    "Syncing health history" : {
+      "comment" : "Title that iOS shows while the app works in the background"
+    },
+    "That didn’t work. Try again later." : {},
+    "That is not a one-time link." : {},
+    "That is not a PulsHealth pairing code. Scan the one your server’s setup prints." : {},
+    "That is not a valid URL." : {},
+    "That isn't a supported PulsHealth request link." : {},
+    "The change could not be saved. Your server has not changed." : {},
+    "The destination did not confirm receipt. You can retry this same export; it may already have arrived." : {},
+    "The details are filled in and the connection is tested. Nothing changes until you tap Save changes." : {
+      "comment" : "Save changes is a button."
+    },
+    "The details are filled in and the connection is tested. Nothing is sent until you choose the data and tap Apply." : {
+      "comment" : "Apply is a button."
+    },
+    "The details are filled in and the connection is tested. Nothing is sent until you finish setup." : {},
+    "The end date must be on or after the start date." : {},
+    "The export could not be written: %@" : {
+      "comment" : "Then the reason."
+    },
+    "The Export Didn't Finish" : {
+      "comment" : "Title of a message about an export"
+    },
+    "the export is already closed" : {
+      "comment" : "The reason after: The export could not be written:"
+    },
+    "The file goes straight from this iPhone to %@. PulsHealth can’t get it back. Continue only if you know who sent you the request." : {
+      "comment" : "The placeholder is a web address."
+    },
+    "The Files Couldn't Be Written" : {
+      "comment" : "Title of a message about an export"
+    },
+    "The Free plan can’t send dates this old." : {},
+    "The Free plan sends up to %lld types across all your servers, and your other servers already send %lld." : {
+      "comment" : "Both numbers count types of health data.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types across all your servers, and your other servers already send %2$lld."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types across all your servers, and your other servers already send %2$lld."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The Free plan sends up to %lld types across all your servers. Switch off %lld that your other servers don’t send." : {
+      "comment" : "Both numbers count types of health data.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types across all your servers. Switch off %2$lld that your other servers don’t send."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types across all your servers. Switch off %2$lld that your other servers don’t send."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The Free plan sends up to %lld types across all your servers. Switch off %lld to continue." : {
+      "comment" : "Both numbers count types of health data.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types across all your servers. Switch off %2$lld to continue."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types across all your servers. Switch off %2$lld to continue."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The Free plan sends up to %lld types. Switch off %lld to continue." : {
+      "comment" : "Both numbers count types of health data.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types. Switch off %2$lld to continue."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %arg types. Switch off %2$lld to continue."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the highest of each day" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the highest of each hour" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the highest of each minute" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the highest of each month" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the highest of each week" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the highest of every %lld days" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the highest of every %lld hours" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the highest of every %lld minutes" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the highest of every %lld months" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the highest of every %lld weeks" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The items you chose go straight from this iPhone to %@’s server, %@. PulsHealth never receives your readings." : {
+      "comment" : "The name of a business, then its server’s address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The items you chose go straight from this iPhone to %1$@’s server, %2$@. PulsHealth never receives your readings."
+          }
+        }
+      }
+    },
+    "the latest of each day" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the latest of each hour" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the latest of each minute" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the latest of each month" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the latest of each week" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the latest of every %lld days" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the latest of every %lld hours" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the latest of every %lld minutes" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the latest of every %lld months" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the latest of every %lld weeks" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the latest of every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The link uses plain http://, so the connection is not encrypted. Use it only on a network you trust." : {},
+    "the lowest of each day" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the lowest of each hour" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the lowest of each minute" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the lowest of each month" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the lowest of each week" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "the lowest of every %lld days" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the lowest of every %lld hours" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the lowest of every %lld minutes" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the lowest of every %lld months" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "the lowest of every %lld weeks" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The pairing code's server URL is unusable. %@" : {
+      "comment" : "Then a whole sentence that says what is wrong with the URL."
+    },
+    "The pairing code's user ID is not a UUID." : {
+      "comment" : "UUID is a technical format; keep it."
+    },
+    "The request has an invalid date." : {},
+    "The request link is damaged or unsupported." : {},
+    "The request link is damaged." : {},
+    "The server address in this link can’t be used, so nothing was sent. %@" : {
+      "comment" : "Then a whole sentence that says what is wrong with the address."
+    },
+    "The server can’t be reached right now. Check your connection and try again, or tell whoever sent you the link." : {},
+    "The server didn’t accept this link. It may have expired or been replaced. Ask whoever sent it for a new one." : {},
+    "The server keeps each reading only once, so neither connection would have everything." : {},
+    "the server refused the connection (is it running on that port?)." : {
+      "comment" : "Follows: Could not reach the server:"
+    },
+    "The server rejected the token." : {},
+    "The server returned HTTP %@." : {
+      "comment" : "The placeholder is an HTTP status code such as 500."
+    },
+    "the server sent a response that is not HTTP." : {
+      "comment" : "Follows: Could not reach the server:"
+    },
+    "The server’s token could not be read or removed. Please try again." : {},
+    "The token is bound to a different user ID than this app's (%@). Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile." : {
+      "comment" : "The placeholder is this app’s user ID."
+    },
+    "The URL has no host name." : {},
+    "The usual cause is a full iPhone. The partial files were removed; free some space, or choose a shorter time range." : {
+      "comment" : "After the reason why the files of an export could not be written"
+    },
+    "These days aren’t over yet." : {
+      "comment" : "The dates that are to be sent"
+    },
+    "They gave no way to reach them." : {
+      "comment" : "They: the author of a request."
+    },
+    "This device has no Apple Health data to read, so there is nothing to export." : {},
+    "This invitation doesn’t come from PulsHealth, so it can’t be opened." : {},
+    "This invitation is no longer open. Ask for a new one." : {},
+    "This invitation link isn’t complete. Ask for it again." : {},
+    "This is one copy. PulsHealth can’t take it back, so ask %@ to delete it." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "This isn’t a complete PulsHealth pairing code. Print a new one from your server." : {},
+    "This Link Can’t Be Used" : {
+      "comment" : "Title"
+    },
+    "This link isn’t complete, so nothing was sent. Open the whole link from the message, or ask whoever sent it for a new one." : {},
+    "This link sends one copy of your data and doesn’t connect a server. Open it under Connections → Add a connection → Share with someone." : {
+      "comment" : "The path names a tab and two buttons of the app."
+    },
+    "This request has expired. Ask for a new link." : {},
+    "This request is too large for a QR code. Shorten its text or select fewer types." : {},
+    "This request needs a newer version of PulsHealth." : {},
+    "This server does not support this app version (it speaks protocol %@; this app speaks %@)." : {
+      "comment" : "Both placeholders are version numbers, such as 2, 3 and 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This server does not support this app version (it speaks protocol %1$@; this app speaks %2$@)."
+          }
+        }
+      }
+    },
+    "This server does not support this app version (it speaks protocol none; this app speaks %@)." : {
+      "comment" : "The server named no protocol version. The placeholder is a version number."
     },
     "This server does not support this app version (server protocol %@, app protocol %@)" : {
       "comment" : "Both placeholders are version numbers, such as 2, 3 and 1.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "This server does not support this app version (server protocol %1$@, app protocol %2$@)"
           }
         }
@@ -59,11 +2490,390 @@
     "This server does not support this app version (server protocol none, app protocol %@)" : {
       "comment" : "The server named no protocol version. The placeholder is a version number."
     },
-    "Vitals" : {
-      "comment" : "Group of health data types: vital signs"
+    "This server doesn’t support this version of PulsHealth. Tell whoever sent you the link." : {},
+    "This server is no longer connected." : {},
+    "This server uses plain http://, so the connection is not encrypted. Use it only on a network you trust." : {},
+    "This type was not read to the end" : {
+      "comment" : "Reading a type of health data for an export stopped early"
+    },
+    "time covered each day" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "time covered each hour" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "time covered each minute" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "time covered each month" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "time covered each week" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day"
+    },
+    "time covered every %lld days" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "time covered every %lld hours" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "time covered every %lld minutes" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "time covered every %lld months" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "time covered every %lld weeks" : {
+      "comment" : "How much of a data type is shared. Part of a list, such as: every reading, and one total a day",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "time covered every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Timed out waiting for %@." : {
+      "comment" : "The placeholder is a server’s host name."
+    },
+    "Timed out waiting for the server." : {},
+    "TLS handshake with %@ failed (%@)." : {
+      "comment" : "A server’s host name, then the reason, as iOS gives it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TLS handshake with %1$@ failed (%2$@)."
+          }
+        }
+      }
+    },
+    "TLS handshake with the server failed (%@)." : {
+      "comment" : "The placeholder is the reason, as iOS gives it."
+    },
+    "To show %@ who is connected, PulsHealth keeps your code, an ID, which items you send, when and how much, and this iPhone’s app and iOS version." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "To show %@ who is connected, PulsHealth keeps your email, an ID, which items you send, when and how much, and this iPhone’s app and iOS version." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "To show %@ who is connected, PulsHealth keeps your name and email, an ID, which items you send, when and how much, and this iPhone’s app and iOS version." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "To show %@ who is connected, PulsHealth keeps your name or email, an ID, which items you send, when and how much, and this iPhone’s app and iOS version." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "To show %@ who is connected, PulsHealth keeps your name, an ID, which items you send, when and how much, and this iPhone’s app and iOS version." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "To stop, remove this server in Connections. What it already has stays there." : {
+      "comment" : "Connections is a tab of the app."
+    },
+    "Total" : {
+      "comment" : "What an aggregate computes from the readings of an interval"
+    },
+    "Total every %lld days" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Total every %lld hours" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Total every %lld minutes" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Total every %lld months" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Total every %lld weeks" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total every %lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Total every minute" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval"
+    },
+    "Unexpected response body." : {
+      "comment" : "The reason after: Could not reach the server:"
+    },
+    "Unix timestamp" : {
+      "comment" : "A way to write dates in a CSV file: a number of milliseconds"
+    },
+    "Unknown type identifier: %@" : {
+      "comment" : "The placeholder is a technical name of a type of health data."
+    },
+    "Unsupported scheme %@://. Use https:// (or http:// for a local-network host)." : {
+      "comment" : "The placeholder is a URL scheme such as ftp."
+    },
+    "Uploading" : {
+      "comment" : "What the app is doing: sending data to a server"
+    },
+    "Use a connection name of up to 80 characters." : {},
+    "Use an HTTPS upload endpoint without credentials, query parameters or a fragment." : {},
+    "Use only a few words each for who is asking, what it’s for and how to reach them." : {},
+    "user ID %@ → %@" : {
+      "comment" : "What changes, inside a sentence: the old and the new user ID",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "user ID %1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "Wait for the current sync or connection request to finish before changing servers." : {},
+    "Week" : {
+      "comment" : "A choice after “Every”: one value every week"
+    },
+    "Weekly" : {
+      "comment" : "A choice: one value every week"
+    },
+    "Weekly average" : {
+      "comment" : "Name of an aggregate: the average of the readings of each interval"
+    },
+    "Weekly duration" : {
+      "comment" : "Name of an aggregate: how much time the readings of each interval cover"
+    },
+    "Weekly maximum" : {
+      "comment" : "Name of an aggregate: the highest reading of each interval"
+    },
+    "Weekly minimum" : {
+      "comment" : "Name of an aggregate: the lowest reading of each interval"
+    },
+    "Weekly total" : {
+      "comment" : "Name of an aggregate: the total of the readings of each interval"
+    },
+    "What you send stays on that server. Ask whoever sent you the link if you want it deleted." : {},
+    "Whoever wrote this request gave no name. PulsHealth hasn’t checked who they are." : {},
+    "Workout route points" : {
+      "comment" : "What an export holds, beside a number of rows: points of GPS routes"
+    },
+    "Workout routes: %@" : {
+      "comment" : "GPS routes, then why they could not be read"
+    },
+    "Workout routes: not read to the end" : {
+      "comment" : "GPS routes. Reading them for an export stopped early"
+    },
+    "Workout stream points" : {
+      "comment" : "What an export holds, beside a number of rows: values such as heart rate during workouts"
+    },
+    "Workout streams: %@" : {
+      "comment" : "Values such as heart rate during workouts, then why they could not be read"
+    },
+    "Workout streams: not read to the end" : {
+      "comment" : "Values such as heart rate during workouts. Reading them for an export stopped early"
     },
     "Workouts" : {
-      "comment" : "Group of health data types"
+      "comment" : "What an export holds, beside a number of rows"
+    },
+    "You already send to this server as a different user. The server keeps each reading only once, so neither connection would have everything." : {},
+    "You already send to this server. Continuing replaces its saved token, and the data you send becomes what is chosen below." : {},
+    "You already sync to this server. Pairing again replaces its saved token." : {},
+    "You can leave at any time, which stops new data. PulsHealth can’t take back what was sent, so ask %@ to delete it." : {
+      "comment" : "The placeholder is the name of a business."
+    },
+    "You sent this server a copy on %@. Continuing sends another." : {
+      "comment" : "The placeholder is a date."
+    },
+    "Your data goes straight from this iPhone to this server. PulsHealth hasn’t checked who runs it, and can’t get back what was sent. Continue only if you know who sent you the link." : {},
+    "Your name, email and other PulsHealth profile details are not in it." : {
+      "comment" : "It: the file that is sent"
+    },
+    "Your name, email and other PulsHealth profile details are not sent." : {},
+    "Your own sync and exports don’t change." : {},
+    "Zipping…" : {
+      "comment" : "What a running export is doing"
     }
   },
   "version" : "1.0"
