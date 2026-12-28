@@ -100,6 +100,23 @@ not its API connection.
 The Compose stack runs it as the `mcp` service on `127.0.0.1:8082` in HTTP
 mode, pointed at `http://api:8081` over the internal network.
 
+### MCP Registry entry
+
+[`server.json`](server.json) is this server's entry in the official
+[MCP Registry](https://modelcontextprotocol.io/registry/about): the published
+image, started over stdio, for someone with their own PulsHealth server. The
+registry accepts a version only when its image is public and carries the
+`io.modelcontextprotocol.server.name` label, which images up to 0.5.0 lack. So
+with a server release, set both versions in `server.json` to it, and once the
+images are published run, from this directory:
+
+```bash
+mcp-publisher login github    # as an owner of the PulsHealth organization
+mcp-publisher publish
+```
+
+A published version cannot be changed, only followed by a newer one.
+
 ### Environment
 
 | Variable | Meaning |

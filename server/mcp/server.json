@@ -1,0 +1,62 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.PulsHealth/pulshealth",
+  "title": "PulsHealth",
+  "description": "Read-only answers from the Apple Health data you sync to your own PulsHealth server.",
+  "version": "0.5.1",
+  "websiteUrl": "https://pulshealth.com/docs/ai/",
+  "repository": {
+    "url": "https://github.com/PulsHealth/pulshealth",
+    "source": "github",
+    "subfolder": "server/mcp"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/pulshealth/mcp:0.5.1",
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--entrypoint",
+          "value": "/mcp",
+          "description": "Start in stdio mode; the image's default command serves HTTP."
+        },
+        {
+          "type": "named",
+          "name": "--network",
+          "value": "{network}",
+          "description": "The Docker network to join.",
+          "variables": {
+            "network": {
+              "description": "pulshealth_default when your PulsHealth server runs on this computer; bridge when PULS_API_URL is an address elsewhere.",
+              "default": "pulshealth_default",
+              "isRequired": true
+            }
+          }
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PULS_API_URL",
+          "description": "Address of your server's product API. The default works when the server runs on this computer.",
+          "default": "http://api:8081",
+          "isRequired": true
+        },
+        {
+          "name": "PULS_API_TOKEN",
+          "description": "The read token, PULS_API_TOKEN in your server's server/.env.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "PULS_USER_ID",
+          "description": "Optional: answer for this one person only (a user ID on your server)."
+        }
+      ]
+    }
+  ]
+}
