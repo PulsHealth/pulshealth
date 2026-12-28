@@ -1,0 +1,108 @@
+---
+title: "Apple Health Year in Review: How to See Your 2026 Totals"
+date: "2026-12-28"
+draft: false
+author: "Sean Wade"
+excerpt: "Apple Health has no yearly recap, but your 2026 is in there. See your steps, workouts and sleep for the year on iPhone, in a spreadsheet, or with a free script."
+tags: ["apple-health", "apple-watch", "export", "guides"]
+featured_image: "/blog/apple-health-year-in-review/social.webp"
+---
+
+Apple Health holds a year of your steps, workouts and sleep, but it has no Wrapped-style page that adds them up.
+
+Neither Health nor Fitness has a yearly recap that I know of, and Apple's [announcement of the redesigned Health app](https://www.apple.com/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/) in December doesn't mention one. The numbers are all there, though. Here are four ways to get them, quickest first.
+
+| You want | Use | Cost |
+|---|---|---|
+| A quick look at one number | The Year chart in Health | Free |
+| Workouts for every month | Apple's export and a small script | Free, needs a computer |
+| Monthly steps, energy or heart rate in a spreadsheet | A CSV export from PulsHealth | Pro, for a full year |
+| A finished picture to share | A recap app | Varies |
+
+## 1. The Year chart in the Health app
+
+1. Open **Health** and go to **Browse**. On iPhones with the redesigned app (iOS 27.3), Browse sits beside the Insights and Longevity tabs.
+2. Choose a category and a type. Steps is under **Activity**, or under **Movement** in the redesigned app.
+3. Tap **Y** above the chart.
+4. Swipe the chart until the dates read January to December 2026.
+
+The number at the top is a **daily average**, not the total for the year. For a rough total, multiply it by the days you had data:
+
+> 8,200 steps a day × 365 days ≈ 2,993,000 steps
+
+If your Watch arrived in April, use the days since April. This is an estimate, but it is close enough to tell your friends.
+
+The same chart works for sleep, resting heart rate, exercise minutes and anything else in Health. Compare January with December while you are there. That often says more than the total.
+
+## 2. All your workouts, month by month, for free
+
+Apple lets you export everything in Health as one ZIP file:
+
+1. In **Health**, tap your picture or initials at the top.
+2. Choose **Export All Health Data** and save the file.
+3. Move it to your computer, for example with AirDrop.
+
+The file inside is XML, which a spreadsheet can't open usefully. So here is a small script that counts the workouts in it: [workouts_by_month.py](/downloads/apple-health-new-year/workouts_by_month.py). Save it next to the ZIP and run:
+
+```bash
+python3 workouts_by_month.py export.zip 2026
+```
+
+It prints the number of workouts, the days with a workout, and the hours, for each month and for the year. Then it lists them by activity and by app. It reads the file on your computer and sends nothing anywhere. You need Python 3.9 or newer, and nothing else.
+
+The first lines look like this, with invented numbers:
+
+```text
+Month     Workouts  Days   Hours
+2026-01         11     9     8.4
+2026-02         14    12    10.1
+2026-03          9     8     6.7
+```
+
+**Check the list of apps at the end.** If a running app and your Watch both saved the same run, it counts twice. The script can't know which one you want to keep.
+
+It leaves steps out for a good reason. Your iPhone and Watch both record the same walk, so adding up the raw records gives a total that is too high. Health removes the overlap in its charts, but the export file contains both. [Why step counts don't match](/blog/apple-health-step-counts-dont-match/)
+
+## 3. Monthly totals in a spreadsheet
+
+For steps, energy or heart rate by month, you want totals in which that overlap is already removed. HealthKit can calculate them on the iPhone, and that is what the **Aggregates** in [PulsHealth](https://apps.apple.com/us/app/pulshealth/id6757657354) are. I build this app. The free version exports the last 30 days, so a full year needs Pro: US $2 a month, $12 a year, or $24 once. [Free and Pro](/pricing/)
+
+1. Open **Export** and tap **Aggregates**.
+2. Add the types you want. Each one starts with a value per day. Open a type to add a value per month.
+3. Set the range to **Custom**: January 1 to December 31, 2026.
+4. Choose **CSV**, create the export, and save or share it.
+
+Do this **on or after January 1**. A month that isn't finished yet is left out, so an export made in December has no December row.
+
+Sleep works differently: the app exports it as raw sleep stages, so use the Year chart in Health for that. Daily values are worth having too. With one row per day you can find your best day, your longest gap, and whether weekends differ from weekdays. A pivot table does the rest. [CSV and Excel walkthrough](/blog/export-apple-health-to-csv-excel/)
+
+### Or let an assistant write the recap
+
+Attach the CSV to ChatGPT or Claude and ask:
+
+> This file has my Apple Health data for 2026. Make a table with one row per month: average daily steps, total exercise minutes, and average resting heart rate. Say which months have missing days. Then give me my highest and lowest month for each, and three plain facts about my year. Use only numbers from the file, and show how you calculated each fact. No medical advice.
+
+The file goes to that company, so leave out types you wouldn't want to share. [Privacy and connection options](/blog/apple-health-chatgpt-claude/)
+
+If you sync to a [PulsHealth server](/server/), a connected assistant can read the monthly figures itself, for workouts, sleep and daily metrics. No file needed. [Setup guide](/docs/ai/)
+
+## 4. A recap app
+
+If you want a finished picture, search the App Store for “health wrapped”. Several apps make one, and some are free. They ask to read your Health data, so check two things first: whether the app's privacy label says data leaves your phone, and whether you can allow only the types the recap needs.
+
+## Four numbers worth looking at
+
+A total is fun once. These are more useful when you plan the next year:
+
+1. **Weeks with at least three workouts.** This shows how regular you were.
+2. **Your longest gap.** Look at what happened that week. It will probably happen again.
+3. **Your average time asleep in the best and worst month.** Compare months, because a single night says little.
+4. **Resting heart rate, January against December.** Look at the monthly average, on the same Watch. It changes for many reasons, so treat it as a question and not a verdict.
+
+And a warning about records: a year in which you bought a new Watch, changed phones, or wore it less will show jumps that have nothing to do with you.
+
+## Then pick one thing for 2027
+
+The useful part of a year in review is the gap you didn't know about. Maybe your steps were fine and your sleep was not. Turn that into one weekly goal: [how to track a New Year's resolution with Apple Health](/blog/track-new-years-resolution-apple-health/).
+
+And keep a copy of the export. If something goes wrong with your iPhone in 2027, you will still have 2026. [How to back up Apple Health data](/blog/back-up-apple-health-data/)

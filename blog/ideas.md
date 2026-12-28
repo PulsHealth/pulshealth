@@ -52,3 +52,4 @@ content useful on its own rather than repeating setup steps from the canonical
 documentation.
 
 - Published 2026-11-07: Flights Climbed meaning, with a source-aware comparison of indoor stairs and hiking. Answer the definition query first; never infer indoor setting from absence of a workout. Sources: Apple Flights Climbed definition and activity measurement paper. Expand the existing step mismatch article with overlapping versus complementary source coverage.
+- Published 2026-12-28: tracking a resolution, and 2026 in review, for the searches around New Year. Before December 2027, check both again (menus, AI availability, the January award) and change the year in the text; keep the URLs. The figure and example file are invented (`scripts/demo-data`).

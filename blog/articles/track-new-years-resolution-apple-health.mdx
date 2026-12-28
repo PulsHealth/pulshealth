@@ -1,0 +1,110 @@
+---
+title: "How to Track a New Year's Resolution with Apple Health"
+date: "2026-12-28"
+draft: false
+author: "Sean Wade"
+excerpt: "Turn a fitness resolution into one number Apple Health already records. Get your December baseline, set a weekly goal, and check it on Sundays with ChatGPT or Claude."
+tags: ["apple-health", "apple-watch", "ai", "guides"]
+featured_image: "/blog/track-new-years-resolution-apple-health/social.webp"
+---
+
+If you wear an Apple Watch, you have already been tracking your resolution for months. The records from December are sitting on your iPhone. They tell you where you are starting from, which is the part most resolutions skip.
+
+**The short version:** pick one thing Apple Health records on its own, look up your last four weeks, set a weekly goal a little above that, and check it once a week. The rest of this page is how to do each step, with an example you can copy.
+
+*App features and AI availability checked on December 28, 2026.*
+
+## 1. Turn the resolution into one number
+
+“Get fit” has nothing to count. These do, and an iPhone or Apple Watch can record them without a diary:
+
+| Resolution | What to count | Recorded by |
+|---|---|---|
+| Exercise more | Exercise minutes per week | Apple Watch |
+| Get stronger | Strength workouts per week | Any workout you start on the Watch, or an app that saves to Health |
+| Walk more | Average steps per day | iPhone or Apple Watch |
+| Run regularly | Days with a run per week | Apple Watch, or a running app |
+| Sleep more | Average time asleep per night | Apple Watch worn to bed |
+| Lose weight | Weekly average weight | A smart scale, or typed in |
+
+Choose **one**. If you want a sensible target for exercise, the CDC recommends that adults get 150 minutes of moderate activity a week, plus muscle-strengthening activity on at least 2 days. [CDC guidelines](https://www.cdc.gov/physical-activity-basics/guidelines/adults.html)
+
+Count by the week. A daily goal fails the first time you are ill or on a plane. A weekly one leaves room for that.
+
+## 2. Look up where you are now
+
+Take the last four complete weeks. December is an odd month for many people, so look at November too if yours was all parties or all flu.
+
+On your iPhone, open **Health**, find the type (Exercise Minutes, Steps, Sleep), and look at the month chart. For workouts, the Fitness app lists every session.
+
+Here is what that looks like for an invented person who runs, rides and lifts. Their resolution was going to be “exercise more”:
+
+<BlogImage src="/blog/track-new-years-resolution-apple-health/baseline.webp" alt="Four weeks of an invented person's data. Exercise minutes were 462, 279, 404 and 545 a week, all above 150. Strength workouts were 2, 1, 1 and 2 a week, below 2 in the middle weeks." caption="Made-up data, November 30 to December 27, 2026. Exercise is already far above the guideline. Strength is the part that slips." width="1600" height="1000" priority />
+
+| Week starting | Exercise minutes | Strength workouts |
+|---|---:|---:|
+| November 30 | 462 | 2 |
+| December 7 | 279 | 1 |
+| December 14 | 404 | 1 |
+| December 21 | 545 | 2 |
+
+“Exercise more” would have been the wrong resolution. This person passes 150 minutes every week without trying. What they miss is the second strength session, in two weeks out of four. So the useful goal is **two strength workouts a week**, and the baseline is **two weeks out of four**.
+
+It took one small table to find that out.
+
+## 3. Set the goal, and let the Watch help
+
+For Move, Exercise or Stand, you can change the goal itself:
+
+1. Open the **Activity** app on your Apple Watch.
+2. Turn the Digital Crown to a ring and tap the **Change Goals** button.
+3. Choose **Change Daily Goal**. To set a different goal for each weekday, tap the goal type button in the corner, then **Schedule**.
+
+A lower goal on rest days means you can rest without breaking a streak. If you get ill, tap the rings and choose **Pause Rings**, for up to 90 days, without losing your award streak. [Apple's steps for goals and pausing](https://support.apple.com/guide/watch/apd29b30023c/watchos)
+
+There is also a January award. **Ring in the New Year** asks you to close all three rings seven days in a row between January 1 and January 31, 2027. [MacRumors has the details](https://www.macrumors.com/2026/12/15/apple-watch-new-year-2027-challenge/)
+
+For a goal that is not a ring, such as two strength workouts, put the sessions in your calendar. Then let the weekly check do the counting.
+
+## 4. Check it once a week
+
+Pick a time, such as Sunday evening. The question is always the same: **how many this week, and how does that compare with my baseline?** You can answer it in the Health app in a minute.
+
+An AI assistant is useful when you want the table made for you, or want to ask about two things at once. There are three ways to give it your data:
+
+- **Connect Apple Health directly.** ChatGPT offers this to adults in the US on iPhone and the web. Claude offers it in the US on its paid Pro, Max and Ultra plans, as a beta. [ChatGPT](https://openai.com/index/health-in-chatgpt/), [Claude](https://support.claude.com/en/articles/11869619-use-claude-with-ios-apps)
+- **Give it a small file.** This works in any country and with any assistant that reads files. Apple's own export contains everything you ever recorded, which is more than this question needs. I build [PulsHealth](https://apps.apple.com/us/app/pulshealth/id6757657354), an iPhone app that exports only the types and dates you choose as CSV. The last 30 days are free, enough for a four-week baseline. [How to export to CSV](/blog/export-apple-health-to-csv-excel/)
+- **Connect your own database.** If you run a [PulsHealth server](/server/), an assistant can read from it each week without a new file. [Setup guide](/docs/ai/)
+
+All three send health data to the company behind the assistant, so share only what the question needs. [How the options compare](/blog/apple-health-chatgpt-claude/)
+
+### A prompt to copy
+
+Change the parts in brackets:
+
+> My goal for 2027 is [two strength workouts a week]. My baseline is [November 30 to December 27, 2026].
+>
+> Using my Apple Health data, make a table with one row per week, Monday to Sunday, from the start of the baseline until now. Show [the number of strength workouts and the total exercise minutes]. Mark the current week as unfinished. List any days with no data, and don't count them as zero.
+>
+> Then tell me in two sentences how many weeks met the goal, and how that compares with the baseline. Don't guess at reasons and don't give medical advice.
+
+To try it before you share anything of your own, download the [four weeks from the example above](/downloads/apple-health-new-year/four-weeks-example.csv) and attach that file. A correct answer has the same numbers as the table in step 2, and says that two of four weeks met the goal.
+
+Check the first answer against the Health app. Assistants can miscount: two workouts on one day are two sessions but one day, and an iPhone and a Watch both count the same steps. [What went wrong when I checked mine](/blog/apple-health-ai-weekly-review/)
+
+## 5. Expect a bad week
+
+In a University College London study of people building a new daily habit, it took 66 days on average until it felt automatic. Missing a single day did not make a noticeable difference, but people who were very inconsistent did not form the habit. [UCL's summary](https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit)
+
+Sixty-six days from January 1 is March 7. So judge the resolution in March, not on January 15. Until then, the only thing to look at is whether more weeks meet the goal than in December.
+
+If you miss two weeks in a row, lower the goal instead of dropping it.
+
+## What Apple Health can't tell you
+
+- **A missing day is not a lazy day.** A flat battery and a day on the sofa look the same in the records.
+- **Weight moves daily.** Compare weekly averages. A single Monday morning says little.
+- **The numbers are estimates.** They are good for comparing you with yourself, on the same device. They are not good for comparing you with a friend.
+- **Trends need time.** The Fitness app compares your last 90 days with your last 365, and shows that only after about six months of activity. [Apple on Trends](https://support.apple.com/108359)
+
+Before you plan the new year, it is worth seeing the old one. Here is [how to see your 2026 totals in Apple Health](/blog/apple-health-year-in-review/).
