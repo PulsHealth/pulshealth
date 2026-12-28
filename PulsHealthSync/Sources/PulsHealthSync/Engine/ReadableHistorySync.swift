@@ -134,6 +134,14 @@ extension HealthSyncEngine {
         guard let healthDates = await currentReadableHistory(for: config.observedTypeIdentifiers) else {
             return readableHistory
         }
+        return await noteReadableHistory(healthDates, policy: policy, config: config)
+    }
+
+    /// The part of `refreshReadableHistory` after HealthKit answered with
+    /// `healthDates`. The caller holds the configuration use.
+    func noteReadableHistory(
+        _ healthDates: [String: Date], policy: SyncAccessPolicy, config: SyncConfiguration
+    ) async -> [String: Date] {
         // Over the plan nothing is read, so there is no date to note. Noting
         // the plan's 30 days had every type start its history over once the
         // plan came back, even after a single launch in which the App Store

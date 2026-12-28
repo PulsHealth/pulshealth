@@ -115,14 +115,15 @@ import Testing
         await store.setConfiguration(config)
         let engine = HealthSyncEngine(store: store, eventLog: SyncEventLog(directory: directory),
             wakeLog: WakeLog(directory: directory), accessPolicy: { .free })
-        await engine.useProtectedData(true)
-        await engine.refreshReadableHistory(force: true)
+        // HealthKit's own answer, "no limit", is given here: the package's test
+        // runner has no HealthKit entitlement to ask it with.
+        _ = await engine.noteReadableHistory([:], policy: .free, config: config)
         for type in types { #expect(await store.state(for: type).readableSince == nil) }
 
         // Within the plan the 30 days do apply, and are noted.
         config.enabledTypes.remove(types[types.startIndex])
         await store.setConfiguration(config)
-        await engine.refreshReadableHistory(force: true)
+        _ = await engine.noteReadableHistory([:], policy: .free, config: config)
         for type in config.enabledTypes { #expect(await store.state(for: type).readableSince != nil) }
     }
 
