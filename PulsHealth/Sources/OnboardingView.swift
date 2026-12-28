@@ -137,17 +137,17 @@ struct OnboardingView: View {
                     .frame(width: logoSize, height: logoSize)
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
-                pageTitle("Unlock your Health Data", font: .largeTitle.bold())
+                pageTitle(String(localized: "Unlock your Health Data"), font: .largeTitle.bold())
                 VStack(alignment: .leading, spacing: 18) {
                     feature(
-                        "heart.text.square", "Explore",
-                        "See what Apple Health holds, how much, and where it came from.")
+                        "heart.text.square", String(localized: "Explore", comment: "Name of a tab"),
+                        String(localized: "See what Apple Health holds, how much, and where it came from."))
                     feature(
-                        "square.and.arrow.up", "Export",
-                        "Save any of it to CSV, JSON or JSONL files.")
+                        "square.and.arrow.up", String(localized: "Export", comment: "Name of a tab"),
+                        String(localized: "Save any of it to CSV, JSON or JSONL files."))
                     feature(
-                        "server.rack", "Connections",
-                        "Connect a server or share selected data with others.")
+                        "server.rack", String(localized: "Connections", comment: "Name of a tab"),
+                        String(localized: "Connect a server or share selected data with others."))
                 }
             }
         }
@@ -157,8 +157,8 @@ struct OnboardingView: View {
         pageLayout {
             VStack(spacing: 20) {
                 pageIcon("heart.text.square", color: .pink)
-                pageTitle("Which Health data would you like to use?")
-                bodyText("iOS asks which data PulsHealth may read. Pick what you like. You can always add more later in the app.")
+                pageTitle(String(localized: "Which Health data would you like to use?"))
+                bodyText(String(localized: "iOS asks which data PulsHealth may read. Pick what you like. You can always add more later in the app."))
                 if let hint = model.authorizationHint {
                     Label(hint, systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote)
@@ -178,7 +178,7 @@ struct OnboardingView: View {
         } footer: {
             // App Review 5.1.1(iv): the one button on a pre-permission screen
             // is a neutral Continue, and it leads to the sheet.
-            primaryButton("Continue", busy: requestingHealthAccess || finishing) { continueFromHealth() }
+            primaryButton(String(localized: "Continue"), busy: requestingHealthAccess || finishing) { continueFromHealth() }
         }
     }
 
@@ -186,15 +186,15 @@ struct OnboardingView: View {
         pageLayout {
             VStack(spacing: 24) {
                 pageIcon("square.and.arrow.up", color: .accentColor)
-                pageTitle("Export your data")
-                bodyText("Export your Health data to CSV, JSON or JSONL files.")
+                pageTitle(String(localized: "Export your data"))
+                bodyText(String(localized: "Export your Health data to CSV, JSON or JSONL files."))
                 VStack(alignment: .leading, spacing: 18) {
                     feature(
-                        "list.bullet.rectangle", "Raw samples",
-                        "Every reading, as it was recorded.")
+                        "list.bullet.rectangle", String(localized: "Raw samples"),
+                        String(localized: "Every reading, as it was recorded."))
                     feature(
-                        "chart.bar.xaxis", "Aggregates",
-                        "Hourly or daily summaries, like steps per day.")
+                        "chart.bar.xaxis", String(localized: "Aggregates", comment: "Daily or hourly summaries of the readings"),
+                        String(localized: "Hourly or daily summaries, like steps per day."))
                 }
             }
         }
@@ -204,19 +204,19 @@ struct OnboardingView: View {
         pageLayout {
             VStack(spacing: 20) {
                 pageIcon("arrow.triangle.2.circlepath", color: .accentColor)
-                pageTitle("Always in sync")
-                bodyText("Keep your own copy or share selected Health data with others.")
+                pageTitle(String(localized: "Always in sync"))
+                bodyText(String(localized: "Keep your own copy or share selected Health data with others."))
                 VStack(alignment: .leading, spacing: 18) {
                     feature(
-                        "server.rack", "Your server",
-                        "Sync automatically to your own server or PulsHealth’s.")
+                        "server.rack", String(localized: "Your server"),
+                        String(localized: "Sync automatically to your own server or PulsHealth’s."))
                     feature(
-                        "person.2", "Share with someone",
-                        "Review who’s asking and what they need, then share once or on an ongoing basis.")
+                        "person.2", String(localized: "Share with someone"),
+                        String(localized: "Review who’s asking and what they need, then share once or on an ongoing basis."))
                 }
                 // Opens in Safari, outside the app.
                 Link(destination: URL(string: "https://pulshealth.com/#ways")!) {
-                    Label("Learn more", systemImage: "arrow.up.right.square")
+                    Label("Learn more", systemImage: "arrow.up.forward.square")
                 }
                 if model.confirmedPairing != nil {
                     // Accepted during the flow; Connections → Database opens with it
@@ -384,6 +384,7 @@ private extension View {
 private struct PullPastEndModifier: ViewModifier {
     let enabled: Bool
     let action: () -> Void
+    @Environment(\.layoutDirection) private var layoutDirection
     /// Set while a drag has stretched far enough past the end to count.
     @State private var pulled = false
 
@@ -392,9 +393,12 @@ private struct PullPastEndModifier: ViewModifier {
     private static let threshold: CGFloat = 40
 
     func body(content: Content) -> some View {
-        content
+        let rightToLeft = layoutDirection == .rightToLeft
+        return content
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.visibleRect.maxX - geometry.contentSize.width
+                let pastRight = geometry.visibleRect.maxX - geometry.contentSize.width
+                // Right to left, the last page is at the left edge.
+                return rightToLeft ? max(pastRight, -geometry.visibleRect.minX) : pastRight
             } action: { _, beyondEnd in
                 if beyondEnd > Self.threshold { pulled = true }
             }

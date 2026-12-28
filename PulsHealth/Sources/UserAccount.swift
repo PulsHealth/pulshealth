@@ -58,7 +58,7 @@ final class UserAccount {
                   items.filter({ $0.name == "code" }).count == 1,
                   let code = items.first(where: { $0.name == "code" })?.value,
                   code.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil
-            else { throw AccountError("Sign-in could not be verified. Try again.") }
+            else { throw AccountError(String(localized: "Sign-in could not be verified. Try again.")) }
             return code
         }
     }
@@ -115,7 +115,7 @@ final class UserAccount {
             let payload = try PairingPayload.parse(connection.link).get()
             guard PulsHealthDatabase.isUnderDomain(payload.serverURL),
                   payload.userID == savedProfile.userID.lowercased() else {
-                throw AccountError("The server connection did not match your PulsHealth account. Try signing in again.")
+                throw AccountError(String(localized: "The server connection did not match your PulsHealth account. Try signing in again."))
             }
             problem = nil
             return payload
@@ -182,9 +182,9 @@ final class UserAccount {
     }
 
     func collectionCommand<Value: Decodable, Body: Encodable>(_ body: Body) async throws -> CollectionResponse<Value> {
-        guard !busy else { throw AccountError("Wait for account sign-in or sign-out to finish, then try again.") }
+        guard !busy else { throw AccountError(String(localized: "Wait for account sign-in or sign-out to finish, then try again.")) }
         // Read Keychain anew so a sign-out in another screen cannot leave a stale session in use.
-        guard let credential = try credentials.token() else { throw AccountError("Sign in from Settings → Profile first.") }
+        guard let credential = try credentials.token() else { throw AccountError(String(localized: "Sign in from Settings → Profile first.")) }
         return try await request("POST", token: credential, body: body, path: "collections")
     }
 
@@ -209,19 +209,19 @@ final class UserAccount {
         }
         do {
             let (data, response) = try await session.data(for: request)
-            guard let response = response as? HTTPURLResponse else { throw AccountError("Your account could not be reached. Try again.") }
+            guard let response = response as? HTTPURLResponse else { throw AccountError(String(localized: "Your account could not be reached. Try again.")) }
             guard (200..<300).contains(response.statusCode) else {
                 let message = try? JSONDecoder().decode(Failure.self, from: data).error
                 if path == "collections", message == nil, [401, 404].contains(response.statusCode) {
                     throw CollectionServiceUnavailable()
                 }
                 if response.statusCode == 401 {
-                    throw AccountError(message ?? "Your session expired. Sign in again.")
+                    throw AccountError(message ?? String(localized: "Your session expired. Sign in again."))
                 }
                 if response.statusCode == 503 {
-                    throw AccountError("PulsHealth is temporarily unavailable. Try again shortly.")
+                    throw AccountError(String(localized: "PulsHealth is temporarily unavailable. Try again shortly."))
                 }
-                throw AccountError(message ?? "PulsHealth returned an unexpected response. Try again.")
+                throw AccountError(message ?? String(localized: "PulsHealth returned an unexpected response. Try again."))
             }
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .millisecondsSince1970
@@ -229,16 +229,16 @@ final class UserAccount {
         } catch let error as AccountError { throw error }
         catch let error as CollectionServiceUnavailable { throw error }
         catch let error as URLError {
-            if error.code == .notConnectedToInternet { throw AccountError("You’re offline. Reconnect and try again.") }
-            if error.code == .timedOut { throw AccountError("PulsHealth took too long to respond. Try again.") }
+            if error.code == .notConnectedToInternet { throw AccountError(String(localized: "You’re offline. Reconnect and try again.")) }
+            if error.code == .timedOut { throw AccountError(String(localized: "PulsHealth took too long to respond. Try again.")) }
             if error.code == .cancelled { throw CancellationError() }
-            throw AccountError("Couldn’t connect to PulsHealth. Try again.")
+            throw AccountError(String(localized: "Couldn’t connect to PulsHealth. Try again."))
         }
         catch is DecodingError {
-            if path == "collections" { throw CollectionError("Shared connections couldn’t be loaded. Try again.") }
-            throw AccountError("PulsHealth returned an unexpected account response. Try again.")
+            if path == "collections" { throw CollectionError(String(localized: "Shared connections couldn’t be loaded. Try again.")) }
+            throw AccountError(String(localized: "PulsHealth returned an unexpected account response. Try again."))
         }
-        catch { throw AccountError("Couldn’t connect to PulsHealth. Try again.") }
+        catch { throw AccountError(String(localized: "Couldn’t connect to PulsHealth. Try again.")) }
     }
 }
 
@@ -255,5 +255,5 @@ private final class NoAccountRedirects: NSObject, URLSessionTaskDelegate {
 }
 
 struct CollectionServiceUnavailable: LocalizedError {
-    var errorDescription: String? { "Sharing isn’t available on this server yet." }
+    var errorDescription: String? { String(localized: "Sharing isn’t available on this server yet.") }
 }

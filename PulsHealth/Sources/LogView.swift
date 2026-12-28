@@ -18,12 +18,12 @@ struct LogView: View {
         List(filtered.reversed()) { event in
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(event.level.rawValue.uppercased())
+                    Text(event.level.label)
                         .font(.caption2.bold())
                         .foregroundStyle(event.level.color)
                     if let type = event.type,
                        let descriptor = HealthTypeCatalog.descriptor(for: type) {
-                        Text(descriptor.displayName)
+                        Text(descriptor.localizedName)
                             .font(.caption2)
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .background(.quaternary, in: Capsule())
@@ -32,7 +32,8 @@ struct LogView: View {
                     Text(event.date, format: .dateTime.hour().minute().second())
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
-                Text(event.message).font(.caption).textSelection(.enabled)
+                // The log itself stays English.
+                Text(verbatim: event.message).font(.caption).textSelection(.enabled)
             }
             .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
         }
@@ -51,7 +52,7 @@ struct LogView: View {
                     Picker("Type", selection: $filterType) {
                         Text("All types").tag(String?.none)
                         ForEach(model.statuses) { status in
-                            Text(status.descriptor.displayName).tag(String?.some(status.id))
+                            Text(status.descriptor.localizedName).tag(String?.some(status.id))
                         }
                     }
                     Button("Clear Log", role: .destructive) {
@@ -72,6 +73,16 @@ extension SyncEvent.Level {
         case .info: return 1
         case .warn: return 2
         case .error: return 3
+        }
+    }
+
+    /// On screen only; the log and its export keep the raw value.
+    var label: String {
+        switch self {
+        case .debug: String(localized: "DEBUG", comment: "Level of a log line, short")
+        case .info: String(localized: "INFO", comment: "Level of a log line, short")
+        case .warn: String(localized: "WARN", comment: "Level of a log line, short: a warning")
+        case .error: String(localized: "ERROR", comment: "Level of a log line, short")
         }
     }
 

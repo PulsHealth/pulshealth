@@ -56,14 +56,14 @@ struct SyncIntro: View {
     private var highlights: some View {
         Section {
             highlight(
-                "bolt.heart.fill", .pink, "Automatic",
-                "New readings sync as Apple Health records them. Nothing to remember, nothing to export.")
+                "bolt.heart.fill", .pink, String(localized: "Automatic", comment: "Syncing happens by itself"),
+                String(localized: "New readings sync as Apple Health records them. Nothing to remember, nothing to export."))
             highlight(
-                "clock.arrow.circlepath", .orange, "Your Whole History",
-                "The first sync brings over your past data, then it keeps up from there.")
+                "clock.arrow.circlepath", .orange, String(localized: "Your Whole History"),
+                String(localized: "The first sync brings over your past data, then it keeps up from there."))
             highlight(
-                "hand.raised.fill", .blue, "You Stay in Control",
-                "Choose which data syncs and where it goes. Disconnect any time.")
+                "hand.raised.fill", .blue, String(localized: "You Stay in Control"),
+                String(localized: "Choose which data syncs and where it goes. Disconnect any time."))
         }
     }
 
@@ -92,9 +92,9 @@ struct SyncIntro: View {
     @ViewBuilder private var choices: some View {
         choiceCard(
             symbol: "externaldrive.connected.to.line.below.fill", color: .green,
-            title: "Your Own Server",
-            detail: "Connect the open-source PulsHealth server you run on your own computer or cloud.",
-            header: "Choose Where to Sync"
+            title: String(localized: "Your Own Server"),
+            detail: String(localized: "Connect the open-source PulsHealth server you run on your own computer or cloud."),
+            header: String(localized: "Choose Where to Sync")
         ) {
             VStack(spacing: 10) {
                 Button {
@@ -109,7 +109,7 @@ struct SyncIntro: View {
                 Link(destination: Self.selfHostURL) {
                     HStack(spacing: 5) {
                         Text("How to Set One Up")
-                        Image(systemName: "arrow.up.right")
+                        Image(systemName: "arrow.up.forward")
                             .imageScale(.small)
                     }
                     .font(.subheadline)
@@ -121,8 +121,8 @@ struct SyncIntro: View {
         }
         choiceCard(
             symbol: "cloud.fill", color: .accentColor,
-            title: "PulsHealth Managed Server",
-            detail: "Your Health data hosted for you, with no server to set up."
+            title: String(localized: "PulsHealth Managed Server"),
+            detail: String(localized: "Your Health data hosted for you, with no server to set up.")
         ) {
             Button {
                 choose(.pulsHealth)

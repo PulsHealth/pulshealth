@@ -93,10 +93,10 @@ enum PulsHealthDatabase {
         case .success(let payload):
             return .paired(payload)
         case .failure(.notAPairingCode):
-            return .failed("PulsHealth didn’t send a pairing code. Connect again and tap Connect this iPhone.")
+            return .failed(String(localized: "PulsHealth didn’t send a pairing code. Connect again and tap Connect this iPhone."))
         case .failure:
             // The token never appears here: no failure description carries one.
-            return .failed("The pairing code from your PulsHealth account can’t be used. Sign in again and tap Connect this iPhone for a new one.")
+            return .failed(String(localized: "The pairing code from your PulsHealth account can’t be used. Sign in again and tap Connect this iPhone for a new one."))
         }
     }
 
@@ -108,11 +108,11 @@ enum PulsHealthDatabase {
             case .canceledLogin:
                 return .cancelled
             case .presentationContextNotProvided, .presentationContextInvalid:
-                return .failed("The sign-in sheet couldn’t open. Try again.")
+                return .failed(String(localized: "The sign-in sheet couldn’t open. Try again."))
             @unknown default:
                 break
             }
         }
-        return .failed("Sign-in didn’t finish: \(error.localizedDescription)")
+        return .failed(String(localized: "Sign-in didn’t finish: \(error.localizedDescription)", comment: "%@ is the reason, a sentence from iOS"))
     }
 }

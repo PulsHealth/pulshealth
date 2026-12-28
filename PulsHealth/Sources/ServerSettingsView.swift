@@ -46,7 +46,7 @@ struct ServerSettingsView: View {
         return model.server(matching: identity) == nil
     }
 
-    private var applyTitle: String { isNew ? "Continue" : "Save changes" }
+    private var applyTitle: String { isNew ? String(localized: "Continue") : String(localized: "Save changes") }
 
     var body: some View {
         Form {
@@ -119,12 +119,12 @@ struct ServerSettingsView: View {
     private var destinationSection: some View {
         Section {
             destinationRow(
-                .own, title: "Your server",
-                detail: "Connect a server you run and control.",
+                .own, title: String(localized: "Your server"),
+                detail: String(localized: "Connect a server you run and control."),
                 symbol: "externaldrive.connected.to.line.below")
             destinationRow(
-                .pulsHealth, title: "PulsHealth server",
-                detail: "Sign in with your PulsHealth account.",
+                .pulsHealth, title: String(localized: "PulsHealth server"),
+                detail: String(localized: "Sign in with your PulsHealth account."),
                 symbol: "cloud")
         } header: {
             Text("Connect server")
@@ -180,7 +180,9 @@ struct ServerSettingsView: View {
             // goes first, so it cannot be missed, with where it leads.
             Section {
                 Label {
-                    Text("Your PulsHealth account is ready. Tap \(applyTitle) to continue.")
+                    Text(isNew
+                        ? "Your PulsHealth account is ready. Tap Continue to continue."
+                        : "Your PulsHealth account is ready. Tap Save changes to continue.")
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
@@ -279,7 +281,7 @@ struct ServerSettingsView: View {
                     .foregroundStyle(.red)
             }
             LabeledContent("Token") {
-                SecureField("Token", text: $setup.own.tokenText, prompt: Text(verbatim: "Bearer token"))
+                SecureField("Token", text: $setup.own.tokenText, prompt: Text("Bearer token", comment: "Placeholder. A technical term: the secret an app sends to a server"))
             }
             Button {
                 runConnectionTest()
@@ -437,7 +439,7 @@ struct ServerSettingsView: View {
                     ?? payload.serverURL.absoluteString
             case .cancelled:
                 if page == PulsHealthDatabase.connectURL {
-                    signInProblem = "This iPhone isn’t connected yet. Sign in and tap Connect this iPhone to return to PulsHealth."
+                    signInProblem = String(localized: "This iPhone isn’t connected yet. Sign in and tap Connect this iPhone to return to PulsHealth.")
                 }
             case .failed(let message):
                 signInProblem = message

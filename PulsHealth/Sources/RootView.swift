@@ -270,7 +270,7 @@ struct RootView: View {
                             .onGeometryChange(for: CGFloat.self, of: \.size.height) { pendingBarHeight = $0 }
                     }
                     .tabItem { Label("Connections", systemImage: "server.rack") }
-                    .badge(model.servers.contains(where: \.hasPendingChanges) ? "•" : nil)
+                    .badge(model.servers.contains(where: \.hasPendingChanges) ? Text(verbatim: "•") : nil)
                     .tag(Tab.sync)
                 NavigationStack { SettingsView() }
                     .tabItem { Label("Settings", systemImage: "gearshape.fill") }

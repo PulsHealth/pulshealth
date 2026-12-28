@@ -44,57 +44,57 @@ struct SettingsView: View {
             }
             Button { model.showPro() } label: {
                 TileRow(
-                    title: model.subscriptions.complimentaryExpiresAt != nil ? "Complimentary Pro"
-                        : (model.subscriptions.hasPro ? "PulsHealth Pro" : "Get PulsHealth Pro"),
-                    symbol: "sparkles", color: .accentColor, trailing: "chevron.right")
+                    title: model.subscriptions.complimentaryExpiresAt != nil ? String(localized: "Complimentary Pro", comment: "Pro, given for free")
+                        : (model.subscriptions.hasPro ? String(localized: "PulsHealth Pro") : String(localized: "Get PulsHealth Pro")),
+                    symbol: "sparkles", color: .accentColor, trailing: "chevron.forward")
             }
             .buttonStyle(.plain)
         }
         Section {
             Button { requestsData = true } label: {
                 TileRow(
-                    title: "Request data", symbol: "person.crop.circle.badge.plus", color: .green,
-                    trailing: "chevron.right")
+                    title: String(localized: "Request data", comment: "Button: ask someone else for their health data"), symbol: "person.crop.circle.badge.plus", color: .green,
+                    trailing: "chevron.forward")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings.requestData")
             NavigationLink { ConnectionsView(path: $historyPath, history: true) } label: {
-                TileRow(title: "Connection history", symbol: "clock.arrow.circlepath", color: .purple)
+                TileRow(title: String(localized: "Connection history"), symbol: "clock.arrow.circlepath", color: .purple)
             }
             NavigationLink { ReminderSettingsView() } label: {
-                TileRow(title: "Reminders", symbol: "bell.fill", color: .red)
+                TileRow(title: String(localized: "Reminders"), symbol: "bell.fill", color: .red)
             }
             NavigationLink { PerformanceSettingsView() } label: {
-                TileRow(title: "Performance", symbol: "speedometer", color: .orange)
+                TileRow(title: String(localized: "Performance"), symbol: "speedometer", color: .orange)
             }
             if developerMode {
                 NavigationLink { DeveloperSettingsView() } label: {
-                    TileRow(title: "Developer tools", symbol: "hammer.fill", color: .gray)
+                    TileRow(title: String(localized: "Developer tools"), symbol: "hammer.fill", color: .gray)
                 }
             }
         }
         Section {
             Link(destination: URL(string: "https://pulshealth.com/docs/")!) {
-                TileRow(title: "Help", symbol: "questionmark", color: .blue, trailing: "arrow.up.right")
+                TileRow(title: String(localized: "Help"), symbol: "questionmark", color: .blue, trailing: "arrow.up.forward")
             }
             Link(destination: URL(string: "https://github.com/PulsHealth/pulshealth/issues/new/choose")!) {
-                TileRow(title: "Report a problem", symbol: "exclamationmark.bubble.fill", color: .red, trailing: "arrow.up.right")
+                TileRow(title: String(localized: "Report a problem"), symbol: "exclamationmark.bubble.fill", color: .red, trailing: "arrow.up.forward")
             }
             Link(destination: ReviewRequests.writeReviewURL) {
-                TileRow(title: "Write a review", symbol: "star.fill", color: .yellow, trailing: "arrow.up.right")
+                TileRow(title: String(localized: "Write a review", comment: "Opens the App Store"), symbol: "star.fill", color: .yellow, trailing: "arrow.up.forward")
             }
             Button { model.restartOnboarding() } label: {
-                TileRow(title: "Show the introduction", symbol: "hand.wave.fill", color: .teal)
+                TileRow(title: String(localized: "Show the introduction", comment: "Button: shows the first-run pages again"), symbol: "hand.wave.fill", color: .teal)
             }
             .buttonStyle(.plain)
             .disabled(model.isSettingUpInitialSync)
         }
         Section {
             Link(destination: URL(string: "https://pulshealth.com/privacy")!) {
-                TileRow(title: "Privacy", symbol: "hand.raised.fill", color: .green, trailing: "arrow.up.right")
+                TileRow(title: String(localized: "Privacy", comment: "Link to the privacy policy"), symbol: "hand.raised.fill", color: .green, trailing: "arrow.up.forward")
             }
             Link(destination: URL(string: "https://github.com/PulsHealth/pulshealth")!) {
-                TileRow(title: "Source code", symbol: "chevron.left.forwardslash.chevron.right", color: .indigo, trailing: "arrow.up.right")
+                TileRow(title: String(localized: "Source code"), symbol: "chevron.left.forwardslash.chevron.right", color: .indigo, trailing: "arrow.up.forward")
             }
         } footer: {
             VersionFooter()
@@ -108,7 +108,7 @@ private struct VersionFooter: View {
     @State private var confirmDeveloperMode = false
 
     var body: some View {
-        Text("PulsHealth \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+        Text(verbatim: "PulsHealth \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
             .font(.footnote)
             .frame(maxWidth: .infinity)
             .padding(.top, 12)
@@ -163,7 +163,7 @@ private struct DeveloperSettingsView: View {
                                 .foregroundStyle(.green)
                                 .accessibilityLabel("All passed")
                         } else {
-                            Text("\(failures) failed").foregroundStyle(.red)
+                            Text("\(failures) failed", comment: "How many checks of the developer tools failed").foregroundStyle(.red)
                         }
                     }
                 }
@@ -203,7 +203,7 @@ private struct PerformanceSettingsView: View {
             // same sweep with these values.
             Section {
                 Stepper(value: $model.config.maxConcurrentTypes, in: 1...8) {
-                    LabeledContent("Concurrent types", value: "\(model.config.maxConcurrentTypes)")
+                    LabeledContent("Concurrent types", value: model.config.maxConcurrentTypes.formatted())
                 }
                 Picker("Batch size", selection: $model.config.batchSize) {
                     ForEach([250, 500, 1_000, 2_000, 5_000], id: \.self) {
@@ -364,7 +364,7 @@ private struct UserRow: View {
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? "Your profile")
+                Text(name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Your profile", comment: "In place of a name, until there is one"))
                     .font(.headline)
                 if let email, !email.isEmpty {
                     Text(email)
@@ -400,7 +400,7 @@ struct ConnectionTestResultRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(result.message)
                 if case .ok(let capabilities) = result, !capabilities.features.isEmpty {
-                    Text("Features: \(capabilities.features.sorted().joined(separator: ", "))")
+                    Text("Features: \(capabilities.features.sorted().formatted(.list(type: .and, width: .narrow)))", comment: "%@ is a list of technical names the server gave")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -459,11 +459,16 @@ struct ServerChangePrompt: ViewModifier {
 
     static func message(for change: ServerIdentityChange?) -> String {
         guard let change else { return "" }
-        let what = change.serverChanged && change.userChanged
-            ? "The server and user ID changed"
-            : change.serverChanged ? "The server changed" : "The user ID changed"
-        return "\(what) (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is."
-            + (change.serverChanged ? "" : " " + PairingConfirmation.storedOnce)
+        // In brackets: the server and user, before and after.
+        if change.serverChanged {
+            return change.userChanged
+                ? String(localized: "The server and user ID changed (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is.", comment: "%@ says what it was and what it is now")
+                : String(localized: "The server changed (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is.", comment: "%@ says what it was and what it is now")
+        }
+        return [
+            String(localized: "The user ID changed (\(change.summary)). It becomes a connection of its own, with its own history. What you have now stays as it is.", comment: "%@ says what it was and what it is now"),
+            PairingConfirmation.storedOnce,
+        ].joined(separator: " ")
     }
 }
 
@@ -600,10 +605,10 @@ struct UserView: View {
                 }
             }
             Picker("Biological sex", selection: biologicalSex) {
-                Text("Not set").tag(String?.none)
-                Text("Female").tag(String?.some("female"))
-                Text("Male").tag(String?.some("male"))
-                Text("Other").tag(String?.some("other"))
+                Text("Not set", comment: "No biological sex chosen").tag(String?.none)
+                Text("Female", comment: "Biological sex").tag(String?.some("female"))
+                Text("Male", comment: "Biological sex").tag(String?.some("male"))
+                Text("Other", comment: "Biological sex").tag(String?.some("other"))
             }
         }
         .disabled(account.busy || (signedIn && account.profile == nil))
@@ -669,7 +674,7 @@ struct UserView: View {
         if let profile = account.savedProfile {
             guard await model.updateAppliedAccountProfile(profile) else {
                 syncProfileIsBehind = true
-                account.problem = "Your account was saved. Wait for the current sync to finish, then save again to update this iPhone’s sync profile."
+                account.problem = String(localized: "Your account was saved. Wait for the current sync to finish, then save again to update this iPhone’s sync profile.")
                 return
             }
         }
@@ -691,7 +696,7 @@ struct UserView: View {
                 await account.finishSignIn(callback, attempt: attempt)
             } catch {
                 if case .cancelled = PulsHealthDatabase.outcome(ofError: error) { return }
-                account.problem = "Sign-in did not finish. Try again."
+                account.problem = String(localized: "Sign-in did not finish. Try again.")
             }
         }
     }
