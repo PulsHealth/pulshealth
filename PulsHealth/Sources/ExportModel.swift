@@ -325,24 +325,6 @@ final class ExportModel {
     }
 }
 
-// Numbers for the activity log, in English whatever the phone speaks.
-
-extension Int {
-    var logString: String { formatted(.number.locale(Locale(identifier: "en_US"))) }
-
-    /// `byteString`, which has no language to set: "57 KB", "4.2 MB", "1.23 GB".
-    var logByteString: String {
-        if self == 0 { return "Zero KB" }
-        if self < 1_000 { return self == 1 ? "1 byte" : "\(self) bytes" }
-        let (divisor, unit, digits) = self < 999_500 ? (1e3, "KB", 0) : self < 999_950_000 ? (1e6, "MB", 1) : (1e9, "GB", 2)
-        let number = (Double(self) / divisor)
-            .formatted(
-                .number.precision(.fractionLength(0...digits)).rounded(rule: .toNearestOrAwayFromZero)
-                    .locale(Locale(identifier: "en_US")))
-        return "\(number) \(unit)"
-    }
-}
-
 /// One `beginBackgroundTask` assertion, ended exactly once whether the run
 /// finishes first or iOS calls time on it.
 @MainActor
@@ -456,7 +438,7 @@ struct ExportDraft: Equatable {
     /// The range in words, for the running and finished screens: a preset's
     /// title, or "Mar 1 – Jun 30, 2026".
     func rangeLabel(calendar: Calendar = .current) -> String {
-        customRange ? customLabel(calendar: calendar, locale: .autoupdatingCurrent) : range.title
+        customRange ? customLabel(calendar: calendar, locale: AppLanguage.locale) : range.title
     }
 
     /// The same in English, for the activity log.

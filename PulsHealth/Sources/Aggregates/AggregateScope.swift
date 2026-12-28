@@ -106,12 +106,12 @@ enum AggregateStatus: Equatable {
             case .catchingUp(let through):
                 guard let through else { return String(localized: "Catching up", comment: "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”: its history is still being sent") }
                 return String(
-                    localized: "Catching up, \(through.formatted(.dateTime.month(.abbreviated).year()))",
+                    localized: "Catching up, \(through.shown(.dateTime.month(.abbreviated).year()))",
                     comment: "An aggregate’s history is still being sent; the month it has reached, such as Mar 2024.")
             case .upToDate: return String(localized: "Up to date", comment: "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”")
             case .behind(let through):
                 return String(
-                    localized: "Through \(through.formatted(date: .abbreviated, time: .omitted))",
+                    localized: "Through \(through.shown(date: .abbreviated, time: .omitted))",
                     comment: "An aggregate was sent up to and including this date.")
             }
         }

@@ -232,6 +232,12 @@ final class AppModel {
         memberships.accessPolicy = { [subscriptions] in await subscriptions.currentPolicy() }
         memberships.runLong = Self.longRun(with: self.scheduler)
         memberships.onChange = { [weak self] in Task { await self?.remindAboutMemberships() } }
+        AppLanguageSwitch.shared.onChange = { [weak self] in
+            Task {
+                await self?.remindAboutMemberships()
+                await self?.remindAboutServers()
+            }
+        }
         // An analysis can show the permission sheet too; what it answered
         // for history (iOS 27) is recorded the same way as after Apply's.
         explore.onHealthAccessRequested = { [weak self] in await self?.refreshReadableHistory() }
@@ -850,7 +856,7 @@ final class AppModel {
         }
         let names = stillPending
             .map { HealthTypeCatalog.localizedName(for: $0) }
-            .formatted(.list(type: .and, width: .narrow))
+            .joinedByCommas
         // Blood pressure is the known case: iOS 26 leaves it off the sheet
         // (FB22735935); iOS 27.0 lists it again. The hint stays for any type
         // a sheet leaves out, so it only names the bug where it applies.

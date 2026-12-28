@@ -105,10 +105,10 @@ struct FulfillDataRequestView: View {
 func dayRange(from start: Date, until end: Date, calendar: Calendar = .gregorianCurrent) -> String {
     let last = calendar.date(byAdding: .day, value: -1, to: end) ?? start
     let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
-    if calendar.isDate(start, inSameDayAs: last) { return last.formatted(day.year()) }
+    if calendar.isDate(start, inSameDayAs: last) { return last.shown(day.year()) }
     let first = calendar.isDate(start, equalTo: last, toGranularity: .year)
-        ? start.formatted(day) : start.formatted(day.year())
-    return String(localized: "\(first) to \(last.formatted(day.year()))", comment: "A range of dates")
+        ? start.shown(day) : start.shown(day.year())
+    return String(localized: "\(first) to \(last.shown(day.year()))", comment: "A range of dates")
 }
 
 /// Under the review and the outcome alike, while a file is made or sent.
@@ -250,7 +250,7 @@ private struct Missing: Identifiable {
         }
         lines += result.limitedHistory.sorted { $0.key < $1.key }.map {
             (name($0.key), String(
-                localized: "Starts \($0.value.formatted(date: .abbreviated, time: .omitted)), the earliest iOS lets PulsHealth read.",
+                localized: "Starts \($0.value.shown(date: .abbreviated, time: .omitted)), the earliest iOS lets PulsHealth read.",
                 comment: "Below a kind of data. %@ is a date."))
         }
         return lines.enumerated().map { Missing(id: $0.offset, name: $0.element.0, reason: $0.element.1) }

@@ -10,14 +10,14 @@ import SwiftUI
 /// A number in a type's unit, with as many decimals as its size warrants.
 func formatValue(_ value: Double) -> String {
     let magnitude = abs(value)
-    if magnitude >= 1_000 { return value.formatted(.number.precision(.fractionLength(0))) }
-    if magnitude >= 10 { return value.formatted(.number.precision(.fractionLength(0...1))) }
-    return value.formatted(.number.precision(.fractionLength(0...2)))
+    if magnitude >= 1_000 { return value.shown(.number.precision(.fractionLength(0))) }
+    if magnitude >= 10 { return value.shown(.number.precision(.fractionLength(0...1))) }
+    return value.shown(.number.precision(.fractionLength(0...2)))
 }
 
 /// The two ends of a mark, as VoiceOver reads a chart.
 private enum ChartLabel {
-    static var from: String { String(localized: "chart.from", defaultValue: "From", comment: "For VoiceOver: where a range in a chart starts") }
+    static var from: String { String(localized: LocalizedStringResource("chart.from", defaultValue: "From", comment: "For VoiceOver: where a range in a chart starts")) }
     static var to: String { String(localized: "To", comment: "For VoiceOver: where a range in a chart ends") }
 }
 
@@ -205,25 +205,16 @@ struct ShareBars: View {
 /// A duration the way the type pages say it: "7 h 20 min", "3 d 4 h", "45 s".
 func durationString(_ seconds: TimeInterval) -> String {
     if seconds < 60 { return ShortTime.seconds(seconds.fixed()) }
-    let formatter = seconds >= 86_400 ? durationFormatterDays : durationFormatterHours
+    let formatter = DateComponentsFormatter()
+    // It writes in the language of its calendar.
+    var calendar = Calendar.current
+    calendar.locale = AppLanguage.locale
+    formatter.calendar = calendar
+    formatter.allowedUnits = seconds >= 86_400 ? [.day, .hour] : [.hour, .minute]
+    formatter.maximumUnitCount = 2
+    formatter.unitsStyle = .abbreviated
     return formatter.string(from: seconds) ?? ""
 }
-
-private let durationFormatterHours: DateComponentsFormatter = {
-    let formatter = DateComponentsFormatter()
-    formatter.allowedUnits = [.hour, .minute]
-    formatter.maximumUnitCount = 2
-    formatter.unitsStyle = .abbreviated
-    return formatter
-}()
-
-private let durationFormatterDays: DateComponentsFormatter = {
-    let formatter = DateComponentsFormatter()
-    formatter.allowedUnits = [.day, .hour]
-    formatter.maximumUnitCount = 2
-    formatter.unitsStyle = .abbreviated
-    return formatter
-}()
 
 // MARK: - Readings over time
 
@@ -319,9 +310,9 @@ struct DailyCountsChart: View {
     }
 
     private func tickLabel(_ date: Date) -> String {
-        if window == .month { return date.formatted(.dateTime.month(.abbreviated).day()) }
+        if window == .month { return date.shown(.dateTime.month(.abbreviated).day()) }
         return Calendar.current.component(.month, from: date) == 1
-            ? date.formatted(.dateTime.year()) : date.formatted(.dateTime.month(.narrow))
+            ? date.shown(.dateTime.year()) : date.shown(.dateTime.month(.narrow))
     }
 
     private var selected: TypeProfile.DailyCount? {
@@ -332,7 +323,7 @@ struct DailyCountsChart: View {
 
     private var computedReadout: String? {
         guard let selected else { return nil }
-        let date = selected.day.formatted(date: .abbreviated, time: .omitted)
+        let date = selected.day.shown(date: .abbreviated, time: .omitted)
         let when = window == .year ? String(localized: "Week of \(date)", comment: "The date the week starts on") : date
         return "\(when) · \(String(localized: "\(selected.count) readings"))"
     }
@@ -455,7 +446,7 @@ struct AggregatePreviewChart: View {
         guard let selected else { return nil }
         // A bucket of a day or more starts at midnight, which says nothing.
         let hasTime = selected.end.timeIntervalSince(selected.start) < 82_800
-        let when = selected.start.formatted(date: .abbreviated, time: hasTime ? .shortened : .omitted)
+        let when = selected.start.shown(date: .abbreviated, time: hasTime ? .shortened : .omitted)
         guard let value = selected.value else { return "\(when) · \(String(localized: "no data", comment: "After a date: nothing was recorded then"))" }
         return "\(when) · \(formatValue(value))" + (unit.map { " \($0)" } ?? "")
     }

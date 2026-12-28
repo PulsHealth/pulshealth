@@ -49,6 +49,8 @@ targets:
       path: Info.plist
       properties:
         UILaunchScreen: {}
+        # The app's language in the iPhone's Settings, also with one language set up.
+        UIPrefersShowingLanguageSettings: true
         CFBundleDisplayName: PulsHealth
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -174,6 +176,8 @@ targets:
       - path: Sources/TypeStyle.swift
       - path: Sources/Design/FilledButton.swift
       - path: Sources/Design/Formatting.swift
+      - path: Sources/Design/Localized.swift
+      - path: Sources/Design/LanguageView.swift
       - path: Sources/Design/TypeIcon.swift
       - path: Share/PrivacyInfo.xcprivacy
         buildPhase: resources
@@ -195,6 +199,8 @@ targets:
       path: Share/Info.plist
       properties:
         UILaunchScreen: {}
+        # The app's language in the iPhone's Settings, also with one language set up.
+        UIPrefersShowingLanguageSettings: true
         CFBundleDisplayName: PulsHealth Share
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

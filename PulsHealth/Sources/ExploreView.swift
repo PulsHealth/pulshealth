@@ -204,7 +204,7 @@ struct ExploreView: View {
                             Text(group.localizedName)
                                 .fontWeight(.semibold)
                             Spacer()
-                            Text(verbatim: types.count.formatted())
+                            Text(verbatim: types.count.shown())
                                 .font(.subheadline)
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
@@ -342,8 +342,8 @@ enum ExploreSort: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .dataFirst: String(localized: "Data First", comment: "A sort order: types with data come first")
-        case .name: String(localized: "sort.name", defaultValue: "Name", comment: "A sort order: by name")
-        case .recent: String(localized: "sort.recent", defaultValue: "Most Recent", comment: "A sort order: the newest data first")
+        case .name: String(localized: LocalizedStringResource("sort.name", defaultValue: "Name", comment: "A sort order: by name"))
+        case .recent: String(localized: LocalizedStringResource("sort.recent", defaultValue: "Most Recent", comment: "A sort order: the newest data first"))
         }
     }
 }

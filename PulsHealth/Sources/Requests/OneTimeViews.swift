@@ -168,7 +168,7 @@ private struct SentCopyResult: View {
                     } label: {
                         Text(item.name)
                         if let date = result.limitedHistory[item.id] {
-                            Text("Only from \(date.formatted(.dateTime.day().month(.wide)))", comment: "Below a kind of data that starts later than asked for. %@ is a date.")
+                            Text("Only from \(date.shown(.dateTime.day().month(.wide)))", comment: "Below a kind of data that starts later than asked for. %@ is a date.")
                         }
                     }
                 }
@@ -220,7 +220,7 @@ private struct SentCopyResult: View {
         if count.values > 0 {
             parts.append(String(localized: "\(count.values) values", comment: "Totals or averages, one for each hour or day"))
         }
-        return parts.formatted(.list(type: .and, width: .narrow))
+        return parts.joinedByCommas
     }
 }
 
@@ -232,15 +232,15 @@ struct SentCopyRow: View {
 
     private var dates: String {
         let last = Calendar.gregorianCurrent.date(byAdding: .day, value: -1, to: copy.end) ?? copy.start
-        let first = copy.start.formatted(date: .abbreviated, time: .omitted)
-        return String(localized: "\(first) to \(last.formatted(date: .abbreviated, time: .omitted))", comment: "A range of dates")
+        let first = copy.start.shown(date: .abbreviated, time: .omitted)
+        return String(localized: "\(first) to \(last.shown(date: .abbreviated, time: .omitted))", comment: "A range of dates")
     }
     private var types: String {
         copy.types.map {
             HealthTypeCatalog.descriptor(for: $0)?.localizedName
                 ?? String(localized: "Other data", comment: "In place of the name of a kind of health data")
         }
-            .sorted().formatted(.list(type: .and))
+            .sorted().joinedByAnd
     }
 
     var body: some View {
@@ -267,10 +267,10 @@ struct SentCopyRow: View {
                 Text(verbatim: copy.server).font(.system(.headline, design: .rounded))
                 Text(copy.isComplete
                     ? String(
-                        localized: "Sent \(copy.sentAt.formatted(date: .abbreviated, time: .shortened))",
+                        localized: "Sent \(copy.sentAt.shown(date: .abbreviated, time: .shortened))",
                         comment: "One copy of the data was sent. %@ is a date and time.")
                     : String(
-                        localized: "Sent in part \(copy.sentAt.formatted(date: .abbreviated, time: .shortened))",
+                        localized: "Sent in part \(copy.sentAt.shown(date: .abbreviated, time: .shortened))",
                         comment: "Only part of the copy was sent. %@ is a date and time."))
                     .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                 Text(verbatim: "\(types)\n\(dates)").font(.caption).foregroundStyle(.secondary)

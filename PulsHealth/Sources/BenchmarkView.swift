@@ -49,7 +49,7 @@ struct BenchmarkView: View {
                                 Text("\(result.state.totalSamplesExported.compactString) samples", comment: "A shortened number of health readings: 12K samples")
                                 Text("\(result.state.totalBytesUploaded.byteString) gzip", comment: "A file size after gzip compression")
                                 if let rate = throughput(result) {
-                                    Text("\(Int(rate).formatted())/s", comment: "Readings per second").bold().monospacedDigit()
+                                    Text("\(Int(rate).shown())/s", comment: "Readings per second").bold().monospacedDigit()
                                 }
                             }
                             .font(.caption).foregroundStyle(.secondary)
@@ -57,7 +57,7 @@ struct BenchmarkView: View {
                     }
                     if let total = totalRate {
                         LabeledContent("Aggregate throughput", value: String(
-                            localized: "\(Int(total).formatted(.number.grouping(.never))) samples/s", comment: "Readings per second"))
+                            localized: "\(Int(total).shown(.number.grouping(.never))) samples/s", comment: "Readings per second"))
                     }
                 }
             }

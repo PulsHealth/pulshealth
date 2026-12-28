@@ -225,7 +225,7 @@ private struct RingDaySection: View {
     private func weekday(_ day: Date, row: ActivitySummaryRow?, isShown: Bool) -> some View {
         Button { selection = day } label: {
             VStack(spacing: 6) {
-                Text(day.formatted(.dateTime.weekday(.narrow)))
+                Text(day.shown(.dateTime.weekday(.narrow)))
                     .font(.caption.weight(isShown ? .bold : .regular))
                     // Colours, not `.primary`: in a button that is the tint.
                     .foregroundStyle(isShown ? Color.primary : Color(uiColor: .secondaryLabel))
@@ -243,7 +243,7 @@ private struct RingDaySection: View {
         .buttonStyle(.borderless)
         .disabled(row == nil)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
+        .accessibilityLabel(day.shown(date: .complete, time: .omitted))
         .accessibilityValue(row == nil ? String(localized: "No data") : "")
         .accessibilityAddTraits(isShown ? .isSelected : [])
     }
@@ -252,9 +252,9 @@ private struct RingDaySection: View {
         if calendar.isDateInToday(day) { return String(localized: "Today") }
         if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
         if calendar.isDate(day, equalTo: Date(), toGranularity: .year) {
-            return day.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+            return day.shown(.dateTime.weekday(.wide).month(.abbreviated).day())
         }
-        return day.formatted(date: .abbreviated, time: .omitted)
+        return day.shown(date: .abbreviated, time: .omitted)
     }
 }
 
@@ -312,7 +312,7 @@ private struct Rings: View {
 }
 
 private func ringNumber(_ value: Double) -> String {
-    value.formatted(.number.precision(.fractionLength(0)))
+    value.shown(.number.precision(.fractionLength(0)))
 }
 
 // MARK: - Over time
@@ -417,7 +417,7 @@ private struct RingHistorySection: View {
                     if stats.days > 0 {
                         StatTile(
                             label: String(localized: "Goal met", comment: "On how many days the goal was met"),
-                            value: stats.met.formatted(),
+                            value: stats.met.shown(),
                             unit: String(
                                 localized: "of \(stats.days) days",
                                 comment: "Follows a number in large type: 21 of 30 days"))
@@ -430,7 +430,7 @@ private struct RingHistorySection: View {
                 }
             }
             if let readableSince, readableSince > range.lowerBound {
-                Text("Health access starts \(readableSince.formatted(date: .abbreviated, time: .omitted))")
+                Text("Health access starts \(readableSince.shown(date: .abbreviated, time: .omitted))")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

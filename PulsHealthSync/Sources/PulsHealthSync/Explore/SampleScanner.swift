@@ -52,7 +52,7 @@ struct SampleCursor: Sendable {
                     localized: "\(formatter.string(from: $0.instant)) (\(String($0.seen)) read)", bundle: .module,
                     comment: "A point in time, and how many of its readings were read: a number above 20000.")
             }
-            var list = instants.formatted(.list(type: .and, width: .narrow))
+            var list = instants.joinedByCommas
             if skippedInstants.count > 3 {
                 list = String(
                     localized: "\(list) and \(skippedInstants.count - 3) more", bundle: .module,

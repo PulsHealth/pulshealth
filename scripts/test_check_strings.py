@@ -72,6 +72,21 @@ class CheckTests(unittest.TestCase):
 
 
 class TreeTests(unittest.TestCase):
+    def test_code_follows_the_language_on_screen(self):
+        def problems(code, in_package=False):
+            return len(strings.check_code(code, in_package))
+
+        self.assertEqual(problems('String(localized: "Hi \\(day.shown(date: .long)) (a)", comment: "A table: x")'), 0)
+        self.assertEqual(problems('String(localized: LocalizedStringResource("a.b", defaultValue: "Hi"))'), 0)
+        self.assertEqual(problems('String(localized: "a.b", defaultValue: "Hi")'), 1)
+        self.assertEqual(problems('String(localized: "Hi", locale: .current)'), 1)
+        self.assertEqual(problems('String(localized: "Hi")', True), 1)
+        self.assertEqual(problems('String(localized: "Hi", bundle: .module)', True), 0)
+        self.assertEqual(problems("Text(date.formatted(date: .long))"), 1)
+        self.assertEqual(problems("Text(date.formatted(.dateTime.locale(english)))"), 0)
+        self.assertEqual(problems('static let title = String(localized: "Hi")'), 1)
+        self.assertEqual(problems("Bundle.main.preferredLocalizations.first"), 1)
+
     def test_catalogs(self):
         for script in (["check-strings.py"], ["gen-health-type-strings.py", "--check"]):
             with self.subTest(script=script[0]):

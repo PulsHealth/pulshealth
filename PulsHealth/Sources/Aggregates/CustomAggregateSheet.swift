@@ -145,7 +145,7 @@ struct CustomAggregateSheet: View {
             let start = model.config.startDate
             let count = config.approximateValueCount(from: start, to: now)
             return String(
-                localized: "About \(approximateCount(count)) values since \(start.formatted(date: .abbreviated, time: .omitted)).",
+                localized: "About \(approximateCount(count)) values since \(start.shown(date: .abbreviated, time: .omitted)).",
                 comment: "How many values an aggregate makes, about. The second placeholder is a date.")
         case .export:
             let dates = model.export.draft.dates(now: now)

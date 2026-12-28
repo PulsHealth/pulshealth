@@ -156,7 +156,7 @@ public struct AggregateList: Equatable, Sendable {
         guard let first = mine.first else { return nil }
         switch mine.count {
         case 1: return first.label
-        case 2: return [first.label, mine[1].label.lowercasedFirst].formatted(.list(type: .and, width: .narrow))
+        case 2: return [first.label, mine[1].label.lowercasedFirst].joinedByCommas
         default:
             return String(
                 localized: "\(first.label) + \(mine.count - 1) more", bundle: .module,

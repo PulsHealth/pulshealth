@@ -224,7 +224,7 @@ struct ProView: View {
         let name = nameLayout {
             Text(planName(product)).font(.headline)
             if let savings {
-                Text("Save \(savings.formatted(.percent))", comment: "Badge on the yearly plan, short. %@ is a percentage: Save 40%")
+                Text("Save \(savings.shown(.percent))", comment: "Badge on the yearly plan, short. %@ is a percentage: Save 40%")
                     .font(.caption.weight(.bold))
                     .lineLimit(1)
                     .fixedSize()
@@ -424,14 +424,14 @@ struct ProView: View {
             Text(store.complimentaryExpiresAt != nil ? String(localized: "Complimentary Pro", comment: "Pro, given for free") : (store.plan?.status ?? String(localized: "Pro is active")))
             if let end = store.complimentaryExpiresAt {
                 Text("Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required.")
-                LabeledContent("Access ends", value: end.formatted(date: .abbreviated, time: .omitted))
+                LabeledContent("Access ends", value: end.shown(date: .abbreviated, time: .omitted))
                 Text("Your gift ends automatically and returns to Free. There is no automatic charge.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             if let plan = store.plan {
                 LabeledContent("Plan", value: plan.name)
                 if let date = plan.date {
-                    LabeledContent(plan.dateLabel, value: date.formatted(date: .abbreviated, time: .omitted))
+                    LabeledContent(plan.dateLabel, value: date.shown(date: .abbreviated, time: .omitted))
                 }
                 Text(plan.explanation).font(.footnote).foregroundStyle(.secondary)
             } else if store.complimentaryExpiresAt == nil {
@@ -473,8 +473,8 @@ struct ProView: View {
     private func isLifetime(_ product: Product) -> Bool { product.id == SubscriptionStore.lifetimeID }
     private func planName(_ product: Product) -> String {
         isLifetime(product) ? String(localized: "Lifetime", comment: "Name of the plan that is paid once")
-            : (isAnnual(product) ? String(localized: "plan.yearly", defaultValue: "Yearly", comment: "Name of the plan paid by the year")
-                : String(localized: "plan.monthly", defaultValue: "Monthly", comment: "Name of the plan paid by the month"))
+            : (isAnnual(product) ? String(localized: LocalizedStringResource("plan.yearly", defaultValue: "Yearly", comment: "Name of the plan paid by the year"))
+                : String(localized: LocalizedStringResource("plan.monthly", defaultValue: "Monthly", comment: "Name of the plan paid by the month")))
     }
     private func isAnnual(_ product: Product) -> Bool { product.id == SubscriptionStore.annualID }
 

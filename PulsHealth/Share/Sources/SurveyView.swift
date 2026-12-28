@@ -17,7 +17,7 @@ struct SurveyCard: View {
             }
             .accessibilityElement(children: .combine)
             if round.survey.isSupported {
-                Button(action: start) { Text(String(localized: "survey.start", defaultValue: "Start", comment: "Button: opens a survey")).frame(maxWidth: .infinity) }
+                Button(action: start) { Text(String(localized: LocalizedStringResource("survey.start", defaultValue: "Start", comment: "Button: opens a survey"))).frame(maxWidth: .infinity) }
                     .filledButtonStyle()
                     .controlSize(.large)
                     .accessibilityIdentifier("survey.start")
@@ -39,9 +39,9 @@ struct SurveyCard: View {
     static func day(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String? {
         if calendar.isDate(date, inSameDayAs: now) { return nil }
         if let week = calendar.date(byAdding: .day, value: 6, to: now), date < week {
-            return date.formatted(.dateTime.weekday(.wide))
+            return date.shown(.dateTime.weekday(.wide))
         }
-        return date.formatted(.dateTime.month(.wide).day())
+        return date.shown(.dateTime.month(.wide).day())
     }
 }
 
@@ -146,7 +146,7 @@ extension SurveyOccasion {
         switch kind {
         case "workout":
             guard let start, let end else { return nil }
-            let minutes = Int(end.timeIntervalSince(start) / 60).formatted(.number.grouping(.never))
+            let minutes = Int(end.timeIntervalSince(start) / 60).shown(.number.grouping(.never))
             return [
                 Self.activity(name), Self.moment(start),
                 String(localized: "\(minutes) min", comment: "Minutes, short: how long a workout was"),
@@ -155,7 +155,7 @@ extension SurveyOccasion {
             guard let end else { return nil }
             return Calendar.current.isDateInToday(end)
                 ? String(localized: "Last night", comment: "What a question is about: the sleep")
-                : String(localized: "The night to \(end.formatted(.dateTime.weekday(.wide)))", comment: "What a question is about: the sleep that ended on this weekday")
+                : String(localized: "The night to \(end.shown(.dateTime.weekday(.wide)))", comment: "What a question is about: the sleep that ended on this weekday")
         case "noWorkout": return start.map(Self.lastWorkout)
         case "reading": return end.map(Self.reading)
         default: return nil
@@ -168,7 +168,7 @@ extension SurveyOccasion {
         let words = name.reduce(into: "") { $0 += $1.isUppercase ? " \($1.lowercased())" : String($1) }
         let english = words.prefix(1).uppercased() + words.dropFirst()
         // The table's English has other capitals than this screen.
-        return Bundle.main.preferredLocalizations.first == "en" ? english : HealthTypeText.text(.value, name, english: english)
+        return AppLanguage.code == "en" ? english : HealthTypeText.text(.value, name, english: english)
     }
 
     private enum Day { case today, yesterday, other(String) }
@@ -178,12 +178,12 @@ extension SurveyOccasion {
         if calendar.isDateInToday(date) { return .today }
         if calendar.isDateInYesterday(date) { return .yesterday }
         let style: Date.FormatStyle = date.timeIntervalSinceNow > -6 * 86_400 ? .dateTime.weekday(.wide) : .dateTime.month().day()
-        return .other(date.formatted(style))
+        return .other(date.shown(style))
     }
 
     /// "today at 8:12 AM"
     private static func moment(_ date: Date) -> String {
-        let time = date.formatted(.dateTime.hour().minute())
+        let time = date.shown(.dateTime.hour().minute())
         return switch day(date) {
         case .today: String(localized: "today at \(time)", comment: "When a workout started, in “Running, today at 8:12 AM, 31 min”")
         case .yesterday: String(localized: "yesterday at \(time)", comment: "When a workout started, in “Running, yesterday at 8:12 AM, 31 min”")
@@ -200,7 +200,7 @@ extension SurveyOccasion {
     }
 
     private static func reading(_ date: Date) -> String {
-        let time = date.formatted(.dateTime.hour().minute())
+        let time = date.shown(.dateTime.hour().minute())
         return switch day(date) {
         case .today: String(localized: "Today at \(time)", comment: "What a question is about: when something was measured")
         case .yesterday: String(localized: "Yesterday at \(time)", comment: "What a question is about: when something was measured")
@@ -442,12 +442,12 @@ struct SurveyDraft: Equatable {
     func words(for question: MemberSurvey.Question) -> String? {
         switch value(for: question) {
         case .number(let number):
-            let text = number.formatted(.number.precision(.fractionLength(0...4)).grouping(.never))
+            let text = number.shown(.number.precision(.fractionLength(0...4)).grouping(.never))
             if question.kind == MemberSurvey.Question.Kind.scale.rawValue { return String(localized: "\(text) of \(String(question.scale.upperBound))", comment: "An answer on a scale: “7 of 10”") }
             return question.unit.map { "\(text) \($0)" } ?? text
         case .text(let text): return text
         case .yes(let yes): return question.title(yes ? Self.yes : Self.no)
-        case .choices(let choices): return choices.formatted(.list(type: .and))
+        case .choices(let choices): return choices.joinedByAnd
         case nil: return nil
         }
     }
@@ -503,7 +503,7 @@ struct QuestionInput: View {
                 ForEach(question.scale, id: \.self) { number in
                     let isChosen = draft.isChosen("\(number)", question)
                     Button { draft.choose("\(number)", question) } label: {
-                        Text(verbatim: number.formatted())
+                        Text(verbatim: number.shown())
                             .font(.title3.weight(.semibold))
                             .minimumScaleFactor(0.6)
                             .frame(maxWidth: .infinity, minHeight: 56)
@@ -558,7 +558,7 @@ struct AnsweredSurveysView: View {
             Section {
                 ForEach(record.doneRounds) { round in
                     LabeledContent {
-                        Text(round.answeredAt.formatted(.dateTime.month(.wide).day()))
+                        Text(round.answeredAt.shown(.dateTime.month(.wide).day()))
                     } label: {
                         Text(verbatim: round.title)
                     }

@@ -49,7 +49,7 @@ struct SyncChangesReviewView: View {
                 List {
                     Section {
                         LabeledContent("Server", value: model.config.serverURL == nil ? String(localized: "Not connected", comment: "In place of a server's name") : model.server.name)
-                        LabeledContent("History from", value: model.config.startDate.formatted(date: .abbreviated, time: .omitted))
+                        LabeledContent("History from", value: model.config.startDate.shown(date: .abbreviated, time: .omitted))
                     }
                     Section("Data to sync") {
                         if !rawChanges.isEmpty {
@@ -161,7 +161,7 @@ struct SyncChangesReviewView: View {
     }
     private func aggregateOptions(_ config: AggregateConfig) -> some View {
         Text([config.enabled ? String(localized: "On", comment: "This aggregate is switched on") : String(localized: "Off", comment: "This aggregate is switched off"),
-              config.startDate.map { String(localized: "From \($0.formatted(date: .abbreviated, time: .omitted))", comment: "The date an aggregate starts at") }
+              config.startDate.map { String(localized: "From \($0.shown(date: .abbreviated, time: .omitted))", comment: "The date an aggregate starts at") }
                 ?? String(localized: "Same history as Sync", comment: "The aggregate starts at the date set for all synced data"),
               String(localized: "Wait \((config.settleDelay / 60).rounded(.towardZero).fixed()) min for late data", comment: "Minutes a finished interval is held back, in case more readings arrive")].joined(separator: " · "))
             .font(.caption).foregroundStyle(.secondary)
@@ -182,25 +182,25 @@ struct SyncSettingsChanges {
         func onOff(_ value: Bool) -> String {
             value ? String(localized: "On", comment: "A setting is switched on") : String(localized: "Off", comment: "A setting is switched off")
         }
-        func number(_ value: Int) -> String { value.formatted(.number.grouping(.never)) }
+        func number(_ value: Int) -> String { value.shown(.number.grouping(.never)) }
         let notSet = String(localized: "Not set", comment: "In place of a name, email address, date of birth or sex")
         value(String(localized: "Server"), old.serverURL, new.serverURL) { DatabaseSetup.databaseLabel($0) ?? String(localized: "Not connected", comment: "In place of a server's address") }
         if old.authToken != new.authToken { changes.append(String(localized: "Server credentials updated")) }
         if old.signedInDatabaseURL != new.signedInDatabaseURL { changes.append(String(localized: "Server sign-in updated")) }
-        value(String(localized: "History", comment: "A setting: the date synced data starts at"), old.startDate, new.startDate) { $0.formatted(date: .abbreviated, time: .omitted) }
+        value(String(localized: "History", comment: "A setting: the date synced data starts at"), old.startDate, new.startDate) { $0.shown(date: .abbreviated, time: .omitted) }
         value(String(localized: "Workout route", comment: "A setting"), old.includeWorkoutRoutes, new.includeWorkoutRoutes, render: onOff)
         value(String(localized: "Heart rate, speed and laps"), old.includeWorkoutEnhancedData, new.includeWorkoutEnhancedData, render: onOff)
         value(String(localized: "Concurrent types", comment: "A setting: how many types of data sync at the same time"), old.maxConcurrentTypes, new.maxConcurrentTypes, render: number)
         value(String(localized: "Batch size", comment: "A setting: how many readings one upload holds"), old.batchSize, new.batchSize, render: number)
         value(String(localized: "Observer delay", comment: "A setting: how long the app waits after Health reports new data"), old.observerCoalesceWindow, new.observerCoalesceWindow) {
-            String(localized: "\($0.formatted(.number.precision(.fractionLength(1...6)).grouping(.never))) seconds", comment: "The number always has decimals, such as 2.0")
+            String(localized: "\($0.shown(.number.precision(.fractionLength(1...6)).grouping(.never))) seconds", comment: "The number always has decimals, such as 2.0")
         }
         value(String(localized: "Merged batch limit", comment: "A setting: the most readings in one upload that holds several types"), old.maxMergedBatchSamples, new.maxMergedBatchSamples, render: number)
         value(String(localized: "Workout point limit", comment: "A setting: the most route and heart rate points in one upload"), old.maxEnrichmentPointsPerBatch, new.maxEnrichmentPointsPerBatch, render: number)
         value(String(localized: "User ID"), old.userID, new.userID, render: { $0 })
         value(String(localized: "Name", comment: "A person's name"), old.userName, new.userName) { $0 ?? notSet }
         value(String(localized: "Email", comment: "An email address"), old.userEmail, new.userEmail) { $0 ?? notSet }
-        value(String(localized: "Date of birth"), old.userDateOfBirth, new.userDateOfBirth) { $0?.formatted(date: .abbreviated, time: .omitted) ?? notSet }
+        value(String(localized: "Date of birth"), old.userDateOfBirth, new.userDateOfBirth) { $0?.shown(date: .abbreviated, time: .omitted) ?? notSet }
         value(String(localized: "Biological sex"), old.userBiologicalSex, new.userBiologicalSex) { $0.map(Self.sex) ?? notSet }
         lines = changes
     }

@@ -16,7 +16,7 @@ extension AppModel {
 
 enum MemberPlan {
     static let showsDestination = false
-    static let ownPlan: String? = String(localized: "Free", comment: "The name of the plan that costs nothing")
+    static var ownPlan: String? { String(localized: "Free", comment: "The name of the plan that costs nothing") }
 
     static func tooMany(limit: Int, excess: Int) -> String {
         String(localized: "The Free plan sends up to \(limit) types. This needs \(excess) more.", comment: "Both numbers count types of health data. Free is the name of a plan.")

@@ -427,7 +427,7 @@ extension MemberInvitation.Business {
 }
 
 extension Date {
-    var longDay: String { formatted(.dateTime.day().month(.wide).year()) }
+    var longDay: String { shown(.dateTime.day().month(.wide).year()) }
 }
 
 /// Shows the invitation over whatever is on screen, attached in the same two

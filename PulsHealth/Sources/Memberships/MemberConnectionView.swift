@@ -207,7 +207,7 @@ struct MemberAccessGuide: View {
     var body: some View {
         List {
             if let record, !record.itemsToCheck.isEmpty {
-                let names = record.itemsToCheck.map(\.name).formatted(.list(type: .and))
+                let names = record.itemsToCheck.map(\.name).joinedByAnd
                 Section {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(record.silent.isEmpty ? "Nothing has arrived yet" : "\(names) stopped arriving", comment: "%@ is one or more items, such as “Sleep and Steps”").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)

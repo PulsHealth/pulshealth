@@ -351,7 +351,7 @@ struct ExportView: View {
             tiles {
                 StatTile(label: model.export.draft.format == .csv && model.export.draft.csvOptions.layout == .dailySummary
                          ? String(localized: "Records processed", comment: "Label of a number") : String(localized: "Rows written", comment: "Label of a number"),
-                         value: started ? progress.rowsWritten.formatted() : "–")
+                         value: started ? progress.rowsWritten.shown() : "–")
                 StatTile(label: String(localized: "File size"), value: started ? Int(progress.bytesWritten).byteString : "–")
             }
         }
@@ -402,7 +402,7 @@ struct ExportView: View {
                 // sheet limits every type it lists to the same date.
                 if let limited = LimitedHistorySummary(result.limitedHistory) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(limited.typesText): only from \(limited.latest.formatted(date: .abbreviated, time: .omitted))",
+                        Text("\(limited.typesText): only from \(limited.latest.shown(date: .abbreviated, time: .omitted))",
                              comment: "Names of health data types, then the date from which they could be read")
                             .font(.subheadline)
                         Text("Health access is limited to recent history, so iOS let PulsHealth read nothing older. Give each type Full Access under Settings → Privacy & Security → Health → PulsHealth, then export again.")
@@ -445,7 +445,7 @@ struct ExportView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(left, id: \.self) { dataset in
                         LabeledContent(
-                            dataset.displayName, value: result.notRepresented[dataset, default: 0].formatted())
+                            dataset.displayName, value: result.notRepresented[dataset, default: 0].shown())
                             .font(.subheadline)
                     }
                 }
@@ -540,10 +540,10 @@ private struct ExportDetailsView: View {
                 LabeledContent("Range", value: finished.rangeLabel)
                 let rawTypes = selection.types.subtracting([HealthTypeCatalog.workoutIdentifier])
                 if !rawTypes.isEmpty {
-                    LabeledContent("Raw Samples", value: rawTypes.count.formatted())
+                    LabeledContent("Raw Samples", value: rawTypes.count.shown())
                 }
                 if !selection.aggregates.isEmpty {
-                    LabeledContent("Aggregates", value: selection.aggregates.count.formatted())
+                    LabeledContent("Aggregates", value: selection.aggregates.count.shown())
                 }
                 if selection.types.contains(HealthTypeCatalog.workoutIdentifier) {
                     LabeledContent("Workouts", value: included)
@@ -557,7 +557,7 @@ private struct ExportDetailsView: View {
                 Section("Rows") {
                     ForEach(written, id: \.self) { dataset in
                         LabeledContent(
-                            dataset.displayName, value: result.writtenRowCounts[dataset, default: 0].formatted())
+                            dataset.displayName, value: result.writtenRowCounts[dataset, default: 0].shown())
                     }
                 }
             }
@@ -567,10 +567,10 @@ private struct ExportDetailsView: View {
                     LabeledContent("Layout", value: finished.draft.csvOptions.layout.title)
                 }
                 if let archive = result.archive {
-                    LabeledContent("Files in the ZIP", value: archive.entries.count.formatted(.number.grouping(.never)))
+                    LabeledContent("Files in the ZIP", value: archive.entries.count.shown(.number.grouping(.never)))
                     LabeledContent("Unzipped", value: Int(archive.contentBytes).byteString)
                 } else {
-                    LabeledContent("Files", value: result.files.count.formatted(.number.grouping(.never)))
+                    LabeledContent("Files", value: result.files.count.shown(.number.grouping(.never)))
                 }
                 LabeledContent("Size", value: Int(result.totalBytes).byteString)
                 LabeledContent("Time taken", value: result.duration.shortDuration)

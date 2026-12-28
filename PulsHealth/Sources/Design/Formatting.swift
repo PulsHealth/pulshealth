@@ -5,24 +5,43 @@ import PulsHealthSync
 
 extension Int {
     var byteString: String {
-        ByteCountFormatter.string(fromByteCount: Int64(self), countStyle: .file)
+        // The formatter knows only the iPhone's language, and the style writes "kB".
+        guard AppLanguage.choice != nil else { return ByteCountFormatter.string(fromByteCount: Int64(self), countStyle: .file) }
+        return AppLanguage.code == "en" ? logByteString : Int64(self).shown(.byteCount(style: .file))
     }
 
     var compactString: String {
-        guard self >= 10_000 else { return formatted() }
+        guard self >= 10_000 else { return shown() }
         // English is the same in all its regions, which write "12k" or "10L".
-        if Locale.current.language.languageCode == .english {
+        if AppLanguage.locale.language.languageCode == .english {
             if self >= 1_000_000 { return String(format: "%.1fM", Double(self) / 1_000_000) }
             return String(format: "%.0fK", Double(self) / 1_000)
         }
-        return formatted(.number.notation(.compactName).precision(.fractionLength(self >= 1_000_000 ? 1 : 0)))
+        return shown(.number.notation(.compactName).precision(.fractionLength(self >= 1_000_000 ? 1 : 0)))
+    }
+}
+
+// Numbers for the activity log, in English whatever the phone speaks.
+
+extension Int {
+    var logString: String { formatted(.number.locale(Locale(identifier: "en_US"))) }
+
+    /// `byteString`, which has no language to set: "57 KB", "4.2 MB", "1.23 GB".
+    var logByteString: String {
+        if self == 0 { return "Zero KB" }
+        if self < 1_000 { return self == 1 ? "1 byte" : "\(self) bytes" }
+        let (divisor, unit, digits) = self < 999_500 ? (1e3, "KB", 0) : self < 999_950_000 ? (1e6, "MB", 1) : (1e9, "GB", 2)
+        let number = (Double(self) / divisor)
+            .formatted(.number.locale(Locale(identifier: "en_US"))
+                .precision(.fractionLength(0...digits)).rounded(rule: .toNearestOrAwayFromZero))
+        return "\(number) \(unit)"
     }
 }
 
 extension Double {
     /// Exactly this many decimals, no thousands separator, in the phone's digits.
     func fixed(_ decimals: Int = 0) -> String {
-        String(format: "%.\(decimals)f", locale: .current, self)
+        String(format: "%.\(decimals)f", locale: AppLanguage.locale, self)
     }
 }
 
@@ -64,6 +83,7 @@ extension Date {
         // The formatter puts no time at all in the future: "in 0s".
         if abs(timeIntervalSinceNow) < 1 { return String(localized: "just now", comment: "When something happened, on its own or after a label") }
         let formatter = RelativeDateTimeFormatter()
+        formatter.locale = AppLanguage.locale
         formatter.unitsStyle = .abbreviated
         return formatter.localizedString(for: self, relativeTo: Date())
     }

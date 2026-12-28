@@ -53,6 +53,7 @@ struct PulsHealthApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .inAppLanguage()
                 .task { await model.start() }
                 // `puls://pair?…` — a tapped link, or the server's QR code read
                 // by the iOS Camera app. Untrusted by definition: the model

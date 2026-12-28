@@ -103,6 +103,7 @@
       }
     },
     "%@ gave it to you." : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9252,6 +9253,7 @@
       }
     },
     "Enter your code" : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12576,6 +12578,9 @@
         }
       }
     },
+    "Language" : {
+      "comment" : "The language the app is shown in"
+    },
     "Last night" : {
       "comment" : "What a question is about: the sleep",
       "localizations" : {
@@ -15498,6 +15503,7 @@
       }
     },
     "Next" : {
+      "comment" : "Button under a survey’s question",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16504,6 +16510,7 @@
       }
     },
     "Nothing has arrived yet" : {
+      "comment" : "%@ is one or more items, such as “Sleep and Steps”",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21059,6 +21066,9 @@
         }
       }
     },
+    "Same as iPhone" : {
+      "comment" : "Choice of language: the one the iPhone is set to"
+    },
     "Save a copy" : {
       "localizations" : {
         "ar" : {
@@ -21461,6 +21471,7 @@
       }
     },
     "Send" : {
+      "comment" : "Button under a survey’s question",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23281,7 +23292,6 @@
     },
     "survey.start" : {
       "comment" : "Button: opens a survey",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23892,6 +23902,7 @@
       }
     },
     "Tell %@ who you are" : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24093,6 +24104,7 @@
       }
     },
     "They see this next to your data. You don’t need an account." : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

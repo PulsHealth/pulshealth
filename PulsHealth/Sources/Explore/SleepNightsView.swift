@@ -61,7 +61,7 @@ struct SleepNightsSection: View {
         }
     }
 
-    private static let inBedName = String(localized: "In bed", comment: "Time in bed, shown beside the sleep stages")
+    private static var inBedName: String { String(localized: "In bed", comment: "Time in bed, shown beside the sleep stages") }
 
     var body: some View {
         let shown = shown

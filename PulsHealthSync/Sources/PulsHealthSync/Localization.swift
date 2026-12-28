@@ -1,16 +1,14 @@
 import Foundation
 
-// Texts for the screen follow the phone's language: `String(localized:bundle:)`
-// with `.module` here in the package. What leaves the screen does not: CSV and
+// Texts for the screen follow the language on screen (`AppLanguage`):
+// `String(localized:bundle:)` with `.module` here in the package. What leaves the screen does not: CSV and
 // file names, everything a server receives, and the event and wake logs stay
 // English, whatever the phone speaks.
 
 public extension LocalizedStringResource {
     /// The English text, for a log or anything else a person at another desk reads.
     var english: String {
-        var copy = self
-        copy.locale = Locale(identifier: "en_US")
-        return String(localized: copy)
+        AppLanguage.string(self, in: Locale(identifier: "en_US"))
     }
 
     /// Text that is no key of ours: a server's own words, or one already in
@@ -58,7 +56,7 @@ public enum HealthTypeText {
 
     /// `english` when the table has no such text.
     public static func text(_ kind: Kind, _ key: String, english: String) -> String {
-        Bundle.module.localizedString(forKey: "\(kind.rawValue).\(key)", value: english, table: "HealthTypes")
+        AppLanguage.string(forKey: "\(kind.rawValue).\(key)", value: english, table: "HealthTypes", bundle: .module)
     }
 }
 
@@ -85,19 +83,19 @@ public extension HealthTypeDescriptor.Group {
 /// English needs its letters changed for that; a translation says in its own
 /// sentence what to do with the label, in quotation marks if grammar asks.
 public extension String {
-    /// The language this app is showing, which can differ from the phone's.
+    /// The language on screen, without its script or region.
     fileprivate static var language: String {
-        Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en").language.languageCode?.identifier ?? "en"
+        Locale.Language(identifier: AppLanguage.code).languageCode?.identifier ?? "en"
     }
 
     /// "daily total" from "Daily total". German writes its nouns with a capital
     /// anywhere, so there it stays.
     var lowercasedFirst: String {
-        Self.language == "de" ? self : prefix(1).lowercased(with: .current) + dropFirst()
+        Self.language == "de" ? self : prefix(1).lowercased(with: AppLanguage.locale) + dropFirst()
     }
 
     /// "Every reading" from "every reading".
-    internal var uppercasedFirst: String { prefix(1).uppercased(with: .current) + dropFirst() }
+    internal var uppercasedFirst: String { prefix(1).uppercased(with: AppLanguage.locale) + dropFirst() }
 
     /// "a daily total", "an hourly average"; the label itself in any other language.
     var withArticle: String {

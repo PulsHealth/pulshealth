@@ -147,7 +147,7 @@ struct RequestDataView: View {
         var amounts: [String] = []
         for amount in chosen.map(\.amount) where !amounts.contains(amount) { amounts.append(amount) }
         if amounts.count < 2 { return amounts.first }
-        if amounts.count == 2, Set(chosen.map(\.typeIdentifier)).count == 1 { return amounts.formatted(.list(type: .and)) }
+        if amounts.count == 2, Set(chosen.map(\.typeIdentifier)).count == 1 { return amounts.joinedByAnd }
         return chosen.allSatisfy(\.isDailyDefault)
             ? String(localized: "one value a day", comment: "How much is asked for, after a list of data types and a comma")
             : String(localized: "\(chosen.count) aggregates", comment: "How much is asked for, after a list of data types and a comma")
@@ -209,8 +209,8 @@ private struct RequestDestinationRow: View {
     var symbol = "server.rack"
     var isChosen = false
 
-    static let pulsHealth = Self(title: String(localized: "PulsHealth server"), detail: PulsHealthDatabase.viewerURL.host())
-    static let file = Self(title: String(localized: "A file", comment: "Where the data goes: into a file, not to a server"), detail: nil, symbol: "doc.fill")
+    static var pulsHealth: Self { Self(title: String(localized: "PulsHealth server"), detail: PulsHealthDatabase.viewerURL.host()) }
+    static var file: Self { Self(title: String(localized: "A file", comment: "Where the data goes: into a file, not to a server"), detail: nil, symbol: "doc.fill") }
 
     var body: some View {
         HStack(spacing: 14) {

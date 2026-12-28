@@ -80,7 +80,7 @@ enum ReminderPlan {
                 date: date, title: String(localized: "\(sources.count) connections stopped getting data", comment: "Title of a notification"),
                 body: String(localized: "Open \(AppName.current) to catch up.", comment: "Notification. %@ is the name of this app"))
         }
-        let day = source.since.formatted(.dateTime.month(.wide).day())
+        let day = source.since.shown(.dateTime.month(.wide).day())
         let title: String, body: String
         if source.isMembership {
             title = source.name.map { String(localized: "\($0) isn’t getting your data", comment: "Title of a notification; %@ is the name of a business") }

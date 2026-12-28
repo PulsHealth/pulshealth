@@ -48,7 +48,7 @@ struct ProPlanDetails: Sendable, Equatable {
     var isLifetime: Bool { productID == SubscriptionStore.lifetimeID }
     var name: String {
         if isLifetime { return String(localized: "Lifetime", comment: "Name of the plan that is paid once") }
-        return productID == SubscriptionStore.annualID ? String(localized: "plan.yearly", defaultValue: "Yearly", comment: "Name of the plan paid by the year") : String(localized: "plan.monthly", defaultValue: "Monthly", comment: "Name of the plan paid by the month")
+        return productID == SubscriptionStore.annualID ? String(localized: LocalizedStringResource("plan.yearly", defaultValue: "Yearly", comment: "Name of the plan paid by the year")) : String(localized: LocalizedStringResource("plan.monthly", defaultValue: "Monthly", comment: "Name of the plan paid by the month"))
     }
 
     var isComplimentary: Bool { isFreeOfferCode && renewal == .ends }

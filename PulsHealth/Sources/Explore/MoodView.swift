@@ -17,9 +17,9 @@ struct MoodSections: View {
         let kind: String
     }
 
-    private static let emotion = String(localized: "Emotion", comment: "A State of Mind entry about one moment, as Apple Health calls it. Must differ from Daily mood")
-    private static let dailyMood = String(localized: "Daily mood", comment: "A State of Mind entry about a whole day, as Apple Health calls it. Must differ from Emotion")
-    private static let average = String(localized: "Weekly average")
+    private static var emotion: String { String(localized: "Emotion", comment: "A State of Mind entry about one moment, as Apple Health calls it. Must differ from Daily mood") }
+    private static var dailyMood: String { String(localized: "Daily mood", comment: "A State of Mind entry about a whole day, as Apple Health calls it. Must differ from Emotion") }
+    private static var average: String { String(localized: "Weekly average") }
 
     /// Every entry, or over the year each week's average.
     private var points: [Point] {
@@ -67,7 +67,7 @@ struct MoodSections: View {
             .sorted { ($1.value, $0.key) < ($0.value, $1.key) }.prefix(8)
             .map {
                 ShareBars.Row(
-                    id: $0.key, label: TypeKnowledge.valueName($0.key), measure: Double($0.value), measureText: $0.value.formatted())
+                    id: $0.key, label: TypeKnowledge.valueName($0.key), measure: Double($0.value), measureText: $0.value.shown())
             }
     }
 

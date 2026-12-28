@@ -85,7 +85,7 @@ struct SharingPeriod {
         func words(_ date: Date, showsTime: Bool) -> String {
             var style = Date.FormatStyle(date: .abbreviated, time: showsTime ? .shortened : .omitted)
             style.calendar = calendar; style.timeZone = calendar.timeZone
-            return date.formatted(style)
+            return date.shown(style)
         }
         let startsToday = isMidnight(start) && calendar.isDate(start, inSameDayAs: now)
         guard let end else {

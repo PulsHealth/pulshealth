@@ -174,7 +174,7 @@ struct TypePageView: View {
             VStack(alignment: .leading, spacing: 16) {
                 LazyVGrid(columns: gridColumns, spacing: 16) {
                     StatTile(label: String(localized: "Latest", comment: "Label over how long ago the newest reading was"), value: last?.relativeString ?? String(localized: "None", comment: "In place of a date or a value there is none of"))
-                    StatTile(label: String(localized: "Since", comment: "Label over the month of the first reading"), value: first?.formatted(.dateTime.month(.abbreviated).year()) ?? String(localized: "None", comment: "In place of a date or a value there is none of"))
+                    StatTile(label: String(localized: "Since", comment: "Label over the month of the first reading"), value: first?.shown(.dateTime.month(.abbreviated).year()) ?? String(localized: "None", comment: "In place of a date or a value there is none of"))
                     StatTile(label: String(localized: "Readings", comment: "Label over a number"), value: profile.sampleCount.compactString)
                     StatTile(
                         label: String(localized: "Days with data", comment: "Label over a number"),
@@ -316,7 +316,7 @@ struct TypePageView: View {
     private func factTiles(first: Date, last: Date) -> some View {
         LazyVGrid(columns: gridColumns, spacing: 16) {
             StatTile(label: String(localized: "Latest", comment: "Label over how long ago the newest reading was"), value: last.relativeString)
-            StatTile(label: String(localized: "Since", comment: "Label over the month of the first reading"), value: first.formatted(.dateTime.month(.abbreviated).year()))
+            StatTile(label: String(localized: "Since", comment: "Label over the month of the first reading"), value: first.shown(.dateTime.month(.abbreviated).year()))
         }
     }
 
@@ -335,7 +335,7 @@ struct TypePageView: View {
             var text = String(localized: "\(progress.samplesScanned) samples scanned")
             if let through = progress.scannedThrough {
                 text += " · " + String(
-                    localized: "through \(through.formatted(date: .abbreviated, time: .omitted))",
+                    localized: "through \(through.shown(date: .abbreviated, time: .omitted))",
                     comment: "After “1,200 samples scanned · ”: the date the scan has reached")
             }
             return text
@@ -366,7 +366,7 @@ struct TypePageView: View {
                 let rows = profile.labelCounts.sorted { $0.count > $1.count }.map { activity in
                     ShareBars.Row(
                         label: TypeKnowledge.valueName(activity.label), measure: Double(activity.count),
-                        measureText: "\(activity.count.formatted()) · "
+                        measureText: "\(activity.count.shown()) · "
                             + durationString(activity.totalDurationSeconds ?? 0))
                 }
                 let total = profile.workouts?.totalDurationSeconds
@@ -384,7 +384,7 @@ struct TypePageView: View {
                         label: descriptor.kind == .ecg
                             ? ECGSection.result(label.label) : TypeKnowledge.valueName(label.label),
                         measure: Double(label.count),
-                        measureText: label.count.formatted())
+                        measureText: label.count.shown())
                 }
                 CardSection(String(localized: "Values", comment: "Title over the values a type records, such as Asleep and In bed")) {
                     ShareBars(rows: rows, color: color)
@@ -432,7 +432,7 @@ private func profileScope(_ profile: TypeProfile) -> String {
 /// A gap between samples: seconds for the short ones, days for the long.
 func gapString(_ seconds: TimeInterval) -> String {
     if seconds >= 2 * 86_400 { return String(localized: "\((seconds / 86_400).fixed()) d", comment: "Days, short") }
-    if seconds >= 5_400 { return ShortTime.hours((seconds / 3_600).formatted(.number.precision(.fractionLength(0...1)))) }
+    if seconds >= 5_400 { return ShortTime.hours((seconds / 3_600).shown(.number.precision(.fractionLength(0...1)))) }
     if seconds >= 90 { return ShortTime.minutes((seconds / 60).fixed()) }
     // Decided on the rounded milliseconds: a Watch's 0.9999 s gap is "1 s",
     // not "1000 ms".
@@ -448,7 +448,7 @@ private struct HealthAccessNote: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
+            Text("Health access starts \(since.shown(date: .abbreviated, time: .omitted))")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -484,7 +484,7 @@ private struct ValueRangeSection: View {
     }
 
     var body: some View {
-        CardSection(readout ?? String(localized: "card.range", defaultValue: "Range", comment: "Title over the lowest, median and highest value")) {
+        CardSection(readout ?? String(localized: LocalizedStringResource("card.range", defaultValue: "Range", comment: "Title over the lowest, median and highest value"))) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 8) { tiles }
                 VStack(alignment: .leading, spacing: 12) { tiles }
@@ -492,7 +492,7 @@ private struct ValueRangeSection: View {
             .padding(.vertical, 4)
             HistogramChart(histogram: histogram, unit: display.label, color: color, readout: $readout)
             if outside >= 0.05 {
-                Text("\(outside.formatted(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
+                Text("\(outside.shown(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -593,7 +593,7 @@ private struct CategoryValuesSection: View {
                 text = ""
             } else {
                 switch measure {
-                case .count: text = entry.count.formatted()
+                case .count: text = entry.count.shown()
                 case .time: text = entry.count == 0 ? "0" : durationString(entry.duration)
                 }
             }
@@ -699,13 +699,13 @@ private struct RecordingSection: View {
         StatTile(
             label: String(localized: "Readings a day", comment: "Label over the average number of readings per day"),
             value: (Double(profile.sampleCount) / Double(days))
-                .formatted(.number.precision(.significantDigits(1...3))))
+                .shown(.number.precision(.significantDigits(1...3))))
         StatTile(label: String(localized: "Longest gap", comment: "Label over the longest time between two readings"), value: plainGap(cadence.maxGapSeconds))
     }
 
     private func share(_ count: Int, of total: Int) -> String {
         let share = Double(count) / Double(max(total, 1))
-        return share > 0 && share < 0.01 ? "<" + 0.01.formatted(.percent.precision(.fractionLength(0))) : share.formatted(.percent.precision(.fractionLength(0)))
+        return share > 0 && share < 0.01 ? "<" + 0.01.shown(.percent.precision(.fractionLength(0))) : share.shown(.percent.precision(.fractionLength(0)))
     }
 
     private func plainGap(_ seconds: TimeInterval) -> String {

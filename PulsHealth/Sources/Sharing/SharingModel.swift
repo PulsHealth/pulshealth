@@ -317,7 +317,7 @@ final class SharingModel {
     func send(_ id: UUID) {
         guard tasks[id] == nil, let engine = engines[id] else { return }
         if let e = enrollments.first(where: { $0.id == id }), e.start > Date() {
-            notices[id] = String(localized: "Scheduled to collect from \(e.start.formatted()). iOS controls background delivery.", comment: "%@ is a date and time")
+            notices[id] = String(localized: "Scheduled to collect from \(e.start.shown()). iOS controls background delivery.", comment: "%@ is a date and time")
             return
         }
         running.insert(id)

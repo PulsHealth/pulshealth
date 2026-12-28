@@ -59,9 +59,9 @@ struct BackgroundActivityView: View {
 
     private var summarySection: some View {
         Section("Overview") {
-            LabeledContent("Wakes, last 24h", value: stats.last24h.formatted(.number.grouping(.never)))
-            LabeledContent("Wakes, last 7 days", value: stats.last7d.formatted(.number.grouping(.never)))
-            LabeledContent("Background wakes, 24h", value: stats.background24h.formatted(.number.grouping(.never)))
+            LabeledContent("Wakes, last 24h", value: stats.last24h.shown(.number.grouping(.never)))
+            LabeledContent("Wakes, last 7 days", value: stats.last7d.shown(.number.grouping(.never)))
+            LabeledContent("Background wakes, 24h", value: stats.background24h.shown(.number.grouping(.never)))
             if let gap = stats.medianBackgroundGap {
                 LabeledContent("Median between background wakes", value: gap.shortDuration)
             }

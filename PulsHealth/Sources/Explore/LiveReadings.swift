@@ -79,7 +79,7 @@ extension TimeWindow {
 
     /// A bar's date for the card's title.
     func label(_ start: Date) -> String {
-        let date = start.formatted(date: .abbreviated, time: .omitted)
+        let date = start.shown(date: .abbreviated, time: .omitted)
         return self == .year
             ? String(localized: "Week of \(date)", comment: "The week that starts on this date: Week of Sep 28, 2026") : date
     }
@@ -176,7 +176,7 @@ struct RecentReadings: View {
 
 extension Date {
     /// "Dec 14, 2026 at 7:32 AM", as the lists of readings say it.
-    var readingLabel: String { formatted(date: .abbreviated, time: .shortened) }
+    var readingLabel: String { shown(date: .abbreviated, time: .shortened) }
 }
 
 /// The invented readings of a scripted debug run; none in a release build,

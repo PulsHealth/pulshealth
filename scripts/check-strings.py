@@ -4,7 +4,8 @@
 Fails when a text lacks a translation for a supported language, has a
 translation that is not marked as finished, lacks a plural form the language
 needs, or has lost or changed a placeholder. Also checks that the permission
-texts in the catalogs are the ones in PulsHealth/project.yml.
+texts in the catalogs are the ones in PulsHealth/project.yml, and that the code
+looks its texts, dates and numbers up in the language on screen (AppLanguage).
 
     scripts/check-strings.py            # every catalog, every supported language
     scripts/check-strings.py --missing de   # list what a language still lacks
@@ -174,6 +175,47 @@ def check_catalog(catalog, languages):
     return problems
 
 
+# The Swift files with texts for the screen; True for the package, whose logs are
+# in English and whose texts are in a bundle of its own.
+CODE = {"PulsHealth/Sources": False, "PulsHealth/Share/Sources": False, "PulsHealthSync/Sources": True}
+# Where the lookup itself is.
+LOOKUP = {"AppLanguage.swift", "Localized.swift"}
+
+
+def calls(code, start):
+    """(line, arguments) of every call that begins with `start`, up to its closing parenthesis."""
+    at = code.find(start)
+    while at >= 0:
+        end, depth = at + len(start), 1
+        while depth and end < len(code):
+            depth += {"(": 1, ")": -1}.get(code[end], 0)
+            end += 1
+        yield code.count("\n", 0, at) + 1, code[at + len(start):end - 1]
+        at = code.find(start, at + 1)
+
+
+def check_code(code, in_package):
+    """[(line, problem)]: what would show in the iPhone's language when the person chose another in the app."""
+    problems = []
+    for line, arguments in calls(code, "String("):
+        if not arguments.startswith("localized:") or arguments.startswith("localized: LocalizedStringResource("):
+            continue
+        # Interpolations may hold calls of their own.
+        labels = re.sub(r'"(?:\\\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|\\.|[^"\\])*"', '""', arguments)
+        if re.search(r"\b(defaultValue|table|locale|options):", labels):
+            problems.append((line, "String(localized:) takes only a comment, and a bundle in the package"))
+        elif in_package and labels.startswith('localized: ""') and "bundle: .module" not in labels:
+            problems.append((line, "a text in the package needs bundle: .module"))
+    for number, text in enumerate(code.splitlines(), 1):
+        if "preferredLocalizations" in text:
+            problems.append((number, "ask AppLanguage which language is on screen"))
+        if re.search(r"static let \w+(: String\??)? = String\(localized", text):
+            problems.append((number, "a stored text stays in its language; compute it"))
+        if not in_package and re.search(r"\.formatted\(", text) and not re.search(r"locale|priceFormatStyle", text):
+            problems.append((number, "formatted() follows the iPhone's language; use shown(), joinedByAnd or joinedByCommas"))
+    return problems
+
+
 def permission_texts(project, target):
     """The *UsageDescription lines of a target in project.yml."""
     block = re.search(rf"^  {target}:\n((?:    .*\n|\s*\n)+)", project, re.M)[1]
@@ -186,6 +228,13 @@ def main():
     args = parser.parse_args()
     languages = [args.missing] if args.missing else LANGUAGES
     failed = False
+    for folder, in_package in CODE.items():
+        for path in sorted((ROOT / folder).rglob("*.swift")):
+            if path.name in LOOKUP:
+                continue
+            for line, problem in check_code(path.read_text(), in_package):
+                failed = True
+                print(f"{path.relative_to(ROOT)}:{line}: {problem}")
     project = (ROOT / "PulsHealth/project.yml").read_text()
     for name in CATALOGS:
         catalog = json.loads((ROOT / name).read_text())

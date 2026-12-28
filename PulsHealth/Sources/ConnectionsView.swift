@@ -20,7 +20,7 @@ struct ConnectionsView: View {
     }
     private func detail(of enrollment: CollectionEnrollment) -> String {
         if let received = enrollment.lastReceived {
-            return String(localized: "Last received \(received.formatted(date: .abbreviated, time: .shortened))", comment: "%@ is a date and time")
+            return String(localized: "Last received \(received.shown(date: .abbreviated, time: .shortened))", comment: "%@ is a date and time")
         }
         let metrics = String(localized: "\(enrollment.metrics.count) metrics", comment: "Kinds of health data that are shared")
         let mode = enrollment.request.mode == "once"

@@ -285,7 +285,7 @@ private struct AggregateOptionsSheet: View {
                     "From", selection: Binding(get: { start }, set: { date in update { $0.startDate = date } }),
                     in: ...Date(), displayedComponents: .date)
             } else {
-                LabeledContent("From", value: model.config.startDate.formatted(date: .abbreviated, time: .omitted))
+                LabeledContent("From", value: model.config.startDate.shown(date: .abbreviated, time: .omitted))
             }
         } header: {
             Text("Start")
@@ -319,8 +319,8 @@ private struct AggregateOptionsSheet: View {
         return Section("Status") {
             Text(status.text)
                 .foregroundStyle(status.isFailure ? Color.red : .primary)
-            LabeledContent("Sent through", value: state?.computedThrough?.formatted(date: .abbreviated, time: .shortened) ?? String(localized: "Nothing yet", comment: "Up to when values were sent: none were"))
-            LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).formatted())
+            LabeledContent("Sent through", value: state?.computedThrough?.shown(date: .abbreviated, time: .shortened) ?? String(localized: "Nothing yet", comment: "Up to when values were sent: none were"))
+            LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).shown())
             if let last = state?.lastComputedAt {
                 LabeledContent("Last computed", value: last.relativeString)
             }
@@ -345,5 +345,5 @@ private struct AggregateOptionsSheet: View {
 
 extension String {
     /// "5 minutes" → "5 minutes"; "minute" → "Minute".
-    var capitalizedFirst: String { prefix(1).uppercased(with: .current) + dropFirst() }
+    var capitalizedFirst: String { prefix(1).uppercased(with: AppLanguage.locale) + dropFirst() }
 }

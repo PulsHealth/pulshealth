@@ -239,7 +239,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     /// Under the server's name, on every link: anyone can make one, and the
     /// page on pulshealth.com that opens them does not make them ours. The
     /// privacy details say what to do about it.
-    public static let unverified = String(localized: "Not verified", bundle: .module, comment: "Below a server’s name: PulsHealth has not checked who runs it")
+    public static var unverified: String { String(localized: "Not verified", bundle: .module, comment: "Below a server’s name: PulsHealth has not checked who runs it") }
 
     /// The one notice that is a warning.
     public static let unencrypted = String(

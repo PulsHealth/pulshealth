@@ -122,7 +122,7 @@ public struct PairingConfirmation: Sendable, Equatable {
     /// Title for a `puls://` link that did not parse. Deliberately unalarming:
     /// the usual cause is a truncated or stale link, not an attack, and either
     /// way nothing happened.
-    public static let rejectionTitle = String(localized: "This Link Can’t Be Used", bundle: .module, comment: "Title")
+    public static var rejectionTitle: String { String(localized: "This Link Can’t Be Used", bundle: .module, comment: "Title") }
 
     public static func rejectionMessage(for failure: PairingPayload.Failure) -> String {
         let reason: String

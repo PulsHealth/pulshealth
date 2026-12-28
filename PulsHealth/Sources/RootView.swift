@@ -31,6 +31,8 @@ struct RootView: View {
     /// The height of the bar with unapplied changes, zero while there is none.
     @State private var pendingBarHeight: CGFloat = 0
     @State private var exportNavigationID = UUID()
+    /// Up here, so that a change of language ends where it was made.
+    @State private var settingsPath = NavigationPath()
     @State private var showsSetupReview = false
     /// The server page a finished setup link opens, once its sheet has closed:
     /// pushed under a closing sheet, a page can come up without its title.
@@ -81,7 +83,8 @@ struct RootView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.regularMaterial)
             }
-            tabContent
+            // Built anew in another language.
+            tabContent.id(AppLanguageSwitch.shared.code)
         }
         .environment(typeActions)
         .sheet(item: Binding(get: { model.showsOnboarding ? nil : model.sharing.invitation }, set: { model.sharing.invitation = $0 })) { invitation in
@@ -272,7 +275,7 @@ struct RootView: View {
                     .tabItem { Label("Connections", systemImage: "server.rack") }
                     .badge(model.servers.contains(where: \.hasPendingChanges) ? Text(verbatim: "•") : nil)
                     .tag(Tab.sync)
-                NavigationStack { SettingsView() }
+                NavigationStack(path: $settingsPath) { SettingsView() }
                     .tabItem { Label("Settings", systemImage: "gearshape.fill") }
                     .tag(Tab.settings)
             }

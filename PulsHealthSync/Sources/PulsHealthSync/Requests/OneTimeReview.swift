@@ -76,7 +76,7 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
         if let lastSent {
             notices.append(
                 String(
-                    localized: "You sent this server a copy on \(lastSent.formatted(date: .abbreviated, time: .omitted)). Continuing sends another.",
+                    localized: "You sent this server a copy on \(lastSent.shown(date: .abbreviated, time: .omitted)). Continuing sends another.",
                     bundle: .module, comment: "The placeholder is a date."))
         }
         return notices

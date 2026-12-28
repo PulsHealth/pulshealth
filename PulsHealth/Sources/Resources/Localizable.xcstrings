@@ -1578,6 +1578,7 @@
       }
     },
     "%@ gave it to you." : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4062,6 +4063,7 @@
       }
     },
     "%@ stopped arriving" : {
+      "comment" : "%@ is one or more items, such as “Sleep and Steps”",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -36581,7 +36583,6 @@
     },
     "card.range" : {
       "comment" : "Title over the lowest, median and highest value",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -37692,7 +37693,6 @@
     },
     "chart.from" : {
       "comment" : "For VoiceOver: where a range in a chart starts",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -52798,6 +52798,7 @@
       }
     },
     "Enter your code" : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -71051,6 +71052,9 @@
         }
       }
     },
+    "Language" : {
+      "comment" : "The language the app is shown in"
+    },
     "Laps and segments" : {
       "localizations" : {
         "ar" : {
@@ -84086,6 +84090,7 @@
       }
     },
     "Nothing has arrived yet" : {
+      "comment" : "%@ is one or more items, such as “Sleep and Steps”",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -87012,7 +87017,7 @@
       }
     },
     "Off" : {
-      "comment" : "A setting is switched off\nLarge tables are not split\nThe person does not share this item\nThis aggregate is switched off\nWhere an aggregate stands. Also shown in the middle of a line, after “Default · ”: turned off",
+      "comment" : "A setting is switched off\nLarge tables are not split\nThe person does not share this item\nThis aggregate is switched off\nWhere an aggregate stands. Also shown in the middle of a line, after “Default · ”: turned off\nWhether workouts are part of the export",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -87414,7 +87419,7 @@
       }
     },
     "On" : {
-      "comment" : "A setting is switched on\nThis aggregate is switched on",
+      "comment" : "A setting is switched on\nThis aggregate is switched on\nWhether workouts are part of the export",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -92801,7 +92806,6 @@
     },
     "plan.monthly" : {
       "comment" : "Name of the plan paid by the month",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -92909,7 +92913,6 @@
     },
     "plan.yearly" : {
       "comment" : "Name of the plan paid by the year",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -107627,6 +107630,9 @@
         }
       }
     },
+    "Same as iPhone" : {
+      "comment" : "Choice of language: the one the iPhone is set to"
+    },
     "Same as Sync" : {
       "localizations" : {
         "ar" : {
@@ -120969,7 +120975,6 @@
     },
     "sort.name" : {
       "comment" : "A sort order: by name",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -121077,7 +121082,6 @@
     },
     "sort.recent" : {
       "comment" : "A sort order: the newest data first",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -125601,6 +125605,7 @@
       }
     },
     "Tell %@ who you are" : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -130486,6 +130491,7 @@
       }
     },
     "They see this next to your data. You don’t need an account." : {
+      "comment" : "%@ is the name of a business",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

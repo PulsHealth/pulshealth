@@ -16,6 +16,15 @@ struct RootView: View {
                 Color(.systemGroupedBackground).ignoresSafeArea()
             }
         }
+        // Built anew in another language; the page that changes it stays.
+        .id(AppLanguageSwitch.shared.code)
+        .sheet(isPresented: $model.showsLanguage) {
+            NavigationStack {
+                LanguageView().toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { model.showsLanguage = false } }
+                }
+            }
+        }
         .memberInvitation(canPresent: true)
         // Joined just now, or a link to one that this iPhone has already.
         .onChange(of: model.memberships.pageToOpen, initial: true) { _, id in
@@ -31,6 +40,8 @@ struct RootView: View {
 
 /// The first screen, and all there is until someone has an invitation.
 struct WelcomeView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
@@ -57,6 +68,11 @@ struct WelcomeView: View {
                         .frame(minHeight: 44)
                     Link("Privacy Policy", destination: URL(string: "https://pulshealth.com/privacy")!)
                         .frame(minHeight: 44)
+                    Button { model.showsLanguage = true } label: {
+                        Label(String(localized: "Language", comment: "The language the app is shown in"), systemImage: "globe")
+                    }
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("welcome.language")
                 }
                 .font(.footnote)
             }

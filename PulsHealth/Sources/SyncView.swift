@@ -29,7 +29,7 @@ enum SyncRoute: Hashable {
 /// (`AppModel.stateFileUnreadable`): what is on screen is an empty stand-in,
 /// nothing is lost, and a relaunch loads the real thing.
 struct StateUnreadableNotice: View {
-    static let message = String(localized: "PulsHealth started before this iPhone was unlocked and couldn’t read its settings, so none are shown and nothing can be saved. Nothing is lost: close PulsHealth from the app switcher and open it again.")
+    static var message: String { String(localized: "PulsHealth started before this iPhone was unlocked and couldn’t read its settings, so none are shown and nothing can be saved. Nothing is lost: close PulsHealth from the app switcher and open it again.") }
 
     var body: some View {
         CardSection(String(localized: "Settings not loaded"), subtitle: Self.message) {
@@ -388,12 +388,12 @@ struct SyncView: View {
     /// Since "Sep 1, 2026", or a span when types were limited on different days.
     private func limitedHistoryText(_ summary: LimitedHistorySummary) -> String {
         if summary.isOneDay() {
-            let day = summary.earliest.formatted(date: .abbreviated, time: .omitted)
+            let day = summary.earliest.shown(date: .abbreviated, time: .omitted)
             return String(
                 localized: "iOS lets PulsHealth read \(summary.typesText) only from \(day), so older data has not been synced.",
                 comment: "A list of health data types, then a date")
         }
-        let span = (summary.earliest..<summary.latest).formatted(.interval.day().month(.abbreviated).year())
+        let span = (summary.earliest..<summary.latest).shown(.interval.day().month(.abbreviated).year())
         return String(
             localized: "iOS lets PulsHealth read \(summary.typesText) only from between \(span), so older data has not been synced.",
             comment: "A list of health data types, then a span of dates, such as Sep 1 – 12, 2026: each type starts on a day in it")
@@ -478,7 +478,7 @@ struct SyncView: View {
                             ForEach(model.config.aggregates.filter { $0.enabled && $0.typeIdentifier == descriptor.identifier }) { aggregate in
                                 Text(aggregate.localizedSummaryLabel).font(.caption).foregroundStyle(.secondary)
                                 if let date = aggregate.startDate {
-                                    Text("From \(date.formatted(date: .abbreviated, time: .omitted))", comment: "The date an aggregate starts on")
+                                    Text("From \(date.shown(date: .abbreviated, time: .omitted))", comment: "The date an aggregate starts on")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }

@@ -48,8 +48,8 @@ extension TypeSyncStatus {
     var pausedUntilTime: String? {
         guard let until = cooldownUntil else { return nil }
         return Calendar.current.isDateInToday(until)
-            ? until.formatted(date: .omitted, time: .shortened)
-            : until.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+            ? until.shown(date: .omitted, time: .shortened)
+            : until.shown(.dateTime.weekday(.abbreviated).hour().minute())
     }
 
     /// Cooling down and not running now: a Sync Now in progress overrides it.
@@ -145,14 +145,14 @@ struct TypeSyncDetailsSections: View {
     }
 
     private func day(_ date: Date?) -> String {
-        date?.formatted(date: .abbreviated, time: .omitted) ?? String(localized: "None", comment: "In place of a date or a value there is none of")
+        date?.shown(date: .abbreviated, time: .omitted) ?? String(localized: "None", comment: "In place of a date or a value there is none of")
     }
 
     private func errorSection(_ error: String) -> some View {
         Section("Last error") {
             Text(error).font(.subheadline).foregroundStyle(.red)
             if let at = state.lastErrorAt {
-                LabeledContent(String(localized: "At", comment: "When the last error happened; a date and time follow"), value: at.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent(String(localized: "At", comment: "When the last error happened; a date and time follow"), value: at.shown(date: .abbreviated, time: .shortened))
             }
             if status.isPaused, let paused = status.pausedUntilText {
                 LabeledContent("Automatic sync") {
@@ -174,9 +174,9 @@ struct TypeSyncDetailsSections: View {
         LabeledContent("First sync complete", value: state.backfillComplete ? String(localized: "Yes") : String(localized: "No"))
         if !isActivitySummary {
             LabeledContent("Anchor", value: state.anchorData.map { String(localized: "\($0.count) bytes") } ?? String(localized: "None", comment: "In place of a date or a value there is none of"))
-            LabeledContent("Deletions sent", value: state.totalDeletionsExported.formatted())
+            LabeledContent("Deletions sent", value: state.totalDeletionsExported.shown())
         }
-        LabeledContent("Uploads", value: state.totalBatchesUploaded.formatted())
+        LabeledContent("Uploads", value: state.totalBatchesUploaded.shown())
         LabeledContent("Uploaded (gzip)", value: state.totalBytesUploaded.byteString)
         if let rate = status.currentRate {
             LabeledContent("Current rate", value: String(localized: "\(rate.rounded(.towardZero).fixed()) readings/s", comment: "Readings per second"))
@@ -187,10 +187,10 @@ struct TypeSyncDetailsSections: View {
         // Only a server that reports its counts fills these in, and only for
         // a batch that carried this type alone.
         if let accepted = state.lastBatchAccepted {
-            LabeledContent("New in last upload", value: accepted.formatted())
+            LabeledContent("New in last upload", value: accepted.shown())
         }
         if let duplicates = state.lastBatchDuplicates {
-            LabeledContent("Already on the server", value: duplicates.formatted())
+            LabeledContent("Already on the server", value: duplicates.shown())
         }
         if let latency = state.lastObservedLatency {
             LabeledContent("Delay to upload", value: latency.shortDuration)
@@ -202,8 +202,8 @@ struct TypeSyncDetailsSections: View {
     @ViewBuilder private var databaseRows: some View {
         if model.serverSupportsStats {
             if let stats = model.serverStats[status.id] {
-                LabeledContent("Rows on the server", value: Int(stats.rows).formatted())
-                LabeledContent("Uploads received", value: Int(stats.batches).formatted())
+                LabeledContent("Rows on the server", value: Int(stats.rows).shown())
+                LabeledContent("Uploads received", value: Int(stats.batches).shown())
                 LabeledContent("Oldest on the server", value: day(stats.earliest))
                 LabeledContent("Newest on the server", value: day(stats.latest))
                 if let at = stats.lastBatchAt {

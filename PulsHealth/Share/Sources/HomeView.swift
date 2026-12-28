@@ -226,6 +226,10 @@ struct MoreMenu: View {
             }
             Button("Enter Another Code", systemImage: "plus") { isAddingAnother = true }
             Link(destination: URL(string: "https://pulshealth.com/privacy")!) { Label("Privacy Policy", systemImage: "hand.raised") }
+            Button { model.showsLanguage = true } label: {
+                Label(String(localized: "Language", comment: "The language the app is shown in"), systemImage: "globe")
+            }
+            .accessibilityIdentifier("more.language")
         } label: {
             Image(systemName: "ellipsis.circle").accessibilityLabel("More")
         }
@@ -314,7 +318,7 @@ struct StatusCard: View {
         case .overLimit: String(localized: "Nothing is being sent")
         case .serverDown: String(localized: "\(record.business) can’t receive data right now", comment: "%@ is the name of a business")
         case .silent:
-            String(localized: "\(record.silentItems.map(\.name).formatted(.list(type: .and))) stopped arriving", comment: "%@ is one or more items, such as “Sleep and Steps”")
+            String(localized: "\(record.silentItems.map(\.name).joinedByAnd) stopped arriving", comment: "%@ is one or more items, such as “Sleep and Steps”")
         case .nothing, .stuck: String(localized: "Nothing has arrived yet")
         case .sent: String(localized: "Your data was sent")
         case .ended: String(localized: "This has ended", comment: "Sharing data with a business")
@@ -346,7 +350,7 @@ struct MessageRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 if isNew { Text("\(Image(systemName: "circle.fill")) New", comment: "%@ is a dot; marks a message that was not read").foregroundStyle(.tint).fontWeight(.semibold) }
-                Text(message.sentAt.formatted(.relative(presentation: .named))).foregroundStyle(.secondary)
+                Text(message.sentAt.shown(.relative(presentation: .named))).foregroundStyle(.secondary)
             }
             .font(.footnote)
             .imageScale(.small)
@@ -377,7 +381,7 @@ struct RequestLabel: View {
 
     static func title(_ request: MemberInbox.Request) -> String {
         // Small letters only in English: German, for one, never writes a noun so.
-        let isEnglish = Bundle.main.preferredLocalizations.first?.hasPrefix("en") ?? true
+        let isEnglish = AppLanguage.code == "en"
         let name = request.items.first.map { isEnglish ? $0.name.lowercased() : $0.name } ?? ""
         return request.items.count == 1
             ? String(localized: "Share your \(name) too?", comment: "%@ is an item of health data, such as “sleep”")

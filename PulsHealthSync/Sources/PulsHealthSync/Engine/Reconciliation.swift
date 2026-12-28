@@ -53,7 +53,7 @@ public struct ReconciliationReport: Sendable, Equatable {
         let counts = parts.joined(separator: "; ")
         guard let readableSince else { return counts }
         return String(
-            localized: "\(counts) (from \(readableSince.formatted(date: .abbreviated, time: .omitted)); Health access is limited to recent history)",
+            localized: "\(counts) (from \(readableSince.shown(date: .abbreviated, time: .omitted)); Health access is limited to recent history)",
             bundle: .module, comment: "The result of a comparison with the server, then the date it began at.")
     }
 

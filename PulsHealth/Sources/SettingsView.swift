@@ -4,7 +4,7 @@ import PulsHealthSync
 
 /// Screens pushed from Settings.
 enum SettingsRoute: Hashable {
-    case user, benchmark
+    case user, benchmark, language
 }
 
 /// App-wide preferences. Sync history and recovery belong to each connection.
@@ -30,6 +30,7 @@ struct SettingsView: View {
             switch route {
             case .user: UserView(account: account)
             case .benchmark: if developerMode { BenchmarkView() }
+            case .language: LanguageView()
             }
         }
     }
@@ -67,6 +68,12 @@ struct SettingsView: View {
             NavigationLink { PerformanceSettingsView() } label: {
                 TileRow(title: String(localized: "Performance"), symbol: "speedometer", color: .orange)
             }
+            NavigationLink(value: SettingsRoute.language) {
+                TileRow(
+                    title: String(localized: "Language", comment: "The language the app is shown in"), symbol: "globe", color: .blue,
+                    value: AppLanguage.ownName(of: AppLanguage.code))
+            }
+            .accessibilityIdentifier("settings.language")
             if developerMode {
                 NavigationLink { DeveloperSettingsView() } label: {
                     TileRow(title: String(localized: "Developer tools"), symbol: "hammer.fill", color: .gray)
@@ -203,11 +210,11 @@ private struct PerformanceSettingsView: View {
             // same sweep with these values.
             Section {
                 Stepper(value: $model.config.maxConcurrentTypes, in: 1...8) {
-                    LabeledContent("Concurrent types", value: model.config.maxConcurrentTypes.formatted())
+                    LabeledContent("Concurrent types", value: model.config.maxConcurrentTypes.shown())
                 }
                 Picker("Batch size", selection: $model.config.batchSize) {
                     ForEach([250, 500, 1_000, 2_000, 5_000], id: \.self) {
-                        Text($0.formatted()).tag($0)
+                        Text($0.shown()).tag($0)
                     }
                 }
             }
@@ -335,7 +342,7 @@ struct ConnectionSyncSettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Sends \(model.config.enabledTypes.count) data types from \(model.config.startDate.formatted(date: .abbreviated, time: .omitted)) onward.")
+            Text("Sends \(model.config.enabledTypes.count) data types from \(model.config.startDate.shown(date: .abbreviated, time: .omitted)) onward.")
         }
     }
 }
@@ -383,6 +390,7 @@ private struct UserRow: View {
               let components = PersonNameComponentsFormatter().personNameComponents(from: name)
         else { return nil }
         let formatter = PersonNameComponentsFormatter()
+        formatter.locale = AppLanguage.locale
         formatter.style = .abbreviated
         let initials = formatter.string(from: components)
         return initials.isEmpty ? nil : initials
@@ -400,7 +408,7 @@ struct ConnectionTestResultRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(result.message)
                 if case .ok(let capabilities) = result, !capabilities.features.isEmpty {
-                    Text("Features: \(capabilities.features.sorted().formatted(.list(type: .and, width: .narrow)))", comment: "%@ is a list of technical names the server gave")
+                    Text("Features: \(capabilities.features.sorted().joinedByCommas)", comment: "%@ is a list of technical names the server gave")
                         .foregroundStyle(.secondary)
                 }
             }

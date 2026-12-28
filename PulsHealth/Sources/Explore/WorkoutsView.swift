@@ -53,7 +53,7 @@ struct WorkoutsSections: View {
     /// Hours and minutes: a big week is "26h", not "1d 2h".
     private func time(_ seconds: TimeInterval) -> String {
         guard seconds > 0 else { return String(localized: "None", comment: "No workout time in this week") }
-        return Duration.seconds(seconds.rounded()).formatted(
+        return Duration.seconds(seconds.rounded()).shown(
             .units(allowed: [.hours, .minutes], width: .narrow, maximumUnitCount: 2))
     }
 

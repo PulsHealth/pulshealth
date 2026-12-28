@@ -28,6 +28,7 @@ struct PulsHealthShareApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .inAppLanguage()
                 .onOpenURL { url in Task { await model.open(url) } }
                 .task(id: scenePhase) { if scenePhase == .active { await model.memberships.watchInboxes() } }
         }
