@@ -230,7 +230,7 @@ public actor HealthSyncEngine {
         do {
             try await store.applySavedConfiguration(config, clearAuthToken: clearAuthToken)
         } catch {
-            await eventLog.log(.error, "Server settings could not be saved: \(error.localizedDescription)")
+            await eventLog.log(.error, "Server settings could not be saved: \(error.logDescription)")
             return false
         }
         await destinationDidChange()
@@ -1392,7 +1392,7 @@ public actor HealthSyncEngine {
         let readable = await readableLimit(
             for: identifier, recorded: await store.state(for: identifier).readableSince)
         if ReadableHistory.isSupported, !readable.isFresh, readable.since == nil {
-            throw SyncError.readableHistoryUnknown(descriptor.displayName)
+            throw SyncError.readableHistoryUnknown(identifier)
         }
         let from = ReadableHistory.reconcileStart(syncStart: config.startDate, readableSince: readable.since)
         if from > config.startDate { report.readableSince = from }
@@ -1495,8 +1495,8 @@ public actor HealthSyncEngine {
         // the run — "in sync" would be the opposite of the truth.
         if ReconcileDigest.looksUnreadable(
             localTotal: localTotal, serverTotal: serverTotal, readAccessConfirmed: readable.isConfirmed) {
-            let error = SyncError.reconciliationUnreadable(descriptor.displayName, serverRows: serverTotal)
-            await eventLog.log(.error, type: identifier, "Reconciliation stopped: \(error.localizedDescription)")
+            let error = SyncError.reconciliationUnreadable(identifier, serverRows: serverTotal)
+            await eventLog.log(.error, type: identifier, "Reconciliation stopped: \(error.logDescription)")
             throw error
         }
 
@@ -1519,7 +1519,7 @@ public actor HealthSyncEngine {
             }
         }
 
-        await store.recordReconciliation(identifier: identifier, summary: report.summary)
+        await store.recordReconciliation(identifier: identifier, summary: report.localizedSummary)
         await eventLog.log(.info, type: identifier, "Reconciliation finished: \(report.summary)")
         notifyChanged()
         return report
@@ -1900,7 +1900,7 @@ enum PassFailure {
     }
 }
 
-public enum SyncError: Error, LocalizedError {
+public enum SyncError: LocalizedFailure {
     case accessRestricted
     case configurationBusy
     case typeBusy(String)
@@ -1911,7 +1911,7 @@ public enum SyncError: Error, LocalizedError {
     /// iOS 27: HealthKit could not say how much of the type's history the
     /// app may read, and a pass that overwrites or deletes server data to
     /// match what it reads — an aggregate series, the rings, reconciliation
-    /// — will not guess.
+    /// — will not guess. The type's identifier, as below.
     case readableHistoryUnknown(String)
     /// Reconciliation found nothing of the type on the device in any month
     /// the server has rows for, and nothing confirmed that the app may read
@@ -1919,26 +1919,47 @@ public enum SyncError: Error, LocalizedError {
     /// so nothing was deleted.
     case reconciliationUnreadable(String, serverRows: Int64)
 
-    public var errorDescription: String? {
+    public var text: LocalizedStringResource { text(name: HealthTypeCatalog.localizedName(for:)) }
+    public var logText: LocalizedStringResource {
+        text { HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0 }
+    }
+
+    private func text(name: (String) -> String) -> LocalizedStringResource {
         switch self {
         case .accessRestricted:
-            return "Choose up to 5 health data types or upgrade to PulsHealth Pro to sync this selection."
+            return LocalizedStringResource(
+                "Choose up to 5 health data types or upgrade to PulsHealth Pro to sync this selection.",
+                bundle: .package, comment: "PulsHealth Pro is the name of the subscription.")
         case .configurationBusy:
-            return "Server settings are being applied. Try again in a moment."
+            return LocalizedStringResource("Server settings are being applied. Try again in a moment.", bundle: .package)
         case .typeBusy(let identifier):
-            return "A sync or reconciliation is already running for \(identifier). Try again when it finishes."
+            return LocalizedStringResource(
+                "A sync or reconciliation is already running for \(identifier). Try again when it finishes.",
+                bundle: .package, comment: "The placeholder is a technical name of a type of health data.")
         case .healthDataUnavailable:
-            return "HealthKit is not available on this device"
+            return LocalizedStringResource(
+                "HealthKit is not available on this device",
+                bundle: .package, comment: "HealthKit is Apple’s name for the store of health data on an iPhone.")
         case .authorizationNotDetermined:
-            return "Health access not granted — tap Grant Health Access on the Explore tab"
+            return LocalizedStringResource(
+                "Health access not granted — tap Grant Health Access on the Explore tab",
+                bundle: .package, comment: "Grant Health Access is a button, Explore a tab.")
         case .unknownType(let identifier):
-            return "Unknown type identifier: \(identifier)"
+            return LocalizedStringResource(
+                "Unknown type identifier: \(identifier)",
+                bundle: .package, comment: "The placeholder is a technical name of a type of health data.")
         case .reconciliationUnsupported(let identifier):
-            return "Reconciliation only covers quantity, category, and workout types (\(identifier))"
-        case .readableHistoryUnknown(let name):
-            return "Could not tell how much \(name) history iOS lets PulsHealth read, so nothing that could overwrite or delete server data was sent for it."
-        case .reconciliationUnreadable(let name, let serverRows):
-            return "Health returned no \(name) samples, but the server has \(serverRows). A type whose Health access is off reads the same as one with no data, so nothing was deleted. Check Settings → Privacy & Security → Health → PulsHealth."
+            return LocalizedStringResource(
+                "Reconciliation only covers quantity, category, and workout types (\(identifier))",
+                bundle: .package, comment: "Reconciliation compares the readings on the phone and on the server. The placeholder is a technical name.")
+        case .readableHistoryUnknown(let identifier):
+            return LocalizedStringResource(
+                "Could not tell how much \(name(identifier)) history iOS lets PulsHealth read, so nothing that could overwrite or delete server data was sent for it.",
+                bundle: .package, comment: "The placeholder is the name of a type of health data, such as Steps.")
+        case .reconciliationUnreadable(let identifier, let serverRows):
+            return LocalizedStringResource(
+                "Health returned no \(name(identifier)) samples, but the server has \(String(serverRows)). A type whose Health access is off reads the same as one with no data, so nothing was deleted. Check Settings → Privacy & Security → Health → PulsHealth.",
+                bundle: .package, comment: "Health is Apple’s app. The name of a type of health data, such as Steps, then how many readings the server has.")
         }
     }
 }

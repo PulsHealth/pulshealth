@@ -48,12 +48,20 @@ struct SampleCursor: Sendable {
             guard !skippedInstants.isEmpty else { return nil }
             let formatter = ISO8601DateFormatter()
             let instants = skippedInstants.prefix(3).map {
-                "\(formatter.string(from: $0.instant)) (\($0.seen) read)"
+                String(
+                    localized: "\(formatter.string(from: $0.instant)) (\(String($0.seen)) read)", bundle: .module,
+                    comment: "A point in time, and how many of its readings were read: a number above 20000.")
             }
-            let more = skippedInstants.count > 3 ? " and \(skippedInstants.count - 3) more" : ""
-            return "Skipped samples at \(skippedInstants.count) instant(s) where more than "
-                + "\(SampleCursor.pageSize * SampleCursor.maxWidening) samples share one start: "
-                + instants.joined(separator: ", ") + more
+            var list = instants.formatted(.list(type: .and, width: .narrow))
+            if skippedInstants.count > 3 {
+                list = String(
+                    localized: "\(list) and \(skippedInstants.count - 3) more", bundle: .module,
+                    comment: "A list of points in time, and how many more there are.")
+            }
+            return String(
+                localized: "Skipped samples at \(skippedInstants.count) instant(s) where more than \(String(SampleCursor.pageSize * SampleCursor.maxWidening)) samples share one start: \(list)",
+                bundle: .module,
+                comment: "Some readings of a health data type were not counted. How many points in time, a large number of readings that all start then, and a list of those points in time.")
         }
     }
 

@@ -9,7 +9,7 @@ import Foundation
 /// would be refused by ATS at connection time, so it is refused here with an
 /// explanation instead.
 public enum ServerURLValidation {
-    public enum Failure: Error, Equatable, LocalizedError, Sendable {
+    public enum Failure: LocalizedFailure, Equatable, Sendable {
         case empty
         case malformed
         /// No `scheme://` prefix at all (e.g. `myhost:8080`).
@@ -22,22 +22,28 @@ public enum ServerURLValidation {
         /// `http://` to a host that is not on the local network.
         case insecureRemoteHost(String)
 
-        public var errorDescription: String? {
+        public var text: LocalizedStringResource {
             switch self {
             case .empty:
-                return "Enter the server’s URL."
+                return LocalizedStringResource("Enter the server’s URL.", bundle: .package)
             case .malformed:
-                return "That is not a valid URL."
+                return LocalizedStringResource("That is not a valid URL.", bundle: .package)
             case .missingScheme:
-                return "Start the URL with https:// (or http:// for a local-network host)."
+                return LocalizedStringResource(
+                    "Start the URL with https:// (or http:// for a local-network host).",
+                    bundle: .package, comment: "Do not translate https:// and http://.")
             case .unsupportedScheme(let scheme):
-                return "Unsupported scheme \(scheme)://. Use https:// (or http:// for a local-network host)."
+                return LocalizedStringResource(
+                    "Unsupported scheme \(scheme)://. Use https:// (or http:// for a local-network host).",
+                    bundle: .package, comment: "The placeholder is a URL scheme such as ftp.")
             case .missingHost:
-                return "The URL has no host name."
+                return LocalizedStringResource("The URL has no host name.", bundle: .package)
             case .userinfo:
-                return "Leave the user name and password out of the URL. The token goes in its own field."
+                return LocalizedStringResource("Leave the user name and password out of the URL. The token goes in its own field.", bundle: .package)
             case .insecureRemoteHost(let host):
-                return "Plain http:// is only allowed for local-network hosts (localhost, *.local, 10.x, 172.16–31.x, 192.168.x, 169.254.x). Use https:// for \(host)."
+                return LocalizedStringResource(
+                    "Plain http:// is only allowed for local-network hosts (localhost, *.local, 10.x, 172.16–31.x, 192.168.x, 169.254.x). Use https:// for \(host).",
+                    bundle: .package, comment: "The placeholder is the host of the address that was typed.")
             }
         }
     }

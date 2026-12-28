@@ -84,17 +84,22 @@ public enum TransportError: Error, LocalizedFailure, CustomStringConvertible {
     /// on screen, but it is also what ends up in `lastError` and the event log,
     /// and a server (or a proxy in front of it) may echo headers or return a
     /// whole HTML page.
-    public var text: LocalizedStringResource {
+    public var text: LocalizedStringResource { text(inEnglish: false) }
+    public var logText: LocalizedStringResource { text(inEnglish: true) }
+
+    private func text(inEnglish: Bool) -> LocalizedStringResource {
         switch self {
         case .notConfigured:
             return LocalizedStringResource("Server URL or auth token not configured", bundle: .package)
         case .serverError(let status, let body):
-            let summary = ErrorScrubber.scrub(ServerErrorSummary.summarize(body), limit: ErrorScrubber.displayLimit)
+            let summary = ErrorScrubber.scrub(
+                ServerErrorSummary.summarize(body, inEnglish: inEnglish), limit: ErrorScrubber.displayLimit)
             return LocalizedStringResource(
                 "Server returned \(String(status)): \(summary)", bundle: .package,
                 comment: "An error. First an HTTP status code such as 500, then the server’s own words.")
         case .network(let error):
-            let reason = ErrorScrubber.scrub(error.localizedDescription, limit: ErrorScrubber.displayLimit)
+            let reason = ErrorScrubber.scrub(
+                inEnglish ? error.logDescription : error.localizedDescription, limit: ErrorScrubber.displayLimit)
             return LocalizedStringResource(
                 "Network error: \(reason)", bundle: .package, comment: "Then the reason, as iOS gives it.")
         case .unsupportedProtocol(let versions):
@@ -112,7 +117,7 @@ public enum TransportError: Error, LocalizedFailure, CustomStringConvertible {
 
     /// `"\(error)"` on an enum would otherwise dump the associated values —
     /// the entire raw response body — into whichever log interpolated it.
-    public var description: String { text.english }
+    public var description: String { logText.english }
 
     /// Server 4xx errors won't succeed on retry, nor will a network failure
     /// that is about the request itself rather than the path to the server

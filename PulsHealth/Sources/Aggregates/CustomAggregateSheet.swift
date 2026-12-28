@@ -39,7 +39,7 @@ struct CustomAggregateSheet: View {
                     HStack(spacing: 12) {
                         TypeIcon(descriptor)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(descriptor.displayName)
+                            Text(descriptor.localizedName)
                             Text(config.unitString ?? "")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -75,9 +75,9 @@ struct CustomAggregateSheet: View {
                             .monospacedDigit()
                     }
                 } header: {
-                    Text("Preview · Last \(previewWindow)")
+                    Text(previewTitle)
                 } footer: {
-                    Text(isDuplicate ? "\(descriptor.displayName) already has \(config.label.lowercasedFirst.withArticle)." : countText)
+                    Text(isDuplicate ? duplicateText : countText)
                 }
             }
             .navigationTitle("Custom Aggregate")
@@ -121,13 +121,19 @@ struct CustomAggregateSheet: View {
         }
     }
 
-    private var previewWindow: String {
+    private var previewTitle: String {
         switch unit {
-        case .minute, .hour: "7 Days"
-        case .day: "30 Days"
-        case .week: "6 Months"
-        case .month: "Year"
+        case .minute, .hour: String(localized: "Preview · Last 7 Days", comment: "Above a chart")
+        case .day: String(localized: "Preview · Last 30 Days", comment: "Above a chart")
+        case .week: String(localized: "Preview · Last 6 Months", comment: "Above a chart")
+        case .month: String(localized: "Preview · Last Year", comment: "Above a chart")
         }
+    }
+
+    private var duplicateText: String {
+        String(
+            localized: "\(descriptor.localizedName) already has \(config.label.withArticle).",
+            comment: "A type of health data, such as Steps, then an aggregate’s name as it is on its row, such as Daily total (in English: a daily total); put it in quotation marks if grammar asks.")
     }
 
     /// How many values it makes: in Sync from its start date to now, in an
@@ -138,22 +144,25 @@ struct CustomAggregateSheet: View {
         case .sync:
             let start = model.config.startDate
             let count = config.approximateValueCount(from: start, to: now)
-            return "About \(approximateCount(count)) values since \(start.formatted(date: .abbreviated, time: .omitted))."
+            return String(
+                localized: "About \(approximateCount(count)) values since \(start.formatted(date: .abbreviated, time: .omitted)).",
+                comment: "How many values an aggregate makes, about. The second placeholder is a date.")
         case .export:
             let dates = model.export.draft.dates(now: now)
             let start = dates.start
                 ?? model.explore.quickFacts[descriptor.identifier]?.earliestStart
                 ?? model.config.startDate
             let count = config.approximateValueCount(from: start, to: dates.end ?? now)
-            return "About \(approximateCount(count)) values in this export."
+            return String(localized: "About \(approximateCount(count)) values in this export.", comment: "How many values an aggregate makes, about")
         case .request:
             let draft = model.sharing.requestDraft
             guard draft.isOnce else {
                 let month = Calendar.current.date(byAdding: .day, value: 30, to: now) ?? now
-                return "About \(approximateCount(config.approximateValueCount(from: now, to: month))) values every 30 days."
+                let count = config.approximateValueCount(from: now, to: month)
+                return String(localized: "About \(approximateCount(count)) values every 30 days.", comment: "How many values an aggregate makes, about")
             }
             let count = config.approximateValueCount(from: draft.days.lowerBound, to: draft.days.upperBound)
-            return "About \(approximateCount(count)) values in this copy."
+            return String(localized: "About \(approximateCount(count)) values in this copy.", comment: "How many values an aggregate makes, about")
         }
     }
 }
@@ -186,11 +195,15 @@ struct AggregatePreviewPane: View {
     var body: some View {
         Group {
             if let error {
-                PreviewState(title: "Could not compute", symbol: "exclamationmark.triangle", message: error, tint: .orange)
+                PreviewState(
+                    title: String(localized: "Could not compute", comment: "In place of a chart, above the reason"),
+                    symbol: "exclamationmark.triangle", message: error, tint: .orange)
             } else if !isComputing, !buckets.contains(where: { $0.value != nil }) {
                 // Buckets without a value are no data either: say so rather
                 // than draw a grid with nothing on it.
-                PreviewState(title: "No values", symbol: "chart.bar", message: "Nothing in this window.")
+                PreviewState(
+                    title: String(localized: "No values", comment: "In place of a chart"), symbol: "chart.bar",
+                    message: String(localized: "Nothing in this window.", comment: "In place of a chart. This window: the time the chart covers"))
             } else if !buckets.contains(where: { $0.value != nil }) {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 200)
             } else {

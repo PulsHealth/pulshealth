@@ -20,18 +20,30 @@ public enum ExportCSVLayout: String, Codable, Sendable, CaseIterable, Identifiab
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .datasets: "Separate datasets"
-        case .dataTypes: "One file per data type"
-        case .combined: "One combined table"
-        case .dailySummary: "Daily summary"
+        case .datasets: String(localized: "Separate datasets", bundle: .module, comment: "A way to split an export into CSV files")
+        case .dataTypes: String(localized: "One file per data type", bundle: .module, comment: "A way to split an export into CSV files")
+        case .combined: String(localized: "One combined table", bundle: .module, comment: "A way to write an export as CSV")
+        case .dailySummary: String(localized: "Daily summary", bundle: .module, comment: "A way to write an export as CSV: one row per day")
         }
     }
     public var explanation: String {
         switch self {
-        case .datasets: "Separate tables for samples, aggregates, workouts and other data."
-        case .dataTypes: "One table for each health type. A dataset column distinguishes raw samples, aggregates and workout streams. Workout routes stay with workouts."
-        case .combined: "All CSV-supported records in one table. The dataset column distinguishes raw records from aggregates; unused cells are blank."
-        case .dailySummary: "One row per completed daily aggregate bucket, with a column for each series. Selected raw data stays in separate tables. Requires daily aggregates."
+        case .datasets:
+            String(
+                localized: "Separate tables for samples, aggregates, workouts and other data.",
+                bundle: .module, comment: "An aggregate is a total or an average of the readings, such as one a day.")
+        case .dataTypes:
+            String(
+                localized: "One table for each health type. A dataset column distinguishes raw samples, aggregates and workout streams. Workout routes stay with workouts.",
+                bundle: .module, comment: "“dataset” is the name of a column in the file. An aggregate is a total or an average of the readings, such as one a day. Workout streams are values such as heart rate during a workout.")
+        case .combined:
+            String(
+                localized: "All CSV-supported records in one table. The dataset column distinguishes raw records from aggregates; unused cells are blank.",
+                bundle: .module, comment: "“dataset” is the name of a column in the file. An aggregate is a total or an average of the readings, such as one a day.")
+        case .dailySummary:
+            String(
+                localized: "One row per completed daily aggregate bucket, with a column for each series. Selected raw data stays in separate tables. Requires daily aggregates.",
+                bundle: .module, comment: "An aggregate is a total or an average of the readings, such as one a day.")
         }
     }
 }
@@ -52,8 +64,8 @@ public enum ExportCSVDateFormat: String, Codable, Sendable, CaseIterable, Identi
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .unixMilliseconds: "Unix timestamp"
-        case .dateTime: "Date and time"
+        case .unixMilliseconds: String(localized: "Unix timestamp", bundle: .module, comment: "A way to write dates in a CSV file: a number of milliseconds")
+        case .dateTime: String(localized: "Date and time", bundle: .module, comment: "A way to write dates in a CSV file")
         case .iso8601: "ISO 8601"
         }
     }
@@ -93,11 +105,16 @@ public struct ExportCSVOptions: Codable, Sendable, Equatable {
 
     /// Shared by the builder and exporter: reject invalid layouts before reading HealthKit.
     public func validationIssue(for selection: ExportSelection) -> String? {
-        if let limit = rowsPerFile, limit < 1 { return "Rows per file must be greater than zero." }
+        if let limit = rowsPerFile, limit < 1 { return String(localized: "Rows per file must be greater than zero.", bundle: .module) }
         if layout == .dailySummary {
-            if selection.aggregates.isEmpty { return "Choose daily aggregates to make a daily summary." }
+            if selection.aggregates.isEmpty {
+                return String(
+                    localized: "Choose daily aggregates to make a daily summary.", bundle: .module, comment: "An aggregate is a total or an average of the readings, such as one a day.")
+            }
             if selection.aggregates.contains(where: { $0.intervalUnit != .day || $0.intervalValue != 1 }) {
-                return "Daily summary needs every aggregate to use a 1-day interval. Change the intervals or choose another layout."
+                return String(
+                    localized: "Daily summary needs every aggregate to use a 1-day interval. Change the intervals or choose another layout.",
+                    bundle: .module, comment: "Daily summary is a layout of the exported file. An aggregate is a total or an average of the readings, such as one a day.")
             }
         }
         return nil
@@ -343,11 +360,34 @@ public typealias ExportProgressHandler = @Sendable (ExportProgress) -> Void
 /// HealthKit identifier it concerns, when there is one.
 public struct ExportIssue: Sendable, Codable, Equatable {
     public var type: String?
+    /// For the screen, in the phone's language where the text is ours.
     public var message: String
+    /// `message` in English, where that differs. It is what the manifest says.
+    private var english: String?
 
     public init(type: String? = nil, message: String) {
         self.type = type
         self.message = message
+    }
+
+    init(type: String? = nil, message: String, english: String) {
+        self.init(type: type, message: message)
+        self.english = english == message ? nil : english
+    }
+
+    /// - Parameter english: when it holds something that is translated itself.
+    init(type: String? = nil, _ text: LocalizedStringResource, english: LocalizedStringResource? = nil) {
+        self.init(type: type, message: String(localized: text), english: (english ?? text).english)
+    }
+
+    var englishMessage: String { english ?? message }
+
+    private enum CodingKeys: String, CodingKey { case type, message }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(type, forKey: .type)
+        try c.encode(englishMessage, forKey: .message)
     }
 }
 
@@ -416,7 +456,7 @@ public struct ExportResult: Sendable {
     }
 }
 
-public enum HealthExportError: Error, LocalizedError, Sendable, Equatable {
+public enum HealthExportError: LocalizedFailure, Sendable, Equatable {
     /// HealthKit does not exist on this device (an iPad without Health, a Mac).
     case healthDataUnavailable
     /// The device is locked, so every HealthKit query would fail with
@@ -435,23 +475,35 @@ public enum HealthExportError: Error, LocalizedError, Sendable, Equatable {
     case writeFailed(String)
     case invalidOptions(String)
 
-    public var errorDescription: String? {
+    public var text: LocalizedStringResource { text(\.message) }
+    public var logText: LocalizedStringResource { text(\.englishMessage) }
+
+    private func text(_ message: KeyPath<ExportIssue, String>) -> LocalizedStringResource {
         switch self {
         case .healthDataUnavailable:
-            return "HealthKit is not available on this device"
+            return LocalizedStringResource(
+                "HealthKit is not available on this device", bundle: .package,
+                comment: "HealthKit is Apple’s name for the store of health data on an iPhone.")
         case .deviceLocked:
-            return "Health data cannot be read while the device is locked — unlock it and try again"
+            return LocalizedStringResource(
+                "Health data cannot be read while the device is locked — unlock it and try again", bundle: .package)
         case .nothingSelected:
-            return "No data types are selected to export"
+            return LocalizedStringResource("No data types are selected to export", bundle: .package)
         case .noData:
-            return "No data was found to export. If you expected some, check this app's access under Settings → Privacy & Security → Health."
+            return LocalizedStringResource(
+                "No data was found to export. If you expected some, check this app's access under Settings → Privacy & Security → Health.",
+                bundle: .package, comment: "The path leads through the iPhone’s Settings app.")
         case .failed(let issues):
-            let first = issues.first.map { ": \($0.message)" } ?? ""
-            return "Nothing could be exported\(first)"
+            guard let first = issues.first else {
+                return LocalizedStringResource("Nothing could be exported", bundle: .package)
+            }
+            return LocalizedStringResource(
+                "Nothing could be exported: \(first[keyPath: message])", bundle: .package, comment: "Then the reason.")
         case .invalidOptions(let reason):
-            return reason
+            return .verbatim(reason)
         case .writeFailed(let reason):
-            return "The export could not be written: \(reason)"
+            return LocalizedStringResource(
+                "The export could not be written: \(reason)", bundle: .package, comment: "Then the reason.")
         }
     }
 }

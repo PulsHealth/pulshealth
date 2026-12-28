@@ -12,7 +12,7 @@ public final class RequestUploader: NSObject, URLSessionTaskDelegate, Sendable {
 
     public func upload(file: URL, request: DataRequest, submissionID: UUID, configuration: URLSessionConfiguration? = nil) async throws -> Receipt {
         try request.validate()
-        guard let destination = request.destination else { throw DataRequest.Invalid("No destination was selected.") }
+        guard let destination = request.destination else { throw DataRequest.Invalid(LocalizedStringResource("No destination was selected.", bundle: .package)) }
         let hash = try Self.digest(file)
         var upload = URLRequest(url: destination.url)
         upload.httpMethod = "POST"
@@ -36,7 +36,7 @@ public final class RequestUploader: NSObject, URLSessionTaskDelegate, Sendable {
               receipt.submissionID == submissionID, receipt.sha256 == hash,
               !receipt.receipt.isEmpty, receipt.receipt.utf8.count <= 200,
               !receipt.receipt.unicodeScalars.contains(where: { $0.value < 32 }) else {
-            throw DataRequest.Invalid("The destination did not confirm receipt. You can retry this same export; it may already have arrived.")
+            throw DataRequest.Invalid(LocalizedStringResource("The destination did not confirm receipt. You can retry this same export; it may already have arrived.", bundle: .package))
         }
         return receipt
     }
@@ -105,7 +105,7 @@ private final class BoundedUpload: NSObject, URLSessionDataDelegate, @unchecked 
         if cancelled { continuation?.resume(throwing: CancellationError()) }
         else if let error { continuation?.resume(throwing: error) }
         else if let response { continuation?.resume(returning: (data, response)) }
-        else { continuation?.resume(throwing: DataRequest.Invalid("Receipt not confirmed.")) }
+        else { continuation?.resume(throwing: DataRequest.Invalid(LocalizedStringResource("Receipt not confirmed.", bundle: .package))) }
     }
     func urlSession(_ session: URLSession, task: URLSessionTask,
         willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,

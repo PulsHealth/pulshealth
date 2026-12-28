@@ -23,17 +23,23 @@ public struct SavedSyncDestination: Identifiable, Sendable, Equatable, Codable {
 
 }
 
-public enum SavedDestinationError: Error, LocalizedError {
+public enum SavedDestinationError: LocalizedFailure {
     case busy, readOnly, notFound, credential, persistence, invalidName
 
-    public var errorDescription: String? {
+    public var text: LocalizedStringResource {
         switch self {
-        case .invalidName: "Use a connection name of up to 80 characters."
-        case .busy: "Wait for the current sync or connection request to finish before changing servers."
-        case .readOnly: "Sync settings could not be read. Unlock your device and reopen the app."
-        case .notFound: "This server is no longer connected."
-        case .credential: "The server’s token could not be read or removed. Please try again."
-        case .persistence: "The change could not be saved. Your server has not changed."
+        case .invalidName:
+            LocalizedStringResource("Use a connection name of up to 80 characters.", bundle: .package)
+        case .busy:
+            LocalizedStringResource("Wait for the current sync or connection request to finish before changing servers.", bundle: .package)
+        case .readOnly:
+            LocalizedStringResource("Sync settings could not be read. Unlock your device and reopen the app.", bundle: .package)
+        case .notFound:
+            LocalizedStringResource("This server is no longer connected.", bundle: .package)
+        case .credential:
+            LocalizedStringResource("The server’s token could not be read or removed. Please try again.", bundle: .package)
+        case .persistence:
+            LocalizedStringResource("The change could not be saved. Your server has not changed.", bundle: .package)
         }
     }
 }

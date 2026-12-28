@@ -77,10 +77,12 @@ public struct ServerIdentityChange: Sendable, Equatable {
     public var summary: String {
         var parts: [String] = []
         if serverChanged {
-            parts.append("server \(from.serverLabel) → \(to.serverLabel)")
+            parts.append(
+                String(localized: "server \(from.serverLabel) → \(to.serverLabel)", bundle: .module, comment: "What changes, inside a sentence: the old and the new server address"))
         }
         if userChanged {
-            parts.append("user ID \(from.userID) → \(to.userID)")
+            parts.append(
+                String(localized: "user ID \(from.userID) → \(to.userID)", bundle: .module, comment: "What changes, inside a sentence: the old and the new user ID"))
         }
         return parts.joined(separator: "; ")
     }

@@ -63,18 +63,22 @@ public struct SetupSelection: Sendable, Equatable {
     /// How much of a type is sent, in words: "Every reading, and one total a day".
     public func detail(for identifier: String) -> String {
         let raw: String? = !rawTypes.contains(identifier) ? nil
-            : identifier != HealthTypeCatalog.workoutIdentifier ? "every reading"
+            : identifier != HealthTypeCatalog.workoutIdentifier ? String(localized: "every reading", bundle: .module, comment: "How much of a data type is sent; continues or starts a list, so in lowercase where the language allows")
             : includesEnhancedWorkouts
-                ? "each workout, with heart rate, pace and splits"
-                : "each workout’s type, time, distance and energy"
+                ? String(localized: "each workout, with heart rate, pace and splits", bundle: .module, comment: "How much of the workouts is sent; may continue a list")
+                : String(localized: "each workout’s type, time, distance and energy", bundle: .module, comment: "How much of the workouts is sent; may continue a list")
         return Self.sentence([raw].compactMap { $0 } + series.filter { $0.typeIdentifier == identifier }.map(\.amount))
     }
 
     /// "Every reading, one total a day, and the highest of each hour".
     static func sentence(_ amounts: [String]) -> String {
         guard let last = amounts.last else { return "" }
-        let text = amounts.count == 1 ? last : amounts.dropLast().joined(separator: ", ") + ", and " + last
-        return text.prefix(1).uppercased() + text.dropFirst()
+        guard amounts.count > 1 else { return last.uppercasedFirst }
+        let others = amounts.dropLast().formatted(.list(type: .and, width: .narrow))
+        return String(
+            localized: "\(others), and \(last)", bundle: .module,
+            comment: "Amounts of data, such as: every reading, and one total a day. The first placeholder can be a list with commas.")
+            .uppercasedFirst
     }
 
     /// Every aggregate asked for, daily defaults first.

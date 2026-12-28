@@ -71,6 +71,14 @@ public enum ErrorScrubber {
         return scrub(raw, limit: limit, secrets: secrets)
     }
 
+    /// `describe`, in English where the text is ours: for a log or a manifest.
+    static func describeInEnglish(
+        _ error: Error, limit: Int = persistedLimit, secrets: [String] = []
+    ) -> String {
+        guard error is any LocalizedFailure else { return describe(error, limit: limit, secrets: secrets) }
+        return scrub(error.logDescription, limit: limit, secrets: secrets)
+    }
+
     private static func replace(_ regex: NSRegularExpression, in text: String, with template: String) -> String {
         regex.stringByReplacingMatches(
             in: text, range: NSRange(text.startIndex..., in: text), withTemplate: template)

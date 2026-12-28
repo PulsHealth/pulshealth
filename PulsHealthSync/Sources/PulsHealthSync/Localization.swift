@@ -12,6 +12,14 @@ public extension LocalizedStringResource {
         copy.locale = Locale(identifier: "en_US")
         return String(localized: copy)
     }
+
+    /// Text that is no key of ours: a server's own words, or one already in
+    /// the phone's language.
+    static func verbatim(_ text: String) -> LocalizedStringResource {
+        var value = String.LocalizationValue.StringInterpolation(literalCapacity: 0, interpolationCount: 1)
+        value.appendInterpolation(text)
+        return LocalizedStringResource(String.LocalizationValue(stringInterpolation: value))
+    }
 }
 
 extension LocalizedStringResource.BundleDescription {
@@ -22,17 +30,21 @@ extension LocalizedStringResource.BundleDescription {
 /// An error that is shown in the phone's language and logged in English.
 public protocol LocalizedFailure: LocalizedError {
     var text: LocalizedStringResource { get }
+    /// `text` for a log, where it holds something that is translated itself,
+    /// such as a type's name.
+    var logText: LocalizedStringResource { get }
 }
 
 public extension LocalizedFailure {
     var errorDescription: String? { String(localized: text) }
+    var logText: LocalizedStringResource { text }
 }
 
 public extension Error {
     /// `localizedDescription`, in English where the text is ours. The system's
     /// own errors come in the phone's language only.
     var logDescription: String {
-        (self as? any LocalizedFailure)?.text.english ?? localizedDescription
+        (self as? any LocalizedFailure)?.logText.english ?? localizedDescription
     }
 }
 
@@ -81,8 +93,11 @@ public extension String {
     /// "daily total" from "Daily total". German writes its nouns with a capital
     /// anywhere, so there it stays.
     var lowercasedFirst: String {
-        Self.language == "de" ? self : prefix(1).lowercased() + dropFirst()
+        Self.language == "de" ? self : prefix(1).lowercased(with: .current) + dropFirst()
     }
+
+    /// "Every reading" from "every reading".
+    internal var uppercasedFirst: String { prefix(1).uppercased(with: .current) + dropFirst() }
 
     /// "a daily total", "an hourly average"; the label itself in any other language.
     var withArticle: String {

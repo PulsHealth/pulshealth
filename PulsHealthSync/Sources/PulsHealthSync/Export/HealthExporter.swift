@@ -379,10 +379,10 @@ public final class HealthExporter: Sendable {
                     earliestSample: first)
                 configs.append(aggregate)
             case .failure(let error):
-                issues.append(ExportIssue(
-                    type: type,
-                    message: "Aggregate \(aggregate.summaryLabel): "
-                        + ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit)))
+                issues.append(ExportPlan.issue(
+                    for: aggregate,
+                    ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit),
+                    english: ErrorScrubber.describeInEnglish(error, limit: ErrorScrubber.displayLimit)))
             case .success(nil), nil:
                 continue
             }

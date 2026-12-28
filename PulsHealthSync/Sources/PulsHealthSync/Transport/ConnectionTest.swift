@@ -33,21 +33,30 @@ public enum ConnectionTestResult: Sendable, Equatable {
         switch self {
         case .ok(let capabilities):
             let name = capabilities.displayName
-            return name.isEmpty ? "Connected." : "Connected to \(name)."
+            return name.isEmpty
+                ? String(localized: "Connected.", bundle: .module, comment: "Result of a connection test")
+                : String(localized: "Connected to \(name).", bundle: .module, comment: "Result of a connection test. The placeholder is the server’s name.")
         case .okNoCapabilities:
-            return "Connected. This server does not offer statistics or a check for missing data."
+            return String(localized: "Connected. This server does not offer statistics or a check for missing data.", bundle: .module)
         case .tokenRejected:
-            return "The server rejected the token."
+            return String(localized: "The server rejected the token.", bundle: .module)
         case .userMismatch(let userID):
-            return "The token is bound to a different user ID than this app's (\(userID)). "
-                + "Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile."
+            return String(
+                localized: "The token is bound to a different user ID than this app's (\(userID)). Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile.",
+                bundle: .module, comment: "The placeholder is this app’s user ID.")
         case .unsupportedProtocol(let versions):
-            let list = versions.isEmpty ? "none" : versions.map(String.init).joined(separator: ", ")
-            return "This server does not support this app version (it speaks protocol \(list); this app speaks \(PulsProtocol.version))."
+            guard !versions.isEmpty else {
+                return String(
+                    localized: "This server does not support this app version (it speaks protocol none; this app speaks \(String(PulsProtocol.version))).",
+                    bundle: .module, comment: "The server named no protocol version. The placeholder is a version number.")
+            }
+            return String(
+                localized: "This server does not support this app version (it speaks protocol \(versions.map(String.init).joined(separator: ", ")); this app speaks \(String(PulsProtocol.version))).",
+                bundle: .module, comment: "Both placeholders are version numbers, such as 2, 3 and 1.")
         case .unreachable(let detail):
-            return "Could not reach the server: \(detail)"
+            return String(localized: "Could not reach the server: \(detail)", bundle: .module, comment: "Then a sentence that says why.")
         case .serverError(let status):
-            return "The server returned HTTP \(status)."
+            return String(localized: "The server returned HTTP \(String(status)).", bundle: .module, comment: "The placeholder is an HTTP status code such as 500.")
         }
     }
 }
@@ -139,11 +148,11 @@ public struct ConnectionTester: Sendable {
         case TransportError.network(let underlying):
             return .unreachable(describe(underlying))
         case TransportError.notConfigured:
-            return .unreachable("Server URL or token missing.")
+            return .unreachable(String(localized: "Server URL or token missing.", bundle: .module, comment: "The reason after: Could not reach the server:"))
         case is DecodingError:
-            return missingEndpointIsFatal ? .unreachable("Unexpected response body.") : nil
+            return missingEndpointIsFatal ? .unreachable(String(localized: "Unexpected response body.", bundle: .module, comment: "The reason after: Could not reach the server:")) : nil
         case is CancellationError:
-            return .unreachable("Cancelled.")
+            return .unreachable(String(localized: "Cancelled.", bundle: .module, comment: "The reason after: Could not reach the server:"))
         default:
             return .unreachable(describe(error))
         }
@@ -153,24 +162,66 @@ public struct ConnectionTester: Sendable {
     /// refused connections, an ATS block, no network.
     static func describe(_ error: Error) -> String {
         guard let urlError = error as? URLError else { return error.localizedDescription }
-        let host = urlError.failingURL?.host ?? "the server"
+        let host = urlError.failingURL?.host
         switch urlError.code {
         case .appTransportSecurityRequiresSecureConnection:
-            return "App Transport Security blocks plain http:// to \(host). Use https://, or a local-network host."
+            return if let host {
+                String(
+                    localized: "App Transport Security blocks plain http:// to \(host). Use https://, or a local-network host.",
+                    bundle: .module, comment: "App Transport Security is a part of iOS. The placeholder is a server’s host name.")
+            } else {
+                String(
+                    localized: "App Transport Security blocks plain http:// to the server. Use https://, or a local-network host.",
+                    bundle: .module, comment: "App Transport Security is a part of iOS.")
+            }
         case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
              .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid,
              .clientCertificateRejected, .clientCertificateRequired:
-            return "TLS handshake with \(host) failed (\(urlError.localizedDescription))."
+            let reason = urlError.localizedDescription
+            return if let host {
+                String(
+                    localized: "TLS handshake with \(host) failed (\(reason)).", bundle: .module,
+                    comment: "A server’s host name, then the reason, as iOS gives it.")
+            } else {
+                String(
+                    localized: "TLS handshake with the server failed (\(reason)).", bundle: .module,
+                    comment: "The placeholder is the reason, as iOS gives it.")
+            }
         case .cannotFindHost, .dnsLookupFailed:
-            return "DNS could not resolve \(host)."
+            return if let host {
+                String(
+                    localized: "DNS could not resolve \(host).", bundle: .module, comment: "The placeholder is a server’s host name.")
+            } else {
+                String(localized: "DNS could not resolve the server.", bundle: .module)
+            }
         case .timedOut:
-            return "Timed out waiting for \(host)."
+            return if let host {
+                String(localized: "Timed out waiting for \(host).", bundle: .module, comment: "The placeholder is a server’s host name.")
+            } else {
+                String(localized: "Timed out waiting for the server.", bundle: .module)
+            }
         case .cannotConnectToHost:
-            return "\(host) refused the connection (is it running on that port?)."
+            return if let host {
+                String(
+                    localized: "\(host) refused the connection (is it running on that port?).", bundle: .module,
+                    comment: "The placeholder is a server’s host name.")
+            } else {
+                String(
+                    localized: "the server refused the connection (is it running on that port?).", bundle: .module,
+                    comment: "Follows: Could not reach the server:")
+            }
         case .notConnectedToInternet, .networkConnectionLost, .internationalRoamingOff, .dataNotAllowed:
-            return "No network connection."
+            return String(localized: "No network connection.", bundle: .module)
         case .badServerResponse:
-            return "\(host) sent a response that is not HTTP."
+            return if let host {
+                String(
+                    localized: "\(host) sent a response that is not HTTP.", bundle: .module,
+                    comment: "The placeholder is a server’s host name.")
+            } else {
+                String(
+                    localized: "the server sent a response that is not HTTP.", bundle: .module,
+                    comment: "Follows: Could not reach the server:")
+            }
         default:
             return urlError.localizedDescription
         }

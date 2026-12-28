@@ -106,25 +106,52 @@ public struct MemberReview: Sendable, Equatable {
         SetupLinkReview.agreement(with: business, "which")
     }
 
-    private var knownBy: String {
-        if invitation.asksForCode { return "your code" }
-        guard invitation.asksForEmail else { return invitation.asksName == true ? "your name" : "your name or email" }
-        return invitation.asksForName ? "your name and email" : "your email"
+    /// What PulsHealth itself knows of the person.
+    private var keptNote: String {
+        if invitation.asksForCode {
+            return String(
+                localized: "To show \(business) who is connected, PulsHealth keeps your code, an ID, which items you send, when and how much, and this iPhone’s app and iOS version.",
+                bundle: .module, comment: "The placeholder is the name of a business.")
+        }
+        if invitation.asksForEmail, invitation.asksForName {
+            return String(
+                localized: "To show \(business) who is connected, PulsHealth keeps your name and email, an ID, which items you send, when and how much, and this iPhone’s app and iOS version.",
+                bundle: .module, comment: "The placeholder is the name of a business.")
+        }
+        if invitation.asksForEmail {
+            return String(
+                localized: "To show \(business) who is connected, PulsHealth keeps your email, an ID, which items you send, when and how much, and this iPhone’s app and iOS version.",
+                bundle: .module, comment: "The placeholder is the name of a business.")
+        }
+        if invitation.asksName == true {
+            return String(
+                localized: "To show \(business) who is connected, PulsHealth keeps your name, an ID, which items you send, when and how much, and this iPhone’s app and iOS version.",
+                bundle: .module, comment: "The placeholder is the name of a business.")
+        }
+        return String(
+            localized: "To show \(business) who is connected, PulsHealth keeps your name or email, an ID, which items you send, when and how much, and this iPhone’s app and iOS version.",
+            bundle: .module, comment: "The placeholder is the name of a business.")
     }
 
     public var privacyNotes: [String] {
         [
-            "The items you chose go straight from this iPhone to \(business)’s server, "
-                + "\(invitation.collection.server). PulsHealth never receives your readings.",
-            "\(business) is responsible for your data and decides how it is used.",
-            "To show \(business) who is connected, PulsHealth keeps \(knownBy), an ID, which items you send, "
-                + "when and how much, and this iPhone’s app and iOS version.",
-            "Readings carry the name of the app or device that recorded them, "
-                + "such as the name you gave your Apple Watch.",
+            String(
+                localized: "The items you chose go straight from this iPhone to \(business)’s server, \(invitation.collection.server). PulsHealth never receives your readings.",
+                bundle: .module, comment: "The name of a business, then its server’s address."),
+            String(
+                localized: "\(business) is responsible for your data and decides how it is used.", bundle: .module,
+                comment: "The placeholder is the name of a business."),
+            keptNote,
+            String(
+                localized: "Readings carry the name of the app or device that recorded them, such as the name you gave your Apple Watch.",
+                bundle: .module),
             invitation.isOnce
-                ? "This is one copy. PulsHealth can’t take it back, so ask \(business) to delete it."
-                : "You can leave at any time, which stops new data. "
-                    + "PulsHealth can’t take back what was sent, so ask \(business) to delete it.",
+                ? String(
+                    localized: "This is one copy. PulsHealth can’t take it back, so ask \(business) to delete it.", bundle: .module,
+                    comment: "The placeholder is the name of a business.")
+                : String(
+                    localized: "You can leave at any time, which stops new data. PulsHealth can’t take back what was sent, so ask \(business) to delete it.",
+                    bundle: .module, comment: "The placeholder is the name of a business."),
         ]
     }
 }

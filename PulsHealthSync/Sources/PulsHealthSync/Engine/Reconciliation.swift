@@ -24,6 +24,40 @@ public struct ReconciliationReport: Sendable, Equatable {
         self.type = type
     }
 
+    /// `summary` on screen, in the phone's language.
+    var localizedSummary: String {
+        var parts: [String] = []
+        if windowsMismatched == 0 {
+            parts.append(String(
+                localized: "\(windowsChecked) windows in sync", bundle: .module,
+                comment: "A window is a calendar month of readings that was compared with the server."))
+        } else {
+            let windows = String(
+                localized: "\(String(windowsMismatched))/\(windowsChecked) windows repaired", bundle: .module,
+                comment: "Such as 2/12: how many of how many windows. A window is a calendar month of readings that was compared with the server.")
+            let samples = String(
+                localized: "+\(samplesReuploaded) samples", bundle: .module, comment: "Readings that were sent to the server again")
+            let orphans = String(
+                localized: "-\(orphanDeletionsSent) orphans", bundle: .module,
+                comment: "Readings that were deleted on the server because Health no longer has them")
+            parts.append(String(
+                localized: "\(windows): \(samples), \(orphans)", bundle: .module,
+                comment: "Such as: 2/12 windows repaired: +5 samples, -3 orphans"))
+        }
+        if windowsUnverified > 0 {
+            parts.append(String(
+                localized: "\(windowsUnverified) windows left alone: Health returned nothing where the server has \(String(orphanDeletionsWithheld)) rows",
+                bundle: .module,
+                comment: "A window is a calendar month of readings. Health is Apple’s app. The second number counts readings on the server."))
+        }
+        let counts = parts.joined(separator: "; ")
+        guard let readableSince else { return counts }
+        return String(
+            localized: "\(counts) (from \(readableSince.formatted(date: .abbreviated, time: .omitted)); Health access is limited to recent history)",
+            bundle: .module, comment: "The result of a comparison with the server, then the date it began at.")
+    }
+
+    /// In English, for the event log.
     public var summary: String {
         var counts = windowsMismatched == 0
             ? "\(windowsChecked) windows in sync"

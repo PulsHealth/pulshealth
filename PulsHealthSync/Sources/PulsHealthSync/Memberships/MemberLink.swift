@@ -23,14 +23,15 @@ public enum MemberLink: Sendable, Equatable {
 
     public static let shareScheme = "pulsshare"
 
-    public enum Failure: LocalizedError, Equatable {
+    public enum Failure: LocalizedFailure, Equatable {
         case incomplete
         case untrustedHost
 
-        public var errorDescription: String? {
+        public var text: LocalizedStringResource {
             switch self {
-            case .incomplete: "This invitation link isn’t complete. Ask for it again."
-            case .untrustedHost: "This invitation doesn’t come from PulsHealth, so it can’t be opened."
+            case .incomplete: LocalizedStringResource("This invitation link isn’t complete. Ask for it again.", bundle: .package)
+            case .untrustedHost:
+                LocalizedStringResource("This invitation doesn’t come from PulsHealth, so it can’t be opened.", bundle: .package)
             }
         }
     }

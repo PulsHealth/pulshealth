@@ -407,7 +407,7 @@ public typealias ProfileProgressHandler = @Sendable (ProfileProgress) -> Void
 
 /// Why the explorer could not answer. `queryFailed` carries text already
 /// passed through `ErrorScrubber`, so it is safe to show and to persist.
-public enum HealthExploreError: Error, LocalizedError, Sendable, Equatable {
+public enum HealthExploreError: LocalizedFailure, Sendable, Equatable {
     case healthDataUnavailable
     case deviceLocked
     case unknownType(String)
@@ -416,18 +416,26 @@ public enum HealthExploreError: Error, LocalizedError, Sendable, Equatable {
     /// HealthKit refused the query: access was not asked for yet, or not given.
     case notAuthorized(String)
 
-    public var errorDescription: String? {
+    public var text: LocalizedStringResource {
         switch self {
         case .healthDataUnavailable:
-            return "HealthKit is not available on this device"
+            return LocalizedStringResource(
+                "HealthKit is not available on this device", bundle: .package,
+                comment: "HealthKit is Apple’s name for the store of health data on an iPhone.")
         case .deviceLocked:
-            return "Health data is unavailable while the device is locked"
+            return LocalizedStringResource("Health data is unavailable while the device is locked", bundle: .package)
         case .unknownType(let identifier):
-            return "Unknown type identifier: \(identifier)"
+            return LocalizedStringResource(
+                "Unknown type identifier: \(identifier)", bundle: .package,
+                comment: "The placeholder is a technical name of a type of health data.")
         case .unsupportedKind(let detail):
-            return "Not supported for this type: \(detail)"
+            return LocalizedStringResource(
+                "Not supported for this type: \(detail)", bundle: .package,
+                comment: "Then the reason.")
         case .queryFailed(let reason), .notAuthorized(let reason):
-            return "HealthKit query failed: \(reason)"
+            return LocalizedStringResource(
+                "HealthKit query failed: \(reason)", bundle: .package,
+                comment: "Then the reason, as iOS gives it.")
         }
     }
 }

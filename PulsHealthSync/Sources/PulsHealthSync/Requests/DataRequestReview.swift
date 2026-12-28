@@ -14,8 +14,11 @@ extension DataRequest {
                     typeIdentifier: type, function: function, intervalUnit: interval, deviceFilter: devices).amount,
             ])
         }
-        return type == HealthTypeCatalog.workoutIdentifier ? "Every workout, without its route"
-            : HealthTypeCatalog.isActivitySummary(type) ? "Every day" : "Every reading"
+        return type == HealthTypeCatalog.workoutIdentifier
+            ? String(localized: "Every workout, without its route", bundle: .module, comment: "How much of a data type is asked for")
+            : HealthTypeCatalog.isActivitySummary(type)
+                ? String(localized: "Every day", bundle: .module, comment: "How much of the activity rings is asked for: each day of them")
+                : String(localized: "Every reading", bundle: .module, comment: "How much of a data type is asked for")
     }
 
     /// The types asked for, each once.
@@ -27,7 +30,7 @@ extension DataRequest {
     public func detail(for type: String) -> String {
         let mine = metrics.filter { $0.type == type }
         let raw = mine.contains { $0.function == nil }
-            ? [Self.detail(type: type, function: nil)].map { $0.prefix(1).lowercased() + $0.dropFirst() } : []
+            ? [Self.detail(type: type, function: nil).lowercasedFirst] : []
         return SetupSelection.sentence(raw + mine.compactMap { $0.config?.amount })
     }
 
@@ -57,30 +60,42 @@ extension DataRequest {
     public func privacyNotes(now: Date = Date(), timeZone: TimeZone = .current) -> [String] {
         var notes = [Self.authorNote(name: requester, contact: contact)]
         if let destination {
-            notes.append("The file goes straight from this iPhone to \(destination.url.absoluteString). "
-                + "PulsHealth can’t get it back. Continue only if you know who sent you the request.")
+            notes.append(
+                String(
+                    localized: "The file goes straight from this iPhone to \(destination.url.absoluteString). PulsHealth can’t get it back. Continue only if you know who sent you the request.",
+                    bundle: .module, comment: "The placeholder is a web address."))
         }
         notes.append(
-            "It is a ZIP of \(format.rawValue.uppercased()) files, made on this iPhone. PulsHealth deletes it once "
-                + (destination == nil ? "you’ve shared it." : "it has arrived."))
+            destination == nil
+                ? String(
+                    localized: "It is a ZIP of \(format.rawValue.uppercased()) files, made on this iPhone. PulsHealth deletes it once you’ve shared it.",
+                    bundle: .module, comment: "It: the file that is sent. The placeholder is a file format, such as CSV.")
+                : String(
+                    localized: "It is a ZIP of \(format.rawValue.uppercased()) files, made on this iPhone. PulsHealth deletes it once it has arrived.",
+                    bundle: .module, comment: "It: the file that is sent. The placeholder is a file format, such as CSV."))
         if metrics.contains(where: { $0.function == nil }) {
             notes.append(
-                "Each reading includes the name of the app or device that recorded it, "
-                    + "such as the name you gave your Apple Watch.")
+                String(
+                    localized: "Each reading includes the name of the app or device that recorded it, such as the name you gave your Apple Watch.",
+                    bundle: .module))
         }
-        notes.append("Your name, email and other PulsHealth profile details are not in it.")
+        notes.append(
+            String(localized: "Your name, email and other PulsHealth profile details are not in it.", bundle: .module, comment: "It: the file that is sent"))
         if metrics.contains(where: { $0.function != nil }), endDay >= Self.day(now, timeZone: timeZone) {
             notes.append(
                 metrics.allSatisfy { $0.interval == nil }
-                    ? "Daily numbers cover finished days, so today’s are left out."
-                    : "Aggregates cover finished hours, days, weeks or months, so today’s may be left out.")
+                    ? String(localized: "Daily numbers cover finished days, so today’s are left out.", bundle: .module)
+                    : String(
+                        localized: "Aggregates cover finished hours, days, weeks or months, so today’s may be left out.",
+                        bundle: .module))
         }
-        notes.append("Once you send it, only whoever has it can delete it.")
+        notes.append(String(localized: "Once you send it, only whoever has it can delete it.", bundle: .module, comment: "It: the file that is sent"))
         return notes
     }
 
     /// The title for a request made in the app, which asks for no separate
-    /// one. Apps before this review show it in large type.
+    /// one. Apps before this review show it in large type. Part of the request,
+    /// like `noName` and `notGiven`, so English whatever the phone speaks.
     public static func title(from requester: String) -> String {
         guard let name = given(requester) else { return "Request for health data" }
         let title = "Request from \(name)"
@@ -108,8 +123,18 @@ extension DataRequest {
 
     /// Who wrote a request, as far as they say. No one has checked it.
     public static func authorNote(name: String, contact: String) -> String {
-        (given(name).map { "\($0) wrote this request." } ?? "Whoever wrote this request gave no name.")
-            + " PulsHealth hasn’t checked who they are. "
-            + (given(contact).map { "Contact: \($0)" } ?? "They gave no way to reach them.")
+        let author = given(name).map {
+            String(
+                localized: "\($0) wrote this request. PulsHealth hasn’t checked who they are.", bundle: .module,
+                comment: "The placeholder is the name of a person or a business.")
+        } ?? String(
+            localized: "Whoever wrote this request gave no name. PulsHealth hasn’t checked who they are.", bundle: .module)
+        let reach = given(contact).map {
+            String(
+                localized: "Contact: \($0)", bundle: .module,
+                comment: "Then an email address, a phone number or a few words on how to reach the author of a request.")
+        } ?? String(
+            localized: "They gave no way to reach them.", bundle: .module, comment: "They: the author of a request.")
+        return author + " " + reach
     }
 }

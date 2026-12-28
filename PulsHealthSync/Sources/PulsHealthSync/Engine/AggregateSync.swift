@@ -400,7 +400,7 @@ extension HealthSyncEngine {
             // it shows rather than the series just going quiet.
             if await isHealthDataAccessible() {
                 await store.recordAggregateError(
-                    configID: configID, error: SyncError.readableHistoryUnknown(descriptor.displayName))
+                    configID: configID, error: SyncError.readableHistoryUnknown(typeID))
                 await eventLog.log(
                     .warn, type: typeID,
                     "Aggregate \(agg.summaryLabel): could not tell how much Health history is readable — skipped, will retry")
