@@ -156,6 +156,14 @@ struct RootView: View {
             syncPath = [.member(id)]; selection = .sync
             model.memberships.connectionToOpen = nil
         }
+        // Initial too, as for the reminder above: this tap can start the app.
+        .onChange(of: model.savedExportToOpen, initial: true) { _, id in
+            guard id != nil else { return }
+            exportNavigationID = UUID(); selection = .export
+            model.savedExportToOpen = nil
+        }
+        .onChange(of: model.export.saved, initial: true) { _, saved in SavedExportShortcuts.show(saved) }
+        .onChange(of: AppLanguageSwitch.shared.code) { SavedExportShortcuts.show(model.export.saved) }
         .onChange(of: model.sharing.returnToConnections, initial: true) { _, id in
             guard id != nil else { return }
             syncPath = []; connectionsNavigationID = UUID(); selection = .sync

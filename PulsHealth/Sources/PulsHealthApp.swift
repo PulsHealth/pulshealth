@@ -5,6 +5,7 @@ import UserNotifications
 @main
 struct PulsHealthApp: App {
     @State private var model: AppModel
+    @UIApplicationDelegateAdaptor private var shortcuts: ShortcutDelegate
     /// iOS holds its delegate weakly.
     private let reminderTaps: ReminderTaps
     @Environment(\.scenePhase) private var scenePhase
@@ -31,6 +32,7 @@ struct PulsHealthApp: App {
             else { model.sharing.returnToConnections = UUID() }
         }
         UNUserNotificationCenter.current().delegate = reminderTaps
+        SavedExportShortcuts.open = { [weak model] id in model?.openSavedExport(id) }
         // Must happen before app launch finishes so iOS can deliver
         // background task launches.
         model.scheduler.register()

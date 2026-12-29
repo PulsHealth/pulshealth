@@ -22,7 +22,7 @@ extension HealthTypeDescriptor.Group {
     /// later goes before Other until it is given a place here.
     static let inOrder: [Self] = {
         let first: [Self] = [
-            .activity, .body, .heart, .respiratory, .sleep, .workouts, .vitals, .nutrition, .symptoms, .cycle,
+            .activity, .workouts, .body, .heart, .respiratory, .sleep, .vitals, .nutrition, .symptoms, .cycle,
         ]
         return first + allCases.filter { !first.contains($0) && $0 != .other } + [.other]
     }()

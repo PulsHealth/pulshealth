@@ -180,7 +180,10 @@ struct ExploreView: View {
     @ViewBuilder private func categoryRows(
         _ group: HealthTypeDescriptor.Group, types: [HealthTypeDescriptor]
     ) -> some View {
-        if !types.isEmpty {
+        if group == .workouts, let workouts = types.first {
+            // One type, and a page of its own: nothing to open in between.
+            workoutsRow(group, workouts)
+        } else if !types.isEmpty {
             let expanded = !collapsed.contains(group.rawValue)
             Button { toggle(group) } label: {
                 Group {
@@ -223,6 +226,25 @@ struct ExploreView: View {
                     typeRow(descriptor, showsCategory: false)
                 }
             }
+        }
+    }
+
+    private func workoutsRow(_ group: HealthTypeDescriptor.Group, _ descriptor: HealthTypeDescriptor) -> some View {
+        NavigationLink(value: ExploreRoute.type(descriptor.identifier)) {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+            HStack(spacing: 12) {
+                TypeIcon(group)
+                layout {
+                    Text(group.localizedName).fontWeight(.semibold)
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    if let latest = latestSample(descriptor) {
+                        Text(latest.relativeString).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
         }
     }
 

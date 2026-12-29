@@ -99,6 +99,8 @@ final class AppModel {
     let subscriptions: SubscriptionStore
     /// Changes when a server was added: the Connections tab opens its page.
     var initialSyncReviewRequested = UUID()
+    /// Tapped on the Home Screen: the Export tab opens for it (`openSavedExport`).
+    var savedExportToOpen: SavedExport.ID?
     var showsPro = false
     var proContext: ProContext = .plan
     let export: ExportModel
@@ -761,18 +763,31 @@ final class AppModel {
         }
     }
 
-    func startExport() {
-        guard !exportBlockedByBackfill, !dataRequests.isBusy, !exportSelection.isEmpty else { return }
+    /// Of what is chosen on the tab, or of a saved export.
+    func startExport(_ saved: SavedExport? = nil) {
+        let selection = (saved?.draft ?? export.draft).selection()
+        guard !exportBlockedByBackfill, !dataRequests.isBusy, !selection.isEmpty else { return }
         Task {
             let policy = await subscriptions.currentPolicy()
-            guard policy.allowsExport(start: export.draft.dates().start) else {
+            guard policy.allowsExport(start: (saved?.draft ?? export.draft).dates().start) else {
                 showPro(.exportHistory)
                 return
             }
             guard !exportBlockedByBackfill, !dataRequests.isBusy, !export.isRunning else { return }
-            export.start(configuration: appliedConfig, engine: engine) { [weak self] in
-                await self?.requestHealthAccessForExport()
+            export.start(saved: saved, configuration: appliedConfig, engine: engine) { [weak self] in
+                await self?.requestHealthAccessForExport(selection: saved?.draft.selection())
             }
+        }
+    }
+
+    /// A saved export's name was tapped on the Home Screen. What cannot run now
+    /// (an export in flight, history still being sent) leaves the tab to say why.
+    func openSavedExport(_ id: SavedExport.ID) {
+        savedExportToOpen = id
+        Task {
+            await start()
+            guard !showsOnboarding, let saved = export.saved.first(where: { $0.id == id }) else { return }
+            startExport(saved)
         }
     }
 
@@ -793,7 +808,7 @@ final class AppModel {
         let selected = selection.readAuthorizationIdentifiers.sorted()
         // What was chosen decides about routes, never what the first server
         // syncs: iOS's sheet lists what this screen listed.
-        let routes = selection.includeWorkoutRoutes
+        let routes = selection.readsWorkoutRoutes
         let access = servers[0].healthAccess
         guard !selected.isEmpty,
               await access.authorizationNeeded(for: selected, includeRoutes: routes) else { return }
