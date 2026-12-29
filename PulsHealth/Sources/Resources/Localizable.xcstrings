@@ -6464,25 +6464,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "додано: %lld"
+                  "value" : "Додано: %lld"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "додано: %lld"
+                  "value" : "Додано: %lld"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "додано: %lld"
+                  "value" : "Додано: %lld"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "додано: %lld"
+                  "value" : "Додано: %lld"
                 }
               }
             }
@@ -15026,25 +15026,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "вилучено: %lld"
+                  "value" : "Вилучено: %lld"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "вилучено: %lld"
+                  "value" : "Вилучено: %lld"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "вилучено: %lld"
+                  "value" : "Вилучено: %lld"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "вилучено: %lld"
+                  "value" : "Вилучено: %lld"
                 }
               }
             }
@@ -91161,7 +91161,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вставьте ссылку"
+            "value" : "Вставить ссылку"
           }
         },
         "tr" : {
