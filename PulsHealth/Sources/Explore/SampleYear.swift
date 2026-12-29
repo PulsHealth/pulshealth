@@ -81,6 +81,16 @@ enum SampleYear {
             meters: Double(cells[5]))
     }
 
+    /// Rows of a workout's curve, each written as the step from the row before.
+    static func curve(_ text: String, columns: Int) -> [[Double]] {
+        var last = [Double](repeating: 0, count: columns)
+        return text.split(whereSeparator: \.isWhitespace).map { row in
+            let steps = row.split(separator: ",").compactMap { Double($0) }
+            last = zip(last, steps).map(+)
+            return last
+        }
+    }
+
     /// Ups and downs for what the sample doesn't hold: around 0, mostly within
     /// 1 and rarely past 2. Neighbours resemble each other a little, as days
     /// do, and nothing comes back at a regular distance.

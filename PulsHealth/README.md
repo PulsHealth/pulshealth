@@ -283,9 +283,11 @@ Sources/
 │   │                       the server's rule for a night (`SleepNight`).
 │   ├── WorkoutsView.swift  Workouts: time per week, and the newest ones.
 │   ├── AllWorkoutsView.swift  Every workout by month, with a filter by activity.
-│   ├── WorkoutPageView.swift  One workout: its route as a line (no map, which
-│   │                       would load from Apple), numbers, heart rate, laps,
-│   │                       and Share Workout (GPX/TCX, or a ZIP of it all).
+│   ├── WorkoutPageView.swift  One workout: its route on Apple's map, numbers,
+│   │                       heart rate, splits, laps, and Share Workout
+│   │                       (GPX/TCX, or a ZIP of it all).
+│   ├── WorkoutMap.swift    The map, its full-screen page and the town's name.
+│   ├── WorkoutCards.swift  Heart rate with zones, recovery, curves, splits.
 │   ├── MoodView.swift      State of Mind: how pleasant, and which feelings.
 │   ├── ECGView.swift       ECG: the newest recordings with Apple's own
 │   │                       result; PulsHealth adds no reading of its own.

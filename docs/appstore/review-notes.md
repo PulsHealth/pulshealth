@@ -82,7 +82,7 @@ Connections > + > Your server > Enter details manually: enter Server URL <<<REVI
 
 WITHOUT A SERVER
 
-Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch. A workout's page (Explore > Workouts) shares that workout as a GPX, TCX or ZIP file the same way.
+Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch. A workout's page (Explore > Workouts) shares that workout as a GPX, TCX or ZIP file the same way. That page shows the route on an Apple map (MapKit).
 
 PRO (optional in-app purchase)
 
@@ -95,7 +95,7 @@ HTTP is allowed only for local-network servers (localhost, *.local, unqualified 
 HEALTHKIT (Guideline 5.1.3)
 
 - Read-only. The app never calls a HealthKit write API.
-- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the servers the user sets up, exports the user shares, or one-time request delivery explicitly approved by the user.
+- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the servers the user sets up, exports the user shares, or one-time request delivery explicitly approved by the user. A workout's page with a route loads an Apple map of that area and looks up the town's name from the start, rounded to about 1 km; no health reading goes with it.
 - Health samples are staged only for requested exports, in temporary storage excluded from backup. Analysis summaries stay on-device and are also backup-excluded.
 
 CAMERA

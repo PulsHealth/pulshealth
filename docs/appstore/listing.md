@@ -223,7 +223,8 @@ developer's own database:
    reviews and approves. The recipient receives and controls that copy under
    their own policies; the developer is not automatically a recipient.
 3. **There is no analytics, advertising, attribution, or crash-reporting SDK,
-   and no third-party dependency at all.** See `PulsHealthSync/Package.swift`,
+   and no third-party dependency at all.** The map on a workout's page is
+   Apple's own MapKit, and nothing from it reaches the developer. See `PulsHealthSync/Package.swift`,
    which declares none. So no data type is declared for any purpose but App
    Functionality.
 4. **Nothing is used for tracking.** `PrivacyInfo.xcprivacy` declares
