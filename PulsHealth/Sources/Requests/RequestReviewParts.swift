@@ -25,27 +25,37 @@ struct RequestedItem: Identifiable {
     let id: String
     let type: String
     let detail: String
-    /// The invitation does not work without it, so it has no switch.
+    /// The invitation does not work without it, so its switch stays on.
     var isNeeded = false
 
     var name: String { HealthTypeCatalog.localizedName(for: type) }
 }
 
-/// What it asks for, with a switch for each type that may be left out.
+/// What it asks for, with a switch for each type. One that can't be left out
+/// looks like the others and only says so when someone switches it off.
 struct RequestedDataSection: View {
     let items: [RequestedItem]
     let includes: @MainActor (String) -> Bool
     let set: @MainActor (_ id: String, _ included: Bool) -> Void
+    /// The type someone just tried to switch off although it is needed.
+    @State private var refused: String?
 
     var body: some View {
         Section("What it asks for") {
             TypeRows(items: items, type: \.type, isOn: { $0.isNeeded || includes($0.id) }) { item in
-                if item.isNeeded {
-                    row(item).accessibilityElement(children: .combine)
-                } else {
-                    Toggle(isOn: Binding(get: { includes(item.id) }, set: { set(item.id, $0) })) {
-                        row(item)
-                    }
+                Toggle(isOn: Binding(
+                    get: { item.isNeeded || includes(item.id) },
+                    set: { if item.isNeeded { refused = item.id } else { set(item.id, $0) } }
+                )) {
+                    row(item)
+                }
+                .alert(
+                    String(
+                        localized: "\(item.name) is required",
+                        comment: "Title of an alert, when someone tries to switch off a kind of health data that a request can’t do without. %@ is its name."),
+                    isPresented: Binding(get: { refused == item.id }, set: { if !$0 { refused = nil } })
+                ) {
+                    Button("OK") {}
                 }
             }
         }
