@@ -16,7 +16,7 @@ enum ShortcutRange: String, AppEnum {
         .last7Days: "Last 7 days",
         .last30Days: "Last 30 days",
         .last90Days: "Last 90 days",
-        .lastYear: "Last year",
+        .lastYear: "Last 12 months",
         .lastWeek: "Last calendar week",
         .lastMonth: "Last calendar month",
         .allTime: "All time",

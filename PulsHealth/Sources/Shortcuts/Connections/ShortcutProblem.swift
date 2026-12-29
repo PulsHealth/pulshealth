@@ -18,6 +18,8 @@ struct ShortcutProblem: Error, CustomLocalizedStringResourceConvertible {
 /// for as long as iOS lets it, and the action says how far it got.
 enum ShortcutTime {
     static let limit = Duration.seconds(24)
+    /// For the answer to iOS's question about Health access.
+    static let question = Duration.seconds(15)
 
     /// Waits for `work`, but not for longer than the limit. False when it still runs.
     @discardableResult

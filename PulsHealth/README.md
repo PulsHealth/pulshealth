@@ -807,7 +807,7 @@ the actions use the same `AppModel`.
 | Get Workout | The latest workout, or all of a date range, as GPX/TCX or with all its data |
 | Sync Now | One connection or all of them; returns their status |
 | Get Sync Status | Name, status, last sync, up to date, paused, needs attention |
-| Pause | One server or one share. Resuming is only in the app |
+| Pause Sync | One server or one share. Resuming is only in the app |
 
 - The three about connections (`Shortcuts/Connections/`) are in PulsHealth Share too.
 - HealthKit can be read until ten minutes after the iPhone was locked. The

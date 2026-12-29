@@ -57,7 +57,7 @@ struct GetSyncStatusIntent: AppIntent {
 
 /// There is no action to resume: only the person, in the app, ends a pause.
 struct PauseIntent: AppIntent {
-    static let title: LocalizedStringResource = "Pause"
+    static let title: LocalizedStringResource = "Pause Sync"
     static let description = IntentDescription(
         "Stops sending to a server, or sharing with someone, until you resume it in the app.", categoryName: "Sync")
 

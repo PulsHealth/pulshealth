@@ -13,14 +13,17 @@ extension ShortcutExportIntent {
     func files(
         for request: ExportRequest, allowsIncomplete: Bool, opensApp: Bool, in app: AppModel
     ) async throws -> [IntentFile] {
+        let began = ContinuousClock.now
         try await prepare(request.selection, opensApp: opensApp, in: app)
-        return try await withMoreTime { progress in
+        return try await withMoreTime(since: began) { progress in
             try await app.exportForShortcut(request, allowsIncomplete: allowsIncomplete, progress: progress)
         }
     }
 
     /// Health access first: what was never asked for reads as a failure, and
-    /// iOS shows its question only over the app.
+    /// iOS shows its question only over the app. Reading it can take longer than
+    /// iOS gives an action, which would end as a timeout, so this ends first and
+    /// says what to do.
     func prepare(_ selection: ExportSelection, opensApp: Bool, in app: AppModel) async throws {
         await app.start()
         let asks = await app.healthAccessPending(for: selection)
@@ -37,26 +40,31 @@ extension ShortcutExportIntent {
                 throw ShortcutProblem(String(localized: "PulsHealth needs your permission to read this data. Run the shortcut once with your iPhone unlocked."))
             }
         }
-        if asks { await app.requestHealthAccessForExport(selection: selection) }
+        guard asks else { return }
+        let question = Task { await app.requestHealthAccessForExport(selection: selection) }
+        guard await ShortcutTime.wait(for: question, upTo: ShortcutTime.question) else {
+            throw ShortcutProblem(String(localized: "Choose in PulsHealth what it may read, then run the shortcut again."))
+        }
     }
 
-    /// iOS ends an action after 30 seconds in the background. From iOS 27 on it
-    /// may ask for more, and iOS shows its progress; before, only the open app
-    /// has more, so a longer one is stopped with a reason.
+    /// iOS ends an action after 30 seconds, on iOS 27 also with the app open.
+    /// There it may ask for more, and iOS shows its progress; before, a longer
+    /// one in the background is stopped with a reason.
     func withMoreTime(
+        since began: ContinuousClock.Instant,
         _ work: @escaping @Sendable (ExportProgressHandler?) async throws -> [IntentFile]
     ) async throws -> [IntentFile] {
-        if await UIApplication.shared.applicationState == .active { return try await work(nil) }
         #if compiler(>=6.4)
         if #available(iOS 27.0, *), let long = self as? any LongRunningIntent {
             let steps = ShortcutProgress(long.progress)
             return try await long.performBackgroundTask { try await work { steps.advance($0) } }
         }
         #endif
+        if await UIApplication.shared.applicationState == .active { return try await work(nil) }
         return try await withThrowingTaskGroup(of: [IntentFile]?.self) { group in
             group.addTask { try await work(nil) }
             group.addTask {
-                try await Task.sleep(for: ShortcutTime.limit)
+                try await Task.sleep(until: began + ShortcutTime.limit, clock: .continuous)
                 return nil
             }
             defer { group.cancelAll() }

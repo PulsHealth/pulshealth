@@ -269,9 +269,10 @@ struct GetWorkoutIntent: ShortcutExportIntent {
         let activity = activity?.id
         let access = ExportSelection(
             types: [HealthTypeCatalog.workoutIdentifier], includeWorkoutRoutes: true, includeWorkoutEnhancedData: true)
+        let began = ContinuousClock.now
         try await prepare(access, opensApp: opensApp, in: app)
         let app = app
-        let files = try await withMoreTime { _ in
+        let files = try await withMoreTime(since: began) { _ in
             try await app.workoutsForShortcut(
                 from: dates.start, to: dates.end, activity: activity, latestOnly: latestOnly, as: share)
         }
