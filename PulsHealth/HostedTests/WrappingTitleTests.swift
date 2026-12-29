@@ -44,4 +44,29 @@ final class WrappingTitleTests: XCTestCase {
         for title in ["Heart Rate", "Blood Pressure (Systolic)", "%", ""] { XCTAssertEqual(WrappingTitle.shown(title), title) }
         XCTAssertEqual(HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierWalkingAsymmetryPercentage")?.localizedName, "Walking Asymmetry %")
     }
+
+    /// Only a word that no line can hold is broken, by the rules of the language
+    /// on screen, and the name itself never has a hyphen that wasn't there.
+    func testAWordTooWideForALineIsHyphenated() {
+        func drawn(_ title: String, _ language: String, _ width: CGFloat) -> String {
+            WrappingTitle.shown(title, width: width, language: language).replacingOccurrences(of: "-\n", with: "|")
+        }
+        XCTAssertEqual(drawn("Stimmungsschwankungen", "de", narrow), "Stimmungs|schwankungen")
+        XCTAssertEqual(drawn("Stemmingswisselingen", "nl", narrow), "Stemmings|wisselingen")
+        XCTAssertEqual(drawn("Afstand wintersportafdalingen", "nl", narrow), "Afstand wintersport|afdalingen")
+        XCTAssertEqual(drawn("Afstand wintersportafdalingen", "nl", regular), "Afstand wintersportafdalingen", "it fits there")
+        XCTAssertTrue(drawn("Низкая кардиовыносливость", "ru", narrow).contains("|"))
+        XCTAssertEqual(drawn("Sechs-Minuten-Gehstrecke", "de", narrow), "Sechs-Minuten-Gehstrecke", "it has hyphens of its own")
+        XCTAssertEqual(drawn("Electrodermalactivitymeasurement", "en", narrow), "Electrodermalactivitymeasurement")
+        for language in AppLanguage.available {
+            for descriptor in HealthTypeCatalog.definitions {
+                for title in [descriptor.localizedName, descriptor.pageTitle] {
+                    XCTAssertFalse(title.contains("\n"))
+                    XCTAssertEqual(
+                        WrappingTitle.shown(title, width: narrow, language: language).replacingOccurrences(of: "-\n", with: ""),
+                        WrappingTitle.shown(title))
+                }
+            }
+        }
+    }
 }
