@@ -122,7 +122,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share liest die Gesundheitsdaten, deren Weitergabe du zustimmst, und sendet sie dorthin, woher deine Einladung kommt: an das Unternehmen, das Team oder die Studie."
+            "value" : "PulsHealth Share liest die Gesundheitsdaten, deren Weitergabe du zustimmst, und sendet sie an das Unternehmen, das Team oder die Studie aus deiner Einladung."
           }
         },
         "en" : {
@@ -176,7 +176,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share odczytuje dane zdrowotne, które zgadzasz się udostępnić, i wysyła je do firmy lub zespołu, od których pochodzi zaproszenie, albo na potrzeby badania, do którego Cię zaproszono."
+            "value" : "PulsHealth Share odczytuje dane zdrowotne, które zgadzasz się udostępnić, i wysyła je do firmy, zespołu lub organizatora badania, od których pochodzi zaproszenie."
           }
         },
         "pt-BR" : {

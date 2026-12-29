@@ -35,12 +35,21 @@ struct WrappingTitle: ViewModifier {
         return layout.numberOfGlyphs > 0 && layout.truncatedGlyphRange(inLineFragmentForGlyphAt: 0).location != NSNotFound
     }
 
-    /// A percent sign at the end stays on the line of the word before it. Only
-    /// for the eye: the name itself doesn't change.
+    /// A percent sign at the end stays on the line of the word before it, and a
+    /// number with its unit: "(1 min)". Only for the eye: the name itself doesn't
+    /// change.
     static func shown(_ title: String) -> String {
+        let title = title.replacing(/\((\d+) (\p{L}+\.?)\)/) { "(\($0.1)\u{00A0}\($0.2))" }
         guard let space = title.lastIndex(of: " "), ["%", "(%)"].contains(title[title.index(after: space)...]) else { return title }
         return title.replacingCharacters(in: space...space, with: "\u{00A0}")
     }
+
+    /// Where a word is best broken, for those iOS would break elsewhere.
+    private static let compounds = [
+        "Radfahr-geschwindigkeit", "Schwangerschafts-blutung", "Schwangerschafts-testergebnis", "Menstruations-blutung",
+        "Geräusch-reduzierung", "Stimmungs-schwankungen", "Lichaams-temperatuur", "Stemmings-wisselingen", "wintersport-afdalingen",
+        "Моно-ненасыщенные", "Поли-ненасыщенные", "кардио-выносливость", "кардио-выносливости",
+    ].map { $0.split(separator: "-").map(String.init) }
 
     /// `title` as it is drawn in `language`. A word too wide for a line of its own
     /// is hyphenated where that language allows it, as near its middle as possible,
@@ -57,6 +66,12 @@ struct WrappingTitle: ViewModifier {
         func broken(_ word: String) -> String {
             guard !fits(word) else { return word }
             let text = word as NSString
+            if let first = compounds.first(where: { $0.joined().lowercased() == word.lowercased() })?[0] {
+                let place = (first as NSString).length
+                if fits(text.substring(to: place) + "-"), fits(text.substring(from: place)) {
+                    return text.substring(to: place) + "-\n" + text.substring(from: place)
+                }
+            }
             var breaks: [Int] = [], end = text.length
             while true {
                 let next = CFStringGetHyphenationLocationBeforeIndex(
@@ -88,7 +103,7 @@ struct WrappingTitle: ViewModifier {
             .toolbar {
                 if #available(iOS 26.0, *), Self.isLong(title, width: width) {
                     ToolbarItem(placement: .largeTitle) {
-                        Text(Self.shown(title, width: width, language: AppLanguage.code)).font(.largeTitle.bold()).lineLimit(3)
+                        Text(Self.shown(title, width: width, language: AppLanguage.code)).font(.largeTitle.bold()).lineLimit(4)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(title)

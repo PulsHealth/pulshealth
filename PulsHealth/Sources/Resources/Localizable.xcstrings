@@ -2367,7 +2367,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: обов’язково"
+            "value" : "%@: обовʼязково"
           }
         },
         "zh-Hans" : {
@@ -31875,7 +31875,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La app Salud no contiene datos de ninguno de los tipos que PulsHealth puede leer o no se ha autorizado el acceso."
+            "value" : "La app Salud no contiene datos de ninguno de los tipos que PulsHealth puede leer, o no se ha autorizado el acceso."
           }
         },
         "fr" : {
@@ -31947,7 +31947,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康中没有 PulsHealth 可读取的任何类型的数据，或者尚未允许访问。"
+            "value" : "Apple 健康中没有任何 PulsHealth 可读取类型的数据，或者尚未允许访问。"
           }
         },
         "zh-Hant" : {
@@ -33149,7 +33149,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如需了解请求发起方已下载的副本，请向其咨询。"
+            "value" : "对于请求发起方已下载的副本，请直接询问对方。"
           }
         },
         "zh-Hant" : {
@@ -36480,7 +36480,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@. ويتحمّل متلقّي البيانات المسؤولية عن بياناتك."
+            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@، الجهة المسؤولة عن بياناتك."
           }
         },
         "de" : {
@@ -36652,7 +36652,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devam Et’e dokunarak bunları, bu isteği oluşturan ve verilerinizden sorumlu olan tarafla paylaşmayı kabul edersiniz."
+            "value" : "Devam Et’e dokunarak bu verileri, isteği oluşturan ve verilerinizden sorumlu olan tarafla paylaşmayı kabul edersiniz."
           }
         },
         "uk" : {
@@ -38497,7 +38497,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird deinem Apple Account berechnet. Das Abo verlängert sich für %@ pro Monat, wenn du es nicht mindestens 24 Stunden vor Ablauf des Zeitraums kündigst. Du kannst dein Abo im App Store verwalten oder kündigen."
+            "value" : "Wird über deinen Apple Account abgerechnet. Das Abo verlängert sich für %@ pro Monat, wenn du es nicht mindestens 24 Stunden vor Ablauf des Zeitraums kündigst. Du kannst dein Abo im App Store verwalten oder kündigen."
           }
         },
         "es" : {
@@ -38597,7 +38597,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird deinem Apple Account berechnet. Das Abo verlängert sich für %@ pro Jahr, wenn du es nicht mindestens 24 Stunden vor Ablauf des Zeitraums kündigst. Du kannst dein Abo im App Store verwalten oder kündigen."
+            "value" : "Wird über deinen Apple Account abgerechnet. Das Abo verlängert sich für %@ pro Jahr, wenn du es nicht mindestens 24 Stunden vor Ablauf des Zeitraums kündigst. Du kannst dein Abo im App Store verwalten oder kündigen."
           }
         },
         "es" : {
@@ -40841,7 +40841,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealthがヘルスケアデータのコピーを保存し、随時更新する場所を選んでください。保存先はあとで変更できます。"
+            "value" : "PulsHealthがヘルスケアデータのコピーを保存し、常に最新の状態に保つ場所を選んでください。保存先はあとで変更できます。"
           }
         },
         "ko" : {
@@ -50969,7 +50969,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видалення запитано"
+            "value" : "Запит на видалення подано"
           }
         },
         "zh-Hans" : {
@@ -85258,7 +85258,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth’in verilerinizi ne kadar süre saklayacağı belirlenmemiştir. İstediğiniz zaman durabilir ve gönderdiklerinizin silinmesini uygulamadan isteyebilirsiniz."
+            "value" : "PulsHealth’in verilerinizi ne kadar süre saklayacağı belirlenmemiştir. İstediğiniz zaman paylaşımı durdurabilir ve gönderdiklerinizin silinmesini uygulamadan isteyebilirsiniz."
           }
         },
         "uk" : {
@@ -85304,7 +85304,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune durée de conservation n’est définie pour les données que vous envoyez. PulsHealth les conserve jusqu’à ce que le destinataire les supprime à votre demande ou que l’un de vous supprime son compte. Le destinataire peut conserver ou supprimer les copies qu’il télécharge."
+            "value" : "Aucune durée de conservation n’est définie pour les données que vous envoyez. PulsHealth les conserve jusqu’à ce que le destinataire les supprime à votre demande ou que l’un de vous deux supprime son compte. Le destinataire peut conserver ou supprimer les copies qu’il télécharge."
           }
         },
         "he" : {
@@ -85334,7 +85334,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is geen termijn ingesteld voor het bewaren van wat je verstuurt. PulsHealth bewaart het totdat de ontvanger het op jouw verzoek verwijdert, of totdat een van jullie het eigen account verwijdert. De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
+            "value" : "Er is geen termijn ingesteld voor het bewaren van wat je verstuurt. PulsHealth bewaart het totdat de ontvanger het op jouw verzoek verwijdert, of totdat een van jullie het eigen account verwijdert. De ontvanger beslist zelf of gedownloade kopieën worden bewaard of verwijderd."
           }
         },
         "pl" : {
@@ -85346,7 +85346,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há prazo definido para a conservação dos dados que você envia. O PulsHealth guarda esses dados até que o destinatário os apague a pedido seu ou até que um de vocês apague a própria conta. O destinatário pode manter ou apagar as cópias que baixar."
+            "value" : "Não há prazo definido para a conservação dos dados que você envia. O PulsHealth guarda esses dados até que o destinatário os apague a pedido seu ou até que um de vocês apague a própria conta. É o destinatário quem decide se mantém ou apaga as cópias que baixar."
           }
         },
         "ru" : {
@@ -88783,7 +88783,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non viene inviato altro. La tua richiesta di eliminare ciò che hai inviato resta valida."
+            "value" : "Non viene più inviato nulla. La tua richiesta di eliminare ciò che hai inviato resta valida."
           }
         },
         "ja" : {
@@ -88819,7 +88819,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Больше ничего не отправляется. Ваш запрос на удаление отправленных данных остаётся в силе."
+            "value" : "Больше ничего не отправляется. Ваш запрос на удаление отправленных данных остается в силе."
           }
         },
         "tr" : {
@@ -99820,13 +99820,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth bewaart elke meting gedurende %lld dag na aankomst. De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
+                  "value" : "PulsHealth bewaart elke meting gedurende %lld dag na aankomst. De ontvanger beslist zelf of gedownloade kopieën worden bewaard of verwijderd."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth bewaart elke meting gedurende %lld dagen na aankomst. De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
+                  "value" : "PulsHealth bewaart elke meting gedurende %lld dagen na aankomst. De ontvanger beslist zelf of gedownloade kopieën worden bewaard of verwijderd."
                 }
               }
             }
@@ -99868,13 +99868,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O PulsHealth guarda cada leitura por %lld dia após recebê-la. O destinatário pode manter ou apagar as cópias que baixar."
+                  "value" : "O PulsHealth guarda cada leitura por %lld dia após recebê-la. É o destinatário quem decide se mantém ou apaga as cópias que baixar."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O PulsHealth guarda cada leitura por %lld dias após recebê-la. O destinatário pode manter ou apagar as cópias que baixar."
+                  "value" : "O PulsHealth guarda cada leitura por %lld dias após recebê-la. É o destinatário quem decide se mantém ou apaga as cópias que baixar."
                 }
               }
             }
@@ -101464,7 +101464,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth gönderdiklerinizi saklar ve bu isteği oluşturan taraf bunları indirebilir. İstediğiniz zaman durdurabilirsiniz."
+            "value" : "PulsHealth gönderdiklerinizi saklar ve bu isteği oluşturan taraf bunları indirebilir. İstediğiniz zaman paylaşımı durdurabilirsiniz."
           }
         },
         "uk" : {
@@ -120035,7 +120035,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поделиться своими данными в рамках этого исследования?"
+            "value" : "Поделиться своими данными с организаторами этого исследования?"
           }
         },
         "tr" : {
@@ -120047,7 +120047,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поділитися даними в межах цього дослідження?"
+            "value" : "Поділитися своїми даними з організаторами цього дослідження?"
           }
         },
         "zh-Hans" : {
@@ -135456,7 +135456,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
+            "value" : "De ontvanger beslist zelf of gedownloade kopieën worden bewaard of verwijderd."
           }
         },
         "pl" : {
@@ -135468,7 +135468,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O destinatário pode manter ou apagar as cópias que baixou."
+            "value" : "É o destinatário quem decide se mantém ou apaga as cópias que baixou."
           }
         },
         "ru" : {
@@ -135586,7 +135586,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отримувач бачить присвоєний вам код. Ваше імʼя, ел. пошта й назви ваших програм і пристроїв йому не надсилаються."
+            "value" : "Отримувач бачить присвоєний вам код. Ваше імʼя, адреса електронної пошти й назви ваших програм і пристроїв йому не надсилаються."
           }
         },
         "zh-Hans" : {
@@ -145565,7 +145565,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tarafından onaylanmanız bekleniyor"
+            "value" : "%@ tarafından onaylanmayı bekliyorsunuz"
           }
         },
         "uk" : {
@@ -151263,7 +151263,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무료 이용 기간은 자동으로 종료됩니다. 이후 자동으로 요금이 청구되지 않습니다."
+            "value" : "무료로 제공된 Pro 이용 기간은 자동으로 종료됩니다. 이후 자동으로 요금이 청구되지 않습니다."
           }
         },
         "nl" : {
