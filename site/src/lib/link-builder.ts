@@ -104,8 +104,8 @@ export function readPairing(text: string): Pick<LinkDraft, "server" | "token" | 
 const QR_LIMIT = 1000;
 
 /** The rows of a QR code, true for a dark square, or null for a link too long for one. */
-export function qrRows(link: string): boolean[][] | null {
-  return link.length > QR_LIMIT ? null : encode(link, { border: 4 }).data;
+export function qrRows(link: string, limit = QR_LIMIT): boolean[][] | null {
+  return link.length > limit ? null : encode(link, { border: 4 }).data;
 }
 
 /** Whether the app would take this address, whatever else is still missing. */

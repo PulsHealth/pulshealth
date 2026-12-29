@@ -104,6 +104,8 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* The end of the footer stays above a bar fixed to the bottom. */
+  body:has([data-bottom-bar]) { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
   html { scroll-padding-top: calc(var(--site-header-height, 72px) + 24px); }
   @media (prefers-reduced-motion: reduce) {
     *,

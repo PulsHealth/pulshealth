@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { RequestLinkPanel } from "@/components/setup-link-panel";
+import { FileRequestPanel } from "@/components/file-request-panel";
+import { getTypeLooks } from "@/lib/type-looks";
 
 /**
  * Where a request for a file leads: `/request/#data=…` (`docs/requests.md`).
@@ -18,12 +19,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Health data request", images: ["/og-health-data-request.png"] },
 };
 
-export default function RequestPage() {
+export default async function RequestPage() {
   return (
-    <main className="container mx-auto flex max-w-xl flex-1 flex-col px-5 py-10 md:py-16">
-      <RequestLinkPanel />
+    <main className="container mx-auto flex-1 px-5 py-10 md:py-16">
+      <FileRequestPanel looks={await getTypeLooks()} />
       <noscript>
-        <p className="text-muted-foreground">
+        <p className="mx-auto max-w-xl text-muted-foreground">
           This page reads the link in your browser and never sends it anywhere, so it needs JavaScript. Turn it on and
           reload the page.
         </p>
