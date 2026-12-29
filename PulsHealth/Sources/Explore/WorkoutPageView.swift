@@ -1,9 +1,8 @@
-import Charts
 import PulsHealthSync
 import SwiftUI
 
-/// One workout: its route, its numbers, its heart rate and laps, and the files
-/// to share. Read from HealthKit each time it opens; nothing of it is stored,
+/// One workout: its route on a map, its numbers, splits, heart rate and curves,
+/// and the files to share, from the button at the top. Read from HealthKit each time it opens; nothing of it is stored,
 /// except the file while the share sheet has it.
 struct WorkoutPageView: View {
     let workout: WorkoutReading
@@ -20,51 +19,58 @@ struct WorkoutPageView: View {
     @State private var sharing = false
     @State private var shareError: String?
 
-    private static let heartRate = "HKQuantityTypeIdentifierHeartRate"
+    @State private var place: String?
+    @State private var showsMap = false
+    /// The page's own title has scrolled away.
+    @State private var titleIsHidden = false
+
+    private static let heartRate = WorkoutHeartRateCard.type
     private static let energy = "HKQuantityTypeIdentifierActiveEnergyBurned"
-    private var color: Color { HealthTypeDescriptor.Group.workouts.color }
+    private static let mapHeight = 460.0
+    /// What of the map stays under the title.
+    private static let titleHeight = 170.0
+
+    private var title: String { TypeKnowledge.valueName(workout.activity) }
+    private var segments: [[RoutePoint]] { contents?.routeSegments.filter { $0.count > 1 } ?? [] }
 
     var body: some View {
-        List {
-            Section {
-            } header: {
-                Text(workout.start.shown(date: .complete, time: .shortened))
-                    .font(.body)
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
-                    .textCase(nil)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .listRowInsets(EdgeInsets())
-                    .accessibilityRemoveTraits(.isHeader)
-            }
-            .listSectionSpacing(.compact)
-            if let contents, contents.route.count > 1 {
-                Section {
-                    RouteLine(segments: contents.routeSegments, color: color)
-                        .frame(height: 220)
-                        .padding(.vertical, 8)
+        let segments = segments
+        ScrollView {
+            VStack(spacing: 16) {
+                header(segments)
+                VStack(spacing: 16) {
+                    WorkoutCard { numberGrid }
+                    if let contents {
+                        if contents.needsAccess, !askedForAccess { accessCard }
+                        cards(contents)
+                    } else if isLoading {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 80)
+                    } else {
+                        WorkoutCard {
+                            Text(error ?? String(localized: "Apple Health no longer has this workout."))
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
                 }
+                .padding(.horizontal, 16)
             }
-            tiles
-            if let contents {
-                if contents.needsAccess, !askedForAccess { accessSection }
-                shareSection(contents)
-                heartRateSection(contents)
-                partsSection(contents)
-                restSection(contents)
-            } else if isLoading {
-                Section { ProgressView().frame(maxWidth: .infinity, minHeight: 80) }
-            } else {
-                Section {
-                    Text(error ?? String(localized: "Apple Health no longer has this workout."))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
+            .padding(.bottom, 24)
         }
-        .navigationTitle(TypeKnowledge.valueName(workout.activity))
-        // Not wrappingTitle: opened from All Workouts, it starts scrolled away.
-        .navigationBarTitleDisplayMode(
-            WrappingTitle.isLong(TypeKnowledge.valueName(workout.activity), width: UIScreen.main.bounds.width) ? .inline : .large)
+        .ignoresSafeArea(edges: segments.isEmpty ? [] : .top)
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle(titleIsHidden ? title : "")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !segments.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showsMap = true } label: { Label("Map", systemImage: "map") }
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) { shareMenu }
+        }
+        .fullScreenCover(isPresented: $showsMap) { WorkoutMapPage(title: title, segments: segments) }
         .task(id: scenePhase) { if scenePhase == .active, contents == nil { await read() } }
+        .task(id: segments.isEmpty) { if let route = contents?.route, !segments.isEmpty { place = await WorkoutPlace.name(of: route) } }
         .alert("Couldn’t Share the Workout", isPresented: Binding(get: { shareError != nil }, set: { if !$0 { shareError = nil } })) {
             Button("OK") {}
         } message: {
@@ -72,110 +78,261 @@ struct WorkoutPageView: View {
         }
     }
 
+    // MARK: - Map and title
+
+    @ViewBuilder private func header(_ segments: [[RoutePoint]]) -> some View {
+        if segments.isEmpty {
+            HStack(spacing: 14) {
+                TypeIcon(.workouts, size: .large)
+                titles
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+        } else {
+            WorkoutMap(segments: segments)
+                // The route, and Apple's name on the map, stay clear of the title.
+                .safeAreaPadding(.bottom, Self.titleHeight)
+                .safeAreaPadding(.top, 100)
+                .frame(height: Self.mapHeight)
+                .allowsHitTesting(false)
+                .overlay(alignment: .bottom) {
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color(.systemGroupedBackground).opacity(0), location: 0),
+                            .init(color: Color(.systemGroupedBackground).opacity(0.85), location: 0.45),
+                            .init(color: Color(.systemGroupedBackground), location: 1),
+                        ],
+                        startPoint: .top, endPoint: .bottom)
+                    .frame(height: Self.titleHeight + 10)
+                }
+                .overlay(alignment: .bottomLeading) { titles.padding(.horizontal, 20) }
+                .contentShape(Rectangle())
+                .onTapGesture { showsMap = true }
+                .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let place {
+                Label { Text(verbatim: place) } icon: { Image(systemName: "location.circle") }
+                    .font(.subheadline.weight(.medium))
+            }
+            Text(title).font(.largeTitle.bold())
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < 110 } action: { titleIsHidden = $0 }
+            Text([when, contents?.sample.sourceName].compactMap { $0 }.joined(separator: " · "))
+                .font(.subheadline)
+                .foregroundStyle(Color(uiColor: .secondaryLabel))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// "Nov 6, 2026, 4:28 – 5:15 PM"
+    private var when: String {
+        let end = contents?.sample.end ?? workout.start.addingTimeInterval(workout.duration)
+        return (workout.start..<max(end, workout.start)).shown(Date.IntervalFormatStyle(date: .abbreviated, time: .shortened))
+    }
+
     // MARK: - Numbers
 
-    private struct Tile: Identifiable {
+    private struct Number: Identifiable {
         let label: String
         let value: String
         var unit: String?
+        let color: Color
         var id: String { label }
     }
 
-    private var tiles: some View {
+    private var numberGrid: some View {
         let columns = Array(
             repeating: GridItem(.flexible(), spacing: 12, alignment: .topLeading),
             count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
-        return Section {
-            LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(numbers) { StatTile(label: $0.label, value: $0.value, unit: $0.unit) }
+        return LazyVGrid(columns: columns, spacing: 16) {
+            ForEach(numbers) { number in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(number.label).font(.subheadline).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(number.value).font(.title2.weight(.semibold).monospacedDigit())
+                        if let unit = number.unit { Text(unit).font(.subheadline.weight(.medium)) }
+                    }
+                    .foregroundStyle(number.color.forNumbers)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
             }
-            .padding(.vertical, 6)
         }
     }
 
-    private var numbers: [Tile] {
-        var tiles = [Tile(
-            label: String(localized: "Time", comment: "Label over how long a workout took"), value: Self.clock(workout.duration))]
+    /// Steps a minute on foot, turns of the pedals on a bike.
+    private var isOnFoot: Bool { ["running", "walking", "hiking"].contains(workout.activity) }
+
+    private func average(_ type: String) -> Double? { contents?.detail.statisticsDetail?["HKQuantityTypeIdentifier" + type]?.avg }
+    private func total(_ type: String) -> Double? { contents?.detail.statisticsDetail?["HKQuantityTypeIdentifier" + type]?.sum }
+    private var power: Double? { average("RunningPower") ?? average("CyclingPower") }
+
+    /// The types with a number of their own, which "Also recorded" leaves out.
+    private static let ownNumbers: Set<String> = Set([
+        "HeartRate", "ActiveEnergyBurned", "BasalEnergyBurned", "RunningPower", "CyclingPower", "CyclingCadence",
+        "RunningSpeed", "CyclingSpeed",
+    ].map { "HKQuantityTypeIdentifier" + $0 })
+
+    private var duration: TimeInterval { contents?.detail.duration ?? workout.duration }
+
+    private var numbers: [Number] {
+        let teal = HealthTypeDescriptor.Group.workouts.color, orange = HealthTypeDescriptor.Group.activity.color
+        let red = HealthTypeDescriptor.Group.heart.color
+        var out = [Number(
+            label: String(localized: "Time", comment: "Label over how long a workout took"),
+            value: WorkoutClock.text(duration), color: .indigo)]
+        if let sample = contents?.sample, sample.end.timeIntervalSince(sample.start) >= duration + 1 {
+            out.append(Number(
+                label: String(localized: "Time with pauses", comment: "Label over how long a workout took from start to end"),
+                value: WorkoutClock.text(sample.end.timeIntervalSince(sample.start)), color: .indigo))
+        }
         let distance = contents?.distance
             ?? workout.distanceMeters.map { ("HKQuantityTypeIdentifierDistanceWalkingRunning", $0) }
         if let distance, distance.meters > 0, let unit = HealthTypeCatalog.descriptor(for: distance.type)?.displayUnit() {
-            let length = unit.value(distance.meters)
-            tiles.append(Tile(label: String(localized: "Distance", comment: "Label over a number"), value: formatValue(length), unit: unit.label))
-            if ["running", "walking", "hiking"].contains(workout.activity), length > 0 {
-                tiles.append(Tile(
-                    label: String(localized: "Average pace"), value: Self.clock(workout.duration / length),
-                    unit: unit.label.map { "/\($0)" }))
-            } else if workout.activity == "cycling", workout.duration > 0,
-                      let speed = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierCyclingSpeed")?.displayUnit() {
-                tiles.append(Tile(
-                    label: String(localized: "Average speed"),
-                    value: formatValue(speed.value(distance.meters / workout.duration)), unit: speed.label))
+            out.append(Number(
+                label: String(localized: "Distance", comment: "Label over a number"),
+                value: formatValue(unit.value(distance.meters)), unit: unit.label, color: teal))
+            if duration > 0, let rate {
+                let text = rate.text(distance.meters / duration)
+                out.append(Number(
+                    label: isOnFoot ? String(localized: "Average pace") : String(localized: "Average speed"),
+                    value: text, unit: rate.unit, color: teal))
             }
         }
+        let energyUnit = HealthTypeCatalog.descriptor(for: Self.energy)?.plainUnit
         if let energy = contents?.detail.totalEnergyKcal ?? workout.energyKcal, energy > 0 {
-            tiles.append(Tile(
+            out.append(Number(
                 label: HealthTypeCatalog.localizedName(for: Self.energy), value: formatValue(energy.rounded()),
-                unit: HealthTypeCatalog.descriptor(for: Self.energy)?.plainUnit))
+                unit: energyUnit, color: orange))
+            if let resting = total("BasalEnergyBurned"), resting > 0 {
+                out.append(Number(
+                    label: String(localized: "Total energy", comment: "Label over the energy burned in a workout, resting energy included"),
+                    value: formatValue((energy + resting).rounded()), unit: energyUnit, color: orange))
+            }
         }
         if let heart = contents?.detail.statisticsDetail?[Self.heartRate] {
             let unit = HealthTypeCatalog.descriptor(for: Self.heartRate)?.plainUnit
             if let average = heart.avg {
-                tiles.append(Tile(label: String(localized: "Average heart rate"), value: formatValue(average.rounded()), unit: unit))
+                out.append(Number(label: String(localized: "Average heart rate"), value: formatValue(average.rounded()), unit: unit, color: red))
             }
             if let highest = heart.max {
-                tiles.append(Tile(label: String(localized: "Highest heart rate"), value: formatValue(highest.rounded()), unit: unit))
+                out.append(Number(label: String(localized: "Highest heart rate"), value: formatValue(highest.rounded()), unit: unit, color: red))
             }
         }
-        if case .number(let climbed)? = contents?.sample.metadata?["HKElevationAscended"], climbed > 0,
-           let unit = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierSixMinuteWalkTestDistance")?.displayUnit() {
-            tiles.append(Tile(
-                label: String(localized: "Elevation gain"), value: formatValue(unit.value(climbed).rounded()), unit: unit.label))
+        if case .number(let climbed)? = contents?.sample.metadata?["HKElevationAscended"], climbed > 0 {
+            out.append(Number(
+                label: String(localized: "Elevation gain"), value: formatValue(Self.height.value(climbed).rounded()),
+                unit: Self.height.label, color: .green))
         }
-        return tiles
+        if let power {
+            out.append(Number(
+                label: String(localized: "Average power"), value: formatValue(power.rounded()),
+                unit: HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierRunningPower")?.plainUnit, color: .purple))
+        }
+        let steps = isOnFoot && duration > 0 ? total("StepCount").map { $0 / duration * 60 } : nil
+        if let cadence = steps ?? average("CyclingCadence"), cadence > 0 {
+            out.append(Number(
+                label: String(localized: "Average cadence", comment: "Steps, or turns of the pedals, per minute"),
+                value: formatValue(cadence.rounded()),
+                unit: String(localized: "per min", comment: "Unit after a number: times per minute, such as breaths"), color: .blue))
+        }
+        let effort = contents?.detail.statistics
+        if let score = effort?["HKQuantityTypeIdentifierWorkoutEffortScore"] ?? effort?["HKQuantityTypeIdentifierEstimatedWorkoutEffortScore"] {
+            out.append(Number(
+                label: String(localized: "Effort", comment: "How hard a workout was, from 1 to 10"),
+                value: formatValue(score.rounded()), unit: "/ \(10.shown())", color: .pink))
+        }
+        return out
     }
 
-    /// "42:07", or "1:12:30" from an hour on.
-    private static func clock(_ seconds: TimeInterval) -> String {
-        let time = Duration.seconds(seconds.rounded())
-        return seconds < 3_600
-            ? time.shown(.time(pattern: .minuteSecond)) : time.shown(.time(pattern: .hourMinuteSecond))
+    /// Feet or meters.
+    private static var height: DisplayUnit {
+        HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierSixMinuteWalkTestDistance")?.displayUnit() ?? DisplayUnit(label: nil)
     }
 
-    // MARK: - Heart rate, laps and the rest
+    /// How fast, as people say it for this activity: minutes per kilometer on
+    /// foot, kilometers per hour on a bike.
+    private struct Rate {
+        let text: (_ metersPerSecond: Double) -> String
+        let unit: String?
+    }
 
-    @ViewBuilder private func heartRateSection(_ contents: WorkoutContents) -> some View {
-        let points = Self.thinned(contents.points(Self.heartRate))
-        if points.count > 1 {
-            CardSection(HealthTypeCatalog.localizedName(for: Self.heartRate)) {
-                Chart(points, id: \.t) { point in
-                    LineMark(
-                        x: .value("Time", point.t.timeIntervalSince(workout.start) / 60),
-                        y: .value("Heart rate", point.value))
-                    .foregroundStyle(HealthTypeDescriptor.Group.heart.color)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineJoin: .round))
-                }
-                .chartYScale(domain: .automatic(includesZero: false))
-                .chartXAxis {
-                    AxisMarks(values: .automatic(desiredCount: 5)) { value in
-                        AxisValueLabel {
-                            if let minutes = value.as(Double.self) { Text(ShortTime.minutes(formatValue(minutes))) }
-                        }
-                    }
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .frame(height: 180)
-                .accessibilityLabel("Heart rate during the workout")
+    private var rate: Rate? {
+        if isOnFoot, let length = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierDistanceWalkingRunning")?.displayUnit() {
+            return Rate(
+                text: { $0 > 0 ? WorkoutClock.text(1 / length.value($0)) : "–" }, unit: length.label.map { "/\($0)" })
+        }
+        if workout.activity == "cycling",
+           let speed = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierCyclingSpeed")?.displayUnit() {
+            return Rate(text: { formatValue((speed.value($0) * 10).rounded() / 10) }, unit: speed.label)
+        }
+        return nil
+    }
+
+    // MARK: - Cards
+
+    @ViewBuilder private func cards(_ contents: WorkoutContents) -> some View {
+        if let rate, let unit = contents.distance.flatMap({ HealthTypeCatalog.descriptor(for: $0.type)?.displayUnit() }) {
+            // Every five on a bike, where one goes by in two minutes.
+            let step = isOnFoot ? 1.0 : 5.0
+            let splits = contents.splits(every: step / unit.factor)
+            if splits.count > 1 {
+                WorkoutSplitsCard(
+                    splits: splits, step: step, unit: unit, rate: rate.text,
+                    rateTitle: isOnFoot
+                        ? String(localized: "Pace", comment: "Minutes per kilometer or mile") : String(localized: "Speed"))
             }
         }
+        WorkoutHeartRateCard(contents: contents)
+        WorkoutRecoveryCard(contents: contents)
+        let minutes = contents.sample.end.timeIntervalSince(contents.sample.start) / 60
+        ForEach(curves(of: contents)) { WorkoutCurveCard(curve: $0, minutes: minutes) }
+        partsSection(contents)
+        restSection(contents)
+    }
+
+    private func curves(of contents: WorkoutContents) -> [WorkoutCurveCard.Curve] {
+        func points(_ type: String) -> [(minute: Double, value: Double)] {
+            Self.thinned(contents.points("HKQuantityTypeIdentifier" + type), from: contents.sample.start)
+        }
+        var out: [WorkoutCurveCard.Curve] = []
+        func add(_ title: String, _ summary: String?, _ color: Color, _ points: [(minute: Double, value: Double)],
+                 fills: Bool = false, label: @escaping (Double) -> String) {
+            guard points.count > 9 else { return }
+            out.append(.init(title: title, summary: summary, color: color, points: points, label: label, fills: fills))
+        }
+        let ownSpeed = isOnFoot ? points("RunningSpeed") : points("CyclingSpeed")
+        if let rate {
+            add(isOnFoot ? String(localized: "Pace", comment: "Minutes per kilometer or mile") : String(localized: "Speed"),
+                rate.unit, HealthTypeDescriptor.Group.workouts.color, ownSpeed, label: rate.text)
+        }
+        let heights = contents.route.compactMap { point in point.alt.map { SeriesPoint(t: point.t, value: Self.height.value($0)) } }
+        add(String(localized: "Elevation"), Self.height.label, .green, Self.thinned(heights, from: contents.sample.start), fills: true) {
+            formatValue($0.rounded())
+        }
+        let watts = points("CyclingPower").isEmpty ? points("RunningPower") : points("CyclingPower")
+        add(String(localized: "Power"), HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierRunningPower")?.plainUnit, .purple, watts) {
+            formatValue($0.rounded())
+        }
+        add(String(localized: "Cadence", comment: "Turns of the pedals per minute"),
+            String(localized: "per min", comment: "Unit after a number: times per minute, such as breaths"), .blue, points("CyclingCadence")) {
+            formatValue($0.rounded())
+        }
+        return out
     }
 
     /// Few enough points for a line on a phone; the files keep them all.
-    private static func thinned(_ points: [SeriesPoint], to limit: Int = 240) -> [SeriesPoint] {
-        guard points.count > limit else { return points }
-        let step = Double(points.count) / Double(limit)
-        return (0..<limit).map { index in
-            let part = points[Int(Double(index) * step)..<max(Int(Double(index + 1) * step), Int(Double(index) * step) + 1)]
-            return SeriesPoint(t: part[part.startIndex].t, value: part.map(\.value).reduce(0, +) / Double(part.count))
+    private static func thinned(_ points: [SeriesPoint], from start: Date, to limit: Int = 120) -> [(minute: Double, value: Double)] {
+        let step = max(1, Double(points.count) / Double(limit))
+        return (0..<Int(Double(points.count) / step)).map { index in
+            let part = points[Int(Double(index) * step)..<min(points.count, max(Int(Double(index + 1) * step), Int(Double(index) * step) + 1))]
+            return (part[part.startIndex].t.timeIntervalSince(start) / 60, part.map(\.value).reduce(0, +) / Double(part.count))
         }
     }
 
@@ -190,17 +347,17 @@ struct WorkoutPageView: View {
     @ViewBuilder private func partsSection(_ contents: WorkoutContents) -> some View {
         let laps = laps(of: contents), legs = legs(of: contents)
         if !legs.isEmpty {
-            Section { parts(legs) } header: { Text("Parts", comment: "The sports of a multisport workout, one after the other") }
+            WorkoutCard(title: String(localized: "Parts", comment: "The sports of a multisport workout, one after the other")) { parts(legs) }
         }
         if !laps.isEmpty {
-            Section { parts(laps) } header: { Text("Laps") }
+            WorkoutCard(title: String(localized: "Laps")) { parts(laps) }
         }
     }
 
     private func parts(_ parts: [Part]) -> some View {
         ForEach(parts) { part in
             LabeledContent(part.title) {
-                Text([Self.clock(part.duration), WorkoutText.distance(part.meters)].compactMap { $0 }.joined(separator: " · "))
+                Text([WorkoutClock.text(part.duration), WorkoutText.distance(part.meters)].compactMap { $0 }.joined(separator: " · "))
                     .monospacedDigit()
             }
         }
@@ -232,26 +389,21 @@ struct WorkoutPageView: View {
 
     /// What else was recorded during it: a total, or an average.
     @ViewBuilder private func restSection(_ contents: WorkoutContents) -> some View {
-        let shown: Set<String> = Set([Self.heartRate, Self.energy, contents.distance?.type].compactMap { $0 })
+        let shown = Self.ownNumbers.union([contents.distance?.type].compactMap { $0 })
         let rest = HealthTypeCatalog.all.compactMap { descriptor -> (HealthTypeDescriptor, Double)? in
             guard !shown.contains(descriptor.identifier),
                   let stat = contents.detail.statisticsDetail?[descriptor.identifier],
                   let value = stat.sum ?? stat.avg else { return nil }
             return (descriptor, value)
         }
-        if !rest.isEmpty || contents.sample.sourceName != nil {
-            Section {
+        if !rest.isEmpty {
+            WorkoutCard(title: String(localized: "Also recorded", comment: "Title over more numbers of a workout")) {
                 ForEach(rest, id: \.0.identifier) { descriptor, value in
                     let unit = descriptor.displayUnit()
                     LabeledContent(
                         descriptor.localizedName,
                         value: [formatValue(unit.value(value)), unit.label].compactMap { $0 }.joined(separator: " "))
                 }
-                if let source = contents.sample.sourceName {
-                    LabeledContent { Text(verbatim: source) } label: { Text("Recorded by", comment: "Then the device or app that recorded the workout") }
-                }
-            } header: {
-                if !rest.isEmpty { Text("Also recorded", comment: "Title over more numbers of a workout") }
             }
         }
     }
@@ -259,51 +411,39 @@ struct WorkoutPageView: View {
     // MARK: - Access and sharing
 
     /// Opening a page never brings up the Health sheet; this does.
-    private var accessSection: some View {
-        CardSection(
-            String(localized: "More to show"),
-            subtitle: String(localized: "Some details of your workouts need your permission.")
-        ) {
+    private var accessCard: some View {
+        WorkoutCard(title: String(localized: "More to show")) {
+            Text("Some details of your workouts need your permission.").font(.subheadline).foregroundStyle(.secondary)
             Button("Allow Access") { Task { await requestAccess() } }
                 .buttonStyle(.bordered)
         }
     }
 
-    private func shareSection(_ contents: WorkoutContents) -> some View {
-        Section {
-            Menu {
-                Button { share(.activityFile) } label: {
-                    Text("\(WorkoutFile.format(for: contents).title) File", comment: "GPX File or TCX File: a workout for other training apps")
-                    Text("For Strava, Garmin and others")
-                }
-                Button { share(.allData) } label: {
-                    Text("All Workout Data")
-                    Text("ZIP with CSV and JSON")
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    if isPreparing {
-                        ProgressView().tint(.white)
-                    } else {
-                        Image(systemName: "square.and.arrow.up").accessibilityHidden(true)
-                    }
-                    Text("Share Workout")
-                }
-                .frame(maxWidth: .infinity)
+    private var shareMenu: some View {
+        Menu {
+            Button { share(.activityFile) } label: {
+                Text("\((contents.map(WorkoutFile.format(for:)) ?? .gpx).title) File", comment: "GPX File or TCX File: a workout for other training apps")
+                Text("For Strava, Garmin and others")
             }
-            .menuOrder(.fixed)
-            .filledButtonStyle()
-            .controlSize(.large)
-            .disabled(isPreparing)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            .background(
-                ActivitySheet(isPresented: $sharing, items: file.map { [$0] } ?? []) { _ in
-                    // Either way: it is made again in a moment.
-                    HealthExporter.removeWorkoutFiles()
-                    file = nil
-                })
+            Button { share(.allData) } label: {
+                Text("All Workout Data")
+                Text("ZIP with CSV and JSON")
+            }
+        } label: {
+            if isPreparing {
+                ProgressView()
+            } else {
+                Label("Share Workout", systemImage: "square.and.arrow.up")
+            }
         }
+        .menuOrder(.fixed)
+        .disabled(isPreparing || contents == nil)
+        .background(
+            ActivitySheet(isPresented: $sharing, items: file.map { [$0] } ?? []) { _ in
+                // Either way: it is made again in a moment.
+                HealthExporter.removeWorkoutFiles()
+                file = nil
+            })
     }
 
     private func share(_ kind: WorkoutShare) {
@@ -351,51 +491,5 @@ struct WorkoutPageView: View {
             guard !Task.isCancelled, !(error is CancellationError) else { return }
             self.error = ExploreModel.friendlyMessage(for: error)
         }
-    }
-}
-
-/// A route as a line, without a map under it: a map would load from Apple, and
-/// what is on screen here leaves the iPhone only when shared.
-struct RouteLine: View {
-    let segments: [[RoutePoint]]
-    let color: Color
-
-    var body: some View {
-        Canvas { context, size in
-            let all = segments.joined()
-            guard let first = all.first, let last = segments.last?.last else { return }
-            var south = first.lat, north = first.lat, west = first.lon, east = first.lon
-            for point in all {
-                south = min(south, point.lat); north = max(north, point.lat)
-                west = min(west, point.lon); east = max(east, point.lon)
-            }
-            // A degree of longitude is shorter the further north, by this much.
-            let squeeze = cos((south + north) / 2 * .pi / 180)
-            let width = max((east - west) * squeeze, 1e-6), height = max(north - south, 1e-6)
-            let inset = 12.0
-            let scale = min((size.width - 2 * inset) / width, (size.height - 2 * inset) / height)
-            let left = (size.width - width * scale) / 2, top = (size.height - height * scale) / 2
-            func place(_ point: RoutePoint) -> CGPoint {
-                CGPoint(x: left + (point.lon - west) * squeeze * scale, y: top + (north - point.lat) * scale)
-            }
-            var path = Path()
-            for segment in segments where segment.count > 1 {
-                path.addLines(segment.map(place))
-            }
-            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            // Back where it began: the start shows as a ring around the end.
-            let start = place(first), end = place(last)
-            let startRadius = hypot(start.x - end.x, start.y - end.y) < 8 ? 9.0 : 5.0
-            for (center, radius, fill) in [(start, startRadius, Color.green), (end, 5.0, Color.red)] {
-                let dot = Path(ellipseIn: CGRect(
-                    x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
-                context.fill(dot, with: .color(fill))
-                context.stroke(dot, with: .color(.white), lineWidth: 2)
-            }
-        }
-        // West stays on the left in every language.
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement()
-        .accessibilityLabel("Route of the workout, from a green to a red dot")
     }
 }

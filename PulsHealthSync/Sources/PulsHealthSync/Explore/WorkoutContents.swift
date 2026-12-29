@@ -13,6 +13,15 @@ public struct WorkoutContents: Sendable, Equatable {
     /// iOS has not been asked yet about the route or about one of the types
     /// recorded, so more may come with access.
     public var needsAccess: Bool
+    /// Heart rate in the minutes after it ended. For the page only, like `zones`:
+    /// neither is part of the workout's files.
+    public var recovery: [SeriesPoint] = []
+    /// Time in the person's own heart rate zones, from the lowest; empty before
+    /// iOS 27, which is the first to tell apps what they are.
+    public var zones: [WorkoutZone] = []
+
+    /// How long a watch keeps measuring after a workout.
+    public static let recoveryTime: TimeInterval = 180
 
     public init(
         sample: SyncSample, route: [RoutePoint] = [], series: [WorkoutSeriesPayload] = [], needsAccess: Bool = false
@@ -59,7 +68,9 @@ extension HealthExplorer {
                 predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: [], limit: 1)
                 .result(for: healthStore)
             guard let workout = workouts.first else { return nil }
-            return try await Self.contents(of: workout, in: healthStore)
+            guard var contents = try await Self.contents(of: workout, in: healthStore) else { return nil }
+            await addPageDetails(to: &contents, of: workout)
+            return contents
         } catch {
             throw Self.wrap(error)
         }

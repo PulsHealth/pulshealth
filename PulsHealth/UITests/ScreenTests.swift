@@ -56,6 +56,25 @@ final class ScreenTests: XCTestCase {
         capture("Resting Heart Rate, no known data")
     }
 
+    /// A run with a route, then an hour of weights without one.
+    func testWorkoutPages() {
+        for (row, last) in [("Running", "Also recorded"), ("Functional Strength Training", "Heart rate after the workout")] {
+            launch("explore", extra: ["-PulsInitialType", "HKWorkoutTypeIdentifier"])
+            let workout = app.buttons.containing(.staticText, identifier: row).firstMatch
+            XCTAssertTrue(workout.waitForExistence(timeout: 10), row)
+            workout.tap()
+            XCTAssertTrue(app.buttons["Share Workout"].waitForExistence(timeout: 5))
+            XCTAssertEqual(app.buttons["Map"].exists, row == "Running", "Only a route has a map")
+            sleep(4) // Apple's map, when there is a network.
+            capture("workout, \(row), 1")
+            for part in 2...6 {
+                app.swipeUp(velocity: .slow)
+                capture("workout, \(row), \(part)")
+                if app.staticTexts[last].isHittable { break }
+            }
+        }
+    }
+
     func testExportWorkoutsHaveTheirOwnPage() {
         launch("export")
         XCTAssertFalse(app.buttons["Clear"].exists, "Nothing is selected yet")
