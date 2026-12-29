@@ -36,7 +36,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
 
     @Parameter(title: "Zip into One File", default: true) var zipped: Bool
     @Parameter(title: "Allow Incomplete Files", default: false) var allowsIncomplete: Bool
-    @Parameter(title: "Open PulsHealth", default: false) var opensApp: Bool
 
     @Dependency private var app: AppModel
 
@@ -60,7 +59,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$split
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 } otherwise: {
                     Summary("Export \(\.$rawSamples) and \(\.$aggregates), \(\.$range) from \(\.$start) to \(\.$end), as \(\.$format)") {
@@ -71,7 +69,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$workoutFiles
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 }
             } otherwise: {
@@ -89,7 +86,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$split
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 } otherwise: {
                     Summary("Export \(\.$rawSamples) and \(\.$aggregates), \(\.$range) from \(\.$start) to \(\.$end), as \(\.$format)") {
@@ -98,7 +94,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$workoutFiles
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 }
             }
@@ -120,7 +115,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$split
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 } otherwise: {
                     Summary("Export \(\.$rawSamples) and \(\.$aggregates), \(\.$range), as \(\.$format)") {
@@ -131,7 +125,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$workoutFiles
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 }
             } otherwise: {
@@ -149,7 +142,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$split
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 } otherwise: {
                     Summary("Export \(\.$rawSamples) and \(\.$aggregates), \(\.$range), as \(\.$format)") {
@@ -158,7 +150,6 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
                         \.$workoutFiles
                         \.$zipped
                         \.$allowsIncomplete
-                        \.$opensApp
                     }
                 }
             }
@@ -172,7 +163,7 @@ struct ExportHealthDataIntent: ShortcutExportIntent {
             startDate: dates.start, endDate: dates.end, format: format.format, zipped: zipped)
         request.csvOptions = csvOptions
         request.categoryLabels = TypeKnowledge.exportCategoryLabels
-        return .result(value: try await files(for: request, allowsIncomplete: allowsIncomplete, opensApp: opensApp, in: app))
+        return .result(value: try await files(for: request, allowsIncomplete: allowsIncomplete, in: app))
     }
 
     var selection: ExportSelection {
@@ -206,14 +197,12 @@ struct RunSavedExportIntent: ShortcutExportIntent {
 
     @Parameter(title: "Saved Export") var savedExport: SavedExportEntity
     @Parameter(title: "Allow Incomplete Files", default: false) var allowsIncomplete: Bool
-    @Parameter(title: "Open PulsHealth", default: false) var opensApp: Bool
 
     @Dependency private var app: AppModel
 
     static var parameterSummary: some ParameterSummary {
         Summary("Run \(\.$savedExport)") {
             \.$allowsIncomplete
-            \.$opensApp
         }
     }
 
@@ -222,7 +211,7 @@ struct RunSavedExportIntent: ShortcutExportIntent {
             throw ShortcutProblem(String(localized: "“\(savedExport.name)” is no longer saved in PulsHealth.", comment: "%@ is the name of a saved export"))
         }
         let request = saved.draft.request(configuration: await app.appliedConfig, deviceID: nil)
-        return .result(value: try await files(for: request, allowsIncomplete: allowsIncomplete, opensApp: opensApp, in: app))
+        return .result(value: try await files(for: request, allowsIncomplete: allowsIncomplete, in: app))
     }
 }
 
@@ -240,24 +229,17 @@ struct GetWorkoutIntent: ShortcutExportIntent {
     @Parameter(title: "Start Date") var start: Date?
     @Parameter(title: "End Date") var end: Date?
     @Parameter(title: "File Format", default: .activityFile) var format: ShortcutWorkoutFormat
-    @Parameter(title: "Open PulsHealth", default: false) var opensApp: Bool
 
     @Dependency private var app: AppModel
 
     static var parameterSummary: some ParameterSummary {
         When(\.$workouts, .equalTo, .latest) {
-            Summary("Get \(\.$workouts), \(\.$activity), as \(\.$format)") {
-                \.$opensApp
-            }
+            Summary("Get \(\.$workouts), \(\.$activity), as \(\.$format)")
         } otherwise: {
             When(\.$range, .equalTo, .custom) {
-                Summary("Get \(\.$workouts), \(\.$activity), \(\.$range) from \(\.$start) to \(\.$end), as \(\.$format)") {
-                    \.$opensApp
-                }
+                Summary("Get \(\.$workouts), \(\.$activity), \(\.$range) from \(\.$start) to \(\.$end), as \(\.$format)")
             } otherwise: {
-                Summary("Get \(\.$workouts), \(\.$activity), \(\.$range), as \(\.$format)") {
-                    \.$opensApp
-                }
+                Summary("Get \(\.$workouts), \(\.$activity), \(\.$range), as \(\.$format)")
             }
         }
     }
@@ -270,11 +252,11 @@ struct GetWorkoutIntent: ShortcutExportIntent {
         let access = ExportSelection(
             types: [HealthTypeCatalog.workoutIdentifier], includeWorkoutRoutes: true, includeWorkoutEnhancedData: true)
         let began = ContinuousClock.now
-        try await prepare(access, opensApp: opensApp, in: app)
+        try await prepare(access, in: app)
         let app = app
-        let files = try await withMoreTime(since: began) { _ in
+        let files = try await withMoreTime(since: began) { progress in
             try await app.workoutsForShortcut(
-                from: dates.start, to: dates.end, activity: activity, latestOnly: latestOnly, as: share)
+                from: dates.start, to: dates.end, activity: activity, latestOnly: latestOnly, as: share, progress: progress)
         }
         return .result(value: files)
     }

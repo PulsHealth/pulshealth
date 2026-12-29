@@ -4,7 +4,7 @@ import PulsHealthSync
 import UIKit
 
 /// An action that reads HealthKit and returns files. It runs in the background,
-/// and comes to the front only to ask for Health access or when told to.
+/// and comes to the front only to ask for Health access.
 protocol ShortcutExportIntent: ForegroundContinuableIntent {}
 
 extension ShortcutExportIntent {
@@ -12,10 +12,10 @@ extension ShortcutExportIntent {
     static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     func files(
-        for request: ExportRequest, allowsIncomplete: Bool, opensApp: Bool, in app: AppModel
+        for request: ExportRequest, allowsIncomplete: Bool, in app: AppModel
     ) async throws -> [IntentFile] {
         let began = ContinuousClock.now
-        try await prepare(request.selection, opensApp: opensApp, in: app)
+        try await prepare(request.selection, in: app)
         return try await withMoreTime(since: began) { progress in
             try await app.exportForShortcut(request, allowsIncomplete: allowsIncomplete, progress: progress)
         }
@@ -25,10 +25,10 @@ extension ShortcutExportIntent {
     /// iOS shows its question only over the app. Reading it can take longer than
     /// iOS gives an action, which would end as a timeout, so this ends first and
     /// says what to do.
-    func prepare(_ selection: ExportSelection, opensApp: Bool, in app: AppModel) async throws {
+    func prepare(_ selection: ExportSelection, in app: AppModel) async throws {
         await app.start()
         let asks = await app.healthAccessPending(for: selection)
-        guard opensApp || asks else { return }
+        guard asks else { return }
         if await UIApplication.shared.applicationState != .active {
             do {
                 if #available(iOS 26.0, *) {
@@ -37,11 +37,9 @@ extension ShortcutExportIntent {
                     try await requestToContinueInForeground()
                 }
             } catch {
-                guard asks else { throw error }
                 throw ShortcutProblem(String(localized: "PulsHealth needs your permission to read this data. Run the shortcut once with your iPhone unlocked."))
             }
         }
-        guard asks else { return }
         let question = Task { await app.requestHealthAccessForExport(selection: selection) }
         guard await ShortcutTime.wait(for: question, upTo: ShortcutTime.question) else {
             throw ShortcutProblem(String(localized: "Choose in PulsHealth what it may read, then run the shortcut again."))
@@ -70,8 +68,7 @@ extension ShortcutExportIntent {
             defer { group.cancelAll() }
             guard let first = try await group.next(), let files = first else {
                 throw ShortcutProblem(String(
-                    localized: "This takes longer than iOS allows in the background. Turn on Open PulsHealth in this action, or choose a shorter date range.",
-                    comment: "Open PulsHealth is an option of the same Shortcuts action"))
+                    localized: "This takes longer than iOS allows a shortcut. Choose a shorter date range, or export in PulsHealth."))
             }
             return files
         }

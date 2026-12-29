@@ -812,9 +812,9 @@ the actions use the same `AppModel`.
 - The three about connections (`Shortcuts/Connections/`) are in PulsHealth Share too.
 - HealthKit can be read until ten minutes after the iPhone was locked. The
   export actions ask for an unlocked iPhone; Sync Now says when it can't read.
-- iOS stops an action after 30 seconds in the background. On iOS 27 the export
+- iOS stops an action after 30 seconds. On iOS 27 the export
   actions ask for more (`LongRunningIntent`) and iOS shows their progress. Before
-  that, a longer one stops with a reason; Open PulsHealth in the action avoids it.
+  that, a longer one stops with a reason, also with the app open.
 - Reading iOS's question about Health access counts as well, with the app open
   too, so after 15 seconds the action ends and says to run the shortcut again.
 - An export that could not read everything fails, unless Allow Incomplete Files

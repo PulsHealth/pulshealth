@@ -4,7 +4,7 @@ import PulsHealthSync
 struct SyncNowIntent: AppIntent {
     static let title: LocalizedStringResource = "Sync Now"
     static let description = IntentDescription(
-        "Sends new health data to your connections.", categoryName: "Sync", resultValueName: "Sync Status")
+        "Sends new health data to your connections.", categoryName: "Connections", resultValueName: "Sync Status")
 
     // Left empty it stands for all of them, which is what its name says then.
     @Parameter(title: "All Connections")
@@ -39,7 +39,7 @@ struct GetSyncStatusIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Sync Status"
     static let description = IntentDescription(
         "Gets when your health data was last sent, and whether a connection is paused or needs attention.",
-        categoryName: "Sync", resultValueName: "Sync Status")
+        categoryName: "Connections", resultValueName: "Sync Status")
 
     @Parameter(title: "All Connections")
     var connection: ConnectionEntity?
@@ -59,7 +59,7 @@ struct GetSyncStatusIntent: AppIntent {
 struct PauseIntent: AppIntent {
     static let title: LocalizedStringResource = "Pause Sync"
     static let description = IntentDescription(
-        "Stops sending to a server, or sharing with someone, until you resume it in the app.", categoryName: "Sync")
+        "Stops sending to a server, or sharing with someone, until you resume it in the app.", categoryName: "Connections")
 
     @Parameter(title: "Connection")
     var connection: ConnectionEntity

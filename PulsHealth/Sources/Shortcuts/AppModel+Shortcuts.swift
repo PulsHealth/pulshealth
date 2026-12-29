@@ -93,7 +93,8 @@ extension AppModel {
     }
 
     func workoutsForShortcut(
-        from start: Date?, to end: Date?, activity: String?, latestOnly: Bool, as share: WorkoutShare
+        from start: Date?, to end: Date?, activity: String?, latestOnly: Bool, as share: WorkoutShare,
+        progress: ExportProgressHandler? = nil
     ) async throws -> [IntentFile] {
         let policy = await subscriptions.currentPolicy()
         if !latestOnly { try await checkShortcutHistory(from: start) }
@@ -115,6 +116,7 @@ extension AppModel {
             var files: [IntentFile] = []
             for (number, reading) in found.enumerated() {
                 try Task.checkCancellation()
+                progress?(ExportProgress(phase: .workoutFiles))
                 guard policy.allowsExport(start: reading.start),
                       let contents = try await explorer.workoutContents(id: reading.id) else { continue }
                 // A folder each: two can start in the same minute.

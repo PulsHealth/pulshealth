@@ -99547,106 +99547,6 @@
         }
       }
     },
-    "Open PulsHealth" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فتح PulsHealth"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PulsHealth öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir PulsHealth"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir PulsHealth"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "פתיחת PulsHealth"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri PulsHealth"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PulsHealthを開く"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PulsHealth 열기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open PulsHealth"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz PulsHealth"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir o PulsHealth"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть PulsHealth"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PulsHealth’i Aç"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкрити PulsHealth"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开 PulsHealth"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打開 PulsHealth"
-          }
-        }
-      }
-    },
     "Open Settings" : {
       "localizations" : {
         "ar" : {
@@ -146670,107 +146570,6 @@
         }
       }
     },
-    "This takes longer than iOS allows in the background. Turn on Open PulsHealth in this action, or choose a shorter date range." : {
-      "comment" : "Open PulsHealth is an option of the same Shortcuts action",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يستغرق هذا وقتًا أطول مما يسمح به iOS في الخلفية. شغّل \"فتح PulsHealth\" في هذا الإجراء، أو اختر فترة زمنية أقصر."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das dauert länger, als iOS im Hintergrund erlaubt. Aktiviere „PulsHealth öffnen“ in dieser Aktion oder wähle einen kürzeren Zeitraum."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto tarda más de lo que iOS permite en segundo plano. Activa “Abrir PulsHealth” en esta acción o elige un intervalo de fechas más corto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette opération dure plus longtemps qu’iOS ne l’autorise en arrière-plan. Activez « Ouvrir PulsHealth » dans cette action ou choisissez une période plus courte."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הפעולה נמשכת יותר ממה ש-iOS מאפשר ברקע. יש להפעיל את ״פתיחת PulsHealth״ בפעולה הזו, או לבחור טווח תאריכים קצר יותר."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’operazione richiede più tempo di quanto iOS consenta in background. Attiva “Apri PulsHealth” in questa azione o scegli un intervallo di date più breve."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSがバックグラウンドで許可する時間を超えます。このアクションの「PulsHealthを開く」をオンにするか、期間を短くしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS가 백그라운드에서 허용하는 시간보다 오래 걸립니다. 이 동작에서 ‘PulsHealth 열기’를 켜거나 더 짧은 날짜 범위를 선택하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dit duurt langer dan iOS op de achtergrond toestaat. Zet ‘Open PulsHealth’ aan in deze taak of kies een kortere periode."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To trwa dłużej, niż iOS pozwala w tle. Włącz „Otwórz PulsHealth” w tej czynności lub wybierz krótszy zakres dat."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isso leva mais tempo do que o iOS permite em segundo plano. Ative “Abrir o PulsHealth” nesta ação ou escolha um período mais curto."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это занимает больше времени, чем iOS разрешает в фоновом режиме. Включите «Открыть PulsHealth» в этом действии или выберите более короткий период."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu işlem, iOS’in arka planda izin verdiğinden uzun sürüyor. Bu eylemde “PulsHealth’i Aç” seçeneğini açın veya daha kısa bir tarih aralığı seçin."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Це триває довше, ніж iOS дозволяє у фоновому режимі. Увімкніть «Відкрити PulsHealth» у цій дії або виберіть коротший період."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所需时间超过了 iOS 在后台允许的时间。请在此操作中打开“打开 PulsHealth”，或选择更短的日期范围。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所需時間超過 iOS 在背景中允許的時間。請在此動作中開啟「打開 PulsHealth」，或選擇較短的日期範圍。"
-          }
-        }
-      }
-    },
     "This week" : {
       "localizations" : {
         "ar" : {
@@ -164234,6 +164033,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫停同步"
+          }
+        }
+      }
+    },
+    "This takes longer than iOS allows a shortcut. Choose a shorter date range, or export in PulsHealth." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستغرق هذا وقتًا أطول مما يسمح به iOS لاختصار. اختر فترة زمنية أقصر، أو صدّر البيانات في PulsHealth."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das dauert länger, als iOS einem Kurzbefehl erlaubt. Wähle einen kürzeren Zeitraum oder exportiere in PulsHealth."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto tarda más de lo que iOS permite a un atajo. Elige un intervalo de fechas más corto o exporta en PulsHealth."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette opération dure plus longtemps qu’iOS ne l’autorise pour un raccourci. Choisissez une période plus courte ou exportez dans PulsHealth."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעולה נמשכת יותר ממה ש-iOS מאפשר לקיצור. יש לבחור טווח תאריכים קצר יותר, או לייצא ב-PulsHealth."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’operazione richiede più tempo di quanto iOS consenta a un comando rapido. Scegli un intervallo di date più breve o esporta in PulsHealth."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSがショートカットに許可する時間を超えます。期間を短くするか、PulsHealthで書き出してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS가 단축어에 허용하는 시간보다 오래 걸립니다. 더 짧은 날짜 범위를 선택하거나 PulsHealth에서 내보내세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit duurt langer dan iOS een opdracht toestaat. Kies een kortere periode of exporteer in PulsHealth."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To trwa dłużej, niż iOS pozwala skrótowi. Wybierz krótszy zakres dat lub wyeksportuj dane w PulsHealth."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso leva mais tempo do que o iOS permite a um atalho. Escolha um período mais curto ou exporte no PulsHealth."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это занимает больше времени, чем iOS отводит быстрой команде. Выберите более короткий период или экспортируйте данные в PulsHealth."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu işlem, iOS’in bir kestirmeye izin verdiğinden uzun sürüyor. Daha kısa bir tarih aralığı seçin veya PulsHealth’te dışa aktarın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це триває довше, ніж iOS дозволяє швидкій команді. Виберіть коротший період або експортуйте дані в PulsHealth."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所需时间超过了 iOS 允许快捷指令使用的时间。请选择更短的日期范围，或在 PulsHealth 中导出。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所需時間超過 iOS 允許捷徑使用的時間。請選擇較短的日期範圍，或在 PulsHealth 中匯出。"
           }
         }
       }
