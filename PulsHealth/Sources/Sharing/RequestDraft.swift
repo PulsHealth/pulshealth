@@ -48,6 +48,29 @@ struct RequestDraft: Equatable {
     var name = ""
     var message = ""
 
+    /// Asks for what is chosen on the Export tab, as one file. Who asks, their
+    /// message and a file destination stay. GPS routes stay off, whatever the
+    /// export has: the person asking switches them on themselves.
+    mutating func fill(from export: ExportDraft, now: Date = Date(), calendar: Calendar = .current) {
+        isOnce = true
+        if destination?.isFile != true { destination = .file }
+        raw = export.types
+        // A request can name an hour, a day, a week or a month, not two of them.
+        aggregates = export.aggregates.filter {
+            $0.intervalValue == 1 && AggregateIntervalUnit.choices.contains($0.intervalUnit)
+        }
+        includesEnhancedWorkouts = export.includeWorkoutEnhancedData
+        includesRoutes = false
+        let dates = export.dates(now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        // A request names its days, so all time needs a first one.
+        let first = dates.start ?? calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? today
+        lastDay = dates.end == nil ? today : min(export.lastCustomDay(calendar: calendar), today)
+        firstDay = min(first, lastDay)
+        format = export.format
+        csvOptions = export.csvOptions
+    }
+
     /// The days of one copy, `[start, end)`.
     var days: Range<Date> {
         let calendar = Calendar.gregorianCurrent
@@ -227,11 +250,18 @@ extension SharingModel {
 
 extension CollectionRequest {
     /// What people agree to, made of what they are shown anyway. It goes to the
-    /// server and to other phones, so it stays in English.
+    /// server and to other phones, in the language of whoever asks, and is shown
+    /// there exactly as it was sent: nobody agrees to a translation.
     static func consentText(purpose: String?) -> String {
         [
-            purpose.map { "What it’s for: \($0)" },
-            "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted.",
+            purpose.map {
+                String(
+                    localized: "What it’s for: \($0)",
+                    comment: "The first line of what someone agrees to when they are asked for their data. %@ is the reason, as the person asking typed it.")
+            },
+            String(
+                localized: "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted.",
+                comment: "What someone agrees to when they are asked for their data. Written in the language of the person asking, and shown to the other person unchanged."),
         ].compactMap { $0 }.joined(separator: "\n")
     }
 }

@@ -85,7 +85,7 @@ struct TypePageView: View {
                 }
             }
         }
-        .navigationTitle(descriptor.pageTitle)
+        .wrappingTitle(descriptor.pageTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { actions(descriptor) } }
         .sheet(isPresented: $showsExportChoices) {

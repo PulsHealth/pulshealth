@@ -55,7 +55,7 @@ import Testing
         }
         #expect(none.isEmpty)
         #expect(TransportError.unsupportedProtocol(supportedVersions: [2]).errorDescription?
-            .contains("does not support this app version") == true)
+            .contains("version doesn’t work with this app") == true)
     }
 }
 
@@ -501,7 +501,7 @@ final class RequestRecorder: @unchecked Sendable {
         let result = await mismatch.run()
         #expect(result == .unsupportedProtocol(supportedVersions: [2, 3]))
         #expect(!result.isSuccess)
-        #expect(result.message.contains("does not support this app version"))
+        #expect(result.message.contains("version doesn’t work with this app"))
     }
 
     @Test func probeFailuresAreServerErrors() async {

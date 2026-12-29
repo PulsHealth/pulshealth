@@ -16,6 +16,7 @@ struct ExportView: View {
     @State private var confirmNewExport = false
     @State private var confirmClearSelection = false
     @State private var saving = false
+    @State private var requestsData = false
 
     var body: some View {
         @Bindable var export = model.export
@@ -56,6 +57,7 @@ struct ExportView: View {
         .sheet(isPresented: $export.showsSaved, onDismiss: {
             if let saved = export.takeSavedToRun() { model.startExport(saved) }
         }) { SavedExportsView() }
+        .navigationDestination(isPresented: $requestsData) { RequestDataView { requestsData = false } }
         .alert("Clear export selection?", isPresented: $confirmClearSelection) {
             Button("Clear Selection", role: .destructive) { model.export.clearSelection() }
             Button("Cancel", role: .cancel) {}
@@ -186,6 +188,21 @@ struct ExportView: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .disabled(selection.isEmpty || model.exportBlockedByBackfill || layoutIssue != nil)
+            // The same choices, from someone else's iPhone. Nothing is read
+            // here, so what holds an export back does not hold this back.
+            Button {
+                model.sharing.requestDraft.fill(from: model.export.draft)
+                requestsData = true
+            } label: {
+                Text("Send a Request", comment: "Button under Create Export: ask someone else for this data").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderless)
+            .controlSize(.large)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            .listRowSeparator(.hidden)
+            .disabled(selection.isEmpty)
+            .accessibilityIdentifier("export.request")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
@@ -400,7 +417,7 @@ struct ExportView: View {
         if !left.isEmpty {
             CardSection(
                 String(localized: "Not in a CSV export", comment: "Card title: what the CSV files leave out"),
-                subtitle: String(localized: "These have no spreadsheet shape, so CSV leaves them out. Export as JSON or JSONL to include them.")
+                subtitle: String(localized: "These don’t fit in a table, so CSV leaves them out. Choose JSON or JSONL to include them.")
             ) {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(left, id: \.self) { dataset in
@@ -420,7 +437,7 @@ struct ExportView: View {
                     }
                 }
             } footer: {
-                Text("Exported, with a caveat. For example a workout whose route could not be read.")
+                Text("Exported, but something is missing, such as a workout’s route.")
             }
         }
 

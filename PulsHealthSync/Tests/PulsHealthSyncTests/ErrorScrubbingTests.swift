@@ -58,11 +58,9 @@ private func makeDir() -> URL {
         #expect("\(error)" == described)
         #expect(String(describing: error) == described)
 
-        // The protocol rejection carries integers only, but it must take the
-        // same scrubbed path when interpolated.
+        // The protocol rejection must read the same when interpolated.
         let rejected = TransportError.unsupportedProtocol(supportedVersions: [2, 3])
         #expect("\(rejected)" == rejected.errorDescription)
-        #expect("\(rejected)".contains("server protocol 2, 3"))
         #expect(!"\(rejected)".contains("supportedVersions"))
     }
 

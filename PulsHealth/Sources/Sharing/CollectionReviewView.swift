@@ -43,8 +43,8 @@ extension CollectionRequest {
             storageNote,
             String(localized: "They see a code for you. Your name, email and the names of your apps and devices are not sent to them."),
             hasOpenRetention
-                ? String(localized: "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account. Copies they download are theirs to keep or delete.")
-                : String(localized: "PulsHealth keeps each reading for \(retentionDays) days after it arrives. Copies they download are theirs to keep or delete."),
+                ? String(localized: "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account. They decide whether to keep or delete the copies they download.")
+                : String(localized: "PulsHealth keeps each reading for \(retentionDays) days after it arrives. They decide whether to keep or delete the copies they download."),
         ]
         if metrics.contains(where: { $0.function != "raw" }) {
             notes.append(
@@ -70,13 +70,13 @@ extension CollectionRequest {
         }
     }
 
-    /// Before withdrawing, which stops what is sent but deletes nothing.
+    /// Before removing a connection, which stops what is sent but deletes nothing.
     var withdrawalNote: String {
         let kept = hasOpenRetention
             ? String(localized: "Nothing more is sent. What you already sent stays with PulsHealth until you request its deletion.")
             : String(localized: "Nothing more is sent. PulsHealth deletes each reading \(retentionDays) days after it arrived.")
         let copies = if DataRequest.given(contact) == nil {
-            String(localized: "Copies they downloaded are theirs to keep or delete.")
+            String(localized: "They decide whether to keep or delete the copies they downloaded.")
         } else if let asker {
             String(localized: "Ask \(asker) about copies they downloaded.", comment: "%@ is a person or a group")
         } else {
@@ -84,10 +84,14 @@ extension CollectionRequest {
         }
         return sentences(kept, copies)
     }
+}
 
-    var withdrawalQuestion: String {
-        asker.map { String(localized: "Withdraw from \($0)?", comment: "Stop taking part. %@ is a person or a group.") }
-            ?? String(localized: "Withdraw from this request?", comment: "Stop taking part")
+extension CollectionEnrollment {
+    /// Before removing the connection, which also stops the sharing.
+    var removalNote: String {
+        if ["stopped", "complete"].contains(status) { return String(localized: "Copies that were sent stay where they are.") }
+        if deletionStatus == "requested" { return String(localized: "Nothing more is sent. Your request to delete what you sent stays open.") }
+        return request.withdrawalNote
     }
 }
 
