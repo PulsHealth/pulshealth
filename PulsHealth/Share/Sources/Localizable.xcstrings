@@ -20025,7 +20025,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сообщения, которые Вам пишет %1$@, хранятся в PulsHealth, чтобы их доставить. %2$@ не может увидеть, прочитали ли Вы их."
+            "value" : "PulsHealth хранит сообщения, которые Вам пишет %1$@, чтобы доставить их Вам. %2$@ не может увидеть, прочитали ли Вы их."
           }
         },
         "tr" : {
@@ -26289,7 +26289,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tarafından onaylanmanız bekleniyor"
+            "value" : "%@ tarafından onaylanmayı bekliyorsunuz"
           }
         },
         "uk" : {
