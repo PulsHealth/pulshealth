@@ -180,6 +180,41 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertFalse(app.buttons["New Export"].exists)
     }
 
+    /// Custom holds a number of days or two dates, and a request takes it over.
+    func testANumberOfDaysOnExport() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "export", "-onboardingCompleted", "YES"]
+        app.launch()
+        let tab = app.tabBars.buttons["Export"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15))
+        tab.tap()
+        XCTAssertTrue(app.buttons["7 days"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["90 days"].exists)
+        XCTAssertTrue(app.buttons["30 days"].isSelected)
+        capture(app, "Export, 30 days")
+
+        app.buttons["Custom"].firstMatch.tap()
+        let days = app.textFields["export.days"]
+        XCTAssertTrue(days.waitForExistence(timeout: 5))
+        XCTAssertEqual(days.value as? String, "14")
+        capture(app, "Export, last days")
+        app.steppers.buttons.element(boundBy: 1).tap()
+        XCTAssertEqual(days.value as? String, "15")
+        days.tap()
+        days.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "21")
+        capture(app, "Export, typing a number of days")
+        app.toolbars.buttons["Done"].firstMatch.tap()
+        XCTAssertEqual(days.value as? String, "21")
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+
+        app.buttons["Dates"].firstMatch.tap()
+        XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(days.exists)
+        capture(app, "Export, dates")
+        app.buttons["Last days"].firstMatch.tap()
+        XCTAssertEqual(days.value as? String, "21", "the number is kept")
+    }
+
     /// Share with someone opens the page Settings opens, and Done comes back.
     func testRequestingDataFromShareWithSomeone() {
         let app = XCUIApplication()

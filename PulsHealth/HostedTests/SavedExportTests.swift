@@ -25,7 +25,7 @@ final class SavedExportTests: XCTestCase {
         draft.aggregates = [try XCTUnwrap(AggregateConfig.dailyDefault(for: steps))]
         draft.includeWorkoutRoutes = true
         draft.includeWorkoutFiles = true
-        draft.range = .last90Days
+        draft.range = .last7Days
         draft.format = .json
         draft.zipped = true
         draft.csvOptions.readableTypeNames = true
@@ -35,11 +35,56 @@ final class SavedExportTests: XCTestCase {
         XCTAssertEqual(next.saved.map(\.name), ["Training"])
         let kept = try XCTUnwrap(next.saved.first?.draft)
         XCTAssertEqual(kept.selection(), draft.selection())
-        XCTAssertEqual(kept.range, .last90Days)
+        XCTAssertEqual(kept.range, .last7Days)
         XCTAssertEqual(kept.format, .json)
         XCTAssertTrue(kept.zipped)
         XCTAssertTrue(kept.csvOptions.readableTypeNames)
         XCTAssertTrue(next.draft.types.isEmpty, "A launch still starts with nothing chosen")
+    }
+
+    func testANumberOfDaysCountsBackFromTheDayTheExportRuns() throws {
+        var draft = makeDraft([steps])
+        draft.customRange = true
+        draft.customDays = 45
+        let export = ExportModel(defaults: try makeDefaults())
+        export.save(draft, as: "45 days")
+        let kept = try XCTUnwrap(export.saved.first?.draft)
+        XCTAssertEqual(kept.logRangeLabel(), "Last 45 days")
+        let later = Date().addingTimeInterval(400 * 86_400)
+        let dates = kept.dates(now: later)
+        XCTAssertNil(dates.end)
+        XCTAssertEqual(dates.start, Calendar.current.date(byAdding: .day, value: -45, to: Calendar.current.startOfDay(for: later)))
+    }
+
+    /// As builds before the number of days saved them.
+    func testAnEarlierRangeKeepsItsDays() throws {
+        func earlier(_ change: (inout [String: Any]) -> Void) throws -> ExportDraft {
+            var saved = try XCTUnwrap(JSONSerialization.jsonObject(
+                with: JSONEncoder.puls.encode(makeDraft([steps]))) as? [String: Any])
+            saved["countsDays"] = nil
+            saved["customDays"] = nil
+            change(&saved)
+            return try JSONDecoder.puls.decode(ExportDraft.self, from: JSONSerialization.data(withJSONObject: saved))
+        }
+        let now = Date(), today = Calendar.current.startOfDay(for: now)
+        let ninety = try earlier { $0["range"] = "last90Days" }
+        XCTAssertEqual(ninety.dates(now: now).start, Calendar.current.date(byAdding: .day, value: -90, to: today))
+        XCTAssertEqual(ninety.logRangeLabel(), "Last 90 days")
+
+        let dates = try earlier { $0["range"] = "last90Days"; $0["customRange"] = true }
+        XCTAssertTrue(dates.customRange)
+        XCTAssertFalse(dates.countsDays)
+        XCTAssertEqual(dates.dates(now: now).start, Calendar.current.date(byAdding: .day, value: -30, to: today))
+
+        let month = try earlier { _ in }
+        XCTAssertFalse(month.customRange)
+        XCTAssertEqual(month.range, .last30Days)
+    }
+
+    func testOnlyAWholeNumberOfDaysIsTaken() {
+        XCTAssertEqual(DaysRow.number("14"), 14)
+        XCTAssertEqual(DaysRow.number("٤٥"), 45)
+        for text in ["", "0", "1.5", "-3", "two"] { XCTAssertNil(DaysRow.number(text), text) }
     }
 
     func testTheRangeEndsWhenTheExportRunsNotWhenItWasSaved() throws {

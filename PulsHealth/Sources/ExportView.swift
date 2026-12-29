@@ -35,6 +35,7 @@ struct ExportView: View {
         .listSectionSpacing(.compact)
         .navigationTitle("Export")
         .keepsLargeTitle()
+        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             // Only while choosing: a finished export is not edited.
             if showsBuilder, !model.exportSelection.isEmpty {
@@ -144,6 +145,20 @@ struct ExportView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             if export.draft.customRange {
+                Picker("Custom", selection: Binding(
+                    get: { export.draft.countsDays },
+                    set: { export.draft.countsDays = $0; model.checkExportRangeAccess() })
+                ) {
+                    Text("Last days", comment: "One of two buttons side by side, the other is Dates: a number of days up to today").tag(true)
+                    Text("Dates").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .accessibilityIdentifier("export.custom")
+            }
+            if export.draft.customRange, export.draft.countsDays {
+                DaysRow(days: $export.draft.customDays) { model.checkExportRangeAccess() }
+            } else if export.draft.customRange {
                 DatePicker(
                     "Start",
                     selection: Binding(
@@ -229,8 +244,8 @@ struct ExportView: View {
         /// Short, so five fit on a phone.
         var title: String {
             switch self {
+            case .preset(.last7Days): String(localized: "7 days", comment: "Short: one of five buttons side by side")
             case .preset(.last30Days): String(localized: "30 days", comment: "Short: one of five buttons side by side")
-            case .preset(.last90Days): String(localized: "90 days", comment: "Short: one of five buttons side by side")
             case .preset(.lastYear): String(localized: "Year", comment: "The past year. Short: one of five buttons side by side")
             case .preset(.allTime): String(localized: "All", comment: "All time. Short: one of five buttons side by side")
             case .custom: String(localized: "Custom", comment: "Dates of one's own. Short: one of five buttons side by side")

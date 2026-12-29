@@ -867,12 +867,20 @@ final class AppModelTests: XCTestCase {
         h.model.export.draft.range = .last30Days
         h.model.checkExportRangeAccess()
         XCTAssertFalse(h.model.showsPro)
-        h.model.export.draft.range = .last90Days
+        h.model.export.draft.range = .lastYear
         h.model.checkExportRangeAccess()
         XCTAssertTrue(h.model.showsPro)
-        XCTAssertEqual(h.model.export.draft.range, .last90Days)
+        XCTAssertEqual(h.model.export.draft.range, .lastYear)
         h.model.showsPro = false
         h.model.export.draft.customRange = true
+        h.model.export.draft.customDays = 30
+        h.model.checkExportRangeAccess()
+        XCTAssertFalse(h.model.showsPro)
+        h.model.export.draft.customDays = 31
+        h.model.checkExportRangeAccess()
+        XCTAssertTrue(h.model.showsPro)
+        h.model.showsPro = false
+        h.model.export.draft.countsDays = false
         h.model.export.draft.customStart = Calendar.current.date(byAdding: .day, value: -31, to: Date())!
         h.model.checkExportRangeAccess()
         XCTAssertTrue(h.model.showsPro)

@@ -301,9 +301,9 @@ Sources/
 ├── ExportView.swift      The Export tab as a builder: Raw Samples (data types,
 │                         a picker of its own), Aggregates (Sync's
 │                         Aggregates picker over the draft), Workouts (one page:
-│                         include them, routes, heart rate and laps), a range (30
-│                         days / 90 days / a year / all time, or a start and
-│                         end date), CSV, JSON or JSONL, zipped or not, then
+│                         include them, routes, heart rate and laps), a range (7
+│                         days / 30 days / a year / all time, or a number of
+│                         days or a start and end date), CSV, JSON or JSONL, zipped or not, then
 │                         running → result (totals, per-dataset rows, an
 │                         "incomplete" section, what CSV left out) → a
 │                         UIActivityViewController share sheet, whose
