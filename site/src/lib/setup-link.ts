@@ -1,5 +1,5 @@
 /**
- * Reads the address of `/request/` (below), of `/setup/`, the page a setup link is shared as, and of
+ * Reads the address of `/setup/`, the page a setup link is shared as, and of
  * `/once/`, the page of a one-time link:
  *
  *   https://pulshealth.com/setup/#url=…&token=…&user=…&types=…
@@ -29,9 +29,6 @@ export type SetupLink =
     };
 
 export type LinkKind = "setup" | "once";
-
-/** A request for a file (`docs/requests.md`) names no server and holds no token. */
-export type RequestLink = { state: "none" } | { state: "broken" } | { state: "ready"; appLink: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The items after the first three, in the order they are written. */
@@ -77,19 +74,6 @@ export function readSetupLink(hash: string, kind: LinkKind = "setup"): SetupLink
     encrypted: server.encrypted,
     appLink: `puls://${APP_HOST[kind]}?${link.map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join("&")}`,
   };
-}
-
-/**
- * `/request/#data=…` → `puls://request?data=…`. The page only passes it on: the
- * app checks what is in it, and shows it before anything is read.
- */
-export function readRequestLink(hash: string): RequestLink {
-  const items = hash.replace(/^#/, "");
-  if (!items) return { state: "none" };
-  const data = /^data=([A-Za-z0-9_-]+)$/.exec(items)?.[1];
-  const appLink = `puls://request?data=${data}`;
-  // The app reads no longer link (`DataRequest.maximumLinkBytes`).
-  return data && appLink.length <= 2800 ? { state: "ready", appLink } : { state: "broken" };
 }
 
 /** One copy has to say what it is a copy of, and its dates have to be dates. */

@@ -46,8 +46,10 @@ extraction, not proof of available permissions or expected records.
 base64url. Only this one item is accepted. Maximum encoded `puls://` link: 2,800
 bytes. The app makes the web address, which can be tapped in any message. iOS
 opens it in PulsHealth; without the app, or in a version from before it knew the
-address, it is a page that leads to the App Store and then opens the `puls://`
-link. A browser does not send what follows the `#`, and the page is not measured.
+address, it is a page that shows the request as the app's review does, marked
+**Not verified**, with the way to the App Store and a link that opens the app. On
+a computer it has a QR code to scan with the iPhone instead. The page reads the
+request in the browser: what follows the `#` is not sent, and the page is not measured.
 These instructions describe the app in this checkout. The participant needs
 a released version that supports Requests and the requested export format.
 

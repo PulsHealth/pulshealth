@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readRequestLink, readSetupLink } from "../src/lib/setup-link";
+import { readSetupLink } from "../src/lib/setup-link";
 import { isUnmeasuredPage, sanitizeSitePayload } from "../src/lib/site-analytics";
 
 const user = "5ea4d000-0000-4000-8000-000000000001";
@@ -103,13 +103,6 @@ test("a one-time link the app would refuse is not offered", () => {
   ]) assert.deepEqual(readSetupLink(link("https://sync.example.test", rest), "once"), { state: "broken" }, rest);
   assert.deepEqual(readSetupLink("", "once"), { state: "none" });
   assert.equal(readSetupLink(link("https://sync.example.test", `${weight}&from=2026-12-01&to=2026-12-01`), "once").state, "ready");
-});
-
-test("a request for a file is passed on as it is, or not at all", () => {
-  assert.deepEqual(readRequestLink("#data=eyJ2_-1"), { state: "ready", appLink: "puls://request?data=eyJ2_-1" });
-  assert.deepEqual(readRequestLink(""), { state: "none" });
-  for (const hash of ["#data=", "#data=a&data=b", "#data=a%26x", "#url=a", `#data=${"a".repeat(2800)}`])
-    assert.deepEqual(readRequestLink(hash), { state: "broken" }, hash.slice(0, 20));
 });
 
 test("no page that holds a token is measured", () => {
