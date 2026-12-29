@@ -196,14 +196,15 @@ Export uses isolated state and never advances your database sync.
 **In the app it is the Export tab**, a builder. Pick the data types (raw
 samples), the aggregated types — the same Aggregates picker and type pages as
 Sync: each type starts with its daily total or average, and its page adds
-hourly, weekly, monthly or per-device values — a time range (last 30 days,
-90 days, a year, all time, or your own start and end date), CSV, JSON or JSONL,
+hourly, weekly, monthly or per-device values — a time range (last 7 days,
+30 days, a year, all time, a number of days of your own, or a start and end date), CSV, JSON or JSONL,
 a CSV layout, and whether to zip it. The draft starts from what Sync sends, as applied —
 the same raw types, aggregates and workout route/stream switches. What you change in it is
 this export's alone, never the sync's, and the sync start date in Settings
 plays no part.
 
-The app’s custom **End** picker is the **last included local day**. To export
+**Custom → Last days** counts back from the day the export runs, also in a saved
+export. **Custom → Dates** stays on the days you pick: its **End** picker is the **last included local day**. To export
 all of September, select September 1 through September 30. The app converts
 that last day into the start of the following day internally: October 1 at
 local midnight. A selection reaching today exports through now.

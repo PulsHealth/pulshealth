@@ -447,8 +447,12 @@ struct ExportDraft: Equatable {
     var includeWorkoutFiles = false
     /// The preset in force while `customRange` is false.
     var range: ExportRange = .default
-    /// True: the range is `customStart..<customEnd` instead of `range`.
+    /// True: the range is the last `customDays` days, or
+    /// `customStart..<customEnd`, instead of `range`.
     var customRange = false
+    /// Which of the two a custom range is.
+    var countsDays = true
+    var customDays = 14
     /// Earliest sample start, taken as the start of its local day.
     var customStart: Date
     /// Exclusive end. The screen shows and edits the last *inclusive* day
@@ -497,6 +501,7 @@ struct ExportDraft: Equatable {
     /// today the draft happens to hold.
     func dates(now: Date = Date(), calendar: Calendar = .current) -> (start: Date?, end: Date?) {
         guard customRange else { return (range.startDate(now: now, calendar: calendar), nil) }
+        if countsDays { return (ExportRange.startDate(days: customDays, now: now, calendar: calendar), nil) }
         let start = calendar.startOfDay(for: customStart)
         let end = customEnd > calendar.startOfDay(for: now) ? nil : customEnd
         return (start, end)
@@ -519,15 +524,22 @@ struct ExportDraft: Equatable {
     /// The range in words, for the running and finished screens: a preset's
     /// title, or "Mar 1 – Jun 30, 2026".
     func rangeLabel(calendar: Calendar = .current) -> String {
-        customRange ? customLabel(calendar: calendar, locale: AppLanguage.locale) : range.title
+        guard customRange else { return range.title }
+        if countsDays {
+            return String(localized: "Last \(customDays) days", comment: "The days whose data is shared, up to today").withLocalDigits
+        }
+        return customLabel(calendar: calendar, locale: AppLanguage.locale)
     }
 
     /// The same in English, for the activity log.
     func logRangeLabel(calendar: Calendar = .current) -> String {
-        guard !customRange else { return customLabel(calendar: calendar, locale: Locale(identifier: "en_US")) }
+        guard !customRange else {
+            if countsDays { return customDays == 1 ? "Last day" : "Last \(customDays) days" }
+            return customLabel(calendar: calendar, locale: Locale(identifier: "en_US"))
+        }
         return switch range {
+        case .last7Days: "Last 7 days"
         case .last30Days: "Last 30 days"
-        case .last90Days: "Last 90 days"
         case .lastYear: "Last year"
         case .allTime: "All time"
         }
@@ -545,7 +557,7 @@ struct ExportDraft: Equatable {
 extension ExportDraft: Codable {
     private enum CodingKeys: String, CodingKey {
         case types, aggregates, includeWorkoutRoutes, includeWorkoutEnhancedData, includeWorkoutFiles
-        case range, customRange, customStart, customEnd, csvOptions, format, zipped
+        case range, customRange, countsDays, customDays, customStart, customEnd, csvOptions, format, zipped
     }
 
     /// What an earlier version did not save has its default. The selection and
@@ -558,8 +570,16 @@ extension ExportDraft: Codable {
         includeWorkoutRoutes = try values.decodeIfPresent(Bool.self, forKey: .includeWorkoutRoutes) ?? false
         includeWorkoutEnhancedData = try values.decodeIfPresent(Bool.self, forKey: .includeWorkoutEnhancedData) ?? false
         includeWorkoutFiles = try values.decodeIfPresent(Bool.self, forKey: .includeWorkoutFiles) ?? false
-        range = try values.decode(ExportRange.self, forKey: .range)
         customRange = try values.decode(Bool.self, forKey: .customRange)
+        // Before there was a number of days, a custom range was two dates.
+        countsDays = try values.decodeIfPresent(Bool.self, forKey: .countsDays) ?? !customRange
+        customDays = try values.decodeIfPresent(Int.self, forKey: .customDays) ?? customDays
+        if try values.decode(String.self, forKey: .range) == "last90Days" {
+            // A range the tab had until 2.8.
+            if !customRange { (customRange, customDays) = (true, 90) }
+        } else {
+            range = try values.decode(ExportRange.self, forKey: .range)
+        }
         customStart = try values.decode(Date.self, forKey: .customStart)
         customEnd = try values.decode(Date.self, forKey: .customEnd)
         csvOptions = (try? values.decode(ExportCSVOptions.self, forKey: .csvOptions)) ?? ExportCSVOptions()

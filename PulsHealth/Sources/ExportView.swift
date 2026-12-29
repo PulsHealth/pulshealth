@@ -31,10 +31,12 @@ struct ExportView: View {
                 }
             }
         }
-        // Close enough together that Create Export clears the tab bar.
-        .listSectionSpacing(.compact)
+        // Close enough together that both buttons, with room around them, clear
+        // the tab bar.
+        .listSectionSpacing(showsBuilder ? .custom(4) : .compact)
         .navigationTitle("Export")
         .keepsLargeTitle()
+        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             // Only while choosing: a finished export is not edited.
             if showsBuilder, !model.exportSelection.isEmpty {
@@ -144,6 +146,20 @@ struct ExportView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             if export.draft.customRange {
+                Picker("Custom", selection: Binding(
+                    get: { export.draft.countsDays },
+                    set: { export.draft.countsDays = $0; model.checkExportRangeAccess() })
+                ) {
+                    Text("Last days", comment: "One of two buttons side by side, the other is Dates: a number of days up to today").tag(true)
+                    Text("Dates").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .accessibilityIdentifier("export.custom")
+            }
+            if export.draft.customRange, export.draft.countsDays {
+                DaysRow(days: $export.draft.customDays) { model.checkExportRangeAccess() }
+            } else if export.draft.customRange {
                 DatePicker(
                     "Start",
                     selection: Binding(
@@ -181,7 +197,7 @@ struct ExportView: View {
         return Section {
             // One row for both: a row of its own is taller than a button needs,
             // and the second would end behind the tab bar.
-            VStack(spacing: 0) {
+            VStack(spacing: 4) {
                 Button {
                     model.startExport()
                 } label: {
@@ -197,7 +213,7 @@ struct ExportView: View {
                     requestsData = true
                 } label: {
                     Text("Send a Request", comment: "Button under Create Export: ask someone else for this data")
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
@@ -209,7 +225,7 @@ struct ExportView: View {
         } footer: {
             if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
         }
-        .listSectionSpacing(14)
+        .listSectionSpacing(20)
     }
 
     /// The segmented picker's choices: the presets, then Custom.
@@ -229,8 +245,8 @@ struct ExportView: View {
         /// Short, so five fit on a phone.
         var title: String {
             switch self {
+            case .preset(.last7Days): String(localized: "7 days", comment: "Short: one of five buttons side by side")
             case .preset(.last30Days): String(localized: "30 days", comment: "Short: one of five buttons side by side")
-            case .preset(.last90Days): String(localized: "90 days", comment: "Short: one of five buttons side by side")
             case .preset(.lastYear): String(localized: "Year", comment: "The past year. Short: one of five buttons side by side")
             case .preset(.allTime): String(localized: "All", comment: "All time. Short: one of five buttons side by side")
             case .custom: String(localized: "Custom", comment: "Dates of one's own. Short: one of five buttons side by side")
@@ -534,7 +550,6 @@ struct ExportWorkoutsRow: View {
                 Text(included ? "On" : "Off", comment: "Whether workouts are part of the export").foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 2)
     }
 }
 

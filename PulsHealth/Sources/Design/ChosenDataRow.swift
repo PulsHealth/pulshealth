@@ -31,7 +31,6 @@ struct ChosenDataRow: View {
                 if names.isEmpty { Text("Choose").foregroundStyle(.secondary) }
             }
         }
-        .padding(.vertical, 2)
     }
 
     /// "Steps, Heart Rate, Weight and 4 more, one total a day".

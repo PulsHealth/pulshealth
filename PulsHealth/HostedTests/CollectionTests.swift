@@ -240,6 +240,12 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(draft.destination, .email, "a file already")
 
         export.customRange = true
+        export.customDays = 14
+        draft.fill(from: export, now: now)
+        XCTAssertEqual(draft.firstDay, export.dates(now: now).start, "a number of days becomes dates")
+        XCTAssertEqual(draft.lastDay, try day(6, 20))
+
+        export.countsDays = false
         export.customStart = try day(3, 1)
         export.customEnd = try day(4, 1)
         draft.fill(from: export, now: now)

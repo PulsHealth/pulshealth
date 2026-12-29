@@ -1,7 +1,7 @@
 import Foundation
 
 // What the app's export screen says, decided away from SwiftUI so it can be
-// tested: which instant a "Last 90 days" starts at, what a selection amounts
+// tested: which instant a "Last 30 days" starts at, what a selection amounts
 // to, and — the part that matters — what each way an export can fail is
 // called. Like `PairingConfirmation`, the wording is the contract: "no data"
 // and "access was declined" are the same answer from HealthKit, and a screen
@@ -10,7 +10,7 @@ import Foundation
 /// The time ranges the export screen offers. `startDate` is what goes into
 /// `ExportRequest.startDate`.
 public enum ExportRange: String, Codable, Sendable, CaseIterable, Identifiable {
-    case last30Days, last90Days, lastYear, allTime
+    case last7Days, last30Days, lastYear, allTime
 
     public var id: String { rawValue }
 
@@ -19,8 +19,8 @@ public enum ExportRange: String, Codable, Sendable, CaseIterable, Identifiable {
 
     public var title: String {
         switch self {
+        case .last7Days: String(localized: "Last 7 days", bundle: .module, comment: "How far back an export reaches")
         case .last30Days: String(localized: "Last 30 days", bundle: .module, comment: "How far back an export reaches")
-        case .last90Days: String(localized: "Last 90 days", bundle: .module, comment: "How far back an export reaches")
         case .lastYear: String(localized: "Last year", bundle: .module, comment: "How far back an export reaches")
         case .allTime: String(localized: "All time", bundle: .module, comment: "How far back an export reaches")
         }
@@ -35,11 +35,16 @@ public enum ExportRange: String, Codable, Sendable, CaseIterable, Identifiable {
     public func startDate(now: Date = Date(), calendar: Calendar = .current) -> Date? {
         let today = calendar.startOfDay(for: now)
         switch self {
-        case .last30Days: return calendar.date(byAdding: .day, value: -30, to: today)
-        case .last90Days: return calendar.date(byAdding: .day, value: -90, to: today)
+        case .last7Days: return Self.startDate(days: 7, now: now, calendar: calendar)
+        case .last30Days: return Self.startDate(days: 30, now: now, calendar: calendar)
         case .lastYear: return calendar.date(byAdding: .year, value: -1, to: today)
         case .allTime: return nil
         }
+    }
+
+    /// The same for a number of days of the person's own.
+    public static func startDate(days: Int, now: Date = Date(), calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now))
     }
 
     /// Shown under the picker. Only all time needs one.
