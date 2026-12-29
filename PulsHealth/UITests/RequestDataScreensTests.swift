@@ -230,8 +230,8 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(says("GPS routes", in: app).exists)
         capture(app, "The other person's screen, a file")
         let goes = says("sam@example.com", in: app)
-        for _ in 0..<5 where !goes.exists || !goes.isHittable { app.swipeUp() }
-        XCTAssertTrue(goes.exists)
+        app.swipeUp() // Under the button, a row still counts as hittable.
+        XCTAssertTrue(goes.waitForExistence(timeout: 5))
         capture(app, "The other person's screen, a file, lower half")
         app.navigationBars.buttons["Cancel"].firstMatch.tap()
     }
