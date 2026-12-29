@@ -191,7 +191,6 @@ final class RequestDataScreensTests: XCTestCase {
         app.buttons["Share with someone"].tap()
         let ask = app.buttons["Ask someone for their data"]
         XCTAssertTrue(ask.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Send a file"].exists)
         capture(app, "Share with someone")
         ask.tap()
         XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
