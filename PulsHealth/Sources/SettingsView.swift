@@ -342,7 +342,7 @@ struct ConnectionSyncSettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Sends \(model.config.enabledTypes.count) data types from \(model.config.startDate.shown(date: .abbreviated, time: .omitted)) onward.")
+            Text("Sends \(model.config.enabledTypes.count) data types, starting \(model.config.startDate.shown(date: .abbreviated, time: .omitted)).")
         }
     }
 }

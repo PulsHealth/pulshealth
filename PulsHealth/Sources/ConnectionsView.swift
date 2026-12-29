@@ -103,7 +103,7 @@ struct ConnectionsView: View {
             }
         }
         .buttonStyle(.plain)
-        .navigationTitle(history ? "Connection history" : "Connections")
+        .wrappingTitle(history ? String(localized: "Connection history") : String(localized: "Connections"))
         .toolbar { if !history { ToolbarItem(placement: .primaryAction) { NavigationLink(value: SyncRoute.addConnection) { Image(systemName: "plus").foregroundStyle(Color.accentColor) }.accessibilityLabel("Add a connection") } } }
         .task { await model.sharing.refresh() }
         .refreshable { await model.sharing.refresh() }
@@ -219,7 +219,7 @@ struct AddConnectionView: View {
             NavigationLink(value: SyncRoute.server(scan: false, choice: .own)) { ConnectionChoice(title: String(localized: "Your server"), symbol: "server.rack") }.accessibilityLabel("Your server")
             NavigationLink(value: SyncRoute.managedDatabase) { ConnectionChoice(title: String(localized: "PulsHealth server"), symbol: "cloud") }.accessibilityLabel("PulsHealth server")
             NavigationLink(value: SyncRoute.share) { ConnectionChoice(title: String(localized: "Share with someone"), symbol: "person.2") }.accessibilityLabel("Share with someone")
-        }.buttonStyle(.plain).navigationTitle("Add a connection")
+        }.buttonStyle(.plain).wrappingTitle(String(localized: "Add a connection"))
             // A large title is cut off, not wrapped, at the largest text sizes.
             .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
     }
@@ -243,7 +243,7 @@ struct ShareWithSomeoneView: View {
                 .foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .navigationTitle("Share with someone")
+        .wrappingTitle(String(localized: "Share with someone"))
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
         .codeScanner(isPresented: $scanning) { code in
             do { try model.open(code); problem = nil }

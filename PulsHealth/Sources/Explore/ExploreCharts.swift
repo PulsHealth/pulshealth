@@ -216,6 +216,24 @@ func durationString(_ seconds: TimeInterval) -> String {
     return formatter.string(from: seconds) ?? ""
 }
 
+/// The dates under a chart: fewer of them where a day and its month are long,
+/// such as "26 Jumada II" in Arabic, so that they do not touch.
+@MainActor enum ChartDates {
+    static var areWide: Bool { areWide(in: AppLanguage.locale) }
+
+    static func areWide(in locale: Locale, calendar: Calendar = .current) -> Bool {
+        let font = UIFont.preferredFont(forTextStyle: .caption2)
+        let style = Date.FormatStyle(locale: locale, calendar: calendar).month(.abbreviated).day()
+        return (0..<12).contains { month in
+            let day = calendar.date(byAdding: .month, value: -month, to: Date()) ?? Date()
+            let text = style.format(day) as NSString
+            return text.size(withAttributes: [.font: font]).width > 56
+        }
+    }
+
+    static var marks: AxisMarkValues { areWide ? .automatic(desiredCount: 2) : .automatic }
+}
+
 // MARK: - Readings over time
 
 /// The spans the readings card offers. A profile covers the past
@@ -355,7 +373,8 @@ struct DailyCountsChart: View {
             AxisMarks(values: ticks) { _ in
                 AxisGridLine()
             }
-            AxisMarks(values: labels) { value in
+            AxisMarks(values: window == .month && ChartDates.areWide
+                ? labels.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element) : labels) { value in
                 // Greedy drops a label that would run into its neighbour,
                 // which the largest text sizes can still make happen.
                 AxisValueLabel(anchor: window == .year ? .top : .topLeading, collisionResolution: .greedy) {
@@ -497,7 +516,7 @@ struct AggregatePreviewChart: View {
         }
         // Dates without grid lines: the last one has no room for its label,
         // and a line with no date under it reads as a mistake.
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .modifier(UnitLabel(unit: showsUnit ? unit : nil))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)

@@ -159,7 +159,7 @@ struct CustomAggregateSheet: View {
             guard draft.isOnce else {
                 let month = Calendar.current.date(byAdding: .day, value: 30, to: now) ?? now
                 let count = config.approximateValueCount(from: now, to: month)
-                return String(localized: "About \(approximateCount(count)) values every 30 days.", comment: "How many values an aggregate makes, about")
+                return String(localized: "About \(approximateCount(count)) values every 30 days.", comment: "How many values an aggregate makes, about").withLocalDigits
             }
             let count = config.approximateValueCount(from: draft.days.lowerBound, to: draft.days.upperBound)
             return String(localized: "About \(approximateCount(count)) values in this copy.", comment: "How many values an aggregate makes, about")

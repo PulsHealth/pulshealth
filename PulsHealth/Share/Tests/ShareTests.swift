@@ -196,6 +196,11 @@ final class ShareTests: XCTestCase {
         XCTAssertEqual(SurveyDraft.number("82.5", locale: english), 82.5)
         XCTAssertNil(SurveyDraft.number("1.082,5", locale: german), "Rather asked again than read wrong")
         XCTAssertNil(SurveyDraft.number("", locale: english))
+        // Arabic digits, whatever the iPhone is set to.
+        for region in ["ar_SA", "ar_AE", "en_US"] {
+            XCTAssertEqual(SurveyDraft.number("٨٢٫٥", locale: Locale(identifier: region)), 82.5, region)
+            XCTAssertEqual(SurveyDraft.number("٨٢", locale: Locale(identifier: region)), 82, region)
+        }
     }
 
     func testThisAppNeverMentionsAPlan() {

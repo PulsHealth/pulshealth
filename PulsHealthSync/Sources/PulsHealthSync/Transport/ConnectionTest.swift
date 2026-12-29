@@ -48,15 +48,8 @@ public enum ConnectionTestResult: Sendable, Equatable {
             return LocalizedStringResource(
                 "The token is bound to a different user ID than this app's (\(userID)). Use the user ID the token was issued for — the pairing code carries it, or set it under Settings → Profile.",
                 bundle: .package, comment: "The placeholder is this app’s user ID.")
-        case .unsupportedProtocol(let versions):
-            guard !versions.isEmpty else {
-                return LocalizedStringResource(
-                    "This server does not support this app version (it speaks protocol none; this app speaks \(String(PulsProtocol.version))).",
-                    bundle: .package, comment: "The server named no protocol version. The placeholder is a version number.")
-            }
-            return LocalizedStringResource(
-                "This server does not support this app version (it speaks protocol \(versions.map(String.init).joined(separator: ", ")); this app speaks \(String(PulsProtocol.version))).",
-                bundle: .package, comment: "Both placeholders are version numbers, such as 2, 3 and 1.")
+        case .unsupportedProtocol:
+            return LocalizedStringResource("This server’s version doesn’t work with this app.", bundle: .package)
         case .unreachable(let detail):
             return LocalizedStringResource("Could not reach the server: \(detail)", bundle: .package, comment: "Then a sentence that says why.")
         case .serverError(let status):

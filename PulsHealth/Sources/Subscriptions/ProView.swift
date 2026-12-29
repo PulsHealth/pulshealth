@@ -408,9 +408,11 @@ struct ProView: View {
                         Text("Buying Lifetime does not cancel an existing subscription. Manage it in your Apple Account to stop renewal.")
                     }
                 } else {
+                    // The price stays as the App Store writes it.
+                    let price = "\u{FFFC}"
                     Text(isAnnual(selected)
-                        ? "Charged to your Apple Account. Renews at \(selected.displayPrice) per year unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store."
-                        : "Charged to your Apple Account. Renews at \(selected.displayPrice) per month unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store.")
+                        ? String(localized: "Charged to your Apple Account. Renews at \(price) per year unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store.").withLocalDigits.replacingOccurrences(of: price, with: selected.displayPrice)
+                        : String(localized: "Charged to your Apple Account. Renews at \(price) per month unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store.").withLocalDigits.replacingOccurrences(of: price, with: selected.displayPrice))
                 }
             }
         }
@@ -423,7 +425,7 @@ struct ProView: View {
                 .foregroundStyle(Color.accentColor)
             Text(store.complimentaryExpiresAt != nil ? String(localized: "Complimentary Pro", comment: "Pro, given for free") : (store.plan?.status ?? String(localized: "Pro is active")))
             if let end = store.complimentaryExpiresAt {
-                Text("Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required.")
+                Text(String(localized: "Thanks for being an early PulsHealth user. Pro is free for you for 30 days. No subscription needed."))
                 LabeledContent("Access ends", value: end.shown(date: .abbreviated, time: .omitted))
                 Text("Your gift ends automatically and returns to Free. There is no automatic charge.")
                     .font(.footnote).foregroundStyle(.secondary)

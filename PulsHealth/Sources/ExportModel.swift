@@ -71,6 +71,8 @@ final class ExportModel {
     var showsDraft = true
     /// The drawer with the saved exports.
     var showsSaved = false
+    /// Waits for the drawer to close.
+    @ObservationIgnored private var savedToRun: SavedExport?
     /// Newest first.
     private(set) var saved: [SavedExport]
     /// The saved export whose data is being changed on the tab; Save keeps its place.
@@ -117,6 +119,19 @@ final class ExportModel {
         saved.removeAll { $0.id == id }
         if editing == id { editing = nil }
         SavedExport.store(saved, in: defaults)
+    }
+
+    /// Closes the drawer, then runs. Not before: iOS would put the Health sheet
+    /// on the closing drawer, where it never shows and never answers.
+    func closeSaved(thenRun export: SavedExport) {
+        savedToRun = export
+        showsSaved = false
+    }
+
+    /// Once, when the drawer has closed.
+    func takeSavedToRun() -> SavedExport? {
+        defer { savedToRun = nil }
+        return savedToRun
     }
 
     /// Puts a saved export on the tab, where its data and format are changed.

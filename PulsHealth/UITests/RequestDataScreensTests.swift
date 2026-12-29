@@ -134,6 +134,42 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.buttons["requestData.continue"].isEnabled)
     }
 
+    /// Export's second button asks someone else for what is chosen there.
+    func testRequestingDataFromExport() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "export", "-onboardingCompleted", "YES"]
+        app.launch()
+        let tab = app.tabBars.buttons["Export"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15))
+        tab.tap()
+        let ask = app.buttons["export.request"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 5))
+        XCTAssertFalse(ask.isEnabled, "there is nothing to ask for yet")
+        says("Raw Samples", in: app).tap()
+        choose("Heart", "Heart Rate", on: "Raw Samples", in: app)
+        app.buttons["JSON"].firstMatch.tap()
+        for _ in 0..<3 where !ask.isHittable { app.swipeUp() }
+        XCTAssertTrue(ask.isEnabled)
+        capture(app, "Export, with Send a Request")
+        ask.tap()
+
+        let create = app.buttons["requestData.continue"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["One time"].isSelected)
+        XCTAssertTrue(says("Heart Rate", in: app).exists)
+        XCTAssertTrue(says("They choose", in: app).exists)
+        XCTAssertTrue(create.isEnabled)
+        capture(app, "Request data, from Export")
+        let json = app.buttons["JSON"].firstMatch
+        for _ in 0..<3 where !json.exists || !json.isHittable { app.swipeUp() }
+        XCTAssertTrue(json.isSelected)
+        create.tap()
+        XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
+        capture(app, "Request link, from Export")
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Export"].waitForExistence(timeout: 5))
+    }
+
     /// Share with someone opens the page Settings opens, and Done comes back.
     func testRequestingDataFromShareWithSomeone() {
         let app = XCUIApplication()
@@ -227,11 +263,11 @@ final class RequestDataScreensTests: XCTestCase {
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
         app.open(try XCTUnwrap(URL(string: "puls://request?data=\(data)")))
         XCTAssertTrue(says("For our running challenge", in: app).waitForExistence(timeout: 15))
+        XCTAssertTrue(says("sam@example.com", in: app).isHittable, "in sight before anything is scrolled")
         XCTAssertTrue(says("GPS routes", in: app).exists)
         capture(app, "The other person's screen, a file")
-        let goes = says("sam@example.com", in: app)
-        for _ in 0..<5 where !goes.exists || !goes.isHittable { app.swipeUp() }
-        XCTAssertTrue(goes.exists)
+        app.swipeUp()
+        XCTAssertTrue(says("How often", in: app).waitForExistence(timeout: 5))
         capture(app, "The other person's screen, a file, lower half")
         app.navigationBars.buttons["Cancel"].firstMatch.tap()
     }

@@ -61,7 +61,9 @@ struct WorkoutPageView: View {
             }
         }
         .navigationTitle(TypeKnowledge.valueName(workout.activity))
-        .navigationBarTitleDisplayMode(.large)
+        // Not wrappingTitle: opened from All Workouts, it starts scrolled away.
+        .navigationBarTitleDisplayMode(
+            WrappingTitle.isLong(TypeKnowledge.valueName(workout.activity), width: UIScreen.main.bounds.width) ? .inline : .large)
         .task(id: scenePhase) { if scenePhase == .active, contents == nil { await read() } }
         .alert("Couldn’t Share the Workout", isPresented: Binding(get: { shareError != nil }, set: { if !$0 { shareError = nil } })) {
             Button("OK") {}
@@ -206,14 +208,16 @@ struct WorkoutPageView: View {
 
     private func laps(of contents: WorkoutContents) -> [Part] {
         let distances = contents.distance.map { contents.points($0.type) } ?? []
-        return (contents.detail.events ?? []).filter { $0.type == "lap" }
+        let laps = (contents.detail.events ?? []).filter { $0.type == "lap" }
             .compactMap { lap in lap.end.map { (lap.start, $0) } }
-            .enumerated().map { index, lap in
-                Part(
-                    id: index, title: String(localized: "Lap \(index + 1)", comment: "The placeholder is a number"),
-                    duration: lap.1.timeIntervalSince(lap.0),
-                    meters: distances.filter { $0.t >= lap.0 && $0.t < lap.1 }.map(\.value).reduce(0, +))
-            }
+        let meters = laps.map { lap in distances.filter { $0.t >= lap.0 && $0.t < lap.1 }.map(\.value).reduce(0, +) }
+        // Some apps save one distance for the whole workout: it is no lap's own.
+        let known = meters.allSatisfy { $0 > 0 }
+        return laps.enumerated().map { index, lap in
+            Part(
+                id: index, title: String(localized: "Lap \(index + 1)", comment: "The placeholder is a number"),
+                duration: lap.1.timeIntervalSince(lap.0), meters: known ? meters[index] : 0)
+        }
     }
 
     private func legs(of contents: WorkoutContents) -> [Part] {
@@ -247,7 +251,7 @@ struct WorkoutPageView: View {
                     LabeledContent { Text(verbatim: source) } label: { Text("Recorded by", comment: "Then the device or app that recorded the workout") }
                 }
             } header: {
-                Text("Also recorded", comment: "Title over more numbers of a workout")
+                if !rest.isEmpty { Text("Also recorded", comment: "Title over more numbers of a workout") }
             }
         }
     }
@@ -258,7 +262,7 @@ struct WorkoutPageView: View {
     private var accessSection: some View {
         CardSection(
             String(localized: "More to show"),
-            subtitle: String(localized: "The route and other details of your workouts need your permission.")
+            subtitle: String(localized: "Some details of your workouts need your permission.")
         ) {
             Button("Allow Access") { Task { await requestAccess() } }
                 .buttonStyle(.bordered)
@@ -368,7 +372,7 @@ struct RouteLine: View {
             // A degree of longitude is shorter the further north, by this much.
             let squeeze = cos((south + north) / 2 * .pi / 180)
             let width = max((east - west) * squeeze, 1e-6), height = max(north - south, 1e-6)
-            let inset = 8.0
+            let inset = 12.0
             let scale = min((size.width - 2 * inset) / width, (size.height - 2 * inset) / height)
             let left = (size.width - width * scale) / 2, top = (size.height - height * scale) / 2
             func place(_ point: RoutePoint) -> CGPoint {
@@ -379,9 +383,12 @@ struct RouteLine: View {
                 path.addLines(segment.map(place))
             }
             context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            for (point, fill) in [(first, Color.green), (last, Color.red)] {
-                let center = place(point)
-                let dot = Path(ellipseIn: CGRect(x: center.x - 5, y: center.y - 5, width: 10, height: 10))
+            // Back where it began: the start shows as a ring around the end.
+            let start = place(first), end = place(last)
+            let startRadius = hypot(start.x - end.x, start.y - end.y) < 8 ? 9.0 : 5.0
+            for (center, radius, fill) in [(start, startRadius, Color.green), (end, 5.0, Color.red)] {
+                let dot = Path(ellipseIn: CGRect(
+                    x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
                 context.fill(dot, with: .color(fill))
                 context.stroke(dot, with: .color(.white), lineWidth: 2)
             }

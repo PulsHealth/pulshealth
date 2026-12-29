@@ -5,6 +5,7 @@ import SwiftUI
 struct SaveExportView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var name: String
     @State private var draft: ExportDraft
     @FocusState private var nameFocused: Bool
@@ -31,7 +32,8 @@ struct SaveExportView: View {
                 }
             }
             .navigationTitle("Save Export")
-            .navigationBarTitleDisplayMode(.inline)
+            // Between two buttons of the largest text there is no room for it.
+            .navigationBarTitleDisplayMode(typeSize.isAccessibilitySize ? .large : .inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -114,8 +116,7 @@ struct SavedExportsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button {
-                dismiss()
-                model.startExport(export)
+                model.export.closeSaved(thenRun: export)
             } label: {
                 Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold))
             }

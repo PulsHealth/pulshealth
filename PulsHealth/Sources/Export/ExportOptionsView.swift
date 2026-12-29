@@ -94,8 +94,8 @@ struct ExportOptionsView: View {
                 }
                 Picker("Split large tables", selection: $options.rowsPerFile) {
                     Text("Off", comment: "Large tables are not split").tag(Int?.none)
-                    Text("100,000 rows").tag(Int?.some(100_000))
-                    Text("1,000,000 rows").tag(Int?.some(1_000_000))
+                    Text(String(localized: "100,000 rows")).tag(Int?.some(100_000))
+                    Text(String(localized: "1,000,000 rows")).tag(Int?.some(1_000_000))
                 }
                 if let zipped { Toggle("Zip into one file", isOn: zipped) }
             } header: {

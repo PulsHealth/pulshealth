@@ -463,11 +463,11 @@ private struct RingHistorySection: View {
         .chartXSelection(value: $selection)
         .chartXScale(domain: range)
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)
         .accessibilityLabel(window == .month
-            ? String(localized: "\(metric.title) and its goal over 30 days", comment: "A chart. The name of an activity ring")
+            ? String(localized: "\(metric.title) and its goal over 30 days", comment: "A chart. The name of an activity ring").withLocalDigits
             : String(localized: "\(metric.title) and its goal over a year", comment: "A chart. The name of an activity ring"))
     }
 }

@@ -435,8 +435,8 @@ can read contributions. The organizer sees a participant code and can download
 contributions, without access to your personal database or account email.
 
 You may participate in multiple requests. Pause or stop disables this iPhone’s
-upload path immediately; an offline server update is retried when Connections is
-opened online. Resume starts from now and does not fill the paused interval.
+upload path immediately; an offline server update is retried when the app is
+next opened online. Resume starts from now and does not fill the paused interval.
 Signing out stops sharing on this iPhone. Existing uploaded records remain
 subject to the request’s retention policy, and downloaded copies cannot be
 recalled. Contact the organizer about their copies. Account deletion removes
@@ -453,7 +453,8 @@ without withdrawing from future sharing. The organizer can stop further uploads
 and delete server records and receipts before confirming. Deletion status and
 request/completion timestamps remain until account deletion. Downloaded copies
 and operator backups require separate handling. Removing a connection from this
-iPhone hides its local entry; it does not erase recipient data.
+iPhone also stops the sharing and hides its local entry; it does not erase
+recipient data, and a deletion you requested stays requested.
 
 Invitation links contain an access secret and should be shared only with intended
 participants. Public directory listing is optional and reviewed, shows request

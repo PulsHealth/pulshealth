@@ -150,7 +150,7 @@ import Testing
         let copy = try #require(ExportFailureCopy(error: HealthExportError.noData))
         #expect(copy.suggestion == .healthAccess)
         // The innocent reading, and the one HealthKit will never confirm.
-        #expect(copy.message.contains("longer range"))
+        #expect(copy.message.contains("Try a longer time"))
         #expect(copy.message.contains("Settings → Privacy & Security → Health"))
     }
 

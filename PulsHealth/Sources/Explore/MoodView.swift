@@ -118,11 +118,11 @@ struct MoodSections: View {
                 }
             }
         }
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
         .accessibilityLabel(
-            window == .month ? "How pleasant entries were over 30 days" : "How pleasant entries were over a year")
+            window == .month ? String(localized: "How pleasant entries were over 30 days") : String(localized: "How pleasant entries were over a year"))
     }
 }
 
