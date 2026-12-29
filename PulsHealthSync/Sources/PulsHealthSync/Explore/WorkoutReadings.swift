@@ -25,6 +25,9 @@ public struct WorkoutReading: Sendable, Equatable, Identifiable {
 }
 
 extension HealthExplorer {
+    /// Before anything Apple Health can hold: a start date for "all of it".
+    public static var allTimeStart: Date { ExportPlan.allTimeFloor }
+
     /// The workouts that started in `[from, to)`, oldest first.
     public func workoutReadings(from: Date, to: Date = Date()) async throws -> [WorkoutReading] {
         guard let descriptor = HealthTypeCatalog.descriptor(for: HealthTypeCatalog.workoutIdentifier) else { return [] }

@@ -42,6 +42,8 @@ final class ExportModel {
         /// of failed types, and the screen says so instead of leaving a column
         /// of "database inaccessible" to be decoded.
         let wasBackgrounded: Bool
+        /// From a saved export: the draft on the tab was not used and stays.
+        var isSaved = false
     }
 
     enum State {
@@ -64,7 +66,15 @@ final class ExportModel {
         }
     }
     private(set) var state: State = .idle
+    /// What the export in flight was started from: `draft`, or a saved one's.
+    private(set) var runningDraft: ExportDraft?
     var showsDraft = true
+    /// The drawer with the saved exports.
+    var showsSaved = false
+    /// Newest first.
+    private(set) var saved: [SavedExport]
+    /// The saved export whose data is being changed on the tab; Save keeps its place.
+    private(set) var editing: SavedExport.ID?
     private(set) var notice: Notice?
 
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -78,6 +88,44 @@ final class ExportModel {
             draft.zipped = saved.zipped
         }
         self.draft = draft
+        saved = SavedExport.load(from: defaults)
+    }
+
+    // MARK: - Saved exports
+
+    /// Keeps `draft` under a name: over the one being edited or
+    /// of that name, or as a new one.
+    func save(_ draft: ExportDraft, as name: String) {
+        if let index = saved.firstIndex(where: { $0.id == editing }) ?? saved.firstIndex(where: { $0.name == name }) {
+            saved[index].name = name
+            saved[index].draft = draft
+        } else {
+            saved.insert(SavedExport(name: name, draft: draft), at: 0)
+        }
+        editing = nil
+        SavedExport.store(saved, in: defaults)
+    }
+
+    /// A new name or range from its own page.
+    func update(_ export: SavedExport) {
+        guard let index = saved.firstIndex(where: { $0.id == export.id }), saved[index] != export else { return }
+        saved[index] = export
+        SavedExport.store(saved, in: defaults)
+    }
+
+    func deleteSaved(_ id: SavedExport.ID) {
+        saved.removeAll { $0.id == id }
+        if editing == id { editing = nil }
+        SavedExport.store(saved, in: defaults)
+    }
+
+    /// Puts a saved export on the tab, where its data and format are changed.
+    func edit(_ export: SavedExport) {
+        guard !isRunning else { return }
+        prepareDraft()
+        draft = export.draft
+        editing = export.id
+        showsSaved = false
     }
 
     // MARK: - More options
@@ -124,10 +172,12 @@ final class ExportModel {
     func clearSelection() {
         guard !isRunning else { return }
         prepareDraft()
+        editing = nil
         draft.types = []
         draft.aggregates = []
         draft.includeWorkoutRoutes = false
         draft.includeWorkoutEnhancedData = false
+        draft.includeWorkoutFiles = false
     }
 
     var isRunning: Bool {
@@ -135,18 +185,19 @@ final class ExportModel {
         return false
     }
 
-    /// Start an export of the draft. `configuration` is the applied one, and
+    /// Start an export of the draft, or of a saved one. `configuration` is the applied one, and
     /// supplies only what `ExportRequest` takes from it: batch size,
     /// concurrency, the user ID and the aggregate grid anchor. What is
     /// exported is the draft's.
     ///
     /// - Parameters:
+    ///   - saved: what to export instead of `draft`, which stays as it is.
     ///   - engine: the app's real engine — read for its device ID only.
     ///   - authorize: asks HealthKit for read access to the selection. Awaited,
     ///     because the exporter never prompts and an un-requested type comes
     ///     back as a failure; see `AppModel.requestHealthAccessForExport`.
     func start(
-        configuration: SyncConfiguration, engine: HealthSyncEngine,
+        saved: SavedExport? = nil, configuration: SyncConfiguration, engine: HealthSyncEngine,
         authorize: @escaping @MainActor () async -> Void
     ) {
         guard !isRunning else { return }
@@ -158,10 +209,11 @@ final class ExportModel {
         notice = nil
         showsDraft = false
         state = .running(ExportProgress(phase: .preparing))
-        let draft = draft
+        let draft = saved?.draft ?? draft
+        runningDraft = draft
         task = Task { [weak self] in
             await self?.run(
-                configuration: configuration, draft: draft,
+                configuration: configuration, draft: draft, isSaved: saved != nil,
                 engine: engine, authorize: authorize)
         }
     }
@@ -187,7 +239,7 @@ final class ExportModel {
         guard completed, case .finished(let finished) = state else { return }
         HealthExporter.remove(finished.result)
         state = .idle
-        clearSelection()
+        if finished.isSaved { prepareDraft() } else { clearSelection() }
     }
 
     /// The run ended with files. A complete export is done with, so the next
@@ -195,7 +247,8 @@ final class ExportModel {
     /// another try.
     func finish(_ finished: Finished) {
         state = .finished(finished)
-        guard finished.result.isComplete else { return }
+        guard finished.result.isComplete, !finished.isSaved else { return }
+        editing = nil
         var next = ExportDraft()
         next.format = draft.format
         next.zipped = draft.zipped
@@ -208,13 +261,11 @@ final class ExportModel {
     // MARK: - The run
 
     private func run(
-        configuration: SyncConfiguration, draft: ExportDraft,
+        configuration: SyncConfiguration, draft: ExportDraft, isSaved: Bool,
         engine: HealthSyncEngine, authorize: @MainActor () async -> Void
     ) async {
-        let format = draft.format
-        let zipped = draft.zipped
         let selection = draft.selection()
-        let dates = draft.dates()
+        let started = Date()
         let rangeLabel = draft.rangeLabel()
         // Both for the activity log, so in English.
         let logRange = draft.logRangeLabel()
@@ -245,7 +296,7 @@ final class ExportModel {
         // The activity log is the app's account of what it did; an export belongs
         // in it. Counts and outcomes only, like every other line there.
         await engine.eventLog.log(
-            .info, "Export to \(zipped ? "zipped " : "")\(format.title) (\(logRange), \(coverage)) started")
+            .info, "Export to \(draft.zipped ? "zipped " : "")\(draft.format.title) (\(logRange), \(coverage)) started")
 
         // Progress arrives on the exporter's executor, once per written batch
         // — hundreds of times over a large export, in bursts. Newest-only
@@ -266,16 +317,8 @@ final class ExportModel {
         let outcome: Result<ExportResult, Error>
         do {
             try Task.checkCancellation()
-            var request = ExportRequest(
-                selection: selection,
-                configuration: configuration,
-                startDate: dates.start,
-                endDate: dates.end,
-                format: format,
-                zipped: zipped,
-                deviceID: await engine.store.deviceID)
-            request.csvOptions = draft.csvOptions
-            request.categoryLabels = TypeKnowledge.exportCategoryLabels
+            let request = draft.request(
+                configuration: configuration, deviceID: await engine.store.deviceID, now: started)
             outcome = .success(try await HealthExporter().run(request) { continuation.yield($0) })
         } catch {
             outcome = .failure(error)
@@ -289,7 +332,7 @@ final class ExportModel {
         case .success(let result):
             finish(Finished(
                 result: result, draft: draft, rangeLabel: rangeLabel,
-                wasBackgrounded: backgrounded.didEnterBackground))
+                wasBackgrounded: backgrounded.didEnterBackground, isSaved: isSaved))
             let missing = result.failures.count + result.unmappableSamples.count
             await engine.eventLog.log(
                 result.isComplete ? .info : .warn,
@@ -308,6 +351,7 @@ final class ExportModel {
             }
         }
         task = nil
+        runningDraft = nil
     }
 
     /// `ExportFailureCopy`'s title in English, for the activity log.
@@ -379,6 +423,8 @@ struct ExportDraft: Equatable {
     var aggregates: [AggregateConfig] = []
     var includeWorkoutRoutes = false
     var includeWorkoutEnhancedData = false
+    /// A file for each workout that training apps open.
+    var includeWorkoutFiles = false
     /// The preset in force while `customRange` is false.
     var range: ExportRange = .default
     /// True: the range is `customStart..<customEnd` instead of `range`.
@@ -406,7 +452,22 @@ struct ExportDraft: Equatable {
             types: types,
             aggregates: aggregates,
             includeWorkoutRoutes: includeWorkoutRoutes,
-            includeWorkoutEnhancedData: includeWorkoutEnhancedData)
+            includeWorkoutEnhancedData: includeWorkoutEnhancedData,
+            includeWorkoutFiles: includeWorkoutFiles)
+    }
+
+    /// The whole export, from what is on the screen. The dates are worked out
+    /// here, so "last 30 days" ends now, whenever the draft was made.
+    /// `configuration` supplies what `ExportRequest` takes from it.
+    func request(configuration: SyncConfiguration, deviceID: String?, now: Date = Date()) -> ExportRequest {
+        let dates = dates(now: now)
+        var request = ExportRequest(
+            selection: selection(), configuration: configuration,
+            startDate: dates.start, endDate: dates.end,
+            format: format, zipped: zipped, deviceID: deviceID)
+        request.csvOptions = csvOptions
+        request.categoryLabels = TypeKnowledge.exportCategoryLabels
+        return request
     }
 
     /// What goes into `ExportRequest.startDate` / `.endDate`. A preset has no
@@ -457,5 +518,32 @@ struct ExportDraft: Equatable {
         let last = lastCustomDay(calendar: calendar)
         if start == last { return start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale)) }
         return (start..<last).formatted(Date.IntervalFormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+    }
+}
+
+// Kept in a saved export (`SavedExport`).
+extension ExportDraft: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case types, aggregates, includeWorkoutRoutes, includeWorkoutEnhancedData, includeWorkoutFiles
+        case range, customRange, customStart, customEnd, csvOptions, format, zipped
+    }
+
+    /// What an earlier version did not save has its default. The selection and
+    /// the range have none: an export of something else is worse than none.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        types = try values.decode(Set<String>.self, forKey: .types)
+        aggregates = try values.decode([AggregateConfig].self, forKey: .aggregates)
+        includeWorkoutRoutes = try values.decodeIfPresent(Bool.self, forKey: .includeWorkoutRoutes) ?? false
+        includeWorkoutEnhancedData = try values.decodeIfPresent(Bool.self, forKey: .includeWorkoutEnhancedData) ?? false
+        includeWorkoutFiles = try values.decodeIfPresent(Bool.self, forKey: .includeWorkoutFiles) ?? false
+        range = try values.decode(ExportRange.self, forKey: .range)
+        customRange = try values.decode(Bool.self, forKey: .customRange)
+        customStart = try values.decode(Date.self, forKey: .customStart)
+        customEnd = try values.decode(Date.self, forKey: .customEnd)
+        csvOptions = (try? values.decode(ExportCSVOptions.self, forKey: .csvOptions)) ?? ExportCSVOptions()
+        format = try values.decode(ExportFormat.self, forKey: .format)
+        zipped = try values.decodeIfPresent(Bool.self, forKey: .zipped) ?? false
     }
 }

@@ -15,9 +15,11 @@ struct ExportView: View {
     @State private var sharing = false
     @State private var confirmNewExport = false
     @State private var confirmClearSelection = false
+    @State private var saving = false
 
     var body: some View {
-        List {
+        @Bindable var export = model.export
+        return List {
             if showsBuilder {
                 idleSections
             } else {
@@ -34,11 +36,24 @@ struct ExportView: View {
         .toolbar {
             // Only while choosing: a finished export is not edited.
             if showsBuilder, !model.exportSelection.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("Save") { saving = true }.disabled(layoutIssue != nil)
                     Button("Clear") { confirmClearSelection = true }
                 }
             }
+            // Nothing about saved exports until there is one.
+            if showsBuilder, !model.export.saved.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Saved Exports", systemImage: "bookmark") { model.export.showsSaved = true }
+                }
+            }
         }
+        .sheet(isPresented: $saving) {
+            SaveExportView(
+                draft: model.export.draft,
+                name: model.export.saved.first { $0.id == model.export.editing }?.name)
+        }
+        .sheet(isPresented: $export.showsSaved) { SavedExportsView() }
         .alert("Clear export selection?", isPresented: $confirmClearSelection) {
             Button("Clear Selection", role: .destructive) { model.export.clearSelection() }
             Button("Cancel", role: .cancel) {}
@@ -51,7 +66,7 @@ struct ExportView: View {
         } message: {
             Text("This one is deleted from your iPhone. Copies you saved or sent are kept.")
         }
-        .reviewRequestOpportunity(.export, blocked: sharing || confirmNewExport || confirmClearSelection
+        .reviewRequestOpportunity(.export, blocked: sharing || confirmNewExport || confirmClearSelection || saving || export.showsSaved
             || (model.export.showsDraft && !model.exportSelection.isEmpty))
     }
 
@@ -109,41 +124,8 @@ struct ExportView: View {
             NavigationLink { AggregatesPicker(scope: .export) } label: {
                 ChosenDataRow(title: String(localized: "Aggregates", comment: "Totals and averages per hour, day and so on"), names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
-            NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
+            NavigationLink { ExportWorkoutsView() } label: { ExportWorkoutsRow(draft: draft) }
         }
-    }
-
-    /// Workouts are their own thing to export: one row that says what is in.
-    private var workoutsRow: some View {
-        let draft = model.export.draft
-        let extras: String? = switch (draft.includeWorkoutRoutes, draft.includeWorkoutEnhancedData) {
-        case (true, true): String(localized: "With routes, heart rate, and laps", comment: "What the export adds to each workout")
-        case (true, false): String(localized: "With routes", comment: "What the export adds to each workout")
-        case (false, true): String(localized: "With heart rate and laps", comment: "What the export adds to each workout")
-        case (false, false): nil
-        }
-        let included = draft.types.contains(HealthTypeCatalog.workoutIdentifier)
-        return HStack(spacing: 14) {
-            TypeIcon(symbol: "figure.run", color: .teal, size: .small)
-            rowLayout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Workouts")
-                    if included, let extras {
-                        Text(extras)
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Text(included ? "On" : "Off", comment: "Whether workouts are part of the export").foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
-    }
-
-    /// The largest text sizes leave no room for a title and its state on one line.
-    private var rowLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
     }
 
     private var rangeSection: some View {
@@ -304,11 +286,12 @@ struct ExportView: View {
     // MARK: - Running
 
     @ViewBuilder private func runningSections(_ progress: ExportProgress) -> some View {
+        let draft = model.export.runningDraft ?? model.export.draft
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Creating your export", systemImage: "doc.badge.arrow.up")
                     .font(.title3.weight(.semibold))
-                Text(verbatim: "\(model.export.draft.format.title)\(model.export.draft.zipped ? " · ZIP" : "") · \(model.export.draft.rangeLabel())")
+                Text(verbatim: "\(draft.format.title)\(draft.zipped || draft.selection().writesWorkoutFiles ? " · ZIP" : "") · \(draft.rangeLabel())")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             .padding(.vertical, 6)
@@ -324,7 +307,7 @@ struct ExportView: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                 : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             tiles {
-                StatTile(label: model.export.draft.format == .csv && model.export.draft.csvOptions.layout == .dailySummary
+                StatTile(label: draft.format == .csv && draft.csvOptions.layout == .dailySummary
                          ? String(localized: "Records processed", comment: "Label of a number") : String(localized: "Rows written", comment: "Label of a number"),
                          value: started ? progress.rowsWritten.shown() : "–")
                 StatTile(label: String(localized: "File size"), value: started ? Int(progress.bytesWritten).byteString : "–")
@@ -499,6 +482,42 @@ struct ExportView: View {
     private static let issueLimit = 8
 }
 
+/// Workouts are their own thing to export: one row that says what is in.
+struct ExportWorkoutsRow: View {
+    let draft: ExportDraft
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let extras: String? = switch (draft.includeWorkoutRoutes, draft.includeWorkoutEnhancedData) {
+        case (true, true): String(localized: "With routes, heart rate, and laps", comment: "What the export adds to each workout")
+        case (true, false): String(localized: "With routes", comment: "What the export adds to each workout")
+        case (false, true): String(localized: "With heart rate and laps", comment: "What the export adds to each workout")
+        case (false, false): nil
+        }
+        let files = draft.includeWorkoutFiles
+            ? String(localized: "A file for each workout", comment: "What the export adds") : nil
+        let included = draft.types.contains(HealthTypeCatalog.workoutIdentifier)
+        // The largest text sizes leave no room for a title and its state on one line.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        HStack(spacing: 14) {
+            TypeIcon(symbol: "figure.run", color: .teal, size: .small)
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Workouts")
+                    if included, extras != nil || files != nil {
+                        Text([extras, files].compactMap { $0 }.joined(separator: "\n"))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(included ? "On" : "Off", comment: "Whether workouts are part of the export").foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
 /// Export → Details: the numbers of a finished export.
 private struct ExportDetailsView: View {
     let finished: ExportModel.Finished
@@ -522,6 +541,9 @@ private struct ExportDetailsView: View {
                 }
                 if selection.types.contains(HealthTypeCatalog.workoutIdentifier) {
                     LabeledContent("Workouts", value: included)
+                    if result.workoutFileCount > 0 {
+                        LabeledContent("Workout files", value: result.workoutFileCount.shown())
+                    }
                     if selection.includeWorkoutRoutes { LabeledContent("Workout route", value: included) }
                     if selection.includeWorkoutEnhancedData {
                         LabeledContent("Heart rate, speed and laps", value: included)
@@ -592,6 +614,24 @@ private struct ExportWorkoutsView: View {
                         }
                     }
                 }
+            }
+            .disabled(!included.wrappedValue)
+            Section {
+                Toggle(isOn: $export.draft.includeWorkoutFiles) {
+                    HStack(spacing: 14) {
+                        TypeIcon(symbol: "point.bottomleft.forward.to.point.topright.scurvepath.fill", color: .orange, size: .small)
+                        HStack(spacing: 6) {
+                            Text("One GPX file each").layoutPriority(1)
+                            DetailsButton(label: String(localized: "Workout files")) {
+                                Text("Adds a file for every workout that apps like Strava and Garmin Connect can open, with its route and heart rate.")
+                                Text("A workout without a route becomes a TCX file.")
+                                Text("The export is then always a ZIP file.")
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("For Strava, Garmin and others")
             }
             .disabled(!included.wrappedValue)
         }
