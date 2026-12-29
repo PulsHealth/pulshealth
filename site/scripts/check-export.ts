@@ -8,6 +8,7 @@ import { STATIC_PAGES } from "../src/lib/pages";
 import { campaigns } from "../src/lib/campaigns";
 import type { BlogPost } from "../src/lib/types";
 import { EXAMPLE_TYPES } from "../src/lib/public-demo-types";
+import { LANGUAGE_ALTERNATES, LOCALES } from "../src/lib/locales/list";
 
 export function filesIn(directory: string): string[] {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -103,6 +104,17 @@ export function checkLocalLinks(html: string, pageUrl: string, outDir: string): 
   }
 }
 
+/** Google ignores language links that do not point at each other, so every page must carry the same full set. */
+export function checkLanguages(outDir: string): void {
+  const expected = Object.entries(LANGUAGE_ALTERNATES).map(([tag, url]) => `${tag} ${url}`);
+  for (const { path: locale, tag } of [{ path: "", tag: "en" }, ...LOCALES]) {
+    const html = requireFile(path.join(outDir, locale, "index.html"));
+    if (/<html\b[^>]*\blang="([^"]+)"/i.exec(html)?.[1] !== tag) throw new Error(`/${locale}: page language must be ${tag}`);
+    const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(([link]) => [/\bhreflang="([^"]+)"/i.exec(link)?.[1], /\bhref="([^"]+)"/i.exec(link)?.[1]]);
+    sameSet(links.filter(([language]) => language).map(link => link.join(" ")), expected, `/${locale}: language links`);
+  }
+}
+
 export function checkBlogExport(outDir: string, posts: BlogPost[]): void {
   const published = posts.filter(post => !post.draft);
   const blogDir = path.join(outDir, "blog");
@@ -186,10 +198,12 @@ export function checkExport(siteDir = process.cwd()): void {
   const withSlash = (href: string) => href.endsWith("/") ? href : `${href}/`;
   checkIndexableExport(outDir, [
     ...STATIC_PAGES.filter(page => !page.href.startsWith("/docs/")).map(page => `https://pulshealth.com${withSlash(page.href)}`),
+    ...LOCALES.map(({ path: locale }) => `https://pulshealth.com/${locale}/`),
     ...DOCS.map(doc => `https://pulshealth.com/docs/${doc.slug}/`),
     ...posts.filter(post => !post.draft).map(post => `https://pulshealth.com/blog/${post.slug}/`),
     ...identifiers.map(identifier => `https://pulshealth.com/knowledge-base/types/${identifier}/`),
   ]);
+  checkLanguages(outDir);
   // They hold a link for one reader, most with a token: not for search, and see isUnmeasuredPage.
   for (const route of ["setup", "once", "request", "link-builder"]) {
     const html = requireFile(path.join(outDir, route, "index.html"));

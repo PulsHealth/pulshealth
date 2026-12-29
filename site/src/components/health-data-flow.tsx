@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FileJson, FileSpreadsheet } from "lucide-react";
 import { ChatGPTIcon, GeminiIcon, ClaudeIcon } from "./brand-icons";
+import type { LocaleText } from "@/lib/locales/en";
 import styles from "./health-data-flow.module.css";
 
-export function HealthDataFlow() {
+export function HealthDataFlow({ text }: { text: LocaleText["flow"] }) {
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -47,7 +48,7 @@ export function HealthDataFlow() {
           })}
         </g>)}
       </svg>
-      <Link href="/features/#export" className={styles.fileStack} aria-label="Export workouts as CSV or steps as JSON">
+      <Link href="/features/#export" className={styles.fileStack} aria-label={text.files}>
         <div className={styles.jsonSheet}>
           <div className={styles.sheetHeader}><FileJson size={18} aria-hidden /><span>steps.json</span></div>
           <div className={styles.jsonLines} aria-hidden><span>{"{"}</span><i /><i /><i /><span>{"}"}</span></div>
@@ -59,10 +60,10 @@ export function HealthDataFlow() {
         </div>
       </Link>
       <div className={styles.phone}>
-        <Image src="/screenshots/app-explore.webp" alt="PulsHealth on iPhone, showing real app screens for activity, heart rate, sleep, and workouts" width={600} height={1304} sizes="(max-width: 600px) 46vw, 240px" loading="eager" fetchPriority="high" />
+        <Image src="/screenshots/app-explore.webp" alt={text.screenshot} width={600} height={1304} sizes="(max-width: 600px) 46vw, 240px" loading="eager" fetchPriority="high" />
       </div>
       <div className={styles.database}>
-        <Link href="/server/" aria-label="Sync to your own database">
+        <Link href="/server/" aria-label={text.databaseLabel}>
         <svg viewBox="0 0 180 155" fill="none" aria-hidden>
           <defs><linearGradient id="cylinder-surface" x1="10" y1="30" x2="160" y2="140" gradientUnits="userSpaceOnUse"><stop stopColor="#5b9ed9" stopOpacity=".4" /><stop offset=".5" stopColor="#183755" /><stop offset="1" stopColor="#244e71" /></linearGradient></defs>
           {[95, 60, 25].map((y) => <g key={y}><path d={`M 20 ${y} V ${y + 32} C 20 ${y + 64} 160 ${y + 64} 160 ${y + 32} V ${y}`} fill="url(#cylinder-surface)" stroke="#80b9e4" strokeOpacity=".45" /><ellipse cx="90" cy={y} rx="70" ry="24" fill="#193a57" stroke="#a9d7ff" strokeOpacity=".65" /><ellipse cx="90" cy={y} rx="49" ry="14" stroke="#98c8f0" strokeOpacity=".16" /></g>)}
@@ -70,17 +71,17 @@ export function HealthDataFlow() {
         </svg>
         </Link>
         <div className={styles.destinationCaption}>
-          <Link href="/server/">Your database</Link>
-          <Link href="/docs/ai/">Your AI</Link>
+          <Link href="/server/">{text.database}</Link>
+          <Link href="/docs/ai/">{text.ai}</Link>
         </div>
       </div>
-      <Link href="/docs/ai/" className={styles.ai} aria-label="Explore AI connections: ChatGPT, Gemini, and Claude">
+      <Link href="/docs/ai/" className={styles.ai} aria-label={text.aiLabel}>
         <span className={styles.chatgpt} title="ChatGPT"><ChatGPTIcon /></span>
         <span className={styles.gemini} title="Gemini"><GeminiIcon /></span>
         <span className={styles.claude} title="Claude"><ClaudeIcon /></span>
       </Link>
     </div>
-    <figcaption className="sr-only">Your Apple Health data flows from the app into exported files or your own database, ready to connect to AI.</figcaption>
+    <figcaption className="sr-only">{text.caption}</figcaption>
 
   </figure>;
 }

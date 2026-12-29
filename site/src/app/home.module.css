@@ -95,3 +95,5 @@
   .appDetails p { grid-column: 1 / -1; margin-top: 0; }
   .appDetails > a { grid-column: 1 / -1; justify-self: start; }
 }
+.home:lang(zh) h1, .home:lang(zh) h2 { letter-spacing: 0; line-height: 1.25; word-break: keep-all; }
+@media (max-width: 767px) { .home:lang(de) .hero h1 { font-size: clamp(30px, 10vw, 60px); } }

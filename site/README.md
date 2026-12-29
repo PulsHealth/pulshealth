@@ -113,6 +113,25 @@ The workflow guide at `/docs/choose-a-workflow/` compares file exports, database
 sync and AI access. Its source is `docs/choose-a-workflow.md`; the docs registry
 also includes it in search, sitemap and generated Markdown.
 
+## Translated pages
+
+The site is in English. The main page, with its header and footer, also exists in
+German, Spanish, French and Simplified Chinese (`/de/`, `/es/`, `/fr/`, `/zh/`).
+Docs, blog, knowledge base, prices, privacy and support stay in English. Nobody is
+redirected by language.
+
+- There is one main page, `src/components/home-page.tsx`, shown with the words of
+  one language. A change of layout reaches every language at once.
+- Texts: `src/lib/locales/`. `en.ts` holds the words of the English main page,
+  header and footer. Its questions come from `src/lib/faq.ts`.
+- `list.ts` drives the addresses, language links, sitemap and export checks.
+- `tests/locales.test.ts` fails when an English text on the main page or a
+  translation changes. Bring all languages in step, then run
+  `bun scripts/stamp-locales.ts`.
+- When an app version in these languages is on the App Store, use a translated app
+  screenshot. Until then no page may say that the app is available in its language.
+- A new language also needs `src/app/<path>/page.tsx`.
+
 ## Sharing preview
 
 The default sharing card uses the website's navy card color (`#111b28`), the
