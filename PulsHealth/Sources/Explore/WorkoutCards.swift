@@ -242,9 +242,10 @@ private struct MinutesAxis: ViewModifier {
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { value in
                     AxisGridLine()
-                    if let minutes = value.as(Double.self) {
-                        // Beside its line, and on the inner side of the last one.
-                        AxisValueLabel(anchor: minutes > end * 0.88 ? .topTrailing : .topLeading) {
+                    // Beside its line; one near the end has no room there, and on
+                    // its other side it would run into the label before it.
+                    if let minutes = value.as(Double.self), minutes <= end * 0.88 {
+                        AxisValueLabel(anchor: .topLeading) {
                             Text(ShortTime.minutes(formatValue(minutes)))
                         }
                     }
