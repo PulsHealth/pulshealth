@@ -199,11 +199,18 @@ extension SharingModel {
 
 extension CollectionRequest {
     /// What people agree to, made of what they are shown anyway. It goes to the
-    /// server and to other phones, so it stays in English.
+    /// server and to other phones, in the language of whoever asks, and is shown
+    /// there exactly as it was sent: nobody agrees to a translation.
     static func consentText(purpose: String?) -> String {
         [
-            purpose.map { "What it’s for: \($0)" },
-            "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted.",
+            purpose.map {
+                String(
+                    localized: "What it’s for: \($0)",
+                    comment: "The first line of what someone agrees to when they are asked for their data. %@ is the reason, as the person asking typed it.")
+            },
+            String(
+                localized: "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted.",
+                comment: "What someone agrees to when they are asked for their data. Written in the language of the person asking, and shown to the other person unchanged."),
         ].compactMap { $0 }.joined(separator: "\n")
     }
 }

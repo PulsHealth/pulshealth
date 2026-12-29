@@ -226,6 +226,18 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(CollectionRequest.consentText(purpose: nil), kept)
         XCTAssertEqual(CollectionRequest.consentText(purpose: "A walk together"), "What it’s for: A walk together\n" + kept)
     }
+    /// The standard text is in the language of whoever asks, their own words
+    /// stay as typed, and nothing of it is changed for the person who gets it.
+    func testWhatPeopleAgreeToIsInTheLanguageOfWhoeverAsks() {
+        let before = AppLanguage.choice
+        defer { AppLanguage.choose(before) }
+        AppLanguage.choose("de")
+        let sent = CollectionRequest.consentText(purpose: "A walk together")
+        XCTAssertEqual(sent, "Zweck: A walk together\nEs ist nicht festgelegt, wie lange PulsHealth deine Daten aufbewahrt. Du kannst jederzeit aufhören und in der App verlangen, dass gelöscht wird, was du gesendet hast.")
+        AppLanguage.choose("fr")
+        let request = CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "general", purpose: "Test", contact: "contact@example.org", consentText: sent, mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
+        XCTAssertEqual(request.consentText, sent)
+    }
     /// Every kind of value, period and device, written as the server's own tests
     /// expect them (`web/lib/collections/periods.fixture.json`).
     func testEveryPeriodAndDeviceIsWrittenAsTheServerReadsIt() throws {

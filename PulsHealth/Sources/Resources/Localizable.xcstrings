@@ -81976,6 +81976,107 @@
         }
       }
     },
+    "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted." : {
+      "comment" : "What someone agrees to when they are asked for their data. Written in the language of the person asking, and shown to the other person unchanged.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُحدَّد مدة لاحتفاظ PulsHealth ببياناتك. يمكنك التوقف في أي وقت، وأن تطلب من داخل التطبيق حذف ما أرسلته."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist nicht festgelegt, wie lange PulsHealth deine Daten aufbewahrt. Du kannst jederzeit aufhören und in der App verlangen, dass gelöscht wird, was du gesendet hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha fijado cuánto tiempo guarda PulsHealth tus datos. Puedes dejar de compartir en cualquier momento y pedir en la app que se elimine lo que enviaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune durée n’est fixée pour la conservation de vos données par PulsHealth. Vous pouvez arrêter à tout moment et demander dans l’app la suppression de ce que vous avez envoyé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נקבע לכמה זמן PulsHealth שומר את הנתונים שלך. אפשר להפסיק בכל עת, ולבקש באפליקציה למחוק את מה ששלחת."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stabilito per quanto tempo PulsHealth conserva i tuoi dati. Puoi interrompere in qualsiasi momento e chiedere nell’app che ciò che hai inviato venga eliminato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealthがデータを保管する期間は決められていません。いつでもやめることができ、送信したデータの削除をアプリで依頼できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth가 데이터를 보관하는 기간은 정해져 있지 않습니다. 언제든지 중단할 수 있으며, 보낸 데이터를 삭제해 달라고 앱에서 요청할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niet vastgelegd hoelang PulsHealth je gegevens bewaart. Je kunt op elk moment stoppen en in de app vragen om te verwijderen wat je hebt verstuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie określono, jak długo PulsHealth przechowuje Twoje dane. W każdej chwili możesz przestać je udostępniać i poprosić w aplikacji o usunięcie tego, co zostało wysłane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há um prazo definido para o PulsHealth guardar seus dados. Você pode parar a qualquer momento e pedir no app que o que você enviou seja apagado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок, в течение которого PulsHealth хранит Ваши данные, не установлен. Вы можете в любой момент прекратить отправку и попросить в приложении удалить то, что Вы отправили."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth’in verilerinizi ne kadar süre saklayacağı belirlenmemiştir. İstediğiniz zaman durabilir ve gönderdiklerinizin silinmesini uygulamadan isteyebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк, протягом якого PulsHealth зберігає ваші дані, не встановлено. Ви можете будь-коли припинити надсилання й попросити в програмі видалити те, що ви надіслали."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 保留你的数据的时间没有设定期限。你可以随时停止，并在 App 中要求删除你已发送的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 保留你的資料的時間沒有設定期限。你可以隨時停止，並在 App 中要求刪除你已傳送的資料。"
+          }
+        }
+      }
+    },
     "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account. Copies they download are theirs to keep or delete." : {
       "localizations" : {
         "ar" : {
@@ -141872,6 +141973,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要求的內容"
+          }
+        }
+      }
+    },
+    "What it’s for: %@" : {
+      "comment" : "The first line of what someone agrees to when they are asked for their data. %@ is the reason, as the person asking typed it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الغرض: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweck: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para qué sirve: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quoi ça sert : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "למה זה נועד: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cosa serve: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目的: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목적: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar het voor is: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cel: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que serve: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для чего это нужно: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amacı: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для чого це потрібно: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途：%@"
           }
         }
       }
