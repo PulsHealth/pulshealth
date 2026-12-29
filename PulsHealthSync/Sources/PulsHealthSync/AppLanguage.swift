@@ -98,18 +98,43 @@ public enum AppLanguage {
     // MARK: Texts
 
     public static func string(_ value: String.LocalizationValue, bundle: Bundle = .main) -> String {
-        guard choice != nil else { return String(localized: value, table: nil, bundle: bundle, locale: .current, comment: nil) }
-        return string(LocalizedStringResource(value, table: nil, locale: locale, bundle: .atURL(bundle.bundleURL), comment: nil), in: locale)
+        let resource = LocalizedStringResource(value, table: nil, locale: locale, bundle: .atURL(bundle.bundleURL), comment: nil)
+        let text = choice == nil
+            ? String(localized: value, table: nil, bundle: bundle, locale: .current, comment: nil)
+            : string(resource, in: locale)
+        return hasOnlyOurDigits(resource.key) ? digits(in: text) : text
     }
 
     public static func string(_ resource: LocalizedStringResource) -> String {
-        choice == nil ? String(localized: resource, options: .init()) : string(resource, in: locale)
+        let text = choice == nil ? String(localized: resource, options: .init()) : string(resource, in: locale)
+        return hasOnlyOurDigits(resource.key) ? digits(in: text) : text
     }
 
     static func string(_ resource: LocalizedStringResource, in locale: Locale) -> String {
         var copy = resource
         copy.locale = locale
         return String(localized: copy, options: .init())
+    }
+
+    /// Whether every digit of a text is a number we typed: nothing is inserted,
+    /// such as a name, and it is no web address.
+    static func hasOnlyOurDigits(_ key: String) -> Bool { !key.contains("%") && !key.contains("://") }
+
+    /// `text`, whose numbers are typed into the sentence, with the digits of
+    /// `locale`, as the numbers around it have them: "آخر ٣٠ يومًا" in Saudi Arabia.
+    static func digits(in text: String, locale: Locale = AppLanguage.locale) -> String {
+        guard text.contains(where: { $0.isASCII && $0.isNumber }) else { return text }
+        let format = IntegerFormatStyle<Int>(locale: locale)
+        let digits = (0...9).map { format.format($0) }
+        guard digits[0] != "0" else { return text }
+        let characters = Array(text)
+        func isDigit(_ index: Int) -> Bool { characters.indices.contains(index) && characters[index].isASCII && characters[index].isNumber }
+        return characters.indices.map { index in
+            if isDigit(index), let value = characters[index].wholeNumberValue { return digits[value] }
+            // "1,000,000"
+            if characters[index] == ",", isDigit(index - 1), isDigit(index + 1) { return locale.groupingSeparator ?? "," }
+            return String(characters[index])
+        }.joined()
     }
 
     /// A text by a key that is only known at run time.
@@ -129,6 +154,12 @@ extension String {
     }
 
     init(localized resource: LocalizedStringResource) { self = AppLanguage.string(resource) }
+}
+
+public extension String {
+    /// For a text of ours that has both a typed number and something inserted.
+    /// One without an insertion has these digits already.
+    var withLocalDigits: String { AppLanguage.digits(in: self) }
 }
 
 // MARK: - Dates and numbers

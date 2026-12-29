@@ -300,11 +300,11 @@ private struct AggregateOptionsSheet: View {
                 get: { config?.settleDelay ?? 3_600 },
                 set: { delay in update { $0.settleDelay = delay } })) {
                 Text("Don’t Wait").tag(TimeInterval(0))
-                Text("5 minutes").tag(TimeInterval(300))
-                Text("15 minutes").tag(TimeInterval(900))
-                Text("1 hour").tag(TimeInterval(3_600))
-                Text("6 hours").tag(TimeInterval(21_600))
-                Text("24 hours").tag(TimeInterval(86_400))
+                Text(String(localized: "5 minutes")).tag(TimeInterval(300))
+                Text(String(localized: "15 minutes")).tag(TimeInterval(900))
+                Text(String(localized: "1 hour")).tag(TimeInterval(3_600))
+                Text(String(localized: "6 hours")).tag(TimeInterval(21_600))
+                Text(String(localized: "24 hours")).tag(TimeInterval(86_400))
             }
         } header: {
             Text("Late Apple Watch Data")

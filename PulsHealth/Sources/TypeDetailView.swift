@@ -159,7 +159,7 @@ struct TypeSyncDetailsSections: View {
                     HStack(spacing: 8) {
                         Text(paused)
                         DetailsButton(label: String(localized: "About paused syncs")) {
-                            Text("Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours.")
+                            Text(String(localized: "Trying again would not fix this upload, so automatic syncs skip this type for now. Each failure in a row doubles the wait, up to 6 hours."))
                             Text("Sync Now tries again right away. Changing the server settings also lifts the pause.")
                         }
                     }

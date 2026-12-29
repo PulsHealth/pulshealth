@@ -58,7 +58,7 @@ struct RootView: View {
         VStack(spacing: 0) {
             if model.subscriptions.showsGiftWelcome && !model.showsOnboarding {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("30 days of Pro, free").font(.headline)
+                    Text(String(localized: "30 days of Pro, free")).font(.headline)
                     Text("Thanks for being an early PulsHealth user. No subscription required, and no automatic charge.")
                         .font(.subheadline)
                     HStack {

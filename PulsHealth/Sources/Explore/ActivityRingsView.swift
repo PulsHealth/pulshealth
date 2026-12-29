@@ -467,7 +467,7 @@ private struct RingHistorySection: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)
         .accessibilityLabel(window == .month
-            ? String(localized: "\(metric.title) and its goal over 30 days", comment: "A chart. The name of an activity ring")
+            ? String(localized: "\(metric.title) and its goal over 30 days", comment: "A chart. The name of an activity ring").withLocalDigits
             : String(localized: "\(metric.title) and its goal over a year", comment: "A chart. The name of an activity ring"))
     }
 }

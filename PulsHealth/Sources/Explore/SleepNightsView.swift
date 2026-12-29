@@ -134,7 +134,7 @@ struct SleepNightsSection: View {
         .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 240)
-        .accessibilityLabel(window == .month ? "Sleep stages over 30 days" : "Sleep stages over a year")
+        .accessibilityLabel(window == .month ? String(localized: "Sleep stages over 30 days") : String(localized: "Sleep stages over a year"))
     }
 }
 

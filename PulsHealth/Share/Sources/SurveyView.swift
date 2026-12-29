@@ -433,7 +433,9 @@ struct SurveyDraft: Equatable {
     /// With the decimal mark of the person's own region. "82,5" is not 825.
     static func number(_ text: String, locale: Locale = .current) -> Double? {
         let mark = locale.decimalSeparator ?? "."
-        let plain = text.replacingOccurrences(of: mark, with: ".").replacingOccurrences(of: ",", with: ".")
+        // Typed on any keyboard: "٨٢٫٥" is 82.5.
+        let plain = String(text.map { $0.wholeNumberValue.map { Character(String($0)) } ?? $0 })
+            .replacingOccurrences(of: mark, with: ".").replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "٫", with: ".")
         guard !plain.isEmpty, plain.allSatisfy({ $0.isNumber || $0 == "." || $0 == "-" }) else { return nil }
         return Double(plain).flatMap { $0.isFinite ? $0 : nil }
     }
@@ -443,7 +445,7 @@ struct SurveyDraft: Equatable {
         switch value(for: question) {
         case .number(let number):
             let text = number.shown(.number.precision(.fractionLength(0...4)).grouping(.never))
-            if question.kind == MemberSurvey.Question.Kind.scale.rawValue { return String(localized: "\(text) of \(String(question.scale.upperBound))", comment: "An answer on a scale: “7 of 10”") }
+            if question.kind == MemberSurvey.Question.Kind.scale.rawValue { return String(localized: "\(text) of \(question.scale.upperBound.shown())", comment: "An answer on a scale: “7 of 10”") }
             return question.unit.map { "\(text) \($0)" } ?? text
         case .text(let text): return text
         case .yes(let yes): return question.title(yes ? Self.yes : Self.no)
@@ -515,9 +517,9 @@ struct QuestionInput: View {
                 }
             }
             HStack(alignment: .top) {
-                if let label = question.minLabel { Text(verbatim: "\(question.scale.lowerBound), \(label)") }
+                if let label = question.minLabel { Text(verbatim: "\(question.scale.lowerBound.shown()), \(label)") }
                 Spacer(minLength: 20)
-                if let label = question.maxLabel { Text(verbatim: "\(question.scale.upperBound), \(label)") }
+                if let label = question.maxLabel { Text(verbatim: "\(question.scale.upperBound.shown()), \(label)") }
             }
             .font(.footnote)
             .foregroundStyle(.secondary)
