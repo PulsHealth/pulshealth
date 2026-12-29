@@ -20,7 +20,7 @@ struct SaveExportView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name", text: $name)
+                    TextField(SavedExport.nameLabel, text: $name)
                         .focused($nameFocused)
                         .submitLabel(.done)
                 }
@@ -139,7 +139,7 @@ private struct SavedExportView: View {
         let draft = export.draft
         Form {
             Section {
-                TextField("Name", text: $export.name).submitLabel(.done)
+                TextField(SavedExport.nameLabel, text: $export.name).submitLabel(.done)
                 SavedRangePicker(draft: $export.draft)
             }
             Section {

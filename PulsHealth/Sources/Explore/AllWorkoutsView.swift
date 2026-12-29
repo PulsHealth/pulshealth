@@ -61,7 +61,7 @@ struct AllWorkoutsView: View {
             if activities.count > 1 {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Picker("Activity", selection: $activity) {
+                        Picker("Filter", selection: $activity) {
                             Text("All Workouts").tag(String?.none)
                             ForEach(activities, id: \.self) { name in
                                 Text(TypeKnowledge.valueName(name)).tag(String?.some(name))

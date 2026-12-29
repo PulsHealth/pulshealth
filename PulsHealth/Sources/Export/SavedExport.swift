@@ -14,6 +14,10 @@ struct SavedExport: Codable, Identifiable, Equatable {
 
     private static let key = "export.saved"
 
+    static var nameLabel: String {
+        String(localized: LocalizedStringResource("savedExport.name", defaultValue: "Name", comment: "Label of a field: what the person calls an export they save, such as Training data"))
+    }
+
     /// In the order the drawer shows them. One that cannot be read, from a
     /// version that knows more, does not take the others with it.
     static func load(from defaults: UserDefaults = .standard) -> [SavedExport] {
