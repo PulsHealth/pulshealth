@@ -815,6 +815,8 @@ the actions use the same `AppModel`.
 - iOS stops an action after 30 seconds in the background. On iOS 27 the export
   actions ask for more (`LongRunningIntent`) and iOS shows their progress. Before
   that, a longer one stops with a reason; Open PulsHealth in the action avoids it.
+- Reading iOS's question about Health access counts as well, with the app open
+  too, so after 15 seconds the action ends and says to run the shortcut again.
 - An export that could not read everything fails, unless Allow Incomplete Files
   is on. Less history, as set in iOS's Settings, is not a failure.
 - Files are in `ShortcutFiles.root` and deleted at the next launch or action an
