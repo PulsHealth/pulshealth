@@ -246,6 +246,10 @@ for judging what is.
   exclusion as the sync state. A summary file that carried an individual
   sample, a value paired with its timestamp, a sample identifier or any
   metadata would be a bug in scope here.
+- **A workout's page loads a map from Apple.** Apple learns the area shown, and
+  the start of the route rounded to 0.01° (about 1 km) for the town's name. The
+  route itself is drawn on the phone. Sending more than that, or loading a map
+  without such a page being opened, would be a bug in scope here.
 - **An ordinary export is a plain file, and it is yours once shared.** The app can
   write the selected health data to CSV, JSON or JSONL without a server
   (`PulsHealthSync/Sources/PulsHealthSync/Export/`). The files are staged in

@@ -364,6 +364,18 @@ Deleting the app deletes all of this from the phone, a staged export included.
 It does not delete anything already uploaded to your database, or any exported
 file you saved or sent somewhere else — those are yours to manage.
 
+## Maps of your workouts
+
+When you open the page of a workout that has a route, the app shows the route on
+a map from Apple. To load it, your iPhone asks Apple for the map of that area, so
+Apple can tell which area you looked at. The app draws the route itself, on the
+phone, and does not send it to Apple. To show the name of the town, the app sends
+Apple the place where the route starts, rounded to about one kilometer. No heart
+rate, time or other reading goes with it, and nothing goes to the developer.
+
+This happens only when you open such a page. Apple handles these requests under
+its own privacy policy.
+
 ## Exports
 
 The Export tab writes the data types and series you choose for it, for the
@@ -380,8 +392,8 @@ file, made and shared on the phone like an export: a GPX file with the route,
 heart rate, cadence and power for other training apps (TCX for a workout
 without a route), or a ZIP file with everything recorded during it. An export of
 several workouts can hold such a file for each of them. **These files show where
-you were**, often including your home. The app draws the route on that page as a
-line and loads no map.
+you were**, often including your home. The files are made without a network
+request. The page itself shows an [Apple map](#maps-of-your-workouts).
 
 - **Where the files are.** In the app's temporary directory, which iOS never
   includes in a device or iCloud backup. They carry iOS file protection

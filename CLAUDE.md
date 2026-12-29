@@ -171,7 +171,11 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
 - **Workout files and saved exports keep the export rules.** One workout's
   file (`HealthExporter.stage`) comes from `HealthExplorer`, never the engine, in a
   directory of its own under `stagingRoot` that goes when the share sheet closes.
-  A route is drawn as a line: a map would load from Apple. A saved export
+  A workout's page shows its route on Apple's map (`WorkoutMap`), so Apple learns
+  the area, and the start rounded to 0.01° for the town's name: never send more,
+  and never load a map anywhere else without changing the privacy policy's "Maps
+  of your workouts". Zones come from HealthKit (iOS 27) or are left out, never
+  estimated. A saved export
   (`SavedExport`) is a name and an `ExportDraft`, with no memory of its last run
   on purpose; running one leaves the tab's draft alone.
 - **Every row belongs to a user.** `users` (`db/migrations/000_users.sql`,
