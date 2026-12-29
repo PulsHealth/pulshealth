@@ -11,6 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
+| [`2.8-copy.md`](2.8-copy.md) | What's New and review notes for 2.8 (53): 16 languages, workout pages, Shortcuts, saved exports. Submitted 2026-12-29. |
 | [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (43): setup links and the new store listing. Released 2026-12-24. |
 | [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Released 2026-12-12. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
@@ -242,6 +243,26 @@ changes, revisit them in the same pull request:
 | What ships to the store | [Release record](#release-record) — these documents describe the shipped binary, not whatever `main` happens to be |
 
 ## Release record
+
+### 2.8 (53) submitted for App Review (2026-12-29)
+
+Archived from `11af611`, the head of #604, which is `main` at `d90b953` with the
+same files. Made with Xcode 27.3 (iOS 27.3 SDK) and uploaded at 10:35 AM
+Pacific. The checked IPA's SHA-256 is
+`6d6fcdc6663cd1438e4040d9be798dd2ef2b44faa0ce99e448fa9208d70b9822`; the upload was
+exported again from the same archive. Submitted at 10:42 AM Pacific with **manual
+release**, as submission `fa30ff23-7bc8-4567-80fa-c8ac75078703`; App Store Connect
+shows **Waiting for Review**. **The next upload must use build 54 or higher.**
+
+The full run was on `c13607d` (iOS 27.0 simulator), the source of build 52: 776
+package tests, 260 hosted and 42 screen tests passed, and 23 of PulsHealth Share;
+3, 1, 0 and 4 were skipped, none failed. Build 53 changes one Shortcuts text, a search
+keyword and the build number; the Shortcuts and language tests ran again and passed. The site was
+deployed from `03cbbd9` before the submission, with `/request/` and "Maps of your
+workouts" in the privacy policy.
+
+2.8 (52), from `c13607d`, was uploaded at 10:26 AM Pacific and refused while Apple processed it:
+error 90626, "Apple" in the description of a Shortcuts action.
 
 ### PulsHealth Share 1.0 (2) submitted for App Review (2026-12-24)
 

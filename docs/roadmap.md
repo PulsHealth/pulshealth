@@ -13,12 +13,12 @@ IDs (OSS-4, APP-11, …) refer to [the open-source plan](open-source-plan.md).
 
 **2.7 (43)** is on the store, released on 2026-12-24; read
 [its entry](appstore/README.md#27-43-released-2026-12-24) for source, review
-and release evidence. An empty 2.8 draft exists
-in App Store Connect, made only to answer the new age rating questions. Verify App Store Connect
+and release evidence. **2.8 (53)** was submitted on 2026-12-29 with manual release;
+see [its entry](appstore/README.md#28-53-submitted-for-app-review-2026-12-29). Verify App Store Connect
 before claiming approval, public availability or choosing another build number.
 
-- **The next upload must use build 44 or higher.** Builds through 43 have all
-  been uploaded; 2.7 (40) was for internal TestFlight only.
+- **The next upload must use build 54 or higher.** 44 to 51 were local builds only;
+  Apple refused 52.
 - The sandbox purchase on a physical device listed in
   [2.6-copy.md](appstore/2.6-copy.md#acceptance-before-submitting) (buy
   Monthly, Yearly and Lifetime at $2/$12/$24, relaunch, Restore, Redeem code)
