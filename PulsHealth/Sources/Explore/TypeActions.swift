@@ -20,12 +20,14 @@ final class TypeActions {
     }
 
     func addedToExport(_ name: String, count: Int, updated: Bool = false) {
-        notice = Notice(title: updated ? "Export selection updated" : "\(name) added",
-                        detail: "\(count) type\(count == 1 ? "" : "s") selected · export hasn’t started", destination: .export)
+        notice = Notice(title: updated ? String(localized: "Export selection updated")
+                            : String(localized: "\(name) added", comment: "A type of health data was added to the export"),
+                        detail: String(localized: "\(count) types selected · export hasn’t started"), destination: .export)
     }
 
     func addedToSync() {
-        notice = Notice(title: "Sync changes ready", detail: "Review and apply before syncing starts", destination: .sync)
+        notice = Notice(title: String(localized: "Sync changes ready"),
+                        detail: String(localized: "Review and apply before syncing starts"), destination: .sync)
     }
 }
 
@@ -170,7 +172,7 @@ struct TypeDataSelectionSheet: View {
                 if scope == .sync {
                     ServerPicker()
                     Section {
-                        LabeledContent("Server", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Not connected")
+                        LabeledContent("Server", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? String(localized: "Not connected", comment: "In place of a server's address"))
                     } footer: {
                         Text(model.config.serverURL == nil
                              ? "Choose your data now. Connect a server on Connections before applying."
@@ -217,7 +219,7 @@ struct TypeDataSelectionSheet: View {
                                 ForEach(AggregateIntervalUnit.allCases) { Text($0.adjective ?? $0.displayName).tag($0) }
                             }
                             DisclosureGroup("Custom interval") {
-                                Stepper("Every \(aggregate.intervalValue) \(aggregate.intervalUnit.displayName.lowercased())", value: $aggregate.intervalValue, in: 1...1_000)
+                                Stepper(intervalText(aggregate), value: $aggregate.intervalValue, in: 1...1_000)
                             }
                             Picker("Devices", selection: $aggregate.deviceFilter) {
                                 ForEach(AggregateDeviceFilter.allCases) { Text($0.choiceName).tag($0) }
@@ -267,7 +269,7 @@ struct TypeDataSelectionSheet: View {
             .onChange(of: model.server.id) {
                 if scope == .sync { draft = TypeSyncDraft(identifier: descriptor.identifier, configuration: model.config) }
             }
-            .navigationTitle(descriptor.displayName)
+            .navigationTitle(descriptor.localizedName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -287,13 +289,24 @@ struct TypeDataSelectionSheet: View {
         }
     }
 
+    private func intervalText(_ aggregate: AggregateConfig) -> String {
+        let count = aggregate.intervalValue
+        return switch aggregate.intervalUnit {
+        case .minute: String(localized: "Every \(count) minute", comment: "How long each interval of an aggregate is; the number can be 1 to 1,000")
+        case .hour: String(localized: "Every \(count) hour", comment: "How long each interval of an aggregate is; the number can be 1 to 1,000")
+        case .day: String(localized: "Every \(count) day", comment: "How long each interval of an aggregate is; the number can be 1 to 1,000")
+        case .week: String(localized: "Every \(count) week", comment: "How long each interval of an aggregate is; the number can be 1 to 1,000")
+        case .month: String(localized: "Every \(count) month", comment: "How long each interval of an aggregate is; the number can be 1 to 1,000")
+        }
+    }
+
     private func save() {
         if scope == .export {
             guard !model.export.isRunning, !draft.hasDuplicates else { return }
             let updated = wasSelected
             model.export.prepareDraft()
             draft.apply(to: &model.export.draft)
-            actions.addedToExport(descriptor.displayName, count: model.export.draft.selectedTypeCount, updated: updated)
+            actions.addedToExport(descriptor.localizedName, count: model.export.draft.selectedTypeCount, updated: updated)
             dismiss()
             return
         }

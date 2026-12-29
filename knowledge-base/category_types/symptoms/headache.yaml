@@ -29,7 +29,7 @@ category_values:
   description: Subjectively moderate symptom severity.
 - value: 4
   name: severe
-  description: Subjectively severe symptom severity.
+  description: It felt severe.
 ios_introduced:
   version: '13.6'
   year: 2020

@@ -12,7 +12,7 @@ enum IncomingCode: Equatable {
 
         var errorDescription: String? {
             switch self {
-            case .notAnInvitation: "This isn’t an invitation."
+            case .notAnInvitation: String(localized: "This isn’t an invitation.")
             case .unusable(let reason): reason
             }
         }

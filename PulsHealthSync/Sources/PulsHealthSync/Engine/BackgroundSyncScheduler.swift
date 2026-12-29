@@ -392,8 +392,8 @@ public final class BackgroundSyncScheduler: Sendable {
         guard isFree else { return false }
         let request = BGContinuedProcessingTaskRequest(
             identifier: backfillTaskIdentifier,
-            title: "Syncing health history",
-            subtitle: "Uploading"
+            title: String(localized: "Syncing health history", bundle: .module, comment: "Title that iOS shows while the app works in the background"),
+            subtitle: String(localized: "Uploading", bundle: .module, comment: "What the app is doing: sending data to a server")
         )
         // .fail (not .queue): the user just tapped the button, so if the system
         // can't run it now we want to fall back to an in-app sync immediately.

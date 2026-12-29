@@ -128,8 +128,9 @@ enum ExportPlan {
     /// when the dates are known, an empty answer included.
     static func readableHistoryIssue(_ readable: [String: Date]?) -> ExportIssue? {
         guard readable == nil else { return nil }
-        return ExportIssue(
-            message: "iOS could not say how much Health history PulsHealth may read, so these files may start later than the range asked for. Export again to check.")
+        return ExportIssue(LocalizedStringResource(
+            "iOS could not say how much Health history PulsHealth may read, so these files may start later than the range asked for. Export again to check.",
+            bundle: .package))
     }
 
     // MARK: - Completion
@@ -173,53 +174,74 @@ enum ExportPlan {
     /// The log supplies only the *wording*: the store's `lastError` when it
     /// recorded one, else the last thing the engine logged for that type in
     /// that phase (the locked-database path logs a warning and records nothing).
+    ///
+    /// What the engine logged is quoted in English; `lastError` and the words
+    /// here are in the phone's language, and in English in the manifest.
     static func failures(
         config: SyncConfiguration, outcome: Outcome, events: [PhasedEvent]
     ) -> [ExportIssue] {
         var issues: [ExportIssue] = []
+        typealias Reason = (shown: String, english: String)
 
+        func saved(_ error: String?, _ english: String?) -> Reason? {
+            error.map { ($0, english ?? $0) }
+        }
         func lastMessage(
             in phase: ExportProgress.Phase, type: String, mentioning label: String? = nil
-        ) -> String? {
+        ) -> Reason? {
             let candidates = events.filter { $0.phase == phase && $0.event.type == type }
             // Several aggregate series can share a type; the engine names the
             // series in each message, so prefer the one that names this one.
             if let label, let named = candidates.last(where: { $0.event.message.contains(label) }) {
-                return named.event.message
+                return (named.event.message, named.event.message)
             }
-            return candidates.last?.event.message
+            return candidates.last.map { ($0.event.message, $0.event.message) }
         }
 
         for identifier in config.enabledTypes.sorted() {
             if HealthTypeCatalog.isActivitySummary(identifier) {
-                guard outcome.activitySummary.computedThrough == nil else { continue }
-                issues.append(ExportIssue(
-                    type: identifier,
-                    message: outcome.activitySummary.lastError
-                        ?? lastMessage(in: .activity, type: identifier)
-                        ?? "Activity rings were not read to the end"))
+                let rings = outcome.activitySummary
+                guard rings.computedThrough == nil else { continue }
+                if let reason = saved(rings.lastError, rings.lastErrorInEnglish)
+                    ?? lastMessage(in: .activity, type: identifier) {
+                    issues.append(ExportIssue(type: identifier, message: reason.shown, english: reason.english))
+                } else {
+                    issues.append(ExportIssue(
+                        type: identifier, LocalizedStringResource("Activity rings were not read to the end", bundle: .package, comment: "Reading them for an export stopped early")))
+                }
                 continue
             }
             let state = outcome.typeStates[identifier]
             guard state?.backfillComplete != true else { continue }
-            issues.append(ExportIssue(
-                type: identifier,
-                message: state?.lastError
-                    ?? lastMessage(in: .samples, type: identifier)
-                    ?? "This type was not read to the end"))
+            if let reason = saved(state?.lastError, state?.lastErrorInEnglish)
+                ?? lastMessage(in: .samples, type: identifier) {
+                issues.append(ExportIssue(type: identifier, message: reason.shown, english: reason.english))
+            } else {
+                issues.append(ExportIssue(
+                    type: identifier, LocalizedStringResource("This type was not read to the end", bundle: .package, comment: "Reading a type of health data for an export stopped early")))
+            }
         }
 
         for aggregate in config.aggregates where aggregate.enabled {
             let state = outcome.aggregateStates[aggregate.id]
             guard state?.lastFullRecomputeAt == nil else { continue }
             let label = aggregate.summaryLabel
-            let reason = state?.lastError
+            guard let reason = saved(state?.lastError, state?.lastErrorInEnglish)
                 ?? lastMessage(in: .aggregates, type: aggregate.typeIdentifier, mentioning: label)
-                ?? "not computed to the end"
+            else {
+                func text(_ label: String) -> LocalizedStringResource {
+                    LocalizedStringResource(
+                        "Aggregate \(label): not computed to the end", bundle: .package,
+                        comment: "What the aggregate computes, such as: Average · 1 hour. An aggregate is a total or an average of the readings.")
+                }
+                issues.append(ExportIssue(
+                    type: aggregate.typeIdentifier, text(aggregate.localizedSummaryLabel), english: text(label)))
+                continue
+            }
             // The engine's own sentence already opens with the series label.
-            issues.append(ExportIssue(
-                type: aggregate.typeIdentifier,
-                message: reason.contains(label) ? reason : "Aggregate \(label): \(reason)"))
+            issues.append(reason.english.contains(label)
+                ? ExportIssue(type: aggregate.typeIdentifier, message: reason.shown, english: reason.english)
+                : issue(for: aggregate, reason.shown, english: reason.english))
         }
 
         if config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) {
@@ -229,15 +251,37 @@ enum ExportPlan {
                 (config.includeWorkoutEnhancedData, outcome.workoutStreams, .workoutStreams, "Workout streams"),
             ]
             for (enabled, state, phase, name) in phases where enabled && state.lastFullRecomputeAt == nil {
-                let reason = state.lastError
+                guard let reason = saved(state.lastError, state.lastErrorInEnglish)
                     ?? lastMessage(in: phase, type: workout)
-                    ?? "not read to the end"
-                issues.append(ExportIssue(
-                    type: workout,
-                    message: reason.hasPrefix(name) ? reason : "\(name): \(reason)"))
+                else {
+                    issues.append(ExportIssue(type: workout, phase == .workoutRoutes
+                        ? LocalizedStringResource("Workout routes: not read to the end", bundle: .package, comment: "GPS routes. Reading them for an export stopped early")
+                        : LocalizedStringResource("Workout streams: not read to the end", bundle: .package, comment: "Values such as heart rate during workouts. Reading them for an export stopped early")))
+                    continue
+                }
+                func text(_ reason: String) -> LocalizedStringResource {
+                    phase == .workoutRoutes
+                        ? LocalizedStringResource("Workout routes: \(reason)", bundle: .package, comment: "GPS routes, then why they could not be read")
+                        : LocalizedStringResource("Workout streams: \(reason)", bundle: .package, comment: "Values such as heart rate during workouts, then why they could not be read")
+                }
+                issues.append(reason.english.hasPrefix(name)
+                    ? ExportIssue(type: workout, message: reason.shown, english: reason.english)
+                    : ExportIssue(type: workout, text(reason.shown), english: text(reason.english)))
             }
         }
         return issues
+    }
+
+    /// Why one aggregate series is not in the files.
+    static func issue(for aggregate: AggregateConfig, _ reason: String, english: String) -> ExportIssue {
+        func text(_ label: String, _ reason: String) -> LocalizedStringResource {
+            LocalizedStringResource(
+                "Aggregate \(label): \(reason)", bundle: .package,
+                comment: "What the aggregate computes, such as: Average · 1 hour, then why it could not. An aggregate is a total or an average of the readings.")
+        }
+        return ExportIssue(
+            type: aggregate.typeIdentifier, text(aggregate.localizedSummaryLabel, reason),
+            english: text(aggregate.summaryLabel, english))
     }
 
     /// Warnings worth showing: what the engine logged at `.warn`, minus
@@ -248,7 +292,7 @@ enum ExportPlan {
     ) -> [ExportIssue] {
         // Suffix, not equality: aggregate and workout-phase failures may prefix
         // the engine's sentence with which series or phase it was.
-        let quoted = failures.map(\.message)
+        let quoted = failures.map(\.englishMessage)
         let all = events.map(\.event)
             .filter { event in
                 event.level == .warn && !quoted.contains { $0.hasSuffix(event.message) }
@@ -256,6 +300,6 @@ enum ExportPlan {
             .map { ExportIssue(type: $0.type, message: $0.message) }
         guard all.count > limit else { return all }
         return Array(all.prefix(limit))
-            + [ExportIssue(message: "…and \(all.count - limit) more warnings")]
+            + [ExportIssue(LocalizedStringResource("…and \(all.count - limit) more warnings", bundle: .package))]
     }
 }

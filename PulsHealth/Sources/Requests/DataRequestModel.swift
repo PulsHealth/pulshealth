@@ -1,4 +1,5 @@
 import Foundation
+import MessageUI
 import Observation
 import PulsHealthSync
 import UIKit
@@ -13,6 +14,8 @@ final class DataRequestModel {
     private(set) var result: ExportResult?
     private(set) var receipt: RequestUploader.Receipt?
     private(set) var sharing = false
+    /// Whether the email to the address the request names is open.
+    private(set) var mailing = false
     private(set) var handedOff = false
     private(set) var sending = false
     private(set) var submissionID = UUID()
@@ -24,6 +27,9 @@ final class DataRequestModel {
     @ObservationIgnored private var directory: URL?
     @ObservationIgnored private var ranOutOfTime = false
     static var root: URL { FileManager.default.temporaryDirectory.appendingPathComponent("PulsHealthRequests", isDirectory: true) }
+
+    /// Apple's Mail has an account on this iPhone. No other mail app counts.
+    @ObservationIgnored var canSendMail: @MainActor () -> Bool = { MFMailComposeViewController.canSendMail() }
 
     typealias Generator = @Sendable (ExportRequest, ExportProgressHandler?) async throws -> ExportResult
     typealias Sender = @Sendable (URL, DataRequest, UUID) async throws -> RequestUploader.Receipt
@@ -58,7 +64,7 @@ final class DataRequestModel {
     func discard() {
         guard !isBusy else { return }
         if let directory { try? FileManager.default.removeItem(at: directory) }
-        directory = nil; result = nil; progress = nil; receipt = nil; sharing = false
+        directory = nil; result = nil; progress = nil; receipt = nil; sharing = false; mailing = false
     }
 
     func close() {
@@ -73,6 +79,20 @@ final class DataRequestModel {
         if completed { discard(); handedOff = true }
     }
     func hideShare() { sharing = false }
+
+    /// Mail holds an attachment in memory, and most mail services refuse one
+    /// this big, so a larger file is for the share sheet.
+    static let largestAttachment: Int64 = 20_000_000
+    /// Whether the file can go into an email to the address the request names.
+    var canEmail: Bool {
+        guard pending?.email != nil, let result else { return false }
+        return result.totalBytes <= Self.largestAttachment && canSendMail()
+    }
+    func showEmail() { mailing = canEmail }
+    func emailFinished(sent: Bool) {
+        mailing = false
+        if sent { discard(); handedOff = true }
+    }
 
     func start(configuration: SyncConfiguration, authorize: @escaping @MainActor (ExportSelection) async -> Void) {
         guard let request = answer, !request.metrics.isEmpty, !isBusy else { return }
@@ -92,7 +112,7 @@ final class DataRequestModel {
                 try request.validate()
                 let requestedRange = try request.bounds()
                 guard (await accessPolicy()).allowsExport(start: requestedRange.start) else {
-                    error = "This asks for more than the last 30 days, which needs PulsHealth Pro."
+                    error = String(localized: "This asks for more than the last 30 days, which needs PulsHealth Pro.")
                     return
                 }
                 await authorize(request.selection())
@@ -108,7 +128,8 @@ final class DataRequestModel {
                 directory = output
                 var export = ExportRequest(selection: request.selection(), configuration: isolated,
                     startDate: range.start, endDate: range.end, format: request.format,
-                    zipped: true, outputDirectory: output)
+                    zipped: request.isZipped, outputDirectory: output)
+                export.csvOptions = request.csvOptions ?? ExportCSVOptions()
                 export.categoryLabels = TypeKnowledge.exportCategoryLabels
                 export.dataRequest = request
                 export.submissionID = submissionID
@@ -127,13 +148,13 @@ final class DataRequestModel {
                     // A partial extraction requires a separate, explicit choice.
                     guard generated.isComplete, generated.notRepresented.isEmpty, generated.warnings.isEmpty else { return }
                     try await send(request, result: generated)
-                } else { sharing = true }
+                } else if canEmail { mailing = true } else { sharing = true }
             } catch is CancellationError {
                 let mayHaveArrived = sending
                 discardAfterFailure()
                 // Stopping needs no message, unless it may have come too late.
-                error = mayHaveArrived ? "Stopped. The file may already have arrived."
-                    : ranOutOfTime ? "This stopped because PulsHealth was in the background. Try again and keep it open." : nil
+                error = mayHaveArrived ? String(localized: "Stopped. The file may already have arrived.")
+                    : ranOutOfTime ? String(localized: "This stopped because PulsHealth was in the background. Try again and keep it open.") : nil
             } catch {
                 self.error = error.localizedDescription
                 if result == nil { discardAfterFailure() }
@@ -154,7 +175,7 @@ final class DataRequestModel {
                 isBusy = false; sending = false; task = nil
             }
             do { try await send(request, result: result) }
-            catch is CancellationError { error = "Stopped. The file may already have arrived." }
+            catch is CancellationError { error = String(localized: "Stopped. The file may already have arrived.") }
             catch { self.error = error.localizedDescription }
         }
     }

@@ -1,3 +1,5 @@
+import PulsHealthSync
+
 /// What each catalog type is, in a sentence or two, as its Explore page says
 /// it under the title. Written for the person whose data it is: what the
 /// number means and where it comes from, never advice or a normal range (the
@@ -6,8 +8,11 @@
 ///
 /// `TypeDescriptionTests` fails when a catalog type has none.
 enum TypeDescriptions {
-    static func text(for identifier: String) -> String? { all[identifier] }
+    static func text(for identifier: String) -> String? {
+        all[identifier].map { HealthTypeText.text(.desc, identifier, english: $0) }
+    }
 
+    /// In English; `text(for:)` is what a screen shows.
     static let all: [String: String] = [
         // Activity
         "HKActivitySummaryTypeIdentifier":

@@ -97,9 +97,9 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
                 if chosen.0 != chosen.1 { return chosen.0 }
                 let workouts = ($0.kind == .workout, $1.kind == .workout)
                 if workouts.0 != workouts.1 { return workouts.0 }
-                return $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending
+                return $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending
             }
-            .map { Item(id: $0.identifier, name: $0.displayName, detail: requested.detail(for: $0.identifier)) }
+            .map { Item(id: $0.identifier, name: $0.localizedName, detail: requested.detail(for: $0.identifier)) }
     }
 
     public func includes(_ identifier: String) -> Bool {
@@ -148,7 +148,9 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
 
     /// "Free sends 5 of these 14", while `fit(to:)` had to choose.
     public var planNotice: String? {
-        suggested.isEmpty ? nil : "Free sends \(suggested.count) of these \(requested.typeIdentifiers.count)"
+        suggested.isEmpty ? nil : String(
+            localized: "Free sends \(suggested.count) of these \(requested.typeIdentifiers.count)", bundle: .module,
+            comment: "Free is the plan without a subscription. Two numbers of data types, such as 5 of these 14.")
     }
 
     /// Whether the routes switch belongs on screen: the link asks for routes,
@@ -185,40 +187,64 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         let excess = typesOverLimit(policy)
         guard excess > 0, let limit = policy.maximumTypes else { return nil }
         guard !policy.typesElsewhere.isEmpty else {
-            return "The Free plan sends up to \(limit) types. Switch off \(excess) to continue."
+            return String(
+                localized: "The Free plan sends up to \(limit) types. Switch off \(excess) to continue.", bundle: .module,
+                comment: "Both numbers count types of health data.")
         }
-        let plan = "The Free plan sends up to \(limit) types across all your servers"
         let new = selection.typeIdentifiers.subtracting(policy.typesElsewhere)
         // Switching off everything is no way to continue.
         guard excess <= new.count, excess < selection.typeIdentifiers.count else {
-            return "\(plan), and your other servers already send \(policy.typesElsewhere.count)."
+            return String(
+                localized: "The Free plan sends up to \(limit) types across all your servers, and your other servers already get \(policy.typesElsewhere.count).",
+                bundle: .module, comment: "Both numbers count types of health data.")
         }
         return new.count == selection.typeIdentifiers.count
-            ? "\(plan). Switch off \(excess) to continue."
-            : "\(plan). Switch off \(excess) that your other servers don’t send."
+            ? String(
+                localized: "The Free plan sends up to \(limit) types across all your servers. Switch off \(excess) to continue.",
+                bundle: .module, comment: "Both numbers count types of health data.")
+            : String(
+                localized: "The Free plan sends up to \(limit) types across all your servers. Switch off \(excess) types that only this server gets.",
+                bundle: .module, comment: "Both numbers count types of health data.")
     }
 
     // MARK: - What it says
 
     /// The server's address is always above it, with `unverified`: a name is
     /// only what the link's author typed.
-    public var title: String { payload.name.map { "Send your data to \($0)?" } ?? "Send your data to this server?" }
+    public var title: String {
+        payload.name.map { String(localized: "Send your data to \($0)?", bundle: .module, comment: "Title. The placeholder is the name of a person or a business.") }
+            ?? String(localized: "Send your data to this server?", bundle: .module, comment: "Title")
+    }
     /// Above Continue, always on screen with it: what tapping it agrees to.
     /// `docs/setup-links.md` quotes it. One sentence: the rest is behind
     /// Privacy details, right below it.
-    public static let agreement = agreement(with: "whoever runs this server")
-    /// The same sentence on every review, whoever asks.
+    public static let agreement = String(
+        localized: "By tapping Continue, you agree to share this with whoever runs this server, who is responsible for your data.",
+        bundle: .module, comment: "Continue is the button below.")
+    /// The same sentence on every review, whoever asks: a person ("who") or,
+    /// with "which", a business. `recipient` is a name.
     public static func agreement(with recipient: String, _ pronoun: String = "who") -> String {
-        "By tapping Continue, you agree to share this with \(recipient), \(pronoun) is responsible for your data."
+        pronoun == "which"
+            ? String(
+                localized: "By tapping Continue, you agree to share this with \(recipient), which is responsible for your data.",
+                bundle: .module, comment: "Continue is the button below. The placeholder is the name of a business.")
+            : String(
+                localized: "By tapping Continue, you agree to share this with \(recipient), who is responsible for your data.",
+                bundle: .module, comment: "Continue is the button below. The placeholder is the name of a person.")
     }
+    /// For a request whose author gave no name.
+    public static let agreementWithUnnamedAuthor = String(
+        localized: "By tapping Continue, you agree to share this with whoever made this request, who is responsible for your data.",
+        bundle: .module, comment: "Continue is the button below.")
     /// Under the server's name, on every link: anyone can make one, and the
     /// page on pulshealth.com that opens them does not make them ours. The
     /// privacy details say what to do about it.
-    public static let unverified = "Not verified"
+    public static var unverified: String { String(localized: "Not verified", bundle: .module, comment: "Below a server’s name: PulsHealth has not checked who runs it") }
 
     /// The one notice that is a warning.
-    public static let unencrypted =
-        "This server uses plain http://, so the connection is not encrypted. Use it only on a network you trust."
+    public static let unencrypted = String(
+        localized: "This server uses plain http://, so the connection is not encrypted. Use it only on a network you trust.",
+        bundle: .module)
 
     /// What continuing would change, or what is unusual about the link. Empty
     /// for a new, encrypted server, the ordinary case.
@@ -226,18 +252,18 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         var notices: [String] = []
         if keepsConnection {
             notices.append(
-                "You already send to this server. Continuing replaces its saved token, "
-                    + "and the data you send becomes what is chosen below.")
+                String(
+                    localized: "You already send to this server. Continuing replaces its saved token, and the data you send becomes what is chosen below.",
+                    bundle: .module))
         } else if isSecondUser {
-            notices.append(
-                "You already send to this server as a different user. \(PairingConfirmation.storedOnce)")
+            notices.append(PairingConfirmation.sameServerOtherUser)
         }
         if isUnencrypted { notices.append(Self.unencrypted) }
         if requested.unavailableCount > 0 {
             notices.append(
-                requested.unavailableCount == 1
-                    ? "One item in this link can’t be sent from this iPhone and is left out."
-                    : "\(requested.unavailableCount) items in this link can’t be sent from this iPhone and are left out.")
+                String(
+                    localized: "\(requested.unavailableCount) items in this link can’t be sent from this iPhone and are left out.",
+                    bundle: .module))
         }
         return notices
     }
@@ -246,21 +272,27 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
     /// what does not. Read by whoever opens the review's privacy details, so
     /// the review itself stays short.
     public var privacyNotes: [String] {
-        sharingNotes + ["To stop, remove this server in Connections. What it already has stays there."]
+        sharingNotes + [
+            String(localized: "To stop, remove this server in Connections. What it already has stays there.", bundle: .module, comment: "Connections is a tab of the app."),
+        ]
     }
 
     /// The notes that are also true of one copy (`OneTimeReview`).
     var sharingNotes: [String] {
-        var notes = ["Your data goes straight from this iPhone to this server. PulsHealth hasn’t checked who runs it, "
-            + "and can’t get back what was sent. Continue only if you know who sent you the link."]
+        var notes = [
+            String(
+                localized: "Your data goes straight from this iPhone to this server. PulsHealth hasn’t checked who runs it, and can’t get back what was sent. Continue only if you know who sent you the link.",
+                bundle: .module),
+        ]
         if !selection.rawTypes.isEmpty {
             notes.append(
-                "Each reading includes the name of the app or device that recorded it, "
-                    + "such as the name you gave your Apple Watch.")
+                String(
+                    localized: "Each reading includes the name of the app or device that recorded it, such as the name you gave your Apple Watch.",
+                    bundle: .module))
         }
         // A database already in use may have been given the profile before.
         if !keepsConnection {
-            notes.append("Your name, email and other PulsHealth profile details are not sent.")
+            notes.append(String(localized: "Your name, email and other PulsHealth profile details are not sent.", bundle: .module))
         }
         return notes
     }
@@ -272,11 +304,17 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         case .ok, .okNoCapabilities:
             return nil
         case .tokenRejected, .userMismatch:
-            return "The server didn’t accept this link. It may have expired or been replaced. Ask whoever sent it for a new one."
+            return String(
+                localized: "The server didn’t accept this link. It may have expired or been replaced. Ask whoever sent it for a new one.",
+                bundle: .module)
         case .unsupportedProtocol:
-            return "This server doesn’t support this version of PulsHealth. Tell whoever sent you the link."
+            return String(
+                localized: "This server doesn’t support this version of PulsHealth. Tell whoever sent you the link.",
+                bundle: .module)
         case .unreachable, .serverError:
-            return "The server can’t be reached right now. Check your connection and try again, or tell whoever sent you the link."
+            return String(
+                localized: "The server can’t be reached right now. Check your connection and try again, or tell whoever sent you the link.",
+                bundle: .module)
         }
     }
 

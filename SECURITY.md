@@ -246,11 +246,18 @@ for judging what is.
   exclusion as the sync state. A summary file that carried an individual
   sample, a value paired with its timestamp, a sample identifier or any
   metadata would be a bug in scope here.
+- **A workout's page loads a map from Apple.** Apple learns the area shown, and
+  the start of the route rounded to 0.01° (about 1 km) for the town's name. The
+  route itself is drawn on the phone. Sending more than that, or loading a map
+  without such a page being opened, would be a bug in scope here.
 - **An ordinary export is a plain file, and it is yours once shared.** The app can
   write the selected health data to CSV, JSON or JSONL without a server
   (`PulsHealthSync/Sources/PulsHealthSync/Export/`). The files are staged in
   the app's temporary directory — never backed up — and deleted at the next
-  launch and once the share sheet is done with them; they carry no token, no
+  launch and once the share sheet is done with them (one workout's file as soon
+  as the sheet closes; files made by a Shortcuts action at the next launch or
+  action an hour or more later, because iOS does not say when the shortcut has
+  them); they carry no token, no
   server URL and no name, e-mail or date of birth — of the app's own
   identifiers only the user ID, the install's random device ID and the phone's
   time zone — though the health data itself names the app or device that
@@ -393,7 +400,9 @@ for judging what is.
 
 Request links are untrusted, self-contained instructions, not signed invitations
 or study consent. The app bounds and validates the payload, supports fixed past
-dates, and shows the full recipient before Continue, which creates the file and sends it. Opening never reads
+dates, and shows the full recipient before Continue, which creates the file and sends it.
+A request can name one plain email address instead. The person sees it, and sends
+the file from Apple's own email page. Opening never reads
 health data. Request generation uses an isolated export engine and fresh user
 and device IDs; source/sample metadata can still identify a person. The manifest
 includes the request. No configured credentials or profile are included.

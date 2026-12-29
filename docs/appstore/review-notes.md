@@ -82,7 +82,7 @@ Connections > + > Your server > Enter details manually: enter Server URL <<<REVI
 
 WITHOUT A SERVER
 
-Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch.
+Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch. A workout's page (Explore > Workouts) shares that workout as a GPX, TCX or ZIP file the same way. That page shows the route on an Apple map (MapKit).
 
 PRO (optional in-app purchase)
 
@@ -95,7 +95,7 @@ HTTP is allowed only for local-network servers (localhost, *.local, unqualified 
 HEALTHKIT (Guideline 5.1.3)
 
 - Read-only. The app never calls a HealthKit write API.
-- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the servers the user sets up, exports the user shares, or one-time request delivery explicitly approved by the user.
+- Health data is not used for advertising, marketing or data mining, and is not sold. It leaves the app as sync to the servers the user sets up, exports the user shares, or one-time request delivery explicitly approved by the user. A workout's page with a route loads an Apple map of that area and looks up the town's name from the start, rounded to about 1 km; no health reading goes with it.
 - Health samples are staged only for requested exports, in temporary storage excluded from backup. Analysis summaries stay on-device and are also backup-excluded.
 
 CAMERA
@@ -108,7 +108,7 @@ Every link opens a review of who receives the data, what and which dates. Nothin
 
 DATA REQUESTS
 
-Settings > Request data. Choose One time, a type, and A file as the destination, then Create Link. Opening the link shows a review; Create File makes a ZIP to share. Sync to the PulsHealth server needs an account.
+Settings > Request data. Choose One time and a type, then Create Link. The destination starts at They choose. Opening the link shows a review; Create File makes a ZIP to share. With Your email as the destination, it opens an email to that address in Apple's Mail sheet, or the share sheet if Mail is not set up. Sync to the PulsHealth server needs an account.
 
 INVITATIONS
 
@@ -155,8 +155,9 @@ from the Connections tab, and links to pulshealth.com/#ways in Safari. The Conne
 of an install with no database explains syncing and offers the two choices
 (each opens the Database screen) instead of looking broken. The App Store description says the same.
 
-What such an install does *not* do is anything in the background: exports run
-only when the user taps Export, in the foreground.
+What such an install does *not* do is anything in the background on its own:
+exports run when the user taps Export, or when a shortcut the user made runs one
+of the app's Shortcuts actions.
 
 ### "Why an account, and how is it deleted?"
 
@@ -223,7 +224,9 @@ its page first. The reviewer needs no account and no approval to join.
 
 Into the app's temporary directory (never backed up), then to the iOS share
 sheet. The app deletes its copy when the share sheet reports completion, on
-New Export, when another export starts, and at every launch. The files hold
+New Export, when another export starts, and at every launch. Files made by a
+Shortcuts action go to the shortcut's next step; the app deletes its copy at the
+next launch or action an hour or more later. The files hold
 the selected health data plus a manifest with the user ID, the app's random
 device ID, the time zone and row counts — no token, no database URL, and none of
 the name/e-mail/date-of-birth fields from Settings → Profile. The share sheet's
@@ -294,9 +297,9 @@ and are not sent to the developer. This flow does not appear in TestFlight.
 
 ### Data Requests (next release)
 
-Settings > Request data, on One time with A file as the destination, builds a
+Settings > Request data, on One time with They choose as the destination, builds a
 self-contained link and QR code without a HealthKit read. Choose data types, past
-dates and CSV, JSON or JSONL. Leave Sent to at They choose to test without a receiver. Open the link, review the request,
+dates and CSV, JSON or JSONL. No receiver is needed. Open the link, review the request,
 switch off anything, then tap Create File. Requests that name a compatible HTTPS
 server create and send the file in one explicit action, Continue. A file with
 something missing requires Send What's There; an unconfirmed receipt allows Try

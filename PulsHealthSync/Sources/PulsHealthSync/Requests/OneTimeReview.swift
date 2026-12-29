@@ -65,7 +65,9 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
 
     /// As on a setup link, a name is only what the link's author typed.
     public var title: String {
-        link.payload.name.map { "Send a copy of your data to \($0)?" } ?? "Send a copy of your data to this server?"
+        link.payload.name.map {
+            String(localized: "Send a copy of your data to \($0)?", bundle: .module, comment: "Title. The placeholder is the name of a person or a business.")
+        } ?? String(localized: "Send a copy of your data to this server?", bundle: .module, comment: "Title")
     }
     public static let agreement = SetupLinkReview.agreement
 
@@ -73,8 +75,9 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
         var notices = request.notices
         if let lastSent {
             notices.append(
-                "You sent this server a copy on \(lastSent.formatted(date: .abbreviated, time: .omitted)). "
-                    + "Continuing sends another.")
+                String(
+                    localized: "You sent this server a copy on \(lastSent.shown(date: .abbreviated, time: .omitted)). Continuing sends another.",
+                    bundle: .module, comment: "The placeholder is a date."))
         }
         return notices
     }
@@ -82,16 +85,20 @@ public struct OneTimeReview: Sendable, Equatable, Identifiable {
     /// For the review's privacy details, not the review itself.
     public var privacyNotes: [String] {
         request.sharingNotes + [
-            "Your own sync and exports don’t change.",
-            "What you send stays on that server. Ask whoever sent you the link if you want it deleted.",
-            "PulsHealth keeps a note of the server, dates and types in Connection history, on this iPhone only.",
+            String(
+                localized: "Your own sync and exports don’t change.", bundle: .module),
+            String(
+                localized: "What you send stays on that server. Ask whoever sent you the link if you want it deleted.", bundle: .module),
+            String(
+                localized: "PulsHealth keeps a note of the server, dates and types in Connection history, on this iPhone only.", bundle: .module,
+                comment: "Connection history is a screen of the app."),
         ]
     }
 
     /// Why the dates keep it from continuing. A copy the plan merely shortens
     /// needs no sentence: the dates and the plan are on screen.
     public func datesProblem(_ policy: SyncAccessPolicy) -> String? {
-        guard requestedDates != nil else { return "These days aren’t over yet." }
-        return dates(policy) == nil ? "The Free plan can’t send dates this old." : nil
+        guard requestedDates != nil else { return String(localized: "These days aren’t over yet.", bundle: .module, comment: "The dates that are to be sent") }
+        return dates(policy) == nil ? String(localized: "The Free plan can’t send dates this old.", bundle: .module) : nil
     }
 }

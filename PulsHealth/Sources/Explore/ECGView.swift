@@ -8,24 +8,27 @@ struct ECGSection: View {
 
     var body: some View {
         RecentReadings(
-            title: "Recent recordings", subtitle: "Results from Apple’s ECG app",
+            title: String(localized: "Recent recordings", comment: "Card title: ECG recordings"),
+            subtitle: String(localized: "Results from Apple’s ECG app"),
             rows: recordings.reversed().map { recording in
                 RecentReadings.Row(
                     id: recording.id, title: Self.result(recording.classification), detail: recording.date.readingLabel,
-                    value: recording.averageHeartRate.map { "\(formatValue($0.rounded())) bpm" })
+                    value: recording.averageHeartRate.map {
+                        String(localized: "\(formatValue($0.rounded())) bpm", comment: "Heart rate: beats per minute, short")
+                    })
             })
     }
 
     static func result(_ classification: String) -> String {
         switch classification {
-        case "sinusRhythm": "Sinus Rhythm"
-        case "atrialFibrillation": "Atrial Fibrillation"
-        case "inconclusiveLowHeartRate": "Inconclusive: Low Heart Rate"
-        case "inconclusiveHighHeartRate": "Inconclusive: High Heart Rate"
-        case "inconclusivePoorReading": "Inconclusive: Poor Recording"
-        case "inconclusiveOther": "Inconclusive"
-        case "notSet": "No Result"
-        default: TypeKnowledge.humanize(classification)
+        case "sinusRhythm": String(localized: "Sinus Rhythm", comment: "ECG result, in the words of Apple's ECG app")
+        case "atrialFibrillation": String(localized: "Atrial Fibrillation", comment: "ECG result, in the words of Apple's ECG app")
+        case "inconclusiveLowHeartRate": String(localized: "Inconclusive: Low Heart Rate", comment: "ECG result, in the words of Apple's ECG app")
+        case "inconclusiveHighHeartRate": String(localized: "Inconclusive: High Heart Rate", comment: "ECG result, in the words of Apple's ECG app")
+        case "inconclusivePoorReading": String(localized: "Inconclusive: Poor Recording", comment: "ECG result, in the words of Apple's ECG app")
+        case "inconclusiveOther": String(localized: "Inconclusive", comment: "ECG result, in the words of Apple's ECG app")
+        case "notSet": String(localized: "No Result", comment: "ECG result: none was given")
+        default: TypeKnowledge.valueName(classification)
         }
     }
 }

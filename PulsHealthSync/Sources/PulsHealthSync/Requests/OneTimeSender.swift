@@ -141,11 +141,13 @@ public actor OneTimeSender {
         var issues = alignmentIssues + ExportPlan.failures(
             config: config, outcome: await HealthExporter.outcome(of: engine, config: config), events: events)
         for (type, count) in await engine.unmappableSampleCounts.sorted(by: { $0.key < $1.key }) {
-            issues.append(ExportIssue(type: type, message: "\(count) readings could not be converted"))
+            issues.append(ExportIssue(
+                type: type, LocalizedStringResource("\(count) readings could not be converted", bundle: .package)))
         }
         if readable == nil {
-            issues.append(ExportIssue(
-                message: "iOS could not say how much Health history PulsHealth may read, so this copy may start later than the dates above"))
+            issues.append(ExportIssue(LocalizedStringResource(
+                "iOS could not say how much Health history PulsHealth may read, so this copy may start later than the dates above",
+                bundle: .package)))
         }
         return Result(
             counts: await transport.counts, issues: issues,

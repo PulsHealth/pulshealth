@@ -22,7 +22,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -56,7 +56,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -147,7 +147,7 @@
   "HKCategoryTypeIdentifierAudioExposureEvent": {
     "category_values": [
       {
-        "description": "Named exposure notification; numeric code is not a level or severity score.",
+        "description": "The kind of notification. It does not say how severe it was.",
         "name": "loudEnvironment",
         "value": 1
       }
@@ -181,7 +181,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -215,7 +215,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -351,7 +351,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -463,7 +463,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -531,7 +531,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -565,7 +565,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -633,7 +633,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -667,7 +667,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -715,7 +715,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -729,7 +729,7 @@
   "HKCategoryTypeIdentifierHeadphoneAudioExposureEvent": {
     "category_values": [
       {
-        "description": "Named exposure notification; numeric code is not a level or severity score.",
+        "description": "The kind of notification. It does not say how severe it was.",
         "name": "sevenDayLimit",
         "value": 1
       }
@@ -763,7 +763,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -811,7 +811,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -943,7 +943,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -991,7 +991,7 @@
   "HKCategoryTypeIdentifierMindfulSession": {
     "category_values": [
       {
-        "description": "Code 0 is notApplicable. Recorded duration is derived from start and end timestamps; the code does not measure engagement.",
+        "description": "Shows how long the session lasted, not how focused you were.",
         "name": "notApplicable",
         "value": 0
       }
@@ -1044,7 +1044,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -1078,7 +1078,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -1097,7 +1097,7 @@
         "value": 1
       },
       {
-        "description": "An LH surge was recorded; deprecated positive is an alias for this value.",
+        "description": "An LH surge was recorded.",
         "name": "luteinizingHormoneSurge",
         "value": 2
       },
@@ -1141,7 +1141,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }
@@ -1555,7 +1555,7 @@
         "value": 3
       },
       {
-        "description": "Subjectively severe symptom severity.",
+        "description": "It felt severe.",
         "name": "severe",
         "value": 4
       }

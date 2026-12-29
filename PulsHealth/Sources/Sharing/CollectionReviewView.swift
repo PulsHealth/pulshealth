@@ -5,50 +5,93 @@ import PulsHealthSync
 // unlike a link's, the wording says that PulsHealth stores it.
 extension CollectionRequest {
     var isOnce: Bool { mode == "once" }
-    /// Who asks, inside a sentence.
-    var asker: String { DataRequest.given(organizer) ?? "whoever made this request" }
+    /// Who asks, if they said.
+    private var asker: String? { DataRequest.given(organizer) }
+
+    /// `title` on screen. The one the app writes for a request without its own
+    /// is stored in English, for whatever phone opens it.
+    var shownTitle: String {
+        guard title == DataRequest.title(from: organizer), title != organizer else { return title }
+        return asker.map { String(localized: "Request from \($0)", comment: "%@ is a person or a group") }
+            ?? String(localized: "Request for health data", comment: "Title of a request whose author gave no name")
+    }
 
     var question: String {
         switch kind {
-        case "study": "Share your data with this study?"
-        case "group": "Share your data with this group?"
-        default: isOnce ? "Share a copy of your data?" : "Share your data?"
+        case "study": String(localized: "Share your data with this study?")
+        case "group": String(localized: "Share your data with this group?")
+        default: isOnce ? String(localized: "Share a copy of your data?") : String(localized: "Share your data?")
         }
     }
 
     var agreement: String {
-        SetupLinkReview.agreement(
-            with: asker, DataRequest.given(organizer) == nil || kind == "general" ? "who" : "which")
+        guard let asker else {
+            return String(localized: "By tapping Continue, you agree to share this with whoever made this request, who is responsible for your data.")
+        }
+        return kind == "general"
+            ? String(
+                localized: "By tapping Continue, you agree to share this with \(asker), who is responsible for your data.",
+                comment: "%@ is a person")
+            : String(
+                localized: "By tapping Continue, you agree to share this with \(asker), which is responsible for your data.",
+                comment: "%@ is a group or an organization")
     }
 
     var privacyNotes: [String] {
         var notes = [
             DataRequest.authorNote(name: organizer, contact: contact),
-            "PulsHealth stores what you send, and \(asker) can download it."
-                + (isOnce ? "" : " You can stop at any time."),
-            "They see a code for you. Your name, email and the names of your apps and devices are not sent to them.",
-            (hasOpenRetention
-                ? "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account."
-                : "PulsHealth keeps each reading for \(retentionDays) days after it arrives.")
-                + " Copies they download are theirs to keep or delete.",
+            storageNote,
+            String(localized: "They see a code for you. Your name, email and the names of your apps and devices are not sent to them."),
+            hasOpenRetention
+                ? String(localized: "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account. They decide whether to keep or delete the copies they download.")
+                : String(localized: "PulsHealth keeps each reading for \(retentionDays) days after it arrives. They decide whether to keep or delete the copies they download."),
         ]
         if metrics.contains(where: { $0.function != "raw" }) {
             notes.append(
                 metrics.allSatisfy { $0.interval == nil }
-                    ? "Daily numbers cover finished days only."
-                    : "Aggregates cover finished hours, days, weeks or months only.")
+                    ? String(localized: "Daily numbers cover finished days only.")
+                    : String(localized: "Aggregates cover finished hours, days, weeks or months only."))
         }
         return notes
     }
 
-    /// Before withdrawing, which stops what is sent but deletes nothing.
+    private var storageNote: String {
+        switch (asker, isOnce) {
+        case (let asker?, true):
+            String(localized: "PulsHealth stores what you send, and \(asker) can download it.", comment: "%@ is a person or a group")
+        case (let asker?, false):
+            String(
+                localized: "PulsHealth stores what you send, and \(asker) can download it. You can stop at any time.",
+                comment: "%@ is a person or a group")
+        case (nil, true):
+            String(localized: "PulsHealth stores what you send, and whoever made this request can download it.")
+        case (nil, false):
+            String(localized: "PulsHealth stores what you send, and whoever made this request can download it. You can stop at any time.")
+        }
+    }
+
+    /// Before removing a connection, which stops what is sent but deletes nothing.
     var withdrawalNote: String {
-        "Nothing more is sent. "
-            + (hasOpenRetention
-                ? "What you already sent stays with PulsHealth until you request its deletion."
-                : "PulsHealth deletes each reading \(retentionDays) days after it arrived.")
-            + (DataRequest.given(contact) == nil
-                ? " Copies they downloaded are theirs to keep or delete." : " Ask \(asker) about copies they downloaded.")
+        let kept = hasOpenRetention
+            ? String(localized: "Nothing more is sent. What you already sent stays with PulsHealth until you request its deletion.")
+            : String(localized: "Nothing more is sent. PulsHealth deletes each reading \(retentionDays) days after it arrived.")
+        let copies = if DataRequest.given(contact) == nil {
+            String(localized: "They decide whether to keep or delete the copies they downloaded.")
+        } else if let asker {
+            String(localized: "Ask \(asker) about copies they downloaded.", comment: "%@ is a person or a group")
+        } else {
+            String(localized: "Ask whoever made this request about copies they downloaded.")
+        }
+        return sentences(kept, copies)
+    }
+}
+
+extension CollectionEnrollment {
+    /// Before removing the connection, which also stops the sharing.
+    var removalNote: String {
+        if ["stopped", "complete"].contains(status) { return String(localized: "Copies that were sent stay where they are.") }
+        if deletionStatus == "requested" { return String(localized: "Nothing more is sent. Your request to delete what you sent stays open.") }
+        return request.withdrawalNote
     }
 }
 
@@ -57,18 +100,25 @@ struct CollectionTermsRows: View {
     let request: CollectionRequest
 
     var body: some View {
-        LabeledContent("How often", value: request.isOnce ? "Once" : "Keeps sending")
+        LabeledContent("How often", value: request.isOnce
+            ? String(localized: "Once", comment: "How often data is sent")
+            : String(localized: "Keeps sending", comment: "How often data is sent: on and on, until someone stops it"))
         LabeledContent("Dates", value: dates)
         LabeledContent(
-            "Kept for", value: request.hasOpenRetention ? "Not specified, by PulsHealth" : "\(request.retentionDays) days, by PulsHealth")
+            "Kept for", value: request.hasOpenRetention
+                ? String(localized: "Not specified, on PulsHealth", comment: "After “Kept for”: for how long, and where")
+                : String(localized: "\(request.retentionDays) days, on PulsHealth", comment: "After “Kept for”: for how long, and where"))
     }
 
     private var dates: String {
         if let period = request.period {
             return period.text()
         }
-        return request.isOnce ? "Last \(request.historyDays) days"
-            : "Last \(request.historyDays) days, and the next \(request.durationDays)"
+        return request.isOnce
+            ? String(localized: "Last \(request.historyDays) days", comment: "The days whose data is shared, up to today")
+            : String(
+                localized: "Last \(request.historyDays) days, and the next \(request.durationDays)",
+                comment: "The days whose data is shared. Both are numbers of days.")
     }
 }
 
@@ -94,7 +144,7 @@ struct CollectionReviewView: View {
         List {
             if let request {
                 LinkHeader(
-                    server: request.organizer, title: request.question, symbol: "person.2.fill",
+                    server: DataRequest.shownName(request.organizer), title: request.question, symbol: "person.2.fill",
                     purpose: DataRequest.given(request.purpose))
                 RequestedDataSection(
                     items: request.metrics.map {
@@ -110,7 +160,7 @@ struct CollectionReviewView: View {
                     }
                     CollectionTermsRows(request: request)
                     if let days = policy.historyDays, !request.allowsHistory(policy) {
-                        LabeledContent("Your plan", value: "Free, last \(days) days")
+                        LabeledContent("Your plan", value: String(localized: "Free, last \(days) days", comment: "The Free plan, and how far back its data goes"))
                         NavigationLink("See PulsHealth Pro") { ProView(context: .dataRequestHistory) }
                     }
                 }
@@ -170,7 +220,7 @@ struct CollectionReviewView: View {
         } else {
             LinkContinueBar(
                 problem: problem, agreement: nil, isBusy: false, canContinue: true, identifier: "collection.signIn",
-                title: "Sign In to Continue", showDetails: { showsPrivacyDetails = true }
+                title: String(localized: "Sign In to Continue"), showDetails: { showsPrivacyDetails = true }
             ) { signsIn = true }
         }
     }
@@ -181,7 +231,7 @@ struct CollectionReviewView: View {
             if let preview { loaded = preview }
             else { loaded = try await model.sharing.discover(invitation).first }
             guard let loaded else {
-                throw CollectionError("This invitation has expired or was closed. Ask for a new link.")
+                throw CollectionError(String(localized: "This invitation has expired or was closed. Ask for a new link."))
             }
             // Coming back from signing in runs this again; keep what was chosen.
             if request == nil { selected = Set(loaded.metrics.filter(\.required).map(\.id)) }

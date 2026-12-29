@@ -25,8 +25,8 @@ struct ActivityView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Activity", selection: $segment) {
-                    Text("Log").tag(Segment.log)
-                    Text("Background").tag(Segment.background)
+                    Text("Log", comment: "Noun: the list of what the app did. One of two short segments").tag(Segment.log)
+                    Text("Background", comment: "Work the app does while it is not open. One of two short segments").tag(Segment.background)
                 }
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 240)

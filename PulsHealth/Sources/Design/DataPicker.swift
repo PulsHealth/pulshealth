@@ -67,34 +67,41 @@ struct DataPicker<Trailing: View, Extras: View, Choices: View>: View {
             } label: {
                 HStack(spacing: 12) {
                     TypeIcon(group)
-                    Text(group.rawValue).fontWeight(.semibold)
+                    Text(group.localizedName).fontWeight(.semibold)
                     Spacer(minLength: 0)
                     if chosen > 0 {
-                        Text("\(chosen) of \(members.count)")
+                        Text("\(chosen) of \(members.count)", comment: "How many of a category's types are chosen")
                             .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                     }
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .rotationEffect(.degrees(isOpen ? 90 : 0))
-                        .accessibilityHidden(true)
+                    DisclosureChevron(isOpen: isOpen)
                 }
                 .padding(.vertical, 2)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             // The name stays the label, so the count changing never renames the row.
-            .accessibilityLabel(group.rawValue)
-            .accessibilityValue(
-                (chosen > 0 ? "\(chosen) of \(members.count) chosen, " : "") + (isOpen ? "Expanded" : "Collapsed"))
+            .accessibilityLabel(group.localizedName)
+            .accessibilityValue(state(isOpen: isOpen, chosen: chosen, of: members.count))
             if isOpen {
                 ForEach(members) { rows($0, showsCategory: false) }
                 Button(chosen == members.count ? "Choose None" : "Choose All") {
                     choose(members.map(\.identifier), chosen != members.count)
                 }
-                .accessibilityLabel("\(chosen == members.count ? "Choose None" : "Choose All") of \(group.rawValue)")
+                .accessibilityLabel(
+                    chosen == members.count
+                        ? "Choose None of \(group.localizedName)" : "Choose All of \(group.localizedName)")
             }
         }
+    }
+
+    /// "3 of 12 chosen, Expanded", for VoiceOver.
+    private func state(isOpen: Bool, chosen: Int, of count: Int) -> String {
+        let disclosure = isOpen
+            ? String(localized: "Expanded", comment: "A list section that is open")
+            : String(localized: "Collapsed", comment: "A list section that is closed")
+        guard chosen > 0 else { return disclosure }
+        return [String(localized: "\(chosen) of \(count) chosen", comment: "How many of a category's types are chosen"), disclosure]
+            .joinedByCommas
     }
 
     @ViewBuilder private func rows(_ type: HealthTypeDescriptor, showsCategory: Bool) -> some View {
@@ -105,7 +112,7 @@ struct DataPicker<Trailing: View, Extras: View, Choices: View>: View {
     private func row(_ type: HealthTypeDescriptor, showsCategory: Bool) -> some View {
         let chosen = isChosen(type.identifier)
         let locked = !chosen && isLocked(type.identifier)
-        let detail = chosen ? summary(type.identifier) : (showsCategory ? type.group.rawValue : nil)
+        let detail = chosen ? summary(type.identifier) : (showsCategory ? type.group.localizedName : nil)
         return HStack(spacing: 8) {
             Button {
                 if locked { unlock() } else { choose([type.identifier], !chosen) }
@@ -117,7 +124,7 @@ struct DataPicker<Trailing: View, Extras: View, Choices: View>: View {
                         .accessibilityHidden(true)
                     TypeIcon(type, size: .small)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(type.displayName).foregroundStyle(Color.primary)
+                        Text(type.localizedName).foregroundStyle(Color.primary)
                         if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2) }
                     }
                     Spacer(minLength: 0)
@@ -126,7 +133,10 @@ struct DataPicker<Trailing: View, Extras: View, Choices: View>: View {
                 .opacity(locked ? 0.4 : 1)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(locked ? "\(type.displayName), locked" : type.displayName)
+            .accessibilityLabel(
+                locked
+                    ? String(localized: "\(type.localizedName), locked", comment: "A type of data that needs PulsHealth Pro")
+                    : type.localizedName)
             .accessibilityValue(detail ?? "")
             .accessibilityAddTraits(chosen ? .isSelected : [])
             if chosen { trailing(type) }
@@ -161,7 +171,7 @@ struct RawSamplesPicker: View {
 
     var body: some View {
         DataPicker(
-            title: "Raw Samples",
+            title: String(localized: "Raw Samples"),
             types: types,
             isChosen: { model.rawTypes(scope).contains($0) },
             choose: choose,
@@ -226,7 +236,7 @@ private struct AggregatesList: View {
     var body: some View {
         let list = model.aggregateList(scope)
         DataPicker(
-            title: "Aggregates",
+            title: String(localized: "Aggregates"),
             types: AggregateList.measurementTypes,
             isChosen: { list.contains(type: $0) },
             choose: choose,
@@ -237,7 +247,7 @@ private struct AggregatesList: View {
                 Menu { amounts(type.identifier) } label: { PickerRowSymbol(name: "chevron.up.chevron.down") }
                     .menuActionDismissBehavior(.disabled)
                     .buttonStyle(.borderless)
-                    .accessibilityLabel("\(type.displayName) aggregates")
+                    .accessibilityLabel("\(type.localizedName) aggregates")
             },
             extras: { _ in EmptyView() },
             choices: {
@@ -324,7 +334,7 @@ private struct WorkoutExtraRows: View {
         Toggle(isOn: $model.config.includeWorkoutEnhancedData) {
             HStack(spacing: 6) {
                 Text("Heart rate, speed and laps").layoutPriority(1)
-                EnhancedWorkoutInfoButton(note: "Applies to workouts synced from now on.", includesAge: true)
+                EnhancedWorkoutInfoButton(note: String(localized: "Applies to workouts synced from now on."), includesAge: true)
             }
         }
     }
@@ -336,10 +346,7 @@ private struct RequestedWorkoutExtraRows: View {
 
     var body: some View {
         @Bindable var sharing = model.sharing
-        // A file has each workout without these.
-        if model.requestDestination != .file {
-            Toggle("Route", isOn: $sharing.requestDraft.includesRoutes)
-            Toggle("Heart rate, speed and laps", isOn: $sharing.requestDraft.includesEnhancedWorkouts)
-        }
+        Toggle("Route", isOn: $sharing.requestDraft.includesRoutes)
+        Toggle("Heart rate, speed and laps", isOn: $sharing.requestDraft.includesEnhancedWorkouts)
     }
 }

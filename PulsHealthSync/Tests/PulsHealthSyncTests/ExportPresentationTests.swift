@@ -53,7 +53,7 @@ import Testing
         // 90 days back from 1 December crosses the November fall-back in Los
         // Angeles; the start is still a local midnight (PDT, UTC−7).
         let now = date("2026-12-01T20:00:00Z")
-        let start = ExportRange.last90Days.startDate(now: now, calendar: calendar("America/Los_Angeles"))
+        let start = ExportRange.startDate(days: 90, now: now, calendar: calendar("America/Los_Angeles"))
         #expect(start == date("2026-09-02T07:00:00Z"))
     }
 
@@ -150,14 +150,14 @@ import Testing
         let copy = try #require(ExportFailureCopy(error: HealthExportError.noData))
         #expect(copy.suggestion == .healthAccess)
         // The innocent reading, and the one HealthKit will never confirm.
-        #expect(copy.message.contains("longer range"))
+        #expect(copy.message.contains("Try a longer time"))
         #expect(copy.message.contains("Settings → Privacy & Security → Health"))
     }
 
     @Test func nothingSelectedPointsAtDataTypes() throws {
         let copy = try #require(ExportFailureCopy(error: HealthExportError.nothingSelected))
         #expect(copy.suggestion == .dataTypes)
-        #expect(copy.message.contains("Data Types on the Export tab"))
+        #expect(copy.message.contains("under Data on the Export tab"))
         #expect(!copy.message.contains("Data Types tab"))
     }
 

@@ -26,7 +26,7 @@ struct TypePageView: View {
         if let descriptor {
             content(descriptor)
         } else {
-            EmptyState(title: "Unknown type", symbol: "questionmark.circle", message: identifier)
+            EmptyState(title: String(localized: "Unknown type"), symbol: "questionmark.circle", message: identifier)
         }
     }
 
@@ -41,6 +41,9 @@ struct TypePageView: View {
             }
             if showsValues(profile: profile, facts: facts) {
                 liveSections(descriptor, color: color)
+            } else if descriptor.kind == .workout, facts?.latestStart != nil {
+                // None in the past year, which is all the cards above cover.
+                Section { NavigationLink("Show All Workouts") { AllWorkoutsView() } }
             }
             if showsValues(profile: profile, facts: facts), descriptor.kind == .quantity,
                !BloodPressureSection.covers(identifier),
@@ -82,7 +85,7 @@ struct TypePageView: View {
                 }
             }
         }
-        .navigationTitle(descriptor.pageTitle)
+        .wrappingTitle(descriptor.pageTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { actions(descriptor) } }
         .sheet(isPresented: $showsExportChoices) {
@@ -120,23 +123,23 @@ struct TypePageView: View {
     @ViewBuilder
     private func liveSections(_ descriptor: HealthTypeDescriptor, color: Color) -> some View {
         if identifier == "HKCategoryTypeIdentifierSleepAnalysis" {
-            LiveReadings(title: "Each night", fixture: { DebugReadings.nights }) {
+            LiveReadings(title: String(localized: "Each night", comment: "Title of a chart of sleep"), fixture: { DebugReadings.nights }) {
                 try await $0.sleepNights(from: $1)
             } content: { SleepNightsSection(nights: $0) }
         } else if descriptor.kind == .workout {
-            LiveReadings(title: "Time per week", fixture: { DebugReadings.workoutReadings }) {
+            LiveReadings(title: String(localized: "Time per week", comment: "Title of a chart of workouts"), fixture: { DebugReadings.workoutReadings }) {
                 try await $0.workoutReadings(from: $1)
             } content: { WorkoutsSections(workouts: $0, color: color) }
         } else if descriptor.kind == .stateOfMind {
-            LiveReadings(title: "How pleasant each entry was", fixture: { DebugReadings.moods }) {
+            LiveReadings(title: String(localized: "How pleasant each entry was", comment: "Title of a chart of moods the person logged"), fixture: { DebugReadings.moods }) {
                 try await $0.moodReadings(from: $1)
             } content: { MoodSections(moods: $0, color: color) }
         } else if descriptor.kind == .ecg {
-            LiveReadings(title: "Recent recordings", fixture: { DebugReadings.ecgs }) {
+            LiveReadings(title: String(localized: "Recent recordings", comment: "Title of a list of ECGs"), fixture: { DebugReadings.ecgs }) {
                 try await $0.ecgReadings(from: $1)
             } content: { ECGSection(recordings: $0) }
         } else if BloodPressureSection.covers(identifier) {
-            LiveReadings(title: "Blood pressure", fixture: { DebugReadings.bloodPressure }) {
+            LiveReadings(title: String(localized: "Blood pressure"), fixture: { DebugReadings.bloodPressure }) {
                 try await $0.bloodPressureReadings(from: $1)
             } content: { BloodPressureSection(readings: $0, color: color) }
         }
@@ -173,11 +176,11 @@ struct TypePageView: View {
         return Section {
             VStack(alignment: .leading, spacing: 16) {
                 LazyVGrid(columns: gridColumns, spacing: 16) {
-                    StatTile(label: "Latest", value: last?.relativeString ?? "None")
-                    StatTile(label: "Since", value: first?.formatted(.dateTime.month(.abbreviated).year()) ?? "None")
-                    StatTile(label: "Readings", value: profile.sampleCount.compactString)
+                    StatTile(label: String(localized: "Latest", comment: "Label over how long ago the newest reading was"), value: last?.relativeString ?? String(localized: "None", comment: "In place of a date or a value there is none of"))
+                    StatTile(label: String(localized: "Since", comment: "Label over the month of the first reading"), value: first?.shown(.dateTime.month(.abbreviated).year()) ?? String(localized: "None", comment: "In place of a date or a value there is none of"))
+                    StatTile(label: String(localized: "Readings", comment: "Label over a number"), value: profile.sampleCount.compactString)
                     StatTile(
-                        label: "Days with data",
+                        label: String(localized: "Days with data", comment: "Label over a number"),
                         value: (profile.coverage?.daysWithSamples ?? profile.dailyCounts.count).compactString)
                 }
                 summaryNotes(descriptor, profile: profile)
@@ -186,10 +189,10 @@ struct TypePageView: View {
                     if model.explore.isStale(identifier) {
                         StatusDot(
                             text: model.explore.readableHistoryChanged(identifier)
-                                ? "Health access changed" : "New data in Health",
+                                ? String(localized: "Health access changed") : String(localized: "New data in Health"),
                             color: .orange)
                     } else {
-                        Text(profileScope(profile)?.capitalizedFirst ?? "All history")
+                        Text(profileScope(profile))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -217,17 +220,23 @@ struct TypePageView: View {
             note(error, color: .orange)
         }
         if !profile.isComplete {
-            note("The scan stopped early, so these numbers are too low. \(profile.failureReason ?? "")", color: .orange)
+            note(
+                String(localized: "The scan stopped early, so these numbers are too low.") + " " + (profile.failureReason ?? ""),
+                color: .orange)
         } else if let reason = profile.failureReason {
             note(reason)
         }
         if let since = profile.readableSince {
             // iOS 27 limited history access: the scan started here, not at
             // the lookback, and every number covers only this part.
-            HealthAccessNote(since: since, typeName: descriptor.displayName)
+            HealthAccessNote(since: since, typeName: descriptor.localizedName)
         }
         if profile.unmappableCount > 0 {
-            note("\(profile.unmappableCount.formatted()) readings are not in \(descriptor.plainUnit ?? profile.unitString ?? "this unit")")
+            if let unit = descriptor.plainUnit ?? profile.unitString {
+                note(String(localized: "\(profile.unmappableCount) readings are not in \(unit)", comment: "A number, then a unit such as kg"))
+            } else {
+                note(String(localized: "\(profile.unmappableCount) readings are not in this unit"))
+            }
         }
     }
 
@@ -241,7 +250,7 @@ struct TypePageView: View {
     private func progressSection(_ descriptor: HealthTypeDescriptor, progress: ProfileProgress) -> some View {
         Section {
             ProgressBanner(
-                title: "Analyzing \(descriptor.displayName)",
+                title: String(localized: "Analyzing \(descriptor.localizedName)", comment: "Progress; the name of a type of health data"),
                 subtitle: progressText(progress),
                 fraction: model.explore.fraction(for: identifier),
                 onCancel: { model.explore.cancel(identifier) })
@@ -266,9 +275,9 @@ struct TypePageView: View {
             // Missing quick facts can mean permission has not been requested,
             // so only an analysis that failed reports an empty result.
             CardSection(
-                facts == nil ? "Not analyzed" : "No data",
+                facts == nil ? String(localized: "Not analyzed") : String(localized: "No data"),
                 subtitle: facts == nil ? nil
-                    : "Apple Health holds no \(descriptor.displayName) data, or read access was declined. iOS does not tell apps which."
+                    : String(localized: "Apple Health holds no \(descriptor.localizedName) data, or read access was declined. iOS does not tell apps which.", comment: "The name of a type of health data")
             ) {
                 note(error, color: .orange)
                 analyzeButton()
@@ -287,10 +296,10 @@ struct TypePageView: View {
     private func emptyCard(
         _ descriptor: HealthTypeDescriptor, profile: TypeProfile, facts: TypeQuickFacts?
     ) -> some View {
-        CardSection(facts?.latestStart == nil ? "No data" : "Nothing in the past year") {
+        CardSection(facts?.latestStart == nil ? String(localized: "No data") : String(localized: "Nothing in the past year")) {
             if facts?.latestStart == nil {
-                DetailsButton(label: "Why there is no data") {
-                    Text("Apple Health has no \(descriptor.displayName) data, or PulsHealth may not read it. iOS does not tell apps which.")
+                DetailsButton(label: String(localized: "Why there is no data")) {
+                    Text("Apple Health has no \(descriptor.localizedName) data, or PulsHealth may not read it. iOS does not tell apps which.")
                     Text("To check, open Settings → Privacy & Security → Health → PulsHealth.")
                 }
             }
@@ -301,7 +310,7 @@ struct TypePageView: View {
                     factTiles(first: first, last: last)
                 }
                 summaryNotes(descriptor, profile: profile)
-                analyzeButton("Check Again")
+                analyzeButton(String(localized: "Check Again", comment: "Button"))
             }
             .padding(.top, 6)
         }
@@ -309,12 +318,12 @@ struct TypePageView: View {
 
     private func factTiles(first: Date, last: Date) -> some View {
         LazyVGrid(columns: gridColumns, spacing: 16) {
-            StatTile(label: "Latest", value: last.relativeString)
-            StatTile(label: "Since", value: first.formatted(.dateTime.month(.abbreviated).year()))
+            StatTile(label: String(localized: "Latest", comment: "Label over how long ago the newest reading was"), value: last.relativeString)
+            StatTile(label: String(localized: "Since", comment: "Label over the month of the first reading"), value: first.shown(.dateTime.month(.abbreviated).year()))
         }
     }
 
-    private func analyzeButton(_ title: String = "Analyze") -> some View {
+    private func analyzeButton(_ title: String = String(localized: "Analyze", comment: "Button")) -> some View {
         Button { model.explore.analyze(identifier, force: true) } label: {
             Text(title).fontWeight(.semibold).frame(maxWidth: .infinity)
         }
@@ -324,14 +333,16 @@ struct TypePageView: View {
 
     private func progressText(_ progress: ProfileProgress) -> String {
         switch progress.phase {
-        case .probing: return "Starting"
+        case .probing: return String(localized: "Starting", comment: "Progress of an analysis")
         case .scanning:
-            var text = "\(progress.samplesScanned.formatted()) samples scanned"
+            var text = String(localized: "\(progress.samplesScanned) samples scanned")
             if let through = progress.scannedThrough {
-                text += " · through \(through.formatted(date: .abbreviated, time: .omitted))"
+                text += " · " + String(
+                    localized: "through \(through.shown(date: .abbreviated, time: .omitted))",
+                    comment: "After “1,200 samples scanned · ”: the date the scan has reached")
             }
             return text
-        case .finishing: return "Finishing · \(progress.samplesScanned.formatted()) samples"
+        case .finishing: return String(localized: "Finishing · \(progress.samplesScanned) samples", comment: "Progress of an analysis")
         }
     }
 
@@ -357,13 +368,14 @@ struct TypePageView: View {
             if !profile.labelCounts.isEmpty {
                 let rows = profile.labelCounts.sorted { $0.count > $1.count }.map { activity in
                     ShareBars.Row(
-                        label: TypeKnowledge.humanize(activity.label), measure: Double(activity.count),
-                        measureText: "\(activity.count.formatted()) · "
+                        label: TypeKnowledge.valueName(activity.label), measure: Double(activity.count),
+                        measureText: "\(activity.count.shown()) · "
                             + durationString(activity.totalDurationSeconds ?? 0))
                 }
                 let total = profile.workouts?.totalDurationSeconds
                 CardSection(
-                    "Workouts by activity", subtitle: total.map { "\(durationString($0)) in total" }
+                    String(localized: "Workouts by activity"),
+                    subtitle: total.map { String(localized: "\(durationString($0)) in total", comment: "A duration, such as “7h 20m”") }
                 ) {
                     ShareBars(rows: rows, color: color)
                 }
@@ -373,11 +385,11 @@ struct TypePageView: View {
                 let rows = profile.labelCounts.sorted { $0.count > $1.count }.map { label in
                     ShareBars.Row(
                         label: descriptor.kind == .ecg
-                            ? ECGSection.result(label.label) : TypeKnowledge.humanize(label.label),
+                            ? ECGSection.result(label.label) : TypeKnowledge.valueName(label.label),
                         measure: Double(label.count),
-                        measureText: label.count.formatted())
+                        measureText: label.count.shown())
                 }
-                CardSection("Values") {
+                CardSection(String(localized: "Values", comment: "Title over the values a type records, such as Asleep and In bed")) {
                     ShareBars(rows: rows, color: color)
                 }
             }
@@ -397,7 +409,7 @@ struct TypePageView: View {
                     showsExportChoices = true
                 }
                 if selected {
-                    Button("Open Export", systemImage: "arrow.right") {
+                    Button("Open Export", systemImage: "arrow.forward") {
                         model.export.prepareDraft()
                         typeActions.open(.export)
                     }
@@ -412,22 +424,23 @@ struct TypePageView: View {
 
 // MARK: - Helpers
 
-/// The part of the history a profile covers, as the pages say it: "past
-/// year", "past 90 days"; nil for a whole history.
-func profileScope(_ profile: TypeProfile) -> String? {
-    guard let days = profile.lookbackDays else { return nil }
-    return days == 365 ? "past year" : "past \(days) days"
+/// The part of the history a profile covers, as the page says it.
+private func profileScope(_ profile: TypeProfile) -> String {
+    guard let days = profile.lookbackDays else { return String(localized: "All history", comment: "An analysis covers every reading there is") }
+    return days == 365
+        ? String(localized: "Last 12 months", comment: "The time an analysis covers")
+        : String(localized: "Past \(days) days", comment: "The time an analysis covers")
 }
 
 /// A gap between samples: seconds for the short ones, days for the long.
 func gapString(_ seconds: TimeInterval) -> String {
-    if seconds >= 2 * 86_400 { return String(format: "%.0f d", seconds / 86_400) }
-    if seconds >= 5_400 { return "\((seconds / 3_600).formatted(.number.precision(.fractionLength(0...1)))) h" }
-    if seconds >= 90 { return String(format: "%.0f min", seconds / 60) }
+    if seconds >= 2 * 86_400 { return String(localized: "\((seconds / 86_400).fixed()) d", comment: "Days, short") }
+    if seconds >= 5_400 { return ShortTime.hours((seconds / 3_600).shown(.number.precision(.fractionLength(0...1)))) }
+    if seconds >= 90 { return ShortTime.minutes((seconds / 60).fixed()) }
     // Decided on the rounded milliseconds: a Watch's 0.9999 s gap is "1 s",
     // not "1000 ms".
-    if (seconds * 1_000).rounded() >= 1_000 { return String(format: "%.0f s", seconds) }
-    return String(format: "%.0f ms", seconds * 1_000)
+    if (seconds * 1_000).rounded() >= 1_000 { return ShortTime.seconds(seconds.fixed()) }
+    return ShortTime.milliseconds((seconds * 1_000).fixed())
 }
 
 /// iOS 27's limited history: the date the readable part starts, and behind the
@@ -438,12 +451,12 @@ private struct HealthAccessNote: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("Health access starts \(since.formatted(date: .abbreviated, time: .omitted))")
+            Text("Health access starts \(since.shown(date: .abbreviated, time: .omitted))")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            DetailsButton(label: "About limited Health access") {
+            DetailsButton(label: String(localized: "About limited Health access")) {
                 Text("iOS lets PulsHealth read only recent \(typeName) data.")
                 Text("To include the rest, choose Full Access in Settings → Privacy & Security → Health → PulsHealth.")
             }
@@ -474,7 +487,7 @@ private struct ValueRangeSection: View {
     }
 
     var body: some View {
-        CardSection(readout ?? "Range") {
+        CardSection(readout ?? String(localized: LocalizedStringResource("card.range", defaultValue: "Range", comment: "Title over the lowest, median and highest value"))) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 8) { tiles }
                 VStack(alignment: .leading, spacing: 12) { tiles }
@@ -482,7 +495,7 @@ private struct ValueRangeSection: View {
             .padding(.vertical, 4)
             HistogramChart(histogram: histogram, unit: display.label, color: color, readout: $readout)
             if outside >= 0.05 {
-                Text("\(outside.formatted(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
+                Text("\(outside.shown(.percent.precision(.fractionLength(0)))) of readings fall outside this chart")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -490,9 +503,9 @@ private struct ValueRangeSection: View {
     }
 
     @ViewBuilder private var tiles: some View {
-        StatTile(label: "Lowest", value: formatValue(display.value(values.min)), unit: display.label)
-        StatTile(label: "Median", value: formatValue(display.value(values.median)), unit: display.label)
-        StatTile(label: "Highest", value: formatValue(display.value(values.max)), unit: display.label)
+        StatTile(label: String(localized: "Lowest", comment: "Label over the lowest value"), value: formatValue(display.value(values.min)), unit: display.label)
+        StatTile(label: String(localized: "Median", comment: "Label over the median value"), value: formatValue(display.value(values.median)), unit: display.label)
+        StatTile(label: String(localized: "Highest", comment: "Label over the highest value"), value: formatValue(display.value(values.max)), unit: display.label)
     }
 }
 
@@ -504,9 +517,9 @@ private struct ReadingCountsSection: View {
 
     var body: some View {
         // The year's bars are a week each.
-        CardSection(readout ?? (window == .year ? "Readings per week" : "Readings per day")) {
+        CardSection(readout ?? (window == .year ? String(localized: "Readings per week") : String(localized: "Readings per day"))) {
             Picker("Window", selection: $window) {
-                ForEach(TimeWindow.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(TimeWindow.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             DailyCountsChart(dailyCounts: profile.dailyCounts, window: window, color: color, readout: $readout)
@@ -527,11 +540,16 @@ private struct CategoryValuesSection: View {
     var showsTime = true
     @State private var measure: Measure = .count
 
-    enum Measure: String, CaseIterable, Identifiable {
-        case count = "Readings"
-        case time = "Time"
+    enum Measure: CaseIterable, Identifiable {
+        case count, time
 
-        var id: String { rawValue }
+        var id: Self { self }
+        var title: String {
+            switch self {
+            case .count: String(localized: "Readings", comment: "A segment to pick: how many readings each value has")
+            case .time: String(localized: "Time", comment: "A segment to pick: how long each value lasted")
+            }
+        }
     }
 
     private struct Entry: Identifiable {
@@ -552,14 +570,14 @@ private struct CategoryValuesSection: View {
             result.append(
                 Entry(
                     id: value.value.map { "kb-\($0)" } ?? "kb-\(value.name ?? UUID().uuidString)",
-                    name: value.displayName, description: value.description,
+                    name: value.displayName, description: value.localizedDescription,
                     count: match?.count ?? 0, duration: match?.totalDurationSeconds ?? 0))
         }
         for label in counts where label.rawValue.map({ !seen.contains($0) }) ?? true {
             result.append(
                 Entry(
                     id: "data-\(label.label)",
-                    name: label.rawValue.map { "Value \($0)" } ?? TypeKnowledge.humanize(label.label),
+                    name: label.rawValue.map(TypeKnowledge.unnamed) ?? TypeKnowledge.valueName(label.label),
                     description: nil,
                     count: label.count, duration: label.totalDurationSeconds ?? 0))
         }
@@ -578,7 +596,7 @@ private struct CategoryValuesSection: View {
                 text = ""
             } else {
                 switch measure {
-                case .count: text = entry.count.formatted()
+                case .count: text = entry.count.shown()
                 case .time: text = entry.count == 0 ? "0" : durationString(entry.duration)
                 }
             }
@@ -591,12 +609,12 @@ private struct CategoryValuesSection: View {
     var body: some View {
         // One value ("Not applicable", for a notification) says nothing.
         if entries.count > 1 {
-            CardSection("Values") {
+            CardSection(String(localized: "Values", comment: "Title over the values a type records, such as Asleep and In bed")) {
                 if hasDuration || entries.contains(where: { $0.description != nil }) { details }
             } content: {
                 if hasDuration {
                     Picker("Measure", selection: $measure) {
-                        ForEach(Measure.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(Measure.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                 }
@@ -615,7 +633,7 @@ private struct CategoryValuesSection: View {
     }
 
     private var details: some View {
-        DetailsButton(label: "About these values") {
+        DetailsButton(label: String(localized: "About these values")) {
             ForEach(entries) { entry in
                 if let description = entry.description {
                     VStack(alignment: .leading, spacing: 2) {
@@ -641,7 +659,7 @@ private struct RecordingSection: View {
         profile.sources.sorted { $0.count > $1.count }.map { ($0.name, $0.count) }
     }
     private var devices: [(name: String, count: Int)] {
-        profile.devices.sorted { $0.count > $1.count }.map { ($0.name ?? $0.model ?? "No device", $0.count) }
+        profile.devices.sorted { $0.count > $1.count }.map { ($0.name ?? $0.model ?? String(localized: "No device", comment: "Readings without a device name"), $0.count) }
     }
     /// The switch is only worth showing when the two lists say different things.
     private var offersDevices: Bool {
@@ -651,7 +669,7 @@ private struct RecordingSection: View {
     var body: some View {
         let rows = showsDevices || sources.isEmpty ? devices : sources
         if profile.cadence != nil || !rows.isEmpty {
-            CardSection("How it’s recorded") {
+            CardSection(String(localized: "How it’s recorded")) {
                 if let cadence = profile.cadence {
                     let days = max(profile.coverage?.daysWithSamples ?? profile.dailyCounts.count, 1)
                     ViewThatFits(in: .horizontal) {
@@ -680,21 +698,21 @@ private struct RecordingSection: View {
     }
 
     @ViewBuilder private func tiles(_ cadence: TypeProfile.Cadence, days: Int) -> some View {
-        StatTile(label: "Usually every", value: plainGap(cadence.medianGapSeconds))
+        StatTile(label: String(localized: "Usually every", comment: "Label over the usual time between two readings, such as “5 min” or “2 days”"), value: plainGap(cadence.medianGapSeconds))
         StatTile(
-            label: "Readings a day",
+            label: String(localized: "Readings a day", comment: "Label over the average number of readings per day"),
             value: (Double(profile.sampleCount) / Double(days))
-                .formatted(.number.precision(.significantDigits(1...3))))
-        StatTile(label: "Longest gap", value: plainGap(cadence.maxGapSeconds))
+                .shown(.number.precision(.significantDigits(1...3))))
+        StatTile(label: String(localized: "Longest gap", comment: "Label over the longest time between two readings"), value: plainGap(cadence.maxGapSeconds))
     }
 
     private func share(_ count: Int, of total: Int) -> String {
         let share = Double(count) / Double(max(total, 1))
-        return share > 0 && share < 0.01 ? "<1%" : share.formatted(.percent.precision(.fractionLength(0)))
+        return share > 0 && share < 0.01 ? "<" + 0.01.shown(.percent.precision(.fractionLength(0))) : share.shown(.percent.precision(.fractionLength(0)))
     }
 
     private func plainGap(_ seconds: TimeInterval) -> String {
-        seconds >= 2 * 86_400 ? "\(Int((seconds / 86_400).rounded())) days" : gapString(seconds)
+        seconds >= 2 * 86_400 ? String(localized: "\(Int((seconds / 86_400).rounded())) days", comment: "Under “Usually every” or “Longest gap”") : gapString(seconds)
     }
 }
 
@@ -712,12 +730,17 @@ private struct ValuesOverTimeSection: View {
     @State private var window: PreviewWindow = .month
     @State private var readout: String?
 
-    enum PreviewWindow: String, CaseIterable, Identifiable {
-        case week = "7 d"
-        case month = "30 d"
-        case year = "1 y"
+    enum PreviewWindow: CaseIterable, Identifiable {
+        case week, month, year
 
-        var id: String { rawValue }
+        var id: Self { self }
+        var title: String {
+            switch self {
+            case .week: String(localized: "7 d", comment: "7 days: a segment to pick, very short")
+            case .month: String(localized: "30 d", comment: "30 days: a segment to pick, very short")
+            case .year: String(localized: "1 y", comment: "1 year: a segment to pick, very short")
+            }
+        }
         var days: Int {
             switch self {
             case .week: 7
@@ -759,7 +782,19 @@ private struct ValuesOverTimeSection: View {
 
     private var title: String {
         guard let function else { return "" }
-        return "\(intervalLabel(interval)) \(function.plainName.lowercased())"
+        if function == .mostRecent {
+            switch interval {
+            case .hour: return String(localized: "Hourly latest", comment: "Title of a chart of the last value in each hour")
+            case .day: return String(localized: "Daily latest", comment: "Title of a chart of the last value in each day")
+            case .week: return String(localized: "Weekly latest", comment: "Title of a chart of the last value in each week")
+            case .month: return String(localized: "Monthly latest", comment: "Title of a chart of the last value in each month")
+            case .minute: break  // Not a choice here.
+            }
+        }
+        // "Daily total". The device is in the menu only.
+        return AggregateConfig(
+            typeIdentifier: descriptor.identifier, function: function,
+            intervalValue: 1, intervalUnit: interval, deviceFilter: .all).label
     }
 
     var body: some View {
@@ -770,7 +805,7 @@ private struct ValuesOverTimeSection: View {
                 }
                 .pickerStyle(.menu)
                 Picker("Interval", selection: $interval) {
-                    ForEach(AggregateIntervalUnit.choices) { Text(intervalLabel($0)).tag($0) }
+                    ForEach(AggregateIntervalUnit.choices) { Text($0.adjective ?? $0.displayName).tag($0) }
                 }
                 .pickerStyle(.menu)
                 Picker("Device", selection: $deviceFilter) {
@@ -785,7 +820,7 @@ private struct ValuesOverTimeSection: View {
                             model.export.prepareDraft()
                             model.editAggregates(.export) { $0.add(config) }
                             typeActions.addedToExport(
-                                descriptor.displayName, count: model.export.draft.selectedTypeCount)
+                                descriptor.localizedName, count: model.export.draft.selectedTypeCount)
                         }
                         .disabled(model.aggregateList(.export).duplicates(config) || model.export.isRunning)
                     }
@@ -797,7 +832,7 @@ private struct ValuesOverTimeSection: View {
             .accessibilityLabel("Chart options")
         } content: {
             Picker("Window", selection: $window) {
-                ForEach(PreviewWindow.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(PreviewWindow.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             if let config {
@@ -809,23 +844,13 @@ private struct ValuesOverTimeSection: View {
                since > windowStart {
                 // The series starts at the first whole bucket the explorer
                 // may read; say so rather than let it look like missing data.
-                HealthAccessNote(since: since, typeName: descriptor.displayName)
+                HealthAccessNote(since: since, typeName: descriptor.localizedName)
             }
         }
         .onAppear {
             guard function == nil else { return }
             function = functions.first
             if opensOnTheYear { window = .year }
-        }
-    }
-
-    private func intervalLabel(_ unit: AggregateIntervalUnit) -> String {
-        switch unit {
-        case .minute: "Every minute"
-        case .hour: "Hourly"
-        case .day: "Daily"
-        case .week: "Weekly"
-        case .month: "Monthly"
         }
     }
 }

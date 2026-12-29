@@ -6,7 +6,9 @@ import Foundation
 enum ServerErrorSummary {
     static let htmlScanLimit = 16 * 1_024
     private static let plainBodyLimit = 512
-    private static let fallback = "HTML error page (no readable title)"
+    private static let fallback = LocalizedStringResource(
+        "HTML error page (no readable title)",
+        bundle: .package, comment: "Stands for the server’s own words in: Server returned 502: …")
 
     private static let comments = try! NSRegularExpression(pattern: #"(?s)<!--.*?(?:-->|$)"#)
     private static let nonText = try! NSRegularExpression(
@@ -25,13 +27,14 @@ enum ServerErrorSummary {
         return isHTML(excerpt) ? excerpt : String(data: data.prefix(plainBodyLimit), encoding: .utf8) ?? ""
     }
 
-    static func summarize(_ body: String) -> String {
+    static func summarize(_ body: String, inEnglish: Bool = false) -> String {
+        var untitled: String { inEnglish ? fallback.english : String(localized: fallback) }
         let excerpt = String(decoding: body.utf8.prefix(htmlScanLimit), as: UTF8.self)
         guard isHTML(excerpt) else { return body }
         let cleaned = removeNonText(excerpt)
         guard let match = title.firstMatch(in: cleaned, range: NSRange(cleaned.startIndex..., in: cleaned)),
               let range = Range(match.range(at: 1), in: cleaned)
-        else { return fallback }
+        else { return untitled }
         // Decode before the caller's scrubber so encoded credential schemes,
         // separators and URL query markers receive the same redaction.
         let decoded = decodeEntities(replace(tags, in: String(cleaned[range])))
@@ -42,7 +45,7 @@ enum ServerErrorSummary {
         let normalized = String(String.UnicodeScalarView(text.unicodeScalars.filter {
             !CharacterSet.controlCharacters.contains($0) || CharacterSet.whitespacesAndNewlines.contains($0)
         }))
-        guard !ErrorScrubber.scrub(normalized, limit: ErrorScrubber.displayLimit).isEmpty else { return fallback }
+        guard !ErrorScrubber.scrub(normalized, limit: ErrorScrubber.displayLimit).isEmpty else { return untitled }
         return normalized
     }
 

@@ -22,7 +22,7 @@ struct BackgroundActivityView: View {
     private var catchupScheduleSection: some View {
         let status = model.backgroundScheduleStatus
         return Section("BG Processing safety net") {
-            LabeledContent("Request pending", value: status.isPending ? "Yes" : "No")
+            LabeledContent("Request pending", value: status.isPending ? String(localized: "Yes") : String(localized: "No"))
             if let earliest = status.pendingEarliestBeginDate {
                 LabeledContent("Earliest requested time") {
                     Text(earliest, format: .dateTime.month().day().hour().minute())
@@ -44,14 +44,14 @@ struct BackgroundActivityView: View {
                 }
             }
             if let outcome = status.lastOutcome {
-                LabeledContent("Last outcome", value: outcome.capitalized)
+                LabeledContent("Last outcome", value: WakeRecord.Outcome(rawValue: outcome)?.label ?? outcome.capitalized)
             }
             if let error = status.lastSubmissionError {
                 LabeledContent("Submission error") {
                     Text(error).foregroundStyle(.red).multilineTextAlignment(.trailing)
                 }
             }
-            Text("Pending means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it.")
+            Text("“Request pending” means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -59,9 +59,9 @@ struct BackgroundActivityView: View {
 
     private var summarySection: some View {
         Section("Overview") {
-            LabeledContent("Wakes, last 24h", value: "\(stats.last24h)")
-            LabeledContent("Wakes, last 7 days", value: "\(stats.last7d)")
-            LabeledContent("Background wakes, 24h", value: "\(stats.background24h)")
+            LabeledContent(String(localized: "Wakes, last 24h"), value: stats.last24h.shown(.number.grouping(.never)))
+            LabeledContent(String(localized: "Wakes, last 7 days"), value: stats.last7d.shown(.number.grouping(.never)))
+            LabeledContent(String(localized: "Background wakes, 24h"), value: stats.background24h.shown(.number.grouping(.never)))
             if let gap = stats.medianBackgroundGap {
                 LabeledContent("Median between background wakes", value: gap.shortDuration)
             }
@@ -70,7 +70,7 @@ struct BackgroundActivityView: View {
             }
             if stats.cutShort > 0 {
                 LabeledContent("Expired / interrupted") {
-                    Text("\(stats.cutShort)").foregroundStyle(.orange)
+                    Text(stats.cutShort, format: .number).foregroundStyle(.orange)
                 }
             }
             LabeledContent("Samples via wakes", value: stats.totalSamples.compactString)
@@ -81,8 +81,8 @@ struct BackgroundActivityView: View {
         if !stats.byTrigger.isEmpty {
             Section("By trigger (all time)") {
                 ForEach(stats.byTrigger, id: \.trigger) { row in
-                    LabeledContent(row.trigger.displayName) {
-                        Text("\(row.count) · \(row.samples.compactString) samples")
+                    LabeledContent(row.trigger.label) {
+                        Text("\(row.count) · \(row.samples.compactString) samples", comment: "How often iOS woke the app, then how many samples that brought. The second number can be short, like 12K")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -109,7 +109,7 @@ private struct WakeRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text(record.trigger.displayName)
+                Text(record.trigger.label)
                     .font(.caption.bold())
                     .foregroundStyle(record.trigger.isBackground ? Color.purple : Color.blue)
                 outcomeBadge
@@ -118,19 +118,19 @@ private struct WakeRow: View {
                     .font(.caption2).foregroundStyle(.tertiary)
             }
             HStack(spacing: 12) {
-                Text("\(record.samples.compactString) samples")
-                if record.deletions > 0 { Text("\(record.deletions) del") }
+                Text("\(record.samples.compactString) samples", comment: "The number can be short, like 12K")
+                if record.deletions > 0 { Text("\(record.deletions) del", comment: "Deleted samples. Very short, in a narrow row") }
                 if let d = record.duration { Text(d.shortDuration) }
                 Text(record.bytes.byteString)
             }
             .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 if let gap = record.gapSinceLastWake {
-                    Text("after \(gap.shortDuration)")
+                    Text("after \(gap.shortDuration)", comment: "%@ is the time since the app was last woken, like 12 min")
                 }
                 if record.lowPowerMode { Label("Low Power", systemImage: "battery.25") }
                 if record.thermalState != "nominal" {
-                    Label(record.thermalState, systemImage: "thermometer.medium")
+                    Label(record.thermalLabel, systemImage: "thermometer.medium")
                 }
             }
             .font(.caption2).foregroundStyle(.tertiary)
@@ -148,13 +148,54 @@ private struct WakeRow: View {
         case .running:
             ProgressView().controlSize(.mini)
         case .expired:
-            Text("EXPIRED").font(.caption2.bold()).foregroundStyle(.orange)
+            Text("EXPIRED", comment: "Badge, short: iOS ended the time before the work was done").font(.caption2.bold()).foregroundStyle(.orange)
         case .interrupted:
-            Text("INTERRUPTED").font(.caption2.bold()).foregroundStyle(.orange)
+            Text("INTERRUPTED", comment: "Badge, short: the app was closed before the work was done").font(.caption2.bold()).foregroundStyle(.orange)
         case .failed:
-            Text("FAILED").font(.caption2.bold()).foregroundStyle(.red)
+            Text("FAILED", comment: "Badge, short: the work failed").font(.caption2.bold()).foregroundStyle(.red)
         case .skippedLocked:
-            Text("LOCKED").font(.caption2.bold()).foregroundStyle(.secondary)
+            Text("LOCKED", comment: "Badge, short: skipped, because the iPhone was locked").font(.caption2.bold()).foregroundStyle(.secondary)
+        }
+    }
+}
+
+// What the wake log's values are called on screen. The log and its export keep
+// the raw values.
+
+private extension WakeTrigger {
+    var label: String {
+        switch self {
+        case .observer: String(localized: "Observer", comment: "What woke the app: Apple Health had new data")
+        case .backgroundProcessing: String(localized: "BG Processing", comment: "What woke the app: a long background task of iOS")
+        case .backgroundRefresh: String(localized: "Refresh", comment: "What woke the app: a short background refresh by iOS. Noun")
+        case .backgroundContinued: String(localized: "Continued", comment: "What woke the app: a sync the person started goes on in the background")
+        case .foreground: String(localized: "Foreground", comment: "Why the app worked: the person opened it")
+        case .manual: String(localized: "Manual", comment: "Why the app worked: the person started a sync")
+        }
+    }
+}
+
+private extension WakeRecord.Outcome {
+    var label: String {
+        switch self {
+        case .running: String(localized: "Running", comment: "Outcome of background work: not finished yet")
+        case .completed: String(localized: "Completed", comment: "Outcome of background work")
+        case .expired: String(localized: "Expired", comment: "Outcome of background work: iOS ended the time before it was done")
+        case .failed: String(localized: "Failed", comment: "Outcome of background work")
+        case .interrupted: String(localized: "Interrupted", comment: "Outcome of background work: the app was closed before it was done")
+        case .skippedLocked: String(localized: "Skipped, iPhone locked", comment: "Outcome of background work: skipped, because the iPhone was locked")
+        }
+    }
+}
+
+private extension WakeRecord {
+    var thermalLabel: String {
+        switch thermalState {
+        case "fair": String(localized: "fair", comment: "How warm the iPhone is: slightly warm")
+        case "serious": String(localized: "serious", comment: "How warm the iPhone is: hot")
+        case "critical": String(localized: "critical", comment: "How warm the iPhone is: much too hot")
+        case "unknown": String(localized: "unknown", comment: "How warm the iPhone is")
+        default: thermalState
         }
     }
 }

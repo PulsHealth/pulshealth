@@ -24,12 +24,46 @@ public struct ReconciliationReport: Sendable, Equatable {
         self.type = type
     }
 
+    /// `summary` on screen, in the phone's language.
+    var localizedSummary: String {
+        var parts: [String] = []
+        if windowsMismatched == 0 {
+            parts.append(String(
+                localized: "\(windowsChecked) months match", bundle: .module,
+                comment: "Calendar months of readings that were compared with the server."))
+        } else {
+            let windows = String(
+                localized: "\(String(windowsMismatched))/\(windowsChecked) months repaired", bundle: .module,
+                comment: "Such as 2/12: how many of how many months. The readings of each calendar month were compared with the server.")
+            let samples = String(
+                localized: "+\(samplesReuploaded) samples", bundle: .module, comment: "Readings that were sent to the server again")
+            let orphans = String(
+                localized: "\(orphanDeletionsSent) removed from server", bundle: .module,
+                comment: "Readings that were deleted on the server because Health no longer has them")
+            parts.append(String(
+                localized: "\(windows): \(samples), \(orphans)", bundle: .module,
+                comment: "Such as: 2/12 months repaired: +5 samples, 3 removed from server"))
+        }
+        if windowsUnverified > 0 {
+            parts.append(String(
+                localized: "\(windowsUnverified) months left alone: Health returned nothing where the server has \(String(orphanDeletionsWithheld)) rows",
+                bundle: .module,
+                comment: "Calendar months of readings. Health is Apple’s app. The second number counts readings on the server."))
+        }
+        let counts = parts.joined(separator: "; ")
+        guard let readableSince else { return counts }
+        return String(
+            localized: "\(counts) (from \(readableSince.shown(date: .abbreviated, time: .omitted)); Health access is limited to recent history)",
+            bundle: .module, comment: "The result of a comparison with the server, then the date it began at.")
+    }
+
+    /// In English, for the event log.
     public var summary: String {
         var counts = windowsMismatched == 0
-            ? "\(windowsChecked) windows in sync"
-            : "\(windowsMismatched)/\(windowsChecked) windows repaired: +\(samplesReuploaded) samples, -\(orphanDeletionsSent) orphans"
+            ? "\(windowsChecked) \(windowsChecked == 1 ? "month matches" : "months match")"
+            : "\(windowsMismatched)/\(windowsChecked) months repaired: +\(samplesReuploaded) samples, \(orphanDeletionsSent) removed from server"
         if windowsUnverified > 0 {
-            counts += "; \(windowsUnverified) \(windowsUnverified == 1 ? "window" : "windows") left alone: Health returned nothing where the server has \(orphanDeletionsWithheld) rows"
+            counts += "; \(windowsUnverified) \(windowsUnverified == 1 ? "month" : "months") left alone: Health returned nothing where the server has \(orphanDeletionsWithheld) rows"
         }
         guard let readableSince else { return counts }
         return counts + " (from \(readableSince.formatted(date: .abbreviated, time: .omitted)); Health access is limited to recent history)"
@@ -91,7 +125,7 @@ enum ReconcileDigest {
     /// confirmed limit says the device truly has nothing. Nothing was sent
     /// in that case (no samples to re-upload, every deletion withheld), so
     /// the run fails with `SyncError.reconciliationUnreadable` instead of
-    /// recording "N windows in sync".
+    /// recording "N months match".
     static func looksUnreadable(localTotal: Int, serverTotal: Int64, readAccessConfirmed: Bool) -> Bool {
         orphanVerdict(localCount: localTotal, serverRows: serverTotal, readAccessConfirmed: readAccessConfirmed) == .withhold
     }

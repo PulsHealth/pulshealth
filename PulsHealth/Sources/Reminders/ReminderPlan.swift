@@ -77,20 +77,25 @@ enum ReminderPlan {
     private static func notice(_ sources: [ReminderSource], at date: Date) -> ReminderNotice {
         guard sources.count == 1, let source = sources.first else {
             return ReminderNotice(
-                date: date, title: "\(sources.count) connections stopped getting data",
-                body: "Open \(AppName.current) to catch up.")
+                date: date, title: String(localized: "\(sources.count) connections stopped getting data", comment: "Title of a notification"),
+                body: String(localized: "Open \(AppName.current) to catch up.", comment: "Notification. %@ is the name of this app"))
         }
-        let day = source.since.formatted(.dateTime.month(.wide).day())
+        let day = source.since.shown(.dateTime.month(.wide).day())
         let title: String, body: String
         if source.isMembership {
-            title = "\(source.name ?? "A study") isn’t getting your data"
-            body = source.reason == .healthAccess ? "Open \(AppName.current) to check Health access." : "Open \(AppName.current) to send it."
+            title = source.name.map { String(localized: "\($0) isn’t getting your data", comment: "Title of a notification; %@ is the name of a business") }
+                ?? String(localized: "A study isn’t getting your data", comment: "Title of a notification")
+            body = source.reason == .healthAccess
+                ? String(localized: "Open \(AppName.current) to check Health access.", comment: "Notification. %@ is the name of this app")
+                : String(localized: "Open \(AppName.current) to send it.", comment: "Notification: to send your data. %@ is the name of this app")
         } else if source.reason == .refused {
-            title = "\(source.name ?? "Your server") needs a look"
-            body = "Some data hasn’t arrived since \(day). Open \(AppName.current) to see why."
+            title = source.name.map { String(localized: "Check \($0)", comment: "Title of a notification; %@ is the name of a server") }
+                ?? String(localized: "Check your server", comment: "Title of a notification")
+            body = String(localized: "Some data hasn’t arrived since \(day). Open \(AppName.current) to see why.", comment: "Notification: a date such as “March 3”, then the name of this app")
         } else {
-            title = "\(source.name ?? "Your server") stopped getting data"
-            body = "Nothing since \(day). Open \(AppName.current) to catch up."
+            title = source.name.map { String(localized: "\($0) stopped getting data", comment: "Title of a notification; %@ is the name of a server") }
+                ?? String(localized: "Your server stopped getting data", comment: "Title of a notification")
+            body = String(localized: "Nothing since \(day). Open \(AppName.current) to catch up.", comment: "Notification: a date such as “March 3”, then the name of this app")
         }
         return ReminderNotice(
             date: date, title: title, body: body, connection: source.id, isMembership: source.isMembership)

@@ -4,19 +4,21 @@ import Foundation
 /// invitation, joining, checking in, pausing and leaving. No reading goes
 /// through here; those go to the business's own server.
 public struct MemberClient: Sendable {
-    public enum Failure: LocalizedError, Equatable {
-        /// The server said no. `code` is one of `docs/business.md`'s.
+    public enum Failure: LocalizedFailure, Equatable {
+        /// The server said no. `code` is one of `docs/business.md`'s, and
+        /// `message` its own words, or ours in the phone's language.
         case refused(status: Int, code: String, message: String)
         /// The business's plan ended. For a month the answer still says where
         /// its server is, in case the token changed while this phone was away.
         case planEnded(MemberConnection?)
         case unreachable
 
-        public var errorDescription: String? {
+        public var text: LocalizedStringResource {
             switch self {
-            case .refused(_, _, let message): message
-            case .planEnded: "This invitation is no longer open. Ask for a new one."
-            case .unreachable: "PulsHealth can’t be reached. Check the connection and try again."
+            case .refused(_, _, let message): .verbatim(message)
+            case .planEnded: LocalizedStringResource("This invitation is no longer open. Ask for a new one.", bundle: .package)
+            case .unreachable:
+                LocalizedStringResource("PulsHealth can’t be reached. Check the connection and try again.", bundle: .package)
             }
         }
 
@@ -114,7 +116,11 @@ public struct MemberClient: Sendable {
 
     private static func decode<Answer: Decodable>(_ type: Answer.Type, _ data: Data) throws -> Answer {
         do { return try JSONDecoder.puls.decode(type, from: data) }
-        catch { throw Failure.refused(status: 200, code: "unreadable", message: "PulsHealth needs an update to open this.") }
+        catch {
+            throw Failure.refused(
+                status: 200, code: "unreadable",
+                message: String(localized: "PulsHealth needs an update to open this.", bundle: .module))
+        }
     }
 
     private func data(
@@ -142,7 +148,8 @@ public struct MemberClient: Sendable {
             if http.statusCode == 410, refusal.error == "ended" { throw Failure.planEnded(refusal.connection) }
             throw Failure.refused(
                 status: http.statusCode, code: refusal.error,
-                message: String((refusal.message ?? "That didn’t work. Try again later.").prefix(300)))
+                message: refusal.message.map { String($0.prefix(300)) }
+                    ?? String(localized: "That didn’t work. Try again later.", bundle: .module))
         }
         return answer
     }

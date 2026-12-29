@@ -15,9 +15,22 @@ struct ConnectionsView: View {
         }
     }
     private var memberships: [MemberRecord] { model.memberships.connections.filter { $0.isOver == history } }
+    private var sharedWith: String {
+        String(localized: "Shared with", comment: "Small label above a name: the data is shared with that business or person")
+    }
+    private func detail(of enrollment: CollectionEnrollment) -> String {
+        if let received = enrollment.lastReceived {
+            return String(localized: "Last received \(received.shown(date: .abbreviated, time: .shortened))", comment: "%@ is a date and time")
+        }
+        let metrics = String(localized: "\(enrollment.metrics.count) metrics", comment: "Kinds of health data that are shared")
+        let mode = enrollment.request.mode == "once"
+            ? String(localized: "One time", comment: "The data is shared once")
+            : String(localized: "Ongoing", comment: "The data is shared again and again")
+        return "\(metrics) · \(mode)"
+    }
     var body: some View {
         ConnectionPage {
-            if model.stateFileUnreadable { ConnectionNotice(title: "Settings unavailable", message: StateUnreadableNotice.message) }
+            if model.stateFileUnreadable { ConnectionNotice(title: String(localized: "Settings unavailable"), message: StateUnreadableNotice.message) }
             if !history {
                 // Its page shows the server on screen, so opening one selects it.
                 ForEach(model.servers.filter { $0.isConnected || $0.isSettingUpInitialSync }) { server in
@@ -27,7 +40,7 @@ struct ConnectionsView: View {
                     } label: {
                         TimelineView(.everyMinute) { _ in
                             ConnectionRow(
-                                title: server.name, ownership: server.sharesWithSomeone ? "Shared with" : "Personal",
+                                title: server.name, ownership: server.sharesWithSomeone ? sharedWith : String(localized: "Personal", comment: "Small label above a server's name: it is the person's own"), isPersonal: !server.sharesWithSomeone,
                                 detail: server.connectionDetail, status: server.connectionStatus, symbol: "externaldrive")
                         }
                     }
@@ -40,8 +53,8 @@ struct ConnectionsView: View {
             ForEach(memberships) { record in
                 NavigationLink(value: SyncRoute.member(record.id)) {
                     ConnectionRow(
-                        title: record.business, ownership: "Shared with",
-                        detail: record.lastSent.map { "Last sent \($0.ago)" } ?? "Nothing sent yet",
+                        title: record.business, ownership: sharedWith,
+                        detail: record.lastSent.map { String(localized: "Last sent \($0.ago)", comment: "%@ is how long ago, such as: 4 min. ago") } ?? String(localized: "Nothing sent yet"),
                         status: record.status(
                             isSyncing: model.memberships.syncing.contains(record.id),
                             policy: model.subscriptions.hasPro ? .unrestricted : .free),
@@ -51,9 +64,9 @@ struct ConnectionsView: View {
             ForEach(enrollments) { enrollment in
                 NavigationLink(value: SyncRoute.contribution(enrollment.id)) {
                     let status = ConnectionPresentation.sharing(enrollment, running: model.sharing.running.contains(enrollment.id), enabled: model.sharing.isEnabled(enrollment.id))
-                    ConnectionRow(title: enrollment.request.title, ownership: DataRequest.given(enrollment.request.organizer).map { "Managed by \($0)" } ?? DataRequest.noName,
-                                  detail: enrollment.lastReceived.map { "Last received \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "\(enrollment.metrics.count) metrics · \(enrollment.request.mode == "once" ? "One time" : "Ongoing")",
-                                  status: status.label, symbol: status.symbol)
+                    ConnectionRow(title: enrollment.request.shownTitle, ownership: DataRequest.given(enrollment.request.organizer).map { String(localized: "Managed by \($0)", comment: "%@ is the name of a person or organization") } ?? DataRequest.shownName(DataRequest.noName),
+                                  detail: detail(of: enrollment),
+                                  status: status.status, symbol: status.symbol)
                 }
             }
             if let problem = model.sharing.connectionListProblem {
@@ -90,30 +103,31 @@ struct ConnectionsView: View {
             }
         }
         .buttonStyle(.plain)
-        .navigationTitle(history ? "Connection history" : "Connections")
+        .wrappingTitle(history ? String(localized: "Connection history") : String(localized: "Connections"))
         .toolbar { if !history { ToolbarItem(placement: .primaryAction) { NavigationLink(value: SyncRoute.addConnection) { Image(systemName: "plus").foregroundStyle(Color.accentColor) }.accessibilityLabel("Add a connection") } } }
         .task { await model.sharing.refresh() }
         .refreshable { await model.sharing.refresh() }
     }
 }
-private extension ServerModel {
+extension ServerModel {
     /// Set up by someone else's link. On screen it is theirs, like a business.
     var sharesWithSomeone: Bool { (isConnected ? appliedConfig : config).isSetUpByLink }
 
     /// The address, unless the name is it already, and the last sync.
     var connectionDetail: String {
-        let receipt = lastSync.map { "Last sync \($0.ago)" } ?? "Nothing sent yet"
+        let receipt = lastSync.map { String(localized: "Last sync \($0.ago)", comment: "%@ is how long ago, such as: 4 min. ago") }
+            ?? String(localized: "Nothing sent yet")
         return [address == name ? nil : address, receipt].compactMap(\.self).joined(separator: " · ")
     }
 
-    var connectionStatus: String {
-        if !isConnected { return "Finish setup" }
-        if isPaused { return "Paused" }
-        if syncPausedByPlan { return "Paused by plan" }
-        if backfillActive || isSyncingAll { return "Syncing" }
-        if isRefused { return "No longer accepted" }
-        if typesFailed > 0 { return "Needs attention" }
-        return lastSync == nil ? "Active" : "Synced"
+    var connectionStatus: ConnectionStatus {
+        if !isConnected { return .finishSetup }
+        if isPaused { return .paused }
+        if syncPausedByPlan { return .pausedByPlan }
+        if backfillActive || isSyncingAll { return .syncing }
+        if isRefused { return .refused }
+        if typesFailed > 0 { return .needsAttention }
+        return lastSync == nil ? .active : .synced
     }
 }
 
@@ -143,32 +157,36 @@ struct ConnectionNotice: View {
 struct ConnectionRow: View {
     var title: String
     var ownership: String
+    /// On a server of the person's own, not shared with anyone.
+    var isPersonal = false
     var detail: String
-    var status: String
+    var status: ConnectionStatus
     var symbol: String
     private var statusColor: Color {
-        if status == "Syncing" { return .blue }
-        if ["Paused", "Needs attention", "Paused by plan", "Check Health access", "Finish setup", "No longer accepted"].contains(status) { return .orange }
-        if ["Synced", "Active"].contains(status) { return .green }
-        return .secondary
+        switch status.tone {
+        case .busy: .blue
+        case .attention: .orange
+        case .good: .green
+        case .quiet: .secondary
+        }
     }
     var body: some View {
         ConnectionSurface {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
-                    Image(systemName: ownership.hasPrefix("Personal") ? "externaldrive" : "person.2").accessibilityHidden(true)
+                    Image(systemName: isPersonal ? "externaldrive" : "person.2").accessibilityHidden(true)
                     Text(ownership)
                 }
                 .font(.caption).foregroundStyle(.secondary)
                 HStack(alignment: .top, spacing: 14) {
                     Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(.primary)
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).padding(.top, 3)
+                    Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).padding(.top, 3)
                 }
                 HStack(spacing: 6) {
-                    if status == "Syncing" { ProgressView().controlSize(.mini).tint(statusColor) }
+                    if status == .syncing { ProgressView().controlSize(.mini).tint(statusColor) }
                     else { Circle().fill(statusColor).frame(width: 6, height: 6) }
-                    Text(status).font(.subheadline.weight(.medium)).foregroundStyle(statusColor)
+                    Text(status.label).font(.subheadline.weight(.medium)).foregroundStyle(statusColor)
                 }
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
@@ -189,7 +207,7 @@ struct ConnectionChoice: View {
                     if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
             }
         }.contentShape(RoundedRectangle(cornerRadius: 20))
     }
@@ -198,10 +216,10 @@ struct AddConnectionView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var body: some View {
         ConnectionPage {
-            NavigationLink(value: SyncRoute.server(scan: false, choice: .own)) { ConnectionChoice(title: "Your server", symbol: "server.rack") }.accessibilityLabel("Your server")
-            NavigationLink(value: SyncRoute.managedDatabase) { ConnectionChoice(title: "PulsHealth server", symbol: "cloud") }.accessibilityLabel("PulsHealth server")
-            NavigationLink(value: SyncRoute.share) { ConnectionChoice(title: "Share with someone", symbol: "person.2") }.accessibilityLabel("Share with someone")
-        }.buttonStyle(.plain).navigationTitle("Add a connection")
+            NavigationLink(value: SyncRoute.server(scan: false, choice: .own)) { ConnectionChoice(title: String(localized: "Your server"), symbol: "server.rack") }.accessibilityLabel("Your server")
+            NavigationLink(value: SyncRoute.managedDatabase) { ConnectionChoice(title: String(localized: "PulsHealth server"), symbol: "cloud") }.accessibilityLabel("PulsHealth server")
+            NavigationLink(value: SyncRoute.share) { ConnectionChoice(title: String(localized: "Share with someone"), symbol: "person.2") }.accessibilityLabel("Share with someone")
+        }.buttonStyle(.plain).wrappingTitle(String(localized: "Add a connection"))
             // A large title is cut off, not wrapped, at the largest text sizes.
             .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
     }
@@ -215,14 +233,14 @@ struct ShareWithSomeoneView: View {
     @State private var problem: String?
     var body: some View {
         ConnectionPage {
-            Button { scanning = true } label: { ConnectionChoice(title: "Scan a code", symbol: "qrcode.viewfinder") }.accessibilityLabel("Scan a code")
-            NavigationLink(value: SyncRoute.pasteLink) { ConnectionChoice(title: "Paste a link", symbol: "link") }.accessibilityLabel("Paste a link")
+            Button { scanning = true } label: { ConnectionChoice(title: String(localized: "Scan a code"), symbol: "qrcode.viewfinder") }.accessibilityLabel("Scan a code")
+            NavigationLink(value: SyncRoute.pasteLink) { ConnectionChoice(title: String(localized: "Paste a link"), symbol: "link") }.accessibilityLabel("Paste a link")
             if let problem { Text(problem).font(.subheadline).foregroundStyle(.red) }
             NavigationLink("Ask someone for their data", value: SyncRoute.requestData)
                 .foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .navigationTitle("Share with someone")
+        .wrappingTitle(String(localized: "Share with someone"))
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)
         .codeScanner(isPresented: $scanning) { code in
             do { try model.open(code); problem = nil }

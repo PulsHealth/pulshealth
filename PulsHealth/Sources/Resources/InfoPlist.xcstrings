@@ -1,0 +1,438 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Shown by iOS when it asks for permission. PulsHealth is a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم PulsHealth الكاميرا للمسح الضوئي لرموز QR الخاصة باقتران الخادم وطلبات البيانات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth verwendet die Kamera, um QR-Codes zur Serverkopplung und für Datenanfragen zu scannen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth uses the camera to scan server pairing and data request QR codes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth usa la cámara para escanear códigos QR de emparejamiento de servidores y de solicitudes de datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth utilise l’appareil photo pour scanner les codes QR de jumelage de serveur et de demande de données."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth משתמש במצלמה כדי לסרוק קודי QR לצימוד שרתים ולבקשות נתונים."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth usa la fotocamera per scansionare i codici QR di abbinamento con i server e di richiesta dati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealthは、サーバーのペアリング用QRコードとデータリクエストのQRコードをスキャンするためにカメラを使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth는 카메라를 사용하여 서버 페어링 및 데이터 요청 QR 코드를 스캔합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth gebruikt de camera om QR-codes voor het koppelen van servers en voor gegevensverzoeken te scannen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth używa aparatu do skanowania kodów QR parowania z serwerem i próśb o dane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth usa a câmera para escanear códigos QR de pareamento com servidores e de solicitação de dados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth использует камеру, чтобы сканировать QR-коды сопряжения с сервером и запросов данных."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth, sunucu eşleme ve veri isteği QR kodlarını taramak için kamerayı kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth використовує камеру, щоб сканувати QR-коди для створення пари із сервером і QR-коди запитів на отримання даних."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 使用相机扫描服务器配对和数据请求的二维码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 會使用相機來掃描伺服器配對和資料請求的 QR 碼。"
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Shown by iOS when it asks for permission. PulsHealth is a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ PulsHealth بياناتك الصحية لتصديرها، ومشاركة البيانات التي توافق عليها مع أصحاب الطلبات، ومزامنتها مع الخادم الذي تختاره."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth liest deine Gesundheitsdaten, um sie zu exportieren, um die von dir freigegebenen Daten mit den Organisatoren von Anfragen zu teilen und um sie mit dem Server deiner Wahl zu synchronisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth reads your health data to export it, share the data you approve with request organizers, and sync it to the server you choose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth lee tus datos de salud para exportarlos, compartir los que apruebes con quienes organizan las solicitudes y sincronizarlos con el servidor que elijas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth lit vos données de santé pour les exporter, partager avec les auteurs des demandes les données dont vous autorisez le partage et synchroniser vos données avec le serveur de votre choix."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth קורא את נתוני הבריאות שלך כדי לייצא אותם, לשתף את הנתונים שאישרת עם מי שיצרו את הבקשות, ולסנכרן אותם לשרת שבחרת."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth legge i tuoi dati sanitari per esportarli, condividere i dati che approvi con chi li richiede e sincronizzarli con il server che scegli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealthはヘルスケアデータを読み取り、書き出したり、選択したサーバーと同期したりします。また、共有を許可したデータをリクエストの作成者と共有します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth는 건강 데이터를 읽어 내보내고, 사용자가 승인한 데이터를 요청 주관자와 공유하며, 사용자가 선택한 서버에 동기화합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth leest je gezondheidsgegevens om ze te exporteren, de gegevens waarvoor je toestemming geeft te delen met de aanvragers en je gegevens te synchroniseren met de server die je kiest."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth odczytuje Twoje dane zdrowotne, aby je eksportować, udostępniać zatwierdzone przez Ciebie dane autorom próśb o dane i synchronizować je z wybranym przez Ciebie serwerem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth lê seus dados de saúde para exportá-los, compartilhar os dados que você aprova com quem organiza as solicitações e sincronizá-los com o servidor que você escolher."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth читает Ваши данные о здоровье, чтобы экспортировать их, передавать одобренные Вами данные организаторам запросов и синхронизировать их с выбранным Вами сервером."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth, sağlık verilerinizi dışa aktarmak, paylaşılmasını onayladığınız verileri isteği oluşturanlarla paylaşmak ve verileri seçtiğiniz sunucuyla eşzamanlamak için okur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth читає ваші дані про здоровʼя, щоб експортувати їх, передавати схвалені вами дані організаторам запитів і синхронізувати їх із сервером, який ви виберете."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 会读取你的健康数据，以便导出这些数据、与请求发起方共享你同意共享的数据，并将健康数据同步到你选择的服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 會讀取你的健康資料，以匯出資料、將你核准的資料分享給提出請求的主辦者，並將資料同步到你選擇的伺服器。"
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Shown by iOS when it asks for permission. PulsHealth is a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يكتب PulsHealth أي بيانات صحية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth schreibt keine Gesundheitsdaten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth does not write health data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth no escribe datos de salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth n’écrit pas de données de santé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth אינו כותב נתוני בריאות."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth non scrive dati sanitari."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealthはヘルスケアデータを書き込みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth는 건강 데이터를 기록하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth schrijft geen gezondheidsgegevens."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth nie zapisuje danych zdrowotnych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth não grava dados de saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth не записывает данные о здоровье."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth sağlık verisi yazmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth не записує дані про здоровʼя."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 不会写入健康数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 不會寫入健康資料。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Shown by iOS when it asks for permission. PulsHealth is a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتصل PulsHealth بالخادم الذي تقوم بإعداده، والذي قد يكون على شبكتك المحلية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth verbindet sich mit dem Server, den du eingerichtet hast. Er kann sich in deinem lokalen Netzwerk befinden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth connects to the server you set up, which may be on your local network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth se conecta al servidor que configures, que puede estar en tu red local."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth se connecte au serveur que vous avez configuré, qui peut se trouver sur votre réseau local."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth מתחבר לשרת שהגדרת, שעשוי להיות ברשת המקומית שלך."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth si connette al server che configuri, che può trovarsi sulla tua rete locale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealthは、あなたが設定したサーバーに接続します。サーバーはローカルネットワーク上にある場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth는 사용자가 설정한 서버에 연결하며, 이 서버는 로컬 네트워크에 있을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth maakt verbinding met de server die je instelt. Die kan zich op je lokale netwerk bevinden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth łączy się ze skonfigurowanym przez Ciebie serwerem, który może być w Twojej sieci lokalnej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth se conecta ao servidor que você configura, que pode estar na sua rede local."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth подключается к настроенному Вами серверу, который может находиться в Вашей локальной сети."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth, ayarladığınız ve yerel ağınızda olabilecek sunucuya bağlanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth підключається до сервера, який ви налаштували; він може бути у вашій локальній мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 会连接到你设置的服务器，该服务器可能位于你的本地网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 會連接你設定的伺服器，該伺服器可能位於你的區域網路上。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

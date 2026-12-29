@@ -29,22 +29,25 @@ public struct OneTimeLink: Sendable, Equatable {
     /// How far back a link without a first day reaches: what every plan allows.
     static let defaultDays = 30
 
-    public enum Failure: Error, Equatable, LocalizedError, Sendable {
+    public enum Failure: LocalizedFailure, Equatable, Sendable {
         case notAOneTimeLink
         /// Part of the link is missing or unusable.
         case incomplete
         /// The link is fine except for the server's address.
         case invalidServerURL(ServerURLValidation.Failure)
 
-        public var errorDescription: String? {
+        public var text: LocalizedStringResource {
             switch self {
             case .notAOneTimeLink:
-                return "That is not a one-time link."
+                return LocalizedStringResource("That is not a one-time link.", bundle: .package)
             case .incomplete:
-                return "This link isn’t complete, so nothing was sent. Open the whole link from the message, or ask whoever sent it for a new one."
+                return LocalizedStringResource(
+                    "This link isn’t complete, so nothing was sent. Open the whole link from the message, or ask whoever sent it for a new one.",
+                    bundle: .package)
             case .invalidServerURL(let failure):
-                return "The server address in this link can’t be used, so nothing was sent. \(failure.errorDescription ?? "")"
-                    .trimmingCharacters(in: .whitespaces)
+                return LocalizedStringResource(
+                    "The server address in this link can’t be used, so nothing was sent. \(String(localized: failure.text))",
+                    bundle: .package, comment: "Then a whole sentence that says what is wrong with the address.")
             }
         }
     }

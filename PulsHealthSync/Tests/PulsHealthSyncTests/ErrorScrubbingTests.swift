@@ -58,11 +58,9 @@ private func makeDir() -> URL {
         #expect("\(error)" == described)
         #expect(String(describing: error) == described)
 
-        // The protocol rejection carries integers only, but it must take the
-        // same scrubbed path when interpolated.
+        // The protocol rejection must read the same when interpolated.
         let rejected = TransportError.unsupportedProtocol(supportedVersions: [2, 3])
         #expect("\(rejected)" == rejected.errorDescription)
-        #expect("\(rejected)".contains("server protocol 2, 3"))
         #expect(!"\(rejected)".contains("supportedVersions"))
     }
 
@@ -72,8 +70,10 @@ private func makeDir() -> URL {
             .serverError(status: 500, body: "Server returned 401: quoted"),
             .network(URLError(.timedOut)), .notConfigured,
         ] {
-            #expect(!TransportError.isRejectedToken(error.description))
-            #expect(TransportError.readable(error.description) == error.description)
+            #expect(SyncFailureKind(error) != .rejectedToken)
+            var state = TypeSyncState(identifier: "type-a")
+            state.lastError = error.description
+            #expect(state.readableError == error.description)
         }
     }
 
@@ -92,8 +92,8 @@ private func makeDir() -> URL {
         #expect(text.count <= ErrorScrubber.persistedLimit)
         #expect(text.hasPrefix("Server returned 401: denied for [redacted]"))
         // On screen it is one plain sentence; the stored text keeps the answer.
-        #expect(TransportError.isRejectedToken(text))
-        #expect(TransportError.readable(text) == "The server rejected the token.")
+        #expect(await store.state(for: "type-a").failureKind == .rejectedToken)
+        #expect(await store.state(for: "type-a").readableError == "The server rejected the token.")
 
         struct Plain: Error {}
         await store.recordAggregateError(configID: UUID(), error: Plain())

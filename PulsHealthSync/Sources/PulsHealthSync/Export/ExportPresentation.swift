@@ -1,7 +1,7 @@
 import Foundation
 
 // What the app's export screen says, decided away from SwiftUI so it can be
-// tested: which instant a "Last 90 days" starts at, what a selection amounts
+// tested: which instant a "Last 30 days" starts at, what a selection amounts
 // to, and — the part that matters — what each way an export can fail is
 // called. Like `PairingConfirmation`, the wording is the contract: "no data"
 // and "access was declined" are the same answer from HealthKit, and a screen
@@ -9,8 +9,8 @@ import Foundation
 
 /// The time ranges the export screen offers. `startDate` is what goes into
 /// `ExportRequest.startDate`.
-public enum ExportRange: String, Sendable, CaseIterable, Identifiable {
-    case last30Days, last90Days, lastYear, allTime
+public enum ExportRange: String, Codable, Sendable, CaseIterable, Identifiable {
+    case last7Days, last30Days, lastYear, allTime
 
     public var id: String { rawValue }
 
@@ -19,10 +19,10 @@ public enum ExportRange: String, Sendable, CaseIterable, Identifiable {
 
     public var title: String {
         switch self {
-        case .last30Days: "Last 30 days"
-        case .last90Days: "Last 90 days"
-        case .lastYear: "Last year"
-        case .allTime: "All time"
+        case .last7Days: String(localized: "Last 7 days", bundle: .module, comment: "How far back an export reaches")
+        case .last30Days: String(localized: "Last 30 days", bundle: .module, comment: "How far back an export reaches")
+        case .lastYear: String(localized: "Last year", bundle: .module, comment: "How far back an export reaches")
+        case .allTime: String(localized: "All time", bundle: .module, comment: "How far back an export reaches")
         }
     }
 
@@ -35,11 +35,16 @@ public enum ExportRange: String, Sendable, CaseIterable, Identifiable {
     public func startDate(now: Date = Date(), calendar: Calendar = .current) -> Date? {
         let today = calendar.startOfDay(for: now)
         switch self {
-        case .last30Days: return calendar.date(byAdding: .day, value: -30, to: today)
-        case .last90Days: return calendar.date(byAdding: .day, value: -90, to: today)
+        case .last7Days: return Self.startDate(days: 7, now: now, calendar: calendar)
+        case .last30Days: return Self.startDate(days: 30, now: now, calendar: calendar)
         case .lastYear: return calendar.date(byAdding: .year, value: -1, to: today)
         case .allTime: return nil
         }
+    }
+
+    /// The same for a number of days of the person's own.
+    public static func startDate(days: Int, now: Date = Date(), calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now))
     }
 
     /// Shown under the picker. Only all time needs one.
@@ -51,7 +56,7 @@ public enum ExportRange: String, Sendable, CaseIterable, Identifiable {
     public var sizeNote: String? {
         switch self {
         case .allTime:
-            "Can be hundreds of megabytes and take several minutes."
+            String(localized: "Can be hundreds of megabytes and take several minutes.", bundle: .module, comment: "An export of all health data")
         default:
             nil
         }
@@ -72,16 +77,16 @@ public extension ExportDataset {
     /// Row label on the result screen.
     var displayName: String {
         switch self {
-        case .samples: "Samples"
-        case .workouts: "Workouts"
-        case .activity: "Activity ring days"
-        case .stateOfMind: "State of Mind entries"
-        case .aggregates: "Aggregate buckets"
-        case .workoutRoutes: "Workout route points"
-        case .workoutSeries: "Workout stream points"
-        case .ecg: "ECG recordings"
-        case .heartbeatSeries: "Heartbeat series"
-        case .deletions: "Deletion records"
+        case .samples: String(localized: "Samples", bundle: .module, comment: "What an export holds, beside a number of rows")
+        case .workouts: String(localized: "Workouts", bundle: .module, comment: "What an export holds, beside a number of rows")
+        case .activity: String(localized: "Activity ring days", bundle: .module, comment: "What an export holds, beside a number of rows: days with activity rings")
+        case .stateOfMind: String(localized: "State of Mind entries", bundle: .module, comment: "What an export holds, beside a number of rows. State of Mind is a feature of Apple’s Health app.")
+        case .aggregates: String(localized: "Aggregate buckets", bundle: .module, comment: "What an export holds, beside a number of rows: the intervals totals and averages were computed for")
+        case .workoutRoutes: String(localized: "Workout route points", bundle: .module, comment: "What an export holds, beside a number of rows: points of GPS routes")
+        case .workoutSeries: String(localized: "Workout stream points", bundle: .module, comment: "What an export holds, beside a number of rows: values such as heart rate during workouts")
+        case .ecg: String(localized: "ECG recordings", bundle: .module, comment: "What an export holds, beside a number of rows. ECG: electrocardiogram")
+        case .heartbeatSeries: String(localized: "Heartbeat series", bundle: .module, comment: "What an export holds, beside a number of rows: recordings of single heartbeats")
+        case .deletions: String(localized: "Deletion records", bundle: .module, comment: "What an export holds, beside a number of rows")
         }
     }
 }
@@ -90,14 +95,15 @@ public extension ExportProgress.Phase {
     /// What the running screen says it is doing.
     var label: String {
         switch self {
-        case .preparing: "Preparing…"
-        case .activity: "Reading activity rings…"
-        case .samples: "Reading samples…"
-        case .aggregates: "Computing aggregates…"
-        case .workoutRoutes: "Reading workout routes…"
-        case .workoutStreams: "Reading workout streams…"
-        case .finishing: "Finishing…"
-        case .archiving: "Zipping…"
+        case .preparing: String(localized: "Preparing…", bundle: .module, comment: "What a running export is doing")
+        case .activity: String(localized: "Reading activity rings…", bundle: .module, comment: "What a running export is doing")
+        case .samples: String(localized: "Reading samples…", bundle: .module, comment: "What a running export is doing")
+        case .aggregates: String(localized: "Computing aggregates…", bundle: .module, comment: "What a running export is doing")
+        case .workoutRoutes: String(localized: "Reading workout routes…", bundle: .module, comment: "What a running export is doing")
+        case .workoutStreams: String(localized: "Reading workout streams…", bundle: .module, comment: "What a running export is doing. Workout streams are values such as heart rate during a workout.")
+        case .workoutFiles: String(localized: "Writing workout files…", bundle: .module, comment: "What a running export is doing: one file for each workout")
+        case .finishing: String(localized: "Finishing…", bundle: .module, comment: "What a running export is doing")
+        case .archiving: String(localized: "Zipping…", bundle: .module, comment: "What a running export is doing")
         }
     }
 }
@@ -162,51 +168,56 @@ public struct ExportFailureCopy: Sendable, Equatable {
         if error is CancellationError { return nil }
         guard let exportError = error as? HealthExportError else {
             self.init(
-                title: "The Export Didn't Finish",
+                title: String(localized: "The Export Didn't Finish", bundle: .module, comment: "Title of a message about an export"),
                 message: ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit)
-                    + "\n\nNothing was kept. You can try again.")
+                    + "\n\n" + String(localized: "Nothing was kept. You can try again.", bundle: .module, comment: "After the reason why an export failed"))
             return
         }
         switch exportError {
         case .healthDataUnavailable:
             self.init(
-                title: "Health Isn't Available Here",
-                message: "This device has no Apple Health data to read, so there is nothing to export.")
+                title: String(localized: "Health Isn't Available Here", bundle: .module, comment: "Title of a message about an export"),
+                message: String(
+                    localized: "This device has no Apple Health data to read, so there is nothing to export.",
+                    bundle: .module))
         case .deviceLocked:
             self.init(
-                title: "iPhone Is Locked",
-                message: "Health data can't be read while the iPhone is locked. "
-                    + "Unlock it, keep PulsHealth open, and try again.")
+                title: String(localized: "iPhone Is Locked", bundle: .module, comment: "Title of a message about an export"),
+                message: String(
+                    localized: "Health data can't be read while the iPhone is locked. Unlock it, keep PulsHealth open, and try again.",
+                    bundle: .module))
         case .nothingSelected:
             self.init(
-                title: "Nothing Selected",
-                message: "No data types are selected. Choose some under Data Types on the Export tab.",
+                title: String(localized: "Nothing Selected", bundle: .module, comment: "Title of a message about an export"),
+                message: String(
+                    localized: "No data types are selected. Choose some under Data on the Export tab.",
+                    bundle: .module, comment: "Data and Export are names in the app."),
                 suggestion: .dataTypes)
         case .noData:
             // HealthKit answers a declined read exactly like an empty one, so
             // both readings are given, the innocent one first.
             self.init(
-                title: "Nothing to Export",
-                message: "Apple Health returned no data for the selected types in this time range. "
-                    + "Try a longer range — or, if you expected data, Health access may be off for "
-                    + "these types: iOS doesn't tell apps which. Check Settings → Privacy & "
-                    + "Security → Health → PulsHealth.",
+                title: String(localized: "Nothing to Export", bundle: .module, comment: "Title of a message about an export"),
+                message: String(
+                    localized: "Apple Health has no data for these types in this time. Try a longer time, or check Settings → Privacy & Security → Health → PulsHealth.",
+                    bundle: .module, comment: "The path leads through the iPhone’s Settings app."),
                 suggestion: .healthAccess)
         case .failed(let issues):
             self.init(
-                title: "Nothing Could Be Read",
-                message: "Every selected type failed, so no file was written. If the iPhone locked "
-                    + "during the export, unlock it and try again; otherwise check Health access "
-                    + "under Settings → Privacy & Security → Health → PulsHealth.",
+                title: String(localized: "Nothing Could Be Read", bundle: .module, comment: "Title of a message about an export"),
+                message: String(
+                    localized: "Every selected type failed, so no file was written. If the iPhone locked during the export, unlock it and try again; otherwise check Health access under Settings → Privacy & Security → Health → PulsHealth.",
+                    bundle: .module, comment: "The path leads through the iPhone’s Settings app."),
                 suggestion: .healthAccess,
                 issues: issues)
         case .invalidOptions(let reason):
-            self.init(title: "Check Export Options", message: reason)
+            self.init(title: String(localized: "Check Export Options", bundle: .module, comment: "Title of a message about an export"), message: reason)
         case .writeFailed(let reason):
             self.init(
-                title: "The Files Couldn't Be Written",
-                message: "\(reason)\n\nThe usual cause is a full iPhone. The partial files were "
-                    + "removed; free some space, or choose a shorter time range.")
+                title: String(localized: "The Files Couldn't Be Written", bundle: .module, comment: "Title of a message about an export"),
+                message: reason + "\n\n" + String(
+                    localized: "The usual cause is a full iPhone. The partial files were removed; free some space, or choose a shorter time range.",
+                    bundle: .module, comment: "After the reason why the files of an export could not be written"))
         }
     }
 }
@@ -226,9 +237,9 @@ public extension ExportResult {
 }
 
 public extension ExportIssue {
-    /// The catalog's name for `type`, or nil when the issue concerns no one
+    /// The name of `type` on screen, or nil when the issue concerns no one
     /// type. An identifier the catalog does not know is shown as it is.
     var typeDisplayName: String? {
-        type.map { HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0 }
+        type.map(HealthTypeCatalog.localizedName(for:))
     }
 }

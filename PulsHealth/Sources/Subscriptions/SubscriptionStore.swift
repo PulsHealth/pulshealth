@@ -289,10 +289,10 @@ final class SubscriptionStore {
             products = try await productReader()
                 .sorted { $0.price < $1.price }
             if products.count != Self.productIDs.count {
-                message = "Some Pro purchase options are currently unavailable. You can keep using PulsHealth Free and try again later."
+                message = String(localized: "Some Pro purchase options are currently unavailable. You can keep using PulsHealth Free and try again later.")
             }
         } catch {
-            message = "Pro purchase options could not be loaded. Check your connection and try again."
+            message = String(localized: "Pro purchase options could not be loaded. Check your connection and try again.")
         }
     }
 
@@ -306,18 +306,18 @@ final class SubscriptionStore {
             case .success(.verified(let transaction)):
                 await refreshEntitlements()
                 await transaction.finish()
-                message = hasPro ? "PulsHealth Pro is active." : "Purchase received. Restore purchases if access has not appeared yet."
+                message = hasPro ? String(localized: "PulsHealth Pro is active.") : String(localized: "Purchase received. Restore purchases if access has not appeared yet.")
             case .success(.unverified):
-                message = "Apple could not verify this purchase. Pro has not been unlocked. Try restoring purchases."
+                message = String(localized: "Apple could not verify this purchase. Pro has not been unlocked. Try restoring purchases.")
             case .pending:
-                message = "Purchase pending approval. Pro will unlock when Apple confirms it."
+                message = String(localized: "Purchase pending approval. Pro will unlock when Apple confirms it.")
             case .userCancelled:
                 break
             @unknown default:
-                message = "The purchase could not be completed. Please try again."
+                message = String(localized: "The purchase could not be completed. Please try again.")
             }
         } catch {
-            message = "The purchase could not be completed. Please try again."
+            message = String(localized: "The purchase could not be completed. Please try again.")
         }
     }
 
@@ -329,12 +329,12 @@ final class SubscriptionStore {
             try await restoreAction()
             await refreshEntitlements()
             if complimentaryExpiresAt != nil {
-                message = "Your complimentary Pro gift is active. No active Pro purchase was found for this Apple Account."
+                message = String(localized: "Your complimentary Pro gift is active. No active Pro purchase was found for this Apple Account.")
             } else {
-                message = hasPro ? "PulsHealth Pro has been restored." : "No active Pro purchase was found for this Apple Account."
+                message = hasPro ? String(localized: "PulsHealth Pro has been restored.") : String(localized: "No active Pro purchase was found for this Apple Account.")
             }
         } catch {
-            message = "Purchases could not be restored. Please try again."
+            message = String(localized: "Purchases could not be restored. Please try again.")
         }
     }
 

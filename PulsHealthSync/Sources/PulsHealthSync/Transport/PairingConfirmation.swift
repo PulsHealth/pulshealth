@@ -60,69 +60,82 @@ public struct PairingConfirmation: Sendable, Equatable {
     }
 
     /// Names the host: the one fact the user has to check.
-    public var title: String { "Pair with \(serverLabel)?" }
+    public var title: String {
+        String(localized: "Pair with \(serverLabel)?", bundle: .module, comment: "Title of a question. The placeholder is a server’s address.")
+    }
 
     /// Neutral, and not the default — the prompt's Cancel carries the cancel
     /// role, which is the button iOS emphasizes.
-    public var confirmTitle: String { "Continue" }
+    public var confirmTitle: String { String(localized: "Continue", bundle: .module, comment: "Button") }
 
     public var message: String {
         var paragraphs = [
-            "A link asked PulsHealth to send your health data to this server. "
-                + "Continue only if the link came from your own server."
+            String(
+                localized: "A link asked PulsHealth to send your health data to this server. Continue only if the link came from your own server.",
+                bundle: .module),
         ]
         switch effect {
         case .firstServer:
             break
         case .sameServer:
-            paragraphs.append("You already sync to this server. Pairing again replaces its saved token.")
+            paragraphs.append(String(localized: "You already sync to this server. Pairing again replaces its saved token.", bundle: .module))
         case .anotherServer:
-            paragraphs.append("It is added to your connections. The others stay as they are.")
+            paragraphs.append(String(localized: "It is added to your connections. The others stay as they are.", bundle: .module))
         case .anotherUser:
-            paragraphs.append("You already send to this server as a different user. " + Self.storedOnce)
+            paragraphs.append(Self.sameServerOtherUser)
         }
         if isUnencrypted {
             paragraphs.append(
-                "The link uses plain http://, so the connection is not encrypted. "
-                    + "Use it only on a network you trust.")
+                String(
+                    localized: "The link uses plain http://, so the connection is not encrypted. Use it only on a network you trust.",
+                    bundle: .module))
         }
         switch destination {
         case .onboarding:
             paragraphs.append(
-                "The details are filled in and the connection is tested. "
-                    + "Nothing is sent until you finish setup.")
+                String(
+                    localized: "The details are filled in and the connection is tested. Nothing is sent until you finish setup.",
+                    bundle: .module))
         case .settings:
             paragraphs.append(
-                "The details are filled in and the connection is tested. "
-                    + (effect == .sameServer
-                        ? "Nothing changes until you tap Save changes."
-                        : "Nothing is sent until you choose the data and tap Apply."))
+                effect == .sameServer
+                    ? String(
+                        localized: "The details are filled in and the connection is tested. Nothing changes until you tap Save changes.",
+                        bundle: .module, comment: "Save changes is a button.")
+                    : String(
+                        localized: "The details are filled in and the connection is tested. Nothing is sent until you choose the data and tap Apply.",
+                        bundle: .module, comment: "Apply is a button."))
         }
         return paragraphs.joined(separator: "\n\n")
     }
 
     /// What two connections from one iPhone to one server come to: the server
     /// keeps a sample under its HealthKit ID, for the user it came from first.
-    public static let storedOnce =
-        "The server keeps each reading only once, so neither connection would have everything."
+    public static let storedOnce = String(
+        localized: "The server keeps each reading only once, so neither connection would have everything.", bundle: .module)
+    static let sameServerOtherUser = String(
+        localized: "You already send to this server as a different user. The server keeps each reading only once, so neither connection would have everything.",
+        bundle: .module)
 
     // MARK: - A link that cannot be used
 
     /// Title for a `puls://` link that did not parse. Deliberately unalarming:
     /// the usual cause is a truncated or stale link, not an attack, and either
     /// way nothing happened.
-    public static let rejectionTitle = "This Link Can’t Be Used"
+    public static var rejectionTitle: String { String(localized: "This Link Can’t Be Used", bundle: .module, comment: "Title") }
 
     public static func rejectionMessage(for failure: PairingPayload.Failure) -> String {
         let reason: String
         switch failure {
         case .notAPairingCode:
             // The scanner's wording ("scan the QR code…") is wrong for a link.
-            reason = "It is not a PulsHealth pairing link."
+            reason = String(localized: "It is not a PulsHealth pairing link.", bundle: .module, comment: "Below: This Link Can’t Be Used")
         default:
-            reason = failure.errorDescription ?? "It could not be read."
+            reason = String(localized: failure.text)
         }
-        return reason + "\n\nNothing was changed. You can still scan the pairing code "
-            + "or enter the server’s details by hand under Connections → Add a connection → Your server."
+        let next = String(
+            localized: "Nothing was changed. You can still scan the pairing code or enter the server’s details by hand under Connections → Add a connection → Your server.",
+            bundle: .module, comment: "The path names a tab and two buttons of the app.")
+        return reason + "\n\n" + next
     }
 }

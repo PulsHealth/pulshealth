@@ -106,8 +106,7 @@ extension HealthSyncEngine {
             // recorded so the rings do not just go quiet.
             if await isHealthDataAccessible() {
                 await store.recordActivitySummaryError(
-                    error: SyncError.readableHistoryUnknown(
-                        HealthTypeCatalog.descriptor(for: typeID)?.displayName ?? typeID))
+                    error: SyncError.readableHistoryUnknown(typeID))
                 await eventLog.log(
                     .warn, type: typeID,
                     "Activity rings: could not tell how much Health history is readable — skipped, will retry")

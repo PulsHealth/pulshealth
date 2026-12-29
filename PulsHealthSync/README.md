@@ -29,7 +29,7 @@ apply across these modules.
 | `Models/` | Configuration, the authoritative type catalog, aggregate choices and wire DTOs | `SyncConfiguration.swift`, `HealthTypeCatalog.swift`, `SyncModels.swift` |
 | `Serialization/` | HealthKit-to-wire conversion, canonical units, metadata and NDJSON encoding | `SampleMapper.swift`, `NDJSONEncoder.swift` |
 | `Memberships/` | One connection to a business: invitation, joining, its own engine, check-ins | `MemberSync.swift`, `MemberRecord.swift`, `MemberReview.swift` |
-| `Export/` | Isolated export engine, CSV/JSON/JSONL writers, manifests and ZIPs | `HealthExporter.swift`, `ExportPlan.swift`, `ExportModels.swift` |
+| `Export/` | Isolated export engine, CSV/JSON/JSONL writers, manifests and ZIPs, and GPX/TCX workout files | `HealthExporter.swift`, `ExportPlan.swift`, `ExportModels.swift` |
 | `Explore/` | Read-only scans, profiles, aggregate previews and bounded statistical summaries | `HealthExplorer.swift`, `TypeProfile.swift`, `AggregateQuery.swift` |
 | `Metrics/` | Scrubbed event logs and background-wake telemetry | `SyncEventLog.swift`, `ErrorScrubber.swift`, `WakeLog.swift` |
 | `Resources/` | Privacy manifest | `PrivacyInfo.xcprivacy` |
@@ -583,6 +583,15 @@ alternative was a type switched off in Settings wiping its server copy.
 public API behind the app's export screen. File formats, columns and how they
 relate to the server's `/v1/export` are in [`docs/export.md`](../docs/export.md),
 "On-device export"; this is the package side.
+
+**An export goes ahead of syncing** (`Engine/ExportPriority.swift`), on every
+server and connection at once. While one runs, each upload of a sync waits before
+it is sent, at most 10 seconds, and a sweep reads no more than a page ahead of its
+uploads, so HealthKit is left to the export. Nothing is lost or sent twice: a
+waiting upload has sent nothing and its anchor has not moved. The export stays
+ahead only while it reports progress (a 15 second lease), so one that is stuck or
+suspended cannot hold a sync back. Observer wakes and background refreshes do not
+wait, because HealthKit counts the time until they answer.
 
 ```swift
 let request = ExportRequest(

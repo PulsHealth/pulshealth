@@ -150,6 +150,16 @@ def web(pack):
     }
 
 
+def steps(rows, width=12):
+    """Rounded rows as the differences between them, a few to a line."""
+    out, last = [], None
+    for row in rows:
+        now = [round(v) for v in row]
+        out.append(",".join(str(a - b) for a, b in zip(now, last or [0] * len(now))))
+        last = now
+    return "\n".join(" ".join(out[i:i + width]) for i in range(0, len(out), width))
+
+
 def app(pack):
     """Text the app's debug builds read: a line per day, and one per workout."""
     types, days = pack["types"], pack["days"]
@@ -182,6 +192,10 @@ def app(pack):
     workouts = [",".join([w["activityType"], str(w["day"]), str(round(w["sec"] / 60)), str(round(w["span"] / 60)),
                           str(round(w["energy"])), str(round(w.get("distance", 0)) or "")]) for w in pack["workouts"]]
 
+    # One run and one hour of weights with all their curves, for a workout's page.
+    run = next(w for w in reversed(pack["workouts"]) if w["activityType"] == "running" and 8400 < w["distance"] < 8600)
+    weights = next(w for w in reversed(pack["workouts"]) if w["activityType"] == "functional_strength_training")
+
     beats = sorted(v for values in daily["HeartRate"].values() for v in values)
     low, high, bins = 38, 190, 38
     counts = [0] * bins
@@ -212,6 +226,30 @@ enum SampleYearData {{
     static let heartRateDeviation = {statistics.pstdev(beats):.1f}
     /// The lowest, the 5th, 50th and 95th percentile, and the highest.
     static let heartRateLevels: [Double] = {[beats[0], *at, beats[-1]]}
+
+    /// A run in full; `SampleYear.curves` reads it. Its route is second, latitude
+    /// and longitude in 1/100,000 degree and altitude in decimetres, each as the
+    /// step from the point before. Route: © OpenStreetMap contributors, Overture
+    /// Maps (ODbL).
+    static let runRoute = """
+{steps([[p[0], p[1] * 1e5, p[2] * 1e5, p[3] * 10] for p in simplify(run["route"])])}
+"""
+    /// Second and value, steps again. Speed in cm/s, distance in decimetres.
+    static let runHeartRate = """
+{steps(run["series"][Q + "HeartRate"])}
+"""
+    static let runDistance = """
+{steps([[t, m * 10] for t, m in run["series"][Q + "DistanceWalkingRunning"]])}
+"""
+    static let runPower = """
+{steps(run["series"][Q + "RunningPower"][::2])}
+"""
+    static let runSpeed = """
+{steps([[t, v * 100] for t, v in run["series"][Q + "RunningSpeed"][::2]])}
+"""
+    static let weightsHeartRate = """
+{steps(weights["series"][Q + "HeartRate"])}
+"""
 }}
 #endif
 '''

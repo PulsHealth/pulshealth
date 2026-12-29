@@ -16,6 +16,8 @@ final class AppModel {
     }
     /// Why a link or a code could not be opened.
     var linkProblem: String?
+    /// The page to choose the app's language on.
+    var showsLanguage = false
     /// False until the saved connections were read, so that nobody who joined
     /// sees the welcome screen first.
     private(set) var isReady = false
@@ -50,6 +52,7 @@ final class AppModel {
         // No servers of the person's own in this app.
         self.reminders.update(servers: [])
         memberships.onChange = { [weak self] in self?.connectionsChanged() }
+        AppLanguageSwitch.shared.onChange = { [weak self] in self?.connectionsChanged() }
     }
 
     func start() async {
@@ -70,6 +73,17 @@ final class AppModel {
         })
         news.update(connections, isActive: UIApplication.shared.applicationState == .active)
     }
+
+    // MARK: - Shortcuts
+
+    func shortcutConnections() async -> [ShortcutConnection] {
+        await start()
+        return await memberships.shortcutConnections(policy: sharingPolicy)
+    }
+
+    func canReadHealth() async -> Bool { await access.isHealthDataAccessible() }
+    func syncForShortcut(_ ids: [String]) async { await memberships.syncForShortcut(ids) }
+    func pauseForShortcut(_ id: String) async { await memberships.pauseForShortcut(id) }
 
     func ensureBackgroundCatchUp() async {
         guard memberships.isSharing else { return }

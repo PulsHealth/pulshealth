@@ -7,7 +7,7 @@ struct MemberConnectionView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let id: UUID
-    var title = "What you share"
+    var title = String(localized: "What you share", comment: "Title of the page about one connection")
     /// In place of the name and the status, for a page that is not led to.
     var top: AnyView?
     @State private var asksHowToResume = false
@@ -37,10 +37,10 @@ struct MemberConnectionView: View {
             }
             items(record)
             Section {
-                if MemberPlan.showsDestination { LabeledContent("Goes to", value: record.server) }
-                LabeledContent("Known to them as", value: record.knownAs)
+                if MemberPlan.showsDestination { LabeledContent(String(localized: "Goes to", comment: "Followed by the server that receives the data"), value: record.server) }
+                LabeledContent(String(localized: "Known to them as", comment: "Followed by the name or code a business knows the person by"), value: record.knownAs)
                 if let email = record.email, email != record.knownAs { LabeledContent("Email", value: email) }
-                if let end = record.connection.endsAt { LabeledContent("Ends", value: end.longDay) }
+                if let end = record.connection.endsAt { LabeledContent(String(localized: "Ends", comment: "Followed by the date the sharing ends"), value: end.longDay) }
                 if !record.isOver, !record.invitation.isOnce, record.connection.reminders != .off {
                     Toggle("Remind me if it stops", isOn: Binding(
                         get: { !model.reminders.muted.contains(id) }, set: { model.reminders.setMuted(!$0, id) }))
@@ -55,6 +55,7 @@ struct MemberConnectionView: View {
         }
         .contentMargins(.top, 0, for: .scrollContent)
         .navigationTitle(title)
+        .keepsLargeTitle()
         .navigationBarTitleDisplayMode(top == nil ? .inline : .large)
         .refreshable { memberships.sync(id) }
     }
@@ -77,15 +78,17 @@ struct MemberConnectionView: View {
     }
 
     private func isSendingFirstCopy(_ record: MemberRecord) -> Bool {
-        record.status(isSyncing: memberships.syncing.contains(id), policy: policy) == "Syncing"
+        record.status(isSyncing: memberships.syncing.contains(id), policy: policy) == .syncing
     }
 
     private func summary(_ record: MemberRecord) -> String {
-        if isSendingFirstCopy(record) { return "Sending. Keep \(AppName.current) open." }
-        if !record.isOver, record.isPausedByBusiness { return "Paused by \(record.business)" }
-        if !record.isPausedByPerson, record.isWaiting { return "Waiting for \(record.business) to approve you" }
-        let status = record.status(isSyncing: false, policy: policy)
-        return record.lastSent.map { "\(status), last sent \($0.ago)" } ?? "\(status), nothing sent yet"
+        if isSendingFirstCopy(record) { return String(localized: "Sending. Keep \(AppName.current) open.", comment: "%@ is the name of this app") }
+        if !record.isOver, record.isPausedByBusiness { return String(localized: "Paused by \(record.business)", comment: "%@ is the name of a business") }
+        if !record.isPausedByPerson, record.isWaiting { return String(localized: "Waiting for \(record.business) to approve you", comment: "%@ is the name of a business") }
+        let status = record.status(isSyncing: false, policy: policy).label
+        return record.lastSent.map {
+            String(localized: "\(status), last sent \($0.ago)", comment: "The status, such as “Active”, and a time such as “4 min. ago” or “just now”")
+        } ?? String(localized: "\(status), nothing sent yet", comment: "%@ is the status, such as “Active”")
     }
 
     @ViewBuilder private func attention(_ record: MemberRecord) -> some View {
@@ -98,7 +101,7 @@ struct MemberConnectionView: View {
             }
         } else if record.serverError != nil {
             Section {
-                Label("\(record.business)’s server isn’t taking data right now. Nothing is lost: \(AppName.current) keeps trying.", systemImage: "exclamationmark.triangle")
+                Label(String(localized: "\(record.business)’s server isn’t taking data right now. Nothing is lost: \(AppName.current) keeps trying.", comment: "The name of a business, then the name of this app"), systemImage: "exclamationmark.triangle")
                     .font(.subheadline)
             }
         } else if !record.silent.isEmpty {
@@ -116,12 +119,12 @@ struct MemberConnectionView: View {
         Section("What they get") {
             MemberItems(items: record.invitation.collection.items.filter { record.connection.agreed.contains($0.key) }) { item in
                 // Until anything was sent, the header says so for all of them.
-                let detail = record.sent[item.key].map { "Last sent \($0.ago)" }
-                    ?? (record.lastSent == nil ? item.detail : "Nothing sent yet")
+                let detail = record.sent[item.key].map { String(localized: "Last sent \($0.ago)", comment: "%@ is a time such as “4 min. ago” or “just now”") }
+                    ?? (record.lastSent == nil ? item.detail : String(localized: "Nothing sent yet"))
                 if let isOn = record.isOn(item) {
                     Toggle(isOn: Binding(
                         get: { isOn || turningOn.contains(item.key) }, set: { on in set(item, on: on) }
-                    )) { MemberItemRow(item: item, detail: isOn ? detail : "Off") }
+                    )) { MemberItemRow(item: item, detail: isOn ? detail : String(localized: "Off", comment: "The person does not share this item")) }
                 } else {
                     MemberItemRow(item: item, detail: detail)
                 }
@@ -143,9 +146,9 @@ struct MemberConnectionView: View {
                     // Says so right here: the header may have scrolled away.
                     // Not a `LabeledContent`: that reads as one button, "Paused, Resume".
                     HStack {
-                        Text("Paused")
+                        Text("Paused", comment: "Status of a connection")
                         Spacer()
-                        Button("Resume") { asksHowToResume = true }
+                        Button(String(localized: "Resume", comment: "Button: goes on sending after a pause")) { asksHowToResume = true }
                             .buttonStyle(.borderless)
                             .confirmationDialog(
                                 "Send what was recorded while paused?", isPresented: $asksHowToResume, titleVisibility: .visible
@@ -155,18 +158,18 @@ struct MemberConnectionView: View {
                             }
                     }
                 } else if !record.isPausedByBusiness {
-                    Button("Pause") { perform { await memberships.pause(id) } }
+                    Button(String(localized: "Pause", comment: "Button: stops sending for now")) { perform { await memberships.pause(id) } }
                 }
-                Button("Leave", role: .destructive) { asksToLeave = true }
+                Button(String(localized: "Leave", comment: "Button: stops sharing with a business for good"), role: .destructive) { asksToLeave = true }
                     .confirmationDialog(
                         "Leave \(record.business)?", isPresented: $asksToLeave, titleVisibility: .visible
                     ) {
-                        Button("Leave", role: .destructive) {
+                        Button(String(localized: "Leave", comment: "Button: stops sharing with a business for good"), role: .destructive) {
                             dismiss()
                             Task { await memberships.leave(id) }
                         }
                     } message: {
-                        Text("Nothing more is sent. Ask \(record.business) to delete what it already has.")
+                        Text("Nothing more is sent. Ask \(record.business) to delete what it already has.", comment: "%@ is the name of a business")
                     }
             }
         } footer: {
@@ -205,10 +208,10 @@ struct MemberAccessGuide: View {
     var body: some View {
         List {
             if let record, !record.itemsToCheck.isEmpty {
-                let names = record.itemsToCheck.map(\.name).formatted(.list(type: .and))
+                let names = record.itemsToCheck.map(\.name).joinedByAnd
                 Section {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text(record.silent.isEmpty ? "Nothing has arrived yet" : "\(names) stopped arriving").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                        Text(record.silent.isEmpty ? "Nothing has arrived yet" : "\(names) stopped arriving", comment: "%@ is one or more items, such as “Sleep and Steps”").font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
                         Text("Health access is probably off. Apple doesn’t let apps check.").foregroundStyle(.secondary)
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -216,13 +219,13 @@ struct MemberAccessGuide: View {
                     .listRowInsets(EdgeInsets(top: 20, leading: 4, bottom: 4, trailing: 4))
                 }
                 Section("Turn it back on") {
-                    step(1, "Open the Settings app")
-                    step(2, "Tap Privacy & Security, then Health")
-                    step(3, "Tap \(AppName.current)")
-                    step(4, "Turn on \(names)")
+                    step(1, String(localized: "Open the Settings app", comment: "A step; the iPhone’s Settings app"))
+                    step(2, String(localized: "Tap Privacy & Security, then Health", comment: "A step; use the names in the iPhone’s Settings app"))
+                    step(3, String(localized: "Tap \(AppName.current)", comment: "A step; %@ is the name of this app"))
+                    step(4, String(localized: "Turn on \(names)", comment: "A step; %@ is one or more items, such as “Sleep and Steps”"))
                 }
             } else {
-                RequestOutcomeHeader(symbol: "checkmark.circle.fill", color: .green, title: "It’s arriving")
+                RequestOutcomeHeader(symbol: "checkmark.circle.fill", color: .green, title: String(localized: "It’s arriving", comment: "The data that had stopped"))
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
@@ -232,7 +235,7 @@ struct MemberAccessGuide: View {
             if record?.itemsToCheck.isEmpty == false {
                 LinkContinueBar(
                     problem: nil, agreement: nil, isBusy: model.memberships.syncing.contains(id), canContinue: true,
-                    identifier: "healthAccess", title: "Check now"
+                    identifier: "healthAccess", title: String(localized: "Check now", comment: "Button")
                 ) { model.memberships.sync(id) }
             }
         }

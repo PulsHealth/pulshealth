@@ -1140,11 +1140,11 @@ import Testing
     @Test func reportSummaryReadsSensibly() {
         var report = ReconciliationReport(type: "t")
         report.windowsChecked = 12
-        #expect(report.summary == "12 windows in sync")
+        #expect(report.summary == "12 months match")
         report.windowsMismatched = 2
         report.samplesReuploaded = 31
         report.orphanDeletionsSent = 4
-        #expect(report.summary == "2/12 windows repaired: +31 samples, -4 orphans")
+        #expect(report.summary == "2/12 months repaired: +31 samples, 4 removed from server")
     }
 
     // A type whose Health read access is off — None in Settings, or never
@@ -1198,12 +1198,12 @@ import Testing
         report.windowsChecked = 12
         report.windowsUnverified = 1
         report.orphanDeletionsWithheld = 120
-        #expect(report.summary == "12 windows in sync; 1 window left alone: Health returned nothing where the server has 120 rows")
+        #expect(report.summary == "12 months match; 1 month left alone: Health returned nothing where the server has 120 rows")
         report.windowsMismatched = 1
         report.samplesReuploaded = 3
         report.windowsUnverified = 2
         report.orphanDeletionsWithheld = 250
-        #expect(report.summary == "1/12 windows repaired: +3 samples, -0 orphans; 2 windows left alone: Health returned nothing where the server has 250 rows")
+        #expect(report.summary == "1/12 months repaired: +3 samples, 0 removed from server; 2 months left alone: Health returned nothing where the server has 250 rows")
     }
 
     @Test func theUnreadableErrorSaysNothingWasDeleted() {

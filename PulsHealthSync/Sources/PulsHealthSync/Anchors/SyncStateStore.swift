@@ -21,6 +21,10 @@ public struct TypeSyncState: Codable, Sendable, Equatable {
     /// Time from a sample's endDate to its upload, for the most recent incremental batch.
     public var lastObservedLatency: TimeInterval?
     public var lastError: String?
+    /// `lastError` in English, where that differs: for an export's manifest.
+    var lastErrorInEnglish: String?
+    /// Its kind; read `failureKind`. Nil in files from before 2.8.
+    var lastErrorKind: SyncFailureKind?
     public var lastErrorAt: Date?
     /// Most recent server reconciliation pass (nil = never reconciled).
     public var lastReconcileAt: Date?
@@ -136,6 +140,10 @@ public struct AggregateSyncState: Codable, Sendable, Equatable {
     public var totalBatchesUploaded: Int
     public var totalBytesUploaded: Int
     public var lastError: String?
+    /// `lastError` in English, where that differs: for an export's manifest.
+    var lastErrorInEnglish: String?
+    /// Its kind; read `failureKind`. Nil in files from before 2.8.
+    var lastErrorKind: SyncFailureKind?
     public var lastErrorAt: Date?
     /// When the first of the failures in a row happened. Nil after a success,
     /// and in files from before 2.8.
@@ -221,6 +229,8 @@ public struct ActivitySummaryState: Codable, Sendable, Equatable {
     public var totalBatchesUploaded: Int
     public var totalBytesUploaded: Int
     public var lastError: String?
+    /// See `TypeSyncState.lastErrorInEnglish`.
+    var lastErrorInEnglish: String?
     public var lastErrorAt: Date?
     /// See `AggregateSyncState.failingSince`.
     public var failingSince: Date?
@@ -292,6 +302,8 @@ public struct WorkoutEnrichmentState: Codable, Sendable, Equatable {
     public var totalBatchesUploaded: Int
     public var totalBytesUploaded: Int
     public var lastError: String?
+    /// See `TypeSyncState.lastErrorInEnglish`.
+    var lastErrorInEnglish: String?
     public var lastErrorAt: Date?
     /// iOS 27 limited history access: the workout type's earliest readable
     /// date the last run enumerated under. Older workouts were invisible to
@@ -940,7 +952,7 @@ public actor SyncStateStore {
     public func setConfiguration(_ config: SyncConfiguration, confirmServerIdentity: Bool = false) {
         if destinationRegistryInitialized || config.serverURL != nil || configuration.serverURL != nil {
             do { try applySavedConfiguration(config) }
-            catch { logger.error("Could not save database settings: \(error.localizedDescription)") }
+            catch { logger.error("Could not save database settings: \(error.logDescription)") }
             return
         }
         var config = config
@@ -975,7 +987,7 @@ public actor SyncStateStore {
             var config = configuration
             config.authToken = token
             do { try applySavedConfiguration(config) }
-            catch { logger.error("Could not save database credential: \(error.localizedDescription)") }
+            catch { logger.error("Could not save database credential: \(error.logDescription)") }
             return
         }
         guard token != configuration.authToken || tokenStoreDirty else { return }
@@ -991,7 +1003,7 @@ public actor SyncStateStore {
     public func clearAuthToken() {
         if destinationRegistryInitialized {
             do { try applySavedConfiguration(configuration, clearAuthToken: true) }
-            catch { logger.error("Could not clear database credential: \(error.localizedDescription)") }
+            catch { logger.error("Could not clear database credential: \(error.logDescription)") }
             return
         }
         // Unconditionally: an in-memory nil can also mean the token store
@@ -1129,15 +1141,26 @@ public actor SyncStateStore {
             secrets: [configuration.authToken].compactMap { $0 })
     }
 
+    /// The same in English; nil when `text` is that already.
+    private func englishErrorText(_ error: Error, unlike text: String) -> String? {
+        let english = ErrorScrubber.describeInEnglish(
+            error, limit: ErrorScrubber.persistedLimit,
+            secrets: [configuration.authToken].compactMap { $0 })
+        return english == text ? nil : english
+    }
+
     /// Record a failed run. An upload refused in a way no retry can change
     /// (`TransportError.startsCooldown`) also starts or lengthens the type's
     /// cooldown; anything else — HealthKit, a network outage, a 5xx — does
     /// not, and the next wake tries again as before.
     public func recordError(identifier: String, error: Error, at now: Date = Date()) {
         let text = errorText(error)
+        let english = englishErrorText(error, unlike: text)
         let terminal = (error as? TransportError)?.startsCooldown == true
         update(identifier) { s in
             s.lastError = text
+            s.lastErrorInEnglish = english
+            s.lastErrorKind = SyncFailureKind(error)
             s.lastErrorAt = now
             if terminal { s.recordTerminalFailure(at: now) }
         }
@@ -1353,10 +1376,13 @@ public actor SyncStateStore {
 
     public func recordAggregateError(configID: UUID, error: Error) {
         let text = errorText(error)
+        let english = englishErrorText(error, unlike: text)
         updateAggregate(configID) { s in
             let now = Date()
             s.failingSince = s.failingSince ?? (s.lastError == nil ? nil : s.lastErrorAt) ?? now
             s.lastError = text
+            s.lastErrorInEnglish = english
+            s.lastErrorKind = SyncFailureKind(error)
             s.lastErrorAt = now
         }
     }
@@ -1433,10 +1459,12 @@ public actor SyncStateStore {
 
     public func recordActivitySummaryError(error: Error) {
         let text = errorText(error)
+        let english = englishErrorText(error, unlike: text)
         updateActivitySummary { s in
             let now = Date()
             s.failingSince = s.failingSince ?? (s.lastError == nil ? nil : s.lastErrorAt) ?? now
             s.lastError = text
+            s.lastErrorInEnglish = english
             s.lastErrorAt = now
         }
     }
@@ -1558,8 +1586,10 @@ public actor SyncStateStore {
 
     public func recordWorkoutEnrichmentError(_ kind: WorkoutEnrichmentKind, error: Error) {
         let text = errorText(error)
+        let english = englishErrorText(error, unlike: text)
         updateWorkoutEnrichment(kind) { s in
             s.lastError = text
+            s.lastErrorInEnglish = english
             s.lastErrorAt = Date()
         }
     }

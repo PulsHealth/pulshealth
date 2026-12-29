@@ -13,9 +13,10 @@ struct LinkHeader: View {
     var symbol = "server.rack"
     /// A request's own reason, always in quotation marks: anyone can write one.
     var purpose: String? = nil
-    /// The server a request sends to, when `server` is only who asks. Up here
+    /// The server or the email address a request is for, when `server` is only who asks. Up here
     /// because Continue agrees to it, and the list below may be long.
     var destination: String? = nil
+    var destinationSymbol = "server.rack"
 
     var body: some View {
         Section {
@@ -30,7 +31,8 @@ struct LinkHeader: View {
                             .textSelection(.enabled)
                         // Not a Label: a list spaces its icon like a row's.
                         // Only the icon is orange, which is hard to read as text.
-                        Text("\(Text(Image(systemName: "exclamationmark.triangle.fill")).foregroundStyle(.orange)) \(SetupLinkReview.unverified)")
+                        (Text(Image(systemName: "exclamationmark.triangle.fill")).foregroundStyle(.orange)
+                            + Text(verbatim: " \(SetupLinkReview.unverified)"))
                             .font(.footnote)
                     }
                 }
@@ -42,8 +44,8 @@ struct LinkHeader: View {
                 }
                 if let destination {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "server.rack").foregroundStyle(.secondary).accessibilityHidden(true)
-                        Text("Goes to \(Text(verbatim: destination).bold())").textSelection(.enabled)
+                        Image(systemName: destinationSymbol).foregroundStyle(.secondary).accessibilityHidden(true)
+                        Text("Goes to \(Text(verbatim: destination).bold())", comment: "%@ is the address of the server that gets the data").textSelection(.enabled)
                     }
                 }
             }
@@ -111,9 +113,7 @@ struct LinkDataSection: View {
                         get: { review.includesRoutes },
                         set: { included in edit { $0.includesRoutes = included } }
                     )) {
-                        LinkDataRow(
-                            icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
-                            name: "GPS routes", detail: "GPS maps")
+                        LinkDataRow.routes
                     }
                 }
             }
@@ -125,6 +125,13 @@ struct LinkDataSection: View {
 
 /// One thing that is asked for, and how much of it.
 struct LinkDataRow: View {
+    static var routes: Self {
+        Self(
+            icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
+            name: String(localized: "GPS routes", comment: "Where a workout went"),
+            detail: String(localized: "GPS maps", comment: "What is sent of a workout's route"))
+    }
+
     let icon: TypeIcon
     let name: String
     let detail: String?
@@ -168,7 +175,9 @@ struct TypeRows<Item: Identifiable, Row: View>: View {
             let types = Set(items.map(type)).count, on = Set(items.filter(isOn).map(type)).count
             return Category(
                 group: group, items: items, types: types,
-                count: (on < types ? "\(on) of " : "") + "\(types) \(types == 1 ? "type" : "types")")
+                count: on < types
+                    ? String(localized: "\(on) of \(types) types", comment: "How many health data types of a category are switched on")
+                    : String(localized: "\(types) types", comment: "Number of health data types"))
         }
     }
 
@@ -184,7 +193,7 @@ struct TypeRows<Item: Identifiable, Row: View>: View {
                     DisclosureGroup {
                         ForEach(category.items) { row($0) }
                     } label: {
-                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.rawValue, detail: category.count)
+                        LinkDataRow(icon: TypeIcon(category.group), name: category.group.localizedName, detail: category.count)
                             .accessibilityElement(children: .combine)
                     }
                     .accessibilityIdentifier("items.\(category.id)")
@@ -232,7 +241,7 @@ struct LinkContinueBar: View {
     let canContinue: Bool
     /// The prefix of the two accessibility identifiers.
     let identifier: String
-    var title = "Continue"
+    var title = String(localized: "Continue", comment: "Button")
     /// Opens what the agreement leaves out, right below it.
     var showDetails: (() -> Void)? = nil
     let action: () -> Void
@@ -249,7 +258,8 @@ struct LinkContinueBar: View {
             if let agreement {
                 Text(agreement)
                     .font(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                     .fixedSize(horizontal: false, vertical: true)
                     // The bar must leave room for the list it covers.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -257,11 +267,16 @@ struct LinkContinueBar: View {
             }
             if let showDetails {
                 Button(action: showDetails) {
-                    Text("Privacy details").font(.footnote.weight(.semibold)).padding(.vertical, 12).contentShape(.rect)
+                    Text("Privacy details")
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
                 }
-                // Tall enough to tap, without looking it.
-                .padding(.vertical, -12)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // Tall enough to tap; the space around it looks a little smaller,
+                // and stays clear of the button.
+                .padding(.vertical, -6)
                 .disabled(isBusy)
                 .accessibilityIdentifier("\(identifier).privacy")
             }

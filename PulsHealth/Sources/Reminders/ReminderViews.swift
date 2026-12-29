@@ -14,7 +14,7 @@ struct ReminderSettingsView: View {
             Section {
                 Toggle("Remind me when data stops", isOn: $reminders.settings.isOn)
                 if reminders.settings.isOn {
-                    Picker("After", selection: $reminders.settings.days) {
+                    Picker(String(localized: "After", comment: "Followed by “7 days”: when a reminder comes"), selection: $reminders.settings.days) {
                         ForEach(ReminderSettings.choices, id: \.self) { Text("\($0) days").tag($0) }
                     }
                     Toggle("Repeat every week", isOn: $reminders.settings.repeatsWeekly)
@@ -34,7 +34,7 @@ struct ReminderSettingsView: View {
             Section {
                 NotificationSettingsLink()
             } footer: {
-                Text("Notifications are off for \(AppName.current).")
+                Text("Notifications are off for \(AppName.current).", comment: "%@ is the name of this app")
             }
         case .provisional, .notDetermined:
             Section {
@@ -57,9 +57,9 @@ struct MoreRemindersView: View {
 
     var body: some View {
         ReminderQuestion(
-            title: "Remind you sooner next time?",
-            detail: "After 3 days without data, then every week until it’s back.",
-            accept: "Remind Me", decline: "No Thanks"
+            title: String(localized: "Remind you sooner next time?"),
+            detail: String(localized: "After 3 days without data, then every week until it’s back.", comment: "When reminders come"),
+            accept: String(localized: "Remind Me", comment: "Button"), decline: String(localized: "No Thanks", comment: "Button")
         ) { accepted in
             if accepted { Task { await model.reminders.acceptMore() } } else { model.reminders.offersMore = false }
         }

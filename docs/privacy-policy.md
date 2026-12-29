@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-28**
+**Last updated: 2026-12-29**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -58,8 +58,8 @@ tap Apply; signing in alone uploads no Health data.
   your data to no AI provider on its own.
 - **You choose each way health data leaves the phone.** Regular sync uploads
   to the database you configure and apply. The Export tab writes files for the
-  iOS share sheet. A one-time Data Request writes a ZIP and either opens that
-  share sheet or, after you review the destination and tap **Continue**,
+  iOS share sheet. A one-time Data Request writes a file and opens that
+  share sheet, or an email you send from Mail, or, after you review the destination and tap **Continue**,
   uploads it directly to that HTTPS destination. A one-time link sends one copy
   to the server it names after you review it and tap **Continue**. Opening or
   scanning a request or a link alone reads and sends no health data.
@@ -350,6 +350,12 @@ paused: the app sends them nothing until you resume them.
   and are not sent to the developer or an analytics service. A request attempt
   does not indicate whether you rated or reviewed the app.
 
+- **Saved exports** — if you save an export to make it again: the name you gave
+  it and what it covers, which is the data types, the range and the file format.
+  They hold no readings and are not sent anywhere. They are kept with the app's
+  preferences, so a backup of your iPhone includes them, and up to three of the
+  names appear in the menu of the app's icon on your Home Screen. Delete one in
+  Export → Saved Exports.
 - **Reminders** — your choices in Settings → Reminders, which business
   connections you want none for, the date the next one is due, and whether the
   app has asked you about more. See [Reminders](#reminders).
@@ -358,14 +364,36 @@ Deleting the app deletes all of this from the phone, a staged export included.
 It does not delete anything already uploaded to your database, or any exported
 file you saved or sent somewhere else — those are yours to manage.
 
+## Maps of your workouts
+
+When you open the page of a workout that has a route, the app shows the route on
+a map from Apple. To load it, your iPhone asks Apple for the map of that area, so
+Apple can tell which area you looked at. The app draws the route itself, on the
+phone, and does not send it to Apple. To show the name of the town, the app sends
+Apple the place where the route starts, rounded to about one kilometer. No heart
+rate, time or other reading goes with it, and nothing goes to the developer.
+
+This happens only when you open such a page. Apple handles these requests under
+its own privacy policy.
+
 ## Exports
 
 The Export tab writes the data types and series you choose for it, for the
 time range you pick, to files on the phone: CSV, JSON, or JSONL (the same format the app
 uploads), zipped into one file if you ask for that. It works with no database
-configured and makes no network request. It
-runs only when you tap Export; nothing exports on a schedule or in the
-background.
+configured and makes no network request. An export runs when you start it, on
+the tab, from a saved export or from the menu of the app's icon, or when a
+shortcut you made runs one of the app's actions in Apple's Shortcuts app. If you
+let a shortcut run by itself, for example every Monday, the export runs then
+too, also in the background. The app never starts one on its own.
+
+A workout's page has a **Share Workout** button. It writes that one workout to a
+file, made and shared on the phone like an export: a GPX file with the route,
+heart rate, cadence and power for other training apps (TCX for a workout
+without a route), or a ZIP file with everything recorded during it. An export of
+several workouts can hold such a file for each of them. **These files show where
+you were**, often including your home. The files are made without a network
+request. The page itself shows an [Apple map](#maps-of-your-workouts).
 
 - **Where the files are.** In the app's temporary directory, which iOS never
   includes in a device or iCloud backup. They carry iOS file protection
@@ -375,7 +403,11 @@ background.
   it when you tap New Export (Delete Export before version 2.7), when you start
   another export, and every time the app launches — so an export you never
   shared, or one interrupted by a crash, does not outlive the next launch. A
-  cancelled or failed export keeps nothing.
+  cancelled or failed export keeps nothing. A shared workout's file is deleted as
+  soon as the share sheet closes, whether it was shared or not. Files made for a
+  shortcut go to the next step of that shortcut. iOS does not tell the app when
+  that step has them, so the app deletes its copy the next time it starts, or a
+  shortcut asks it for files, an hour or more after they were made.
 - **What is in them.** The health data you selected, as Apple Health holds it —
   which includes the name of the app or device that recorded each sample (for
   example the name you gave your Apple Watch). CSV can include source/device
@@ -390,7 +422,7 @@ background.
   the database URL, or the name, email address, date of birth or sex from
   Settings → Profile.
 - **Where they go.** Wherever you send them from the share sheet — Files,
-  AirDrop, another app. The app's Copy action is turned off for exports, so the
+  AirDrop, another app — or wherever the next steps of your shortcut put them. The app's Copy action is turned off for exports, so the
   files are not placed on the clipboard. Once a file has left the app it is an
   ordinary, unencrypted file: it is only as private as the place you put it,
   the app can no longer delete it, and the developer receives it only if you choose to send it to the developer.
@@ -415,8 +447,8 @@ can read contributions. The organizer sees a participant code and can download
 contributions, without access to your personal database or account email.
 
 You may participate in multiple requests. Pause or stop disables this iPhone’s
-upload path immediately; an offline server update is retried when Connections is
-opened online. Resume starts from now and does not fill the paused interval.
+upload path immediately; an offline server update is retried when the app is
+next opened online. Resume starts from now and does not fill the paused interval.
 Signing out stops sharing on this iPhone. Existing uploaded records remain
 subject to the request’s retention policy, and downloaded copies cannot be
 recalled. Contact the organizer about their copies. Account deletion removes
@@ -433,7 +465,8 @@ without withdrawing from future sharing. The organizer can stop further uploads
 and delete server records and receipts before confirming. Deletion status and
 request/completion timestamps remain until account deletion. Downloaded copies
 and operator backups require separate handling. Removing a connection from this
-iPhone hides its local entry; it does not erase recipient data.
+iPhone also stops the sharing and hides its local entry; it does not erase
+recipient data, and a deletion you requested stays requested.
 
 Invitation links contain an access secret and should be shared only with intended
 participants. Public directory listing is optional and reviewed, shows request
@@ -443,16 +476,22 @@ information only, and is not verification of identity or research approval.
 ## Data Requests
 
 Asking for data once makes a self-contained link and QR code describing
-requested data types, fixed inclusive dates, format, purpose, contact and an
-optional HTTPS upload destination. It contains no health data or app sync
+requested data types, fixed inclusive dates, file options, purpose, contact and,
+if you enter one, your email address or an HTTPS upload destination. The app does
+not store the link. It leads through a page on pulshealth.com, which reads it in
+the browser: the request follows a `#`, which browsers do not send, and that page
+loads no analytics. It contains no health data or app sync
 credentials. Anyone with the link can read and edit its details; requester
 identity is not verified. Links expire after 30 days by default, can be reused
 by multiple people, and cannot be remotely revoked. Request details appear in
 the export manifest, so do not put participant secrets in them.
 
 Opening a request shows its details before any health read, and you can switch
-off any type it asks for. **Create File** creates a ZIP and opens the share
-sheet. For a request that names a server, **Continue** creates that ZIP and
+off any type it asks for, and the GPS routes of workouts on their own. **Create
+File** creates the file and opens the share sheet. If the request names an email
+address, it opens an email to that address instead, with the file attached. You
+send it, or don't, from your own account in Apple's Mail; the app itself sends
+nothing. For a request that names a server, **Continue** creates that ZIP and
 uploads it directly to the displayed server in one action. A file with something
 missing is sent only after a separate **Send What’s There** choice. Apple Health
 can return no records when permission is denied; empty data does not prove
@@ -464,6 +503,7 @@ configured profile and sync credentials. Health records still contain source
 names, sample identifiers and other potentially identifying information; the
 files are not anonymized. Temporary files use the export protections described
 above and are removed after confirmed delivery, successful share handoff,
+an email you sent,
 deleting or closing the request, or the next app launch. A failed upload keeps
 the file only for retry in the current request session. Nothing is saved as a
 scheduled job or a persistent request history.

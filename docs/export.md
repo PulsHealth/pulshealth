@@ -196,14 +196,15 @@ Export uses isolated state and never advances your database sync.
 **In the app it is the Export tab**, a builder. Pick the data types (raw
 samples), the aggregated types — the same Aggregates picker and type pages as
 Sync: each type starts with its daily total or average, and its page adds
-hourly, weekly, monthly or per-device values — a time range (last 30 days,
-90 days, a year, all time, or your own start and end date), CSV, JSON or JSONL,
+hourly, weekly, monthly or per-device values — a time range (last 7 days,
+30 days, a year, all time, a number of days of your own, or a start and end date), CSV, JSON or JSONL,
 a CSV layout, and whether to zip it. The draft starts from what Sync sends, as applied —
 the same raw types, aggregates and workout route/stream switches. What you change in it is
 this export's alone, never the sync's, and the sync start date in Settings
 plays no part.
 
-The app’s custom **End** picker is the **last included local day**. To export
+**Custom → Last days** counts back from the day the export runs, also in a saved
+export. **Custom → Dates** stays on the days you pick: its **End** picker is the **last included local day**. To export
 all of September, select September 1 through September 30. The app converts
 that last day into the start of the following day internally: October 1 at
 local midnight. A selection reaching today exports through now.
@@ -224,6 +225,18 @@ the uncompressed sizes. The app deletes its staged copy once the share sheet
 reports the files were handed over, when you tap New Export, when you
 start another export, and at every launch — so save the files somewhere
 before moving on.
+
+**Save** keeps what is chosen under a name, with one of the ranges or the two
+dates. Once there is one, a bookmark at the top of the tab opens the saved
+exports: the arrow makes the export, its name opens a page to change it. The
+first three are also in the menu of the app's icon on the Home Screen. A saved
+export remembers no last run; each time it covers its range up to now.
+
+The same export can run from Apple's Shortcuts app, also by itself on a
+schedule: **Export Health Data** has every option of the Export tab, and **Run
+Saved Export** runs one you saved there. The files go to the shortcut's next
+step, such as Save File. The iPhone has to be unlocked, or locked for less than
+ten minutes.
 
 Keep the app open and the phone unlocked while it runs: HealthKit cannot be
 read on a locked phone, and an export that runs into a lock finishes
@@ -300,6 +313,29 @@ spreadsheet-formula caveat, because cells are written verbatim here too.
 | `aggregates` | no — device only | `type`, `func`, `intervalValue`, `intervalUnit`, `deviceFilter`, `bucketStart`, `bucketEnd`, `value`, `unit` |
 | `workout_routes` | no — device only | `workoutUUID`, `t`, `lat`, `lon`, `alt`, `hAcc`, `vAcc`, `speed`, `course` |
 | `workout_series` | no — device only | `workoutUUID`, `type`, `unit`, `t`, `value` |
+
+### Workout files (GPX and TCX)
+
+Strava, Garmin Connect, TrainingPeaks and other training apps read one file per
+workout. The app writes them in two places:
+
+- **A workout's page** (Explore → Workouts) → **Share Workout** → **GPX File**.
+  **All Workout Data** is a ZIP with that file, the workout's `workouts`,
+  `workout_routes` and `workout_series` tables as CSV, and all of it as JSON,
+  laps and metadata included. The CSV follows the Export tab's More options,
+  except the layout.
+- **Export → Workouts → One GPX file each** adds a `workout-files/` folder with
+  a file for every workout in the range, listed in the manifest. The export is
+  then always a ZIP.
+
+A workout with a route becomes GPX 1.1: position, elevation and time of each
+point, a new track segment after each pause, heart rate and cadence in Garmin's
+`TrackPointExtension` and power as `<power>`. A reading is attached to a point
+if it is at most 30 seconds away. GPX cannot describe a workout without a
+route, so that becomes TCX: one lap with time, distance and energy, and a point
+per heart rate reading. File names start with the local day and time:
+`2026-12-14-0732-running.gpx`. Free covers workouts of the last 30 days, as for
+every export.
 
 ### CSV layouts and optional details
 

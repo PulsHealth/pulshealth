@@ -18,19 +18,13 @@ struct RootView: View {
         }
     }
     @State private var selection: Tab = Tab.initial
-    /// Debug builds open the page `-PulsInitialType <identifier>` names.
-    @State private var exploredType: ExploreRoute? = {
-        #if DEBUG
-        return UserDefaults.standard.string(forKey: "PulsInitialType").map(ExploreRoute.type)
-        #else
-        return nil
-        #endif
-    }()
     @State private var typeActions = TypeActions()
     @State private var connectionsNavigationID = UUID()
     /// The height of the bar with unapplied changes, zero while there is none.
     @State private var pendingBarHeight: CGFloat = 0
     @State private var exportNavigationID = UUID()
+    /// Up here, so that a change of language ends where it was made.
+    @State private var settingsPath = NavigationPath()
     @State private var showsSetupReview = false
     /// The server page a finished setup link opens, once its sheet has closed:
     /// pushed under a closing sheet, a page can come up without its title.
@@ -64,7 +58,7 @@ struct RootView: View {
         VStack(spacing: 0) {
             if model.subscriptions.showsGiftWelcome && !model.showsOnboarding {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("30 days of Pro, on us").font(.headline)
+                    Text(String(localized: "30 days of Pro, free")).font(.headline)
                     Text("Thanks for being an early PulsHealth user. No subscription required, and no automatic charge.")
                         .font(.subheadline)
                     HStack {
@@ -81,7 +75,8 @@ struct RootView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.regularMaterial)
             }
-            tabContent
+            // Built anew in another language.
+            tabContent.id(AppLanguageSwitch.shared.code)
         }
         .environment(typeActions)
         .sheet(item: Binding(get: { model.showsOnboarding ? nil : model.sharing.invitation }, set: { model.sharing.invitation = $0 })) { invitation in
@@ -161,6 +156,14 @@ struct RootView: View {
             syncPath = [.member(id)]; selection = .sync
             model.memberships.connectionToOpen = nil
         }
+        // Initial too, as for the reminder above: this tap can start the app.
+        .onChange(of: model.savedExportToOpen, initial: true) { _, id in
+            guard id != nil else { return }
+            exportNavigationID = UUID(); selection = .export
+            model.savedExportToOpen = nil
+        }
+        .onChange(of: model.export.saved, initial: true) { _, saved in SavedExportShortcuts.show(saved) }
+        .onChange(of: AppLanguageSwitch.shared.code) { SavedExportShortcuts.show(model.export.saved) }
         .onChange(of: model.sharing.returnToConnections, initial: true) { _, id in
             guard id != nil else { return }
             syncPath = []; connectionsNavigationID = UUID(); selection = .sync
@@ -224,14 +227,15 @@ struct RootView: View {
         selection = .sync
     }
     private var tabContent: some View {
-            TabView(selection: $selection) {
+        @Bindable var model = model
+        return TabView(selection: $selection) {
                 NavigationSplitView {
-                    ExploreView(selection: $exploredType)
-                        .reviewRequestOpportunity(.explore, blocked: exploredType != nil)
+                    ExploreView(selection: $model.exploredType)
+                        .reviewRequestOpportunity(.explore, blocked: model.exploredType != nil)
                         .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 400)
                 } detail: {
                     NavigationStack {
-                        if case .type(let id) = exploredType {
+                        if case .type(let id) = model.exploredType {
                             TypePageView(identifier: id)
                         } else {
                             ContentUnavailableView(
@@ -241,7 +245,7 @@ struct RootView: View {
                     }
                     // A different type starts at its own detail root; resizing
                     // keeps this identity and any pushed analysis unchanged.
-                    .id(exploredType)
+                    .id(model.exploredType)
                 }
                 .navigationSplitViewStyle(.balanced)
                     .safeAreaInset(edge: .bottom) { TypeActionNoticeView() }
@@ -270,9 +274,9 @@ struct RootView: View {
                             .onGeometryChange(for: CGFloat.self, of: \.size.height) { pendingBarHeight = $0 }
                     }
                     .tabItem { Label("Connections", systemImage: "server.rack") }
-                    .badge(model.servers.contains(where: \.hasPendingChanges) ? "•" : nil)
+                    .badge(model.servers.contains(where: \.hasPendingChanges) ? Text(verbatim: "•") : nil)
                     .tag(Tab.sync)
-                NavigationStack { SettingsView() }
+                NavigationStack(path: $settingsPath) { SettingsView() }
                     .tabItem { Label("Settings", systemImage: "gearshape.fill") }
                     .tag(Tab.settings)
             }

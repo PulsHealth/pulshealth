@@ -28,7 +28,7 @@ struct OneTimeLinkView: View {
                     request
                 }
             }
-            .navigationTitle("Request")
+            .navigationTitle(Text("Request", comment: "Noun: someone asks for data"))
             .navigationBarTitleDisplayMode(.inline)
         }
         .interactiveDismissDisabled(oneTime.isSending)
@@ -78,14 +78,14 @@ struct OneTimeLinkView: View {
 
     private var detailsSection: some View {
         Section {
-            LabeledContent("How often", value: "Once, nothing after that")
+            LabeledContent("How often", value: String(localized: "Once, nothing after that", comment: "How often data is sent"))
             if let dates = review.dates(policy) ?? review.requestedDates {
                 LabeledContent("From") { day(dates.lowerBound) }
                 LabeledContent("Through") { day(review.lastDay(of: dates)) }
             }
             // The plan matters only when it cuts the dates short.
             if let days = policy.historyDays, review.isShortened(policy) {
-                LabeledContent("Your plan", value: "Free, last \(days) days")
+                LabeledContent("Your plan", value: String(localized: "Free, last \(days) days", comment: "The Free plan, and how far back its data goes"))
                 NavigationLink("See PulsHealth Pro") { ProView(context: .oneTimeLinkHistory) }
             }
         } footer: {
@@ -102,14 +102,14 @@ struct OneTimeLinkView: View {
             HStack(spacing: 12) {
                 ProgressView()
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(count == 0 ? "Sending your copy" : "Sent \(count.formatted()) records so far")
+                    Text(count == 0 ? "Sending your copy" : "Sent \(count) records so far")
                         .monospacedDigit()
                     Text("Keep PulsHealth open.").font(.footnote).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
-            Button { oneTime.stop() } label: { Text("Stop").frame(maxWidth: .infinity) }
+            Button { oneTime.stop() } label: { Text("Stop", comment: "Button: stops the sending").frame(maxWidth: .infinity) }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
         }
@@ -149,8 +149,12 @@ private struct SentCopyResult: View {
                         .font(.title2.weight(.bold))
                         .accessibilityAddTraits(.isHeader)
                     Text(isWhole
-                        ? "\(server) confirmed it has your copy. Nothing else will be sent."
-                        : "\(server) confirmed what it received. Some of your data could not be read.")
+                        ? String(
+                            localized: "\(server) confirmed it has your copy. Nothing else will be sent.",
+                            comment: "%@ is the address of a server")
+                        : String(
+                            localized: "\(server) confirmed what it received. Some of your data could not be read.",
+                            comment: "%@ is the address of a server"))
                         .foregroundStyle(.secondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -164,7 +168,7 @@ private struct SentCopyResult: View {
                     } label: {
                         Text(item.name)
                         if let date = result.limitedHistory[item.id] {
-                            Text("Only from \(date.formatted(.dateTime.day().month(.wide)))")
+                            Text("Only from \(date.shown(.dateTime.day().month(.wide)))", comment: "Below a kind of data that starts later than asked for. %@ is a date.")
                         }
                     }
                 }
@@ -173,12 +177,13 @@ private struct SentCopyResult: View {
             }
             if !isWhole || !empty.isEmpty {
                 Section("Not sent") {
-                    ForEach(empty) { LabeledContent($0.name, value: "No data or no access") }
+                    ForEach(empty) { LabeledContent($0.name, value: String(localized: "No data or no access", comment: "Why a kind of data was not sent")) }
                     ForEach(result.issues.indices, id: \.self) { index in
                         let issue = result.issues[index]
                         LabeledContent {
                         } label: {
-                            Text(issue.type.flatMap { HealthTypeCatalog.descriptor(for: $0)?.displayName } ?? "Health data")
+                            Text(issue.type.flatMap { HealthTypeCatalog.descriptor(for: $0)?.localizedName }
+                                ?? String(localized: "Health data", comment: "In place of the name of a kind of health data"))
                             Text(issue.message)
                         }
                     }
@@ -203,16 +208,19 @@ private struct SentCopyResult: View {
 
     private func amount(_ item: SetupLinkReview.Item) -> String {
         guard let count = result.counts[item.id] else { return "" }
-        func counted(_ number: Int, _ one: String, _ many: String) -> String? {
-            number == 0 ? nil : "\(number.formatted()) \(number == 1 ? one : many)"
+        func days(_ number: Int) -> String { String(localized: "\(number) days") }
+        var parts: [String] = []
+        if count.records > 0 {
+            parts.append(
+                item.id == HealthTypeCatalog.workoutIdentifier ? String(localized: "\(count.records) workouts")
+                    : HealthTypeCatalog.isActivitySummary(item.id) ? days(count.records)
+                    : String(localized: "\(count.records) readings", comment: "Recorded values of health data"))
         }
-        let records = item.id == HealthTypeCatalog.workoutIdentifier
-            ? counted(count.records, "workout", "workouts")
-            : HealthTypeCatalog.isActivitySummary(item.id)
-                ? counted(count.records, "day", "days") : counted(count.records, "reading", "readings")
-        return [
-            records, counted(count.days, "day", "days"), counted(count.values, "value", "values"),
-        ].compactMap { $0 }.joined(separator: ", ")
+        if count.days > 0 { parts.append(days(count.days)) }
+        if count.values > 0 {
+            parts.append(String(localized: "\(count.values) values", comment: "Totals or averages, one for each hour or day"))
+        }
+        return parts.joinedByCommas
     }
 }
 
@@ -224,11 +232,15 @@ struct SentCopyRow: View {
 
     private var dates: String {
         let last = Calendar.gregorianCurrent.date(byAdding: .day, value: -1, to: copy.end) ?? copy.start
-        return "\(copy.start.formatted(date: .abbreviated, time: .omitted)) to \(last.formatted(date: .abbreviated, time: .omitted))"
+        let first = copy.start.shown(date: .abbreviated, time: .omitted)
+        return String(localized: "\(first) to \(last.shown(date: .abbreviated, time: .omitted))", comment: "A range of dates")
     }
     private var types: String {
-        copy.types.map { HealthTypeCatalog.descriptor(for: $0)?.displayName ?? "Other data" }
-            .sorted().formatted(.list(type: .and))
+        copy.types.map {
+            HealthTypeCatalog.descriptor(for: $0)?.localizedName
+                ?? String(localized: "Other data", comment: "In place of the name of a kind of health data")
+        }
+            .sorted().joinedByAnd
     }
 
     var body: some View {
@@ -254,10 +266,14 @@ struct SentCopyRow: View {
                 }
                 Text(verbatim: copy.server).font(.system(.headline, design: .rounded))
                 Text(copy.isComplete
-                    ? "Sent \(copy.sentAt.formatted(date: .abbreviated, time: .shortened))"
-                    : "Sent in part \(copy.sentAt.formatted(date: .abbreviated, time: .shortened))")
+                    ? String(
+                        localized: "Sent \(copy.sentAt.shown(date: .abbreviated, time: .shortened))",
+                        comment: "One copy of the data was sent. %@ is a date and time.")
+                    : String(
+                        localized: "Sent in part \(copy.sentAt.shown(date: .abbreviated, time: .shortened))",
+                        comment: "Only part of the copy was sent. %@ is a date and time."))
                     .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-                Text("\(types)\n\(dates)").font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: "\(types)\n\(dates)").font(.caption).foregroundStyle(.secondary)
             }
         }
     }

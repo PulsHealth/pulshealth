@@ -96,24 +96,34 @@ enum AggregateStatus: Equatable {
 
     var text: String {
         switch self {
-        case .waitingForApply: return "Waiting for Apply"
+        case .waitingForApply: return String(localized: "Waiting for Apply", comment: "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”. Apply is a button.")
         case .progress(let progress):
             switch progress {
-            case .off: return "Off"
-            case .failed(let message): return message
-            case .notSynced: return "Not synced yet"
+            case .off: return String(localized: "Off", comment: "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”: turned off")
+            case .failed(let message, let kind):
+                return kind == .rejectedToken ? ConnectionTestResult.tokenRejected.message : message
+            case .notSynced: return String(localized: "Not synced yet", comment: "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”")
             case .catchingUp(let through):
-                guard let through else { return "Catching up" }
-                return "Catching up, \(through.formatted(.dateTime.month(.abbreviated).year()))"
-            case .upToDate: return "Up to date"
-            case .behind(let through): return "Through \(through.formatted(date: .abbreviated, time: .omitted))"
+                guard let through else { return String(localized: "Catching up", comment: "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”: its history is still being sent") }
+                return String(
+                    localized: "Catching up, \(through.shown(.dateTime.month(.abbreviated).year()))",
+                    comment: "An aggregate’s history is still being sent; the month it has reached, such as Mar 2024.")
+            case .upToDate: return String(localized: "Up to date", comment: "Where an aggregate stands. Also shown in the middle of a line, after “Default · ”")
+            case .behind(let through):
+                return String(
+                    localized: "Through \(through.shown(date: .abbreviated, time: .omitted))",
+                    comment: "An aggregate was sent up to and including this date.")
             }
         }
     }
 
     var isFailure: Bool {
-        if case .progress(.failed) = self { return true }
-        return false
+        failureKind != nil
+    }
+
+    var failureKind: SyncFailureKind? {
+        if case .progress(.failed(_, let kind)) = self { return kind }
+        return nil
     }
 
     /// One line for a type with several aggregates: the one needing the
@@ -134,10 +144,10 @@ enum AggregateStatus: Equatable {
     }
 }
 
-/// "3,100" for a count of values: exact below a hundred, two significant
+/// 3,100 for a count of values: exact below a hundred, two significant
 /// digits above, since it is an estimate.
-func approximateCount(_ count: Int) -> String {
-    guard count >= 100 else { return count.formatted() }
+func approximateCount(_ count: Int) -> Int {
+    guard count >= 100 else { return count }
     let magnitude = pow(10, floor(log10(Double(count))) - 1)
-    return (Int((Double(count) / magnitude).rounded() * magnitude)).formatted()
+    return Int((Double(count) / magnitude).rounded() * magnitude)
 }

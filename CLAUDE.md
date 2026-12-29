@@ -39,6 +39,12 @@ cd PulsHealthSync && TEST_RUNNER_PULS_WRITE_CATALOG=1 xcodebuild test \
   -only-testing:PulsHealthSyncTests/CatalogVocabularyTests
 cd web && npm run gen:catalog
 
+# After changing a text in an app or the package: bring the String Catalogs up
+# to date (Mac), then what CI checks (anywhere). Health type names, descriptions
+# and recorded values have a generator of their own.
+python3 scripts/gen-health-type-strings.py && python3 scripts/sync-strings.py
+python3 scripts/check-strings.py               # --missing de: what a language lacks
+
 # App-only tests always regenerate the Xcode project.
 python3 scripts/test-ios.py --ios 27.0 --suite app
 
@@ -142,9 +148,15 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   store's completion markers (`ExportPlan.failures`) and
   `HealthSyncEngine.unmappableSampleCounts`, since the engine only logs them:
   a throw leaves no files, a partial export returns `isComplete == false`.
-  `ExportColumnTests` pins shared CSV columns to `docs/export.md`. **App side,
+  `ExportColumnTests` pins shared CSV columns to `docs/export.md`. An export goes
+  ahead of syncing (`ExportPriority`): uploads wait their turn, never observer
+  wakes, never longer than 10 s each, and only while the export makes progress.
+  Keep all three limits, or a stuck export stops syncing. **App side,
   which the privacy documents promise:** staged files live under
-  `HealthExporter.stagingRoot` (temporary directory). `AppModel.init` clears it
+  `HealthExporter.stagingRoot` (temporary directory). Those of a Shortcuts action
+  are in `ShortcutFiles.root` and go an hour later or more, because iOS never says
+  when the next step has them; while one runs (`ShortcutFiles.running`) nothing
+  may call `removeAllExports()`. `AppModel.init` clears it
   at launch, before any export can run (`removeAllExports()` must never run
   during one), with `ExportZipper`'s `CoordinatedZipFile…` scratch directories
   (`ExportZipTests` fails if iOS renames them); `ExportModel` clears it when
@@ -156,6 +168,16 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   (`requestHealthAccessForExport`: skips undeterminable types). Change any of that and `docs/privacy-policy.md`
   § Exports, `SECURITY.md`, the site's `/privacy` card and `docs/appstore/`
   change with it.
+- **Workout files and saved exports keep the export rules.** One workout's
+  file (`HealthExporter.stage`) comes from `HealthExplorer`, never the engine, in a
+  directory of its own under `stagingRoot` that goes when the share sheet closes.
+  A workout's page shows its route on Apple's map (`WorkoutMap`), so Apple learns
+  the area, and the start rounded to 0.01° for the town's name: never send more,
+  and never load a map anywhere else without changing the privacy policy's "Maps
+  of your workouts". Zones come from HealthKit (iOS 27) or are left out, never
+  estimated. A saved export
+  (`SavedExport`) is a name and an `ExportDraft`, with no memory of its last run
+  on purpose; running one leaves the tab's draft alone.
 - **Every row belongs to a user.** `users` (`db/migrations/000_users.sql`,
   seeded with the default user) is the FK target of `user_id` on every data
   table. The client sends its user in the **`X-User-ID` header**
@@ -425,13 +447,13 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   same rules in TypeScript) reads the link after the `#` in the browser and must
   stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
 - **A request's web link opens the app, or one page with one job.** iOS opens
-  `/collect/` and `/join/` (viewer, `WEB_APP_ID`) and `/setup/` and `/once/` (site,
+  `/collect/` and `/join/` (viewer, `WEB_APP_ID`) and `/setup/`, `/once/` and `/request/` (site,
   `NEXT_PUBLIC_IOS_APP_ID`) in the app through `associated-domains`
   (`project.yml`, `AppModel.isWebLink`); the team ID stays out of the repository.
   Their preview in Messages is one fixed image and title, and never names a
   person, a message or a type of data.
 - **An invitation is a user and a token of its own, and never the owner's.**
-  Settings → Request data, also reached from Share with someone (`RequestDataView.swift`, `server/ingest/invitations.go`,
+  Settings → Request data, also reached from Share with someone and, filled in, from Export's Send a Request (`RequestDataView.swift`, `server/ingest/invitations.go`,
   `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
   setup link, or a one-time link. `PULS_TOKEN` can write as anyone, so the phone's own token never
   goes into a link. `mayInvite` decides both who is told of the feature and who
@@ -453,7 +475,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   again must be the same device, or an invited token refuses it). `OneTimeModel` must not reach the app's engine or
   configuration. Export's plan limits apply (any types, Free's last 30 days),
   clipped on screen before Continue. `SentCopies` keeps server, dates and types,
-  never a reading or token; the privacy policy says so. `/once/` and
+  never a reading or token; the privacy policy says so. `/once/`, `/request/` and
   `/link-builder/` follow `/setup/`'s rules: unmeasured, noindex, client-side.
 - **A connection to a business is a sync of its own, and PulsHealth never sees a
   reading.** `puls://join` (`PulsHealthSync/…/Memberships/`, contract in
@@ -486,6 +508,30 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   (no `/done`), since that would tell it of a short night. No plan, price, export
   or own server belongs in Share. Its links are `pulsshare://`, because two apps
   cannot share `puls://`.
+- **Every text on screen is translatable; nothing that leaves the screen is.**
+  The English sentence is the key (`String(localized:)`, in the package with
+  `bundle: .module`); a count's plural forms are in the catalog, never
+  `count == 1 ? "" : "s"`, and a sentence is never glued from parts. Health
+  types use the table `HealthTypes` (`localizedName`, `HealthTypeText`). Files,
+  logs, headers, saved states and whatever a server gets stay English
+  (`displayName`, `logDescription`); `ExportLanguageTests` compares an export
+  byte for byte, also with `--language de`. No code may decide by a displayed
+  text: errors are saved with a `SyncFailureKind`. Words of a business or a
+  server are shown as they came (`Text(verbatim:)`). A shared file's texts must
+  be in both apps' catalogs, which `sync-strings.py` sees to. The language on
+  screen is `AppLanguage`'s, the iPhone's or one chosen in the app, so a text is
+  looked up through the module's own `String(localized:)` and a date, number or
+  list is written with `shown(…)` or `joinedByAnd`, never `formatted()`.
+  `check-strings.py` refuses the plain forms, and a text kept in a `static let`.
+- **A Shortcuts action does what the app could, under the same limits, and never
+  resumes.** `PulsHealth/Sources/Shortcuts/` runs in the app's process, over the
+  same `AppModel`; `Connections/` in it is in both apps. An action checks the plan
+  and a locked iPhone itself and says why it did nothing, never with a screen.
+  Only the person, in the app, ends a pause or removes a server. The IDs of the
+  entities and the raw values of the enums are saved in people's shortcuts: never
+  rename one. Only what `allowedAggregateFunctions` allows is offered or read
+  back. iOS reads the parameter summaries without running them, so they are
+  written out. There are no Siri phrases, on purpose.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before
@@ -901,7 +947,11 @@ nothing here assumes a particular machine.
 
 `DataRequestModel` uses the isolated `HealthExporter`, never sync anchors. Its
 caller-owned temporary root is `PulsHealthRequests`, cleared at launch and when
-the request closes. Confirmed uploads and completed share handoffs remove files;
+the request closes. A request without a server asks for the file as the Export
+tab writes it: both use `ExportFormatSection`, so a new export option goes there and
+into `DataRequest`. Its `email` only fills in Apple's email sheet; the app itself
+never sends it. Fields added to a request stay optional, because older apps ignore
+them. Confirmed uploads and completed share handoffs remove files;
 upload failures retain the same file and submission ID for manual retry. Camera
 use now includes request QR codes as well as database pairing. Keep the privacy
 policy and receiver contract (`docs/requests.md`) aligned with delivery changes.

@@ -23,11 +23,11 @@ struct EnhancedWorkoutInfoButton: View {
                 Text("Heart rate, speed and laps").font(.headline)
                 Text("Adds what was recorded during each workout, not just its totals:")
                 VStack(alignment: .leading, spacing: 8) {
-                    item("waveform.path.ecg", "Heart rate, power, cadence and speed over time")
-                    item("flag.checkered", "Laps and segments")
-                    item("chart.bar", "Minimum, average and maximum of each")
-                    item("figure.run", "Each leg of a multisport workout")
-                    if includesAge { item("person", "Your age, for heart rate zones") }
+                    item("waveform.path.ecg", String(localized: "Heart rate, power, cadence and speed over time"))
+                    item("flag.checkered", String(localized: "Laps and segments"))
+                    item("chart.bar", String(localized: "Minimum, average and maximum of each"))
+                    item("figure.run", String(localized: "Each leg of a multisport workout"))
+                    if includesAge { item("person", String(localized: "Your age, for heart rate zones")) }
                 }
                 Text(note)
                     .font(.subheadline)

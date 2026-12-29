@@ -15,9 +15,12 @@ struct ExportView: View {
     @State private var sharing = false
     @State private var confirmNewExport = false
     @State private var confirmClearSelection = false
+    @State private var saving = false
+    @State private var requestsData = false
 
     var body: some View {
-        List {
+        @Bindable var export = model.export
+        return List {
             if showsBuilder {
                 idleSections
             } else {
@@ -28,17 +31,36 @@ struct ExportView: View {
                 }
             }
         }
-        // Close enough together that Create Export clears the tab bar.
-        .listSectionSpacing(.compact)
+        // Close enough together that both buttons, with room around them, clear
+        // the tab bar.
+        .listSectionSpacing(showsBuilder ? .custom(4) : .compact)
         .navigationTitle("Export")
+        .keepsLargeTitle()
+        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             // Only while choosing: a finished export is not edited.
             if showsBuilder, !model.exportSelection.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("Save") { saving = true }.disabled(layoutIssue != nil)
                     Button("Clear") { confirmClearSelection = true }
                 }
             }
+            // Nothing about saved exports until there is one.
+            if showsBuilder, !model.export.saved.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Saved Exports", systemImage: "bookmark") { model.export.showsSaved = true }
+                }
+            }
         }
+        .sheet(isPresented: $saving) {
+            SaveExportView(
+                draft: model.export.draft,
+                name: model.export.saved.first { $0.id == model.export.editing }?.name)
+        }
+        .sheet(isPresented: $export.showsSaved, onDismiss: {
+            if let saved = export.takeSavedToRun() { model.startExport(saved) }
+        }) { SavedExportsView() }
+        .navigationDestination(isPresented: $requestsData) { RequestDataView { requestsData = false } }
         .alert("Clear export selection?", isPresented: $confirmClearSelection) {
             Button("Clear Selection", role: .destructive) { model.export.clearSelection() }
             Button("Cancel", role: .cancel) {}
@@ -51,7 +73,7 @@ struct ExportView: View {
         } message: {
             Text("This one is deleted from your iPhone. Copies you saved or sent are kept.")
         }
-        .reviewRequestOpportunity(.export, blocked: sharing || confirmNewExport || confirmClearSelection
+        .reviewRequestOpportunity(.export, blocked: sharing || confirmNewExport || confirmClearSelection || saving || export.showsSaved
             || (model.export.showsDraft && !model.exportSelection.isEmpty))
     }
 
@@ -99,47 +121,18 @@ struct ExportView: View {
         let draft = model.export.draft
         let types = HealthTypeCatalog.all
             .filter { draft.types.contains($0.identifier) && $0.identifier != HealthTypeCatalog.workoutIdentifier }
-            .map(\.displayName)
+            .map(\.localizedName)
         let aggregated = AggregateList(draft.aggregates).typeIdentifiers
-        let aggregates = HealthTypeCatalog.all.filter { aggregated.contains($0.identifier) }.map(\.displayName)
+        let aggregates = HealthTypeCatalog.all.filter { aggregated.contains($0.identifier) }.map(\.localizedName)
         return Section("Data") {
             NavigationLink { RawSamplesPicker(scope: .export) } label: {
-                ChosenDataRow(title: "Raw Samples", names: types, symbol: "waveform.path.ecg", color: .red)
+                ChosenDataRow(title: String(localized: "Raw Samples", comment: "Every single reading, as opposed to aggregates"), names: types, symbol: "waveform.path.ecg", color: .red)
             }
             NavigationLink { AggregatesPicker(scope: .export) } label: {
-                ChosenDataRow(title: "Aggregates", names: aggregates, symbol: "chart.bar.fill", color: .orange)
+                ChosenDataRow(title: String(localized: "Aggregates", comment: "Totals and averages per hour, day and so on"), names: aggregates, symbol: "chart.bar.fill", color: .orange)
             }
-            NavigationLink { ExportWorkoutsView() } label: { workoutsRow }
+            NavigationLink { ExportWorkoutsView() } label: { ExportWorkoutsRow(draft: draft) }
         }
-    }
-
-    /// Workouts are their own thing to export: one row that says what is in.
-    private var workoutsRow: some View {
-        let draft = model.export.draft
-        let extras = (draft.includeWorkoutRoutes ? ["routes"] : [])
-            + (draft.includeWorkoutEnhancedData ? ["heart rate", "laps"] : [])
-        let included = draft.types.contains(HealthTypeCatalog.workoutIdentifier)
-        return HStack(spacing: 14) {
-            TypeIcon(symbol: "figure.run", color: .teal, size: .small)
-            rowLayout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Workouts")
-                    if included, !extras.isEmpty {
-                        Text("With " + extras.formatted(.list(type: .and)))
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Text(included ? "On" : "Off").foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
-    }
-
-    /// The largest text sizes leave no room for a title and its state on one line.
-    private var rowLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
     }
 
     private var rangeSection: some View {
@@ -153,6 +146,20 @@ struct ExportView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             if export.draft.customRange {
+                Picker("Custom", selection: Binding(
+                    get: { export.draft.countsDays },
+                    set: { export.draft.countsDays = $0; model.checkExportRangeAccess() })
+                ) {
+                    Text("Last days", comment: "One of two buttons side by side, the other is Dates: a number of days up to today").tag(true)
+                    Text("Dates").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .accessibilityIdentifier("export.custom")
+            }
+            if export.draft.customRange, export.draft.countsDays {
+                DaysRow(days: $export.draft.customDays) { model.checkExportRangeAccess() }
+            } else if export.draft.customRange {
                 DatePicker(
                     "Start",
                     selection: Binding(
@@ -175,33 +182,8 @@ struct ExportView: View {
 
     private var formatSection: some View {
         @Bindable var export = model.export
-        return Section {
-            Picker("Format", selection: $export.draft.format) {
-                ForEach([ExportFormat.csv, .json, .jsonl], id: \.self) { format in
-                    Text(format.title).tag(format)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            // Same height for every format: JSON has nothing else to choose.
-            if export.draft.format == .csv {
-                NavigationLink("More options") { ExportOptionsView() }
-            } else {
-                Toggle("Zip into one file", isOn: $export.draft.zipped)
-            }
-        } header: {
-            Text("Format")
-        } footer: {
-            if let formatExplanation { Text(formatExplanation) }
-        }
-    }
-
-    private var formatExplanation: String? {
-        switch model.export.draft.format {
-        case .csv: nil
-        case .json: "One file with every detail."
-        case .jsonl: "One record per line, for large exports."
-        }
+        return ExportFormatSection(
+            format: $export.draft.format, options: $export.draft.csvOptions, zipped: $export.draft.zipped)
     }
 
     private var layoutIssue: String? {
@@ -213,22 +195,37 @@ struct ExportView: View {
     private var exportButtonSection: some View {
         let selection = model.exportSelection
         return Section {
-            Button {
-                model.startExport()
-            } label: {
-                Text("Create Export").frame(maxWidth: .infinity)
+            // One row for both: a row of its own is taller than a button needs,
+            // and the second would end behind the tab bar.
+            VStack(spacing: 4) {
+                Button {
+                    model.startExport()
+                } label: {
+                    Text("Create Export").frame(maxWidth: .infinity)
+                }
+                .filledButtonStyle()
+                .controlSize(.large)
+                .disabled(selection.isEmpty || layoutIssue != nil)
+                // The same choices, from someone else's iPhone. Nothing is read
+                // here, so what holds an export back does not hold this back.
+                Button {
+                    model.sharing.requestDraft.fill(from: model.export.draft)
+                    requestsData = true
+                } label: {
+                    Text("Send a Request", comment: "Button under Create Export: ask someone else for this data")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+                .disabled(selection.isEmpty)
+                .accessibilityIdentifier("export.request")
             }
-            .filledButtonStyle()
-            .controlSize(.large)
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            .disabled(selection.isEmpty || model.exportBlockedByBackfill || layoutIssue != nil)
+            .listRowInsets(EdgeInsets())
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
-                if model.exportBlockedByBackfill { Text("You can export once your history has been sent.") }
-            }
+            if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
         }
+        .listSectionSpacing(20)
     }
 
     /// The segmented picker's choices: the presets, then Custom.
@@ -248,11 +245,11 @@ struct ExportView: View {
         /// Short, so five fit on a phone.
         var title: String {
             switch self {
-            case .preset(.last30Days): "30 days"
-            case .preset(.last90Days): "90 days"
-            case .preset(.lastYear): "Year"
-            case .preset(.allTime): "All"
-            case .custom: "Custom"
+            case .preset(.last7Days): String(localized: "7 days", comment: "Short: one of five buttons side by side")
+            case .preset(.last30Days): String(localized: "30 days", comment: "Short: one of five buttons side by side")
+            case .preset(.lastYear): String(localized: "Year", comment: "The past year. Short: one of five buttons side by side")
+            case .preset(.allTime): String(localized: "All", comment: "All time. Short: one of five buttons side by side")
+            case .custom: String(localized: "Custom", comment: "Dates of one's own. Short: one of five buttons side by side")
             }
         }
     }
@@ -301,7 +298,7 @@ struct ExportView: View {
                         IssueRow(issue: issue)
                     }
                     if copy.issues.count > Self.issueLimit {
-                        Text("and \(copy.issues.count - Self.issueLimit) more.")
+                        Text("and \(copy.issues.count - Self.issueLimit) more.", comment: "Ends a list of problems")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     if copy.suggestion == .healthAccess {
@@ -325,19 +322,18 @@ struct ExportView: View {
     // MARK: - Running
 
     @ViewBuilder private func runningSections(_ progress: ExportProgress) -> some View {
+        let draft = model.export.runningDraft ?? model.export.draft
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Creating your export", systemImage: "doc.badge.arrow.up")
                     .font(.title3.weight(.semibold))
-                Text("\(model.export.draft.format.title)\(model.export.draft.zipped ? " · ZIP" : "") · \(model.export.draft.rangeLabel())")
+                Text(verbatim: "\(draft.format.title)\(draft.zipped || draft.selection().writesWorkoutFiles ? " · ZIP" : "") · \(draft.rangeLabel())")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             .padding(.vertical, 6)
             ProgressBanner(
                 title: progress.phase.label,
-                subtitle: progress.currentType.map {
-                    HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0
-                } ?? "",
+                subtitle: progress.currentType.map(HealthTypeCatalog.localizedName(for:)) ?? "",
                 reservesSubtitleSpace: true,
                 fraction: nil)
             // Always here, so Cancel Export below never moves.
@@ -347,9 +343,10 @@ struct ExportView: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                 : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             tiles {
-                StatTile(label: model.export.draft.format == .csv && model.export.draft.csvOptions.layout == .dailySummary
-                         ? "Records processed" : "Rows written", value: started ? progress.rowsWritten.formatted() : "–")
-                StatTile(label: "File size", value: started ? Int(progress.bytesWritten).byteString : "–")
+                StatTile(label: draft.format == .csv && draft.csvOptions.layout == .dailySummary
+                         ? String(localized: "Records processed", comment: "Label of a number") : String(localized: "Rows written", comment: "Label of a number"),
+                         value: started ? progress.rowsWritten.shown() : "–")
+                StatTile(label: String(localized: "File size"), value: started ? Int(progress.bytesWritten).byteString : "–")
             }
         }
         Section {
@@ -399,7 +396,8 @@ struct ExportView: View {
                 // sheet limits every type it lists to the same date.
                 if let limited = LimitedHistorySummary(result.limitedHistory) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(limited.typesText): only from \(limited.latest.formatted(date: .abbreviated, time: .omitted))")
+                        Text("\(limited.typesText): only from \(limited.latest.shown(date: .abbreviated, time: .omitted))",
+                             comment: "Names of health data types, then the date from which they could be read")
                             .font(.subheadline)
                         Text("Health access is limited to recent history, so iOS let PulsHealth read nothing older. Give each type Full Access under Settings → Privacy & Security → Health → PulsHealth, then export again.")
                             .font(.caption)
@@ -410,13 +408,13 @@ struct ExportView: View {
                     IssueRow(issue: issue)
                 }
                 if result.failures.count > Self.issueLimit {
-                    Text("and \(result.failures.count - Self.issueLimit) more, all listed in the manifest file.")
+                    Text("and \(result.failures.count - Self.issueLimit) more, all listed in the manifest file.", comment: "Ends a list of data types that could not be read")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 ForEach(result.unmappableSamples.sorted(by: { $0.key < $1.key }), id: \.key) { type, count in
                     IssueRow(issue: ExportIssue(
                         type: type,
-                        message: "\(count.formatted()) sample\(count == 1 ? "" : "s") could not be converted to the type's unit and are in no file. This is a bug in PulsHealth. Please report it."))
+                        message: String(localized: "\(count) samples could not be converted to the type's unit and are in no file. This is a bug in PulsHealth. Please report it.")))
                 }
             } header: {
                 Text("Not exported")
@@ -435,13 +433,13 @@ struct ExportView: View {
         let left = ExportDataset.allCases.filter { result.notRepresented[$0, default: 0] > 0 }
         if !left.isEmpty {
             CardSection(
-                "Not in a CSV export",
-                subtitle: "These have no spreadsheet shape, so CSV leaves them out. Export as JSON or JSONL to include them."
+                String(localized: "Not in a CSV export", comment: "Card title: what the CSV files leave out"),
+                subtitle: String(localized: "These don’t fit in a table, so CSV leaves them out. Choose JSON or JSONL to include them.")
             ) {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(left, id: \.self) { dataset in
                         LabeledContent(
-                            dataset.displayName, value: result.notRepresented[dataset, default: 0].formatted())
+                            dataset.displayName, value: result.notRepresented[dataset, default: 0].shown())
                             .font(.subheadline)
                     }
                 }
@@ -450,13 +448,13 @@ struct ExportView: View {
 
         if !result.warnings.isEmpty {
             Section {
-                DisclosureGroup("\(result.warnings.count) warning\(result.warnings.count == 1 ? "" : "s")") {
+                DisclosureGroup("\(result.warnings.count) warnings") {
                     ForEach(Array(result.warnings.enumerated()), id: \.offset) { _, issue in
                         IssueRow(issue: issue)
                     }
                 }
             } footer: {
-                Text("Exported, with a caveat. For example a workout whose route could not be read.")
+                Text("Exported, but something is missing, such as a workout’s route.")
             }
         }
 
@@ -467,10 +465,11 @@ struct ExportView: View {
 
     /// "23 rows · 3 files · 5 KB"
     private func summary(_ result: ExportResult) -> String {
-        let files = result.files.count
-        return [
-            "\(result.writtenRows.formatted()) row\(result.writtenRows == 1 ? "" : "s")",
-            result.archive == nil ? "\(files) file\(files == 1 ? "" : "s")" : "1 ZIP file",
+        [
+            String(localized: "\(result.writtenRows) rows", comment: "How many table rows the export has"),
+            result.archive == nil
+                ? String(localized: "\(result.files.count) files", comment: "How many files the export has")
+                : String(localized: "1 ZIP file"),
             Int(result.totalBytes).byteString,
         ].joined(separator: " · ")
     }
@@ -519,6 +518,41 @@ struct ExportView: View {
     private static let issueLimit = 8
 }
 
+/// Workouts are their own thing to export: one row that says what is in.
+struct ExportWorkoutsRow: View {
+    let draft: ExportDraft
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let extras: String? = switch (draft.includeWorkoutRoutes, draft.includeWorkoutEnhancedData) {
+        case (true, true): String(localized: "With routes, heart rate, and laps", comment: "What the export adds to each workout")
+        case (true, false): String(localized: "With routes", comment: "What the export adds to each workout")
+        case (false, true): String(localized: "With heart rate and laps", comment: "What the export adds to each workout")
+        case (false, false): nil
+        }
+        let files = draft.includeWorkoutFiles
+            ? String(localized: "A file for each workout", comment: "What the export adds") : nil
+        let included = draft.types.contains(HealthTypeCatalog.workoutIdentifier)
+        // The largest text sizes leave no room for a title and its state on one line.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        HStack(spacing: 14) {
+            TypeIcon(symbol: "figure.run", color: .teal, size: .small)
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Workouts")
+                    if included, extras != nil || files != nil {
+                        Text([extras, files].compactMap { $0 }.joined(separator: "\n"))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(included ? "On" : "Off", comment: "Whether workouts are part of the export").foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 /// Export → Details: the numbers of a finished export.
 private struct ExportDetailsView: View {
     let finished: ExportModel.Finished
@@ -526,6 +560,7 @@ private struct ExportDetailsView: View {
     var body: some View {
         let result = finished.result
         let selection = finished.draft.selection()
+        let included = String(localized: "Included", comment: "Workouts, or a part of them, are in the export")
         // Written rows, not `rowCounts`: what CSV has no file for is listed on
         // the page before as left out, and must not be listed here as exported.
         let written = ExportDataset.allCases.filter { result.writtenRowCounts[$0, default: 0] > 0 }
@@ -534,16 +569,19 @@ private struct ExportDetailsView: View {
                 LabeledContent("Range", value: finished.rangeLabel)
                 let rawTypes = selection.types.subtracting([HealthTypeCatalog.workoutIdentifier])
                 if !rawTypes.isEmpty {
-                    LabeledContent("Raw Samples", value: "\(rawTypes.count)")
+                    LabeledContent("Raw Samples", value: rawTypes.count.shown())
                 }
                 if !selection.aggregates.isEmpty {
-                    LabeledContent("Aggregates", value: "\(selection.aggregates.count)")
+                    LabeledContent("Aggregates", value: selection.aggregates.count.shown())
                 }
                 if selection.types.contains(HealthTypeCatalog.workoutIdentifier) {
-                    LabeledContent("Workouts", value: "Included")
-                    if selection.includeWorkoutRoutes { LabeledContent("Workout route", value: "Included") }
+                    LabeledContent("Workouts", value: included)
+                    if result.workoutFileCount > 0 {
+                        LabeledContent("Workout files", value: result.workoutFileCount.shown())
+                    }
+                    if selection.includeWorkoutRoutes { LabeledContent("Workout route", value: included) }
                     if selection.includeWorkoutEnhancedData {
-                        LabeledContent("Heart rate, speed and laps", value: "Included")
+                        LabeledContent("Heart rate, speed and laps", value: included)
                     }
                 }
             }
@@ -551,7 +589,7 @@ private struct ExportDetailsView: View {
                 Section("Rows") {
                     ForEach(written, id: \.self) { dataset in
                         LabeledContent(
-                            dataset.displayName, value: result.writtenRowCounts[dataset, default: 0].formatted())
+                            dataset.displayName, value: result.writtenRowCounts[dataset, default: 0].shown())
                     }
                 }
             }
@@ -561,10 +599,10 @@ private struct ExportDetailsView: View {
                     LabeledContent("Layout", value: finished.draft.csvOptions.layout.title)
                 }
                 if let archive = result.archive {
-                    LabeledContent("Files in the ZIP", value: "\(archive.entries.count)")
+                    LabeledContent("Files in the ZIP", value: archive.entries.count.shown(.number.grouping(.never)))
                     LabeledContent("Unzipped", value: Int(archive.contentBytes).byteString)
                 } else {
-                    LabeledContent("Files", value: "\(result.files.count)")
+                    LabeledContent("Files", value: result.files.count.shown(.number.grouping(.never)))
                 }
                 LabeledContent("Size", value: Int(result.totalBytes).byteString)
                 LabeledContent("Time taken", value: result.duration.shortDuration)
@@ -607,10 +645,28 @@ private struct ExportWorkoutsView: View {
                         TypeIcon(symbol: "waveform.path.ecg", color: .pink, size: .small)
                         HStack(spacing: 6) {
                             Text("Heart rate, speed and laps").layoutPriority(1)
-                            EnhancedWorkoutInfoButton(note: "Makes the export larger.")
+                            EnhancedWorkoutInfoButton(note: String(localized: "Makes the export larger."))
                         }
                     }
                 }
+            }
+            .disabled(!included.wrappedValue)
+            Section {
+                Toggle(isOn: $export.draft.includeWorkoutFiles) {
+                    HStack(spacing: 14) {
+                        TypeIcon(symbol: "point.bottomleft.forward.to.point.topright.scurvepath.fill", color: .orange, size: .small)
+                        HStack(spacing: 6) {
+                            Text("One GPX file each").layoutPriority(1)
+                            DetailsButton(label: String(localized: "Workout files")) {
+                                Text("Adds a file for every workout that apps like Strava and Garmin Connect can open, with its route and heart rate.")
+                                Text("A workout without a route becomes a TCX file.")
+                                Text("The export is then always a ZIP file.")
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("For Strava, Garmin and others")
             }
             .disabled(!included.wrappedValue)
         }
@@ -624,7 +680,7 @@ private struct IssueRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if let name = issue.typeDisplayName {
+            if let name = issue.type.map(HealthTypeCatalog.localizedName(for:)) {
                 Text(name).font(.subheadline)
             }
             Text(issue.message)

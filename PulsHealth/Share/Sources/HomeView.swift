@@ -27,13 +27,13 @@ struct HomeView: View {
     var body: some View {
         TabView(selection: $page) {
             NavigationStack { InboxView(record: record) }
-                .tabItem { Label("Inbox", systemImage: "tray") }
+                .tabItem { Label(String(localized: "Inbox", comment: "A tab: messages and surveys. Short."), systemImage: "tray") }
                 .badge(record.newInInbox)
                 .tag(Page.inbox)
             NavigationStack { SharingView(record: record, hasTried: hasTried) }
-                .tabItem { Label("Sharing", systemImage: "heart.text.square") }
+                .tabItem { Label(String(localized: "Sharing", comment: "A tab: whether the data arrives. Short."), systemImage: "heart.text.square") }
                 // Seen from the inbox too, when something is wrong.
-                .badge(needsAttention ? "!" : nil)
+                .badge(needsAttention ? Text(verbatim: "!") : nil)
                 .tag(Page.sharing)
         }
     }
@@ -73,14 +73,14 @@ struct InboxView: View {
         List {
             ForEach(rounds) { round in
                 Section { card(round) } header: {
-                    if round.id == rounds.first?.id { Text(hasMore ? "To do" : "Answered") }
+                    if round.id == rounds.first?.id { Text(hasMore ? "To do" : "Answered", comment: "Above surveys and requests") }
                 }
             }
             if let request {
                 Section {
                     NavigationLink { RequestView(record: record, request: request) } label: { RequestLabel(request: request) }
                 } header: {
-                    if rounds.isEmpty { Text("To do") }
+                    if rounds.isEmpty { Text("To do", comment: "Above surveys and requests") }
                 }
             }
             if !logs.isEmpty {
@@ -118,10 +118,11 @@ struct InboxView: View {
             if rounds.isEmpty, logs.isEmpty, request == nil, record.messages.isEmpty, record.doneRounds.isEmpty {
                 ContentUnavailableView(
                     "Nothing here yet", systemImage: "tray",
-                    description: Text("Messages and surveys from \(record.business) show up here."))
+                    description: Text("Messages and surveys from \(record.business) show up here.", comment: "%@ is the name of a business"))
             }
         }
         .navigationTitle("Inbox")
+        .keepsLargeTitle()
         .toolbar { ToolbarItem(placement: .primaryAction) { MoreMenu(record: record) } }
         .refreshable { model.memberships.sync(record.id) }
         .sheet(item: $answering) { answering in
@@ -182,7 +183,7 @@ struct SharingView: View {
     let hasTried: Bool
 
     var body: some View {
-        MemberConnectionView(id: record.id, title: "Sharing", top: AnyView(Group {
+        MemberConnectionView(id: record.id, title: String(localized: "Sharing", comment: "A tab: whether the data arrives. Short."), top: AnyView(Group {
             who
             Section {
                 StatusCard(
@@ -199,7 +200,7 @@ struct SharingView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: record.business).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
                     if record.invitation.business.verified {
-                        Text("\(Image(systemName: "checkmark.seal.fill")) Verified").font(.footnote).foregroundStyle(.tint)
+                        Text("\(Image(systemName: "checkmark.seal.fill")) Verified", comment: "%@ is a check mark; a business or study that PulsHealth checked").font(.footnote).foregroundStyle(.tint)
                             .accessibilityLabel("Verified")
                     }
                 }
@@ -220,12 +221,16 @@ struct MoreMenu: View {
     var body: some View {
         Menu {
             if model.memberships.connections.count > 1 {
-                Picker("Show", selection: Binding(get: { record.id }, set: { model.selectedID = $0 })) {
+                Picker(String(localized: "Show", comment: "Followed by the names of businesses, to choose which one is on screen"), selection: Binding(get: { record.id }, set: { model.selectedID = $0 })) {
                     ForEach(model.memberships.connections) { Text(verbatim: $0.business).tag($0.id) }
                 }
             }
             Button("Enter Another Code", systemImage: "plus") { isAddingAnother = true }
             Link(destination: URL(string: "https://pulshealth.com/privacy")!) { Label("Privacy Policy", systemImage: "hand.raised") }
+            Button { model.showsLanguage = true } label: {
+                Label(String(localized: "Language", comment: "The language the app is shown in"), systemImage: "globe")
+            }
+            .accessibilityIdentifier("more.language")
         } label: {
             Image(systemName: "ellipsis.circle").accessibilityLabel("More")
         }
@@ -306,30 +311,31 @@ struct StatusCard: View {
 
     private var title: String {
         switch status {
-        case .arriving: "Your data is arriving"
-        case .sending, .waiting: "Sending your data"
-        case .unapproved: "Waiting for \(record.business)"
-        case .paused: "You paused sharing"
-        case .pausedByBusiness: "\(record.business) paused this"
-        case .overLimit: "Nothing is being sent"
-        case .serverDown: "\(record.business) can’t receive data right now"
-        case .silent: "\(record.silentItems.map(\.name).formatted(.list(type: .and))) stopped arriving"
-        case .nothing, .stuck: "Nothing has arrived yet"
-        case .sent: "Your data was sent"
-        case .ended: "This has ended"
+        case .arriving: String(localized: "Your data is arriving")
+        case .sending, .waiting: String(localized: "Sending your data")
+        case .unapproved: String(localized: "Waiting for \(record.business)", comment: "%@ is the name of a business that has to approve the person")
+        case .paused: String(localized: "You paused sharing")
+        case .pausedByBusiness: String(localized: "\(record.business) paused this", comment: "%@ is the name of a business")
+        case .overLimit: String(localized: "Nothing is being sent")
+        case .serverDown: String(localized: "\(record.business) can’t receive data right now", comment: "%@ is the name of a business")
+        case .silent:
+            String(localized: "\(record.silentItems.map(\.name).joinedByAnd) stopped arriving", comment: "%@ is one or more items, such as “Sleep and Steps”")
+        case .nothing, .stuck: String(localized: "Nothing has arrived yet")
+        case .sent: String(localized: "Your data was sent")
+        case .ended: String(localized: "This has ended", comment: "Sharing data with a business")
         }
     }
 
     private var detail: String? {
         switch status {
-        case .arriving: record.lastSent.map { "Last sent \($0.ago)" }
-        case .sending, .waiting: "Keep \(AppName.current) open."
+        case .arriving: record.lastSent.map { String(localized: "Last sent \($0.ago)", comment: "%@ is a time such as “4 min. ago” or “just now”") }
+        case .sending, .waiting: String(localized: "Keep \(AppName.current) open.", comment: "%@ is the name of this app")
         case .overLimit: MemberPlan.uncovered(record.business, limit: model.sharingPolicy.maximumTypes ?? 0)
-        case .serverDown: "Nothing is lost. It goes when their server is back."
-        case .silent, .nothing: "Health access is probably off."
-        case .unapproved: "Nothing is sent until they approve you."
-        case .stuck: "Check your internet and Health access."
-        case .pausedByBusiness, .ended: "Nothing more is sent."
+        case .serverDown: String(localized: "Nothing is lost. It goes when their server is back.", comment: "It: the health data")
+        case .silent, .nothing: String(localized: "Health access is probably off.", comment: "Health is Apple’s app")
+        case .unapproved: String(localized: "Nothing is sent until they approve you.", comment: "They: a business")
+        case .stuck: String(localized: "Check your internet and Health access.", comment: "Health is Apple’s app")
+        case .pausedByBusiness, .ended: String(localized: "Nothing more is sent.")
         case .paused, .sent: nil
         }
     }
@@ -344,8 +350,8 @@ struct MessageRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                if isNew { Text("\(Image(systemName: "circle.fill")) New").foregroundStyle(.tint).fontWeight(.semibold) }
-                Text(message.sentAt.formatted(.relative(presentation: .named))).foregroundStyle(.secondary)
+                if isNew { Text("\(Image(systemName: "circle.fill")) New", comment: "%@ is a dot; marks a message that was not read").foregroundStyle(.tint).fontWeight(.semibold) }
+                Text(message.sentAt.shown(.relative(presentation: .named))).foregroundStyle(.secondary)
             }
             .font(.footnote)
             .imageScale(.small)
@@ -375,7 +381,12 @@ struct RequestLabel: View {
     }
 
     static func title(_ request: MemberInbox.Request) -> String {
-        request.items.count == 1 ? "Share your \(request.items[0].name.lowercased()) too?" : "Share more?"
+        // Small letters only in English: German, for one, never writes a noun so.
+        let isEnglish = AppLanguage.code == "en"
+        let name = request.items.first.map { isEnglish ? $0.name.lowercased() : $0.name } ?? ""
+        return request.items.count == 1
+            ? String(localized: "Share your \(name) too?", comment: "%@ is an item of health data, such as “sleep”")
+            : String(localized: "Share more?", comment: "A business asks for more health data")
     }
 }
 
@@ -406,7 +417,7 @@ struct RequestView: View {
                     }
                 }
             }
-            Section { LabeledContent("Goes to", value: record.server) }
+            Section { LabeledContent(String(localized: "Goes to", comment: "Followed by the server that receives the data"), value: record.server) }
         }
         .contentMargins(.top, 0, for: .scrollContent)
         .navigationBarTitleDisplayMode(.inline)
@@ -416,7 +427,7 @@ struct RequestView: View {
                 if let problem { Text(problem).font(.footnote).foregroundStyle(.red) }
                 Button { answer(selection) } label: {
                     ZStack {
-                        Text("Share").opacity(isBusy ? 0 : 1)
+                        Text("Share", comment: "Button: shares the health data that was asked for").opacity(isBusy ? 0 : 1)
                         if isBusy { ProgressView() }
                     }
                     .frame(maxWidth: .infinity)

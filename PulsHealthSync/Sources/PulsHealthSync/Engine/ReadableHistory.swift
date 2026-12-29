@@ -396,7 +396,7 @@ public enum HealthAccessRequestOutcome: Sendable, Equatable {
 /// which ones, and since when. The pure half of the Sync tab's notice, kept
 /// here so its choices are tested.
 public struct LimitedHistorySummary: Sendable, Equatable {
-    /// Display names, alphabetical.
+    /// Names on screen, alphabetical.
     public var typeNames: [String]
     /// The earliest and the latest of the types' dates. Usually one date:
     /// every type a permission sheet granted gets the same one.
@@ -407,7 +407,7 @@ public struct LimitedHistorySummary: Sendable, Equatable {
     public init?(_ limits: [String: Date]) {
         guard let earliest = limits.values.min(), let latest = limits.values.max() else { return nil }
         self.typeNames = limits.keys
-            .map { HealthTypeCatalog.descriptor(for: $0)?.displayName ?? $0 }
+            .map(HealthTypeCatalog.localizedName(for:))
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         self.earliest = earliest
         self.latest = latest
@@ -419,9 +419,17 @@ public struct LimitedHistorySummary: Sendable, Equatable {
     public var typesText: String {
         switch typeNames.count {
         case 1: return typeNames[0]
-        case 2: return "\(typeNames[0]) and \(typeNames[1])"
-        case 3: return "\(typeNames[0]), \(typeNames[1]) and \(typeNames[2])"
-        default: return "\(typeNames[0]), \(typeNames[1]) and \(typeNames.count - 2) more types"
+        case 2:
+            return String(
+                localized: "\(typeNames[0]) and \(typeNames[1])", bundle: .module, comment: "Names of types of health data")
+        case 3:
+            return String(
+                localized: "\(typeNames[0]), \(typeNames[1]) and \(typeNames[2])", bundle: .module,
+                comment: "Names of types of health data")
+        default:
+            return String(
+                localized: "\(typeNames[0]), \(typeNames[1]) and \(typeNames.count - 2) more types", bundle: .module,
+                comment: "Names of types of health data, and how many more there are")
         }
     }
 

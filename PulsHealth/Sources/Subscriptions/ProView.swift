@@ -175,9 +175,9 @@ struct ProView: View {
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 14) {
-            paywallBenefit("Every year, not just 30 days", detail: "Export and sync your full history", symbol: "clock.arrow.circlepath")
-            paywallBenefit("Sync every data type", detail: "Free syncs 5. Pro syncs them all.", symbol: "arrow.triangle.2.circlepath")
-            paywallBenefit("Every future app feature", detail: "Hosting is sold separately", symbol: "sparkles")
+            paywallBenefit(String(localized: "Every year, not just 30 days"), detail: String(localized: "Export and sync your full history"), symbol: "clock.arrow.circlepath")
+            paywallBenefit(String(localized: "Sync every data type"), detail: String(localized: "Free syncs 5. Pro syncs them all.", comment: "5 types of data; Free and Pro are the plans"), symbol: "arrow.triangle.2.circlepath")
+            paywallBenefit(String(localized: "Every future app feature"), detail: String(localized: "Hosting is sold separately"), symbol: "sparkles")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -224,7 +224,7 @@ struct ProView: View {
         let name = nameLayout {
             Text(planName(product)).font(.headline)
             if let savings {
-                Text("Save \(savings)%")
+                Text("Save \(savings.shown(.percent))", comment: "Badge on the yearly plan, short. %@ is a percentage: Save 40%")
                     .font(.caption.weight(.bold))
                     .lineLimit(1)
                     .fixedSize()
@@ -306,9 +306,13 @@ struct ProView: View {
     }
 
     private func purchaseTerms(_ product: Product) -> String {
-        isLifetime(product)
-            ? "\(product.displayPrice) once. No subscription."
-            : "\(product.displayPrice)/\(isAnnual(product) ? "year" : "month"), renews automatically. Cancel anytime in the App Store."
+        let price = product.displayPrice
+        if isLifetime(product) {
+            return String(localized: "\(price) once. No subscription.", comment: "%@ is a price")
+        }
+        return isAnnual(product)
+            ? String(localized: "\(price)/year, renews automatically. Cancel anytime in the App Store.", comment: "%@ is a price")
+            : String(localized: "\(price)/month, renews automatically. Cancel anytime in the App Store.", comment: "%@ is a price")
     }
 
     @ViewBuilder private var legalLinks: some View {
@@ -319,9 +323,9 @@ struct ProView: View {
     }
 
     private func planDetail(_ product: Product) -> String {
-        if isLifetime(product) { return "Pay once, yours forever" }
-        if isAnnual(product) { return "\((product.price / 12).formatted(product.priceFormatStyle))/month, billed yearly" }
-        return "Cancel anytime"
+        if isLifetime(product) { return String(localized: "Pay once, yours forever") }
+        if isAnnual(product) { return String(localized: "\((product.price / 12).formatted(product.priceFormatStyle))/month, billed yearly", comment: "%@ is a price") }
+        return String(localized: "Cancel anytime")
     }
 
     /// Yearly against twelve months of Monthly, from live StoreKit prices.
@@ -386,7 +390,9 @@ struct ProView: View {
                 Button {
                     Task { await store.purchase(selected) }
                 } label: {
-                    Text(isLifetime(selected) ? "Buy Lifetime for \(selected.displayPrice)" : "Subscribe for \(selected.displayPrice) per \(isAnnual(selected) ? "year" : "month")")
+                    Text(isLifetime(selected) ? "Buy Lifetime for \(selected.displayPrice)"
+                        : (isAnnual(selected) ? "Subscribe for \(selected.displayPrice) per year"
+                            : "Subscribe for \(selected.displayPrice) per month"))
                         .frame(maxWidth: .infinity)
                 }
                 .filledButtonStyle()
@@ -402,7 +408,11 @@ struct ProView: View {
                         Text("Buying Lifetime does not cancel an existing subscription. Manage it in your Apple Account to stop renewal.")
                     }
                 } else {
-                    Text("Charged to your Apple Account. Renews at \(selected.displayPrice) per \(isAnnual(selected) ? "year" : "month") unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store.")
+                    // The price stays as the App Store writes it.
+                    let price = "\u{FFFC}"
+                    Text(isAnnual(selected)
+                        ? String(localized: "Charged to your Apple Account. Renews at \(price) per year unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store.").withLocalDigits.replacingOccurrences(of: price, with: selected.displayPrice)
+                        : String(localized: "Charged to your Apple Account. Renews at \(price) per month unless canceled at least 24 hours before the period ends. Manage or cancel in the App Store.").withLocalDigits.replacingOccurrences(of: price, with: selected.displayPrice))
                 }
             }
         }
@@ -413,17 +423,17 @@ struct ProView: View {
             Label("PulsHealth Pro", systemImage: "checkmark.seal.fill")
                 .font(.title2.bold())
                 .foregroundStyle(Color.accentColor)
-            Text(store.complimentaryExpiresAt != nil ? "Complimentary Pro" : (store.plan?.status ?? "Pro is active"))
+            Text(store.complimentaryExpiresAt != nil ? String(localized: "Complimentary Pro", comment: "Pro, given for free") : (store.plan?.status ?? String(localized: "Pro is active")))
             if let end = store.complimentaryExpiresAt {
-                Text("Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required.")
-                LabeledContent("Access ends", value: end.formatted(date: .abbreviated, time: .omitted))
+                Text(String(localized: "Thanks for being an early PulsHealth user. Pro is free for you for 30 days. No subscription needed."))
+                LabeledContent("Access ends", value: end.shown(date: .abbreviated, time: .omitted))
                 Text("Your gift ends automatically and returns to Free. There is no automatic charge.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             if let plan = store.plan {
                 LabeledContent("Plan", value: plan.name)
                 if let date = plan.date {
-                    LabeledContent(plan.dateLabel, value: date.formatted(date: .abbreviated, time: .omitted))
+                    LabeledContent(plan.dateLabel, value: date.shown(date: .abbreviated, time: .omitted))
                 }
                 Text(plan.explanation).font(.footnote).foregroundStyle(.secondary)
             } else if store.complimentaryExpiresAt == nil {
@@ -432,8 +442,8 @@ struct ProView: View {
             }
         }
         Section("Ready to use") {
-            benefit("All permitted history", detail: "Export and sync older data.", symbol: "clock.arrow.circlepath")
-            benefit("Unlimited automatic-sync types", detail: "Your full selection is available.", symbol: "arrow.triangle.2.circlepath")
+            benefit(String(localized: "All permitted history"), detail: String(localized: "Export and sync older data."), symbol: "clock.arrow.circlepath")
+            benefit(String(localized: "Unlimited automatic-sync types"), detail: String(localized: "Your full selection is available."), symbol: "arrow.triangle.2.circlepath")
         }
         if let title = context.returnTitle {
             Section {
@@ -464,7 +474,9 @@ struct ProView: View {
 
     private func isLifetime(_ product: Product) -> Bool { product.id == SubscriptionStore.lifetimeID }
     private func planName(_ product: Product) -> String {
-        isLifetime(product) ? "Lifetime" : (isAnnual(product) ? "Yearly" : "Monthly")
+        isLifetime(product) ? String(localized: "Lifetime", comment: "Name of the plan that is paid once")
+            : (isAnnual(product) ? String(localized: LocalizedStringResource("plan.yearly", defaultValue: "Yearly", comment: "Name of the plan paid by the year"))
+                : String(localized: LocalizedStringResource("plan.monthly", defaultValue: "Monthly", comment: "Name of the plan paid by the month")))
     }
     private func isAnnual(_ product: Product) -> Bool { product.id == SubscriptionStore.annualID }
 

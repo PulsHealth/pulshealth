@@ -18,6 +18,15 @@ enum RingMetric: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The name on screen, as the Activity app calls the ring.
+    var title: String {
+        switch self {
+        case .move: String(localized: "Move", comment: "An activity ring, as Apple calls it in the Activity app")
+        case .exercise: String(localized: "Exercise", comment: "An activity ring, as Apple calls it in the Activity app")
+        case .stand: String(localized: "Stand", comment: "An activity ring, as Apple calls it in the Activity app")
+        }
+    }
+
     var color: Color {
         switch self {
         case .move: .pink
@@ -47,9 +56,11 @@ enum RingMetric: String, CaseIterable, Identifiable {
     /// Move counts minutes instead of calories for people who chose that.
     func unit(_ row: ActivitySummaryRow?) -> String {
         switch self {
-        case .move: row?.moveMode == 1 ? "min" : "kcal"
-        case .exercise: "min"
-        case .stand: "hr"
+        case .move: row?.moveMode == 1
+            ? String(localized: "min", comment: "Unit: minutes, short")
+            : String(localized: "kcal", comment: "Unit: kilocalories")
+        case .exercise: String(localized: "min", comment: "Unit: minutes, short")
+        case .stand: String(localized: "hr", comment: "Unit: hours, short")
         }
     }
 
@@ -96,7 +107,10 @@ struct ActivityRingsSections: View {
     var body: some View {
         Group {
             if rows.isEmpty {
-                CardSection(isLoading ? "Rings" : error == nil ? "No data" : "Could not read your rings") {
+                CardSection(
+                    isLoading ? String(localized: "Rings", comment: "Card title: the activity rings")
+                        : error == nil ? String(localized: "No data") : String(localized: "Could not read your rings")
+                ) {
                     if isLoading {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 160)
                     } else if let error {
@@ -186,10 +200,10 @@ private struct RingDaySection: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
                         Circle().fill(metric.color).frame(width: 8, height: 8).accessibilityHidden(true)
-                        Text(metric.rawValue).font(.caption).foregroundStyle(.secondary)
+                        Text(metric.title).font(.caption).foregroundStyle(.secondary)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(metric.value(row).map(ringNumber) ?? "None")
+                        Text(metric.value(row).map(ringNumber) ?? String(localized: "None", comment: "No value for this activity ring on this day"))
                             .font(.title3.weight(.semibold).monospacedDigit())
                         Text(goalText(metric, row)).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -201,13 +215,17 @@ private struct RingDaySection: View {
     }
 
     private func goalText(_ metric: RingMetric, _ row: ActivitySummaryRow) -> String {
-        (metric.goal(row).map { "of \(ringNumber($0)) " } ?? "") + metric.unit(row)
+        let unit = metric.unit(row)
+        guard let goal = metric.goal(row) else { return unit }
+        return String(
+            localized: "of \(ringNumber(goal)) \(unit)",
+            comment: "Follows the day's value in large type: 340 of 500 kcal. The goal, then its unit")
     }
 
     private func weekday(_ day: Date, row: ActivitySummaryRow?, isShown: Bool) -> some View {
         Button { selection = day } label: {
             VStack(spacing: 6) {
-                Text(day.formatted(.dateTime.weekday(.narrow)))
+                Text(day.shown(.dateTime.weekday(.narrow)))
                     .font(.caption.weight(isShown ? .bold : .regular))
                     // Colours, not `.primary`: in a button that is the tint.
                     .foregroundStyle(isShown ? Color.primary : Color(uiColor: .secondaryLabel))
@@ -225,18 +243,18 @@ private struct RingDaySection: View {
         .buttonStyle(.borderless)
         .disabled(row == nil)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
-        .accessibilityValue(row == nil ? "No data" : "")
+        .accessibilityLabel(day.shown(date: .complete, time: .omitted))
+        .accessibilityValue(row == nil ? String(localized: "No data") : "")
         .accessibilityAddTraits(isShown ? .isSelected : [])
     }
 
     private func title(_ day: Date) -> String {
-        if calendar.isDateInToday(day) { return "Today" }
-        if calendar.isDateInYesterday(day) { return "Yesterday" }
+        if calendar.isDateInToday(day) { return String(localized: "Today") }
+        if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
         if calendar.isDate(day, equalTo: Date(), toGranularity: .year) {
-            return day.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+            return day.shown(.dateTime.weekday(.wide).month(.abbreviated).day())
         }
-        return day.formatted(date: .abbreviated, time: .omitted)
+        return day.shown(date: .abbreviated, time: .omitted)
     }
 }
 
@@ -294,7 +312,7 @@ private struct Rings: View {
 }
 
 private func ringNumber(_ value: Double) -> String {
-    value.formatted(.number.precision(.fractionLength(0)))
+    value.shown(.number.precision(.fractionLength(0)))
 }
 
 // MARK: - Over time
@@ -359,9 +377,14 @@ private struct RingHistorySection: View {
     }
 
     private func readout(_ bar: Bar) -> String {
-        let date = bar.start.formatted(date: .abbreviated, time: .omitted)
-        let goal = bar.goal.map { " of \(ringNumber($0))" } ?? ""
-        return "\(window == .year ? "Week of " : "")\(date) · \(ringNumber(bar.value))\(goal) \(metric.unit(rows.last))"
+        let value = ringNumber(bar.value)
+        let unit = metric.unit(rows.last)
+        let reached = bar.goal.map {
+            String(
+                localized: "\(value) of \(ringNumber($0)) \(unit)",
+                comment: "An activity ring's value, its goal and their unit: 340 of 500 kcal")
+        } ?? "\(value) \(unit)"
+        return "\(window.label(bar.start)) · \(reached)"
     }
 
     var body: some View {
@@ -369,17 +392,16 @@ private struct RingHistorySection: View {
         let bars = bars(shown)
         let selected = selection.flatMap { date in bars.first { date >= $0.start && date < $0.end } }
         let stats = RingStats(shown, metric: metric)
-        CardSection(selected.map(readout) ?? (window == .month ? "Each day" : "Daily average, by week")) {
+        CardSection(selected.map(readout) ?? (window == .month
+            ? String(localized: "Each day", comment: "Card title: a chart with a bar per day")
+            : String(localized: "Daily average, by week", comment: "Card title: a chart with a bar per week"))) {
             if metrics.count > 1 {
                 Picker("Ring", selection: $metric) {
-                    ForEach(metrics) { Text($0.rawValue).tag($0) }
+                    ForEach(metrics) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
             }
-            Picker("Window", selection: $window) {
-                ForEach(TimeWindow.allCases) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            WindowPicker(window: $window)
             if bars.isEmpty {
                 Text("No values")
                     .font(.subheadline.weight(.semibold))
@@ -393,15 +415,22 @@ private struct RingHistorySection: View {
                     : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
                 layout {
                     if stats.days > 0 {
-                        StatTile(label: "Goal met", value: "\(stats.met)", unit: "of \(stats.days) days")
+                        StatTile(
+                            label: String(localized: "Goal met", comment: "On how many days the goal was met"),
+                            value: stats.met.shown(),
+                            unit: String(
+                                localized: "of \(stats.days) days",
+                                comment: "Follows a number in large type: 21 of 30 days"))
                     }
                     if let average = stats.average {
-                        StatTile(label: "Daily average", value: ringNumber(average), unit: metric.unit(rows.last))
+                        StatTile(
+                            label: String(localized: "Daily average"), value: ringNumber(average),
+                            unit: metric.unit(rows.last))
                     }
                 }
             }
             if let readableSince, readableSince > range.lowerBound {
-                Text("Health access starts \(readableSince.formatted(date: .abbreviated, time: .omitted))")
+                Text("Health access starts \(readableSince.shown(date: .abbreviated, time: .omitted))")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -414,7 +443,7 @@ private struct RingHistorySection: View {
                 RectangleMark(
                     xStart: .value("From", bar.start.addingTimeInterval(inset)),
                     xEnd: .value("To", bar.end.addingTimeInterval(-inset)),
-                    yStart: .value(metric.rawValue, 0), yEnd: .value(metric.rawValue, bar.value))
+                    yStart: .value(metric.title, 0), yEnd: .value(metric.title, bar.value))
                 // Full colour for a goal met, so the good days stand out.
                 .foregroundStyle(metric.color.opacity(selected.map { $0.id == bar.id } ?? bar.isMet ? 1 : 0.4))
             }
@@ -434,9 +463,11 @@ private struct RingHistorySection: View {
         .chartXSelection(value: $selection)
         .chartXScale(domain: range)
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)
-        .accessibilityLabel("\(metric.rawValue) and its goal over \(window == .month ? "30 days" : "a year")")
+        .accessibilityLabel(window == .month
+            ? String(localized: "\(metric.title) and its goal over 30 days", comment: "A chart. The name of an activity ring").withLocalDigits
+            : String(localized: "\(metric.title) and its goal over a year", comment: "A chart. The name of an activity ring"))
     }
 }

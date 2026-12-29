@@ -31,11 +31,13 @@ struct AggregateTypeView: View {
             } footer: {
                 if scope == .sync, !configs.contains(where: \.isDailyDefault),
                    let daily = AggregateConfig.dailyDefault(for: descriptor.identifier) {
-                    Text("Without \(daily.label.lowercased().withArticle), \(descriptor.displayName) is left out of your server’s daily metrics.")
+                    Text(
+                        "Without \(daily.label.withArticle), \(descriptor.localizedName) is left out of your server’s daily metrics.",
+                        comment: "First an aggregate’s name as it is on its row, such as Daily total (in English: a daily total); put it in quotation marks if grammar asks. Then a type of health data, such as Steps.")
                 }
             }
         }
-        .navigationTitle(descriptor.displayName)
+        .wrappingTitle(descriptor.localizedName)
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: $addingCustom) {
             CustomAggregateSheet(descriptor: descriptor, scope: scope)
@@ -44,7 +46,11 @@ struct AggregateTypeView: View {
             AggregateOptionsSheet(configID: config.id)
         }
         .confirmationDialog(
-            pendingChange.map { "Change to \($0.label.lowercasedFirst)?" } ?? "",
+            pendingChange.map {
+                String(
+                    localized: "Change to \($0.label.lowercasedFirst)?",
+                    comment: "Title of a question. An aggregate’s name as it is on its row, such as Daily total; put it in quotation marks if grammar asks.")
+            } ?? "",
             isPresented: Binding(get: { pendingChange != nil }, set: { if !$0 { pendingChange = nil } }),
             titleVisibility: .visible,
             presenting: pendingChange
@@ -53,8 +59,13 @@ struct AggregateTypeView: View {
                 model.editAggregates(scope) { $0.update(config) }
             }
         } message: { config in
-            let old = model.aggregateList(scope).configs.first { $0.id == config.id }
-            Text("This starts a new aggregate. The \(old?.label.lowercasedFirst ?? "values") already sent stays on your server.")
+            if let old = model.aggregateList(scope).configs.first(where: { $0.id == config.id }) {
+                Text(
+                    "This starts a new aggregate. The \(old.label.lowercasedFirst) already sent stays on your server.",
+                    comment: "An aggregate’s name as it is on its row, such as Daily total; put it in quotation marks if grammar asks.")
+            } else {
+                Text("This starts a new aggregate. The values already sent stay on your server.")
+            }
         }
     }
 
@@ -151,10 +162,10 @@ private struct AggregateRow: View {
     }
 
     private var subtitle: (text: String, isFailure: Bool)? {
-        let defaultNote = config.isDailyDefault ? "Default" : nil
+        let defaultNote = config.isDailyDefault ? String(localized: "Default", comment: "Marks the aggregate that PulsHealth suggests for a type of health data") : nil
         guard scope == .sync else { return defaultNote.map { ($0, false) } }
         let status = model.aggregateStatus(config)
-        let line = TransportError.readable(status.text)
+        let line = status.text
         let text = [defaultNote, defaultNote == nil ? line : line.lowercasedFirst]
             .compactMap { $0 }.joined(separator: " · ")
         return (text, status.isFailure)
@@ -169,7 +180,7 @@ private struct AggregateRow: View {
                        config.with(function: function))
             }
         } label: {
-            Text("Value")
+            Text("Value", comment: "What an aggregate computes: total, average, …")
             Text(config.function.plainName)
         }
     }
@@ -188,7 +199,7 @@ private struct AggregateRow: View {
                 choice(config.intervalLabel.capitalizedFirst, selected: true, config)
             }
         } label: {
-            Text("Every")
+            Text("Every", comment: "Then an interval: hour, day, week or month")
             Text(isStandard ? config.intervalUnit.displayName : config.intervalLabel.capitalizedFirst)
         }
     }
@@ -240,7 +251,7 @@ private struct AggregateOptionsSheet: View {
                     }
                 }
             }
-            .navigationTitle(config?.label ?? "Options")
+            .navigationTitle(config?.label ?? String(localized: "Options", comment: "Title of a sheet"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -274,7 +285,7 @@ private struct AggregateOptionsSheet: View {
                     "From", selection: Binding(get: { start }, set: { date in update { $0.startDate = date } }),
                     in: ...Date(), displayedComponents: .date)
             } else {
-                LabeledContent("From", value: model.config.startDate.formatted(date: .abbreviated, time: .omitted))
+                LabeledContent("From", value: model.config.startDate.shown(date: .abbreviated, time: .omitted))
             }
         } header: {
             Text("Start")
@@ -289,11 +300,11 @@ private struct AggregateOptionsSheet: View {
                 get: { config?.settleDelay ?? 3_600 },
                 set: { delay in update { $0.settleDelay = delay } })) {
                 Text("Don’t Wait").tag(TimeInterval(0))
-                Text("5 minutes").tag(TimeInterval(300))
-                Text("15 minutes").tag(TimeInterval(900))
-                Text("1 hour").tag(TimeInterval(3_600))
-                Text("6 hours").tag(TimeInterval(21_600))
-                Text("24 hours").tag(TimeInterval(86_400))
+                Text(String(localized: "5 minutes")).tag(TimeInterval(300))
+                Text(String(localized: "15 minutes")).tag(TimeInterval(900))
+                Text(String(localized: "1 hour")).tag(TimeInterval(3_600))
+                Text(String(localized: "6 hours")).tag(TimeInterval(21_600))
+                Text(String(localized: "24 hours")).tag(TimeInterval(86_400))
             }
         } header: {
             Text("Late Apple Watch Data")
@@ -306,10 +317,10 @@ private struct AggregateOptionsSheet: View {
         let state = model.aggregateStates[configID]
         let status = AggregateStatus.progress(AggregateProgress(config: applied, state: state))
         return Section("Status") {
-            Text(TransportError.readable(status.text))
+            Text(status.text)
                 .foregroundStyle(status.isFailure ? Color.red : .primary)
-            LabeledContent("Sent through", value: state?.computedThrough?.formatted(date: .abbreviated, time: .shortened) ?? "Nothing yet")
-            LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).formatted())
+            LabeledContent("Sent through", value: state?.computedThrough?.shown(date: .abbreviated, time: .shortened) ?? String(localized: "Nothing yet", comment: "Up to when values were sent: none were"))
+            LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).shown())
             if let last = state?.lastComputedAt {
                 LabeledContent("Last computed", value: last.relativeString)
             }
@@ -333,14 +344,6 @@ private struct AggregateOptionsSheet: View {
 }
 
 extension String {
-    /// "daily total" from "Daily total", for a label inside a sentence.
-    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
     /// "5 minutes" → "5 minutes"; "minute" → "Minute".
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-    /// "a daily total", "an hourly average", "an average every 5 minutes".
-    var withArticle: String {
-        let silentH = lowercased().hasPrefix("hour")
-        let vowel = first.map { "aeiou".contains($0.lowercased()) } ?? false
-        return (vowel || silentH ? "an " : "a ") + self
-    }
+    var capitalizedFirst: String { prefix(1).uppercased(with: AppLanguage.locale) + dropFirst() }
 }

@@ -257,11 +257,11 @@ private let sleep = "HKCategoryTypeIdentifierSleepAnalysis"
         // from before 2.8 has no first date, and its error is shown.
         state.lastError = "Refused"
         state.lastErrorAt = now
-        #expect(AggregateProgress(config: daily, state: state, now: now) == .failed("Refused"))
+        #expect(AggregateProgress(config: daily, state: state, now: now) == .failed("Refused", .other))
         state.failingSince = now
         #expect(AggregateProgress(config: daily, state: state, now: now) == behind)
         state.failingSince = now.addingTimeInterval(-120)
-        #expect(AggregateProgress(config: daily, state: state, now: now) == .failed("Refused"))
+        #expect(AggregateProgress(config: daily, state: state, now: now) == .failed("Refused", .other))
     }
 
     /// What goes ahead of a history being sent: only what is behind and needs

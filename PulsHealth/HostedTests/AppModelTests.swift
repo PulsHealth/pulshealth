@@ -76,7 +76,20 @@ final class AppModelTests: XCTestCase {
 
         func startObserving() {}
         func refreshReadableHistory(force: Bool) -> [String: Date] { [:] }
-        func syncTypes(_ identifiers: [String], reason: SyncReason) { syncedTypes += identifiers }
+        private var holdsSync = false
+        private var heldSync: CheckedContinuation<Void, Never>?
+
+        func holdNextSync() { holdsSync = true }
+        func releaseSync() {
+            holdsSync = false
+            heldSync?.resume()
+            heldSync = nil
+        }
+
+        func syncTypes(_ identifiers: [String], reason: SyncReason) async {
+            syncedTypes += identifiers
+            if holdsSync { await withCheckedContinuation { heldSync = $0 } }
+        }
         func syncAggregate(configID: UUID, reason: SyncReason) {}
         func syncActivitySummary(reason: SyncReason) {}
     }
@@ -402,6 +415,38 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(h.model.exportSelection.isEmpty)
         XCTAssertEqual(h.model.config, sync)
         XCTAssertEqual(h.model.appliedConfig, sync)
+    }
+
+    /// The export has an engine of its own, so it does not wait for the history.
+    func testExportStartsWhileHistoryIsBeingSent() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own", userID: user), progress: true)
+        await h.model.start()
+        await h.access.holdNextSync()
+        h.model.config.enabledTypes.insert(heartRate)
+        let applied = await h.model.applyConfiguration(syncNewTypes: true)
+        XCTAssertTrue(applied)
+        let sending = await eventually { await h.access.syncedTypes.contains(heartRate) }
+        XCTAssertTrue(sending)
+        XCTAssertTrue(h.model.isSyncingAll)
+
+        // Held at its own question, so it is still running when looked at.
+        await h.access.pauseNextRequest()
+        h.model.export.draft.types = ["HKQuantityTypeIdentifierBodyMass"]
+        h.model.startExport()
+        let asking = await eventually { await h.access.hasPausedRequest }
+        XCTAssertTrue(asking)
+        XCTAssertTrue(h.model.export.isRunning)
+        XCTAssertTrue(h.model.isSyncingAll, "and the history goes on")
+
+        h.model.export.cancel()
+        await h.access.resumeRequest()
+        let stopped = await eventually { !h.model.export.isRunning }
+        XCTAssertTrue(stopped)
+        await h.access.releaseSync()
+        let settled = await eventually { !h.model.isSyncingAll }
+        XCTAssertTrue(settled)
     }
 
     func testActiveExportRejectsDraftChangesAndCancelsCleanly() async throws {
@@ -822,12 +867,20 @@ final class AppModelTests: XCTestCase {
         h.model.export.draft.range = .last30Days
         h.model.checkExportRangeAccess()
         XCTAssertFalse(h.model.showsPro)
-        h.model.export.draft.range = .last90Days
+        h.model.export.draft.range = .lastYear
         h.model.checkExportRangeAccess()
         XCTAssertTrue(h.model.showsPro)
-        XCTAssertEqual(h.model.export.draft.range, .last90Days)
+        XCTAssertEqual(h.model.export.draft.range, .lastYear)
         h.model.showsPro = false
         h.model.export.draft.customRange = true
+        h.model.export.draft.customDays = 30
+        h.model.checkExportRangeAccess()
+        XCTAssertFalse(h.model.showsPro)
+        h.model.export.draft.customDays = 31
+        h.model.checkExportRangeAccess()
+        XCTAssertTrue(h.model.showsPro)
+        h.model.showsPro = false
+        h.model.export.draft.countsDays = false
         h.model.export.draft.customStart = Calendar.current.date(byAdding: .day, value: -31, to: Date())!
         h.model.checkExportRangeAccess()
         XCTAssertTrue(h.model.showsPro)
@@ -2195,6 +2248,46 @@ extension AppModelTests {
         let opened = await eventually { h.model.oneTime.review != nil }
         XCTAssertTrue(opened)
         return try XCTUnwrap(h.model.oneTime.review)
+    }
+
+    /// Someone who only browses is asked too: coming back from a type page
+    /// that found data, on their third day.
+    func testLeavingATypePageWithDataOffersAReview() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        let store = h.model.explore.store
+        let year = Date().addingTimeInterval(-365 * 86_400)
+        func profile(_ id: String, complete: Bool = true, samples: Int) -> TypeProfile {
+            TypeProfile(typeIdentifier: id, kind: .quantity, computedAt: Date(), timeZoneID: "UTC",
+                        rangeStart: year, rangeEnd: Date(), isComplete: complete, sampleCount: samples)
+        }
+        let ids = [heartRate, steps, "HKQuantityTypeIdentifierBodyMass"]
+        try await store.save(profile(ids[0], samples: 5))
+        try await store.save(profile(ids[1], samples: 0))
+        try await store.save(profile(ids[2], complete: false, samples: 5))
+        await h.model.explore.load()
+        for id in ids { await store.remove(id) }
+        XCTAssertEqual(Set(ids).subtracting(h.model.explore.profiles.keys), [])
+
+        func visit(_ id: String) {
+            h.model.exploredType = .type(id)
+            XCTAssertNil(h.model.reviews.pending, "opening a page is no pause")
+            h.model.exploredType = nil
+        }
+        for daysAgo in [2.0, 1, 0] {
+            h.model.reviews.endSession()
+            h.model.reviews.beginSession(now: Date().addingTimeInterval(-daysAgo * 86_400))
+            if daysAgo > 0 {
+                XCTAssertFalse(h.model.reviews.isEligible(.explore), "not before the third day")
+            }
+        }
+        visit(ids[1])
+        XCTAssertNil(h.model.reviews.pending, "an empty type")
+        visit(ids[2])
+        XCTAssertNil(h.model.reviews.pending, "an unfinished analysis")
+        visit(ids[0])
+        XCTAssertEqual(h.model.reviews.pending?.source, .explore)
+        h.model.exploredType = .type(ids[0])
+        XCTAssertNil(h.model.reviews.pending, "the next page cancels it")
     }
 
     private func send(_ h: Harness) async {

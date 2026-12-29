@@ -26,11 +26,12 @@ struct PasteLinkView: View {
                 TextField("Link", text: $text, axis: .vertical)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .accessibilityIdentifier("pasteLink.link")
-                Button("Open") { open() }.disabled(text.isEmpty)
+                Button { open() } label: { Text("Open", comment: "Button: opens the pasted link") }.disabled(text.isEmpty)
             }
             if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle("Paste a link")
+        .keepsLargeTitle()
     }
     private func open() {
         do { open(try IncomingCode(text)) }

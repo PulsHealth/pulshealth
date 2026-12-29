@@ -17,7 +17,7 @@ struct SurveyCard: View {
             }
             .accessibilityElement(children: .combine)
             if round.survey.isSupported {
-                Button(action: start) { Text("Start").frame(maxWidth: .infinity) }
+                Button(action: start) { Text(String(localized: LocalizedStringResource("survey.start", defaultValue: "Start", comment: "Button: opens a survey"))).frame(maxWidth: .infinity) }
                     .filledButtonStyle()
                     .controlSize(.large)
                     .accessibilityIdentifier("survey.start")
@@ -27,18 +27,21 @@ struct SurveyCard: View {
     }
 
     private var detail: String {
-        guard round.survey.isSupported else { return "Update \(AppName.current) to answer this." }
+        guard round.survey.isSupported else { return String(localized: "Update \(AppName.current) to answer this.", comment: "%@ is the name of this app") }
         let count = round.survey.questions.count
-        return "\(count) \(count == 1 ? "question" : "questions"), due \(Self.day(round.closesAt.addingTimeInterval(-1)))"
+        guard let day = Self.day(round.closesAt.addingTimeInterval(-1)) else {
+            return String(localized: "\(count) questions, due today", comment: "A survey, and the last day to answer it")
+        }
+        return String(localized: "\(count) questions, due \(day)", comment: "A survey, and the last day to answer it: a weekday or a date such as “March 3”")
     }
 
-    /// "today", "Sunday" within a week, or the date.
-    static func day(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
-        if calendar.isDate(date, inSameDayAs: now) { return "today" }
+    /// Nil for today, "Sunday" within a week, or the date.
+    static func day(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String? {
+        if calendar.isDate(date, inSameDayAs: now) { return nil }
         if let week = calendar.date(byAdding: .day, value: 6, to: now), date < week {
-            return date.formatted(.dateTime.weekday(.wide))
+            return date.shown(.dateTime.weekday(.wide))
         }
-        return date.formatted(.dateTime.month(.wide).day())
+        return date.shown(.dateTime.month(.wide).day())
     }
 }
 
@@ -48,6 +51,7 @@ struct QuickSurveyCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let round: SurveyRound
     let options: [String]
+    private var question: MemberSurvey.Question { round.survey.questions[0] }
     /// What was just tapped.
     let chosen: String?
     let choose: (String) -> Void
@@ -58,24 +62,24 @@ struct QuickSurveyCard: View {
             HStack(spacing: 12) {
                 TypeIcon(symbol: icon.symbol, color: icon.color)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: round.survey.questions[0].text).font(.headline)
+                    Text(verbatim: question.text).font(.headline)
                     Text(verbatim: round.about?.words ?? round.survey.title).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)
             if let chosen {
-                Label { Text(verbatim: chosen).fontWeight(.semibold) } icon: {
+                Label { Text(verbatim: question.title(chosen)).fontWeight(.semibold) } icon: {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                 }
                 .accessibilityIdentifier("quick.chosen")
             } else {
                 // Long words, or large text, go below each other.
-                let fits = !typeSize.isAccessibilitySize && options.allSatisfy { $0.count <= 28 / options.count }
+                let fits = !typeSize.isAccessibilitySize && options.allSatisfy { question.title($0).count <= 28 / options.count }
                 let layout = fits ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 8))
                 layout {
                     ForEach(options, id: \.self) { option in
                         Button { choose(option) } label: {
-                            Text(verbatim: option).fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 32)
+                            Text(verbatim: question.title(option)).fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 32)
                         }
                         // Each a button of its own, not the whole row.
                         .buttonStyle(.bordered)
@@ -125,38 +129,83 @@ extension MemberSurvey {
     }
 }
 
+extension MemberSurvey.Question {
+    /// An option as it is shown. Yes and No are this app's own words, which a
+    /// server never sees; every other option is the business's.
+    func title(_ option: String) -> String {
+        guard kind == Kind.yesno.rawValue else { return option }
+        return option == SurveyDraft.yes
+            ? String(localized: "Yes", comment: "An answer to a question")
+            : String(localized: "No", comment: "An answer to a question")
+    }
+}
+
 extension SurveyOccasion {
     /// "Running, today at 8:12 AM, 31 min"
     var words: String? {
-        func time(_ date: Date) -> String {
-            date.formatted(.dateTime.hour().minute())
-        }
         switch kind {
         case "workout":
             guard let start, let end else { return nil }
-            let minutes = Int(end.timeIntervalSince(start) / 60)
-            return "\(Self.activity(name)), \(Self.day(start)) at \(time(start)), \(minutes) min"
+            let minutes = Int(end.timeIntervalSince(start) / 60).shown(.number.grouping(.never))
+            return [
+                Self.activity(name), Self.moment(start),
+                String(localized: "\(minutes) min", comment: "Minutes, short: how long a workout was"),
+            ].joinedByCommas
         case "shortSleep":
             guard let end else { return nil }
-            return Calendar.current.isDateInToday(end) ? "Last night" : "The night to \(end.formatted(.dateTime.weekday(.wide)))"
-        case "noWorkout": return start.map { "Last workout \(Self.day($0))" }
-        case "reading": return end.map { "\(Self.day($0).capitalized(with: .current)) at \(time($0))" }
+            return Calendar.current.isDateInToday(end)
+                ? String(localized: "Last night", comment: "What a question is about: the sleep")
+                : String(localized: "The night to \(end.shown(.dateTime.weekday(.wide)))", comment: "What a question is about: the sleep that ended on this weekday")
+        case "noWorkout": return start.map(Self.lastWorkout)
+        case "reading": return end.map(Self.reading)
         default: return nil
         }
     }
 
     /// "traditionalStrengthTraining" as people write it.
     static func activity(_ name: String?) -> String {
-        guard let name, !name.isEmpty, name != "other" else { return "Workout" }
+        guard let name, !name.isEmpty, name != "other" else { return String(localized: "Workout", comment: "A workout of no particular kind") }
         let words = name.reduce(into: "") { $0 += $1.isUppercase ? " \($1.lowercased())" : String($1) }
-        return words.prefix(1).uppercased() + words.dropFirst()
+        let english = words.prefix(1).uppercased() + words.dropFirst()
+        // The table's English has other capitals than this screen.
+        return AppLanguage.code == "en" ? english : HealthTypeText.text(.value, name, english: english)
     }
 
-    private static func day(_ date: Date, calendar: Calendar = .current) -> String {
-        if calendar.isDateInToday(date) { return "today" }
-        if calendar.isDateInYesterday(date) { return "yesterday" }
+    private enum Day { case today, yesterday, other(String) }
+
+    /// A weekday within the last week, or the date.
+    private static func day(_ date: Date, calendar: Calendar = .current) -> Day {
+        if calendar.isDateInToday(date) { return .today }
+        if calendar.isDateInYesterday(date) { return .yesterday }
         let style: Date.FormatStyle = date.timeIntervalSinceNow > -6 * 86_400 ? .dateTime.weekday(.wide) : .dateTime.month().day()
-        return "on " + date.formatted(style)
+        return .other(date.shown(style))
+    }
+
+    /// "today at 8:12 AM"
+    private static func moment(_ date: Date) -> String {
+        let time = date.shown(.dateTime.hour().minute())
+        return switch day(date) {
+        case .today: String(localized: "today at \(time)", comment: "When a workout started, in “Running, today at 8:12 AM, 31 min”")
+        case .yesterday: String(localized: "yesterday at \(time)", comment: "When a workout started, in “Running, yesterday at 8:12 AM, 31 min”")
+        case .other(let day): String(localized: "on \(day) at \(time)", comment: "When a workout started, in “Running, on Sunday at 8:12 AM, 31 min”: a weekday or a date such as “Mar 3”, then a time")
+        }
+    }
+
+    private static func lastWorkout(_ date: Date) -> String {
+        switch day(date) {
+        case .today: String(localized: "Last workout today", comment: "What a question is about: when the last workout was")
+        case .yesterday: String(localized: "Last workout yesterday", comment: "What a question is about: when the last workout was")
+        case .other(let day): String(localized: "Last workout on \(day)", comment: "What a question is about: a weekday, or a date such as “Mar 3”")
+        }
+    }
+
+    private static func reading(_ date: Date) -> String {
+        let time = date.shown(.dateTime.hour().minute())
+        return switch day(date) {
+        case .today: String(localized: "Today at \(time)", comment: "What a question is about: when something was measured")
+        case .yesterday: String(localized: "Yesterday at \(time)", comment: "What a question is about: when something was measured")
+        case .other(let day): String(localized: "On \(day) at \(time)", comment: "What a question is about: a weekday or a date such as “Mar 3”, then a time")
+        }
     }
 }
 
@@ -201,7 +250,7 @@ struct SurveyView: View {
                 else if page < questions.count { question(questions[page]) }
                 else { review }
             }
-            .navigationTitle(step == .sent ? "" : page < questions.count ? round.survey.title : "Check your answers")
+            .navigationTitle(step == .sent ? "" : page < questions.count ? round.survey.title : String(localized: "Check your answers"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -245,7 +294,7 @@ struct SurveyView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 4) {
                 Button { isOnly ? send() : (page += 1) } label: {
-                    Text(isOnly ? "Send" : "Next").frame(maxWidth: .infinity)
+                    Text(isOnly ? "Send" : "Next", comment: "Button under a survey’s question").frame(maxWidth: .infinity)
                 }
                     .filledButtonStyle()
                     .controlSize(.large)
@@ -271,7 +320,7 @@ struct SurveyView: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("Question \(page + 1) of \(questions.count)")
+        .accessibilityLabel(Text("Question \(page + 1) of \(questions.count)", comment: "Spoken: which question of a survey is on screen"))
     }
 
     // MARK: - Checking and sending
@@ -283,7 +332,7 @@ struct SurveyView: View {
                     Button { page = index } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(verbatim: question.text).font(.footnote).foregroundStyle(.secondary)
-                            Text(verbatim: draft.words(for: question) ?? "Skipped").foregroundStyle(.primary)
+                            Text(verbatim: draft.words(for: question) ?? String(localized: "Skipped", comment: "In place of an answer")).foregroundStyle(.primary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
@@ -292,13 +341,13 @@ struct SurveyView: View {
                     .accessibilityHint("Change this answer")
                 }
             }
-            Section { LabeledContent("Goes to", value: record.server) }
+            Section { LabeledContent(String(localized: "Goes to", comment: "Followed by the server that receives the data"), value: record.server) }
         }
         .disabled(step == .sending)
         .safeAreaInset(edge: .bottom) {
             LinkContinueBar(
                 problem: nil, agreement: nil, isBusy: step == .sending, canContinue: !draft.isEmpty,
-                identifier: "survey.send", title: "Send Answers", action: send)
+                identifier: "survey.send", title: String(localized: "Send Answers", comment: "Button"), action: send)
         }
     }
 
@@ -322,7 +371,7 @@ struct SurveyView: View {
                     .foregroundStyle(isWaiting ? Color.secondary : .green)
             }
         } description: {
-            if isWaiting { Text("\(record.business)’s server can’t take them right now. They go by themselves as soon as it can.") }
+            if isWaiting { Text("\(record.business)’s server can’t take them right now. They go by themselves as soon as it can.", comment: "%@ is the name of a business; they and them: the answers") }
         } actions: {
             Button { dismiss() } label: { Text("Done").frame(minWidth: 180) }
                 .filledButtonStyle()
@@ -378,12 +427,15 @@ struct SurveyDraft: Equatable {
         }
     }
 
+    /// What a tap is kept as, not what is shown (`Question.title`).
     static let yes = "Yes", no = "No"
 
     /// With the decimal mark of the person's own region. "82,5" is not 825.
     static func number(_ text: String, locale: Locale = .current) -> Double? {
         let mark = locale.decimalSeparator ?? "."
-        let plain = text.replacingOccurrences(of: mark, with: ".").replacingOccurrences(of: ",", with: ".")
+        // Typed on any keyboard: "٨٢٫٥" is 82.5.
+        let plain = String(text.map { $0.wholeNumberValue.map { Character(String($0)) } ?? $0 })
+            .replacingOccurrences(of: mark, with: ".").replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "٫", with: ".")
         guard !plain.isEmpty, plain.allSatisfy({ $0.isNumber || $0 == "." || $0 == "-" }) else { return nil }
         return Double(plain).flatMap { $0.isFinite ? $0 : nil }
     }
@@ -392,12 +444,12 @@ struct SurveyDraft: Equatable {
     func words(for question: MemberSurvey.Question) -> String? {
         switch value(for: question) {
         case .number(let number):
-            let text = number.formatted(.number.precision(.fractionLength(0...4)).grouping(.never))
-            if question.kind == MemberSurvey.Question.Kind.scale.rawValue { return "\(text) of \(question.scale.upperBound)" }
+            let text = number.shown(.number.precision(.fractionLength(0...4)).grouping(.never))
+            if question.kind == MemberSurvey.Question.Kind.scale.rawValue { return String(localized: "\(text) of \(question.scale.upperBound.shown())", comment: "An answer on a scale: “7 of 10”") }
             return question.unit.map { "\(text) \($0)" } ?? text
         case .text(let text): return text
-        case .yes(let yes): return yes ? Self.yes : Self.no
-        case .choices(let choices): return choices.formatted(.list(type: .and))
+        case .yes(let yes): return question.title(yes ? Self.yes : Self.no)
+        case .choices(let choices): return choices.joinedByAnd
         case nil: return nil
         }
     }
@@ -425,7 +477,7 @@ struct QuestionInput: View {
                 .accessibilityIdentifier("survey.text")
         case .number:
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                TextField("0", text: text)
+                TextField(String("0"), text: text)
                     .keyboardType(.decimalPad)
                     .font(.system(.largeTitle, design: .rounded).weight(.bold))
                     .multilineTextAlignment(.center)
@@ -453,7 +505,7 @@ struct QuestionInput: View {
                 ForEach(question.scale, id: \.self) { number in
                     let isChosen = draft.isChosen("\(number)", question)
                     Button { draft.choose("\(number)", question) } label: {
-                        Text("\(number)")
+                        Text(verbatim: number.shown())
                             .font(.title3.weight(.semibold))
                             .minimumScaleFactor(0.6)
                             .frame(maxWidth: .infinity, minHeight: 56)
@@ -465,9 +517,9 @@ struct QuestionInput: View {
                 }
             }
             HStack(alignment: .top) {
-                if let label = question.minLabel { Text(verbatim: "\(question.scale.lowerBound), \(label)") }
+                if let label = question.minLabel { Text(verbatim: "\(question.scale.lowerBound.shown()), \(label)") }
                 Spacer(minLength: 20)
-                if let label = question.maxLabel { Text(verbatim: "\(question.scale.upperBound), \(label)") }
+                if let label = question.maxLabel { Text(verbatim: "\(question.scale.upperBound.shown()), \(label)") }
             }
             .font(.footnote)
             .foregroundStyle(.secondary)
@@ -480,7 +532,7 @@ struct QuestionInput: View {
                 let isChosen = draft.isChosen(option, question)
                 Button { draft.choose(option, question) } label: {
                     HStack {
-                        Text(verbatim: option).multilineTextAlignment(.leading)
+                        Text(verbatim: question.title(option)).multilineTextAlignment(.leading)
                         Spacer()
                         Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(isChosen ? Color.accentColor : Color(.systemGray3))
@@ -505,14 +557,16 @@ struct AnsweredSurveysView: View {
 
     var body: some View {
         List {
-            Section("Answered") {
+            Section {
                 ForEach(record.doneRounds) { round in
                     LabeledContent {
-                        Text(round.answeredAt.formatted(.dateTime.month(.wide).day()))
+                        Text(round.answeredAt.shown(.dateTime.month(.wide).day()))
                     } label: {
                         Text(verbatim: round.title)
                     }
                 }
+            } header: {
+                Text("Answered", comment: "Above surveys and requests")
             }
         }
         .navigationTitle("Surveys")

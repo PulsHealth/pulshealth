@@ -19,6 +19,17 @@ public enum AggregateFunction: String, Codable, Sendable, CaseIterable, Identifi
 
     public var displayName: String {
         switch self {
+        case .sum: return String(localized: "Sum", bundle: .module, comment: "What an aggregate computes from the readings of an interval")
+        case .mostRecent:
+            return String(
+                localized: "Most Recent", bundle: .module, comment: "What an aggregate takes from the readings of an interval")
+        case .average, .min, .max, .duration: return plainName
+        }
+    }
+
+    /// For the event log, whatever the phone speaks.
+    var englishName: String {
+        switch self {
         case .sum: return "Sum"
         case .average: return "Average"
         case .min: return "Minimum"
@@ -54,11 +65,11 @@ public enum AggregateIntervalUnit: String, Codable, Sendable, CaseIterable, Iden
 
     public var displayName: String {
         switch self {
-        case .minute: return "Minute"
-        case .hour: return "Hour"
-        case .day: return "Day"
-        case .week: return "Week"
-        case .month: return "Month"
+        case .minute: return String(localized: "Minute", bundle: .module, comment: "A choice after “Every”: one value every minute")
+        case .hour: return String(localized: "Hour", bundle: .module, comment: "A choice after “Every”: one value every hour")
+        case .day: return String(localized: "Day", bundle: .module, comment: "A choice after “Every”: one value every day")
+        case .week: return String(localized: "Week", bundle: .module, comment: "A choice after “Every”: one value every week")
+        case .month: return String(localized: "Month", bundle: .module, comment: "A choice after “Every”: one value every month")
         }
     }
 
@@ -101,7 +112,7 @@ public enum AggregateDeviceFilter: String, Codable, Sendable, CaseIterable, Iden
 
     public var displayName: String {
         switch self {
-        case .all: return "All Devices"
+        case .all: return choiceName
         case .watch: return "Apple Watch"
         case .iphone: return "iPhone"
         }
@@ -188,16 +199,34 @@ public struct AggregateConfig: Codable, Sendable, Equatable, Hashable, Identifia
             : HealthTypeCatalog.descriptor(for: typeIdentifier)?.unitString
     }
 
-    /// "1 hour", "5 min", "2 weeks" — for UI labels.
+    /// "1 hour", "5 minutes", "2 weeks" — for UI labels.
     public var intervalLabel: String {
-        let unit = intervalUnit.displayName.lowercased()
-        return intervalValue == 1 ? "1 \(unit)" : "\(intervalValue) \(unit)s"
+        switch intervalUnit {
+        case .minute: String(localized: "\(intervalValue) minutes", bundle: .module, comment: "How long one interval of an aggregate is")
+        case .hour: String(localized: "\(intervalValue) hours", bundle: .module, comment: "How long one interval of an aggregate is")
+        case .day: String(localized: "\(intervalValue) days", bundle: .module, comment: "How long one interval of an aggregate is")
+        case .week: String(localized: "\(intervalValue) weeks", bundle: .module, comment: "How long one interval of an aggregate is")
+        case .month: String(localized: "\(intervalValue) months", bundle: .module, comment: "How long one interval of an aggregate is")
+        }
     }
 
-    /// "Average · 1 hour · Apple Watch" — for UI rows and log lines.
-    public var summaryLabel: String {
+    /// "Average · 1 hour · Apple Watch" on screen, in the phone's language.
+    public var localizedSummaryLabel: String {
         var parts = [function.displayName, intervalLabel]
         if deviceFilter != .all { parts.append(deviceFilter.displayName) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// The same in English, for log lines. `ExportPlan.failures` finds a
+    /// series' messages by it.
+    public var summaryLabel: String {
+        let unit = intervalUnit.rawValue
+        var parts = [function.englishName, intervalValue == 1 ? "1 \(unit)" : "\(intervalValue) \(unit)s"]
+        switch deviceFilter {
+        case .all: break
+        case .watch: parts.append("Apple Watch")
+        case .iphone: parts.append("iPhone")
+        }
         return parts.joined(separator: " · ")
     }
 }

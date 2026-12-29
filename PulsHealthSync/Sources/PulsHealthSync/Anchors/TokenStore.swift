@@ -33,17 +33,21 @@ public extension TokenStore {
 /// while the device is locked, and bound to this device so it is never restored
 /// onto another one from a backup.
 public struct KeychainTokenStore: TokenStore {
-    public enum Failure: Error, LocalizedError, Equatable {
+    public enum Failure: LocalizedFailure, Equatable {
         case unexpectedItem
         case status(OSStatus)
 
-        public var errorDescription: String? {
+        public var text: LocalizedStringResource {
             switch self {
             case .unexpectedItem:
-                return "Keychain returned an item of an unexpected shape"
+                return LocalizedStringResource(
+                    "Keychain returned an item of an unexpected shape", bundle: .package,
+                    comment: "Keychain is where iOS stores passwords.")
             case .status(let status):
                 let message = SecCopyErrorMessageString(status, nil) as String? ?? "OSStatus \(status)"
-                return "Keychain error: \(message)"
+                return LocalizedStringResource(
+                    "Keychain error: \(message)", bundle: .package,
+                    comment: "Keychain is where iOS stores passwords. Then the reason, as iOS gives it.")
             }
         }
     }

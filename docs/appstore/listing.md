@@ -219,11 +219,12 @@ developer's own database:
    third-party partner of the developer's, and the developer has no access
    to it. The same goes for an on-device export (the Export tab): the app
    makes no network request for it at all. It writes files and hands them
-   to the iOS share sheet, and the user picks where they go. One-time Data Requests additionally upload directly to a recipient the user
+   to the iOS share sheet, and the user picks where they go. A one-time request can open Apple's email sheet with the file for the address it names; the user sends it. One-time Data Requests additionally upload directly to a recipient the user
    reviews and approves. The recipient receives and controls that copy under
    their own policies; the developer is not automatically a recipient.
 3. **There is no analytics, advertising, attribution, or crash-reporting SDK,
-   and no third-party dependency at all.** See `PulsHealthSync/Package.swift`,
+   and no third-party dependency at all.** The map on a workout's page is
+   Apple's own MapKit, and nothing from it reaches the developer. See `PulsHealthSync/Package.swift`,
    which declares none. So no data type is declared for any purpose but App
    Functionality.
 4. **Nothing is used for tracking.** `PrivacyInfo.xcprivacy` declares

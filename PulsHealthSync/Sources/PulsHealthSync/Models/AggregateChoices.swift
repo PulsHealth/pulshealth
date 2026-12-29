@@ -14,12 +14,12 @@ public extension AggregateFunction {
     /// The value's plain name: Total, Average, Minimum, Maximum, Latest.
     var plainName: String {
         switch self {
-        case .sum: return "Total"
-        case .average: return "Average"
-        case .min: return "Minimum"
-        case .max: return "Maximum"
-        case .mostRecent: return "Latest"
-        case .duration: return "Duration"
+        case .sum: return String(localized: "Total", bundle: .module, comment: "What an aggregate computes from the readings of an interval")
+        case .average: return String(localized: "Average", bundle: .module, comment: "What an aggregate computes from the readings of an interval")
+        case .min: return String(localized: "Minimum", bundle: .module, comment: "What an aggregate computes: the lowest reading of an interval")
+        case .max: return String(localized: "Maximum", bundle: .module, comment: "What an aggregate computes: the highest reading of an interval")
+        case .mostRecent: return String(localized: "Latest", bundle: .module, comment: "What an aggregate takes from an interval: its last reading")
+        case .duration: return String(localized: "Duration", bundle: .module, comment: "What an aggregate computes: how much time the readings of an interval cover")
         }
     }
 
@@ -42,10 +42,10 @@ public extension AggregateIntervalUnit {
     var adjective: String? {
         switch self {
         case .minute: return nil
-        case .hour: return "Hourly"
-        case .day: return "Daily"
-        case .week: return "Weekly"
-        case .month: return "Monthly"
+        case .hour: return String(localized: "Hourly", bundle: .module, comment: "A choice: one value every hour")
+        case .day: return String(localized: "Daily", bundle: .module, comment: "A choice: one value every day")
+        case .week: return String(localized: "Weekly", bundle: .module, comment: "A choice: one value every week")
+        case .month: return String(localized: "Monthly", bundle: .module, comment: "A choice: one value every month")
         }
     }
 }
@@ -54,9 +54,9 @@ public extension AggregateDeviceFilter {
     /// A device choice in a menu: "All Devices", "Apple Watch Only", "iPhone Only".
     var choiceName: String {
         switch self {
-        case .all: return "All Devices"
-        case .watch: return "Apple Watch Only"
-        case .iphone: return "iPhone Only"
+        case .all: return String(localized: "All Devices", bundle: .module, comment: "Whose readings count")
+        case .watch: return String(localized: "Apple Watch Only", bundle: .module, comment: "Whose readings count")
+        case .iphone: return String(localized: "iPhone Only", bundle: .module, comment: "Whose readings count")
         }
     }
 }
@@ -79,52 +79,6 @@ public extension AggregateConfig {
     /// Whether this is its type's daily default, whatever its id and options.
     var isDailyDefault: Bool {
         Self.dailyDefault(for: typeIdentifier)?.seriesIdentity == seriesIdentity
-    }
-
-    /// The config in plain words: "Daily total", "Hourly average", "Daily
-    /// maximum · Apple Watch", "Latest each day", "Average every 5 minutes".
-    var label: String {
-        let value = function.plainName
-        let base: String
-        if intervalValue == 1, let adjective = intervalUnit.adjective, function != .mostRecent {
-            base = "\(adjective) \(value.lowercased())"
-        } else if function == .mostRecent {
-            base = "\(value) \(intervalValue == 1 ? "each" : "every") \(intervalPhrase)"
-        } else {
-            base = "\(value) every \(intervalPhrase)"
-        }
-        switch deviceFilter {
-        case .all: return base
-        case .watch: return "\(base) · Apple Watch"
-        case .iphone: return "\(base) · iPhone"
-        }
-    }
-
-    /// How much of a type this is, to someone asked for it: "one total a day",
-    /// "the highest of each hour from Apple Watch".
-    var amount: String {
-        let unit = intervalUnit.displayName.lowercased()
-        let every = intervalValue > 1 ? "every \(intervalPhrase)" : "\(intervalUnit == .hour ? "an" : "a") \(unit)"
-        let each = intervalValue > 1 ? "every \(intervalPhrase)" : "each \(unit)"
-        let base = switch function {
-        case .sum: "one total \(every)"
-        case .average: "one average \(every)"
-        case .min: "the lowest of \(each)"
-        case .max: "the highest of \(each)"
-        case .mostRecent: "the latest of \(each)"
-        case .duration: "time covered \(each)"
-        }
-        switch deviceFilter {
-        case .all: return base
-        case .watch: return "\(base) from Apple Watch"
-        case .iphone: return "\(base) from iPhone"
-        }
-    }
-
-    /// "day", "minute", "5 minutes".
-    private var intervalPhrase: String {
-        let unit = intervalUnit.displayName.lowercased()
-        return intervalValue == 1 ? unit : "\(intervalValue) \(unit)s"
     }
 
     /// Roughly how many values the config produces between two dates: one per
@@ -202,13 +156,12 @@ public struct AggregateList: Equatable, Sendable {
         guard let first = mine.first else { return nil }
         switch mine.count {
         case 1: return first.label
-        case 2: return "\(first.label), \(Self.lowercasedFirst(mine[1].label))"
-        default: return "\(first.label) + \(mine.count - 1) more"
+        case 2: return [first.label, mine[1].label.lowercasedFirst].joinedByCommas
+        default:
+            return String(
+                localized: "\(first.label) + \(mine.count - 1) more", bundle: .module,
+                comment: "The name of an aggregate, such as Daily average, and how many more there are.")
         }
-    }
-
-    private static func lowercasedFirst(_ text: String) -> String {
-        text.prefix(1).lowercased() + text.dropFirst()
     }
 
     /// Whether `config` (new, or an edit of one already here) would duplicate
@@ -326,7 +279,7 @@ public enum AggregateProgress: Equatable, Sendable {
     /// Turned off: keeps its progress, computes nothing.
     case off
     /// It keeps failing (`AggregateSyncState.lastingError`).
-    case failed(String)
+    case failed(String, SyncFailureKind)
     /// Nothing computed yet.
     case notSynced
     /// Its first full pass is running; `through` is how far it got.
@@ -340,7 +293,7 @@ public enum AggregateProgress: Equatable, Sendable {
         if !config.enabled {
             self = .off
         } else if let error = state?.lastingError {
-            self = .failed(error)
+            self = .failed(error, state?.failureKind ?? .other)
         } else if let state, state.fullRecomputeStartedAt != nil, state.lastFullRecomputeAt == nil {
             // A first pass (or one after Recompute) moves `computedThrough`
             // with it. The monthly repair pass also sets the start marker, but

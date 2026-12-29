@@ -36,6 +36,53 @@ final class ShareScreensTests: XCTestCase {
 
     private func badge(_ tab: XCUIElement) -> String { tab.value as? String ?? "" }
 
+    /// The whole app changes at once, right to left too, and the page stays.
+    func testTheLanguageChangesAtOnce() {
+        let app = launch()
+        func choose(_ code: String) {
+            let row = app.buttons["language.\(code)"]
+            scroll(to: row, in: app)
+            row.tap()
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == %@ AND selected == true", "language.\(code)")).firstMatch
+                .waitForExistence(timeout: 5), "Still on the page, with \(code) marked")
+        }
+        func close() { app.navigationBars.buttons.element(boundBy: app.navigationBars.buttons.count - 1).tap() }
+        let entry = app.buttons["welcome.language"]
+        func open() {
+            XCTAssertTrue(entry.waitForExistence(timeout: 5))
+            scroll(to: entry, in: app)
+            entry.tap()
+            XCTAssertTrue(app.buttons["language.iPhone"].waitForExistence(timeout: 5))
+        }
+        scroll(to: entry, in: app)
+        capture(app, "40 First screen, English")
+        open()
+        capture(app, "41 Language, English")
+
+        choose("de")
+        capture(app, "42 Language, German")
+        close()
+        XCTAssertTrue(app.staticTexts["Öffne deine Einladung"].waitForExistence(timeout: 5))
+        scroll(to: entry, in: app)
+        capture(app, "43 First screen, German")
+        open()
+
+        choose("ar")
+        capture(app, "44 Language, Arabic")
+        XCTAssertGreaterThan(app.staticTexts["العربية"].firstMatch.frame.midX, app.frame.midX)
+        close()
+        XCTAssertTrue(app.staticTexts["افتح دعوتك"].waitForExistence(timeout: 5))
+        scroll(to: entry, in: app)
+        capture(app, "45 First screen, Arabic")
+        open()
+
+        for _ in 0..<3 { app.swipeDown(velocity: .slow) }
+        if !app.buttons["language.iPhone"].exists { open() }
+        choose("iPhone")
+        close()
+        XCTAssertTrue(app.staticTexts["Open your invitation"].waitForExistence(timeout: 5))
+    }
+
     /// One that anyone can open, and one that needs a code.
     func testTheListLeadsToAnInvitation() {
         let app = launch()
@@ -74,10 +121,12 @@ final class ShareScreensTests: XCTestCase {
             heart.tap()
             XCTAssertTrue(row("Resting Heart Rate").waitForNonExistence(timeout: 5))
             let routes = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Workout routes'")).firstMatch
-            app.swipeUp(velocity: .slow)
+            // In the shorter list they are on screen already, and a swipe would take them off it.
+            scroll(to: routes, in: app)
             XCTAssertTrue(routes.waitForExistence(timeout: 5), "Routes stay in sight, below Workouts")
             routes.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
             XCTAssertEqual(routes.value as? String, "0")
+            app.swipeUp(velocity: .slow)
             capture(app, "32 Asks for \(size), further down")
             app.terminate()
         }

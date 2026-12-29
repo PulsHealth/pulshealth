@@ -27,7 +27,7 @@ struct RequestDataView: View {
         if let problem = draft.daysProblem { return problem }
         return switch destination {
         case .pulsHealth: draft.pulsHealthProblem
-        case .file: draft.fileProblem
+        case .file, .email, .upload: draft.fileProblem
         case .server, nil: nil
         }
     }
@@ -41,8 +41,8 @@ struct RequestDataView: View {
         Form {
             Section {
                 Picker("How often", selection: $sharing.requestDraft.isOnce) {
-                    Text("Sync").tag(false)
-                    Text("One time").tag(true)
+                    Text("Sync", comment: "How often: data keeps coming").tag(false)
+                    Text("One time", comment: "How often: one copy, nothing after it").tag(true)
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -50,12 +50,12 @@ struct RequestDataView: View {
             }
             Section("Data") {
                 NavigationLink { RawSamplesPicker(scope: .request) } label: {
-                    ChosenDataRow(title: "Raw Samples", names: names(draft.raw), symbol: "waveform.path.ecg", color: .red)
+                    ChosenDataRow(title: String(localized: "Raw Samples"), names: names(draft.raw), symbol: "waveform.path.ecg", color: .red)
                 }
                 .accessibilityIdentifier("requestData.raw")
                 NavigationLink { AggregatesPicker(scope: .request) } label: {
                     ChosenDataRow(
-                        title: "Aggregates", names: names(AggregateList(draft.aggregates).typeIdentifiers), note: aggregatesNote, symbol: "chart.bar.fill",
+                        title: String(localized: "Aggregates"), names: names(AggregateList(draft.aggregates).typeIdentifiers), note: aggregatesNote, symbol: "chart.bar.fill",
                         color: .orange)
                 }
                 .accessibilityIdentifier("requestData.aggregates")
@@ -63,10 +63,10 @@ struct RequestDataView: View {
             if draft.isOnce {
                 Section("Days") {
                     DatePicker(
-                        "From", selection: $sharing.requestDraft.firstDay, in: ...draft.lastDay,
+                        String(localized: "From", comment: "Before a date, the first day"), selection: $sharing.requestDraft.firstDay, in: ...draft.lastDay,
                         displayedComponents: .date)
                     DatePicker(
-                        "Through", selection: $sharing.requestDraft.lastDay, in: draft.firstDay...Date(),
+                        String(localized: "Through", comment: "Before a date, the last day, which is included"), selection: $sharing.requestDraft.lastDay, in: draft.firstDay...Date(),
                         displayedComponents: .date)
                 }
             }
@@ -78,12 +78,17 @@ struct RequestDataView: View {
                 if let host = server?.localHost {
                     Label("\(host) works only on your home network.", systemImage: "wifi").font(.subheadline)
                 }
-                if destination == .file { fileRows }
+                if let destination, destination.isFile { fileRows(destination) }
+            }
+            if let destination, destination.isFile {
+                ExportFormatSection(
+                    format: $sharing.requestDraft.format, options: $sharing.requestDraft.csvOptions,
+                    zipped: destination == .upload ? nil : $sharing.requestDraft.zipped)
             }
             Section("What they see") {
-                RequestField(title: "Your name", text: $sharing.requestDraft.name)
+                RequestField(title: String(localized: "Your name"), text: $sharing.requestDraft.name)
                     .textContentType(.name)
-                RequestField(title: "Message", text: $sharing.requestDraft.message, axis: .vertical)
+                RequestField(title: String(localized: "Message"), text: $sharing.requestDraft.message, axis: .vertical)
             }
         }
         .disabled(isBusy)
@@ -92,7 +97,7 @@ struct RequestDataView: View {
         .safeAreaInset(edge: .bottom) {
             LinkContinueBar(
                 problem: misfit ?? problem, agreement: nil, isBusy: isBusy, canContinue: canCreate,
-                identifier: "requestData", title: "Create Link"
+                identifier: "requestData", title: String(localized: "Create Link", comment: "Button")
             ) { Task { await create() } }
         }
         .onChange(of: draft) { problem = nil }
@@ -104,6 +109,8 @@ struct RequestDataView: View {
     @ViewBuilder private var destinationRow: some View {
         switch destination {
         case .file: RequestDestinationRow.file
+        case .email: RequestDestinationRow.email
+        case .upload: RequestDestinationRow.upload
         case .pulsHealth: RequestDestinationRow.pulsHealth
         case .server:
             if let server {
@@ -113,24 +120,21 @@ struct RequestDataView: View {
             HStack {
                 Text("Server")
                 Spacer()
-                Text("Choose").foregroundStyle(.secondary)
+                Text("Choose", comment: "Nothing is chosen yet").foregroundStyle(.secondary)
             }
         }
     }
 
-    @ViewBuilder private var fileRows: some View {
+    @ViewBuilder private func fileRows(_ destination: RequestDraft.Destination) -> some View {
         @Bindable var sharing = model.sharing
-        Picker("Format", selection: $sharing.requestDraft.format) {
-            Text("CSV").tag(ExportFormat.csv)
-            Text("JSON").tag(ExportFormat.json)
-            Text("JSONL").tag(ExportFormat.jsonl)
+        if destination == .email {
+            RequestField(
+                title: String(localized: "Email"), text: $sharing.requestDraft.email, prompt: Text(verbatim: "name@example.com"))
+                .textContentType(.emailAddress).keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
         }
-        Picker("Sent to", selection: $sharing.requestDraft.uploads) {
-            Text("They choose").tag(false)
-            Text("A web address").tag(true)
-        }
-        if draft.uploads {
-            TextField("https://", text: $sharing.requestDraft.endpoint)
+        if destination == .upload {
+            TextField(String("https://"), text: $sharing.requestDraft.endpoint)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .accessibilityLabel("Address that takes the file")
             Link("What the address needs", destination: URL(string: "https://pulshealth.com/docs/requests/")!)
@@ -138,7 +142,7 @@ struct RequestDataView: View {
     }
 
     private func names(_ types: Set<String>) -> [String] {
-        HealthTypeCatalog.all.filter { types.contains($0.identifier) }.map(\.displayName)
+        HealthTypeCatalog.all.filter { types.contains($0.identifier) }.map(\.localizedName)
     }
 
     /// "one total a day", or how many there are when they differ too much to say.
@@ -147,8 +151,10 @@ struct RequestDataView: View {
         var amounts: [String] = []
         for amount in chosen.map(\.amount) where !amounts.contains(amount) { amounts.append(amount) }
         if amounts.count < 2 { return amounts.first }
-        if amounts.count == 2, Set(chosen.map(\.typeIdentifier)).count == 1 { return amounts.joined(separator: " and ") }
-        return chosen.allSatisfy(\.isDailyDefault) ? "one value a day" : "\(chosen.count) aggregates"
+        if amounts.count == 2, Set(chosen.map(\.typeIdentifier)).count == 1 { return amounts.joinedByAnd }
+        return chosen.allSatisfy(\.isDailyDefault)
+            ? String(localized: "one value a day", comment: "How much is asked for, after a list of data types and a comma")
+            : String(localized: "\(chosen.count) aggregates", comment: "How much is asked for, after a list of data types and a comma")
     }
 
     private func create() async {
@@ -161,7 +167,7 @@ struct RequestDataView: View {
         }
         do {
             switch destination {
-            case .file: link = try draft.fileLink()
+            case .file, .email, .upload: link = try destination.map(draft.fileLink)
             case .pulsHealth: link = try await model.sharing.requestLink(for: draft)
             case .server: link = try await server?.requestLink(for: draft)
             case nil: break
@@ -180,18 +186,20 @@ extension AppModel {
         connections.filter { !$0.appliedConfig.isSetUpByLink && !$0.usesPulsHealthDatabase }
     }
 
-    /// Where the request on screen goes: what was chosen, if it still can, or
-    /// else the first of the person's servers that can.
+    /// Where the request on screen goes: what was chosen, if it still can. Or
+    /// else wherever the other person sends one copy, and data that keeps coming
+    /// to the first of the person's servers that can take it.
     var requestDestination: RequestDraft.Destination? {
         let draft = sharing.requestDraft
         switch draft.destination {
-        case .file where draft.isOnce: return .file
+        case .some(let choice) where choice.isFile && draft.isOnce: return choice
         case .pulsHealth where !draft.isOnce: return .pulsHealth
         case .server(let id) where requestServers.contains { $0.id == id && $0.canInvite }: return .server(id)
         default: break
         }
-        if let server = requestServers.first(where: \.canInvite) { return .server(server.id) }
-        return draft.isOnce ? .file : nil
+        // One copy needs no server: they send the file however they like.
+        if draft.isOnce { return .file }
+        return requestServers.first(where: \.canInvite).map { .server($0.id) }
     }
 
     /// Whether a server can is known from its last connection, and may have
@@ -207,8 +215,17 @@ private struct RequestDestinationRow: View {
     var symbol = "server.rack"
     var isChosen = false
 
-    static let pulsHealth = Self(title: "PulsHealth server", detail: PulsHealthDatabase.viewerURL.host())
-    static let file = Self(title: "A file", detail: nil, symbol: "doc.fill")
+    static var pulsHealth: Self { Self(title: String(localized: "PulsHealth server"), detail: PulsHealthDatabase.viewerURL.host()) }
+    static var file: Self {
+        Self(
+            title: String(localized: "They choose", comment: "Where the file is sent: the other person decides"),
+            detail: String(localized: "AirDrop, Messages, email and more", comment: "Ways the other person can send a file"),
+            symbol: "square.and.arrow.up")
+    }
+    static var email: Self {
+        Self(title: String(localized: "Your email", comment: "Where the file is sent"), detail: nil, symbol: "envelope.fill")
+    }
+    static var upload: Self { Self(title: String(localized: "A web address"), detail: nil, symbol: "globe") }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -233,6 +250,13 @@ private struct RequestDestinationView: View {
 
     var body: some View {
         List {
+            if model.sharing.requestDraft.isOnce {
+                Section {
+                    row(.file, .file)
+                    row(.email, .email)
+                    row(.upload, .upload)
+                }
+            }
             Section {
                 ForEach(model.requestServers) { server in
                     let problem = server.requestProblem
@@ -242,12 +266,12 @@ private struct RequestDestinationView: View {
                     .disabled(problem != nil)
                 }
                 // PulsHealth's own server collects for as long as it goes on.
-                if model.sharing.requestDraft.isOnce { row(.file, .file) } else { row(.pulsHealth, .pulsHealth) }
+                if !model.sharing.requestDraft.isOnce { row(.pulsHealth, .pulsHealth) }
                 // The same page as Add a connection. The server is in this list
                 // once it is connected. Opened directly, like this page itself: a
                 // route would go into the Connections tab's path, below it.
                 NavigationLink { ServerSettingsView(scanOnArrival: false, preferred: .own) } label: {
-                    TileRow(title: "Another server", symbol: "plus", color: .gray)
+                    TileRow(title: String(localized: "Another server"), symbol: "plus", color: .gray)
                 }
             }
         }
@@ -273,11 +297,12 @@ struct RequestField: View {
     let title: String
     @Binding var text: String
     var axis: Axis = .horizontal
+    var prompt = Text("Optional")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField(title, text: $text, prompt: Text("Optional"), axis: axis)
+            TextField(title, text: $text, prompt: prompt, axis: axis)
                 // The prompt replaces the title, so VoiceOver would hear only that.
                 .accessibilityLabel(title)
         }

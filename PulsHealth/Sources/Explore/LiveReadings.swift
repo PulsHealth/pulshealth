@@ -79,7 +79,9 @@ extension TimeWindow {
 
     /// A bar's date for the card's title.
     func label(_ start: Date) -> String {
-        (self == .year ? "Week of " : "") + start.formatted(date: .abbreviated, time: .omitted)
+        let date = start.shown(date: .abbreviated, time: .omitted)
+        return self == .year
+            ? String(localized: "Week of \(date)", comment: "The week that starts on this date: Week of Sep 28, 2026") : date
     }
 }
 
@@ -88,9 +90,16 @@ struct WindowPicker: View {
 
     var body: some View {
         Picker("Window", selection: $window) {
-            ForEach(TimeWindow.allCases) { Text($0.rawValue).tag($0) }
+            ForEach(TimeWindow.allCases) { Text(Self.title($0)).tag($0) }
         }
         .pickerStyle(.segmented)
+    }
+
+    private static func title(_ window: TimeWindow) -> String {
+        switch window {
+        case .month: String(localized: "30 d", comment: "30 days, as short as possible: a button above a chart")
+        case .year: String(localized: "1 y", comment: "1 year, as short as possible: a button above a chart")
+        }
     }
 }
 
@@ -167,7 +176,7 @@ struct RecentReadings: View {
 
 extension Date {
     /// "Dec 14, 2026 at 7:32 AM", as the lists of readings say it.
-    var readingLabel: String { formatted(date: .abbreviated, time: .shortened) }
+    var readingLabel: String { shown(date: .abbreviated, time: .shortened) }
 }
 
 /// The invented readings of a scripted debug run; none in a release build,
@@ -177,12 +186,14 @@ enum DebugReadings {
     #if DEBUG
     static var nights: [SleepNight] { ExploreFixtures.nights }
     static var workoutReadings: [WorkoutReading] { ExploreFixtures.workoutReadings }
+    static func workoutContents(_ workout: WorkoutReading) -> WorkoutContents? { ExploreFixtures.contents(of: workout) }
     static var moods: [MoodReading] { ExploreFixtures.moods }
     static var ecgs: [ECGReading] { ExploreFixtures.ecgs }
     static var bloodPressure: [BloodPressureReading] { ExploreFixtures.bloodPressure }
     #else
     static var nights: [SleepNight] { [] }
     static var workoutReadings: [WorkoutReading] { [] }
+    static func workoutContents(_ workout: WorkoutReading) -> WorkoutContents? { nil }
     static var moods: [MoodReading] { [] }
     static var ecgs: [ECGReading] { [] }
     static var bloodPressure: [BloodPressureReading] { [] }

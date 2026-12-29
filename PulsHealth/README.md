@@ -243,7 +243,8 @@ Sources/
 │                         Most Recent), kept in UserDefaults; pull to
 │                         refresh re-reads every type's facts. Every row
 │                         opens its Type page
-│                         (ExploreRoute.type), synced or not.
+│                         (ExploreRoute.type), synced or not. Workouts, a
+│                         category of one type, opens it from the category's row.
 ├── Explore/
 │   ├── ExploreModel.swift  @MainActor @Observable, owned by AppModel: the
 │   │                       per-type quick facts and TypeProfiles, read through
@@ -281,6 +282,12 @@ Sources/
 │   ├── SleepNightsView.swift  Sleep Stages: each night stacked by stage, by
 │   │                       the server's rule for a night (`SleepNight`).
 │   ├── WorkoutsView.swift  Workouts: time per week, and the newest ones.
+│   ├── AllWorkoutsView.swift  Every workout by month, with a filter by activity.
+│   ├── WorkoutPageView.swift  One workout: its route on Apple's map, numbers,
+│   │                       heart rate, splits, laps, and Share Workout
+│   │                       (GPX/TCX, or a ZIP of it all).
+│   ├── WorkoutMap.swift    The map, its full-screen page and the town's name.
+│   ├── WorkoutCards.swift  Heart rate with zones, recovery, curves, splits.
 │   ├── MoodView.swift      State of Mind: how pleasant, and which feelings.
 │   ├── ECGView.swift       ECG: the newest recordings with Apple's own
 │   │                       result; PulsHealth adds no reading of its own.
@@ -296,9 +303,9 @@ Sources/
 ├── ExportView.swift      The Export tab as a builder: Raw Samples (data types,
 │                         a picker of its own), Aggregates (Sync's
 │                         Aggregates picker over the draft), Workouts (one page:
-│                         include them, routes, heart rate and laps), a range (30
-│                         days / 90 days / a year / all time, or a start and
-│                         end date), CSV, JSON or JSONL, zipped or not, then
+│                         include them, routes, heart rate and laps), a range (7
+│                         days / 30 days / a year / all time, or a number of
+│                         days or a start and end date), CSV, JSON or JSONL, zipped or not, then
 │                         running → result (totals, per-dataset rows, an
 │                         "incomplete" section, what CSV left out) → a
 │                         UIActivityViewController share sheet, whose
@@ -318,6 +325,9 @@ Sources/
 │                         in flight (progress, cancel, idle-timer and background-task assertion),
 │                         the finished export, and the lifetime of its staged
 │                         files. A run outlives the screen that started it.
+├── Export/               File options; saved exports (SavedExport, in
+│                         UserDefaults: a name and a draft, never a reading),
+│                         their drawer, and the app icon's menu.
 ├── ConnectionsView.swift The Connections tab: a card per server, joined
 │                         request and business, + to add one, and Connection history. A
 │                         server's card selects it and opens SyncView.
@@ -565,7 +575,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   access and starts the backfill; a failure leaves every connection and any
   edits as they were, with the reason on the screen. During first run it also
   ends the flow. A link and a pairing prompt share one "first link wins" rule.
-- **Requesting data.** Settings → Request data, or Connections → + → Share with
+- **Requesting data.** Settings → Request data, Export → Send a Request (filled in
+  with the export's data, dates and format, never GPS routes), or Connections → + → Share with
   someone → Ask someone for their data (both `RequestDataView`), makes a link
   for someone else: **Sync** or **One time**, the data, the destination, and
   optionally a name and a message. The draft (`RequestDraft`) lives in memory
@@ -576,7 +587,7 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   |---|---|---|
   | A server of theirs that advertises `invitations` (`ServerModel.canInvite`) | setup link | one-time link |
   | PulsHealth server | an ongoing [data request](../docs/collection-requests.md); needs an account | not offered |
-  | A file | not offered | a [`puls://request`](../docs/requests.md) link; no server is asked |
+  | They choose, Your email or A web address | not offered | a [`pulshealth.com/request/`](../docs/requests.md) link to a file, with the Export tab's format section (`ExportFormatSection`); no server is asked |
 
   For their own server it makes a user and a token first
   (`ServerAPIClient.invite()`), so the phone's own token is never in a link. GPS
@@ -678,14 +689,15 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   The finished screen has Share, New Export (after a partial export Try Again,
   which keeps the selection) and a Details page with the numbers. A complete
   export empties the selection, so the next one starts fresh.
-  Export is refused while a backfill runs, and Send History Now while an
-  export does: they are the same sweep over the same store. A server whose
-  uploads are failing does not hold an export up (`ServerModel.holdsUpExport`).
+  An export never waits for a sync or a backfill. They share no state, and
+  syncs step back while it runs (`ExportPriority`): each upload waits up to 10
+  seconds for its turn, so the history goes on slowly and catches up afterwards.
   **The staged files are short-lived by construction**, which the privacy
   policy relies on: they live under `HealthExporter.stagingRoot` in the
   temporary directory, and are deleted at every launch (`AppModel.init`), when
   another export starts, on New Export, and when the share sheet's
-  completion handler reports `completed` — which is why the screen uses
+  completion handler reports `completed` (those of a shortcut are apart, see
+  "Shortcuts") — which is why the screen uses
   `UIActivityViewController` rather than `ShareLink`, which has no callback.
   A dismissed sheet deletes nothing. Copy is excluded from the sheet: it would
   report success for a file that is then deleted, and it is the one activity
@@ -785,6 +797,34 @@ app is deleted.
   over, one-time or past the plan's limits.
 - No notification names a data type, and a study is not named.
 
+## Shortcuts
+
+Six App Intents in the app target (`Sources/Shortcuts/`), for Apple's Shortcuts
+app and its automations. No extension: iOS starts the app in the background and
+the actions use the same `AppModel`.
+
+| Action | What it does |
+|---|---|
+| Export Health Data | Raw samples, aggregates or both, with every option of the Export tab. Options show only where they matter (`parameterSummary`) |
+| Run Saved Export | An export saved on the Export tab, as it is there now |
+| Get Workout | The latest workout, or all of a date range, as GPX/TCX or with all its data |
+| Sync Now | One connection or all of them; returns their status |
+| Get Sync Status | Name, status, last sync, up to date, paused, needs attention |
+| Pause Sync | One server or one share. Resuming is only in the app |
+
+- The three about connections (`Shortcuts/Connections/`) are in PulsHealth Share too.
+- HealthKit can be read until ten minutes after the iPhone was locked. The
+  export actions ask for an unlocked iPhone; Sync Now says when it can't read.
+- iOS stops an action after 30 seconds. On iOS 27 the export
+  actions ask for more (`LongRunningIntent`) and iOS shows their progress. Before
+  that, a longer one stops with a reason, also with the app open.
+- Reading iOS's question about Health access counts as well, with the app open
+  too, so after 15 seconds the action ends and says to run the shortcut again.
+- An export that could not read everything fails, unless Allow Incomplete Files
+  is on. Less history, as set in iOS's Settings, is not a failure.
+- Files are in `ShortcutFiles.root` and deleted at the next launch or action an
+  hour or more later.
+
 ## App Store reviews
 
 Settings → Support PulsHealth → Write a Review permanently opens Apple's review page.
@@ -820,9 +860,10 @@ values or type identifiers are stored there, and nothing is sent to analytics.
 ## Data Requests
 
 Settings → Request data makes these too: see "Requesting data" above.
-A `puls://request` link opens
+A `puls://request` link, or its `pulshealth.com/request/` address, opens
 `FulfillDataRequestView`: a switch per type, the dates and where the file goes,
-then Create File (share sheet) or Continue (sends it to the server the request
+then Create File (share sheet, or `RequestEmail` to the address the request
+names) or Continue (sends it to the server the request
 names). A file with something missing is sent only on Send What's There. See
 [the request format](../docs/requests.md) and
 [ongoing requests](../docs/collection-requests.md).

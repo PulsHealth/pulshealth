@@ -16,7 +16,7 @@ struct PulsHealthConnectionSetupView: View {
                         .foregroundStyle(.tint)
                         .frame(width: 64, height: 64)
                         .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 18))
-                    Text("Sign in to your\nPulsHealth account")
+                    Text("Sign in to your\nPulsHealth account", comment: "Title on two lines; \\n is the line break")
                         .font(.title2.weight(.semibold))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -29,7 +29,7 @@ struct PulsHealthConnectionSetupView: View {
                     .filledButtonStyle()
                     .controlSize(.large)
                     .disabled(connecting)
-                    if let problem { ConnectionNotice(title: "Couldn’t connect", message: problem) }
+                    if let problem { ConnectionNotice(title: String(localized: "Couldn’t connect"), message: problem) }
                 }
                 .frame(maxWidth: 340)
                 .padding(24)
@@ -51,11 +51,11 @@ struct PulsHealthConnectionSetupView: View {
             switch PulsHealthDatabase.outcome(ofCallback: callback) {
             case .paired(let payload):
                 guard PulsHealthDatabase.isUnderDomain(payload.serverURL) else {
-                    throw CollectionError("The returned connection is not a PulsHealth server.")
+                    throw CollectionError(String(localized: "The returned connection is not a PulsHealth server."))
                 }
                 var setup = DatabaseSetup(applied: SyncConfiguration(), preferred: .pulsHealth)
                 guard setup.receiveSignIn(payload) else {
-                    throw CollectionError("The server connection could not be prepared. Sign in again.")
+                    throw CollectionError(String(localized: "The server connection could not be prepared. Sign in again."))
                 }
                 model.noteSignInPairing(payload)
                 problem = await model.connect(setup)

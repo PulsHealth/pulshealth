@@ -199,7 +199,7 @@ public final class HealthExplorer: Sendable {
         } catch {
             let reason = ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit)
             guard pages > 0 else { throw Self.wrap(error) }
-            logger.warning("Profile of \(identifier) stopped after \(pages) page(s): \(reason)")
+            logger.warning("Profile of \(identifier) stopped after \(pages) page(s): \(ErrorScrubber.describeInEnglish(error, limit: ErrorScrubber.displayLimit))")
             failure = reason
         }
 
@@ -285,7 +285,8 @@ public final class HealthExplorer: Sendable {
         try await checkAvailability()
         let descriptor = try descriptor(for: config.typeIdentifier)
         guard descriptor.kind == .quantity else {
-            throw HealthExploreError.unsupportedKind("\(config.typeIdentifier) is not a quantity type")
+            throw HealthExploreError.unsupportedKind(
+                String(localized: "\(config.typeIdentifier) is not a quantity type", bundle: .module, comment: "The reason after: Not supported for this type: The placeholder is a technical name."))
         }
         // Re-validate even if the caller only offers legal functions: an
         // illegal option×aggregation-style combo raises an ObjC exception
@@ -294,7 +295,9 @@ public final class HealthExplorer: Sendable {
             .contains(config.function)
         else {
             throw HealthExploreError.unsupportedKind(
-                "\(config.function.rawValue) is not allowed for \(config.typeIdentifier)")
+                String(
+                    localized: "\(config.function.rawValue) is not allowed for \(config.typeIdentifier)", bundle: .module,
+                    comment: "The reason after: Not supported for this type: Both placeholders are technical names."))
         }
         guard from < to else { return [] }
 
@@ -396,8 +399,11 @@ public final class HealthExplorer: Sendable {
         if let error = error as? HKError, error.code == .errorDatabaseInaccessible {
             return HealthExploreError.deviceLocked
         }
-        return HealthExploreError.queryFailed(
-            ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit))
+        let reason = ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit)
+        switch (error as? HKError)?.code {
+        case .errorAuthorizationNotDetermined, .errorAuthorizationDenied: return HealthExploreError.notAuthorized(reason)
+        default: return HealthExploreError.queryFailed(reason)
+        }
     }
 
     /// Start of the oldest (`.forward`) or newest (`.reverse`) sample, or nil

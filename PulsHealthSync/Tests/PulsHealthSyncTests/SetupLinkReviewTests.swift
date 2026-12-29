@@ -169,10 +169,10 @@ import Testing
             == "The Free plan sends up to 5 types across all your servers. Switch off 1 to continue.")
         policy.typesElsewhere = Set(six.suffix(5))
         #expect(two.limitNotice(policy)
-            == "The Free plan sends up to 5 types across all your servers. Switch off 1 that your other servers don’t send.")
+            == "The Free plan sends up to 5 types across all your servers. Switch off 1 type that only this server gets.")
         policy.typesElsewhere = Set(six)
         #expect(two.limitNotice(policy)
-            == "The Free plan sends up to 5 types across all your servers, and your other servers already send 6.")
+            == "The Free plan sends up to 5 types across all your servers, and your other servers already get 6.")
     }
 
     /// On Free the review opens with five that can continue. The person may
@@ -216,7 +216,7 @@ import Testing
         fitted.fit(to: policy)
         #expect(fitted == started)
         #expect(fitted.limitNotice(policy)
-            == "The Free plan sends up to 5 types across all your servers, and your other servers already send 5.")
+            == "The Free plan sends up to 5 types across all your servers, and your other servers already get 5.")
     }
 
     @Test func nothingLeftToSendCannotContinue() throws {

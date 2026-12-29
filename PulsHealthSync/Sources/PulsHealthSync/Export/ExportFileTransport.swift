@@ -104,7 +104,8 @@ actor ExportFileTransport: SyncTransport {
         // the page already in flight has been appended.
         try Task.checkCancellation()
         if let writeFailure { throw HealthExportError.writeFailed(writeFailure) }
-        guard !isFinished else { throw HealthExportError.writeFailed("the export is already closed") }
+        guard !isFinished else { throw HealthExportError.writeFailed(
+                String(localized: "the export is already closed", bundle: .module, comment: "The reason after: The export could not be written:")) }
 
         let start = ContinuousClock.now
         var batch = batch

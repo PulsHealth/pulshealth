@@ -29,10 +29,10 @@ enum SyncRoute: Hashable {
 /// (`AppModel.stateFileUnreadable`): what is on screen is an empty stand-in,
 /// nothing is lost, and a relaunch loads the real thing.
 struct StateUnreadableNotice: View {
-    static let message = "PulsHealth started before this iPhone was unlocked and couldn’t read its settings, so none are shown and nothing can be saved. Nothing is lost: close PulsHealth from the app switcher and open it again."
+    static var message: String { String(localized: "PulsHealth started before this iPhone was unlocked and couldn’t read its settings, so none are shown and nothing can be saved. Nothing is lost: close PulsHealth from the app switcher and open it again.") }
 
     var body: some View {
-        CardSection("Settings not loaded", subtitle: Self.message) {
+        CardSection(String(localized: "Settings not loaded"), subtitle: Self.message) {
             Image(systemName: "lock.fill")
                 .font(.title3)
                 .foregroundStyle(.orange)
@@ -92,13 +92,16 @@ struct SyncView: View {
                     if model.server.isPaused {
                         Button("Resume") { changePause { await $0.resume() } }.disabled(isChangingPause)
                     } else {
-                        Button("Pause") { changePause { await $0.pause() } }.disabled(isChangingPause)
+                        Button { changePause { await $0.pause() } } label: {
+                            Text("Pause", comment: "Button: stop syncing for now")
+                        }.disabled(isChangingPause)
                     }
                     Button("Remove Connection", role: .destructive) { serverToRemove = model.server }
                 }
             }
         }
         .navigationTitle(connectionTitle)
+        .keepsLargeTitle()
         .fullScreenCover(item: $serverToRemove) { server in
             ConnectionRemovalView(server: server) {
                 let removed = await model.removeConnection(server)
@@ -123,8 +126,8 @@ struct SyncView: View {
     }
 
     private var connectionTitle: String {
-        if model.isSettingUpInitialSync { return "Review connection" }
-        return model.server.isConnected ? model.server.name : "Connect server"
+        if model.isSettingUpInitialSync { return String(localized: "Review connection", comment: "Page title: check a new connection before its first sync") }
+        return model.server.isConnected ? model.server.name : String(localized: "Connect server", comment: "Page title")
     }
 
     private func changePause(_ change: @escaping (ServerModel) async -> Void) {
@@ -139,17 +142,20 @@ struct SyncView: View {
     /// First connection is staged on the normal Sync screen. The existing
     /// pickers and Apply bar are shared with later edits; no setup-only page.
     private var initialSyncSection: some View {
-        CardSection("Ready for your first sync", subtitle: "Review your types and history, then tap Apply to start.") {
+        CardSection(
+            String(localized: "Ready for your first sync"),
+            subtitle: String(localized: "Review your types and history, then tap Apply & Start Sync.", comment: "Apply & Start Sync is a button")
+        ) {
             Image(systemName: "checklist").foregroundStyle(.tint)
         } content: {
-            LabeledContent("Server", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? "Server")
+            LabeledContent("Server", value: DatabaseSetup.databaseLabel(model.config.serverURL) ?? String(localized: "Server"))
             DatePicker("Sync data from", selection: Binding {
                 model.subscriptions.hasPro ? model.config.startDate
                     : max(model.config.startDate, SyncAccessPolicy.free.earliestDate() ?? model.config.startDate)
             } set: { model.setSyncStartDate($0) }, in: ...Date(), displayedComponents: .date)
                 .accessibilityIdentifier("initialSync.startDate")
             if !model.subscriptions.hasPro {
-                Text("Free sync includes 5 types and the most recent 30 days. Pro unlocks more types and earlier history.")
+                Text(String(localized: "Free sync includes 5 types and the most recent 30 days. Pro unlocks more types and earlier history."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -166,15 +172,15 @@ struct SyncView: View {
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             // Bottom, for a label that wraps at a large text size.
             HStack(alignment: .bottom, spacing: 16) {
-                StatTile(label: "Samples sent", value: model.totalSamples.compactString)
+                StatTile(label: String(localized: "Samples sent", comment: "Label above a number. Sample: one recorded measurement."), value: model.totalSamples.compactString)
                 Divider()
-                StatTile(label: "Uploaded", value: model.totalBytes.byteString)
+                StatTile(label: String(localized: "Uploaded", comment: "Label above an amount of data, such as 12 MB"), value: model.totalBytes.byteString)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 4)
             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             if model.server.isPaused {
-                actionRow("Resume", symbol: "play.fill") { changePause { await $0.resume() } }
+                actionRow(String(localized: "Resume", comment: "Button: go on syncing after a pause"), symbol: "play.fill") { changePause { await $0.resume() } }
                     .disabled(isChangingPause)
             } else if model.syncPausedByPlan {
                 ViewThatFits(in: .horizontal) {
@@ -183,7 +189,7 @@ struct SyncView: View {
                 }
                 .padding(.vertical, 4)
             } else {
-                actionRow("Sync Now", symbol: "arrow.triangle.2.circlepath") {
+                actionRow(String(localized: "Sync Now", comment: "Button"), symbol: "arrow.triangle.2.circlepath") {
                     Task { await model.syncNow(trigger: "manual") }
                 }
                 .disabled(model.backfillActive || !model.configured)
@@ -250,28 +256,33 @@ struct SyncView: View {
     /// running, then what went wrong, then when it last worked.
     private var syncStatus: SyncStatus {
         let last = model.server.lastSync
-        let lastSync = last.map { "Last sync \($0.ago)" } ?? "Not synced yet"
+        let lastSync = last.map {
+            String(localized: "Last sync \($0.ago)", comment: "%@ is how long ago, such as: 4 min. ago")
+        } ?? String(localized: "Not synced yet")
         if model.server.isPaused {
-            return SyncStatus(symbol: "pause.fill", color: .orange, title: "Paused", detail: lastSync)
+            return SyncStatus(symbol: "pause.fill", color: .orange, title: String(localized: "Paused", comment: "Status of a connection"), detail: lastSync)
         }
         if model.syncPausedByPlan {
-            return SyncStatus(symbol: "pause.fill", color: .orange, title: "Sync paused", detail: model.syncPlanNotice)
+            return SyncStatus(symbol: "pause.fill", color: .orange, title: String(localized: "Sync paused", comment: "Status"), detail: model.syncPlanNotice)
         }
         if model.isUpdatingConnection {
-            return SyncStatus(title: "Preparing sync", detail: "Checking Health access")
+            return SyncStatus(title: String(localized: "Preparing sync", comment: "Status"), detail: String(localized: "Checking Health access", comment: "Status. Health is Apple's app."))
         }
         if model.continuedBackfillPending {
-            return SyncStatus(title: "Starting", detail: "Keep PulsHealth open for the best progress.")
+            return SyncStatus(title: String(localized: "Starting", comment: "Status: the history is about to be sent"), detail: String(localized: "Keep PulsHealth open for the best progress."))
         }
         if model.typesBackfilling > 0 {
-            let types = "\(model.typesBackfilling) type\(model.typesBackfilling == 1 ? "" : "s")"
+            let count = model.typesBackfilling
             return SyncStatus(
-                title: "Sending your history",
-                detail: model.backfillRemaining.map { "\(types), about \($0.shortDuration) left" } ?? types)
+                title: String(localized: "Sending your history", comment: "Status. History: the health data recorded so far"),
+                detail: model.backfillRemaining.map {
+                    String(localized: "\(count) types, about \($0.shortDuration) left",
+                           comment: "Health data types being sent, and a time such as 5 min")
+                } ?? String(localized: "\(count) types", comment: "Number of health data types"))
         }
-        if model.isSyncingAll { return SyncStatus(title: "Syncing", detail: lastSync) }
+        if model.isSyncingAll { return SyncStatus(title: String(localized: "Syncing", comment: "Status of a connection"), detail: lastSync) }
         if model.server.isRefused {
-            return SyncStatus(symbol: "exclamationmark", color: .orange, title: "No longer accepted", detail: lastSync)
+            return SyncStatus(symbol: "exclamationmark", color: .orange, title: String(localized: "No longer accepted", comment: "Status of a connection: the server takes no more data from this iPhone"), detail: lastSync)
         }
         if let problem {
             return SyncStatus(
@@ -280,8 +291,8 @@ struct SyncView: View {
                 detail: problem.isWholeServer ? nil : lastSync,
                 message: problem.message)
         }
-        if let last { return SyncStatus(symbol: "checkmark", color: .green, title: "Synced \(last.ago)") }
-        return SyncStatus(symbol: "clock", color: .gray, title: "Not synced yet")
+        if let last { return SyncStatus(symbol: "checkmark", color: .green, title: String(localized: "Synced \(last.ago)", comment: "%@ is how long ago, such as: 4 min. ago")) }
+        return SyncStatus(symbol: "clock", color: .gray, title: String(localized: "Not synced yet"))
     }
 
     /// Where the data goes, unless the page's title says it in full: a long
@@ -291,7 +302,7 @@ struct SyncView: View {
         guard let address = model.server.address else { return nil }
         if address == model.server.name { return address.count > 18 || dynamicTypeSize > .large ? address : nil }
         return model.usesPulsHealthDatabase && model.server.name != model.server.automaticName
-            ? "PulsHealth server · \(address)" : address
+            ? "\(String(localized: "PulsHealth server")) · \(address)" : address
     }
 
     /// What keeps this server from getting data, newest evidence first: a
@@ -301,42 +312,46 @@ struct SyncView: View {
     /// `isWholeServer`: every type is stopped by it, and the title says it all.
     private var problem: (title: String, message: String?, color: Color, isWholeServer: Bool)? {
         let failed = model.statuses
-            .compactMap { status -> (at: Date, message: String)? in
-                guard let message = status.state.lastError else { return nil }
-                return (status.state.lastErrorAt ?? .distantPast, message)
+            .compactMap { status -> (at: Date, message: String, kind: SyncFailureKind)? in
+                guard let message = status.state.lastError, let kind = status.state.failureKind else { return nil }
+                return (status.state.lastErrorAt ?? .distantPast, message, kind)
             }
             .max { $0.at < $1.at }
         let test = model.lastConnectionTest.flatMap { $0.url == model.appliedConfig.serverURL ? $0 : nil }
         if let failed, test.map({ !$0.result.isSuccess || $0.at < failed.at }) ?? true {
-            if failed.message.hasPrefix(TransportError.networkPrefix) { return ("Can’t reach the server", nil, .red, true) }
-            if TransportError.isRejectedToken(failed.message) { return ("The server rejected the token", nil, .red, true) }
-            return ("\(model.typesFailed) type\(model.typesFailed == 1 ? "" : "s") failing", failed.message, .red, false)
+            if failed.kind == .network { return (String(localized: "Can’t reach the server"), nil, .red, true) }
+            if failed.kind == .rejectedToken { return (String(localized: "The server rejected the token", comment: "Token: the server's access key"), nil, .red, true) }
+            return (String(localized: "\(model.typesFailed) types failing", comment: "Health data types that could not be sent"), failed.message, .red, false)
         }
         if let test, !test.result.isSuccess {
-            return ("Connection test failed", test.result.message, .orange, false)
+            return (String(localized: "Connection test failed"), test.result.message, .orange, false)
         }
         return nil
     }
 
-    /// Whether `error` is only what the status card already says about the
+    /// Whether an error of this kind is only what the status card already says about the
     /// whole server, so the type it stopped is waiting rather than failing.
-    private func isWaiting(_ error: String?) -> Bool {
-        guard let error else { return false }
-        if model.server.isRefused { return TransportError.isRefusal(error) }
+    private func isWaiting(_ kind: SyncFailureKind?) -> Bool {
+        guard let kind else { return false }
+        if model.server.isRefused { return kind.isRefusal }
         guard problem?.isWholeServer == true else { return false }
-        return error.hasPrefix(TransportError.networkPrefix) || TransportError.isRejectedToken(error)
+        return kind == .network || kind == .rejectedToken
     }
 
     /// Types automatic syncs are skipping after a refused upload
     /// (`TypeSyncStatus.cooldownUntil`): named when there is one, counted
     /// when there are more. Each type's own row says until when.
     private var pausedSummary: String? {
-        let paused = model.statuses.filter { $0.isPaused && !isWaiting($0.state.lastError) }
+        let paused = model.statuses.filter { $0.isPaused && !isWaiting($0.state.failureKind) }
         guard let first = paused.first else { return nil }
         if paused.count == 1, let time = first.pausedUntilTime {
-            return "\(first.descriptor.displayName) paused until \(time) after a refused upload. Sync Now retries."
+            return String(
+                localized: "The server refused \(first.descriptor.localizedName). PulsHealth tries again at \(time), or when you tap Sync Now.",
+                comment: "A health data type, then a time such as 3:40 PM. Sync Now is a button.")
         }
-        return "\(paused.count) types paused after refused uploads. Sync Now retries."
+        return String(
+            localized: "\(paused.count) types paused after refused uploads. Sync Now retries.",
+            comment: "Health data types. Sync Now is a button.")
     }
 
     /// iOS 27 limited history access: some types can be read, and so
@@ -348,8 +363,8 @@ struct SyncView: View {
     @ViewBuilder private var limitedHistoryNotice: some View {
         if let summary = LimitedHistorySummary(model.readableHistory) {
             CardSection(
-                "Limited Health history",
-                subtitle: "iOS lets PulsHealth read \(summary.typesText) only from \(since(summary)), so older data has not been synced."
+                String(localized: "Limited Health history", comment: "Health is Apple's app"),
+                subtitle: limitedHistoryText(summary)
             ) {
                 Image(systemName: "clock.arrow.circlepath")
                     .font(.title3)
@@ -371,13 +386,18 @@ struct SyncView: View {
         }
     }
 
-    /// "Sep 1, 2026", or the span when types were limited on different days.
-    private func since(_ summary: LimitedHistorySummary) -> String {
+    /// Since "Sep 1, 2026", or a span when types were limited on different days.
+    private func limitedHistoryText(_ summary: LimitedHistorySummary) -> String {
         if summary.isOneDay() {
-            return summary.earliest.formatted(date: .abbreviated, time: .omitted)
+            let day = summary.earliest.shown(date: .abbreviated, time: .omitted)
+            return String(
+                localized: "iOS lets PulsHealth read \(summary.typesText) only from \(day), so older data has not been synced.",
+                comment: "A list of health data types, then a date")
         }
-        return "between " + (summary.earliest..<summary.latest)
-            .formatted(.interval.day().month(.abbreviated).year())
+        let span = (summary.earliest..<summary.latest).shown(.interval.day().month(.abbreviated).year())
+        return String(
+            localized: "iOS lets PulsHealth read \(summary.typesText) only from a date in \(span), so older data has not been synced.",
+            comment: "A list of health data types, then a span of dates, such as Sep 1 – 12, 2026: each type starts on a day in it")
     }
 
     @ViewBuilder private var planLimitActions: some View {
@@ -400,7 +420,7 @@ struct SyncView: View {
     private var rawSamplesSection: some View {
         let sorted = sortedStatuses
         let draft = HealthTypeCatalog.all.filter { model.config.enabledTypes.contains($0.identifier) }
-            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+            .sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
         let shown = showsAllRaw ? sorted : Array(sorted.prefix(Self.collapsedRows))
         let draftShown = showsAllRaw ? draft : Array(draft.prefix(Self.collapsedRows))
         return Section {
@@ -410,11 +430,11 @@ struct SyncView: View {
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 ForEach(draftShown) { descriptor in
-                    HStack(spacing: 12) { TypeIcon(descriptor); Text(descriptor.displayName) }
+                    HStack(spacing: 12) { TypeIcon(descriptor); Text(descriptor.localizedName) }
                 }
                 if model.config.enabledTypes.contains(HealthTypeCatalog.workoutIdentifier) {
-                    LabeledContent("Workout route", value: model.config.includeWorkoutRoutes ? "On" : "Off")
-                    LabeledContent("Heart rate, speed and laps", value: model.config.includeWorkoutEnhancedData ? "On" : "Off")
+                    LabeledContent("Workout route", value: onOff(model.config.includeWorkoutRoutes))
+                    LabeledContent("Heart rate, speed and laps", value: onOff(model.config.includeWorkoutEnhancedData))
                 }
                 showAllButton(count: draft.count, expanded: $showsAllRaw)
             } else {
@@ -425,14 +445,21 @@ struct SyncView: View {
                 }
                 ForEach(shown) { status in
                     NavigationLink(value: SyncRoute.type(status.id)) {
-                        TypeRow(status: status, isWaiting: isWaiting(status.state.lastError))
+                        TypeRow(status: status, isWaiting: isWaiting(status.state.failureKind))
                     }
                 }
                 showAllButton(count: sorted.count, expanded: $showsAllRaw)
             }
         } header: {
-            sectionHeader("Raw Samples", route: .rawSamples)
+            sectionHeader(
+                String(localized: "Raw Samples", comment: "Heading: single recorded measurements"),
+                editLabel: String(localized: "Edit Raw Samples"), route: .rawSamples)
         }
+    }
+
+    private func onOff(_ isOn: Bool) -> String {
+        isOn ? String(localized: "On", comment: "A setting is switched on")
+            : String(localized: "Off", comment: "A setting is switched off")
     }
 
     /// The aggregated types, as applied, each with what it has and how far
@@ -448,11 +475,11 @@ struct SyncView: View {
                 NavigationLink(value: SyncRoute.aggregateType(descriptor.identifier)) {
                     if model.isSettingUpInitialSync {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(descriptor.displayName)
+                            Text(descriptor.localizedName)
                             ForEach(model.config.aggregates.filter { $0.enabled && $0.typeIdentifier == descriptor.identifier }) { aggregate in
-                                Text(aggregate.summaryLabel).font(.caption).foregroundStyle(.secondary)
+                                Text(aggregate.localizedSummaryLabel).font(.caption).foregroundStyle(.secondary)
                                 if let date = aggregate.startDate {
-                                    Text("From \(date.formatted(date: .abbreviated, time: .omitted))")
+                                    Text("From \(date.shown(date: .abbreviated, time: .omitted))", comment: "The date an aggregate starts on")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
@@ -464,7 +491,9 @@ struct SyncView: View {
             }
             showAllButton(count: types.count, expanded: $showsAllAggregates)
         } header: {
-            sectionHeader("Aggregates", route: .aggregates)
+            sectionHeader(
+                String(localized: "Aggregates", comment: "Heading: computed values such as daily totals"),
+                editLabel: String(localized: "Edit Aggregates"), route: .aggregates)
         }
     }
 
@@ -491,18 +520,18 @@ struct SyncView: View {
     private var aggregatedTypes: [HealthTypeDescriptor] {
         Set((model.isSettingUpInitialSync ? model.config.aggregates.filter(\.enabled) : model.appliedConfig.aggregates).map(\.typeIdentifier))
             .compactMap(HealthTypeCatalog.descriptor(for:))
-            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+            .sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
     }
 
     /// "Raw Samples ··· Edit", as Apple Health's Pinned header has it.
-    private func sectionHeader(_ title: String, route: SyncRoute) -> some View {
+    private func sectionHeader(_ title: String, editLabel: String, route: SyncRoute) -> some View {
         HStack {
             Text(title)
             Spacer()
             Button("Edit") { path.append(route) }
                 .font(.subheadline)
                 .textCase(nil)
-                .accessibilityLabel("Edit \(title)")
+                .accessibilityLabel(editLabel)
         }
     }
 
@@ -526,7 +555,7 @@ struct SyncView: View {
         return model.statuses.sorted {
             let (a, b) = (rank($0), rank($1))
             if a != b { return a < b }
-            return $0.descriptor.displayName.localizedStandardCompare($1.descriptor.displayName) == .orderedAscending
+            return $0.descriptor.localizedName.localizedStandardCompare($1.descriptor.localizedName) == .orderedAscending
         }
     }
 
@@ -536,11 +565,11 @@ struct SyncView: View {
         Section {
             if model.server.isConnected {
                 NavigationLink(value: SyncRoute.connectionSettings) {
-                    rowLabel("Connection settings", symbol: "gearshape", isLink: true)
+                    rowLabel(String(localized: "Connection settings"), symbol: "gearshape", isLink: true)
                 }
             }
             NavigationLink(value: SyncRoute.activity) {
-                rowLabel("Activity", symbol: "text.alignleft", isLink: true)
+                rowLabel(String(localized: "Activity", comment: "The app's log of what it synced, not exercise"), symbol: "text.alignleft", isLink: true)
             }
         }
     }
@@ -552,18 +581,18 @@ private struct AggregatedTypeRow: View {
     @Environment(AppModel.self) private var model
     let descriptor: HealthTypeDescriptor
     /// Whether the page already says this error about the whole server.
-    let isWaiting: @MainActor (String) -> Bool
+    let isWaiting: @MainActor (SyncFailureKind?) -> Bool
 
     var body: some View {
         let list = AggregateList(model.appliedConfig.aggregates)
         let status = AggregateStatus.combined(
             list.configs(for: descriptor.identifier).map(model.aggregateStatus))
-        let waits = status.map { $0.isFailure && isWaiting($0.text) } ?? false
+        let waits = isWaiting(status?.failureKind)
         HStack(spacing: 12) {
             TypeIcon(descriptor)
             VStack(alignment: .leading, spacing: 3) {
-                Text(descriptor.displayName)
-                Text([list.summary(for: descriptor.identifier), status.map { waits ? "waiting" : $0.isFailure ? "not synced" : $0.text.lowercasedFirst }]
+                Text(descriptor.localizedName)
+                Text([list.summary(for: descriptor.identifier), status.map { state($0, waits: waits) }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -573,6 +602,12 @@ private struct AggregatedTypeRow: View {
                 }
             }
         }
+    }
+
+    private func state(_ status: AggregateStatus, waits: Bool) -> String {
+        if waits { return String(localized: "waiting", comment: "Status of a type, after a dot: it is sent once the server answers again") }
+        if status.isFailure { return String(localized: "not synced", comment: "Status of a type, after a dot or alone") }
+        return status.text.lowercasedFirst
     }
 }
 
@@ -586,13 +621,13 @@ struct TypeRow: View {
         HStack(spacing: 12) {
             TypeIcon(status.descriptor)
             VStack(alignment: .leading, spacing: 3) {
-                Text(status.descriptor.displayName)
+                Text(status.descriptor.localizedName)
                 Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 if let error = status.state.lastError, !isWaiting {
                     Text(error).font(.caption2).foregroundStyle(.red).lineLimit(2)
                 }
                 if status.isPaused, !isWaiting, let paused = status.pausedUntilText {
-                    Text("\(paused) · Sync Now retries")
+                    Text(verbatim: "\(paused) · \(String(localized: "Sync Now retries", comment: "Sync Now is a button: tapping it tries again"))")
                         .font(.caption2).foregroundStyle(.orange).lineLimit(1)
                 }
             }
@@ -604,9 +639,14 @@ struct TypeRow: View {
     private var detail: String {
         let samples = status.state.totalSamplesExported
         return [
-            "\(samples.compactString) sample\(samples == 1 ? "" : "s")",
-            status.state.lastSyncAt.map { "synced \($0.ago)" },
-            status.currentRate.map { "\(Int($0))/s" },
+            // From 10,000 on the number is short: "12K".
+            samples < 10_000
+                ? String(localized: "\(samples) samples", comment: "Recorded measurements")
+                : String(localized: "\(samples.compactString) samples", comment: "Recorded measurements. %@ is a short number of 10,000 or more, such as 12K or 1.3M."),
+            status.state.lastSyncAt.map {
+                String(localized: "synced \($0.ago)", comment: "After a dot. %@ is how long ago, such as: 4 min. ago")
+            },
+            status.currentRate.map { String(localized: "\(String(Int($0)))/s", comment: "Samples sent per second, short") },
         ].compactMap(\.self).joined(separator: " · ")
     }
 

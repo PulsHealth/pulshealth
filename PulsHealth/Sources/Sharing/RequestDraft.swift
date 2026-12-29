@@ -8,8 +8,21 @@ struct RequestDraft: Equatable {
         /// One of the person's own servers, by `ServerModel.id`.
         case server(UUID)
         case pulsHealth
-        /// One time only: a file, which goes where the other person sends it.
+        /// One time only, like the next two: a file, which the other person
+        /// sends wherever they like from the share sheet.
         case file
+        /// A file they send to `RequestDraft.email` from their Mail app.
+        case email
+        /// A file the app uploads to `endpoint`, for someone whose own service
+        /// takes files (`docs/requests.md`).
+        case upload
+
+        var isFile: Bool {
+            switch self {
+            case .file, .email, .upload: true
+            case .server, .pulsHealth: false
+            }
+        }
     }
 
     /// One copy of fixed days, instead of data that keeps coming.
@@ -17,11 +30,13 @@ struct RequestDraft: Equatable {
     var firstDay = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
     /// Yesterday: a day's total exists once the day is over.
     var lastDay = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+    /// How a file is written: the same choices as on the Export tab.
     var format = ExportFormat.csv
-    /// Whether the app uploads the file to `endpoint`, for someone whose own
-    /// service takes files (`docs/requests.md`).
-    var uploads = false
+    var csvOptions = ExportCSVOptions()
+    /// One file is easier to send, so this starts on, unlike an export's.
+    var zipped = true
     var endpoint = ""
+    var email = ""
 
     var raw: Set<String> = []
     var aggregates: [AggregateConfig] = []
@@ -32,6 +47,29 @@ struct RequestDraft: Equatable {
     var destination: Destination?
     var name = ""
     var message = ""
+
+    /// Asks for what is chosen on the Export tab, as one file. Who asks, their
+    /// message and a file destination stay. GPS routes stay off, whatever the
+    /// export has: the person asking switches them on themselves.
+    mutating func fill(from export: ExportDraft, now: Date = Date(), calendar: Calendar = .current) {
+        isOnce = true
+        if destination?.isFile != true { destination = .file }
+        raw = export.types
+        // A request can name an hour, a day, a week or a month, not two of them.
+        aggregates = export.aggregates.filter {
+            $0.intervalValue == 1 && AggregateIntervalUnit.choices.contains($0.intervalUnit)
+        }
+        includesEnhancedWorkouts = export.includeWorkoutEnhancedData
+        includesRoutes = false
+        let dates = export.dates(now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        // A request names its days, so all time needs a first one.
+        let first = dates.start ?? calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? today
+        lastDay = dates.end == nil ? today : min(export.lastCustomDay(calendar: calendar), today)
+        firstDay = min(first, lastDay)
+        format = export.format
+        csvOptions = export.csvOptions
+    }
 
     /// The days of one copy, `[start, end)`.
     var days: Range<Date> {
@@ -49,7 +87,9 @@ struct RequestDraft: Equatable {
         where aggregates.contains(where: { $0.intervalUnit == unit }) {
             let first = Calendar.gregorianCurrent.date(byAdding: component, value: 1, to: days.lowerBound)
             if let first, first > days.upperBound {
-                return "A \(unit == .month ? "monthly" : "weekly") value needs a whole \(unit.rawValue). Choose more days."
+                return unit == .month
+                    ? String(localized: "A monthly value needs a whole month. Choose more days.")
+                    : String(localized: "A weekly value needs a whole week. Choose more days.")
             }
         }
         return nil
@@ -85,7 +125,8 @@ struct RequestDraft: Equatable {
 
     /// Why a file can't hold this.
     var fileProblem: String? {
-        fileMetrics.count > 30 ? "A file can have up to 30 Raw Samples and Aggregates together." : nil
+        if fileMetrics.count > 30 { return String(localized: "A file can have up to 30 Raw Samples and Aggregates together.") }
+        return format == .csv ? csvOptions.validationIssue(for: ExportSelection(types: raw, aggregates: aggregates)) : nil
     }
 
     /// Why PulsHealth's own server can't take this. It stores readings and
@@ -94,12 +135,16 @@ struct RequestDraft: Equatable {
         let refused = HealthTypeCatalog.all.first {
             selection.typeIdentifiers.contains($0.identifier) && ![.quantity, .category].contains($0.kind)
         }
-        if let refused { return "The PulsHealth server can’t take \(refused.displayName)." }
-        if let other = sortedAggregates.first(where: { RequestedAggregate($0) == nil }) {
-            let name = HealthTypeCatalog.descriptor(for: other.typeIdentifier)?.displayName ?? other.typeIdentifier
-            return "The PulsHealth server takes one value an hour, day, week or month. Change \(name) in Aggregates."
+        if let refused {
+            return String(localized: "The PulsHealth server can’t take \(refused.localizedName).", comment: "%@ is a kind of health data")
         }
-        return metrics.count > 30 ? "The PulsHealth server takes up to 30 types at a time." : nil
+        if let other = sortedAggregates.first(where: { RequestedAggregate($0) == nil }) {
+            let name = HealthTypeCatalog.localizedName(for: other.typeIdentifier)
+            return String(
+                localized: "The PulsHealth server takes one value an hour, day, week or month. Change \(name) in Aggregates.",
+                comment: "%@ is a kind of health data. Aggregates is the name of a page.")
+        }
+        return metrics.count > 30 ? String(localized: "The PulsHealth server takes up to 30 types at a time.") : nil
     }
 }
 
@@ -108,11 +153,19 @@ extension RequestDraft {
     fileprivate var cleanMessage: String? { LinkText.line(message, limit: LinkText.messageLimit) }
 
     /// A request for a file, which is only a link: nothing is sent to make it.
-    func fileLink() throws -> URL {
+    func fileLink(to choice: Destination) throws -> URL {
         var destination: DataRequest.Destination?
-        if uploads {
+        var address: String?
+        if choice == .email {
+            let typed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard DataRequest.isEmail(typed) else {
+                throw CollectionError(String(localized: "Enter your whole email address."))
+            }
+            address = typed
+        }
+        if choice == .upload {
             guard let url = URL(string: endpoint.trimmingCharacters(in: .whitespacesAndNewlines)), let host = url.host()
-            else { throw DataRequest.Invalid("Enter an address on your server that starts with https://.") }
+            else { throw CollectionError(String(localized: "Enter an address on your server that starts with https://.")) }
             destination = .init(name: String(host.prefix(80)), url: url)
         }
         // Its limits count bytes, so accents and emoji leave room for less.
@@ -125,10 +178,14 @@ extension RequestDraft {
         return try DataRequest(
             title: DataRequest.title(from: name), requester: name,
             purpose: short(cleanMessage ?? DataRequest.notGiven, 300),
-            contact: DataRequest.notGiven, startDay: DataRequest.day(firstDay), endDay: DataRequest.day(lastDay),
+            contact: address ?? DataRequest.notGiven, startDay: DataRequest.day(firstDay), endDay: DataRequest.day(lastDay),
             metrics: fileMetrics,
-            format: format, destination: destination
-        ).link()
+            format: format, destination: destination, email: address, csvOptions: csvOptions, zipped: zipped,
+            workouts: Set([
+                selection.includesEnhancedWorkouts ? DataRequest.enhancedWorkouts : nil,
+                selection.includesRoutes ? DataRequest.routes : nil,
+            ].compactMap { $0 })
+        ).webLink()
     }
 }
 
@@ -136,9 +193,11 @@ extension ServerModel {
     /// Why this server can't be asked to take someone's data; nil when it can.
     var requestProblem: String? {
         if canInvite { return nil }
-        if isPaused { return "Paused" }
-        if serverCapabilities == nil { return "Can’t be reached, or needs an update" }
-        return appliedConfig.userID == PulsDefaultUser.id ? "Needs a server update" : "Only the server’s owner can ask"
+        if isPaused { return String(localized: "Paused", comment: "Status of a connection") }
+        if serverCapabilities == nil { return String(localized: "Can’t be reached, or needs an update", comment: "What is wrong with a server") }
+        return appliedConfig.userID == PulsDefaultUser.id
+            ? String(localized: "Needs a server update", comment: "What is wrong with a server")
+            : String(localized: "Only the server’s owner can ask", comment: "Why this server can’t be asked to take someone’s data")
     }
 
     /// The link that asks for `draft`. The server makes a user and a key for
@@ -155,7 +214,7 @@ extension ServerModel {
         let link = draft.isOnce
             ? payload.oneTimeLink(firstDay: DataRequest.day(draft.firstDay), lastDay: DataRequest.day(draft.lastDay))
             : payload.setupLink
-        guard let link else { throw CollectionError("Choose the data to ask for.") }
+        guard let link else { throw CollectionError(String(localized: "Choose the data to ask for.")) }
         return link
     }
 }
@@ -183,18 +242,26 @@ extension SharingModel {
             historyDays: 30, durationDays: 90, retentionDays: CollectionRequest.openRetention, metrics: draft.metrics,
             startAt: Int64(start.timeIntervalSince1970 * 1000), endAt: CollectionRequest.noEnd)))
         guard let code = response.invite, let link = CollectionInvitation.link(id: response.result.id, code: code) else {
-            throw CollectionError("The link didn’t arrive. Try again.")
+            throw CollectionError(String(localized: "The link didn’t arrive. Try again."))
         }
         return link
     }
 }
 
 extension CollectionRequest {
-    /// What people agree to, made of what they are shown anyway.
+    /// What people agree to, made of what they are shown anyway. It goes to the
+    /// server and to other phones, in the language of whoever asks, and is shown
+    /// there exactly as it was sent: nobody agrees to a translation.
     static func consentText(purpose: String?) -> String {
         [
-            purpose.map { "What it’s for: \($0)" },
-            "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted.",
+            purpose.map {
+                String(
+                    localized: "What it’s for: \($0)",
+                    comment: "The first line of what someone agrees to when they are asked for their data. %@ is the reason, as the person asking typed it.")
+            },
+            String(
+                localized: "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted.",
+                comment: "What someone agrees to when they are asked for their data. Written in the language of the person asking, and shown to the other person unchanged."),
         ].compactMap { $0 }.joined(separator: "\n")
     }
 }

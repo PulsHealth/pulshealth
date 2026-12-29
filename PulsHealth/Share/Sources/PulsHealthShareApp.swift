@@ -1,3 +1,4 @@
+import AppIntents
 import PulsHealthSync
 import SwiftUI
 import UserNotifications
@@ -12,6 +13,8 @@ struct PulsHealthShareApp: App {
     init() {
         let model = AppModel()
         _model = State(initialValue: model)
+        // For the Shortcuts actions, which iOS may start the app for.
+        AppDependencyManager.shared.add(dependency: model)
         taps = ReminderTaps(
             open: { id in if let id { model.selectedID = id } },
             answer: { option, info in await model.answer(option, info: info) })
@@ -28,6 +31,7 @@ struct PulsHealthShareApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .inAppLanguage()
                 .onOpenURL { url in Task { await model.open(url) } }
                 .task(id: scenePhase) { if scenePhase == .active { await model.memberships.watchInboxes() } }
         }

@@ -39,8 +39,8 @@ targets:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.background-delivery: true
         # Links iOS opens here instead of in the browser: data requests and
-        # invitations on the PulsHealth server, setup and one-time links on the
-        # site. Each address says which paths, in a file that names this app's
+        # invitations on the PulsHealth server, setup and one-time links and
+        # requests for a file on the site. Each address says which paths, in a file that names this app's
         # team, so in a fork these do nothing.
         com.apple.developer.associated-domains:
           - applinks:app.pulshealth.com
@@ -49,6 +49,8 @@ targets:
       path: Info.plist
       properties:
         UILaunchScreen: {}
+        # The app's language in the iPhone's Settings, also with one language set up.
+        UIPrefersShowingLanguageSettings: true
         CFBundleDisplayName: PulsHealth
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -110,8 +112,8 @@ targets:
         CODE_SIGN_STYLE: Automatic
         # Use a new build number for every App Store Connect upload.
         # Preserve the marketing version when replacing a withdrawn build.
-        CURRENT_PROJECT_VERSION: 43
-        MARKETING_VERSION: 2.7
+        CURRENT_PROJECT_VERSION: 52
+        MARKETING_VERSION: 2.8
         # The tint every control takes (Assets.xcassets/AccentColor): the blue
         # of the logo's pulse line, a shade lighter in dark mode.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -168,12 +170,16 @@ targets:
       - path: Sources/Memberships
         excludes: [MemberPlan.swift]
       - path: Sources/Reminders
+      - path: Sources/Shortcuts/Connections
       - path: Sources/AppName.swift
       - path: Sources/CodeScannerView.swift
       - path: Sources/LinkReviewParts.swift
       - path: Sources/TypeStyle.swift
       - path: Sources/Design/FilledButton.swift
       - path: Sources/Design/Formatting.swift
+      - path: Sources/Design/Localized.swift
+      - path: Sources/Design/LanguageView.swift
+      - path: Sources/Design/LargeTitleKeeper.swift
       - path: Sources/Design/TypeIcon.swift
       - path: Share/PrivacyInfo.xcprivacy
         buildPhase: resources
@@ -195,6 +201,8 @@ targets:
       path: Share/Info.plist
       properties:
         UILaunchScreen: {}
+        # The app's language in the iPhone's Settings, also with one language set up.
+        UIPrefersShowingLanguageSettings: true
         CFBundleDisplayName: PulsHealth Share
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

@@ -1,0 +1,608 @@
+=== datasets-unixMilliseconds/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== datasets-unixMilliseconds/t-aggregates.csv
+type,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,value,unit
+HKQuantityTypeIdentifierHeartRate,sum,1,day,all,1749950000000,1750036400000,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,average,1,day,watch,1749950000000,1750036400000,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,min,1,day,all,1749950000000,1750036400000,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,max,1,day,all,1749950000000,1750036400000,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,mostRecent,1,day,all,1749950000000,1750036400000,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,duration,1,day,all,1749950000000,1750036400000,1061.5,count/min
+
+=== datasets-unixMilliseconds/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null
+
+=== datasets-unixMilliseconds/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+
+=== datasets-unixMilliseconds/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,HKQuantityTypeIdentifierHeartRate,count/min,1750000001000,1120.5
+
+=== datasets-unixMilliseconds/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,1750000000000,1750001800000,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null
+
+=== datasets-unixMilliseconds-names/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== datasets-unixMilliseconds-names/t-aggregates.csv
+type,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,value,unit
+Heart Rate,sum,1,day,all,1749950000000,1750036400000,1061.5,count/min
+Heart Rate,average,1,day,watch,1749950000000,1750036400000,1061.5,count/min
+Heart Rate,min,1,day,all,1749950000000,1750036400000,1061.5,count/min
+Heart Rate,max,1,day,all,1749950000000,1750036400000,1061.5,count/min
+Heart Rate,mostRecent,1,day,all,1749950000000,1750036400000,1061.5,count/min
+Heart Rate,duration,1,day,all,1749950000000,1750036400000,1061.5,count/min
+
+=== datasets-unixMilliseconds-names/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+Heart Rate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+Sleep Stages,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null
+
+=== datasets-unixMilliseconds-names/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+
+=== datasets-unixMilliseconds-names/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,Heart Rate,count/min,1750000001000,1120.5
+
+=== datasets-unixMilliseconds-names/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,1750000000000,1750001800000,1800.5,5012.5,1312.25,true,Heart Rate,,,,null
+
+=== datasets-dateTime/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== datasets-dateTime/t-aggregates.csv
+type,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,value,unit
+HKQuantityTypeIdentifierHeartRate,sum,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,average,1,day,watch,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,min,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,max,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,mostRecent,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,duration,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+
+=== datasets-dateTime/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null
+
+=== datasets-dateTime/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+
+=== datasets-dateTime/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,HKQuantityTypeIdentifierHeartRate,count/min,2025-06-15 15:06:41,1120.5
+
+=== datasets-dateTime/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15 15:06:40,2025-06-15 15:36:40,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null
+
+=== datasets-dateTime-names/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== datasets-dateTime-names/t-aggregates.csv
+type,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,value,unit
+Heart Rate,sum,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+Heart Rate,average,1,day,watch,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+Heart Rate,min,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+Heart Rate,max,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+Heart Rate,mostRecent,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+Heart Rate,duration,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,count/min
+
+=== datasets-dateTime-names/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null
+
+=== datasets-dateTime-names/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+
+=== datasets-dateTime-names/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,Heart Rate,count/min,2025-06-15 15:06:41,1120.5
+
+=== datasets-dateTime-names/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15 15:06:40,2025-06-15 15:36:40,1800.5,5012.5,1312.25,true,Heart Rate,,,,null
+
+=== datasets-iso8601/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== datasets-iso8601/t-aggregates.csv
+type,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,value,unit
+HKQuantityTypeIdentifierHeartRate,sum,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,average,1,day,watch,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,min,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,max,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,mostRecent,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+HKQuantityTypeIdentifierHeartRate,duration,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+
+=== datasets-iso8601/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null
+
+=== datasets-iso8601/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+
+=== datasets-iso8601/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,HKQuantityTypeIdentifierHeartRate,count/min,2025-06-15T15:06:41.000+00:00,1120.5
+
+=== datasets-iso8601/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null
+
+=== datasets-iso8601-names/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== datasets-iso8601-names/t-aggregates.csv
+type,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,value,unit
+Heart Rate,sum,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+Heart Rate,average,1,day,watch,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+Heart Rate,min,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+Heart Rate,max,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+Heart Rate,mostRecent,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+Heart Rate,duration,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,count/min
+
+=== datasets-iso8601-names/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null
+
+=== datasets-iso8601-names/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+
+=== datasets-iso8601-names/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,Heart Rate,count/min,2025-06-15T15:06:41.000+00:00,1120.5
+
+=== datasets-iso8601-names/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,1800.5,5012.5,1312.25,true,Heart Rate,,,,null
+
+=== dataTypes-unixMilliseconds/t-type-HKActivitySummaryTypeIdentifier.csv
+dataset,type,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+activity,HKActivitySummaryTypeIdentifier,2025-06-15,1412.5,,,,,,,,
+
+=== dataTypes-unixMilliseconds/t-type-HKCategoryTypeIdentifierSleepAnalysis.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null,,,,,,,,
+
+=== dataTypes-unixMilliseconds/t-type-HKQuantityTypeIdentifierHeartRate.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,
+workout_series,HKQuantityTypeIdentifierHeartRate,count/min,,,,1120.5,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,sum,1,day,all,1749950000000,1750036400000,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,average,1,day,watch,1749950000000,1750036400000,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,min,1,day,all,1749950000000,1750036400000,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,max,1,day,all,1749950000000,1750036400000,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,mostRecent,1,day,all,1749950000000,1750036400000,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,duration,1,day,all,1749950000000,1750036400000,,
+
+=== dataTypes-unixMilliseconds/t-type-HKWorkoutTypeIdentifier.csv
+dataset,type,uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+workout_routes,HKWorkoutTypeIdentifier,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+workouts,HKWorkoutTypeIdentifier,aaaaaaaa-0000-4000-8000-000000000001,running,1750000000000,1750001800000,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null,,,,,,,,,
+
+=== dataTypes-unixMilliseconds-names/t-type-HKActivitySummaryTypeIdentifier.csv
+dataset,type,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+activity,Activity Rings,2025-06-15,1412.5,,,,,,,,
+
+=== dataTypes-unixMilliseconds-names/t-type-HKCategoryTypeIdentifierSleepAnalysis.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,Sleep Stages,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null,,,,,,,,
+
+=== dataTypes-unixMilliseconds-names/t-type-HKQuantityTypeIdentifierHeartRate.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,Heart Rate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,
+workout_series,Heart Rate,count/min,,,,1120.5,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,sum,1,day,all,1749950000000,1750036400000,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,average,1,day,watch,1749950000000,1750036400000,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,min,1,day,all,1749950000000,1750036400000,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,max,1,day,all,1749950000000,1750036400000,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,mostRecent,1,day,all,1749950000000,1750036400000,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,duration,1,day,all,1749950000000,1750036400000,,
+
+=== dataTypes-unixMilliseconds-names/t-type-HKWorkoutTypeIdentifier.csv
+dataset,type,uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+workout_routes,Workouts,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+workouts,Workouts,aaaaaaaa-0000-4000-8000-000000000001,running,1750000000000,1750001800000,1800.5,5012.5,1312.25,true,Heart Rate,,,,null,,,,,,,,,
+
+=== dataTypes-dateTime/t-type-HKActivitySummaryTypeIdentifier.csv
+dataset,type,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+activity,HKActivitySummaryTypeIdentifier,2025-06-15,1412.5,,,,,,,,
+
+=== dataTypes-dateTime/t-type-HKCategoryTypeIdentifierSleepAnalysis.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null,,,,,,,,
+
+=== dataTypes-dateTime/t-type-HKQuantityTypeIdentifierHeartRate.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,
+workout_series,HKQuantityTypeIdentifierHeartRate,count/min,,,,1120.5,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,sum,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,average,1,day,watch,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,min,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,max,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,mostRecent,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,duration,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+
+=== dataTypes-dateTime/t-type-HKWorkoutTypeIdentifier.csv
+dataset,type,uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+workout_routes,HKWorkoutTypeIdentifier,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+workouts,HKWorkoutTypeIdentifier,aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15 15:06:40,2025-06-15 15:36:40,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null,,,,,,,,,
+
+=== dataTypes-dateTime-names/t-type-HKActivitySummaryTypeIdentifier.csv
+dataset,type,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+activity,Activity Rings,2025-06-15,1412.5,,,,,,,,
+
+=== dataTypes-dateTime-names/t-type-HKCategoryTypeIdentifierSleepAnalysis.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null,,,,,,,,
+
+=== dataTypes-dateTime-names/t-type-HKQuantityTypeIdentifierHeartRate.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,
+workout_series,Heart Rate,count/min,,,,1120.5,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,sum,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,average,1,day,watch,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,min,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,max,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,mostRecent,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,duration,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,
+
+=== dataTypes-dateTime-names/t-type-HKWorkoutTypeIdentifier.csv
+dataset,type,uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+workout_routes,Workouts,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+workouts,Workouts,aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15 15:06:40,2025-06-15 15:36:40,1800.5,5012.5,1312.25,true,Heart Rate,,,,null,,,,,,,,,
+
+=== dataTypes-iso8601/t-type-HKActivitySummaryTypeIdentifier.csv
+dataset,type,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+activity,HKActivitySummaryTypeIdentifier,2025-06-15,1412.5,,,,,,,,
+
+=== dataTypes-iso8601/t-type-HKCategoryTypeIdentifierSleepAnalysis.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null,,,,,,,,
+
+=== dataTypes-iso8601/t-type-HKQuantityTypeIdentifierHeartRate.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,
+workout_series,HKQuantityTypeIdentifierHeartRate,count/min,,,,1120.5,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,sum,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,average,1,day,watch,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,min,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,max,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,mostRecent,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,duration,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+
+=== dataTypes-iso8601/t-type-HKWorkoutTypeIdentifier.csv
+dataset,type,uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+workout_routes,HKWorkoutTypeIdentifier,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+workouts,HKWorkoutTypeIdentifier,aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null,,,,,,,,,
+
+=== dataTypes-iso8601-names/t-type-HKActivitySummaryTypeIdentifier.csv
+dataset,type,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+activity,Activity Rings,2025-06-15,1412.5,,,,,,,,
+
+=== dataTypes-iso8601-names/t-type-HKCategoryTypeIdentifierSleepAnalysis.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null,,,,,,,,
+
+=== dataTypes-iso8601-names/t-type-HKQuantityTypeIdentifierHeartRate.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t
+samples,Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,
+workout_series,Heart Rate,count/min,,,,1120.5,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,sum,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,average,1,day,watch,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,min,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,max,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,mostRecent,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,duration,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,
+
+=== dataTypes-iso8601-names/t-type-HKWorkoutTypeIdentifier.csv
+dataset,type,uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+workout_routes,Workouts,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+workouts,Workouts,aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,1800.5,5012.5,1312.25,true,Heart Rate,,,,null,,,,,,,,,
+
+=== combined-unixMilliseconds/t-records.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,activityType,durationS,distanceM,energyKcal,hasRoute,availableMetrics,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin,timestamp,kind,valence,valenceClassification,labels,associations,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+samples,HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+samples,HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workout_routes,HKWorkoutTypeIdentifier,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+workout_series,HKQuantityTypeIdentifierHeartRate,count/min,,,,1120.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,sum,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,average,1,day,watch,1749950000000,1750036400000,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,min,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,max,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mostRecent,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,duration,1,day,all,1749950000000,1750036400000,,,,,,,,,
+activity,HKActivitySummaryTypeIdentifier,,,,,,,,,,,,,,,,,,2025-06-15,1412.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workouts,HKWorkoutTypeIdentifier,,aaaaaaaa-0000-4000-8000-000000000001,1750000000000,1750001800000,,,,,,,null,running,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+
+=== combined-unixMilliseconds-names/t-records.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,activityType,durationS,distanceM,energyKcal,hasRoute,availableMetrics,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin,timestamp,kind,valence,valenceClassification,labels,associations,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+samples,Heart Rate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+samples,Sleep Stages,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workout_routes,Workouts,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+workout_series,Heart Rate,count/min,,,,1120.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,1750000001000,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,sum,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,average,1,day,watch,1749950000000,1750036400000,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,min,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,max,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mostRecent,1,day,all,1749950000000,1750036400000,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,duration,1,day,all,1749950000000,1750036400000,,,,,,,,,
+activity,Activity Rings,,,,,,,,,,,,,,,,,,2025-06-15,1412.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workouts,Workouts,,aaaaaaaa-0000-4000-8000-000000000001,1750000000000,1750001800000,,,,,,,null,running,1800.5,5012.5,1312.25,true,Heart Rate,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+
+=== combined-dateTime/t-records.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,activityType,durationS,distanceM,energyKcal,hasRoute,availableMetrics,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin,timestamp,kind,valence,valenceClassification,labels,associations,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+samples,HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+samples,HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workout_routes,HKWorkoutTypeIdentifier,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+workout_series,HKQuantityTypeIdentifierHeartRate,count/min,,,,1120.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,sum,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,average,1,day,watch,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,min,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,max,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mostRecent,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,duration,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+activity,HKActivitySummaryTypeIdentifier,,,,,,,,,,,,,,,,,,2025-06-15,1412.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workouts,HKWorkoutTypeIdentifier,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:36:40,,,,,,,null,running,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+
+=== combined-dateTime-names/t-records.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,activityType,durationS,distanceM,energyKcal,hasRoute,availableMetrics,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin,timestamp,kind,valence,valenceClassification,labels,associations,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+samples,Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+samples,Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workout_routes,Workouts,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+workout_series,Heart Rate,count/min,,,,1120.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,sum,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,average,1,day,watch,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,min,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,max,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mostRecent,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,duration,1,day,all,2025-06-15 01:13:20,2025-06-16 01:13:20,,,,,,,,,
+activity,Activity Rings,,,,,,,,,,,,,,,,,,2025-06-15,1412.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workouts,Workouts,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:36:40,,,,,,,null,running,1800.5,5012.5,1312.25,true,Heart Rate,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+
+=== combined-iso8601/t-records.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,activityType,durationS,distanceM,energyKcal,hasRoute,availableMetrics,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin,timestamp,kind,valence,valenceClassification,labels,associations,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+samples,HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+samples,HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workout_routes,HKWorkoutTypeIdentifier,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+workout_series,HKQuantityTypeIdentifierHeartRate,count/min,,,,1120.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,sum,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,average,1,day,watch,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,min,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,max,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mostRecent,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,HKQuantityTypeIdentifierHeartRate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,duration,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+activity,HKActivitySummaryTypeIdentifier,,,,,,,,,,,,,,,,,,2025-06-15,1412.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workouts,HKWorkoutTypeIdentifier,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,,,,,,,null,running,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+
+=== combined-iso8601-names/t-records.csv
+dataset,type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata,activityType,durationS,distanceM,energyKcal,hasRoute,availableMetrics,date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin,timestamp,kind,valence,valenceClassification,labels,associations,func,intervalValue,intervalUnit,deviceFilter,bucketStart,bucketEnd,workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+samples,Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+samples,Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workout_routes,Workouts,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+workout_series,Heart Rate,count/min,,,,1120.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,sum,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,average,1,day,watch,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,min,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,max,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mostRecent,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+aggregates,Heart Rate,count/min,,,,1061.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,duration,1,day,all,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,,,,,,,,,
+activity,Activity Rings,,,,,,,,,,,,,,,,,,2025-06-15,1412.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+workouts,Workouts,,aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,,,,,,,null,running,1800.5,5012.5,1312.25,true,Heart Rate,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+
+=== dailySummary-unixMilliseconds/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== dailySummary-unixMilliseconds/t-daily-summary.csv
+date,timeZone,bucketStart,bucketEnd,HKQuantityTypeIdentifierHeartRate|average|1|day|watch|count/min,HKQuantityTypeIdentifierHeartRate|duration|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|max|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|min|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|mostRecent|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|sum|1|day|all|count/min
+2025-06-15,GMT,1749950000000,1750036400000,1061.5,1061.5,1061.5,1061.5,1061.5,1061.5
+
+=== dailySummary-unixMilliseconds/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null
+
+=== dailySummary-unixMilliseconds/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+
+=== dailySummary-unixMilliseconds/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,HKQuantityTypeIdentifierHeartRate,count/min,1750000001000,1120.5
+
+=== dailySummary-unixMilliseconds/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,1750000000000,1750001800000,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null
+
+=== dailySummary-unixMilliseconds-names/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== dailySummary-unixMilliseconds-names/t-daily-summary.csv
+date,timeZone,bucketStart,bucketEnd,"Heart Rate average, watch (count/min)",Heart Rate duration (count/min),Heart Rate max (count/min),Heart Rate min (count/min),Heart Rate mostRecent (count/min),Heart Rate sum (count/min)
+2025-06-15,GMT,1749950000000,1750036400000,1061.5,1061.5,1061.5,1061.5,1061.5,1061.5
+
+=== dailySummary-unixMilliseconds-names/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+Heart Rate,count/min,00000000-0000-4000-8000-000000000001,1750000000250,1750000001500,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+Sleep Stages,,00000000-0000-4000-8000-000000000002,1749970000000,1750000000000,3,asleepCore,Apple Watch,,,,null
+
+=== dailySummary-unixMilliseconds-names/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,1750000001000,1.25,-2.5,,,,,
+
+=== dailySummary-unixMilliseconds-names/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,Heart Rate,count/min,1750000001000,1120.5
+
+=== dailySummary-unixMilliseconds-names/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,1750000000000,1750001800000,1800.5,5012.5,1312.25,true,Heart Rate,,,,null
+
+=== dailySummary-dateTime/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== dailySummary-dateTime/t-daily-summary.csv
+date,timeZone,bucketStart,bucketEnd,HKQuantityTypeIdentifierHeartRate|average|1|day|watch|count/min,HKQuantityTypeIdentifierHeartRate|duration|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|max|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|min|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|mostRecent|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|sum|1|day|all|count/min
+2025-06-15,GMT,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,1061.5,1061.5,1061.5,1061.5,1061.5
+
+=== dailySummary-dateTime/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null
+
+=== dailySummary-dateTime/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+
+=== dailySummary-dateTime/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,HKQuantityTypeIdentifierHeartRate,count/min,2025-06-15 15:06:41,1120.5
+
+=== dailySummary-dateTime/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15 15:06:40,2025-06-15 15:36:40,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null
+
+=== dailySummary-dateTime-names/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== dailySummary-dateTime-names/t-daily-summary.csv
+date,timeZone,bucketStart,bucketEnd,"Heart Rate average, watch (count/min)",Heart Rate duration (count/min),Heart Rate max (count/min),Heart Rate min (count/min),Heart Rate mostRecent (count/min),Heart Rate sum (count/min)
+2025-06-15,GMT,2025-06-15 01:13:20,2025-06-16 01:13:20,1061.5,1061.5,1061.5,1061.5,1061.5,1061.5
+
+=== dailySummary-dateTime-names/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15 15:06:40,2025-06-15 15:06:41,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15 06:46:40,2025-06-15 15:06:40,3,asleepCore,Apple Watch,,,,null
+
+=== dailySummary-dateTime-names/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15 15:06:41,1.25,-2.5,,,,,
+
+=== dailySummary-dateTime-names/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,Heart Rate,count/min,2025-06-15 15:06:41,1120.5
+
+=== dailySummary-dateTime-names/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15 15:06:40,2025-06-15 15:36:40,1800.5,5012.5,1312.25,true,Heart Rate,,,,null
+
+=== dailySummary-iso8601/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== dailySummary-iso8601/t-daily-summary.csv
+date,timeZone,bucketStart,bucketEnd,HKQuantityTypeIdentifierHeartRate|average|1|day|watch|count/min,HKQuantityTypeIdentifierHeartRate|duration|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|max|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|min|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|mostRecent|1|day|all|count/min,HKQuantityTypeIdentifierHeartRate|sum|1|day|all|count/min
+2025-06-15,GMT,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,1061.5,1061.5,1061.5,1061.5,1061.5
+
+=== dailySummary-iso8601/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+HKQuantityTypeIdentifierHeartRate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+HKCategoryTypeIdentifierSleepAnalysis,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null
+
+=== dailySummary-iso8601/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+
+=== dailySummary-iso8601/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,HKQuantityTypeIdentifierHeartRate,count/min,2025-06-15T15:06:41.000+00:00,1120.5
+
+=== dailySummary-iso8601/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,1800.5,5012.5,1312.25,true,HKQuantityTypeIdentifierHeartRate,,,,null
+
+=== dailySummary-iso8601-names/t-activity.csv
+date,moveKcal,moveGoalKcal,exerciseMin,exerciseGoalMin,standHours,standGoalHours,moveMode,moveTimeMin,moveTimeGoalMin
+2025-06-15,1412.5,,,,,,,,
+
+=== dailySummary-iso8601-names/t-daily-summary.csv
+date,timeZone,bucketStart,bucketEnd,"Heart Rate average, watch (count/min)",Heart Rate duration (count/min),Heart Rate max (count/min),Heart Rate min (count/min),Heart Rate mostRecent (count/min),Heart Rate sum (count/min)
+2025-06-15,GMT,2025-06-15T01:13:20.000+00:00,2025-06-16T01:13:20.000+00:00,1061.5,1061.5,1061.5,1061.5,1061.5,1061.5
+
+=== dailySummary-iso8601-names/t-samples.csv
+type,unit,uuid,start,end,value,label,source,sourceBundleID,sourceVersion,device,metadata
+Heart Rate,count/min,00000000-0000-4000-8000-000000000001,2025-06-15T15:06:40.250+00:00,2025-06-15T15:06:41.500+00:00,12345.678,,"Grüße, ""Uhr""",org.example.writer,2.1,Watch,"{""note"":""a;b"",""number"":1234.5}"
+Sleep Stages,,00000000-0000-4000-8000-000000000002,2025-06-15T06:46:40.000+00:00,2025-06-15T15:06:40.000+00:00,3,asleepCore,Apple Watch,,,,null
+
+=== dailySummary-iso8601-names/t-workout_routes.csv
+workoutUUID,t,lat,lon,alt,hAcc,vAcc,speed,course
+aaaaaaaa-0000-4000-8000-000000000001,2025-06-15T15:06:41.000+00:00,1.25,-2.5,,,,,
+
+=== dailySummary-iso8601-names/t-workout_series.csv
+workoutUUID,type,unit,t,value
+aaaaaaaa-0000-4000-8000-000000000001,Heart Rate,count/min,2025-06-15T15:06:41.000+00:00,1120.5
+
+=== dailySummary-iso8601-names/t-workouts.csv
+uuid,activityType,start,end,durationS,distanceM,energyKcal,hasRoute,availableMetrics,sourceBundleID,sourceVersion,device,metadata
+aaaaaaaa-0000-4000-8000-000000000001,running,2025-06-15T15:06:40.000+00:00,2025-06-15T15:36:40.000+00:00,1800.5,5012.5,1312.25,true,Heart Rate,,,,null
+
+=== json/t.json
+[
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":1,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKQuantityTypeIdentifierHeartRate"},
+{"device":"Watch","end":1750000001500,"kind":"quantity","metadata":{"note":"a;b","number":1234.5},"sourceBundleID":"org.example.writer","sourceName":"Grüße, \"Uhr\"","sourceVersion":"2.1","start":1750000000250,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","uuid":"00000000-0000-4000-8000-000000000001","value":12345.678},
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":1,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKCategoryTypeIdentifierSleepAnalysis"},
+{"category":3,"end":1750000000000,"kind":"category","sourceName":"Apple Watch","start":1749970000000,"type":"HKCategoryTypeIdentifierSleepAnalysis","uuid":"00000000-0000-4000-8000-000000000002"},
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":1,"sampleCount":1,"schemaVersion":1,"seriesCount":1,"timeZoneID":"test","type":"HKWorkoutTypeIdentifier"},
+{"end":1750001800000,"kind":"workout","sourceName":"Apple Watch","start":1750000000000,"type":"HKWorkoutTypeIdentifier","uuid":"AAAAAAAA-0000-4000-8000-000000000001","workout":{"activityType":"running","duration":1800.5,"totalDistanceMeters":5012.5,"totalEnergyKcal":1312.25}},
+{"route":{"points":[{"lat":1.25,"lon":-2.5,"t":1750000001000}],"workoutUUID":"AAAAAAAA-0000-4000-8000-000000000001"}},
+{"series":{"points":[{"t":1750000001000,"value":1120.5}],"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","workoutUUID":"AAAAAAAA-0000-4000-8000-000000000001"}},
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":1,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKDataTypeIdentifierElectrocardiogram"},
+{"ecg":{"classification":"sinusRhythm","symptomsStatus":"none","voltagesUV":[1.5,-2,3]},"end":1750000030000,"kind":"ecg","start":1750000000000,"type":"HKDataTypeIdentifierElectrocardiogram","uuid":"00000000-0000-4000-8000-000000000003"},
+{"activitySummaryCount":0,"aggregateCount":6,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":0,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKQuantityTypeIdentifierHeartRate"},
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"sum","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}},
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"watch","func":"average","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}},
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"min","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}},
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"max","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}},
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"mostRecent","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}},
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"duration","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}},
+{"activitySummaryCount":1,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":0,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKActivitySummaryTypeIdentifier"},
+{"activitySummary":{"date":1749950000000,"localDate":"2025-06-15","moveKcal":1412.5}}
+]
+=== jsonl/t.jsonl
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":1,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKQuantityTypeIdentifierHeartRate"}
+{"device":"Watch","end":1750000001500,"kind":"quantity","metadata":{"note":"a;b","number":1234.5},"sourceBundleID":"org.example.writer","sourceName":"Grüße, \"Uhr\"","sourceVersion":"2.1","start":1750000000250,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","uuid":"00000000-0000-4000-8000-000000000001","value":12345.678}
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":1,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKCategoryTypeIdentifierSleepAnalysis"}
+{"category":3,"end":1750000000000,"kind":"category","sourceName":"Apple Watch","start":1749970000000,"type":"HKCategoryTypeIdentifierSleepAnalysis","uuid":"00000000-0000-4000-8000-000000000002"}
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":1,"sampleCount":1,"schemaVersion":1,"seriesCount":1,"timeZoneID":"test","type":"HKWorkoutTypeIdentifier"}
+{"end":1750001800000,"kind":"workout","sourceName":"Apple Watch","start":1750000000000,"type":"HKWorkoutTypeIdentifier","uuid":"AAAAAAAA-0000-4000-8000-000000000001","workout":{"activityType":"running","duration":1800.5,"totalDistanceMeters":5012.5,"totalEnergyKcal":1312.25}}
+{"route":{"points":[{"lat":1.25,"lon":-2.5,"t":1750000001000}],"workoutUUID":"AAAAAAAA-0000-4000-8000-000000000001"}}
+{"series":{"points":[{"t":1750000001000,"value":1120.5}],"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","workoutUUID":"AAAAAAAA-0000-4000-8000-000000000001"}}
+{"activitySummaryCount":0,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":1,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKDataTypeIdentifierElectrocardiogram"}
+{"ecg":{"classification":"sinusRhythm","symptomsStatus":"none","voltagesUV":[1.5,-2,3]},"end":1750000030000,"kind":"ecg","start":1750000000000,"type":"HKDataTypeIdentifierElectrocardiogram","uuid":"00000000-0000-4000-8000-000000000003"}
+{"activitySummaryCount":0,"aggregateCount":6,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":0,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKQuantityTypeIdentifierHeartRate"}
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"sum","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}}
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"watch","func":"average","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}}
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"min","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}}
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"max","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}}
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"mostRecent","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}}
+{"aggregate":{"bucketEnd":1750036400000,"bucketStart":1749950000000,"deviceFilter":"all","func":"duration","intervalUnit":"day","intervalValue":1,"type":"HKQuantityTypeIdentifierHeartRate","unit":"count/min","value":1061.5}}
+{"activitySummaryCount":1,"aggregateCount":0,"batchID":"00000000-0000-4000-8000-000000000009","clientVersion":"test","deletionCount":0,"deviceID":"device","exportedAt":1750000000000,"profileCount":0,"reason":"manual","routeCount":0,"sampleCount":0,"schemaVersion":1,"seriesCount":0,"timeZoneID":"test","type":"HKActivitySummaryTypeIdentifier"}
+{"activitySummary":{"date":1749950000000,"localDate":"2025-06-15","moveKcal":1412.5}}
+=== name
+20250615-150640

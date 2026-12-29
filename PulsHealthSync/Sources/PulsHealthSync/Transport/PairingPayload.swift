@@ -56,7 +56,7 @@ public struct PairingPayload: Sendable, Equatable {
     /// The host of a pairing code (`puls://pair?…`).
     public static let host = "pair"
 
-    public enum Failure: Error, Equatable, LocalizedError, Sendable {
+    public enum Failure: LocalizedFailure, Equatable, Sendable {
         /// Not a `puls://pair?…` URL at all — some other QR code was scanned.
         case notAPairingCode
         /// A required query item (`url`, `token`, `user`) is absent or empty.
@@ -68,23 +68,26 @@ public struct PairingPayload: Sendable, Equatable {
         /// A one-time link (`OneTimeLink`), which must never connect a server.
         case oneTimeLink
 
-        public var errorDescription: String? {
+        public var text: LocalizedStringResource {
             switch self {
             case .notAPairingCode:
-                return "That is not a PulsHealth pairing code. Scan the one your server’s setup prints."
+                LocalizedStringResource("That is not a PulsHealth pairing code. Scan the one your server’s setup prints.", bundle: .package)
             case .missingField:
                 // Shown to whoever holds the phone, who need not be the one
                 // who ran the server's scripts, so no script names; which
                 // field is missing stays in the case for tests and code.
-                return "This isn’t a complete PulsHealth pairing code. Print a new one from your server."
+                LocalizedStringResource("This isn’t a complete PulsHealth pairing code. Print a new one from your server.", bundle: .package)
             case .invalidServerURL(let failure):
-                return "The pairing code's server URL is unusable. \(failure.errorDescription ?? "")"
-                    .trimmingCharacters(in: .whitespaces)
+                LocalizedStringResource(
+                    "The pairing code's server URL is unusable. \(String(localized: failure.text))",
+                    bundle: .package, comment: "Then a whole sentence that says what is wrong with the URL.")
             case .invalidUserID:
-                return "The pairing code's user ID is not a UUID."
+                LocalizedStringResource(
+                    "The pairing code's user ID is not a UUID.", bundle: .package, comment: "UUID is a technical format; keep it.")
             case .oneTimeLink:
-                return "This link sends one copy of your data and doesn’t connect a server. "
-                    + "Open it under Connections → Add a connection → Share with someone."
+                LocalizedStringResource(
+                    "This link sends one copy of your data and doesn’t connect a server. Open it under Connections → Add a connection → Share with someone.",
+                    bundle: .package, comment: "The path names a tab and two buttons of the app.")
             }
         }
     }
