@@ -450,6 +450,8 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   `/collect/` and `/join/` (viewer, `WEB_APP_ID`) and `/setup/`, `/once/` and `/request/` (site,
   `NEXT_PUBLIC_IOS_APP_ID`) in the app through `associated-domains`
   (`project.yml`, `AppModel.isWebLink`); the team ID stays out of the repository.
+  Both apps take one from `onOpenURL` and from `onContinueUserActivity`: iOS can
+  hand over a web link as a plain web activity, which the first never hears of.
   Their preview in Messages is one fixed image and title, and never names a
   person, a message or a type of data.
 - **An invitation is a user and a token of its own, and never the owner's.**
