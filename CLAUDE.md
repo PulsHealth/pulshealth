@@ -437,7 +437,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   Their preview in Messages is one fixed image and title, and never names a
   person, a message or a type of data.
 - **An invitation is a user and a token of its own, and never the owner's.**
-  Settings → Request data, also reached from Share with someone (`RequestDataView.swift`, `server/ingest/invitations.go`,
+  Settings → Request data, also reached from Share with someone and, filled in, from Export's Send a Request (`RequestDataView.swift`, `server/ingest/invitations.go`,
   `041_invitations.sql`) puts what `POST /v1/invitations` answers into an ordinary
   setup link, or a one-time link. `PULS_TOKEN` can write as anyone, so the phone's own token never
   goes into a link. `mayInvite` decides both who is told of the feature and who

@@ -15,6 +15,7 @@ struct ExportView: View {
     @State private var sharing = false
     @State private var confirmNewExport = false
     @State private var confirmClearSelection = false
+    @State private var requestsData = false
 
     var body: some View {
         List {
@@ -39,6 +40,7 @@ struct ExportView: View {
                 }
             }
         }
+        .navigationDestination(isPresented: $requestsData) { RequestDataView { requestsData = false } }
         .alert("Clear export selection?", isPresented: $confirmClearSelection) {
             Button("Clear Selection", role: .destructive) { model.export.clearSelection() }
             Button("Cancel", role: .cancel) {}
@@ -202,6 +204,21 @@ struct ExportView: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .disabled(selection.isEmpty || model.exportBlockedByBackfill || layoutIssue != nil)
+            // The same choices, from someone else's iPhone. Nothing is read
+            // here, so what holds an export back does not hold this back.
+            Button {
+                model.sharing.requestDraft.fill(from: model.export.draft)
+                requestsData = true
+            } label: {
+                Text("Send a Request", comment: "Button under Create Export: ask someone else for this data").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderless)
+            .controlSize(.large)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            .listRowSeparator(.hidden)
+            .disabled(selection.isEmpty)
+            .accessibilityIdentifier("export.request")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
