@@ -200,6 +200,52 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(both.detail(for: "HKQuantityTypeIdentifierHeartRate"), "Every reading, and the highest of each hour")
         XCTAssertTrue(both.selection().aggregates.contains { $0.seriesIdentity == highest.seriesIdentity })
     }
+    func testARequestStartsWithWhatTheExportHas() throws {
+        let calendar = Calendar.current
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 6, day: 20, hour: 15)))
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day)))
+        }
+        var export = ExportDraft(now: now)
+        let steps = try XCTUnwrap(AggregateConfig.dailyDefault(for: "HKQuantityTypeIdentifierStepCount"))
+        var twoDays = steps
+        twoDays.intervalValue = 2
+        export.types = ["HKQuantityTypeIdentifierHeartRate", HealthTypeCatalog.workoutIdentifier]
+        export.aggregates = [steps, twoDays]
+        export.includeWorkoutRoutes = true
+        export.includeWorkoutEnhancedData = true
+        export.format = .json
+        export.csvOptions.readableTypeNames = true
+
+        var draft = RequestDraft()
+        draft.name = "Sam"
+        draft.destination = .pulsHealth
+        draft.fill(from: export, now: now)
+        XCTAssertTrue(draft.isOnce)
+        XCTAssertEqual(draft.destination, .file)
+        XCTAssertEqual(draft.name, "Sam")
+        XCTAssertEqual(draft.raw, export.types)
+        XCTAssertEqual(draft.aggregates, [steps], "a request can't name two days")
+        XCTAssertTrue(draft.includesEnhancedWorkouts)
+        XCTAssertFalse(draft.includesRoutes, "nobody is asked for routes by accident")
+        XCTAssertEqual(draft.format, .json)
+        XCTAssertEqual(draft.csvOptions, export.csvOptions)
+        XCTAssertEqual(draft.firstDay, export.dates(now: now).start)
+        XCTAssertEqual(draft.lastDay, try day(6, 20))
+
+        export.range = .allTime
+        draft.destination = .email
+        draft.fill(from: export, now: now)
+        XCTAssertEqual(DataRequest.day(draft.firstDay), "2000-01-01")
+        XCTAssertEqual(draft.destination, .email, "a file already")
+
+        export.customRange = true
+        export.customStart = try day(3, 1)
+        export.customEnd = try day(4, 1)
+        draft.fill(from: export, now: now)
+        XCTAssertEqual(draft.firstDay, try day(3, 1))
+        XCTAssertEqual(draft.lastDay, try day(3, 31), "the last day is included")
+    }
     func testAFileRequestCanNameAnEmailAndEveryFileOption() throws {
         var draft = RequestDraft()
         draft.isOnce = true

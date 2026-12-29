@@ -5,7 +5,8 @@ This page documents requests for a file. For hosted
 contributions and ongoing sharing, see [data requests](collection-requests.md). For your own files, use [Export](export.md#on-device-export-no-server).
 For ongoing database sync, use [server setup](setup.md).
 
-Create file requests in **Settings → Request data**: choose **One time**, the
+Create file requests in **Settings → Request data**, or with **Send a Request** on the
+Export tab, which starts with the data, dates and format chosen there: choose **One time**, the
 data, the first and last day, and where the file goes. No server is needed:
 
 - **They choose**, where it starts: the iOS share sheet, for AirDrop, Messages,
