@@ -212,7 +212,7 @@ struct ExportView: View {
                 if model.exportBlockedByBackfill { Text("You can export once your history has been sent.") }
             }
         }
-        .listSectionSpacing(8)
+        .listSectionSpacing(16)
     }
 
     /// The segmented picker's choices: the presets, then Custom.
