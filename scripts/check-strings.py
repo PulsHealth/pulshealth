@@ -53,12 +53,16 @@ PLURALS = {
 # and up. Foundation falls back to "other" there.
 DEFAULT_PLURALS = {"one", "other"}
 
+PARAMETER = re.compile(r"\$\{\w+\}")
 PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?(#@\w+@|arg|[-+ 0#]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@diouxXfFeEgGcCsSaA]|%)")
 
 
 def placeholders(text):
-    """{position: type} of a format string; `%arg` stands for the plural's own number."""
-    found, following = {}, 0
+    """{position: type} of a format string; `%arg` stands for the plural's own number.
+
+    `${name}` is a parameter in the summary of a Shortcuts action.
+    """
+    found, following = {name: "parameter" for name in PARAMETER.findall(text)}, 0
     for match in PLACEHOLDER.finditer(text):
         position, kind = match.groups()
         if kind == "%":
