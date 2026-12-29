@@ -18,14 +18,6 @@ struct RootView: View {
         }
     }
     @State private var selection: Tab = Tab.initial
-    /// Debug builds open the page `-PulsInitialType <identifier>` names.
-    @State private var exploredType: ExploreRoute? = {
-        #if DEBUG
-        return UserDefaults.standard.string(forKey: "PulsInitialType").map(ExploreRoute.type)
-        #else
-        return nil
-        #endif
-    }()
     @State private var typeActions = TypeActions()
     @State private var connectionsNavigationID = UUID()
     /// The height of the bar with unapplied changes, zero while there is none.
@@ -227,14 +219,15 @@ struct RootView: View {
         selection = .sync
     }
     private var tabContent: some View {
-            TabView(selection: $selection) {
+        @Bindable var model = model
+        return TabView(selection: $selection) {
                 NavigationSplitView {
-                    ExploreView(selection: $exploredType)
-                        .reviewRequestOpportunity(.explore, blocked: exploredType != nil)
+                    ExploreView(selection: $model.exploredType)
+                        .reviewRequestOpportunity(.explore, blocked: model.exploredType != nil)
                         .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 400)
                 } detail: {
                     NavigationStack {
-                        if case .type(let id) = exploredType {
+                        if case .type(let id) = model.exploredType {
                             TypePageView(identifier: id)
                         } else {
                             ContentUnavailableView(
@@ -244,7 +237,7 @@ struct RootView: View {
                     }
                     // A different type starts at its own detail root; resizing
                     // keeps this identity and any pushed analysis unchanged.
-                    .id(exploredType)
+                    .id(model.exploredType)
                 }
                 .navigationSplitViewStyle(.balanced)
                     .safeAreaInset(edge: .bottom) { TypeActionNoticeView() }
