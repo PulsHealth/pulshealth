@@ -1,6 +1,6 @@
 # Watch Workout Pro Privacy Policy
 
-**Updated December 4, 2026**
+**Updated December 29, 2026**
 
 This policy describes Watch Workout Pro, its workout-sharing service, and its optional AI connector, operated by Sean Wade. Watch Workout Pro is a separate product, **Powered by Puls**. The relationship does not give it access to a PulsHealth account or health database, or share your permissions between the products.
 
@@ -20,9 +20,9 @@ Invited members can view or edit collection workouts according to the permission
 
 ## Optional AI connector
 
-The ChatGPT and Claude connector currently requires private enrollment and setup.
+You can connect ChatGPT or Claude from Settings in the app. Connecting is optional, and no separate account is needed.
 
-If you connect an assistant, the connector server stores a connector account identifier, workouts submitted through the connector, scheduled dates, queued commands, and delivery receipts. Connection secrets are stored in the iPhone Keychain; server credentials are stored as digests. The server operator can access stored workout data. Your selected AI provider processes the requests you give it under its own privacy policy. Local-only workouts are not automatically uploaded to the connector.
+If you connect an assistant, the connector server stores a connector account identifier, workouts submitted through the connector, scheduled dates, queued commands, and delivery receipts. Connection secrets are stored in the iPhone Keychain; server credentials are stored as digests. The server operator can access stored workout data. Your selected AI provider processes the requests you give it under its own privacy policy. Local-only workouts are not automatically uploaded to the connector. We keep connector data until you disconnect. Expired sign-in tokens and codes are deleted automatically.
 
 Use **Disconnect all assistants** in connection settings to revoke connector access and delete its server account data. This requires a working server connection and keeps workouts already saved on your iPhone. Server database backups are retained for up to 30 days, so deleted connector data may remain in backups during that period.
 
@@ -46,4 +46,4 @@ These support and privacy pages are hosted on the public PulsHealth website. Tha
 
 You can edit, export, and delete local workouts, manage iCloud collection invitations, revoke Apple scheduling access in system settings, and disconnect assistants. For privacy questions or shared-link removal, email [support@pulshealth.com](mailto:support@pulshealth.com?subject=Watch%20Workout%20Pro%20privacy) with “Watch Workout Pro” in the subject. Include only the information needed to identify your request; do not send connection keys or private health records.
 
-[Watch Workout Pro support](/watch-workout-pro/support/)
+[Watch Workout Pro support](/watch-workout-pro/support/) · [Terms](/watch-workout-pro/terms/)
