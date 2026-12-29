@@ -178,37 +178,40 @@ struct ExportView: View {
     private var exportButtonSection: some View {
         let selection = model.exportSelection
         return Section {
-            Button {
-                model.startExport()
-            } label: {
-                Text("Create Export").frame(maxWidth: .infinity)
+            // One row for both: a row of its own is taller than a button needs,
+            // and the second would end behind the tab bar.
+            VStack(spacing: 0) {
+                Button {
+                    model.startExport()
+                } label: {
+                    Text("Create Export").frame(maxWidth: .infinity)
+                }
+                .filledButtonStyle()
+                .controlSize(.large)
+                .disabled(selection.isEmpty || model.exportBlockedByBackfill || layoutIssue != nil)
+                // The same choices, from someone else's iPhone. Nothing is read
+                // here, so what holds an export back does not hold this back.
+                Button {
+                    model.sharing.requestDraft.fill(from: model.export.draft)
+                    requestsData = true
+                } label: {
+                    Text("Send a Request", comment: "Button under Create Export: ask someone else for this data")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+                .disabled(selection.isEmpty)
+                .accessibilityIdentifier("export.request")
             }
-            .filledButtonStyle()
-            .controlSize(.large)
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            .disabled(selection.isEmpty || model.exportBlockedByBackfill || layoutIssue != nil)
-            // The same choices, from someone else's iPhone. Nothing is read
-            // here, so what holds an export back does not hold this back.
-            Button {
-                model.sharing.requestDraft.fill(from: model.export.draft)
-                requestsData = true
-            } label: {
-                Text("Send a Request", comment: "Button under Create Export: ask someone else for this data").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderless)
-            .controlSize(.large)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            .listRowSeparator(.hidden)
-            .disabled(selection.isEmpty)
-            .accessibilityIdentifier("export.request")
+            .listRowInsets(EdgeInsets())
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
                 if model.exportBlockedByBackfill { Text("You can export once your history has been sent.") }
             }
         }
+        .listSectionSpacing(8)
     }
 
     /// The segmented picker's choices: the presets, then Custom.
