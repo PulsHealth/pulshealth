@@ -61,7 +61,9 @@ struct WorkoutPageView: View {
             }
         }
         .navigationTitle(TypeKnowledge.valueName(workout.activity))
-        .navigationBarTitleDisplayMode(.large)
+        // Not wrappingTitle: opened from All Workouts, it starts scrolled away.
+        .navigationBarTitleDisplayMode(
+            WrappingTitle.isLong(TypeKnowledge.valueName(workout.activity), width: UIScreen.main.bounds.width) ? .inline : .large)
         .task(id: scenePhase) { if scenePhase == .active, contents == nil { await read() } }
         .alert("Couldn’t Share the Workout", isPresented: Binding(get: { shareError != nil }, set: { if !$0 { shareError = nil } })) {
             Button("OK") {}
@@ -249,7 +251,7 @@ struct WorkoutPageView: View {
                     LabeledContent { Text(verbatim: source) } label: { Text("Recorded by", comment: "Then the device or app that recorded the workout") }
                 }
             } header: {
-                Text("Also recorded", comment: "Title over more numbers of a workout")
+                if !rest.isEmpty { Text("Also recorded", comment: "Title over more numbers of a workout") }
             }
         }
     }
