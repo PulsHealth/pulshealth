@@ -11,12 +11,24 @@ struct WrappingTitle: ViewModifier {
     @State private var width: CGFloat = 0
 
     /// Whether iOS would cut the title off, with its margin of 16 points on
-    /// both sides, at the text size the person chose.
+    /// both sides, at the text size the person chose. iOS first moves the
+    /// letters a little closer together, and a title that then fits is left alone.
     static func isLong(_ title: String, width: CGFloat) -> Bool {
-        guard width > 0 else { return false }
+        guard width > 32 else { return false }
         let size = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
-        let font = UIFont.systemFont(ofSize: size, weight: .bold)
-        return (title as NSString).size(withAttributes: [.font: font]).width > width - 32
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byTruncatingTail
+        style.allowsDefaultTighteningForTruncation = true
+        let text = NSTextStorage(string: title, attributes: [.font: UIFont.systemFont(ofSize: size, weight: .bold), .paragraphStyle: style])
+        let line = NSTextContainer(size: CGSize(width: width - 32, height: .greatestFiniteMagnitude))
+        line.lineFragmentPadding = 0
+        line.maximumNumberOfLines = 1
+        line.lineBreakMode = .byTruncatingTail
+        let layout = NSLayoutManager()
+        layout.addTextContainer(line)
+        text.addLayoutManager(layout)
+        layout.ensureLayout(for: line)
+        return layout.numberOfGlyphs > 0 && layout.truncatedGlyphRange(inLineFragmentForGlyphAt: 0).location != NSNotFound
     }
 
     /// A percent sign at the end stays on the line of the word before it. Only

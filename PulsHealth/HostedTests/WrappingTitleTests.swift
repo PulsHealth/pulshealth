@@ -14,6 +14,19 @@ final class WrappingTitleTests: XCTestCase {
         XCTAssertFalse(WrappingTitle.isLong("Heart Rate", width: regular))
     }
 
+    /// iOS squeezes these onto one line, as its own titles show on both iPhones.
+    func testATitleThatFitsWhenSqueezedStaysOnOneLine() {
+        for title in ["Irregular Rhythm Events", "Chest Tightness or Pain"] {
+            XCTAssertFalse(WrappingTitle.isLong(title, width: regular), title)
+        }
+        for title in ["Pregnancy Test Result", "Running Stride Length", "Toothbrushing Events", "Electrodermal Activity"] {
+            XCTAssertFalse(WrappingTitle.isLong(title, width: narrow), title)
+        }
+        // And these it cut off.
+        XCTAssertTrue(WrappingTitle.isLong("Basal Body Temperature", width: regular))
+        XCTAssertTrue(WrappingTitle.isLong("Blood Alcohol Content", width: narrow))
+    }
+
     func testALongTitleTakesASecondLine() {
         XCTAssertTrue(WrappingTitle.isLong("Walking + Running Distance", width: narrow))
         XCTAssertTrue(WrappingTitle.isLong("Walking + Running Distance", width: regular))
