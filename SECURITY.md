@@ -250,7 +250,9 @@ for judging what is.
   write the selected health data to CSV, JSON or JSONL without a server
   (`PulsHealthSync/Sources/PulsHealthSync/Export/`). The files are staged in
   the app's temporary directory — never backed up — and deleted at the next
-  launch and once the share sheet is done with them; they carry no token, no
+  launch and once the share sheet is done with them (files made by a Shortcuts
+  action: at the next launch or action an hour or more later, because iOS does
+  not say when the shortcut has them); they carry no token, no
   server URL and no name, e-mail or date of birth — of the app's own
   identifiers only the user ID, the install's random device ID and the phone's
   time zone — though the health data itself names the app or device that

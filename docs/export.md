@@ -225,6 +225,12 @@ reports the files were handed over, when you tap New Export, when you
 start another export, and at every launch — so save the files somewhere
 before moving on.
 
+The same export can run from Apple's Shortcuts app, also by itself on a
+schedule: **Export Health Data** has every option of the Export tab, and **Run
+Saved Export** runs one you saved there. The files go to the shortcut's next
+step, such as Save File. The iPhone has to be unlocked, or locked for less than
+ten minutes.
+
 Keep the app open and the phone unlocked while it runs: HealthKit cannot be
 read on a locked phone, and an export that runs into a lock finishes
 **incomplete** and says which types it could not read. Large histories can

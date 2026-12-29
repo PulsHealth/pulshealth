@@ -685,7 +685,8 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   policy relies on: they live under `HealthExporter.stagingRoot` in the
   temporary directory, and are deleted at every launch (`AppModel.init`), when
   another export starts, on New Export, and when the share sheet's
-  completion handler reports `completed` — which is why the screen uses
+  completion handler reports `completed` (those of a shortcut are apart, see
+  "Shortcuts") — which is why the screen uses
   `UIActivityViewController` rather than `ShareLink`, which has no callback.
   A dismissed sheet deletes nothing. Copy is excluded from the sheet: it would
   report success for a file that is then deleted, and it is the one activity
@@ -784,6 +785,32 @@ app is deleted.
   business's server is failing, and nothing for a connection that is paused,
   over, one-time or past the plan's limits.
 - No notification names a data type, and a study is not named.
+
+## Shortcuts
+
+Six App Intents in the app target (`Sources/Shortcuts/`), for Apple's Shortcuts
+app and its automations. No extension: iOS starts the app in the background and
+the actions use the same `AppModel`.
+
+| Action | What it does |
+|---|---|
+| Export Health Data | Raw samples, aggregates or both, with every option of the Export tab. Options show only where they matter (`parameterSummary`) |
+| Run Saved Export | An export saved on the Export tab, as it is there now |
+| Get Workout | The latest workout, or all of a date range, as GPX/TCX or with all its data |
+| Sync Now | One connection or all of them; returns their status |
+| Get Sync Status | Name, status, last sync, up to date, paused, needs attention |
+| Pause | One server or one share. Resuming is only in the app |
+
+- The three about connections (`Shortcuts/Connections/`) are in PulsHealth Share too.
+- HealthKit can be read until ten minutes after the iPhone was locked. The
+  export actions ask for an unlocked iPhone; Sync Now says when it can't read.
+- iOS stops an action after 30 seconds in the background. On iOS 27 the export
+  actions ask for more (`LongRunningIntent`) and iOS shows their progress. Before
+  that, a longer one stops with a reason; Open PulsHealth in the action avoids it.
+- An export that could not read everything fails, unless Allow Incomplete Files
+  is on. Less history, as set in iOS's Settings, is not a failure.
+- Files are in `ShortcutFiles.root` and deleted at the next launch or action an
+  hour or more later.
 
 ## App Store reviews
 

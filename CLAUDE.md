@@ -150,7 +150,10 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   a throw leaves no files, a partial export returns `isComplete == false`.
   `ExportColumnTests` pins shared CSV columns to `docs/export.md`. **App side,
   which the privacy documents promise:** staged files live under
-  `HealthExporter.stagingRoot` (temporary directory). `AppModel.init` clears it
+  `HealthExporter.stagingRoot` (temporary directory). Those of a Shortcuts action
+  are in `ShortcutFiles.root` and go an hour later or more, because iOS never says
+  when the next step has them; while one runs (`ShortcutFiles.running`) nothing
+  may call `removeAllExports()`. `AppModel.init` clears it
   at launch, before any export can run (`removeAllExports()` must never run
   during one), with `ExportZipper`'s `CoordinatedZipFile…` scratch directories
   (`ExportZipTests` fails if iOS renames them); `ExportModel` clears it when
@@ -507,6 +510,15 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   looked up through the module's own `String(localized:)` and a date, number or
   list is written with `shown(…)` or `joinedByAnd`, never `formatted()`.
   `check-strings.py` refuses the plain forms, and a text kept in a `static let`.
+- **A Shortcuts action does what the app could, under the same limits, and never
+  resumes.** `PulsHealth/Sources/Shortcuts/` runs in the app's process, over the
+  same `AppModel`; `Connections/` in it is in both apps. An action checks the plan
+  and a locked iPhone itself and says why it did nothing, never with a screen.
+  Only the person, in the app, ends a pause or removes a server. The IDs of the
+  entities and the raw values of the enums are saved in people's shortcuts: never
+  rename one. Only what `allowedAggregateFunctions` allows is offered or read
+  back. iOS reads the parameter summaries without running them, so they are
+  written out. There are no Siri phrases, on purpose.
 - **Reminders are local notifications set ahead of time, never push.** Every
   sync moves the date (`PulsHealth/Sources/Reminders/`), so one is seen only when
   syncing stopped, even in an app iOS no longer starts. Nothing may be set before

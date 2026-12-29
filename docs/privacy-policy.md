@@ -363,9 +363,10 @@ file you saved or sent somewhere else — those are yours to manage.
 The Export tab writes the data types and series you choose for it, for the
 time range you pick, to files on the phone: CSV, JSON, or JSONL (the same format the app
 uploads), zipped into one file if you ask for that. It works with no database
-configured and makes no network request. It
-runs only when you tap Export; nothing exports on a schedule or in the
-background.
+configured and makes no network request. An export runs when you tap Export,
+or when a shortcut you made runs one of the app's actions in Apple's Shortcuts
+app. If you let a shortcut run by itself, for example every Monday, the export
+runs then too, also in the background. The app never starts one on its own.
 
 - **Where the files are.** In the app's temporary directory, which iOS never
   includes in a device or iCloud backup. They carry iOS file protection
@@ -375,7 +376,10 @@ background.
   it when you tap New Export (Delete Export before version 2.7), when you start
   another export, and every time the app launches — so an export you never
   shared, or one interrupted by a crash, does not outlive the next launch. A
-  cancelled or failed export keeps nothing.
+  cancelled or failed export keeps nothing. Files made for a shortcut go to the
+  next step of that shortcut. iOS does not tell the app when that step has
+  them, so the app deletes its copy the next time it starts, or a shortcut asks
+  it for files, an hour or more after they were made.
 - **What is in them.** The health data you selected, as Apple Health holds it —
   which includes the name of the app or device that recorded each sample (for
   example the name you gave your Apple Watch). CSV can include source/device
@@ -390,7 +394,7 @@ background.
   the database URL, or the name, email address, date of birth or sex from
   Settings → Profile.
 - **Where they go.** Wherever you send them from the share sheet — Files,
-  AirDrop, another app. The app's Copy action is turned off for exports, so the
+  AirDrop, another app — or wherever the next steps of your shortcut put them. The app's Copy action is turned off for exports, so the
   files are not placed on the clipboard. Once a file has left the app it is an
   ordinary, unencrypted file: it is only as private as the place you put it,
   the app can no longer delete it, and the developer receives it only if you choose to send it to the developer.

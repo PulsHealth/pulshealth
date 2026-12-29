@@ -96,13 +96,10 @@ Decided 2026-10-01.
   memory, so a cold background launch rebuilds HTTP from the persisted URL
   and token. Persisting the sink choice and putting the read side behind a
   protocol is worth doing only once a second sink exists.
-- **Scheduled or automatic export.** An export runs only when the user taps
-  Export, in the foreground, with the phone unlocked, and always reads its
-  whole range. An App Intent (which Shortcuts automations could run) would
-  first have to answer three things: HealthKit is unreadable while the phone
-  is locked, which is when automations tend to fire; an intent needs a
-  durable place for the files, which the share sheet decides today and the
-  privacy policy promises the app does not keep; and the staging directory's
-  clear-at-launch rule must not delete an export an intent is writing.
+- **A schedule for exports in the app itself.** Shortcuts automations cover it
+  (`PulsHealth/README.md`, "Shortcuts"). HealthKit can't be read once the phone
+  has been locked for ten minutes, whatever starts the export, so a time when
+  the phone is in use works best. Exporting only what is new since the last
+  time would need state that an export deliberately does not have.
 - **A real-device screenshot set with real data** (OSS-4). Simulator shots
   from the demo fixtures show the same screens without anyone's health data.

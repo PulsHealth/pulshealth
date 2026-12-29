@@ -155,8 +155,9 @@ from the Connections tab, and links to pulshealth.com/#ways in Safari. The Conne
 of an install with no database explains syncing and offers the two choices
 (each opens the Database screen) instead of looking broken. The App Store description says the same.
 
-What such an install does *not* do is anything in the background: exports run
-only when the user taps Export, in the foreground.
+What such an install does *not* do is anything in the background on its own:
+exports run when the user taps Export, or when a shortcut the user made runs one
+of the app's Shortcuts actions.
 
 ### "Why an account, and how is it deleted?"
 
@@ -223,7 +224,9 @@ its page first. The reviewer needs no account and no approval to join.
 
 Into the app's temporary directory (never backed up), then to the iOS share
 sheet. The app deletes its copy when the share sheet reports completion, on
-New Export, when another export starts, and at every launch. The files hold
+New Export, when another export starts, and at every launch. Files made by a
+Shortcuts action go to the shortcut's next step; the app deletes its copy at the
+next launch or action an hour or more later. The files hold
 the selected health data plus a manifest with the user ID, the app's random
 device ID, the time zone and row counts — no token, no database URL, and none of
 the name/e-mail/date-of-birth fields from Settings → Profile. The share sheet's
