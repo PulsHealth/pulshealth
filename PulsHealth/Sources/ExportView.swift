@@ -202,7 +202,7 @@ struct ExportView: View {
             .filledButtonStyle()
             .controlSize(.large)
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
             .disabled(selection.isEmpty || model.exportBlockedByBackfill || layoutIssue != nil)
             // The same choices, from someone else's iPhone. Nothing is read
             // here, so what holds an export back does not hold this back.
@@ -213,9 +213,10 @@ struct ExportView: View {
                 Text("Send a Request", comment: "Button under Create Export: ask someone else for this data").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderless)
-            .controlSize(.large)
+            .frame(minHeight: 44)
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            // Tight, so that it clears the tab bar too.
+            .listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden)
             .disabled(selection.isEmpty)
             .accessibilityIdentifier("export.request")
