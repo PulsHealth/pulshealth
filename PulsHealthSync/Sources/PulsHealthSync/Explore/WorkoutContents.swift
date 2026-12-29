@@ -86,7 +86,8 @@ extension HealthExplorer {
             // As in a sync, under the types' own names.
             let effort = await enricher.effortScores(for: workout)
             if !effort.isEmpty {
-                sample.workout?.statistics = (sample.workout?.statistics ?? [:]).merging(effort) { own, _ in own }
+                let statistics = sample.workout?.statistics ?? [:]
+                sample.workout?.statistics = statistics.merging(effort) { own, _ in own }
             }
         }
         return WorkoutContents(
