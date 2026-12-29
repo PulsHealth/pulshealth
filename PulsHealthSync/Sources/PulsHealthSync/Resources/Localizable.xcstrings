@@ -8924,103 +8924,103 @@
         }
       }
     },
-    "Apple Health returned no data for the selected types in this time range. Try a longer range — or, if you expected data, Health access may be off for these types: iOS doesn't tell apps which. Check Settings → Privacy & Security → Health → PulsHealth." : {
+    "Apple Health has no data for these types in this time. Try a longer time, or check Settings → Privacy & Security → Health → PulsHealth." : {
       "comment" : "The path leads through the iPhone’s Settings app.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يُرجع تطبيق صحتي أي بيانات للأنواع المحددة في هذا النطاق الزمني. جرّب نطاقًا أطول، أو إذا كنت تتوقع وجود بيانات، فقد يكون الوصول إلى بيانات صحتي متوقفًا لهذه الأنواع: لا يوضّح iOS للتطبيقات أيّ الحالتين تنطبق. تحقق من الإعدادات ← الخصوصية والأمن ← صحتي ← PulsHealth."
+            "value" : "لا توجد في تطبيق صحتي بيانات لهذه الأنواع في هذا النطاق الزمني. جرّب نطاقًا أطول، أو تحقق من الإعدادات ← الخصوصية والأمن ← صحتي ← PulsHealth."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health hat für die ausgewählten Datenarten in diesem Zeitraum keine Daten geliefert. Versuche es mit einem längeren Zeitraum. Falls du Daten erwartet hast, ist der Zugriff auf Health für diese Datenarten möglicherweise aus: iOS teilt Apps nicht mit, was zutrifft. Prüfe Einstellungen → Datenschutz & Sicherheit → Health → PulsHealth."
+            "value" : "Apple Health hat für diese Datenarten in diesem Zeitraum keine Daten. Wähle einen längeren Zeitraum oder prüfe Einstellungen → Datenschutz & Sicherheit → Health → PulsHealth."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La app Salud no devolvió datos de los tipos seleccionados en este periodo. Prueba con un periodo más largo o, si esperabas datos, puede que el acceso a Salud esté desactivado para estos tipos: iOS no indica a las apps cuáles. Revisa Ajustes → Privacidad y seguridad → Salud → PulsHealth."
+            "value" : "La app Salud no tiene datos de estos tipos en este periodo. Prueba con un periodo más largo o revisa Ajustes → Privacidad y seguridad → Salud → PulsHealth."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Santé n’a renvoyé aucune donnée pour les types sélectionnés sur cette période. Essayez une période plus longue. Si vous attendiez des données, l’accès à Santé est peut-être désactivé pour ces types : iOS n’indique pas aux apps lesquels. Vérifiez Réglages → Confidentialité et sécurité → Santé → PulsHealth."
+            "value" : "Apple Santé n’a aucune donnée pour ces types sur cette période. Essayez une période plus longue ou vérifiez Réglages → Confidentialité et sécurité → Santé → PulsHealth."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "״בריאות״ של Apple לא החזיר נתונים עבור הסוגים שנבחרו בטווח הזמן הזה. אפשר לנסות טווח ארוך יותר. אם ציפית לנתונים, ייתכן שהגישה לסוגים האלה ב״בריאות״ כבויה: iOS לא מגלה לאפליקציות לאילו. יש לבדוק ב״הגדרות״ ‏←‏ ״פרטיות ואבטחה״ ‏←‏ ״בריאות״ ‏←‏ PulsHealth."
+            "value" : "ב״בריאות״ של Apple אין נתונים מהסוגים האלה בטווח הזמן הזה. אפשר לנסות טווח ארוך יותר, או לבדוק ב״הגדרות״ ‏←‏ ״פרטיות ואבטחה״ ‏←‏ ״בריאות״ ‏←‏ PulsHealth."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Salute non ha restituito dati per i tipi selezionati in questo periodo. Prova un periodo più lungo. Se invece ti aspettavi dei dati, l’accesso a Salute potrebbe essere disattivato per questi tipi: iOS non dice alle app quale dei due sia il motivo. Controlla in Impostazioni → Privacy e sicurezza → Salute → PulsHealth."
+            "value" : "Apple Salute non ha dati per questi tipi in questo periodo. Prova un periodo più lungo o controlla in Impostazioni → Privacy e sicurezza → Salute → PulsHealth."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択した種類について、この期間のデータはAppleヘルスケアから返されませんでした。もっと長い期間でお試しください。データがあるはずの場合は、これらの種類へのアクセスがオフになっている可能性があります。どちらなのか、iOSはアプリに知らせません。「設定」→「プライバシーとセキュリティ」→「ヘルスケア」→「PulsHealth」を確認してください。"
+            "value" : "この期間には、これらの種類のデータがAppleヘルスケアにありません。もっと長い期間でお試しになるか、「設定」→「プライバシーとセキュリティ」→「ヘルスケア」→「PulsHealth」を確認してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 건강에서 이 기간에 선택한 유형의 데이터를 반환하지 않았습니다. 기간을 더 길게 설정해 보세요. 데이터가 있어야 한다면 이 유형에 대한 건강 데이터 접근 권한이 꺼져 있을 수 있습니다. iOS는 어느 쪽인지 앱에 알려 주지 않습니다. 설정 → 개인정보 보호 및 보안 → 건강 → PulsHealth를 확인하세요."
+            "value" : "이 기간에는 Apple 건강에 이 유형의 데이터가 없습니다. 기간을 더 길게 설정하거나 설정 → 개인정보 보호 및 보안 → 건강 → PulsHealth를 확인하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Gezondheid gaf geen gegevens terug voor de geselecteerde types in deze periode. Probeer een langere periode. Had je wel gegevens verwacht, dan staat de toegang tot Gezondheid voor deze types misschien uit: iOS vertelt apps niet of dat zo is. Controleer Instellingen → Privacy en beveiliging → Gezondheid → PulsHealth."
+            "value" : "Apple Gezondheid heeft geen gegevens voor deze types in deze periode. Probeer een langere periode of controleer Instellingen → Privacy en beveiliging → Gezondheid → PulsHealth."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplikacja Zdrowie nie zwróciła danych dla wybranych rodzajów w tym okresie. Wypróbuj dłuższy okres, a jeśli dane powinny tam być, dostęp do tych rodzajów w aplikacji Zdrowie może być wyłączony: iOS nie mówi aplikacjom, co jest przyczyną. Sprawdź Ustawienia → Prywatność i ochrona → Zdrowie → PulsHealth."
+            "value" : "Aplikacja Zdrowie nie ma danych tych rodzajów w tym okresie. Wypróbuj dłuższy okres lub sprawdź Ustawienia → Prywatność i ochrona → Zdrowie → PulsHealth."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O app Saúde não retornou dados para os tipos selecionados neste período. Tente um período maior ou, se você esperava dados, o acesso ao app Saúde pode estar desativado para estes tipos: o iOS não informa aos apps qual é o caso. Verifique Ajustes → Privacidade e Segurança → Saúde → PulsHealth."
+            "value" : "O app Saúde não tem dados destes tipos neste período. Tente um período maior ou verifique Ajustes → Privacidade e Segurança → Saúde → PulsHealth."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Здоровье не вернуло данных выбранных типов за этот период. Выберите более длинный период. Если же данные должны быть, возможно, доступ к этим типам выключен: iOS не сообщает приложениям, что из этого верно. Проверьте Настройки → Конфиденциальность и безопасность → Здоровье → PulsHealth."
+            "value" : "В Apple Здоровье нет данных этих типов за этот период. Выберите более длинный период или проверьте Настройки → Конфиденциальность и безопасность → Здоровье → PulsHealth."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Sağlık, seçilen türler için bu zaman aralığında veri döndürmedi. Daha uzun bir aralık deneyin. Veri olmasını bekliyorsanız bu türler için Sağlık erişimi kapalı olabilir: iOS, uygulamalara hangisi olduğunu söylemez. Ayarlar → Gizlilik ve Güvenlik → Sağlık → PulsHealth bölümünü kontrol edin."
+            "value" : "Apple Sağlık’ta bu türler için bu zaman aralığında veri yok. Daha uzun bir aralık deneyin veya Ayarlar → Gizlilik ve Güvenlik → Sağlık → PulsHealth bölümünü kontrol edin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Здоровʼя не повернуло даних вибраних типів за цей період. Спробуйте довший період. Якщо дані мали бути, можливо, доступ до Здоровʼя для цих типів вимкнено: iOS не повідомляє програмам, що саме. Перевірте Параметри → Приватність і безпека → Здоровʼя → PulsHealth."
+            "value" : "В Apple Здоровʼя немає даних цих типів за цей період. Спробуйте довший період або перевірте Параметри → Приватність і безпека → Здоровʼя → PulsHealth."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康未返回所选类型在此时间范围内的任何数据。请尝试更长的时间范围；如果你认为应该有数据，则这些类型的健康数据访问权限可能已关闭：iOS 不会告诉 App 是哪些类型。请检查“设置”→“隐私与安全性”→“健康”→“PulsHealth”。"
+            "value" : "Apple 健康在此时间范围内没有这些类型的数据。请尝试更长的时间范围，或检查“设置”→“隐私与安全性”→“健康”→“PulsHealth”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple「健康」未傳回所選類型在此時間範圍內的資料。請嘗試較長的範圍；如果你認為應該有資料，則可能是這些類型的「健康」取用權限已關閉：iOS 不會告訴 App 是哪些類型。請檢查「設定」→「隱私權與安全性」→「健康」→「PulsHealth」。"
+            "value" : "Apple「健康」在此時間範圍內沒有這些類型的資料。請嘗試較長的範圍，或檢查「設定」→「隱私權與安全性」→「健康」→「PulsHealth」。"
           }
         }
       }
@@ -52539,422 +52539,6 @@
         }
       }
     },
-    "This server does not support this app version (it speaks protocol %@; this app speaks %@)." : {
-      "comment" : "Both placeholders are version numbers, such as 2, 3 and 1.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يدعم هذا الخادم إصدار التطبيق هذا (يستخدم الخادم البروتوكول %1$@؛ ويستخدم هذا التطبيق %2$@)."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Server unterstützt diese App-Version nicht (er verwendet Protokoll %1$@, diese App %2$@)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This server does not support this app version (it speaks protocol %1$@; this app speaks %2$@)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor no es compatible con esta versión de la app (usa el protocolo %1$@; esta app usa el %2$@)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce serveur ne prend pas en charge cette version de l’app (il utilise le protocole %1$@ ; cette app utilise le %2$@)."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "השרת הזה אינו תומך בגרסת האפליקציה הזו (השרת משתמש בפרוטוקול %1$@; האפליקציה הזו משתמשת ב-%2$@)."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo server non supporta questa versione dell’app (usa il protocollo %1$@; questa app usa %2$@)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このサーバーは、このアプリのバージョンに対応していません（サーバーのプロトコルは%1$@、アプリは%2$@）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 서버는 이 앱 버전을 지원하지 않습니다(서버의 프로토콜: %1$@, 앱의 프로토콜: %2$@)."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze server ondersteunt deze appversie niet (de server gebruikt protocol %1$@; deze app gebruikt %2$@)."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten serwer nie obsługuje tej wersji aplikacji (serwer używa protokołu %1$@, a ta aplikacja %2$@)."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor não é compatível com esta versão do app (ele usa o protocolo %1$@; este app usa %2$@)."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот сервер не поддерживает эту версию приложения (его протокол: %1$@; протокол приложения: %2$@)."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu sunucu, uygulamanın bu sürümünü desteklemiyor (sunucunun protokolü: %1$@; bu uygulamanın protokolü: %2$@)."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей сервер не підтримує цю версію програми (він використовує протокол %1$@, а програма — %2$@)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此服务器不支持此 App 版本（服务器使用协议 %1$@；此 App 使用协议 %2$@）。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此伺服器不支援這個 App 版本（伺服器使用通訊協定 %1$@；此 App 使用 %2$@）。"
-          }
-        }
-      }
-    },
-    "This server does not support this app version (it speaks protocol none; this app speaks %@)." : {
-      "comment" : "The server named no protocol version. The placeholder is a version number.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يدعم هذا الخادم إصدار التطبيق هذا (لا يستخدم الخادم أي بروتوكول؛ ويستخدم هذا التطبيق %@)."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Server unterstützt diese App-Version nicht (er nennt kein Protokoll, diese App verwendet %@)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor no es compatible con esta versión de la app (no indica ningún protocolo; esta app usa el %@)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce serveur ne prend pas en charge cette version de l’app (il n’indique aucun protocole ; cette app utilise le %@)."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "השרת הזה אינו תומך בגרסת האפליקציה הזו (השרת לא ציין פרוטוקול; האפליקציה הזו משתמשת ב-%@)."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo server non supporta questa versione dell’app (non usa alcun protocollo; questa app usa %@)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このサーバーは、このアプリのバージョンに対応していません（サーバーのプロトコルはなし、アプリは%@）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 서버는 이 앱 버전을 지원하지 않습니다(서버의 프로토콜: 없음, 앱의 프로토콜: %@)."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze server ondersteunt deze appversie niet (de server gebruikt geen protocol; deze app gebruikt %@)."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten serwer nie obsługuje tej wersji aplikacji (serwer nie podaje protokołu, a ta aplikacja używa %@)."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor não é compatível com esta versão do app (ele não informou nenhum protocolo; este app usa %@)."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот сервер не поддерживает эту версию приложения (протокол сервера не указан; протокол приложения: %@)."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu sunucu, uygulamanın bu sürümünü desteklemiyor (sunucunun protokolü: yok; bu uygulamanın protokolü: %@)."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей сервер не підтримує цю версію програми (він не вказує протоколу, а програма використовує %@)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此服务器不支持此 App 版本（服务器未说明协议；此 App 使用协议 %@）。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此伺服器不支援這個 App 版本（伺服器未使用通訊協定；此 App 使用 %@）。"
-          }
-        }
-      }
-    },
-    "This server does not support this app version (server protocol %@, app protocol %@)" : {
-      "comment" : "Both placeholders are version numbers, such as 2, 3 and 1.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يدعم هذا الخادم إصدار التطبيق هذا (بروتوكول الخادم %1$@، بروتوكول التطبيق %2$@)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Server unterstützt diese App-Version nicht (Serverprotokoll %1$@, App-Protokoll %2$@)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This server does not support this app version (server protocol %1$@, app protocol %2$@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor no es compatible con esta versión de la app (protocolo del servidor: %1$@; protocolo de la app: %2$@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce serveur ne prend pas en charge cette version de l’app (protocole du serveur : %1$@, protocole de l’app : %2$@)"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "השרת הזה אינו תומך בגרסת האפליקציה הזו (פרוטוקול השרת %1$@, פרוטוקול האפליקציה %2$@)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo server non supporta questa versione dell’app (protocollo del server %1$@, protocollo dell’app %2$@)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このサーバーは、このアプリのバージョンに対応していません（サーバーのプロトコル: %1$@、アプリのプロトコル: %2$@）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 서버는 이 앱 버전을 지원하지 않음(서버 프로토콜 %1$@, 앱 프로토콜 %2$@)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze server ondersteunt deze appversie niet (serverprotocol %1$@, app-protocol %2$@)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten serwer nie obsługuje tej wersji aplikacji (protokół serwera %1$@, protokół aplikacji %2$@)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor não é compatível com esta versão do app (protocolo do servidor %1$@, protocolo do app %2$@)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот сервер не поддерживает эту версию приложения (протокол сервера: %1$@, протокол приложения: %2$@)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu sunucu, uygulamanın bu sürümünü desteklemiyor (sunucu protokolü %1$@, uygulama protokolü %2$@)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей сервер не підтримує цю версію програми (протокол сервера %1$@, протокол програми %2$@)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此服务器不支持此 App 版本（服务器协议 %1$@，App 协议 %2$@）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此伺服器不支援這個 App 版本（伺服器通訊協定 %1$@，App 通訊協定 %2$@）"
-          }
-        }
-      }
-    },
-    "This server does not support this app version (server protocol none, app protocol %@)" : {
-      "comment" : "The server named no protocol version. The placeholder is a version number.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يدعم هذا الخادم إصدار التطبيق هذا (بروتوكول الخادم: لا يوجد، بروتوكول التطبيق %@)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Server unterstützt diese App-Version nicht (kein Serverprotokoll, App-Protokoll %@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor no es compatible con esta versión de la app (protocolo del servidor: ninguno; protocolo de la app: %@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce serveur ne prend pas en charge cette version de l’app (protocole du serveur : aucun, protocole de l’app : %@)"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "השרת הזה אינו תומך בגרסת האפליקציה הזו (פרוטוקול השרת: אין, פרוטוקול האפליקציה: %@)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo server non supporta questa versione dell’app (protocollo del server: nessuno, protocollo dell’app %@)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このサーバーは、このアプリのバージョンに対応していません（サーバーのプロトコル: なし、アプリのプロトコル: %@）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 서버는 이 앱 버전을 지원하지 않음(서버 프로토콜 없음, 앱 프로토콜 %@)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze server ondersteunt deze appversie niet (serverprotocol geen, app-protocol %@)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten serwer nie obsługuje tej wersji aplikacji (protokół serwera: brak, protokół aplikacji %@)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este servidor não é compatível com esta versão do app (protocolo do servidor: nenhum, protocolo do app %@)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот сервер не поддерживает эту версию приложения (протокол сервера не указан, протокол приложения: %@)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu sunucu, uygulamanın bu sürümünü desteklemiyor (sunucu protokolü yok, uygulama protokolü %@)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей сервер не підтримує цю версію програми (протокол сервера не вказано, протокол програми %@)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此服务器不支持此 App 版本（服务器协议：无，App 协议 %@）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此伺服器不支援這個 App 版本（伺服器通訊協定：無，App 通訊協定 %@）"
-          }
-        }
-      }
-    },
     "This server doesn’t support this version of PulsHealth. Tell whoever sent you the link." : {
       "localizations" : {
         "ar" : {
@@ -53251,6 +52835,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此伺服器使用純 http://，因此連線未加密。請只在你信任的網路上使用。"
+          }
+        }
+      }
+    },
+    "This server’s version doesn’t work with this app." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إصدار هذا الخادم لا يعمل مع هذا التطبيق."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Version dieses Servers funktioniert nicht mit dieser App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión de este servidor no funciona con esta app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version de ce serveur ne fonctionne pas avec cette app."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגרסה של השרת הזה לא עובדת עם האפליקציה הזו."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versione di questo server non funziona con questa app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーのバージョンは、このアプリでは使えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버의 버전은 이 앱에서 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De versie van deze server werkt niet met deze app."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersja tego serwera nie działa z tą aplikacją."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A versão deste servidor não funciona com este app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия этого сервера не работает с этим приложением."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucunun sürümü bu uygulamayla çalışmıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія цього сервера не працює з цією програмою."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器的版本无法与此 App 配合使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器的版本無法與此 App 搭配使用。"
           }
         }
       }

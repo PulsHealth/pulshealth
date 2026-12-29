@@ -90,7 +90,7 @@ enum ReminderPlan {
                 : String(localized: "Open \(AppName.current) to send it.", comment: "Notification: to send your data. %@ is the name of this app")
         } else if source.reason == .refused {
             title = source.name.map { String(localized: "\($0) needs a look", comment: "Title of a notification; %@ is the name of a server") }
-                ?? String(localized: "Your server needs a look", comment: "Title of a notification")
+                ?? String(localized: "Check your server", comment: "Title of a notification")
             body = String(localized: "Some data hasn’t arrived since \(day). Open \(AppName.current) to see why.", comment: "Notification: a date such as “March 3”, then the name of this app")
         } else {
             title = source.name.map { String(localized: "\($0) stopped getting data", comment: "Title of a notification; %@ is the name of a server") }

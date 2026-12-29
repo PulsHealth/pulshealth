@@ -32,7 +32,6 @@ struct SharingDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let enrollmentID: UUID
-    @State private var confirmStop = false
     @State private var confirmFinish = false
     @State private var confirmRemove = false
     var body: some View {
@@ -60,24 +59,18 @@ struct SharingDetailView: View {
                         } else if e.status == "active" {
                             Button("Share from This iPhone Instead") { Task { await model.sharing.change("credential", enrollment: e) } }
                         }
-                        Button("Withdraw", role: .destructive) { confirmStop = true }
                     }.disabled(model.sharing.busy)
-                    .confirmationDialog(e.request.withdrawalQuestion, isPresented: $confirmStop, titleVisibility: .visible) {
-                        Button("Withdraw", role: .destructive) { Task { await model.sharing.change("stop", enrollment: e) } }
-                    } message: { Text(e.request.withdrawalNote) }
                     .confirmationDialog("Finish sharing?", isPresented: $confirmFinish, titleVisibility: .visible) {
                         Button("Finish Sharing") { Task { await model.sharing.change("finish", enrollment: e) } }
                     } message: { Text("Anything not sent yet stays on this iPhone.") }
                 }
                 Section {
                     NavigationLink(e.deletionStatus == "requested" ? "Deletion requested" : e.deletionStatus == "confirmed" ? "Deletion confirmed" : "Request deletion of shared data") { ConnectionDeletionView(enrollment: e) }
-                    if ["stopped", "complete"].contains(e.status), e.deletionStatus != "requested" {
-                        Button("Remove from This iPhone", role: .destructive) { confirmRemove = true }
-                    }
+                    Button("Remove Connection", role: .destructive) { confirmRemove = true }.disabled(model.sharing.busy)
                 }
                 .confirmationDialog("Remove this connection from your iPhone?", isPresented: $confirmRemove, titleVisibility: .visible) {
                     Button("Remove Connection", role: .destructive) { Task { await model.sharing.removeConnection(e); if model.sharing.hiddenConnections.contains(e.id) { dismiss() } } }
-                } message: { Text("Copies that were sent stay where they are.") }
+                } message: { Text(e.removalNote) }
             }
         }.navigationTitle("Connection").navigationBarTitleDisplayMode(.inline)
     }

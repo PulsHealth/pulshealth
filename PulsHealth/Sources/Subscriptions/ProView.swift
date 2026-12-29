@@ -423,7 +423,7 @@ struct ProView: View {
                 .foregroundStyle(Color.accentColor)
             Text(store.complimentaryExpiresAt != nil ? String(localized: "Complimentary Pro", comment: "Pro, given for free") : (store.plan?.status ?? String(localized: "Pro is active")))
             if let end = store.complimentaryExpiresAt {
-                Text("Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required.")
+                Text("Thanks for being an early PulsHealth user. Pro is free for you for 30 days. No subscription needed.")
                 LabeledContent("Access ends", value: end.shown(date: .abbreviated, time: .omitted))
                 Text("Your gift ends automatically and returns to Free. There is no automatic charge.")
                     .font(.footnote).foregroundStyle(.secondary)

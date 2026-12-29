@@ -4,7 +4,7 @@ import PulsHealthSync
 
 @MainActor @Observable
 final class SharingModel {
-    let account = UserAccount()
+    let account: UserAccount
     var enrollments: [CollectionEnrollment] = []
     var invitation: CollectionInvitation?
     /// Set to a new ID to show the Connections tab's own page.
@@ -34,7 +34,8 @@ final class SharingModel {
         var enabled: Bool
         var pendingAction: String?
     }
-    init(directory: URL? = nil) {
+    init(directory: URL? = nil, account: UserAccount = UserAccount()) {
+        self.account = account
         self.directory = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "CollectionSharing", directoryHint: .isDirectory)
         // The unfinished request of a version that kept one.
         try? FileManager.default.removeItem(at: self.directory.appending(path: "creation-draft.json"))
@@ -67,17 +68,44 @@ final class SharingModel {
             hiddenConnections = hidden; problem = nil
         } catch { problem = error.localizedDescription }
     }
+    /// Stops sharing and takes the connection off this iPhone, in one step. The
+    /// phone stops first; a server that can't be told now is told at the next
+    /// `refresh`. A deletion that was asked for stays asked for.
     func removeConnection(_ e: CollectionEnrollment) async {
-        guard ["stopped", "complete"].contains(e.status), e.deletionStatus != "requested" else {
-            problem = String(localized: "Withdraw and resolve pending deletion requests before removing this connection."); return
-        }
+        guard !busy else { return }; busy = true; defer { busy = false }
+        let generation = sessionGeneration
+        let sharesStill = !["stopped", "complete"].contains(e.status)
         do {
             await disable(e.id)
+            if sharesStill {
+                if let index = local.firstIndex(where: { $0.enrollment.id == e.id }) {
+                    local[index].pendingAction = "stop"
+                } else {
+                    // Joined on another iPhone.
+                    guard let owner = account.savedProfile?.userID else { throw CollectionError(String(localized: "Sign in to load sharing.")) }
+                    local.append(Local(enrollment: e, owner: owner, sessionFingerprint: nil, enabled: false, pendingAction: "stop"))
+                }
+            }
+            try persist()
             var hidden = hiddenConnections; hidden.insert(e.id)
             try writeLocal(hidden, name: "hidden-connections.json")
-            try credential(e.id).setToken(nil)
             hiddenConnections = hidden
-        } catch { problem = error.localizedDescription }
+            notices[e.id] = nil; problem = nil
+        } catch { problem = error.localizedDescription; return }
+        try? credential(e.id).setToken(nil)
+        if sharesStill { try? await sendPendingActions(generation: generation) }
+    }
+    /// Tells the server what was only done on this iPhone so far.
+    private func sendPendingActions(generation: Int) async throws {
+        guard let owner = account.savedProfile?.userID else { return }
+        for item in local where item.owner == owner {
+            guard let action = item.pendingAction else { continue }
+            let response: CollectionResponse<CollectionEnrollment> = try await account.collectionCommand(CollectionCommand(action: action, id: item.enrollment.id))
+            try checkSession(generation)
+            if let index = local.firstIndex(where: { $0.enrollment.id == item.enrollment.id }) { local[index].enrollment = response.result; local[index].pendingAction = nil }
+            if let index = enrollments.firstIndex(where: { $0.id == item.enrollment.id }) { enrollments[index] = response.result }
+            try persist()
+        }
     }
     func requestDeletion(_ e: CollectionEnrollment, withdraw: Bool) async {
         guard !busy else { return }; busy = true; defer { busy = false }
@@ -166,12 +194,14 @@ final class SharingModel {
                 }
             }
             for index in local.indices where local[index].owner == owner {
-                if let action = local[index].pendingAction {
-                    let e: CollectionResponse<CollectionEnrollment> = try await account.collectionCommand(CollectionCommand(action: action, id: local[index].enrollment.id))
-                    try checkSession(generation)
-                    local[index].enrollment = e.result; local[index].pendingAction = nil
-                } else if let e = enrollments.first(where: { $0.id == local[index].enrollment.id }) { local[index].enrollment = e }
+                if let e = enrollments.first(where: { $0.id == local[index].enrollment.id }) {
+                    if local[index].pendingAction == nil { local[index].enrollment = e }
+                } else {
+                    // Gone from the server, so there is nothing left to tell it.
+                    local[index].pendingAction = nil
+                }
             }
+            try await sendPendingActions(generation: generation)
             try persist(); problem = nil
         } catch is CollectionServiceUnavailable {
             serviceUnavailable = true
@@ -216,7 +246,7 @@ final class SharingModel {
             try checkSession(generation)
             let response: CollectionResponse<CollectionEnrollment> = try await account.collectionCommand(CollectionCommand(action: "join", id: request.id, invite: invite.code, accepted: true, version: request.version, metrics: metrics, startAt: request.startAt, endAt: request.endAt))
             try checkSession(generation)
-            guard let token = response.token else { throw CollectionError(String(localized: "The server did not return a sharing credential.")) }
+            guard let token = response.token else { throw CollectionError(String(localized: "The server didn’t allow sharing. Try again.")) }
             try credential(response.result.id).setToken(token)
             local.append(Local(enrollment: response.result, owner: owner, sessionFingerprint: try account.collectionSessionFingerprint(), enabled: true))
             try persist()
@@ -344,6 +374,8 @@ final class SharingModel {
     }
     func catchUp() async {
         await start()
+        // What was stopped or removed offline, without waiting for Connections to be opened.
+        if local.contains(where: { $0.pendingAction != nil }), (try? account.collectionSessionFingerprint()) != nil { await refresh() }
         for item in local where item.enabled && item.enrollment.request.mode == "ongoing" { send(item.enrollment.id) }
     }
     func isEnabled(_ id: UUID) -> Bool { local.contains { $0.enrollment.id == id && $0.enabled } }

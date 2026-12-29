@@ -193,7 +193,7 @@ public struct ExportFailureCopy: Sendable, Equatable {
             self.init(
                 title: String(localized: "Nothing to Export", bundle: .module, comment: "Title of a message about an export"),
                 message: String(
-                    localized: "Apple Health returned no data for the selected types in this time range. Try a longer range — or, if you expected data, Health access may be off for these types: iOS doesn't tell apps which. Check Settings → Privacy & Security → Health → PulsHealth.",
+                    localized: "Apple Health has no data for these types in this time. Try a longer time, or check Settings → Privacy & Security → Health → PulsHealth.",
                     bundle: .module, comment: "The path leads through the iPhone’s Settings app."),
                 suggestion: .healthAccess)
         case .failed(let issues):

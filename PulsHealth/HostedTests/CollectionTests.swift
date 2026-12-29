@@ -116,6 +116,49 @@ final class CollectionTests: XCTestCase {
         e.status = "stopped"
         XCTAssertEqual(ConnectionPresentation.sharing(e, running: false, enabled: false, now: now).label, "Withdrawn")
     }
+    /// Removing works offline and counts at once; the server is told later, once.
+    func testRemovingAConnectionStopsItAndTellsTheServerLater() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let request = CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "general", purpose: "Test", contact: "contact@example.org", consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
+        let e = CollectionEnrollment(id: UUID(), request: request, status: "active", metrics: [], start: Date(), end: Date().addingTimeInterval(86_400), generation: 1, consentedAt: Date(), deletionStatus: "requested")
+        CollectionServiceFixture.reset(e)
+        defer { CollectionServiceFixture.reset(nil) }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [CollectionServiceFixture.self]
+        func model() -> SharingModel {
+            SharingModel(directory: folder, account: UserAccount(credentials: InMemoryTokenStore(token: "fixture-account-session"), session: URLSession(configuration: configuration)))
+        }
+        let sharing = model()
+        await sharing.refresh()
+        XCTAssertEqual(sharing.enrollments.map(\.status), ["active"], sharing.problem ?? "")
+
+        CollectionServiceFixture.isOffline = true
+        await sharing.removeConnection(e)
+        XCTAssertTrue(sharing.hiddenConnections.contains(e.id))
+        XCTAssertFalse(sharing.isEnabled(e.id))
+        XCTAssertNil(sharing.problem, "it is gone here, and the rest is tried again")
+        XCTAssertEqual(CollectionServiceFixture.enrollment?.status, "active")
+
+        // The next launch, online again, without opening Connections.
+        CollectionServiceFixture.isOffline = false
+        let next = model()
+        await next.catchUp()
+        XCTAssertEqual(CollectionServiceFixture.enrollment?.status, "stopped")
+        XCTAssertEqual(CollectionServiceFixture.enrollment?.deletionStatus, "requested", "what was asked for stays asked for")
+        XCTAssertTrue(next.hiddenConnections.contains(e.id))
+        await next.catchUp()
+        XCTAssertEqual(CollectionServiceFixture.stops, 1, "told once")
+    }
+    func testRemovingAConnectionSaysWhatHappens() {
+        let request = CollectionRequest(id: UUID(), title: "Fixture", organizer: "Example", kind: "general", purpose: "Test", contact: "contact@example.org", consentText: "Test", mode: "ongoing", historyDays: 30, durationDays: 90, retentionDays: 90, metrics: [], version: 1, status: "open", listing: "private")
+        var e = CollectionEnrollment(id: UUID(), request: request, status: "active", metrics: [], start: Date(), end: Date(), generation: 1, consentedAt: Date())
+        XCTAssertTrue(e.removalNote.hasPrefix("Nothing more is sent."))
+        e.deletionStatus = "requested"
+        XCTAssertEqual(e.removalNote, "Nothing more is sent. Your request to delete what you sent stays open.")
+        e.status = "stopped"; e.deletionStatus = nil
+        XCTAssertEqual(e.removalNote, "Copies that were sent stay where they are.")
+    }
     func testAnOldRequestDraftIsRemoved() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -206,7 +249,7 @@ final class CollectionTests: XCTestCase {
         XCTAssertTrue(request.privacyNotes.contains { $0.contains("for 90 days") })
         XCTAssertTrue(request.withdrawalNote.contains("90 days"))
         request.retentionDays = CollectionRequest.openRetention
-        XCTAssertTrue(request.privacyNotes.contains { $0.hasPrefix("No time is set") && $0.hasSuffix("theirs to keep or delete.") })
+        XCTAssertTrue(request.privacyNotes.contains { $0.hasPrefix("No time is set") && $0.hasSuffix("They decide whether to keep or delete the copies they download.") })
         for text in request.privacyNotes + [request.withdrawalNote] {
             XCTAssertFalse(text.contains("days after"), "a hundred years is how it is stored, not what anyone reads")
         }
@@ -352,4 +395,42 @@ private final class NoEarlyCollectionProtocol: URLProtocol, @unchecked Sendable 
         client?.urlProtocol(self, didFailWithError: URLError(.cancelled))
     }
     override func stopLoading() {}
+}
+
+/// The account's profile and its one connection, as the service answers.
+private final class CollectionServiceFixture: URLProtocol, @unchecked Sendable {
+    nonisolated(unsafe) static var enrollment: CollectionEnrollment?
+    nonisolated(unsafe) static var isOffline = false
+    nonisolated(unsafe) static var stops = 0
+    static func reset(_ e: CollectionEnrollment?) { enrollment = e; isOffline = false; stops = 0 }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        guard !Self.isOffline, let url = request.url else {
+            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)); return
+        }
+        var body = Data(#"{"userID":"5ea4d000-0000-4000-8000-0000000000aa","name":null,"email":"person@example.test","dateOfBirth":null,"biologicalSex":null}"#.utf8)
+        if url.lastPathComponent == "collections", let e = Self.enrollment {
+            let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .millisecondsSince1970
+            if sentBody.contains(#""stop""#) { Self.stops += 1; Self.enrollment?.status = "stopped" }
+            if sentBody.contains(#""list""#) {
+                body = (try? encoder.encode(["result": ["enrollments": [e]]])) ?? Data()
+            } else {
+                body = (try? encoder.encode(["result": Self.enrollment])) ?? Data()
+            }
+        }
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+
+    private var sentBody: String {
+        guard let stream = request.httpBodyStream else { return String(decoding: request.httpBody ?? Data(), as: UTF8.self) }
+        stream.open(); defer { stream.close() }
+        var data = Data(), buffer = [UInt8](repeating: 0, count: 4096)
+        while case let count = stream.read(&buffer, maxLength: buffer.count), count > 0 { data.append(contentsOf: buffer[..<count]) }
+        return String(decoding: data, as: UTF8.self)
+    }
 }

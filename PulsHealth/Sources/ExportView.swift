@@ -440,7 +440,7 @@ struct ExportView: View {
         if !left.isEmpty {
             CardSection(
                 String(localized: "Not in a CSV export", comment: "Card title: what the CSV files leave out"),
-                subtitle: String(localized: "These have no spreadsheet shape, so CSV leaves them out. Export as JSON or JSONL to include them.")
+                subtitle: String(localized: "These don’t fit in a table, so CSV leaves them out. Choose JSON or JSONL to include them.")
             ) {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(left, id: \.self) { dataset in
@@ -460,7 +460,7 @@ struct ExportView: View {
                     }
                 }
             } footer: {
-                Text("Exported, with a caveat. For example a workout whose route could not be read.")
+                Text("Exported, but something is missing, such as a workout’s route.")
             }
         }
 

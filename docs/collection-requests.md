@@ -80,14 +80,16 @@ receiver remains available through one-time file delivery. Only the selected
 personal database receives automatic personal sync; other saved databases are
 shown as Inactive and retain their independent sync progress.
 
-Withdraw stops future contributions. Request deletion records a pending request,
-optionally also withdrawing (selected by default). The organizer's Delete &
+Remove Connection stops future contributions and takes the connection off this
+iPhone, in one step. The phone stops first; a server that can't be reached is told
+at the next launch or visit to Connections. Request deletion records a pending
+request, optionally also stopping (selected by default). The organizer's Delete &
 confirm action on the website stops uploads and deletes server contribution records/receipts
 before recording confirmation. It cannot erase downloaded copies or backups.
 The deletion status and request/completion timestamps remain until account
-deletion. A pending request never appears as confirmed. Completed/withdrawn
-entries appear in history; Remove from This iPhone hides a resolved entry locally,
-without deleting recipient copies. Pending deletion requests cannot be hidden.
+deletion. A pending request never appears as confirmed, and stays pending when the
+connection is removed. Completed and stopped entries appear in history until they
+are removed. Removing never deletes recipient copies.
 
 ## Ongoing request dates
 
