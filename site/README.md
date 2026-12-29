@@ -90,20 +90,22 @@ these canonical URLs. Legacy `/fun100/` URLs redirect to the new pages.
 The footer groups links under PulsHealth, Resources, Developers and More apps,
 with legal links in a separate bottom row. Pricing links to the Free/Pro comparison.
 
-Watch Workout Pro is a separate native iPhone app with its own public landing
-page at `/watch-workout-pro/`, support at `/watch-workout-pro/support/`,
-privacy at `/watch-workout-pro/privacy/`, and terms for its ChatGPT and Claude
-connector at `/watch-workout-pro/terms/`. Support uses `support@pulshealth.com`.
+My Watch Workouts, called Watch Workout Pro before version 1.5, is a separate
+native iPhone app with its own public landing page at `/watch-workout-pro/`,
+support at `/watch-workout-pro/support/`, privacy at
+`/watch-workout-pro/privacy/`, and terms for its ChatGPT and Claude connector at
+`/watch-workout-pro/terms/`. Support uses `support@pulshealth.com`.
 These pages are included in search and the sitemap; the footer links to the
 product. Both `/watchworkoutpro/` and `/workout-to-watch/` (including their
 support/privacy routes) retain noindex redirect stubs with destination canonicals.
 Product policy content lives in `content/watchworkoutpro/`. Marketing screenshots
 are resized from the app's approved dark source captures. The product and support
 pages link to the live App Store listing (`6822902745`), verified against Apple's
-US lookup API and public listing on November 10, 2026. Product copy reflects the
+US lookup API and public listing on December 30, 2026. Product copy reflects the
 36-workout starter library; support covers monthly and Lifetime Pro purchases.
 Download actions use the same official Apple badge component as PulsHealth,
-with the Watch Workout Pro listing and accessible app name.
+with the My Watch Workouts listing and accessible app name. The addresses keep
+`watch-workout-pro` so existing links and search results still work.
 Its how-to guides are `content/watchworkoutpro/guides/<slug>.md`, registered with
 their search titles, the US prices and the app's structured data in
 `src/lib/watch-workout-pro.ts`. `bun scripts/gen-watch-social-card.tsx` redraws

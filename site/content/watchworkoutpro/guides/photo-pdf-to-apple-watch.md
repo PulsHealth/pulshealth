@@ -1,4 +1,4 @@
-A coach's PDF, a page from a book, the whiteboard at the gym or a screenshot of a plan can all become a workout that runs on your Apple Watch. Watch Workout Pro reads the text, turns it into steps, and lets you check everything before you save.
+A coach's PDF, a page from a book, the whiteboard at the gym or a screenshot of a plan can all become a workout that runs on your Apple Watch. My Watch Workouts reads the text, turns it into steps, and lets you check everything before you save.
 
 ## What you need
 
@@ -10,7 +10,7 @@ Reading the photo and creating the workout both happen on your iPhone.
 
 ## Turn a photo or screenshot into a workout
 
-1. In Watch Workout Pro, add a workout and tap **Photo or video**.
+1. In My Watch Workouts, add a workout and tap **Photo or video**.
 2. Tap **Take photo**, or choose a picture you already have.
 3. Read the extracted text and fix any mistakes. Handwriting is the most likely to need it.
 4. Tap **Generate workout**.

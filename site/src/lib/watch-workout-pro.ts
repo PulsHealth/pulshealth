@@ -1,5 +1,5 @@
 export const WATCH_APP_STORE_ID = "6822902745";
-export const WATCH_APP_STORE_URL = `https://apps.apple.com/us/app/watch-workout-pro/id${WATCH_APP_STORE_ID}`;
+export const WATCH_APP_STORE_URL = `https://apps.apple.com/us/app/my-watch-workouts-make-send/id${WATCH_APP_STORE_ID}`;
 
 export interface WatchGuide {
   slug: string;
@@ -31,7 +31,8 @@ export const watchAppJsonLd = {
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   "@id": "https://pulshealth.com/watch-workout-pro/#app",
-  name: "Watch Workout Pro",
+  name: "My Watch Workouts",
+  alternateName: ["My Watch Workouts: Make & Send", "Watch Workout Pro"],
   url: "https://pulshealth.com/watch-workout-pro/",
   installUrl: WATCH_APP_STORE_URL,
   sameAs: [WATCH_APP_STORE_URL, "https://github.com/smwade/watch-workout-pro"],
@@ -51,9 +52,10 @@ export const watchAppJsonLd = {
 };
 
 export const WATCH_FAQ = [
-  { q: "Is Watch Workout Pro free?", a: "It is free to download. The free version includes 5 workouts and 2 scheduled sessions in total, and sending a workout to your watch uses a session. Workouts made with AI count toward the 5. You can keep editing and sharing what you saved." },
+  { q: "Is this the same app as Watch Workout Pro?", a: "Yes. Watch Workout Pro is now called My Watch Workouts. Your saved workouts, schedule and Pro purchase stay with you when the app updates." },
+  { q: "Is My Watch Workouts free?", a: "It is free to download. The free version includes 5 workouts and 2 scheduled sessions in total, and sending a workout to your watch uses a session. Workouts made with AI count toward the 5. You can keep editing and sharing what you saved." },
   { q: "Does it work with Apple’s Workout app?", a: "Yes. You create the workout on iPhone, and Apple’s Workout app runs and records it on your Apple Watch. There is no separate watch app to learn." },
-  { q: "Can’t I make custom workouts in Apple’s Fitness app?", a: "Yes. With watchOS 26 or later, Apple’s Fitness app on iPhone can build custom interval workouts for free. Watch Workout Pro adds ready-made sessions, creation from a photo, PDF or AI, swim send-offs, a calendar, and multiweek programs." },
+  { q: "Can’t I make custom workouts in Apple’s Fitness app?", a: "Yes. With watchOS 26 or later, Apple’s Fitness app on iPhone can build custom interval workouts for free. My Watch Workouts adds ready-made sessions, creation from a photo, PDF or AI, swim send-offs, a calendar, and multiweek programs." },
   { q: "Can I use a workout from ChatGPT or Claude?", a: "Yes. Copy a prompt from the app into your assistant, then paste its reply back. You see a preview before anything is saved." },
   { q: "Which devices do I need?", a: "An iPhone with iOS 18 or later and a compatible paired Apple Watch. Creating workouts with Apple Intelligence needs iOS 26 or later and a supported iPhone." },
   { q: "Does it count reps or log weights?", a: "No. Strength steps can show the exercise, reps and weight as instructions, and you move to the next step on your watch." },

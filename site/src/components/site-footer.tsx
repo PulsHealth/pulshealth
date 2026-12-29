@@ -47,7 +47,7 @@ const columnsOf = (text: LocaleText["footer"], appStoreUrl: string): { heading: 
     heading: text.moreApps,
     links: [
       { title: "Friend Flex", href: "/friend-flex/" },
-      { title: "Watch Workout Pro", href: "/watch-workout-pro/" },
+      { title: "My Watch Workouts", href: "/watch-workout-pro/" },
     ],
   },
 ]

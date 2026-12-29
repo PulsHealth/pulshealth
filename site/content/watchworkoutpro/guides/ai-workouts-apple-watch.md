@@ -1,8 +1,8 @@
-ChatGPT, Claude and other assistants are good at writing workouts. The hard part is getting one out of the chat and onto your watch. Watch Workout Pro gives the assistant a format it can follow, then turns the reply into a workout you can edit and send.
+ChatGPT, Claude and other assistants are good at writing workouts. The hard part is getting one out of the chat and onto your watch. My Watch Workouts gives the assistant a format it can follow, then turns the reply into a workout you can edit and send.
 
 ## Use ChatGPT, Claude or another assistant
 
-1. In Watch Workout Pro, tap **Create with AI**, then **Create with your AI**.
+1. In My Watch Workouts, tap **Create with AI**, then **Create with your AI**.
 2. Choose your activity and units, and describe the session you want.
 3. Tap **Copy prompt for my AI** and paste it into your assistant.
 4. Copy the whole reply. Back in the app, tap **Paste AI reply**. You can also open the reply as a .json file.
