@@ -183,8 +183,7 @@ extension ExploreFixtures {
         }
         var stats: [String: WorkoutStat] = [prefix + "BasalEnergyBurned": WorkoutStat(sum: workout.duration / 60 * 1.3)]
         for curve in curves {
-            // The curves of a workout started later than its sample's are longer.
-            let values = curve.points.filter { $0.t < workout.start.addingTimeInterval(workout.duration) }.map(\.value)
+            let values = curve.points.map(\.value)
             guard !values.isEmpty else { continue }
             let sum = values.reduce(0, +)
             stats[curve.type] = curve.type.contains("Distance")

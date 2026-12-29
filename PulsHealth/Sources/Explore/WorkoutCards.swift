@@ -79,12 +79,13 @@ struct WorkoutHeartRateCard: View {
                     Text("Zone \(index + 1)", comment: "A heart rate zone; the placeholder is its number")
                         .foregroundStyle(color.forNumbers)
                     GeometryReader { space in
-                        Capsule().fill(color)
+                        Capsule().fill(zone.duration > 0 ? color : Color(.systemFill))
                             .frame(width: max(8, space.size.width * zone.duration / longest), height: 8)
                             .frame(maxHeight: .infinity)
                     }
                     .accessibilityHidden(true)
                     Text(WorkoutClock.text(zone.duration)).gridColumnAlignment(.trailing)
+                        .foregroundStyle(zone.duration > 0 ? .primary : .secondary)
                     Text(Self.range(zone)).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
                 }
                 .accessibilityElement(children: .combine)
@@ -114,7 +115,7 @@ struct WorkoutRecoveryCard: View {
         let spans = contents.recovery.spans(36, from: end, to: end.addingTimeInterval(WorkoutContents.recoveryTime))
         if spans.count > 2 {
             WorkoutCard(title: String(localized: "Heart rate after the workout")) {
-                HeartRateBars(spans: spans, start: end, end: end.addingTimeInterval(WorkoutContents.recoveryTime))
+                HeartRateBars(spans: spans, start: end, end: end.addingTimeInterval(WorkoutContents.recoveryTime), width: 5)
                     .accessibilityHidden(true)
                 StatRow {
                     ForEach(0..<3, id: \.self) { minute in
@@ -144,15 +145,16 @@ private struct HeartRateBars: View {
     let spans: [ReadingSpan]
     let start: Date
     let end: Date
+    var width: CGFloat = 3
 
     var body: some View {
         // A single reading is a dot, not nothing.
-        let least = max((spans.map(\.high).max() ?? 0) - (spans.map(\.low).min() ?? 0), 10) / 40
+        let least = max((spans.map(\.high).max() ?? 0) - (spans.map(\.low).min() ?? 0), 10) / 30
         Chart(spans, id: \.t) { span in
             BarMark(
                 x: .value("Time", span.t.timeIntervalSince(start) / 60),
                 yStart: .value("Heart rate", span.low - least), yEnd: .value("Heart rate", span.high + least),
-                width: .fixed(3))
+                width: .fixed(width))
             .foregroundStyle(HealthTypeDescriptor.Group.heart.color)
             .clipShape(Capsule())
         }
@@ -173,6 +175,8 @@ struct WorkoutCurveCard: View {
         let points: [(minute: Double, value: Double)]
         let label: (Double) -> String
         var fills = false
+        /// Where the axis has its marks, when round values would be odd ones here.
+        var marks: ((_ low: Double, _ high: Double) -> [Double])?
         var id: String { title }
     }
 
@@ -181,8 +185,9 @@ struct WorkoutCurveCard: View {
 
     var body: some View {
         let values = curve.points.map(\.value).sorted()
-        // One stop at a crossing must not flatten the rest of the line.
-        let low = values[values.count / 50], high = values[values.count - 1 - values.count / 100]
+        // A few stops at crossings must not flatten the rest of the line.
+        let low = curve.marks == nil ? values[values.count / 50] : max(values[values.count / 20], values[values.count / 2] * 0.7)
+        let high = values[values.count - 1 - values.count / 100]
         let margin = max((high - low) * 0.1, 0.01)
         let floor = low - margin, ceiling = high + margin
         WorkoutCard {
@@ -206,9 +211,10 @@ struct WorkoutCurveCard: View {
             .chartXScale(domain: 0...minutes)
             .chartYScale(domain: floor...ceiling)
             .chartYAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { value in
-                    AxisGridLine()
-                    AxisValueLabel { if let number = value.as(Double.self) { Text(curve.label(number)) } }
+                if let marks = curve.marks {
+                    AxisMarks(values: marks(floor, ceiling)) { axisMark($0) }
+                } else {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { axisMark($0) }
                 }
             }
             .minutesAxis()
@@ -216,12 +222,17 @@ struct WorkoutCurveCard: View {
             .accessibilityLabel(curve.title)
         }
     }
+
+    @AxisMarkBuilder private func axisMark(_ value: AxisValue) -> some AxisMark {
+        AxisGridLine()
+        AxisValueLabel { if let number = value.as(Double.self) { Text(curve.label(number)) } }
+    }
 }
 
 private extension View {
     func minutesAxis() -> some View {
         chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { value in
+            AxisMarks(preset: .aligned, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine()
                 AxisValueLabel { if let minutes = value.as(Double.self) { Text(ShortTime.minutes(formatValue(minutes))) } }
             }
@@ -242,9 +253,7 @@ struct WorkoutSplitsCard: View {
 
     var body: some View {
         let speeds = splits.map { $0.duration > 0 ? $0.meters / $0.duration : 0 }
-        let fastest = speeds.max() ?? 1, slowest = speeds.min() ?? 0
-        // From a third to the full width, so that small differences show.
-        let spread = max(fastest - slowest, fastest * 0.05)
+        let fastest = max(speeds.max() ?? 0, 0.01)
         WorkoutCard(title: String(localized: "Splits", comment: "Title over the time of each kilometer or mile")) {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 9) {
                 GridRow {
@@ -262,7 +271,7 @@ struct WorkoutSplitsCard: View {
                         Text(rate(speeds[index])).foregroundStyle(HealthTypeDescriptor.Group.workouts.color.forNumbers)
                         GeometryReader { space in
                             Capsule().fill(HealthTypeDescriptor.Group.workouts.color.opacity(speeds[index] == fastest ? 1 : 0.45))
-                                .frame(width: space.size.width * (1 + 2 * (speeds[index] - slowest) / spread) / 3, height: 8)
+                                .frame(width: space.size.width * speeds[index] / fastest, height: 8)
                                 .frame(maxHeight: .infinity)
                         }
                         .accessibilityHidden(true)
@@ -277,4 +286,21 @@ struct WorkoutSplitsCard: View {
     }
 
     private var unitMeters: Double { 1 / unit.factor }
+}
+
+enum WorkoutSymbol {
+    /// The figure iOS has for an activity, or one that says no sport.
+    static func name(for activity: String) -> String {
+        let special = [
+            "running": "figure.run", "walking": "figure.walk", "cycling": "figure.outdoor.cycle", "hiking": "figure.hiking",
+            "swimming": "figure.pool.swim", "functional_strength_training": "figure.strengthtraining.functional",
+            "traditional_strength_training": "figure.strengthtraining.traditional", "hiit": "figure.highintensity.intervaltraining",
+            "stairs": "figure.stairs", "stair_climbing": "figure.stair.stepper", "rowing": "figure.rower",
+            "elliptical": "figure.elliptical", "soccer": "figure.outdoor.soccer", "dance": "figure.dance",
+            "paddle_sports": "oar.2.crossed", "surfing_sports": "figure.surfing", "swim_bike_run": "figure.run",
+        ]
+        // The others mostly carry the name itself: "core_training", "yoga", "table_tennis".
+        let own = ["figure." + activity.replacingOccurrences(of: "_", with: "."), "figure." + activity.replacingOccurrences(of: "_", with: "")]
+        return special[activity] ?? own.first { UIImage(systemName: $0) != nil } ?? "figure.mixed.cardio"
+    }
 }

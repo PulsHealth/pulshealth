@@ -82,8 +82,9 @@ struct WorkoutPageView: View {
 
     @ViewBuilder private func header(_ segments: [[RoutePoint]]) -> some View {
         if segments.isEmpty {
-            HStack(spacing: 14) {
-                TypeIcon(.workouts, size: .large)
+            VStack(alignment: .leading, spacing: 12) {
+                TypeIcon(
+                    symbol: WorkoutSymbol.name(for: workout.activity), color: HealthTypeDescriptor.Group.workouts.color, size: .large)
                 titles
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -100,7 +101,7 @@ struct WorkoutPageView: View {
                     LinearGradient(
                         stops: [
                             .init(color: Color(.systemGroupedBackground).opacity(0), location: 0),
-                            .init(color: Color(.systemGroupedBackground).opacity(0.85), location: 0.45),
+                            .init(color: Color(.systemGroupedBackground).opacity(0.94), location: 0.4),
                             .init(color: Color(.systemGroupedBackground), location: 1),
                         ],
                         startPoint: .top, endPoint: .bottom)
@@ -261,12 +262,21 @@ struct WorkoutPageView: View {
     private struct Rate {
         let text: (_ metersPerSecond: Double) -> String
         let unit: String?
+        /// Marks for a chart of speeds; nil where round speeds read well.
+        var marks: ((_ low: Double, _ high: Double) -> [Double])?
     }
 
     private var rate: Rate? {
         if isOnFoot, let length = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierDistanceWalkingRunning")?.displayUnit() {
             return Rate(
-                text: { $0 > 0 ? WorkoutClock.text(1 / length.value($0)) : "–" }, unit: length.label.map { "/\($0)" })
+                text: { $0 > 0 ? WorkoutClock.text(1 / length.value($0)) : "–" }, unit: length.label.map { "/\($0)" },
+                marks: { low, high in
+                    guard low > 0 else { return [] }
+                    // At whole half minutes and the like: 9:00, 9:30, 10:00.
+                    let fast = 1 / length.value(high), slow = 1 / length.value(low)
+                    let step = [10.0, 15, 30, 60, 120, 300].first { (slow - fast) / $0 <= 4 } ?? 600
+                    return stride(from: (fast / step).rounded(.up) * step, through: slow, by: step).map { 1 / $0 / length.factor }
+                })
         }
         if workout.activity == "cycling",
            let speed = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierCyclingSpeed")?.displayUnit() {
@@ -303,14 +313,15 @@ struct WorkoutPageView: View {
         }
         var out: [WorkoutCurveCard.Curve] = []
         func add(_ title: String, _ summary: String?, _ color: Color, _ points: [(minute: Double, value: Double)],
-                 fills: Bool = false, label: @escaping (Double) -> String) {
+                 fills: Bool = false,
+                 marks: ((Double, Double) -> [Double])? = nil, label: @escaping (Double) -> String) {
             guard points.count > 9 else { return }
-            out.append(.init(title: title, summary: summary, color: color, points: points, label: label, fills: fills))
+            out.append(.init(title: title, summary: summary, color: color, points: points, label: label, fills: fills, marks: marks))
         }
         let ownSpeed = isOnFoot ? points("RunningSpeed") : points("CyclingSpeed")
         if let rate {
             add(isOnFoot ? String(localized: "Pace", comment: "Minutes per kilometer or mile") : String(localized: "Speed"),
-                rate.unit, HealthTypeDescriptor.Group.workouts.color, ownSpeed, label: rate.text)
+                rate.unit, HealthTypeDescriptor.Group.workouts.color, ownSpeed, marks: rate.marks, label: rate.text)
         }
         let heights = contents.route.compactMap { point in point.alt.map { SeriesPoint(t: point.t, value: Self.height.value($0)) } }
         add(String(localized: "Elevation"), Self.height.label, .green, Self.thinned(heights, from: contents.sample.start), fills: true) {

@@ -22,8 +22,11 @@ struct WorkoutMap: View {
                     .stroke(HealthTypeDescriptor.Group.workouts.color, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
             if let start = lines.first?.first, let end = lines.last?.last {
-                Annotation("", coordinate: start) { dot(.green) }
-                Annotation("", coordinate: end) { dot(.red) }
+                // Back where it began: the start shows as a ring around the end.
+                let area = Self.area(lines), apart = MKMapPoint(start).distance(to: MKMapPoint(end))
+                let isLoop = apart * MKMapPointsPerMeterAtLatitude(start.latitude) < max(area.width, area.height) * 0.04
+                Annotation("", coordinate: isLoop ? end : start) { dot(.green, size: isLoop ? 24 : 14) }
+                Annotation("", coordinate: end) { dot(.red, size: 14) }
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
@@ -31,8 +34,8 @@ struct WorkoutMap: View {
         .accessibilityLabel("Route of the workout, from a green to a red dot")
     }
 
-    private func dot(_ color: Color) -> some View {
-        Circle().fill(color).stroke(.white, lineWidth: 2.5).frame(width: 14, height: 14)
+    private func dot(_ color: Color, size: CGFloat) -> some View {
+        Circle().fill(color).stroke(.white, lineWidth: 2.5).frame(width: size, height: size)
     }
 
     /// A point a second is more than a phone can show; the files keep them all.
