@@ -37,7 +37,7 @@ struct AggregateTypeView: View {
                 }
             }
         }
-        .navigationTitle(descriptor.localizedName)
+        .wrappingTitle(descriptor.localizedName)
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: $addingCustom) {
             CustomAggregateSheet(descriptor: descriptor, scope: scope)
