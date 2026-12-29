@@ -32865,13 +32865,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسأل %@ عن النسخ التي نزّلوها."
+            "value" : "اسأل %@ عن النسخ التي نزّلها المستلم."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage %@ nach Kopien, die heruntergeladen wurden."
+            "value" : "Frage bei %@ nach den dort heruntergeladenen Kopien."
           }
         },
         "es" : {
@@ -32889,7 +32889,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לגבי עותקים שכבר הורדו, יש לפנות אל %@."
+            "value" : "יש לפנות אל %@ בנוגע לעותקים שהורדו בצד המקבל."
           }
         },
         "it" : {
@@ -32913,7 +32913,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vraag %@ naar kopieën die zijn gedownload."
+            "value" : "Vraag %@ naar de kopieën die daar zijn gedownload."
           }
         },
         "pl" : {
@@ -32925,7 +32925,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fale com %@ sobre as cópias que foram baixadas."
+            "value" : "Pergunte a %@ sobre as cópias baixadas por esse destinatário."
           }
         },
         "ru" : {
@@ -32955,7 +32955,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如需處理對方已下載的副本，請詢問 %@。"
+            "value" : "關於 %@ 已下載的副本，請直接詢問對方。"
           }
         }
       }
@@ -33089,7 +33089,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לגבי עותקים שכבר הורדו, יש לפנות אל מי שיצר את הבקשה הזו."
+            "value" : "יש לשאול את מי שיצר את הבקשה הזו על העותקים שהוריד."
           }
         },
         "it" : {
@@ -33113,19 +33113,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vraag degene die dit verzoek heeft gemaakt naar kopieën die zijn gedownload."
+            "value" : "Vraag de aanvrager naar de kopieën die deze heeft gedownload."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O pobrane kopie zapytaj osobę lub organizację, od której pochodzi ta prośba."
+            "value" : "Zapytaj osobę lub organizację, od której pochodzi ta prośba, o kopie, które pobrała."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fale com quem fez esta solicitação sobre as cópias que foram baixadas."
+            "value" : "Pergunte a quem fez esta solicitação sobre as cópias que essa pessoa ou organização baixou."
           }
         },
         "ru" : {
@@ -33155,7 +33155,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如需處理對方已下載的副本，請詢問提出此請求的個人或機構。"
+            "value" : "關於提出此請求的個人或機構已下載的副本，請直接詢問對方。"
           }
         }
       }
@@ -36314,7 +36314,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い切りを購入しても、既存のサブスクリプションは解約されません。更新を止めるには、Apple Accountでサブスクリプションを管理してください。"
+            "value" : "「買い切り」を購入しても、既存のサブスクリプションは解約されません。更新を止めるには、Apple Accountでサブスクリプションを管理してください。"
           }
         },
         "ko" : {
@@ -36480,7 +36480,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@، الجهة المسؤولة عن بياناتك."
+            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@. وتقع مسؤولية بياناتك على عاتق هذا الشخص."
           }
         },
         "de" : {
@@ -50945,7 +50945,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysłano prośbę o usunięcie"
+            "value" : "Poproszono o usunięcie"
           }
         },
         "pt-BR" : {
@@ -69120,7 +69120,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أوافق على المشاركة"
+            "value" : "أوافق على الانضمام"
           }
         },
         "de" : {
@@ -77056,7 +77056,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dejar de compartir"
+            "value" : "Finalizar participación"
           }
         },
         "fr" : {
@@ -77092,7 +77092,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop met delen"
+            "value" : "Beëindig deelname"
           }
         },
         "pl" : {
@@ -77110,7 +77110,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отключиться"
+            "value" : "Прекратить участие"
           }
         },
         "tr" : {
@@ -77156,7 +77156,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Dejar de compartir con %@?"
+            "value" : "¿Finalizar tu participación con %@?"
           }
         },
         "fr" : {
@@ -77192,7 +77192,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppen met delen met %@?"
+            "value" : "Deelname bij %@ beëindigen?"
           }
         },
         "pl" : {
@@ -77210,7 +77210,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отключиться от «%@»?"
+            "value" : "Прекратить участие? Получатель: %@"
           }
         },
         "tr" : {
@@ -85270,13 +85270,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth 保留你的数据的时间没有设定期限。你可以随时停止，并在 App 中要求删除你已发送的数据。"
+            "value" : "PulsHealth 没有为你的数据设定保留期限。你可以随时停止共享，并在 App 中要求删除你已发送的数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth 保留你的資料的時間沒有設定期限。你可以隨時停止，並在 App 中要求刪除你已傳送的資料。"
+            "value" : "PulsHealth 沒有為你的資料設定保留期限。你可以隨時停止分享，並在 App 中要求刪除你已傳送的資料。"
           }
         }
       }
@@ -88218,13 +88218,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus rien n’est envoyé. Demandez à %@ de supprimer ce qui a déjà été reçu."
+            "value" : "Plus rien n’est envoyé. Demandez à %@ de supprimer les données déjà en sa possession."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שום דבר נוסף לא יישלח. כדי למחוק את מה שכבר התקבל, יש לפנות אל %@."
+            "value" : "שום דבר נוסף לא יישלח. יש לבקש מ-%@ למחוק את הנתונים שכבר ברשות הצד המקבל."
           }
         },
         "it" : {
@@ -88248,7 +88248,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er wordt niets meer verstuurd. Vraag %@ om te verwijderen wat al is ontvangen."
+            "value" : "Er wordt niets meer verstuurd. Vraag %@ om de gegevens die daar al zijn opgeslagen te verwijderen."
           }
         },
         "pl" : {
@@ -88278,7 +88278,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Більше нічого не надсилається. Щоб видалити вже отримані дані, зверніться до отримувача (%@)."
+            "value" : "Більше нічого не надсилається. Попросіть отримувача (%@) видалити дані, які він уже має."
           }
         },
         "zh-Hans" : {
@@ -88753,97 +88753,97 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لن يُرسل أي شيء آخر. يبقى طلبك بحذف ما أرسلته قائمًا."
+            "value" : "لن يُرسل أي شيء آخر. يظل طلبك بحذف ما أرسلته قيد الانتظار."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wird nichts mehr gesendet. Deine Anfrage, das Gesendete zu löschen, bleibt bestehen."
+            "value" : "Es wird nichts mehr gesendet. Deine Anfrage zur Löschung der bereits gesendeten Daten bleibt offen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se envía nada más. Tu solicitud para eliminar lo que enviaste sigue en pie."
+            "value" : "No se envía nada más. Tu solicitud de eliminación de los datos enviados sigue pendiente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus rien n’est envoyé. Votre demande de suppression de ce que vous avez envoyé reste valable."
+            "value" : "Plus rien n’est envoyé. Votre demande de suppression des données déjà envoyées reste en attente."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שום דבר נוסף לא יישלח. הבקשה שלך למחוק את מה ששלחת נשארת בתוקף."
+            "value" : "שום דבר נוסף לא יישלח. הבקשה שלך למחיקת מה ששלחת עדיין ממתינה למענה."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non viene più inviato nulla. La tua richiesta di eliminare ciò che hai inviato resta valida."
+            "value" : "Non viene più inviato nulla. La tua richiesta di eliminazione dei dati inviati resta aperta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これ以上は何も送信されません。送信済みのデータの削除リクエストは有効なままです。"
+            "value" : "これ以上は何も送信されません。送信済みのデータの削除リクエストは引き続き対応待ちです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 이상 아무것도 전송되지 않습니다. 보낸 데이터를 삭제해 달라는 요청은 그대로 유지됩니다."
+            "value" : "더 이상 아무것도 전송되지 않습니다. 보낸 데이터의 삭제 요청은 여전히 처리 대기 중입니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er wordt niets meer verstuurd. Je verzoek om te verwijderen wat je hebt verstuurd, blijft staan."
+            "value" : "Er wordt niets meer verstuurd. Je verzoek om de verstuurde gegevens te verwijderen blijft openstaan."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic więcej nie jest wysyłane. Twoja prośba o usunięcie wysłanych danych pozostaje w mocy."
+            "value" : "Nic więcej nie jest wysyłane. Twoja prośba o usunięcie wysłanych danych pozostaje otwarta."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada mais é enviado. Sua solicitação para apagar o que você enviou continua valendo."
+            "value" : "Nada mais é enviado. Sua solicitação de exclusão dos dados enviados continua pendente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Больше ничего не отправляется. Ваш запрос на удаление отправленных данных остается в силе."
+            "value" : "Больше ничего не отправляется. Ваш запрос на удаление отправленных данных остается открытым."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artık hiçbir şey gönderilmiyor. Gönderdiklerinizin silinmesi için yaptığınız istek geçerli kalır."
+            "value" : "Artık hiçbir şey gönderilmiyor. Gönderdiklerinizin silinmesi için yaptığınız istek hâlâ beklemede."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Більше нічого не надсилається. Ваш запит на видалення надісланого залишається чинним."
+            "value" : "Більше нічого не надсилається. Ваш запит на видалення надісланих даних залишається відкритим."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不会再发送任何内容。你要求删除已发送内容的请求仍然有效。"
+            "value" : "不会再发送任何内容。你已请求删除发送过的数据，该请求仍待处理。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不會再傳送任何資料。你要求刪除已傳送資料的請求仍然有效。"
+            "value" : "不會再傳送任何資料。你已要求刪除傳送過的資料，這項請求仍待處理。"
           }
         }
       }
@@ -91868,7 +91868,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1回限りの購入です。現在と今後のPulsHealthアプリの全機能が含まれます。PulsHealthサーバー、ホスティング、その他のサービスは別です。以前からサブスクリプションを利用している場合は、Apple Accountでそのサブスクリプションを管理し、更新を止めてください。"
+            "value" : "1回限りの購入です。現在と今後のPulsHealthアプリの全機能が含まれます。PulsHealthサーバー、ホスティング、その他のサービスは別です。以前にサブスクリプションに登録したことがある場合は、Apple Accountでそのサブスクリプションを管理し、更新を止めてください。"
           }
         },
         "ko" : {
@@ -119947,7 +119947,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поділитися даними із цією групою?"
+            "value" : "Поділитися своїми даними із цією групою?"
           }
         },
         "zh-Hans" : {
@@ -120005,7 +120005,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この研究のためにデータを共有しますか？"
+            "value" : "この研究のチームとデータを共有しますか？"
           }
         },
         "ko" : {
@@ -130934,7 +130934,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gracias por usar PulsHealth desde el principio. No necesitas suscripción y no hay ningún cobro automático."
+            "value" : "Gracias por ser de los primeros en usar PulsHealth. No necesitas suscripción y no hay ningún cobro automático."
           }
         },
         "fr" : {
@@ -130976,13 +130976,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dziękujemy, że korzystasz z PulsHealth od początku. Subskrypcja nie jest potrzebna i nie ma automatycznej opłaty."
+            "value" : "Dziękujemy, że jesteś wśród pierwszych użytkowników PulsHealth. Subskrypcja nie jest potrzebna i nie ma automatycznej opłaty."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agradecemos por usar o PulsHealth desde o começo. Sem necessidade de assinatura e sem cobrança automática."
+            "value" : "Agradecemos por estar entre os primeiros usuários do PulsHealth. Sem necessidade de assinatura e sem cobrança automática."
           }
         },
         "ru" : {
@@ -131034,7 +131034,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gracias por usar PulsHealth desde el principio. Disfruta de 30 días de Pro de regalo, sin necesidad de suscripción."
+            "value" : "Gracias por ser de los primeros en usar PulsHealth. Disfruta de 30 días de Pro de regalo, sin necesidad de suscripción."
           }
         },
         "fr" : {
@@ -131076,13 +131076,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dziękujemy, że korzystasz z PulsHealth od początku. Oto 30 dni Pro w prezencie – bez subskrypcji."
+            "value" : "Dziękujemy, że jesteś wśród pierwszych użytkowników PulsHealth. Oto 30 dni Pro w prezencie – bez subskrypcji."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agradecemos por usar o PulsHealth desde o começo. Aproveite 30 dias de Pro por nossa conta, sem precisar de assinatura."
+            "value" : "Agradecemos por estar entre os primeiros usuários do PulsHealth. Aproveite 30 dias de Pro por nossa conta, sem precisar de assinatura."
           }
         },
         "ru" : {
@@ -131548,7 +131548,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "העותק נשאר בשרת. כדי למחוק אותו, יש לפנות אל מי ששלח לך את הקישור."
+            "value" : "העותק נשאר בשרת. יש לבקש ממי ששלח לך את הקישור למחוק אותו."
           }
         },
         "it" : {
@@ -131596,13 +131596,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopya sunucuda kalır. Silinmesi için linki size gönderen kişiyle iletişime geçin."
+            "value" : "Kopya sunucuda kalır. Silinmesi için linki size gönderen tarafla iletişime geçin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Копія залишається на сервері. Щоб її видалити, зверніться до того, хто надіслав вам посилання."
+            "value" : "Копія залишається на сервері. Попросіть того, хто надіслав вам посилання, видалити її."
           }
         },
         "zh-Hans" : {
@@ -131624,13 +131624,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم حذف البيانات التي شاركتها. اسأل عن النسخ التي نزّلوها."
+            "value" : "تم حذف البيانات التي شاركتها. اسأل المستلم عن النسخ التي نزّلها."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die von dir geteilten Daten wurden gelöscht. Frage nach heruntergeladenen Kopien."
+            "value" : "Die von dir geteilten Daten wurden gelöscht. Frage den Empfänger nach den Kopien, die er heruntergeladen hat."
           }
         },
         "es" : {
@@ -131654,7 +131654,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I dati che hai condiviso sono stati eliminati. Chiedi informazioni sulle copie già scaricate."
+            "value" : "I dati che hai condiviso sono stati eliminati. Chiedi al destinatario informazioni sulle copie che ha scaricato."
           }
         },
         "ja" : {
@@ -131672,7 +131672,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De gegevens die je hebt gedeeld, zijn verwijderd. Vraag de ontvanger naar kopieën die zijn gedownload."
+            "value" : "De gegevens die je hebt gedeeld, zijn verwijderd. Vraag de ontvanger naar de kopieën die daar zijn gedownload."
           }
         },
         "pl" : {
@@ -131684,7 +131684,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os dados que você compartilhou foram apagados. Pergunte a quem os recebeu sobre as cópias que foram baixadas."
+            "value" : "Os dados que você compartilhou foram apagados. Pergunte ao destinatário sobre as cópias que ele baixou."
           }
         },
         "ru" : {
@@ -131696,13 +131696,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paylaştığınız veriler silindi. İndirdikleri kopyalar için onlarla iletişime geçin."
+            "value" : "Paylaştığınız veriler silindi. İndirdiği kopyalar için alıcıyla iletişime geçin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дані, якими ви поділилися, видалено. Запитайте про завантажені копії."
+            "value" : "Дані, якими ви поділилися, видалено. Запитайте в отримувача про завантажені ним копії."
           }
         },
         "zh-Hans" : {
@@ -131714,7 +131714,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你分享的資料已刪除。如需處理對方已下載的副本，請向對方詢問。"
+            "value" : "你分享的資料已刪除。關於對方已下載的副本，請直接詢問對方。"
           }
         }
       }
@@ -132108,13 +132108,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Met het gratis abonnement verstuur je maximaal %lld type. Schakel er een paar uit of bekijk Pro."
+                  "value" : "Met het gratis abonnement verstuur je maximaal %lld type. Schakel er een of meer uit of bekijk Pro."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Met het gratis abonnement verstuur je maximaal %lld types. Schakel er een paar uit of bekijk Pro."
+                  "value" : "Met het gratis abonnement verstuur je maximaal %lld types. Schakel er een of meer uit of bekijk Pro."
                 }
               }
             }
@@ -145493,7 +145493,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في انتظار موافقة %@ على مشاركتك"
+            "value" : "في انتظار موافقة %@ على انضمامك"
           }
         },
         "de" : {
@@ -145559,7 +145559,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ожидается одобрение Вашего участия (%@)"
+            "value" : "Ждем, когда %@ одобрит Ваше участие"
           }
         },
         "tr" : {
@@ -145571,7 +145571,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очікується схвалення вашої участі (%@)"
+            "value" : "Очікуємо, поки %@ схвалить вашу участь"
           }
         },
         "zh-Hans" : {
@@ -147712,7 +147712,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando dejes de compartir"
+            "value" : "Cuando finalices tu participación"
           }
         },
         "fr" : {
@@ -147748,7 +147748,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wanneer je stopt met delen"
+            "value" : "Wanneer je je deelname beëindigt"
           }
         },
         "pl" : {
@@ -147766,7 +147766,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда Вы отключитесь"
+            "value" : "Когда Вы прекратите участие"
           }
         },
         "tr" : {
@@ -150251,7 +150251,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai chiesto di eliminare i tuoi dati. L’eliminazione non è ancora stata confermata."
+            "value" : "Hai chiesto di eliminare i tuoi dati. Il destinatario non ha ancora confermato l’eliminazione."
           }
         },
         "ja" : {
@@ -150275,7 +150275,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysłano Twoją prośbę o usunięcie danych. Odbiorca jeszcze nie potwierdził usunięcia."
+            "value" : "Złożono prośbę o usunięcie Twoich danych. Odbiorca jeszcze nie potwierdził usunięcia."
           }
         },
         "pt-BR" : {
@@ -150287,7 +150287,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы запросили удаление своих данных. Подтверждения пока нет."
+            "value" : "Вы запросили удаление своих данных. Получатель пока не подтвердил удаление."
           }
         },
         "tr" : {
@@ -150433,7 +150433,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dejaste de compartir"
+            "value" : "Finalizaste tu participación"
           }
         },
         "fr" : {
@@ -150469,7 +150469,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je bent weggegaan"
+            "value" : "Deelname beëindigd"
           }
         },
         "pl" : {
@@ -150487,7 +150487,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы отключились"
+            "value" : "Вы прекратили участие"
           }
         },
         "tr" : {

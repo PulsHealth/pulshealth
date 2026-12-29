@@ -212,7 +212,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PulsHealth Share 會讀取你同意分享的健康資料，並將其傳送給邀請你的企業、團隊或研究單位。"
+            "value" : "PulsHealth Share 會讀取你同意分享的健康資料，並將其傳送給邀請你的企業、團隊或研究計畫。"
           }
         }
       }

@@ -11239,7 +11239,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@، الجهة المسؤولة عن بياناتك."
+            "value" : "بالضغط على \"متابعة\"، فإنك توافق على مشاركة هذا مع %@. وتقع مسؤولية بياناتك على عاتق هذا الشخص."
           }
         },
         "de" : {
@@ -20632,7 +20632,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPhone에서 %@ 파일을 압축해 만든 ZIP 파일입니다. 전송이 완료되면 PulsHealth가 이 ZIP 파일을 삭제합니다."
+            "value" : "이 iPhone에서 %@ 파일을 압축해 만든 ZIP 파일입니다. 파일이 도착하면 PulsHealth가 이 ZIP 파일을 삭제합니다."
           }
         },
         "nl" : {
@@ -50547,7 +50547,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sunucuya şu anda ulaşılamıyor. Bağlantınızı kontrol edip yeniden deneyin veya linki size gönderen kişiye haber verin."
+            "value" : "Sunucuya şu anda ulaşılamıyor. Bağlantınızı kontrol edip yeniden deneyin veya linki size gönderen tarafa haber verin."
           }
         },
         "uk" : {
@@ -52308,7 +52308,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "זהו עותק אחד. PulsHealth לא יכול להחזיר אותו, ולכן כדי למחוק אותו יש לפנות אל %@."
+            "value" : "זהו עותק אחד. PulsHealth לא יכול לבטל את השליחה, ולכן יש לבקש מ-%@ למחוק את העותק."
           }
         },
         "it" : {
@@ -52344,7 +52344,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os dados são enviados uma única vez. O PulsHealth não pode desfazer o envio, por isso peça a %@ que apague a cópia."
+            "value" : "Esta é uma única cópia. O PulsHealth não pode desfazer o envio, por isso peça a %@ que apague a cópia."
           }
         },
         "ru" : {
@@ -52362,7 +52362,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це одна копія. PulsHealth не може її відкликати, тому, щоб її видалити, зверніться до отримувача (%@)."
+            "value" : "Це одна копія. PulsHealth не може її відкликати, тому попросіть отримувача (%@) видалити її."
           }
         },
         "zh-Hans" : {
@@ -52657,7 +52657,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu link eksik, bu yüzden hiçbir şey gönderilmedi. Mesajdaki linkin tamamını açın veya gönderen kişiden yeni bir link isteyin."
+            "value" : "Bu link eksik, bu yüzden hiçbir şey gönderilmedi. Mesajdaki linkin tamamını açın veya gönderen taraftan yeni bir link isteyin."
           }
         },
         "uk" : {
@@ -53158,7 +53158,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sunucu, PulsHealth’in bu sürümünü desteklemiyor. Linki size gönderen kişiye haber verin."
+            "value" : "Bu sunucu, PulsHealth’in bu sürümünü desteklemiyor. Linki size gönderen tarafa haber verin."
           }
         },
         "uk" : {
@@ -56191,7 +56191,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את הקוד שלך, מזהה ייחודי, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר אילו פריטים נשלחים, מתי וכמה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את הקוד שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף, PulsHealth שומר אילו פריטים נשלחים ממך, מתי וכמה."
           }
         },
         "it" : {
@@ -56292,7 +56292,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את כתובת הדוא״ל שלך, מזהה ייחודי, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר אילו פריטים נשלחים, מתי וכמה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את כתובת הדוא״ל שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף, PulsHealth שומר אילו פריטים נשלחים ממך, מתי וכמה."
           }
         },
         "it" : {
@@ -56393,7 +56393,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם וכתובת הדוא״ל שלך, מזהה ייחודי, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר אילו פריטים נשלחים, מתי וכמה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם וכתובת הדוא״ל שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף, PulsHealth שומר אילו פריטים נשלחים ממך, מתי וכמה."
           }
         },
         "it" : {
@@ -56494,7 +56494,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם שלך או את כתובת הדוא״ל שלך, מזהה ייחודי, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר אילו פריטים נשלחים, מתי וכמה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם שלך או את כתובת הדוא״ל שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף, PulsHealth שומר אילו פריטים נשלחים ממך, מתי וכמה."
           }
         },
         "it" : {
@@ -56595,7 +56595,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם שלך, מזהה ייחודי, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף נשמר אילו פריטים נשלחים, מתי וכמה."
+            "value" : "כדי להראות ל-%@ מי מחובר, PulsHealth שומר את השם שלך, מזהה, את גרסת האפליקציה ואת גרסת iOS ב-iPhone הזה. בנוסף, PulsHealth שומר אילו פריטים נשלחים ממך, מתי וכמה."
           }
         },
         "it" : {
@@ -60482,7 +60482,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מה שנשלח ממך נשאר בשרת הזה. אם ברצונך למחוק אותו, יש לפנות אל מי ששלח לך את הקישור."
+            "value" : "מה שנשלח ממך נשאר בשרת הזה. אם ברצונך שהנתונים יימחקו, יש לבקש זאת ממי ששלח לך את הקישור."
           }
         },
         "it" : {
@@ -60530,13 +60530,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gönderdikleriniz o sunucuda kalır. Silinmesini isterseniz linki size gönderen kişiyle iletişime geçin."
+            "value" : "Gönderdikleriniz o sunucuda kalır. Silinmesini isterseniz linki size gönderen tarafla iletişime geçin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Те, що ви надсилаєте, залишається на тому сервері. Щоб це видалити, зверніться до того, хто надіслав вам посилання."
+            "value" : "Те, що ви надсилаєте, залишається на тому сервері. Якщо ви хочете видалити ці дані, попросіть про це того, хто надіслав вам посилання."
           }
         },
         "zh-Hans" : {
@@ -60548,7 +60548,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你傳送的內容會留在該伺服器上。如需刪除，請要求傳送連結給你的人處理。"
+            "value" : "你傳送的資料會留在該伺服器上。如需刪除，請要求傳送連結給你的人刪除這些資料。"
           }
         }
       }
@@ -61556,7 +61556,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你目前已用另一個使用者身分持續將資料傳送到此伺服器。伺服器對每筆讀數只保留一次，因此兩個連線都不會有完整的資料。"
+            "value" : "你目前已用另一個使用者身分傳送資料到此伺服器。伺服器只會儲存每筆讀數一次，因此兩個連線都不會有完整的資料。"
           }
         }
       }
@@ -61779,7 +61779,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes dejar de compartir en cualquier momento. Así dejarán de enviarse datos nuevos. PulsHealth no puede retirar los datos ya enviados, así que pide a %@ que los elimine."
+            "value" : "Puedes finalizar tu participación en cualquier momento. Así dejarán de enviarse datos nuevos. PulsHealth no puede retirar los datos ya enviados, así que pide a %@ que los elimine."
           }
         },
         "fr" : {
@@ -61791,7 +61791,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אפשר לעזוב בכל עת, וכך נפסקת שליחת נתונים חדשים. PulsHealth לא יכול להחזיר את מה שנשלח, ולכן כדי למחוק אותו יש לפנות אל %@."
+            "value" : "אפשר לעזוב בכל עת, וכך נפסקת שליחת נתונים חדשים. PulsHealth לא יכול לבטל את השליחה של נתונים שכבר נשלחו, ולכן יש לבקש מ-%@ למחוק אותם."
           }
         },
         "it" : {
@@ -61815,7 +61815,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je kunt op elk moment stoppen met delen. Dan worden er geen nieuwe gegevens meer verstuurd. PulsHealth kan niet terughalen wat al is verstuurd. Vraag %@ daarom om die gegevens te verwijderen."
+            "value" : "Je kunt op elk moment je deelname beëindigen. Dan worden er geen nieuwe gegevens meer verstuurd. PulsHealth kan niet terughalen wat al is verstuurd. Vraag %@ daarom om die gegevens te verwijderen."
           }
         },
         "pl" : {
@@ -61827,13 +61827,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você pode sair a qualquer momento, o que interrompe o envio de novos dados. O PulsHealth não pode recuperar o que foi enviado, por isso peça a %@ que o apague."
+            "value" : "Você pode sair a qualquer momento. Isso interrompe o envio de novos dados. O PulsHealth não pode desfazer os envios anteriores, por isso peça a %@ que apague os dados já enviados."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы можете отключиться в любое время, и новые данные отправляться не будут. PulsHealth не может отозвать то, что уже отправлено, поэтому с просьбой об удалении обращайтесь к получателю: %@."
+            "value" : "Вы можете прекратить участие в любое время, и новые данные отправляться не будут. PulsHealth не может отозвать то, что уже отправлено, поэтому с просьбой об удалении обращайтесь к получателю: %@."
           }
         },
         "tr" : {
@@ -61845,7 +61845,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ви можете припинити участь будь-коли, і нові дані більше не надсилатимуться. PulsHealth не може повернути надіслане, тому, щоб його видалити, зверніться до отримувача (%@)."
+            "value" : "Ви можете припинити участь будь-коли, і нові дані більше не надсилатимуться. PulsHealth не може відкликати надіслані дані, тому попросіть отримувача (%@) видалити їх."
           }
         },
         "zh-Hans" : {

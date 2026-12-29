@@ -11772,7 +11772,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أوافق على المشاركة"
+            "value" : "أوافق على الانضمام"
           }
         },
         "de" : {
@@ -14306,7 +14306,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dejar de compartir"
+            "value" : "Finalizar participación"
           }
         },
         "fr" : {
@@ -14342,7 +14342,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop met delen"
+            "value" : "Beëindig deelname"
           }
         },
         "pl" : {
@@ -14360,7 +14360,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отключиться"
+            "value" : "Прекратить участие"
           }
         },
         "tr" : {
@@ -14406,7 +14406,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Dejar de compartir con %@?"
+            "value" : "¿Finalizar tu participación con %@?"
           }
         },
         "fr" : {
@@ -14442,7 +14442,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppen met delen met %@?"
+            "value" : "Deelname bij %@ beëindigen?"
           }
         },
         "pl" : {
@@ -14460,7 +14460,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отключиться от «%@»?"
+            "value" : "Прекратить участие? Получатель: %@"
           }
         },
         "tr" : {
@@ -18218,25 +18218,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يُرسل أي شيء حتى تتم الموافقة على مشاركتك."
+            "value" : "لن يُرسل أي شيء حتى توافق الجهة الطالبة على انضمامك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wird nichts gesendet, bis deine Teilnahme genehmigt wurde."
+            "value" : "Es wird nichts gesendet, bis der Empfänger deine Teilnahme genehmigt hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se envía nada hasta que te aprueben."
+            "value" : "No se envía nada hasta que el destinatario apruebe tu participación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’est envoyé tant que votre participation n’a pas été approuvée."
+            "value" : "Rien n’est envoyé tant que le destinataire n’a pas approuvé votre participation."
           }
         },
         "he" : {
@@ -18254,13 +18254,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相手が承認するまで、何も送信されません。"
+            "value" : "相手があなたの参加を承認するまで、何も送信されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "승인받을 때까지 아무것도 전송되지 않습니다."
+            "value" : "상대방이 참여를 승인할 때까지 아무것도 전송되지 않습니다."
           }
         },
         "nl" : {
@@ -18278,25 +18278,25 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada será enviado até que sua participação seja aprovada."
+            "value" : "Nada será enviado até que o destinatário aprove sua participação."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Данные не отправляются до одобрения Вашего участия."
+            "value" : "Пока получатель не одобрит Ваше участие, ничего не отправляется."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sizi onaylayana kadar hiçbir şey gönderilmez."
+            "value" : "Alıcı katılımınızı onaylayana kadar hiçbir şey gönderilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нічого не надсилається, доки вашу участь не схвалять."
+            "value" : "Нічого не надсилається, доки отримувач не схвалить вашу участь."
           }
         },
         "zh-Hans" : {
@@ -18437,13 +18437,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus rien n’est envoyé. Demandez à %@ de supprimer ce qui a déjà été reçu."
+            "value" : "Plus rien n’est envoyé. Demandez à %@ de supprimer les données déjà en sa possession."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שום דבר נוסף לא יישלח. כדי למחוק את מה שכבר התקבל, יש לפנות אל %@."
+            "value" : "שום דבר נוסף לא יישלח. יש לבקש מ-%@ למחוק את הנתונים שכבר ברשות הצד המקבל."
           }
         },
         "it" : {
@@ -18467,7 +18467,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er wordt niets meer verstuurd. Vraag %@ om te verwijderen wat al is ontvangen."
+            "value" : "Er wordt niets meer verstuurd. Vraag %@ om de gegevens die daar al zijn opgeslagen te verwijderen."
           }
         },
         "pl" : {
@@ -18497,7 +18497,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Більше нічого не надсилається. Щоб видалити вже отримані дані, зверніться до отримувача (%@)."
+            "value" : "Більше нічого не надсилається. Попросіть отримувача (%@) видалити дані, які він уже має."
           }
         },
         "zh-Hans" : {
@@ -28320,7 +28320,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في انتظار موافقة %@ على مشاركتك"
+            "value" : "في انتظار موافقة %@ على انضمامك"
           }
         },
         "de" : {
@@ -28386,7 +28386,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ожидается одобрение Вашего участия (%@)"
+            "value" : "Ждем, когда %@ одобрит Ваше участие"
           }
         },
         "tr" : {
@@ -28398,7 +28398,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очікується схвалення вашої участі (%@)"
+            "value" : "Очікуємо, поки %@ схвалить вашу участь"
           }
         },
         "zh-Hans" : {
@@ -28834,7 +28834,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando dejes de compartir"
+            "value" : "Cuando finalices tu participación"
           }
         },
         "fr" : {
@@ -28870,7 +28870,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wanneer je stopt met delen"
+            "value" : "Wanneer je je deelname beëindigt"
           }
         },
         "pl" : {
@@ -28888,7 +28888,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда Вы отключитесь"
+            "value" : "Когда Вы прекратите участие"
           }
         },
         "tr" : {
@@ -30235,13 +30235,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Je kunt nu maximaal %1$lld type delen met %2$@. Schakel er een paar uit om door te gaan."
+                  "value" : "Je kunt nu maximaal %1$lld type delen met %2$@. Schakel er een of meer uit om door te gaan."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Je kunt nu maximaal %1$lld types delen met %2$@. Schakel er een paar uit om door te gaan."
+                  "value" : "Je kunt nu maximaal %1$lld types delen met %2$@. Schakel er een of meer uit om door te gaan."
                 }
               }
             }
@@ -30718,7 +30718,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dejaste de compartir"
+            "value" : "Finalizaste tu participación"
           }
         },
         "fr" : {
@@ -30754,7 +30754,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je bent weggegaan"
+            "value" : "Deelname beëindigd"
           }
         },
         "pl" : {
@@ -30772,7 +30772,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы отключились"
+            "value" : "Вы прекратили участие"
           }
         },
         "tr" : {
@@ -30937,7 +30937,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti viene chiesto di condividere altri dati."
+            "value" : "Ti viene chiesto di condividere dati aggiuntivi."
           }
         },
         "ja" : {
