@@ -4,6 +4,7 @@ import { getAllTypes } from "@/lib/api";
 import { getPublishedPosts } from "@/lib/blog";
 import { docHref, getAllDocs } from "@/lib/docs";
 import { STATIC_PAGES } from "@/lib/pages";
+import { WATCH_GUIDES, watchGuideHref, watchGuideSource } from "@/lib/watch-workout-pro";
 import { LOCALES } from "@/lib/locales/list";
 
 export const dynamic = "force-static";
@@ -19,6 +20,9 @@ function staticSources(href: string): string[] {
   if (route === "friend-flex/privacy") sources.push("site/content/friend-flex/privacy-policy.md");
   if (route === "privacy") sources.push("docs/privacy-policy.md");
   if (/^watch-workout-pro\/(support|privacy)$/.test(route)) sources.push(`site/content/watchworkoutpro/${route.endsWith("/privacy") ? "privacy-policy" : "support"}.md`);
+  if (route === "watch-workout-pro") sources.push("site/src/lib/watch-workout-pro.ts");
+  const guide = WATCH_GUIDES.find(({ slug }) => watchGuideHref(slug) === `/${route}/`);
+  if (guide) sources.splice(0, 1, watchGuideSource(guide.slug));
   return sources;
 }
 

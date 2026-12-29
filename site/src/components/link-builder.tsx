@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, Copy, QrCode, X } from "lucide-react";
 
+import { QrCode as QrPicture } from "@/components/qr-code";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -342,25 +343,10 @@ function Result({ link }: { link: string }) {
           {current && !current.copied && "Couldn’t copy. The link is selected, so you can copy it yourself."}
         </p>
       </div>
-      {code && showsCode && <Code rows={code} />}
+      {code && showsCode && <QrPicture rows={code} className="w-full max-w-80 rounded-xl bg-white" />}
       <p className="text-sm text-muted-foreground">
         Send it to this one person only. It works like a password for your server.
       </p>
     </div>
-  );
-}
-
-/** Black on white in either theme, with the margin a camera needs. */
-function Code({ rows }: { rows: boolean[][] }) {
-  const path = rows
-    .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : "")))
-    .join("");
-  return (
-    <svg
-      role="img" aria-label="QR code of the link" viewBox={`0 0 ${rows.length} ${rows.length}`}
-      shapeRendering="crispEdges" className="w-full max-w-80 rounded-xl bg-white"
-    >
-      <path d={path} fill="#000" />
-    </svg>
   );
 }

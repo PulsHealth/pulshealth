@@ -6,7 +6,7 @@ import { Check, Copy, Server, TriangleAlert } from "lucide-react";
 
 import { AppStoreBadge } from "@/components/app-store-badge";
 import { Button } from "@/components/ui/button";
-import { readRequestLink, readSetupLink, type LinkKind, type SetupLink } from "@/lib/setup-link";
+import { readSetupLink, type LinkKind, type SetupLink } from "@/lib/setup-link";
 
 const onHashChange = (notify: () => void) => {
   window.addEventListener("hashchange", notify);
@@ -53,45 +53,10 @@ export function SetupLinkPanel({ kind }: { kind: LinkKind }) {
   return <ReadyLink kind={kind} link={link} onIPhone={onIPhone} />;
 }
 
-function useOpenedLink() {
+export function useOpenedLink() {
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => undefined);
   const onIPhone = useSyncExternalStore(never, isIPhoneOrIPad, () => undefined);
   return { hash, onIPhone };
-}
-
-/** The same for a request for a file, which goes to no server. */
-export function RequestLinkPanel() {
-  const { hash, onIPhone } = useOpenedLink();
-  if (hash === undefined || onIPhone === undefined) return <div className="min-h-[60vh]" aria-busy="true" />;
-
-  const link = readRequestLink(hash);
-  if (link.state === "broken") return <BrokenLink />;
-  if (link.state === "none") {
-    return (
-      <>
-        <Title>This page opens data requests</Title>
-        <Lede>
-          A data request asks PulsHealth on an iPhone to make a file of some Health data. If someone sent you one, open
-          the whole link from their message.
-        </Lede>
-      </>
-    );
-  }
-  return (
-    <>
-      <Title>Someone asks for a copy of your Health data</Title>
-      <Lede>
-        PulsHealth, an iPhone app, shows you who asks, what for and which dates. It makes a file, and you send it.
-      </Lede>
-      <p className="mt-4 text-muted-foreground">Continue only if you know who sent you this link.</p>
-      <OpenInApp appLink={link.appLink} onIPhone={onIPhone}>
-        Switch off anything you don’t want in the file, then tap Create File and send it.
-      </OpenInApp>
-      <p className="mt-10 border-t pt-6 text-sm text-muted-foreground">
-        Your browser never sends the request in this address to pulshealth.com.
-      </p>
-    </>
-  );
 }
 
 function ReadyLink({ kind, link, onIPhone }: {
@@ -163,7 +128,7 @@ function OpenInApp({ appLink, onIPhone, children }: { appLink: string; onIPhone:
   );
 }
 
-function BrokenLink() {
+export function BrokenLink() {
   return (
     <>
       <Title>This link isn’t complete</Title>
@@ -191,11 +156,11 @@ function NoLink({ kind }: { kind: LinkKind }) {
   );
 }
 
-function Title({ children }: { children: ReactNode }) {
+export function Title({ children }: { children: ReactNode }) {
   return <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{children}</h1>;
 }
 
-function Lede({ children }: { children: ReactNode }) {
+export function Lede({ children }: { children: ReactNode }) {
   return <p className="mt-3 text-lg leading-relaxed text-muted-foreground text-pretty">{children}</p>;
 }
 
@@ -216,7 +181,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
   );
 }
 
-function CopyAddress() {
+export function CopyAddress() {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {

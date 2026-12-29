@@ -25,7 +25,7 @@ export function trackSiteEvent(name: SiteEvent, data?: {placement: string}) {
  * tracker nor send an event.
  */
 export function isUnmeasuredPage(pathname: string): boolean {
-  return ["/setup", "/once", "/request", "/link-builder"].includes(pathname.replace(/\/$/, ""));
+  return ["/setup", "/once", "/request", "/request/scan", "/link-builder"].includes(pathname.replace(/\/$/, ""));
 }
 
 export function sanitizeSitePayload(type: string, payload: Record<string, unknown>, pathname: string): Record<string, unknown> | false {

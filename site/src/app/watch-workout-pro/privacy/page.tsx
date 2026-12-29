@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RepoMarkdown, readRepoFile, stripLeadingH1 } from "@/lib/markdown";
 
@@ -22,7 +23,7 @@ export default function WatchWorkoutProPage() {
   return (
     <main className="min-h-screen bg-background pb-20">
       <div className="container mx-auto max-w-3xl px-4 py-12">
-        <a href="/watch-workout-pro/" className="mb-5 inline-block text-sm font-medium text-brand hover:underline">Watch Workout Pro</a>
+        <Link href="/watch-workout-pro/" className="mb-5 inline-block text-sm font-medium text-brand hover:underline">Watch Workout Pro</Link>
         <h1 className="text-4xl font-bold tracking-tight mb-8">Watch Workout Pro Privacy Policy</h1>
         <div className="prose prose-zinc dark:prose-invert max-w-none prose-a:text-brand prose-a:no-underline hover:prose-a:underline">
           <RepoMarkdown source={body} docRepoPath={CONTENT_PATH} />

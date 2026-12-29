@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { RequestLinkPanel } from "@/components/setup-link-panel";
+import { RequestPage } from "@/components/request-page";
 
 /**
  * Where a request for a file leads: `/request/#data=…` (`docs/requests.md`).
@@ -18,16 +18,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Health data request", images: ["/og-health-data-request.png"] },
 };
 
-export default function RequestPage() {
-  return (
-    <main className="container mx-auto flex max-w-xl flex-1 flex-col px-5 py-10 md:py-16">
-      <RequestLinkPanel />
-      <noscript>
-        <p className="text-muted-foreground">
-          This page reads the link in your browser and never sends it anywhere, so it needs JavaScript. Turn it on and
-          reload the page.
-        </p>
-      </noscript>
-    </main>
-  );
+export default function Page() {
+  return <RequestPage />;
 }

@@ -103,6 +103,10 @@ US lookup API and public listing on November 10, 2026. Product copy reflects the
 36-workout starter library; support covers monthly and Lifetime Pro purchases.
 Download actions use the same official Apple badge component as PulsHealth,
 with the Watch Workout Pro listing and accessible app name.
+Its how-to guides are `content/watchworkoutpro/guides/<slug>.md`, registered with
+their search titles, the US prices and the app's structured data in
+`src/lib/watch-workout-pro.ts`. `bun scripts/gen-watch-social-card.tsx` redraws
+the app's sharing image.
 
 Example pages show a “Back” link to the gallery above their title. Local file import
 lives below each interactive example; chart labels and units stay with the visuals.
