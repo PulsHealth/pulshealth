@@ -195,7 +195,7 @@ public struct SetupLinkReview: Sendable, Equatable, Identifiable {
         // Switching off everything is no way to continue.
         guard excess <= new.count, excess < selection.typeIdentifiers.count else {
             return String(
-                localized: "The Free plan sends up to \(limit) types across all your servers, and your other servers already send \(policy.typesElsewhere.count).",
+                localized: "The Free plan sends up to \(limit) types across all your servers, and your other servers already get \(policy.typesElsewhere.count).",
                 bundle: .module, comment: "Both numbers count types of health data.")
         }
         return new.count == selection.typeIdentifiers.count

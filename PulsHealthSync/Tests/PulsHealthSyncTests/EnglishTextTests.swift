@@ -154,7 +154,7 @@ import Testing
             #expect(report.localizedSummary == report.summary)
         }
         #expect(report.localizedSummary
-            == "2/2 windows repaired: +2 samples, 2 removed from server; 2 windows left alone: Health returned nothing where the server has 2 rows")
+            == "2/2 months repaired: +2 samples, 2 removed from server; 2 months left alone: Health returned nothing where the server has 2 rows")
         report.readableSince = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(report.localizedSummary == report.summary)
     }
@@ -214,10 +214,10 @@ import Testing
                 == "\(name) refused the connection (is it running on that port?).")
             #expect(text(.badServerResponse, host) == "\(name) sent a response that is not HTTP.")
         }
-        #expect(ConnectionTestResult.unsupportedProtocol(supportedVersions: []).message
-            == "This server does not support this app version (it speaks protocol none; this app speaks \(PulsProtocol.version)).")
-        #expect(ConnectionTestResult.unsupportedProtocol(supportedVersions: [2, 3]).message
-            == "This server does not support this app version (it speaks protocol 2, 3; this app speaks \(PulsProtocol.version)).")
+        for versions in [[], [2, 3]] {
+            #expect(ConnectionTestResult.unsupportedProtocol(supportedVersions: versions).message
+                == "This server’s version doesn’t work with this app.")
+        }
     }
 
     @Test func failuresNameTheTypeAndKeepAServersOwnWords() {

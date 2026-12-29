@@ -109,6 +109,26 @@ final class AppModel {
     /// The Explore tab: what HealthKit holds per type, and the analyses
     /// in flight to find out (`ExploreModel`). Read-only over HealthKit.
     let explore: ExploreModel
+    /// The type page open in Explore. Here rather than in the view, so the
+    /// pause on the way back from it is noticed wherever it was closed.
+    /// Debug builds open the page `-PulsInitialType <identifier>` names.
+    var exploredType: ExploreRoute? = {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "PulsInitialType").map(ExploreRoute.type)
+        #else
+        return nil
+        #endif
+    }() {
+        didSet {
+            guard exploredType != oldValue else { return }
+            reviews.cancelPending()
+            // Returning from a complete analysis that found data is a natural
+            // pause; opening a page, or leaving an empty or failed one, isn't.
+            guard exploredType == nil, case .type(let id) = oldValue,
+                  let profile = explore.profiles[id], profile.isComplete, profile.sampleCount > 0 else { return }
+            reviews.offer(.explore)
+        }
+    }
 
     /// The `start()` task, so callers that need a loaded `config` (the first
     /// foreground `syncNow`) can await it instead of racing the launch.
