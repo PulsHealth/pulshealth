@@ -19,15 +19,23 @@ struct WrappingTitle: ViewModifier {
         return (title as NSString).size(withAttributes: [.font: font]).width > width - 32
     }
 
+    /// A percent sign at the end stays on the line of the word before it. Only
+    /// for the eye: the name itself doesn't change.
+    static func shown(_ title: String) -> String {
+        guard let space = title.lastIndex(of: " "), ["%", "(%)"].contains(title[title.index(after: space)...]) else { return title }
+        return title.replacingCharacters(in: space...space, with: "\u{00A0}")
+    }
+
     func body(content: Content) -> some View {
         content
             .navigationTitle(title)
             .toolbar {
                 if #available(iOS 26.0, *), Self.isLong(title, width: width) {
                     ToolbarItem(placement: .largeTitle) {
-                        Text(title).font(.largeTitle.bold()).lineLimit(2)
+                        Text(Self.shown(title)).font(.largeTitle.bold()).lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityLabel(title)
                             .accessibilityAddTraits(.isHeader)
                     }
                 }

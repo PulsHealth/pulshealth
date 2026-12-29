@@ -24,4 +24,11 @@ final class WrappingTitleTests: XCTestCase {
     func testAnUnknownWidthChangesNothing() {
         XCTAssertFalse(WrappingTitle.isLong("Walking + Running Distance", width: 0))
     }
+
+    func testAPercentSignStaysWithItsWord() {
+        XCTAssertEqual(WrappingTitle.shown("Walking Asymmetry %"), "Walking Asymmetry\u{00A0}%")
+        XCTAssertEqual(WrappingTitle.shown("Asimetría al caminar (%)"), "Asimetría al caminar\u{00A0}(%)")
+        for title in ["Heart Rate", "Blood Pressure (Systolic)", "%", ""] { XCTAssertEqual(WrappingTitle.shown(title), title) }
+        XCTAssertEqual(HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierWalkingAsymmetryPercentage")?.localizedName, "Walking Asymmetry %")
+    }
 }
