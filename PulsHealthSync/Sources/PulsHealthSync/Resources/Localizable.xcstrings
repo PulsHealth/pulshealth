@@ -29911,7 +29911,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato modificato nulla. Puoi ancora scansionare il codice di abbinamento o inserire a mano i dettagli del server in Connessioni → Aggiungi una connessione → Il tuo server."
+            "value" : "Non è stato modificato nulla. Puoi ancora scansionare il codice di abbinamento o inserire a mano i dettagli del server in Connessioni → Aggiungi connessione → Il tuo server."
           }
         },
         "ja" : {
@@ -29929,7 +29929,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is niets gewijzigd. Je kunt nog steeds de koppelcode scannen of de servergegevens handmatig invoeren via Verbindingen → Voeg een verbinding toe → Je server."
+            "value" : "Er is niets gewijzigd. Je kunt nog steeds de koppelcode scannen of de servergegevens handmatig invoeren via Verbindingen → Verbinding toevoegen → Je server."
           }
         },
         "pl" : {
@@ -29947,7 +29947,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не изменено. Вы все еще можете отсканировать код сопряжения или ввести данные сервера вручную: Подключения → Добавить подключение → Ваш сервер."
+            "value" : "Ничего не изменено. Вы все еще можете отсканировать код сопряжения или ввести данные сервера вручную: Подключения → Новое подключение → Ваш сервер."
           }
         },
         "tr" : {
@@ -52162,7 +52162,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce lien envoie une seule copie de vos données et ne connecte pas de serveur. Ouvrez-le dans Connexions → Ajouter une connexion → Partager avec quelqu’un."
+            "value" : "Ce lien envoie une seule copie de vos données et ne connecte pas de serveur. Ouvrez-le dans Connexions → Ajouter une connexion → Envoyer à quelqu’un."
           }
         },
         "he" : {
@@ -52174,7 +52174,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo link invia una sola copia dei tuoi dati e non collega un server. Aprilo in Connessioni → Aggiungi una connessione → Condividi con qualcuno."
+            "value" : "Questo link invia una sola copia dei tuoi dati e non collega un server. Aprilo in Connessioni → Aggiungi connessione → Condividi con qualcuno."
           }
         },
         "ja" : {
@@ -52192,7 +52192,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze link verstuurt één kopie van je gegevens en verbindt geen server. Open de link via Verbindingen → Voeg een verbinding toe → Deel met iemand."
+            "value" : "Deze link verstuurt één kopie van je gegevens en verbindt geen server. Open de link via Verbindingen → Verbinding toevoegen → Deel met iemand."
           }
         },
         "pl" : {
@@ -52204,13 +52204,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este link envia uma cópia dos seus dados e não conecta um servidor. Abra-o em Conexões → Adicionar conexão → Compartilhar com alguém."
+            "value" : "Este link envia uma cópia dos seus dados e não conecta um servidor. Abra-o em Conexões → Adicionar conexão → Enviar para alguém."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта ссылка отправляет одну копию Ваших данных и не подключает сервер. Откройте ее через Подключения → Добавить подключение → Поделиться с кем-то."
+            "value" : "Эта ссылка отправляет одну копию Ваших данных и не подключает сервер. Откройте ее через Подключения → Новое подключение → Поделиться с кем-то."
           }
         },
         "tr" : {

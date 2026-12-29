@@ -25930,7 +25930,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi una connessione"
+            "value" : "Aggiungi connessione"
           }
         },
         "ja" : {
@@ -25948,7 +25948,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg een verbinding toe"
+            "value" : "Verbinding toevoegen"
           }
         },
         "pl" : {
@@ -25966,7 +25966,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавить подключение"
+            "value" : "Новое подключение"
           }
         },
         "tr" : {
@@ -29108,7 +29108,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je hele gezondheidsgeschiedenis. Elk type gegevens."
+            "value" : "Je hele gezondheidshistorie. Elk type gegevens."
           }
         },
         "pl" : {
@@ -46329,7 +46329,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aangepast"
+            "value" : "Eigen"
           }
         },
         "pl" : {
@@ -108661,7 +108661,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "חיסכון של %@"
+            "value" : "%@ פחות"
           }
         },
         "it" : {
@@ -115170,7 +115170,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partager avec quelqu’un"
+            "value" : "Envoyer à quelqu’un"
           }
         },
         "he" : {
@@ -115212,7 +115212,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compartilhar com alguém"
+            "value" : "Enviar para alguém"
           }
         },
         "ru" : {
