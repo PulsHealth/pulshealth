@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import PulsHealthSync
 import UserNotifications
@@ -27,6 +28,8 @@ struct PulsHealthApp: App {
         let engine = HealthSyncEngine(accessPolicy: { await subscriptions.currentPolicy(forServer: ServerModel.firstID) })
         let model = AppModel(engine: engine, subscriptions: subscriptions)
         _model = State(initialValue: model)
+        // For the Shortcuts actions, which iOS may start the app for.
+        AppDependencyManager.shared.add(dependency: model)
         reminderTaps = ReminderTaps { membership in
             if let membership { model.memberships.connectionToOpen = membership }
             else { model.sharing.returnToConnections = UUID() }

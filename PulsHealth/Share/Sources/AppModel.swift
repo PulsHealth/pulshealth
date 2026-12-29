@@ -74,6 +74,17 @@ final class AppModel {
         news.update(connections, isActive: UIApplication.shared.applicationState == .active)
     }
 
+    // MARK: - Shortcuts
+
+    func shortcutConnections() async -> [ShortcutConnection] {
+        await start()
+        return await memberships.shortcutConnections(policy: sharingPolicy)
+    }
+
+    func canReadHealth() async -> Bool { await access.isHealthDataAccessible() }
+    func syncForShortcut(_ ids: [String]) async { await memberships.syncForShortcut(ids) }
+    func pauseForShortcut(_ id: String) async { await memberships.pauseForShortcut(id) }
+
     func ensureBackgroundCatchUp() async {
         guard memberships.isSharing else { return }
         await scheduler.ensureScheduled()

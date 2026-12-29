@@ -170,6 +170,7 @@ targets:
       - path: Sources/Memberships
         excludes: [MemberPlan.swift]
       - path: Sources/Reminders
+      - path: Sources/Shortcuts/Connections
       - path: Sources/AppName.swift
       - path: Sources/CodeScannerView.swift
       - path: Sources/LinkReviewParts.swift

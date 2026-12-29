@@ -205,7 +205,12 @@ final class ExportModel {
         // new run writes anything. Safe here and nowhere later — nothing is
         // running, and `removeAllExports()` would pull the directory out from
         // under a run that was.
-        HealthExporter.removeAllExports()
+        if ShortcutFiles.running == 0 {
+            HealthExporter.removeAllExports()
+        } else if case .finished(let finished) = state {
+            // A shortcut's export works in the same place just now.
+            HealthExporter.remove(finished.result)
+        }
         notice = nil
         showsDraft = false
         state = .running(ExportProgress(phase: .preparing))

@@ -109,7 +109,7 @@ struct ConnectionsView: View {
         .refreshable { await model.sharing.refresh() }
     }
 }
-private extension ServerModel {
+extension ServerModel {
     /// Set up by someone else's link. On screen it is theirs, like a business.
     var sharesWithSomeone: Bool { (isConnected ? appliedConfig : config).isSetUpByLink }
 
