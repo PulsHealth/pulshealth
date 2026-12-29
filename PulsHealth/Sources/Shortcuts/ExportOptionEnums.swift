@@ -38,9 +38,9 @@ enum ShortcutRange: String, AppEnum {
         switch self {
         case .today: return (today, nil)
         case .yesterday: return (daysAgo(1), today)
-        case .last7Days: return (daysAgo(7), nil)
+        case .last7Days: return (ExportRange.last7Days.startDate(now: now, calendar: calendar), nil)
         case .last30Days: return (ExportRange.last30Days.startDate(now: now, calendar: calendar), nil)
-        case .last90Days: return (ExportRange.last90Days.startDate(now: now, calendar: calendar), nil)
+        case .last90Days: return (daysAgo(90), nil)
         case .lastYear: return (ExportRange.lastYear.startDate(now: now, calendar: calendar), nil)
         case .lastWeek: return previous(.weekOfYear)
         case .lastMonth: return previous(.month)
