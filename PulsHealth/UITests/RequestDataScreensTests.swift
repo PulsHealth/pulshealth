@@ -147,10 +147,17 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertFalse(ask.isEnabled, "there is nothing to ask for yet")
         says("Raw Samples", in: app).tap()
         choose("Heart", "Heart Rate", on: "Raw Samples", in: app)
-        app.buttons["JSON"].firstMatch.tap()
-        for _ in 0..<3 where !ask.isHittable { app.swipeUp() }
+        says("Aggregates", in: app).tap()
+        choose("Activity", "Steps", on: "Aggregates", in: app)
+        let export = app.buttons["Create Export"]
+        XCTAssertTrue(export.waitForExistence(timeout: 5))
         XCTAssertTrue(ask.isEnabled)
         capture(app, "Export, with Send a Request")
+        XCTAssertTrue(export.isHittable)
+        XCTAssertTrue(ask.isHittable)
+        XCTAssertFalse(export.frame.intersects(ask.frame), "\(export.frame) and \(ask.frame)")
+        XCTAssertLessThanOrEqual(ask.frame.maxY, app.tabBars.firstMatch.frame.minY, "clear of the tab bar without scrolling")
+        app.buttons["JSON"].firstMatch.tap()
         ask.tap()
 
         let create = app.buttons["requestData.continue"]
@@ -168,6 +175,9 @@ final class RequestDataScreensTests: XCTestCase {
         capture(app, "Request link, from Export")
         app.navigationBars.buttons["Done"].tap()
         XCTAssertTrue(app.navigationBars["Export"].waitForExistence(timeout: 5))
+        XCTAssertTrue(export.waitForExistence(timeout: 5), "asking starts no export")
+        XCTAssertTrue(export.isEnabled)
+        XCTAssertFalse(app.buttons["New Export"].exists)
     }
 
     /// Share with someone opens the page Settings opens, and Done comes back.
