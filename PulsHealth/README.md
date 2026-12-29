@@ -243,7 +243,8 @@ Sources/
 │                         Most Recent), kept in UserDefaults; pull to
 │                         refresh re-reads every type's facts. Every row
 │                         opens its Type page
-│                         (ExploreRoute.type), synced or not.
+│                         (ExploreRoute.type), synced or not. Workouts, a
+│                         category of one type, opens it from the category's row.
 ├── Explore/
 │   ├── ExploreModel.swift  @MainActor @Observable, owned by AppModel: the
 │   │                       per-type quick facts and TypeProfiles, read through
@@ -281,6 +282,10 @@ Sources/
 │   ├── SleepNightsView.swift  Sleep Stages: each night stacked by stage, by
 │   │                       the server's rule for a night (`SleepNight`).
 │   ├── WorkoutsView.swift  Workouts: time per week, and the newest ones.
+│   ├── AllWorkoutsView.swift  Every workout by month, with a filter by activity.
+│   ├── WorkoutPageView.swift  One workout: its route as a line (no map, which
+│   │                       would load from Apple), numbers, heart rate, laps,
+│   │                       and Share Workout (GPX/TCX, or a ZIP of it all).
 │   ├── MoodView.swift      State of Mind: how pleasant, and which feelings.
 │   ├── ECGView.swift       ECG: the newest recordings with Apple's own
 │   │                       result; PulsHealth adds no reading of its own.
@@ -318,6 +323,9 @@ Sources/
 │                         in flight (progress, cancel, idle-timer and background-task assertion),
 │                         the finished export, and the lifetime of its staged
 │                         files. A run outlives the screen that started it.
+├── Export/               File options; saved exports (SavedExport, in
+│                         UserDefaults: a name and a draft, never a reading),
+│                         their drawer, and the app icon's menu.
 ├── ConnectionsView.swift The Connections tab: a card per server, joined
 │                         request and business, + to add one, and Connection history. A
 │                         server's card selects it and opens SyncView.

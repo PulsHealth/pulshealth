@@ -165,6 +165,12 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   (`requestHealthAccessForExport`: skips undeterminable types). Change any of that and `docs/privacy-policy.md`
   § Exports, `SECURITY.md`, the site's `/privacy` card and `docs/appstore/`
   change with it.
+- **Workout files and saved exports keep the export rules.** One workout's
+  file (`HealthExporter.stage`) comes from `HealthExplorer`, never the engine, in a
+  directory of its own under `stagingRoot` that goes when the share sheet closes.
+  A route is drawn as a line: a map would load from Apple. A saved export
+  (`SavedExport`) is a name and an `ExportDraft`, with no memory of its last run
+  on purpose; running one leaves the tab's draft alone.
 - **Every row belongs to a user.** `users` (`db/migrations/000_users.sql`,
   seeded with the default user) is the FK target of `user_id` on every data
   table. The client sends its user in the **`X-User-ID` header**

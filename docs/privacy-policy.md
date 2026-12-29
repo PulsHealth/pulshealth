@@ -1,6 +1,6 @@
 # PulsHealth privacy policy
 
-**Last updated: 2026-12-28**
+**Last updated: 2026-12-29**
 
 PulsHealth is an iOS app that copies the health data on your iPhone to a
 database — one **you** run, or, if you create a PulsHealth account, the
@@ -350,6 +350,12 @@ paused: the app sends them nothing until you resume them.
   and are not sent to the developer or an analytics service. A request attempt
   does not indicate whether you rated or reviewed the app.
 
+- **Saved exports** — if you save an export to make it again: the name you gave
+  it and what it covers, which is the data types, the range and the file format.
+  They hold no readings and are not sent anywhere. They are kept with the app's
+  preferences, so a backup of your iPhone includes them, and up to three of the
+  names appear in the menu of the app's icon on your Home Screen. Delete one in
+  Export → Saved Exports.
 - **Reminders** — your choices in Settings → Reminders, which business
   connections you want none for, the date the next one is due, and whether the
   app has asked you about more. See [Reminders](#reminders).
@@ -363,10 +369,19 @@ file you saved or sent somewhere else — those are yours to manage.
 The Export tab writes the data types and series you choose for it, for the
 time range you pick, to files on the phone: CSV, JSON, or JSONL (the same format the app
 uploads), zipped into one file if you ask for that. It works with no database
-configured and makes no network request. An export runs when you tap Export,
-or when a shortcut you made runs one of the app's actions in Apple's Shortcuts
-app. If you let a shortcut run by itself, for example every Monday, the export
-runs then too, also in the background. The app never starts one on its own.
+configured and makes no network request. An export runs when you start it, on
+the tab, from a saved export or from the menu of the app's icon, or when a
+shortcut you made runs one of the app's actions in Apple's Shortcuts app. If you
+let a shortcut run by itself, for example every Monday, the export runs then
+too, also in the background. The app never starts one on its own.
+
+A workout's page has a **Share Workout** button. It writes that one workout to a
+file, made and shared on the phone like an export: a GPX file with the route,
+heart rate, cadence and power for other training apps (TCX for a workout
+without a route), or a ZIP file with everything recorded during it. An export of
+several workouts can hold such a file for each of them. **These files show where
+you were**, often including your home. The app draws the route on that page as a
+line and loads no map.
 
 - **Where the files are.** In the app's temporary directory, which iOS never
   includes in a device or iCloud backup. They carry iOS file protection
@@ -376,10 +391,11 @@ runs then too, also in the background. The app never starts one on its own.
   it when you tap New Export (Delete Export before version 2.7), when you start
   another export, and every time the app launches — so an export you never
   shared, or one interrupted by a crash, does not outlive the next launch. A
-  cancelled or failed export keeps nothing. Files made for a shortcut go to the
-  next step of that shortcut. iOS does not tell the app when that step has
-  them, so the app deletes its copy the next time it starts, or a shortcut asks
-  it for files, an hour or more after they were made.
+  cancelled or failed export keeps nothing. A shared workout's file is deleted as
+  soon as the share sheet closes, whether it was shared or not. Files made for a
+  shortcut go to the next step of that shortcut. iOS does not tell the app when
+  that step has them, so the app deletes its copy the next time it starts, or a
+  shortcut asks it for files, an hour or more after they were made.
 - **What is in them.** The health data you selected, as Apple Health holds it —
   which includes the name of the app or device that recorded each sample (for
   example the name you gave your Apple Watch). CSV can include source/device

@@ -162,6 +162,7 @@ final class CollectionTests: XCTestCase {
         draft.isOnce = true
         draft.raw = [HealthTypeCatalog.workoutIdentifier]
         draft.includesRoutes = true
+        draft.includesEnhancedWorkouts = false
         for typed in ["", "sam", "sam@example", "sam@example.com,kim@example.com"] {
             draft.email = typed
             XCTAssertThrowsError(try draft.fileLink(to: .email), typed)

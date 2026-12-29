@@ -112,7 +112,7 @@ struct WorkoutPageView: View {
         }
         if let energy = contents?.detail.totalEnergyKcal ?? workout.energyKcal, energy > 0 {
             tiles.append(Tile(
-                label: String(localized: "Active energy", comment: "Label over a number"), value: formatValue(energy.rounded()),
+                label: HealthTypeCatalog.localizedName(for: Self.energy), value: formatValue(energy.rounded()),
                 unit: HealthTypeCatalog.descriptor(for: Self.energy)?.plainUnit))
         }
         if let heart = contents?.detail.statisticsDetail?[Self.heartRate] {
@@ -144,7 +144,7 @@ struct WorkoutPageView: View {
     @ViewBuilder private func heartRateSection(_ contents: WorkoutContents) -> some View {
         let points = Self.thinned(contents.points(Self.heartRate))
         if points.count > 1 {
-            CardSection(String(localized: "Heart rate", comment: "Title of a chart")) {
+            CardSection(HealthTypeCatalog.localizedName(for: Self.heartRate)) {
                 Chart(points, id: \.t) { point in
                     LineMark(
                         x: .value("Time", point.t.timeIntervalSince(workout.start) / 60),
