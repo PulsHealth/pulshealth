@@ -2,7 +2,7 @@ import Charts
 import PulsHealthSync
 import SwiftUI
 
-/// The Workouts page's own cards: time per week, then the newest workouts.
+/// The Workouts page's own cards: the newest workouts, then the time per week.
 struct WorkoutsSections: View {
     let workouts: [WorkoutReading]
     let color: Color
@@ -27,6 +27,15 @@ struct WorkoutsSections: View {
         let selected = selection.flatMap { date in
             weeks.first { $0.start == TimeWindow.year.bucket(of: date).start }
         }
+        Section {
+            Text("Recent workouts").font(.headline).listRowSeparator(.hidden, edges: .bottom)
+            ForEach(workouts.suffix(5).reversed()) { workout in
+                NavigationLink { WorkoutPageView(workout: workout) } label: { WorkoutRow(workout: workout) }
+            }
+            NavigationLink { AllWorkoutsView() } label: {
+                Text("Show All Workouts").foregroundStyle(Color.accentColor)
+            }
+        }
         CardSection(selected.map(readout) ?? String(localized: "Time per week", comment: "Card title: workout time")) {
             chart(weeks, selected: selected)
             Divider()
@@ -37,15 +46,6 @@ struct WorkoutsSections: View {
                 if let average = average(weeks, before: thisWeek) {
                     StatTile(label: String(localized: "Weekly average"), value: WorkoutText.time(average))
                 }
-            }
-        }
-        Section {
-            Text("Recent workouts").font(.headline).listRowSeparator(.hidden, edges: .bottom)
-            ForEach(workouts.suffix(5).reversed()) { workout in
-                NavigationLink { WorkoutPageView(workout: workout) } label: { WorkoutRow(workout: workout) }
-            }
-            NavigationLink { AllWorkoutsView() } label: {
-                Text("Show All Workouts").foregroundStyle(Color.accentColor)
             }
         }
     }
