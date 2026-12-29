@@ -11,8 +11,11 @@ struct WrappingTitle: ViewModifier {
     let title: String
     @State private var width: CGFloat = 0
 
-    /// Whether iOS would cut the title off, with its margin of 16 points on
-    /// both sides, at the text size the person chose. iOS first moves the
+    /// What iOS leaves for a title between its margins, which are wider on the
+    /// large iPhones and on iPad.
+    private static func room(_ width: CGFloat) -> CGFloat { width - (width < 414 ? 32 : 40) }
+
+    /// Whether iOS would cut the title off, at the text size the person chose. iOS first moves the
     /// letters a little closer together, and a title that then fits is left alone.
     static func isLong(_ title: String, width: CGFloat) -> Bool {
         guard width > 32 else { return false }
@@ -21,7 +24,7 @@ struct WrappingTitle: ViewModifier {
         style.lineBreakMode = .byTruncatingTail
         style.allowsDefaultTighteningForTruncation = true
         let text = NSTextStorage(string: title, attributes: [.font: UIFont.systemFont(ofSize: size, weight: .bold), .paragraphStyle: style])
-        let line = NSTextContainer(size: CGSize(width: width - 32, height: .greatestFiniteMagnitude))
+        let line = NSTextContainer(size: CGSize(width: room(width), height: .greatestFiniteMagnitude))
         line.lineFragmentPadding = 0
         line.maximumNumberOfLines = 1
         line.lineBreakMode = .byTruncatingTail
@@ -49,7 +52,7 @@ struct WrappingTitle: ViewModifier {
               CFStringIsHyphenationAvailableForLocale(locale as CFLocale) else { return title }
         let size = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
         let font = UIFont.systemFont(ofSize: size, weight: .bold)
-        func fits(_ text: String) -> Bool { (text as NSString).size(withAttributes: [.font: font]).width <= width - 32 }
+        func fits(_ text: String) -> Bool { (text as NSString).size(withAttributes: [.font: font]).width <= room(width) }
 
         func broken(_ word: String) -> String {
             guard !fits(word) else { return word }

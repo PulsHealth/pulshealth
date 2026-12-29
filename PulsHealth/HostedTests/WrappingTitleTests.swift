@@ -33,6 +33,13 @@ final class WrappingTitleTests: XCTestCase {
         XCTAssertFalse(WrappingTitle.isLong("Walking + Running Distance", width: 1024))
     }
 
+    /// A Pro Max has wider margins, so iOS cuts these off there.
+    func testALargeIPhoneHasWiderMargins() {
+        XCTAssertTrue(WrappingTitle.isLong("Low Cardio Fitness Events", width: 440))
+        XCTAssertTrue(WrappingTitle.isLong("Wrist Temperature (Sleep)", width: 440))
+        XCTAssertFalse(WrappingTitle.isLong("Loud Headphone Events", width: 440))
+    }
+
     /// Before the page knows its width, the title is iOS's own.
     func testAnUnknownWidthChangesNothing() {
         XCTAssertFalse(WrappingTitle.isLong("Walking + Running Distance", width: 0))
