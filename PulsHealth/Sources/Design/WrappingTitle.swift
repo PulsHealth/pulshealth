@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension View {
-    /// A large title that takes a second line when it does not fit on one,
+    /// A large title that takes a second line, or a third, when it does not fit,
     /// where iOS lets an app draw it (iOS 26). A title that fits is iOS's own.
     func wrappingTitle(_ title: String) -> some View { modifier(WrappingTitle(title: title)) }
 }
@@ -44,7 +44,7 @@ struct WrappingTitle: ViewModifier {
             .toolbar {
                 if #available(iOS 26.0, *), Self.isLong(title, width: width) {
                     ToolbarItem(placement: .largeTitle) {
-                        Text(Self.shown(title)).font(.largeTitle.bold()).lineLimit(2)
+                        Text(Self.shown(title)).font(.largeTitle.bold()).lineLimit(3)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(title)
