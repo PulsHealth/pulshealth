@@ -118,7 +118,7 @@ struct MoodSections: View {
                 }
             }
         }
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
         .accessibilityLabel(

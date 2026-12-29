@@ -13,7 +13,7 @@ final class LanguageDisplayTests: XCTestCase {
         XCTAssertEqual(AppLanguage.available.count, 17)
         for language in AppLanguage.available {
             AppLanguage.choose(language)
-            for distance in [-1_800.0, -7_300, -3 * 86_500, 5 * 3_700] {
+            for distance: TimeInterval in [-1_800, -7_300, -259_500, 18_500] {
                 let text = Date().addingTimeInterval(distance).relativeString
                 XCTAssertNil(text.rangeOfCharacter(from: ["-", "+", "−"]), "\(language): \(text)")
             }
@@ -24,5 +24,14 @@ final class LanguageDisplayTests: XCTestCase {
         XCTAssertTrue(Date().addingTimeInterval(-1_800).relativeString.hasSuffix("назад"))
         AppLanguage.choose("en")
         XCTAssertEqual(Date().addingTimeInterval(-1_800).relativeString, "30m ago", "the others stay as short as they were")
+    }
+
+    /// Fewer dates only where a day and its month are long.
+    func testOnlyLongDatesMakeAChartShowFewerOfThem() {
+        for language in AppLanguage.available where language != "ar" {
+            let region = Locale.Language(identifier: language).maximalIdentifier
+            XCTAssertFalse(ChartDates.areWide(in: Locale(identifier: region), calendar: Calendar(identifier: .gregorian)), language)
+        }
+        XCTAssertTrue(ChartDates.areWide(in: Locale(identifier: "ar_SA"), calendar: Calendar(identifier: .islamicUmmAlQura)))
     }
 }

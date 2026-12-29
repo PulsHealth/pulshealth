@@ -131,7 +131,7 @@ struct SleepNightsSection: View {
                 AxisValueLabel { if let hours = value.as(Double.self) { Text("\(formatValue(hours)) h", comment: "Hours, short, on a chart's axis") } }
             }
         }
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 240)
         .accessibilityLabel(window == .month ? "Sleep stages over 30 days" : "Sleep stages over a year")

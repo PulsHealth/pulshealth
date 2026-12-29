@@ -78,7 +78,7 @@ struct BloodPressureSection: View {
         .chartXScale(domain: window.range)
         .chartYScale(domain: low...high)
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 5)) }
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
         .accessibilityLabel(window == .month ? "Blood pressure over 30 days" : "Blood pressure over a year")

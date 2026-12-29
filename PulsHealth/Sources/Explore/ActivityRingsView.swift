@@ -463,7 +463,7 @@ private struct RingHistorySection: View {
         .chartXSelection(value: $selection)
         .chartXScale(domain: range)
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
-        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: ChartDates.marks) { _ in AxisValueLabel() } }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 200)
         .accessibilityLabel(window == .month
