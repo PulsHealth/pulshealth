@@ -201,7 +201,7 @@ final class RequestDataScreensTests: XCTestCase {
         app.steppers.buttons.element(boundBy: 1).tap()
         XCTAssertEqual(days.value as? String, "15")
         days.tap()
-        days.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "21")
+        days.typeText("21")
         capture(app, "Export, typing a number of days")
         app.toolbars.buttons["Done"].firstMatch.tap()
         XCTAssertEqual(days.value as? String, "21")
