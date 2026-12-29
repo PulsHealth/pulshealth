@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { appLinks } from "../scripts/app-links";
 import { readRequestLink, type FileRequest } from "../src/lib/file-request";
 
 const now = Date.parse("2026-12-29T20:00:00Z");
@@ -94,4 +95,11 @@ test("what the app would refuse is not offered", () => {
 
 test("a name cannot reorder the words around it", () => {
   assert.equal(read({ requester: "Sam\u202e\u2066 Lee", title: "x" }).name, "Sam Lee");
+});
+
+test("iOS leaves the page behind the QR code to the browser", () => {
+  const { components } = JSON.parse(appLinks("ABCDE12345.com.example.app")).applinks.details[0];
+  const pages: string[] = components.map((component: Record<string, string>) => component["/"]);
+  assert.ok(pages.includes("/request/"));
+  assert.ok(!pages.some((page) => page.includes("*") || page.startsWith("/request/scan")));
 });

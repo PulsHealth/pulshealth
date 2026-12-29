@@ -22,8 +22,10 @@ const QR_LIMIT = 1800;
  * things in the same order as the app's own review (`FileRequestReview`), and
  * the way to the app, where they answer it. Its words are its author's, so the
  * name always stands with "Not verified".
+ *
+ * `scanned`: the reader came from the QR code, not from a link to tap again.
  */
-export function FileRequestPanel({ looks }: { looks: TypeLooks }) {
+export function FileRequestPanel({ looks, scanned = false }: { looks: TypeLooks; scanned?: boolean }) {
   const { hash, onIPhone } = useOpenedLink();
   // The export cannot know either; the browser fills both in at once.
   if (hash === undefined || onIPhone === undefined) return <div className="min-h-[60vh]" aria-busy="true" />;
@@ -63,7 +65,7 @@ export function FileRequestPanel({ looks }: { looks: TypeLooks }) {
           Continue only if you know who sent you this link. Your browser never sends the request to pulshealth.com.
         </p>
       </div>
-      {onIPhone ? <GetTheApp appLink={link.appLink} /> : <OpenOnIPhone />}
+      {onIPhone ? <GetTheApp appLink={link.appLink} scanned={scanned} /> : <OpenOnIPhone hash={hash} />}
     </div>
   );
 }
@@ -142,24 +144,36 @@ function TypeRow({ color, icon, name, detail }: { color: string; icon: ReactNode
 }
 
 /** Always in reach, however long the list is, like the app's own button. */
-function GetTheApp({ appLink }: { appLink: string }) {
+function GetTheApp({ appLink, scanned }: { appLink: string; scanned: boolean }) {
+  const button = "h-12 flex-1 rounded-full text-base font-semibold";
   return (
     <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t bg-background px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-xl text-center">
-        <Button asChild size="lg" className="h-12 w-full rounded-full text-base font-semibold">
-          <a href={APP_STORE_URL}>Download PulsHealth</a>
-        </Button>
+        <div className="flex gap-3">
+          <Button asChild size="lg" variant={scanned ? "outline" : "default"} className={button}>
+            <a href={APP_STORE_URL}>{scanned ? "Download" : "Download PulsHealth"}</a>
+          </Button>
+          {scanned && <Button asChild size="lg" className={button}><a href={appLink}>Open the app</a></Button>}
+        </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Then tap the link again. Have it already?{" "}
-          <a href={appLink} className="inline-block py-1 font-medium text-brand">Open the app</a>
+          {scanned ? <span className="inline-block py-1">New to PulsHealth? Download it first.</span> : (
+            <>
+              Then tap the link again. Have it already?{" "}
+              <a href={appLink} className="inline-block py-1 font-medium text-brand">Open the app</a>
+            </>
+          )}
         </p>
       </div>
     </div>
   );
 }
 
-function OpenOnIPhone() {
-  const code = qrRows(window.location.href, QR_LIMIT);
+/**
+ * The code leads to `/request/scan/`, which iOS leaves to the browser: PulsHealth
+ * up to 2.8 opens for a web link read by the Camera, but never gets its address.
+ */
+function OpenOnIPhone({ hash }: { hash: string }) {
+  const code = qrRows(`${window.location.origin}/request/scan/${hash}`, QR_LIMIT);
   return (
     <aside className="self-start rounded-2xl bg-card p-6 text-center lg:sticky lg:top-24">
       <h2 className="text-lg font-semibold">Open it on your iPhone</h2>
