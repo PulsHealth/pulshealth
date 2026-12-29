@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” is no longer connected." : {
+      "comment" : "%@ is the name of a server or a business"
+    },
+    "“%@” is paused. You can resume it in the app." : {
+      "comment" : "%@ is the name of a server or a business"
+    },
     "%@ can’t receive data right now" : {
       "comment" : "%@ is the name of a business",
       "localizations" : {
@@ -5839,6 +5845,8 @@
         }
       }
     },
+    "All Connections" : {},
+    "All connections are paused." : {},
     "Allow Camera Access" : {
       "localizations" : {
         "ar" : {
@@ -7947,6 +7955,7 @@
         }
       }
     },
+    "Connection" : {},
     "Consent form" : {
       "localizations" : {
         "ar" : {
@@ -9858,6 +9867,9 @@
         }
       }
     },
+    "Get Sync Status" : {},
+    "Get sync status of ${connection}" : {},
+    "Gets when your health data was last sent, and whether a connection is paused or needs attention." : {},
     "Goes to" : {
       "comment" : "Followed by the server that receives the data",
       "localizations" : {
@@ -12881,6 +12893,7 @@
         }
       }
     },
+    "Last Sync" : {},
     "Last workout on %@" : {
       "comment" : "What a question is about: a weekday, or a date such as “Mar 3”",
       "localizations" : {
@@ -15600,6 +15613,7 @@
         }
       }
     },
+    "Needs Attention" : {},
     "Next" : {
       "comment" : "Button under a survey’s question",
       "localizations" : {
@@ -16908,6 +16922,7 @@
         }
       }
     },
+    "Nothing is connected yet. Open %@ to add a connection." : {},
     "Nothing is lost. It goes when their server is back." : {
       "comment" : "It: the health data",
       "localizations" : {
@@ -19142,6 +19157,7 @@
         }
       }
     },
+    "Pause ${connection}" : {},
     "Paused" : {
       "comment" : "Status of a connection",
       "localizations" : {
@@ -22269,6 +22285,7 @@
         }
       }
     },
+    "Sends new health data to your connections." : {},
     "Sent" : {
       "comment" : "Status of a connection: one copy was sent and nothing follows",
       "localizations" : {
@@ -22875,6 +22892,9 @@
         }
       }
     },
+    "Sharing with %@" : {
+      "comment" : "%@ is the name of a business or a study"
+    },
     "Show" : {
       "comment" : "Followed by the names of businesses, to choose which one is on screen",
       "localizations" : {
@@ -23385,6 +23405,7 @@
         }
       }
     },
+    "Status" : {},
     "Stay in touch" : {
       "comment" : "Title of the question whether to turn on notifications",
       "localizations" : {
@@ -23486,6 +23507,7 @@
         }
       }
     },
+    "Stops sending to a server, or sharing with someone, until you resume it in the app." : {},
     "survey.start" : {
       "comment" : "Button: opens a survey",
       "localizations" : {
@@ -23693,6 +23715,10 @@
         }
       }
     },
+    "Sync" : {},
+    "Sync ${connection}" : {},
+    "Sync Now" : {},
+    "Sync Status" : {},
     "Synced" : {
       "comment" : "Status of a connection: everything was sent",
       "localizations" : {
@@ -25507,6 +25533,8 @@
         }
       }
     },
+    "Unlock your iPhone to read Health data, then try again." : {},
+    "Up to Date" : {},
     "Update %@ to answer this." : {
       "comment" : "%@ is the name of this app",
       "localizations" : {

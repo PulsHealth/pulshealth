@@ -1,6 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” is no longer connected." : {
+      "comment" : "%@ is the name of a server or a business"
+    },
+    "“%@” is no longer saved in PulsHealth." : {
+      "comment" : "%@ is the name of a saved export"
+    },
+    "“%@” is paused. You can resume it in the app." : {
+      "comment" : "%@ is the name of a server or a business"
+    },
     "“Request pending” means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {
       "localizations" : {
         "ar" : {
@@ -5743,6 +5752,9 @@
           }
         }
       }
+    },
+    "%@: all" : {
+      "comment" : "A choice in a list: every type of a category, such as Heart: all"
     },
     "%@: no data in this window" : {
       "comment" : "For VoiceOver: a chart of, for example, Average",
@@ -28353,6 +28365,9 @@
         }
       }
     },
+    "Aggregate" : {},
+    "Aggregate Devices" : {},
+    "Aggregate Interval" : {},
     "Aggregate throughput" : {
       "localizations" : {
         "ar" : {
@@ -28956,6 +28971,8 @@
         }
       }
     },
+    "All Connections" : {},
+    "All connections are paused." : {},
     "All devices" : {
       "localizations" : {
         "ar" : {
@@ -29055,6 +29072,10 @@
           }
         }
       }
+    },
+    "All Devices" : {},
+    "All health data" : {
+      "comment" : "A choice in a list: every type of health data"
     },
     "All history" : {
       "comment" : "An analysis covers every reading there is",
@@ -29156,6 +29177,9 @@
           }
         }
       }
+    },
+    "All measurements" : {
+      "comment" : "A choice in a list: the usual total or average of every type of health data"
     },
     "All passed" : {
       "localizations" : {
@@ -29357,6 +29381,7 @@
         }
       }
     },
+    "All time" : {},
     "All types" : {
       "localizations" : {
         "ar" : {
@@ -29557,6 +29582,7 @@
         }
       }
     },
+    "All workout data" : {},
     "All Workout Data" : {
       "localizations" : {
         "ar" : {
@@ -29657,6 +29683,7 @@
         }
       }
     },
+    "All workouts" : {},
     "All Workouts" : {
       "comment" : "Title of the list of every workout",
       "localizations" : {
@@ -30058,6 +30085,7 @@
         }
       }
     },
+    "Allow Incomplete Files" : {},
     "Allow Sound and Banners" : {
       "localizations" : {
         "ar" : {
@@ -31767,6 +31795,7 @@
         }
       }
     },
+    "Any Activity" : {},
     "Any value, interval or device, with a preview" : {
       "localizations" : {
         "ar" : {
@@ -32067,6 +32096,7 @@
         }
       }
     },
+    "Apple Health" : {},
     "Apple Health has no %@ data, or PulsHealth may not read it. iOS does not tell apps which." : {
       "localizations" : {
         "ar" : {
@@ -32768,6 +32798,7 @@
         }
       }
     },
+    "Apple Watch Only" : {},
     "Applies to workouts synced from now on." : {
       "localizations" : {
         "ar" : {
@@ -40007,6 +40038,7 @@
         }
       }
     },
+    "Choose a start date." : {},
     "Choose All" : {
       "localizations" : {
         "ar" : {
@@ -40707,6 +40739,7 @@
         }
       }
     },
+    "Choose raw samples or aggregates to export." : {},
     "Choose the data to ask for." : {
       "localizations" : {
         "ar" : {
@@ -45822,6 +45855,9 @@
         }
       }
     },
+    "Could not read everything: %@. Turn on Allow Incomplete Files to get the rest anyway." : {
+      "comment" : "%@ is a list of health data types. Allow Incomplete Files is an option of the same Shortcuts action"
+    },
     "Could not read your rings" : {
       "localizations" : {
         "ar" : {
@@ -46825,6 +46861,8 @@
         }
       }
     },
+    "Creates files with the readings, totals and averages you choose from Apple Health." : {},
+    "Creates the files of an export you saved in PulsHealth." : {},
     "Creating your export" : {
       "localizations" : {
         "ar" : {
@@ -47479,6 +47517,7 @@
         }
       }
     },
+    "CSV" : {},
     "Current password" : {
       "localizations" : {
         "ar" : {
@@ -48081,6 +48120,7 @@
         }
       }
     },
+    "Custom dates" : {},
     "Custom interval" : {
       "localizations" : {
         "ar" : {
@@ -48885,6 +48925,7 @@
         }
       }
     },
+    "Daily summary" : {},
     "Data" : {
       "localizations" : {
         "ar" : {
@@ -49086,6 +49127,7 @@
         }
       }
     },
+    "Data older than 30 days needs PulsHealth Pro. Choose a shorter range, or get Pro in the app." : {},
     "Data to sync" : {
       "localizations" : {
         "ar" : {
@@ -49286,6 +49328,7 @@
         }
       }
     },
+    "Date and time" : {},
     "Date of birth" : {
       "localizations" : {
         "ar" : {
@@ -49386,6 +49429,7 @@
         }
       }
     },
+    "Date Range" : {},
     "Dates" : {
       "localizations" : {
         "ar" : {
@@ -54401,6 +54445,7 @@
         }
       }
     },
+    "End Date" : {},
     "Ended" : {
       "comment" : "Status of a connection",
       "localizations" : {
@@ -59079,6 +59124,8 @@
         }
       }
     },
+    "Export ${rawSamples} and ${aggregates}, ${range} from ${start} to ${end}, as ${format}" : {},
+    "Export ${rawSamples} and ${aggregates}, ${range}, as ${format}" : {},
     "Export and sync older data." : {
       "localizations" : {
         "ar" : {
@@ -59479,6 +59526,7 @@
         }
       }
     },
+    "Export Health Data" : {},
     "Export incomplete" : {
       "localizations" : {
         "ar" : {
@@ -60785,6 +60833,7 @@
         }
       }
     },
+    "File Format" : {},
     "File shared, and finished" : {
       "localizations" : {
         "ar" : {
@@ -64404,6 +64453,7 @@
         }
       }
     },
+    "Garmin" : {},
     "Generate New ID" : {
       "localizations" : {
         "ar" : {
@@ -64504,6 +64554,9 @@
         }
       }
     },
+    "Get ${workouts}, ${activity}, ${range} from ${start} to ${end}, as ${format}" : {},
+    "Get ${workouts}, ${activity}, ${range}, as ${format}" : {},
+    "Get ${workouts}, ${activity}, as ${format}" : {},
     "Get a reminder if %@ stops getting your data." : {
       "comment" : "%@ is the name of a business",
       "localizations" : {
@@ -64705,6 +64758,11 @@
         }
       }
     },
+    "Get Sync Status" : {},
+    "Get sync status of ${connection}" : {},
+    "Get Workout" : {},
+    "Gets when your health data was last sent, and whether a connection is paused or needs attention." : {},
+    "Gets your latest workout, or all workouts of a date range, as files for other training apps or with all their data." : {},
     "Go beyond the last 30 days." : {
       "localizations" : {
         "ar" : {
@@ -65410,6 +65468,8 @@
         }
       }
     },
+    "GPX" : {},
+    "GPX file" : {},
     "Grace period ends" : {
       "comment" : "Label before a date",
       "localizations" : {
@@ -66813,6 +66873,7 @@
         }
       }
     },
+    "Health Export" : {},
     "Heart rate" : {
       "comment" : "Title of a chart",
       "localizations" : {
@@ -68117,6 +68178,7 @@
         }
       }
     },
+    "Hourly" : {},
     "Hourly latest" : {
       "comment" : "Title of a chart of the last value in each hour",
       "localizations" : {
@@ -71849,6 +71911,8 @@
         }
       }
     },
+    "iPhone Only" : {},
+    "ISO 8601" : {},
     "It’s arriving" : {
       "comment" : "The data that had stopped",
       "localizations" : {
@@ -72051,6 +72115,8 @@
         }
       }
     },
+    "JSON" : {},
+    "JSONL" : {},
     "just now" : {
       "comment" : "A time, at the end of “Last sent just now”\nWhen something happened, on its own or after a label",
       "localizations" : {
@@ -75139,6 +75205,7 @@
         }
       }
     },
+    "Last 7 days" : {},
     "Last 12 months" : {
       "comment" : "The time an analysis covers",
       "localizations" : {
@@ -75240,6 +75307,8 @@
         }
       }
     },
+    "Last 30 days" : {},
+    "Last 90 days" : {},
     "Last background wake" : {
       "localizations" : {
         "ar" : {
@@ -75340,6 +75409,8 @@
         }
       }
     },
+    "Last calendar month" : {},
+    "Last calendar week" : {},
     "Last completion" : {
       "localizations" : {
         "ar" : {
@@ -76542,6 +76613,7 @@
         }
       }
     },
+    "Last Sync" : {},
     "Last sync %@" : {
       "comment" : "%@ is how long ago, such as: 4 min. ago",
       "localizations" : {
@@ -76743,6 +76815,7 @@
         }
       }
     },
+    "Last year" : {},
     "Late Apple Watch Data" : {
       "localizations" : {
         "ar" : {
@@ -76944,6 +77017,7 @@
         }
       }
     },
+    "Latest workout" : {},
     "Layout" : {
       "localizations" : {
         "ar" : {
@@ -81370,6 +81444,7 @@
         }
       }
     },
+    "Monthly" : {},
     "Monthly latest" : {
       "comment" : "Title of a chart of the last value in each month",
       "localizations" : {
@@ -82677,6 +82752,7 @@
         }
       }
     },
+    "Needs Attention" : {},
     "Neutral" : {
       "comment" : "One of Apple Health's seven steps for State of Mind",
       "localizations" : {
@@ -85688,6 +85764,7 @@
         }
       }
     },
+    "No workout found." : {},
     "No Workouts" : {
       "localizations" : {
         "ar" : {
@@ -88000,6 +88077,7 @@
         }
       }
     },
+    "Nothing is connected yet. Open %@ to add a connection." : {},
     "Nothing is sent until you choose your data and tap Apply." : {
       "localizations" : {
         "ar" : {
@@ -91230,6 +91308,8 @@
         }
       }
     },
+    "One combined table" : {},
+    "One file per data type" : {},
     "One file with every detail." : {
       "localizations" : {
         "ar" : {
@@ -91430,6 +91510,7 @@
         }
       }
     },
+    "One GPX File per Workout" : {},
     "One record per line, for large exports." : {
       "localizations" : {
         "ar" : {
@@ -92940,6 +93021,7 @@
         }
       }
     },
+    "Open PulsHealth" : {},
     "Open Settings" : {
       "localizations" : {
         "ar" : {
@@ -95107,6 +95189,7 @@
         }
       }
     },
+    "Pause ${connection}" : {},
     "Pause Sharing" : {
       "localizations" : {
         "ar" : {
@@ -100089,6 +100172,7 @@
         }
       }
     },
+    "PulsHealth needs your permission to read this data. Run the shortcut once with your iPhone unlocked." : {},
     "PulsHealth Pro" : {
       "localizations" : {
         "ar" : {
@@ -102495,6 +102579,7 @@
         }
       }
     },
+    "Readable Type Names" : {},
     "Reading from HealthKit…" : {
       "localizations" : {
         "ar" : {
@@ -111339,6 +111424,8 @@
         }
       }
     },
+    "Run ${savedExport}" : {},
+    "Run Saved Export" : {},
     "Run Throughput Benchmark" : {
       "localizations" : {
         "ar" : {
@@ -112042,6 +112129,7 @@
         }
       }
     },
+    "Sample Metadata" : {},
     "Samples" : {
       "localizations" : {
         "ar" : {
@@ -113044,6 +113132,7 @@
         }
       }
     },
+    "Saved Export" : {},
     "Saved Exports" : {
       "localizations" : {
         "ar" : {
@@ -113146,7 +113235,6 @@
     },
     "savedExport.name" : {
       "comment" : "Label of a field: what the person calls an export they save, such as Training data",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -116810,6 +116898,7 @@
         }
       }
     },
+    "Sends new health data to your connections." : {},
     "Sent" : {
       "comment" : "Status of a connection: one copy was sent and nothing follows",
       "localizations" : {
@@ -117865,6 +117954,7 @@
         }
       }
     },
+    "Separate datasets" : {},
     "serious" : {
       "comment" : "How warm the iPhone is: hot",
       "localizations" : {
@@ -120969,6 +121059,9 @@
           }
         }
       }
+    },
+    "Sharing with %@" : {
+      "comment" : "%@ is the name of a business or a study"
     },
     "Show %lld Types Without Data" : {
       "localizations" : {
@@ -125190,6 +125283,9 @@
         }
       }
     },
+    "Some of the data could not be read. Turn on Allow Incomplete Files to get the rest anyway." : {
+      "comment" : "Allow Incomplete Files is an option of the same Shortcuts action"
+    },
     "Some of your data could not be read. What is missing is listed below." : {
       "localizations" : {
         "ar" : {
@@ -126104,6 +126200,7 @@
         }
       }
     },
+    "Source and Device Details" : {},
     "Source code" : {
       "localizations" : {
         "ar" : {
@@ -126304,6 +126401,7 @@
         }
       }
     },
+    "Split Large Tables" : {},
     "Stage" : {
       "localizations" : {
         "ar" : {
@@ -126805,6 +126903,7 @@
         }
       }
     },
+    "Start Date" : {},
     "Starting" : {
       "comment" : "Progress of an analysis\nStatus: the history is about to be sent",
       "localizations" : {
@@ -127911,6 +128010,8 @@
         }
       }
     },
+    "Stops sending to a server, or sharing with someone, until you resume it in the app." : {},
+    "Strava" : {},
     "Submission error" : {
       "localizations" : {
         "ar" : {
@@ -128412,6 +128513,7 @@
         }
       }
     },
+    "Sync ${connection}" : {},
     "Sync automatically to your own server or PulsHealth’s." : {
       "localizations" : {
         "ar" : {
@@ -129315,6 +129417,7 @@
         }
       }
     },
+    "Sync Status" : {},
     "Sync unlimited types." : {
       "localizations" : {
         "ar" : {
@@ -130221,6 +130324,8 @@
         }
       }
     },
+    "TCX" : {},
+    "TCX without a route. For Strava, Garmin and others." : {},
     "Technical details" : {
       "localizations" : {
         "ar" : {
@@ -135005,6 +135110,7 @@
         }
       }
     },
+    "The start date has to be before the end date." : {},
     "The user ID changed (%@). It becomes a connection of its own, with its own history. What you have now stays as it is." : {
       "comment" : "%@ says what it was and what it is now",
       "localizations" : {
@@ -137861,6 +137967,9 @@
           }
         }
       }
+    },
+    "This takes longer than iOS allows in the background. Turn on Open PulsHealth in this action, or choose a shorter date range." : {
+      "comment" : "Open PulsHealth is an option of the same Shortcuts action"
     },
     "This week" : {
       "localizations" : {
@@ -141025,6 +141134,7 @@
         }
       }
     },
+    "Unix timestamp" : {},
     "unknown" : {
       "comment" : "How warm the iPhone is",
       "localizations" : {
@@ -141929,6 +142039,7 @@
         }
       }
     },
+    "Up to Date" : {},
     "Update" : {
       "localizations" : {
         "ar" : {
@@ -146296,6 +146407,7 @@
         }
       }
     },
+    "Weekly" : {},
     "Weekly average" : {
       "localizations" : {
         "ar" : {
@@ -149113,6 +149225,9 @@
         }
       }
     },
+    "Workout Files" : {},
+    "Workout Format" : {},
+    "Workout Heart Rate, Speed and Laps" : {},
     "Workout point limit" : {
       "comment" : "A setting: the most route and heart rate points in one upload",
       "localizations" : {
@@ -149416,6 +149531,7 @@
         }
       }
     },
+    "Workout Routes" : {},
     "Workout time per week over a year" : {
       "localizations" : {
         "ar" : {
@@ -154128,6 +154244,7 @@
         }
       }
     },
+    "Zip into One File" : {},
     "ZIP with CSV and JSON" : {
       "localizations" : {
         "ar" : {
