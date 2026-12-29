@@ -137,7 +137,7 @@ final class ExportOptionsTests: XCTestCase {
 
     /// A server that is down keeps its backfill running for as long as it is
     /// tried again. That must not keep someone from making a file.
-    func testOnlyABackfillThatIsGettingThroughHoldsUpAnExport() throws {
+    func testAServerIsFailingUntilWhatFailedGoesThrough() throws {
         let steps = try XCTUnwrap(HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierStepCount"))
         let heartRate = try XCTUnwrap(HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierHeartRate"))
         let sending = TypeSyncStatus(

@@ -21,8 +21,8 @@ struct BenchmarkView: View {
                     Button("Stop", role: .destructive) { benchmarkTask?.cancel() }
                 } else {
                     Button("Start Benchmark") { run() }
-                        .disabled(model.config.enabledTypes.isEmpty || model.exportBlockedByBackfill)
-                    if model.exportBlockedByBackfill {
+                        .disabled(model.config.enabledTypes.isEmpty || model.benchmarkWaitsForSync)
+                    if model.benchmarkWaitsForSync {
                         Text("Your history is being sent. Wait for it to finish.")
                             .font(.caption).foregroundStyle(.secondary)
                     }

@@ -76,7 +76,20 @@ final class AppModelTests: XCTestCase {
 
         func startObserving() {}
         func refreshReadableHistory(force: Bool) -> [String: Date] { [:] }
-        func syncTypes(_ identifiers: [String], reason: SyncReason) { syncedTypes += identifiers }
+        private var holdsSync = false
+        private var heldSync: CheckedContinuation<Void, Never>?
+
+        func holdNextSync() { holdsSync = true }
+        func releaseSync() {
+            holdsSync = false
+            heldSync?.resume()
+            heldSync = nil
+        }
+
+        func syncTypes(_ identifiers: [String], reason: SyncReason) async {
+            syncedTypes += identifiers
+            if holdsSync { await withCheckedContinuation { heldSync = $0 } }
+        }
         func syncAggregate(configID: UUID, reason: SyncReason) {}
         func syncActivitySummary(reason: SyncReason) {}
     }
@@ -402,6 +415,38 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(h.model.exportSelection.isEmpty)
         XCTAssertEqual(h.model.config, sync)
         XCTAssertEqual(h.model.appliedConfig, sync)
+    }
+
+    /// The export has an engine of its own, so it does not wait for the history.
+    func testExportStartsWhileHistoryIsBeingSent() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own", userID: user), progress: true)
+        await h.model.start()
+        await h.access.holdNextSync()
+        h.model.config.enabledTypes.insert(heartRate)
+        let applied = await h.model.applyConfiguration()
+        XCTAssertTrue(applied)
+        let sending = await eventually { await h.access.syncedTypes.contains(heartRate) }
+        XCTAssertTrue(sending)
+        XCTAssertTrue(h.model.isSyncingAll)
+
+        // Held at its own question, so it is still running when looked at.
+        await h.access.pauseNextRequest()
+        h.model.export.draft.types = ["HKQuantityTypeIdentifierBodyMass"]
+        h.model.startExport()
+        let asking = await eventually { await h.access.hasPausedRequest }
+        XCTAssertTrue(asking)
+        XCTAssertTrue(h.model.export.isRunning)
+        XCTAssertTrue(h.model.isSyncingAll, "and the history goes on")
+
+        h.model.export.cancel()
+        await h.access.resumeRequest()
+        let stopped = await eventually { !h.model.export.isRunning }
+        XCTAssertTrue(stopped)
+        await h.access.releaseSync()
+        let settled = await eventually { !h.model.isSyncingAll }
+        XCTAssertTrue(settled)
     }
 
     func testActiveExportRejectsDraftChangesAndCancelsCleanly() async throws {

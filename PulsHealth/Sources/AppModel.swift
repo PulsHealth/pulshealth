@@ -743,14 +743,10 @@ final class AppModel {
         ExportSelectionSummary(selection: export.draft.selection())
     }
 
-    /// A backfill and an export are the same sweep over the same HealthKit
-    /// store, each several queries wide. Running both is allowed and neither
-    /// corrupts the other (the export's engine shares no state), but each
-    /// would crawl — so the screen waits for the backfill rather than start a
-    /// multi-minute run that looks hung. Incremental syncs are small and are
-    /// not waited for, and neither is a server whose uploads are failing: its
-    /// backfill may never finish, and files need no server.
-    var exportBlockedByBackfill: Bool { servers.contains(where: \.holdsUpExport) }
+    /// Whether the benchmark should wait: it measures how fast HealthKit reads,
+    /// and a sync reads too. An export never waits. Its engine shares no state
+    /// with a sync, so the two only make each other slower.
+    var benchmarkWaitsForSync: Bool { servers.contains(where: \.isSendingHistory) }
 
     func showPro(_ context: ProContext = .plan) {
         proContext = context
@@ -768,14 +764,14 @@ final class AppModel {
     /// Of what is chosen on the tab, or of a saved export.
     func startExport(_ saved: SavedExport? = nil) {
         let selection = (saved?.draft ?? export.draft).selection()
-        guard !exportBlockedByBackfill, !dataRequests.isBusy, !selection.isEmpty else { return }
+        guard !dataRequests.isBusy, !selection.isEmpty else { return }
         Task {
             let policy = await subscriptions.currentPolicy()
             guard policy.allowsExport(start: (saved?.draft ?? export.draft).dates().start) else {
                 showPro(.exportHistory)
                 return
             }
-            guard !exportBlockedByBackfill, !dataRequests.isBusy, !export.isRunning else { return }
+            guard !dataRequests.isBusy, !export.isRunning else { return }
             export.start(saved: saved, configuration: appliedConfig, engine: engine) { [weak self] in
                 await self?.requestHealthAccessForExport(selection: saved?.draft.selection())
             }
@@ -783,7 +779,7 @@ final class AppModel {
     }
 
     /// A saved export's name was tapped on the Home Screen. What cannot run now
-    /// (an export in flight, history still being sent) leaves the tab to say why.
+    /// (an export in flight) leaves the tab to say why.
     func openSavedExport(_ id: SavedExport.ID) {
         if export.showsSaved, let saved = export.saved.first(where: { $0.id == id }) {
             export.closeSaved(thenRun: saved)

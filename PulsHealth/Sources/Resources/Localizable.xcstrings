@@ -145286,102 +145286,102 @@
         }
       }
     },
-    "Wait for the export or sync that is running to finish." : {
+    "Wait for the export that is running to finish." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انتظر حتى ينتهي التصدير أو المزامنة الجارية."
+            "value" : "انتظر حتى ينتهي التصدير الجاري."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warte, bis der laufende Export oder die laufende Synchronisierung fertig ist."
+            "value" : "Warte, bis der laufende Export fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Espera a que termine la exportación o la sincronización en curso."
+            "value" : "Espera a que termine la exportación en curso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attendez la fin de l’export ou de la synchronisation en cours."
+            "value" : "Attendez la fin de l’export en cours."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש להמתין לסיום הייצוא או הסנכרון שמתבצע."
+            "value" : "יש להמתין לסיום הייצוא שמתבצע."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attendi che finisca l’esportazione o la sincronizzazione in corso."
+            "value" : "Attendi che finisca l’esportazione in corso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実行中の書き出しまたは同期が完了するまでお待ちください。"
+            "value" : "実行中の書き出しが完了するまでお待ちください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "진행 중인 내보내기 또는 동기화가 끝날 때까지 기다리세요."
+            "value" : "진행 중인 내보내기가 끝날 때까지 기다리세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wacht tot de lopende export of synchronisatie klaar is."
+            "value" : "Wacht tot de lopende export klaar is."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poczekaj na zakończenie trwającego eksportu lub synchronizacji."
+            "value" : "Poczekaj na zakończenie trwającego eksportu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aguarde o fim da exportação ou da sincronização em andamento."
+            "value" : "Aguarde o fim da exportação em andamento."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дождитесь окончания экспорта или синхронизации."
+            "value" : "Дождитесь окончания экспорта."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Süren dışa aktarmanın veya eşzamanlamanın bitmesini bekleyin."
+            "value" : "Süren dışa aktarmanın bitmesini bekleyin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дочекайтеся завершення експорту або синхронізації."
+            "value" : "Дочекайтеся завершення експорту."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请等待正在进行的导出或同步完成。"
+            "value" : "请等待正在进行的导出完成。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請等待正在執行的匯出或同步完成。"
+            "value" : "請等待正在執行的匯出完成。"
           }
         }
       }
@@ -150312,106 +150312,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已要求刪除你的資料。對方尚未確認。"
-          }
-        }
-      }
-    },
-    "You can export once your history has been sent." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكنك التصدير بعد إرسال سجلك."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kannst exportieren, sobald dein Verlauf gesendet wurde."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podrás exportar cuando se haya enviado tu historial."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous pourrez exporter une fois votre historique envoyé."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "אפשר יהיה לייצא לאחר שההיסטוריה שלך תישלח."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puoi esportare quando la tua cronologia sarà stata inviata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "履歴の送信が終わると書き出せます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기록 전송이 끝나면 내보낼 수 있습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je kunt exporteren zodra je geschiedenis is verstuurd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eksport będzie możliwy po wysłaniu Twojej historii."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você poderá exportar depois que seu histórico for enviado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Экспорт станет доступен после отправки истории."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçmişiniz gönderildikten sonra dışa aktarabilirsiniz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Експортувати можна буде, коли вашу історію буде надіслано."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "历史数据发送完成后，即可导出。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的歷史資料傳送完成後即可匯出。"
           }
         }
       }

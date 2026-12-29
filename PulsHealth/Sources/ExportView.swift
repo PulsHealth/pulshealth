@@ -189,7 +189,7 @@ struct ExportView: View {
                 }
                 .filledButtonStyle()
                 .controlSize(.large)
-                .disabled(selection.isEmpty || model.exportBlockedByBackfill || layoutIssue != nil)
+                .disabled(selection.isEmpty || layoutIssue != nil)
                 // The same choices, from someone else's iPhone. Nothing is read
                 // here, so what holds an export back does not hold this back.
                 Button {
@@ -207,10 +207,7 @@ struct ExportView: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
-                if model.exportBlockedByBackfill { Text("You can export once your history has been sent.") }
-            }
+            if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
         }
         .listSectionSpacing(16)
     }

@@ -815,9 +815,9 @@ final class ServerModel: Identifiable {
         isSyncingAll || continuedBackfillPending || typesBackfilling > 0
     }
 
-    /// Whether an export should wait for this server's backfill
-    /// (`AppModel.exportBlockedByBackfill`).
-    var holdsUpExport: Bool {
+    /// Whether the benchmark should wait for this server
+    /// (`AppModel.benchmarkWaitsForSync`).
+    var isSendingHistory: Bool {
         backfillActive && !Self.isFailing(statuses: statuses, aggregates: aggregateStates.values)
     }
 

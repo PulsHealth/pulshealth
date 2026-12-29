@@ -84,8 +84,6 @@ struct SavedExportsView: View {
                     .onDelete { offsets in
                         offsets.map { model.export.saved[$0].id }.forEach(model.export.deleteSaved)
                     }
-                } footer: {
-                    if model.exportBlockedByBackfill { Text("You can export once your history has been sent.") }
                 }
             }
             .overlay {
@@ -122,7 +120,6 @@ struct SavedExportsView: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            .disabled(model.exportBlockedByBackfill)
             .accessibilityLabel(Text("Create \(export.name)", comment: "For VoiceOver: makes the saved export with this name"))
         }
         .padding(.vertical, 2)

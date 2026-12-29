@@ -306,10 +306,7 @@ struct ConnectionSyncSettingsView: View {
                         }
                     }
                 }
-                // Not under a running export: the two are the same sweep
-                // over the same HealthKit store (AppModel.exportBlockedByBackfill
-                // is this rule from the other side).
-                .disabled(!model.configured || model.backfillActive || model.export.isRunning)
+                .disabled(!model.configured || model.backfillActive)
                 Button("Send Everything Again", role: .destructive) { confirmResetAll = true }
                     .disabled(model.anySyncActive)
             }
