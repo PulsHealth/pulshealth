@@ -198,7 +198,7 @@ extension ExploreFixtures {
             sample: SyncSample(
                 uuid: workout.id, type: HealthTypeCatalog.workoutIdentifier, kind: .workout,
                 start: workout.start, end: end, sourceName: "Apple Watch",
-                metadata: isRun ? ["HKElevationAscended": .number(86)] : nil,
+                metadata: isRun ? ["HKElevationAscended": .number(73)] : nil,
                 workout: WorkoutDetail(
                     activityType: workout.activity, duration: seconds,
                     totalEnergyKcal: workout.energyKcal, totalDistanceMeters: workout.distanceMeters,
