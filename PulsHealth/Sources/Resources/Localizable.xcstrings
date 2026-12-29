@@ -1,6 +1,106 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“Request pending” means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعني \"الطلب معلّق\" أن PulsHealth طلب من iOS وقتًا لإرسال ما فات. يقرر iOS ما إذا كان سيمنحه ومتى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Anfrage ausstehend“ bedeutet, dass PulsHealth iOS um Zeit zum Aufholen gebeten hat. iOS entscheidet, ob und wann es sie gewährt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Solicitud pendiente» significa que PulsHealth pidió tiempo a iOS para ponerse al día. iOS decide si se lo da y cuándo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Demande en attente » signifie que PulsHealth a demandé à iOS du temps pour rattraper son retard. C’est iOS qui décide s’il l’accorde, et quand."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "״בקשה ממתינה״ פירושו ש-PulsHealth ביקש מ-iOS זמן כדי להשלים את הפער. iOS מחליט אם לתת אותו ומתי."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Richiesta in attesa” significa che PulsHealth ha chiesto a iOS del tempo per recuperare. È iOS a decidere se e quando concederlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「リクエスト保留中」は、PulsHealthが遅れを取り戻すための時間をiOSに求めたことを示します。許可するかどうか、いつ許可するかはiOSが決めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘요청 대기 중’은 PulsHealth가 밀린 데이터를 처리할 시간을 iOS에 요청했다는 뜻입니다. 시간을 줄지, 언제 줄지는 iOS가 결정합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘Verzoek in behandeling’ betekent dat PulsHealth iOS om tijd heeft gevraagd om bij te werken. iOS beslist of en wanneer die tijd er komt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Żądanie oczekuje” oznacza, że aplikacja PulsHealth poprosiła iOS o czas na nadrobienie zaległości. iOS decyduje, czy i kiedy go przyzna."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Solicitação pendente” significa que o PulsHealth pediu tempo ao iOS para se atualizar. O iOS decide se e quando concede esse tempo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Запрос ожидает» значит, что PulsHealth просит у iOS время, чтобы отправить накопившееся. iOS решает, давать ли его и когда."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“İstek beklemede”, PulsHealth’in eksikleri göndermek için iOS’ten süre istediği anlamına gelir. Bu sürenin verilip verilmeyeceğine ve ne zaman verileceğine iOS karar verir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Запит очікує» означає, що PulsHealth попросила в iOS час, щоб надіслати нові дані. Чи дати його й коли, вирішує iOS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“请求待处理”表示 PulsHealth 已向 iOS 请求补齐数据所需的时间。是否给予以及何时给予，由 iOS 决定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「請求待處理」表示 PulsHealth 已向 iOS 要求補傳資料的時間。是否給予時間、何時給予，由 iOS 決定。"
+          }
+        }
+      }
+    },
     "%@ %@" : {
       "comment" : "Two whole sentences, one after the other. Leave the space out if the language writes none between sentences.",
       "localizations" : {
@@ -1576,6 +1676,9 @@
           }
         }
       }
+    },
+    "%@ File" : {
+      "comment" : "GPX File or TCX File: a workout for other training apps"
     },
     "%@ gave it to you." : {
       "comment" : "%@ is the name of a business",
@@ -16796,7 +16899,7 @@
       }
     },
     "%lld types" : {
-      "comment" : "Number of health data types",
+      "comment" : "How many types of health data\nNumber of health data types",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -21876,6 +21979,9 @@
         }
       }
     },
+    "A file for each workout" : {
+      "comment" : "What the export adds"
+    },
     "A month Health returns nothing for is left alone: a type whose Health access is off reads the same as one with no data." : {
       "localizations" : {
         "ar" : {
@@ -22978,6 +23084,7 @@
         }
       }
     },
+    "A workout without a route becomes a TCX file." : {},
     "About %@" : {
       "comment" : "The time left, such as “5 min”",
       "localizations" : {
@@ -26894,6 +27001,7 @@
         }
       }
     },
+    "Adds a file for every workout that apps like Strava and Garmin Connect can open, with its route and heart rate." : {},
     "Adds what was recorded during each workout, not just its totals:" : {
       "localizations" : {
         "ar" : {
@@ -29055,6 +29163,10 @@
         }
       }
     },
+    "All Workout Data" : {},
+    "All Workouts" : {
+      "comment" : "Title of the list of every workout"
+    },
     "All your health history. Every data type." : {
       "localizations" : {
         "ar" : {
@@ -29155,6 +29267,7 @@
         }
       }
     },
+    "Allow Access" : {},
     "Allow Camera Access" : {
       "localizations" : {
         "ar" : {
@@ -29454,6 +29567,9 @@
           }
         }
       }
+    },
+    "Also recorded" : {
+      "comment" : "Title over more numbers of a workout"
     },
     "Also stop sharing" : {
       "localizations" : {
@@ -31464,6 +31580,7 @@
         }
       }
     },
+    "Apple Health no longer has this workout." : {},
     "Apple Health’s ID for each reading. Workouts always keep theirs." : {
       "localizations" : {
         "ar" : {
@@ -33471,6 +33588,7 @@
         }
       }
     },
+    "Average heart rate" : {},
     "Average night, by week" : {
       "comment" : "Card title: a chart with a bar per week",
       "localizations" : {
@@ -33572,6 +33690,8 @@
         }
       }
     },
+    "Average pace" : {},
+    "Average speed" : {},
     "Awake" : {
       "comment" : "Awake during the night, shown beside the sleep stages",
       "localizations" : {
@@ -36990,6 +37110,7 @@
         }
       }
     },
+    "Change Data or Format" : {},
     "Change this type’s aggregates?" : {
       "localizations" : {
         "ar" : {
@@ -44718,6 +44839,10 @@
         }
       }
     },
+    "Couldn’t Share the Workout" : {},
+    "Create %@" : {
+      "comment" : "For VoiceOver: makes the saved export with this name"
+    },
     "Create Account" : {
       "localizations" : {
         "ar" : {
@@ -48787,6 +48912,7 @@
         }
       }
     },
+    "Delete" : {},
     "Delete account" : {
       "localizations" : {
         "ar" : {
@@ -48988,6 +49114,7 @@
         }
       }
     },
+    "Delete Saved Export" : {},
     "Delete shared data" : {
       "localizations" : {
         "ar" : {
@@ -49088,6 +49215,7 @@
         }
       }
     },
+    "Delete this saved export?" : {},
     "Deletion confirmed" : {
       "localizations" : {
         "ar" : {
@@ -50388,6 +50516,9 @@
         }
       }
     },
+    "Distance" : {
+      "comment" : "Label over a number"
+    },
     "Don’t Wait" : {
       "localizations" : {
         "ar" : {
@@ -51592,6 +51723,7 @@
         }
       }
     },
+    "Elevation gain" : {},
     "Email" : {
       "comment" : "An email address",
       "localizations" : {
@@ -59079,6 +59211,7 @@
         }
       }
     },
+    "Files you made with it are kept." : {},
     "Filter" : {
       "localizations" : {
         "ar" : {
@@ -59175,106 +59308,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "過濾"
-          }
-        }
-      }
-    },
-    "Finish Sharing" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إنهاء المشاركة"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilen beenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminar de compartir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer le partage"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "סיום השיתוף"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concludi condivisione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "共有を終了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공유 끝내기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rond delen af"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończ udostępnianie"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encerrar compartilhamento"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершить передачу данных"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paylaşımı Bitir"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершити надсилання"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "结束共享"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "結束分享"
           }
         }
       }
@@ -59778,6 +59811,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成設定"
+          }
+        }
+      }
+    },
+    "Finish Sharing" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنهاء المشاركة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar de compartir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le partage"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיום השיתוף"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concludi condivisione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有を終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 끝내기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rond delen af"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ udostępnianie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar compartilhamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить передачу данных"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşımı Bitir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити надсилання"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束共享"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束分享"
           }
         }
       }
@@ -60536,6 +60669,7 @@
         }
       }
     },
+    "For Strava, Garmin and others" : {},
     "Foreground" : {
       "comment" : "Why the app worked: the person opened it",
       "localizations" : {
@@ -64507,6 +64641,10 @@
         }
       }
     },
+    "Heart rate" : {
+      "comment" : "Title of a chart"
+    },
+    "Heart rate during the workout" : {},
     "Heart rate, power, cadence and speed over time" : {
       "localizations" : {
         "ar" : {
@@ -65209,6 +65347,7 @@
         }
       }
     },
+    "Highest heart rate" : {},
     "History" : {
       "comment" : "A setting: the date synced data starts at",
       "localizations" : {
@@ -71355,6 +71494,10 @@
         }
       }
     },
+    "Lap %lld" : {
+      "comment" : "The placeholder is a number"
+    },
+    "Laps" : {},
     "Laps and segments" : {
       "localizations" : {
         "ar" : {
@@ -72327,6 +72470,107 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Last 12 months" : {
+      "comment" : "The time an analysis covers",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر 12 شهرًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 12 Monate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 12 meses"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 derniers mois"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 החודשים האחרונים"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimi 12 mesi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去12か月間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 12개월"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste 12 maanden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie 12 miesięcy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 12 meses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние 12 месяцев"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 12 ay"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останні 12 місяців"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 12 个月"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 12 個月"
           }
         }
       }
@@ -78762,6 +79006,7 @@
         }
       }
     },
+    "More to show" : {},
     "Most common feelings" : {
       "localizations" : {
         "ar" : {
@@ -82177,6 +82422,7 @@
         }
       }
     },
+    "No Saved Exports" : {},
     "No Thanks" : {
       "comment" : "Button",
       "localizations" : {
@@ -82579,6 +82825,7 @@
         }
       }
     },
+    "No Workouts" : {},
     "None" : {
       "comment" : "In place of a date or a value there is none of\nNo State of Mind entries in the shown period\nNo blood pressure readings in the shown period\nNo nights in the shown period\nNo value for this activity ring on this day\nNo workout time in this week",
       "localizations" : {
@@ -88121,6 +88368,7 @@
         }
       }
     },
+    "One GPX file each" : {},
     "One record per line, for large exports." : {
       "localizations" : {
         "ar" : {
@@ -90943,6 +91191,9 @@
         }
       }
     },
+    "Parts" : {
+      "comment" : "The sports of a multisport workout, one after the other"
+    },
     "Past %lld days" : {
       "comment" : "The time an analysis covers",
       "localizations" : {
@@ -91292,107 +91543,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Last 12 months" : {
-      "comment" : "The time an analysis covers",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آخر 12 شهرًا"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letzte 12 Monate"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Últimos 12 meses"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 derniers mois"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "12 החודשים האחרונים"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultimi 12 mesi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "過去12か月間"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최근 12개월"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laatste 12 maanden"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ostatnie 12 miesięcy"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Últimos 12 meses"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последние 12 месяцев"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son 12 ay"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Останні 12 місяців"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 12 个月"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 12 個月"
           }
         }
       }
@@ -92598,106 +92748,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一次付費，永久使用"
-          }
-        }
-      }
-    },
-    "“Request pending” means PulsHealth asked iOS for time to catch up. iOS decides whether and when to give it." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعني \"الطلب معلّق\" أن PulsHealth طلب من iOS وقتًا لإرسال ما فات. يقرر iOS ما إذا كان سيمنحه ومتى."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Anfrage ausstehend“ bedeutet, dass PulsHealth iOS um Zeit zum Aufholen gebeten hat. iOS entscheidet, ob und wann es sie gewährt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Solicitud pendiente» significa que PulsHealth pidió tiempo a iOS para ponerse al día. iOS decide si se lo da y cuándo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« Demande en attente » signifie que PulsHealth a demandé à iOS du temps pour rattraper son retard. C’est iOS qui décide s’il l’accorde, et quand."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "״בקשה ממתינה״ פירושו ש-PulsHealth ביקש מ-iOS זמן כדי להשלים את הפער. iOS מחליט אם לתת אותו ומתי."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Richiesta in attesa” significa che PulsHealth ha chiesto a iOS del tempo per recuperare. È iOS a decidere se e quando concederlo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「リクエスト保留中」は、PulsHealthが遅れを取り戻すための時間をiOSに求めたことを示します。許可するかどうか、いつ許可するかはiOSが決めます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘요청 대기 중’은 PulsHealth가 밀린 데이터를 처리할 시간을 iOS에 요청했다는 뜻입니다. 시간을 줄지, 언제 줄지는 iOS가 결정합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘Verzoek in behandeling’ betekent dat PulsHealth iOS om tijd heeft gevraagd om bij te werken. iOS beslist of en wanneer die tijd er komt."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Żądanie oczekuje” oznacza, że aplikacja PulsHealth poprosiła iOS o czas na nadrobienie zaległości. iOS decyduje, czy i kiedy go przyzna."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Solicitação pendente” significa que o PulsHealth pediu tempo ao iOS para se atualizar. O iOS decide se e quando concede esse tempo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Запрос ожидает» значит, что PulsHealth просит у iOS время, чтобы отправить накопившееся. iOS решает, давать ли его и когда."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“İstek beklemede”, PulsHealth’in eksikleri göndermek için iOS’ten süre istediği anlamına gelir. Bu sürenin verilip verilmeyeceğine ve ne zaman verileceğine iOS karar verir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Запит очікує» означає, що PulsHealth попросила в iOS час, щоб надіслати нові дані. Чи дати його й коли, вирішує iOS."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“请求待处理”表示 PulsHealth 已向 iOS 请求补齐数据所需的时间。是否给予以及何时给予，由 iOS 决定。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「請求待處理」表示 PulsHealth 已向 iOS 要求補傳資料的時間。是否給予時間、何時給予，由 iOS 決定。"
           }
         }
       }
@@ -93922,107 +93972,6 @@
         }
       }
     },
-    "Preview · Last 30 Days" : {
-      "comment" : "Above a chart",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "معاينة · آخر 30 يومًا"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorschau · Letzte 30 Tage"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vista previa · Últimos 30 días"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aperçu · 30 derniers jours"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "תצוגה מקדימה · 30 הימים האחרונים"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anteprima · Ultimi 30 giorni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プレビュー · 過去30日間"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "미리보기 · 최근 30일"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voorvertoning · Laatste 30 dagen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podgląd · Ostatnie 30 dni"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prévia · Últimos 30 dias"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Предпросмотр · Последние 30 дней"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önizleme · Son 30 Gün"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перегляд · Останні 30 днів"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "预览 · 最近 30 天"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "預覽 · 最近 30 天"
-          }
-        }
-      }
-    },
     "Preview · Last 12 months" : {
       "comment" : "Above a chart",
       "localizations" : {
@@ -94120,6 +94069,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "預覽 · 最近 12 個月"
+          }
+        }
+      }
+    },
+    "Preview · Last 30 Days" : {
+      "comment" : "Above a chart",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معاينة · آخر 30 يومًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau · Letzte 30 Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa · Últimos 30 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu · 30 derniers jours"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תצוגה מקדימה · 30 הימים האחרונים"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima · Ultimi 30 giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー · 過去30日間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리보기 · 최근 30일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorvertoning · Laatste 30 dagen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podgląd · Ostatnie 30 dni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévia · Últimos 30 dias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предпросмотр · Последние 30 дней"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önizleme · Son 30 Gün"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перегляд · Останні 30 днів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览 · 最近 30 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預覽 · 最近 30 天"
           }
         }
       }
@@ -95227,6 +95277,7 @@
         }
       }
     },
+    "Pro lets you share workouts from more than 30 days ago." : {},
     "Pro purchase options could not be loaded. Check your connection and try again." : {
       "localizations" : {
         "ar" : {
@@ -101713,6 +101764,9 @@
         }
       }
     },
+    "Recorded by" : {
+      "comment" : "Then the device or app that recorded the workout"
+    },
     "Records processed" : {
       "comment" : "Label of a number",
       "localizations" : {
@@ -106225,6 +106279,7 @@
         }
       }
     },
+    "Return to the workout" : {},
     "Return to your Data Request" : {
       "localizations" : {
         "ar" : {
@@ -107428,6 +107483,7 @@
         }
       }
     },
+    "Route of the workout, from a green to a red dot" : {},
     "Rows" : {
       "localizations" : {
         "ar" : {
@@ -109330,6 +109386,20 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存更動"
+          }
+        }
+      }
+    },
+    "Save Export" : {},
+    "Saved Exports" : {},
+    "savedExport.name" : {
+      "comment" : "Label of a field: what the person calls an export they save, such as Training data",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
           }
         }
       }
@@ -115350,6 +115420,7 @@
         }
       }
     },
+    "Share older workouts." : {},
     "Share or Save to Files" : {
       "localizations" : {
         "ar" : {
@@ -115650,6 +115721,7 @@
         }
       }
     },
+    "Share Workout" : {},
     "Share your data with %@?" : {
       "comment" : "%@ is the name of a business",
       "localizations" : {
@@ -117656,6 +117728,7 @@
         }
       }
     },
+    "Show All Workouts" : {},
     "Show Developer tools in Settings." : {
       "localizations" : {
         "ar" : {
@@ -127406,6 +127479,7 @@
         }
       }
     },
+    "The export is then always a ZIP file." : {},
     "The first sync brings over your past data, then it keeps up from there." : {
       "localizations" : {
         "ar" : {
@@ -129384,6 +129458,7 @@
         }
       }
     },
+    "The route and other details of your workouts need your permission." : {},
     "The scan stopped early, so these numbers are too low." : {
       "localizations" : {
         "ar" : {
@@ -133848,7 +133923,7 @@
       }
     },
     "Time" : {
-      "comment" : "A segment to pick: how long each value lasted",
+      "comment" : "A segment to pick: how long each value lasted\nLabel over how long a workout took",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -144595,6 +144670,7 @@
         }
       }
     },
+    "Workout files" : {},
     "Workout point limit" : {
       "comment" : "A setting: the most route and heart rate points in one upload",
       "localizations" : {
@@ -146304,107 +146380,6 @@
         }
       }
     },
-    "Your email" : {
-      "comment" : "Where the file is sent",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بريدك الإلكتروني"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine E-Mail"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu correo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre e-mail"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הדוא״ל שלך"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua email"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自分のメール"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 이메일"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jouw e-mail"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój e-mail"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu e-mail"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваша эл. почта"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E-postanız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваша ел. пошта"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的电子邮箱"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的電子郵件"
-          }
-        }
-      }
-    },
     "You’re already connected. Open this connection from Connections." : {
       "localizations" : {
         "ar" : {
@@ -147201,6 +147176,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你獲贈的 Pro 使用權已生效。找不到此 Apple 帳號的有效 Pro 購買項目。"
+          }
+        }
+      }
+    },
+    "Your email" : {
+      "comment" : "Where the file is sent",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بريدك الإلكتروني"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine E-Mail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre e-mail"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדוא״ל שלך"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のメール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 이메일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouw e-mail"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój e-mail"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu e-mail"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша эл. почта"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postanız"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша ел. пошта"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的电子邮箱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的電子郵件"
           }
         }
       }
@@ -149610,6 +149686,7 @@
         }
       }
     },
+    "ZIP with CSV and JSON" : {},
     "µS" : {
       "comment" : "Unit after a number: microsiemens",
       "localizations" : {

@@ -1,359 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld removed from server" : {
-      "comment" : "Readings that were deleted on the server because Health no longer has them",
-      "localizations" : {
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "zero" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "حُذفت %lld قراءة من الخادم"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "حُذفت قراءة واحدة من الخادم"
-                }
-              },
-              "two" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "حُذفت قراءتان من الخادم"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "حُذفت %lld قراءات من الخادم"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "حُذفت %lld قراءة من الخادم"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "حُذفت %lld قراءة من الخادم"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld vom Server entfernt"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld vom Server entfernt"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld removed from server"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld removed from server"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld eliminada del servidor"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld eliminadas del servidor"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld supprimée du serveur"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld supprimées du serveur"
-                }
-              }
-            }
-          }
-        },
-        "he" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "אחת הוסרה מהשרת"
-                }
-              },
-              "two" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "שתיים הוסרו מהשרת"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "‏%lld הוסרו מהשרת"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rimossa dal server"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rimosse dal server"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld件をサーバーから削除"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "서버에서 %lld개 삭제됨"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld van de server verwijderd"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld van de server verwijderd"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usunięty z serwera"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usunięte z serwera"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usuniętych z serwera"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld usuniętego z serwera"
-                }
-              }
-            }
-          }
-        },
-        "pt-BR" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld removida do servidor"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld removidas do servidor"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld удалено с сервера"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld удалено с сервера"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld удалено с сервера"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld удалено с сервера"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ölçüm sunucudan silindi"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ölçüm sunucudan silindi"
-                }
-              }
-            }
-          }
-        },
-        "uk" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld видалено із сервера"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld видалено із сервера"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld видалено із сервера"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld видалено із сервера"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "已从服务器移除 %lld 条"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "已從伺服器移除 %lld 筆"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "…and %lld more warnings" : {
       "localizations" : {
         "ar" : {
@@ -5341,7 +4988,8 @@
         }
       }
     },
-    "%lld readings could not be converted" : {
+    "%lld months left alone: Health returned nothing where the server has %@ rows" : {
+      "comment" : "Calendar months of readings. Health is Apple’s app. The second number counts readings on the server.",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -5349,37 +4997,37 @@
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذر تحويل %lld قراءة"
+                  "value" : "تُرك %1$lld شهر كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذر تحويل قراءة واحدة"
+                  "value" : "تُرك شهر واحد كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذر تحويل قراءتين"
+                  "value" : "تُرك شهران كما هما: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذر تحويل %lld قراءات"
+                  "value" : "تُركت %1$lld أشهر كما هي: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذر تحويل %lld قراءة"
+                  "value" : "تُرك %1$lld شهرًا كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تعذر تحويل %lld قراءة"
+                  "value" : "تُرك %1$lld شهر كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
                 }
               }
             }
@@ -5391,13 +5039,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Messwert konnte nicht umgerechnet werden"
+                  "value" : "%1$lld Monat unverändert gelassen: Health hat nichts geliefert, wo der Server %2$@ Zeilen hat"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Messwerte konnten nicht umgerechnet werden"
+                  "value" : "%1$lld Monate unverändert gelassen: Health hat nichts geliefert, wo der Server %2$@ Zeilen hat"
                 }
               }
             }
@@ -5409,13 +5057,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld readings could not be converted"
+                  "value" : "%1$lld month left alone: Health returned nothing where the server has %2$@ rows"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld readings could not be converted"
+                  "value" : "%1$lld months left alone: Health returned nothing where the server has %2$@ rows"
                 }
               }
             }
@@ -5427,13 +5075,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lectura no se pudo convertir"
+                  "value" : "%1$lld mes sin tocar: Salud no devolvió nada donde el servidor tiene %2$@ filas"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lecturas no se pudieron convertir"
+                  "value" : "%1$lld meses sin tocar: Salud no devolvió nada donde el servidor tiene %2$@ filas"
                 }
               }
             }
@@ -5445,13 +5093,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mesure n’a pas pu être convertie"
+                  "value" : "%1$lld mois laissé tel quel : Santé n’a rien renvoyé là où le serveur a %2$@ lignes"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld mesures n’ont pas pu être converties"
+                  "value" : "%1$lld mois laissés tels quels : Santé n’a rien renvoyé là où le serveur a %2$@ lignes"
                 }
               }
             }
@@ -5463,19 +5111,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "לא ניתן היה להמיר מדידה אחת"
+                  "value" : "חודש אחד נשאר כפי שהוא: ״בריאות״ לא החזיר דבר במקום שבו בשרת יש %2$@ שורות"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "לא ניתן היה להמיר שתי מדידות"
+                  "value" : "חודשיים נשארו כפי שהם: ״בריאות״ לא החזיר דבר במקום שבו בשרת יש %2$@ שורות"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "לא ניתן היה להמיר %lld מדידות"
+                  "value" : "‏%1$lld חודשים נשארו כפי שהם: ״בריאות״ לא החזיר דבר במקום שבו בשרת יש %2$@ שורות"
                 }
               }
             }
@@ -5487,13 +5135,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Non è stato possibile convertire %lld rilevazione"
+                  "value" : "%1$lld mese non toccato: Salute non ha restituito nulla dove il server ha %2$@ righe"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Non è stato possibile convertire %lld rilevazioni"
+                  "value" : "%1$lld mesi non toccati: Salute non ha restituito nulla dove il server ha %2$@ righe"
                 }
               }
             }
@@ -5505,7 +5153,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld件の測定値を変換できませんでした"
+                  "value" : "%1$lldか月分はそのまま: サーバーには%2$@行ありますが、ヘルスケアからは何も返されませんでした"
                 }
               }
             }
@@ -5517,7 +5165,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "측정값 %lld개를 변환할 수 없었음"
+                  "value" : "%1$lld개월 그대로 둠: 서버에는 %2$@행이 있지만 건강 앱에서 아무 데이터도 반환하지 않음"
                 }
               }
             }
@@ -5529,13 +5177,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld meting kon niet worden omgerekend"
+                  "value" : "%1$lld maand ongewijzigd gelaten: Gezondheid gaf niets terug waar de server %2$@ rijen heeft"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld metingen konden niet worden omgerekend"
+                  "value" : "%1$lld maanden ongewijzigd gelaten: Gezondheid gaf niets terug waar de server %2$@ rijen heeft"
                 }
               }
             }
@@ -5547,25 +5195,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie udało się przeliczyć %lld odczytu"
+                  "value" : "Bez zmian pozostawiono %1$lld miesiąc: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie udało się przeliczyć %lld odczytów"
+                  "value" : "Bez zmian pozostawiono %1$lld miesiące: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie udało się przeliczyć %lld odczytów"
+                  "value" : "Bez zmian pozostawiono %1$lld miesięcy: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Nie udało się przeliczyć %lld odczytu"
+                  "value" : "Bez zmian pozostawiono %1$lld miesiąca: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
                 }
               }
             }
@@ -5577,13 +5225,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível converter %lld leitura"
+                  "value" : "%1$lld mês não alterado: o app Saúde não retornou nada onde o servidor tem %2$@ linhas"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Não foi possível converter %lld leituras"
+                  "value" : "%1$lld meses não alterados: o app Saúde não retornou nada onde o servidor tem %2$@ linhas"
                 }
               }
             }
@@ -5595,25 +5243,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удалось преобразовать %lld измерение"
+                  "value" : "%1$lld месяц оставлен без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удалось преобразовать %lld измерения"
+                  "value" : "%1$lld месяца оставлены без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удалось преобразовать %lld измерений"
+                  "value" : "%1$lld месяцев оставлено без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Не удалось преобразовать %lld измерения"
+                  "value" : "%1$lld месяца оставлены без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
                 }
               }
             }
@@ -5625,13 +5273,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ölçüm dönüştürülemedi"
+                  "value" : "%1$lld aya dokunulmadı: sunucuda %2$@ satır varken Sağlık hiçbir şey döndürmedi"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ölçüm dönüştürülemedi"
+                  "value" : "%1$lld aya dokunulmadı: sunucuda %2$@ satır varken Sağlık hiçbir şey döndürmedi"
                 }
               }
             }
@@ -5643,25 +5291,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "не вдалося перетворити %lld значення"
+                  "value" : "%1$lld місяць залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "не вдалося перетворити %lld значення"
+                  "value" : "%1$lld місяці залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "не вдалося перетворити %lld значень"
+                  "value" : "%1$lld місяців залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "не вдалося перетворити %lld значення"
+                  "value" : "%1$lld місяця залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
                 }
               }
             }
@@ -5673,7 +5321,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 个读数无法转换"
+                  "value" : "%1$lld 个月份保持不变：“健康”未返回任何数据，而服务器上有 %2$@ 行"
                 }
               }
             }
@@ -5685,360 +5333,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld 筆讀數無法換算"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld weeks" : {
-      "comment" : "How long one interval of an aggregate is",
-      "localizations" : {
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "zero" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld أسبوع"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "أسبوع واحد"
-                }
-              },
-              "two" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "أسبوعان"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld أسابيع"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld أسبوعًا"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld أسبوع"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Woche"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Wochen"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld week"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld weeks"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld semana"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld semanas"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld semaine"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld semaines"
-                }
-              }
-            }
-          }
-        },
-        "he" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "שבוע אחד"
-                }
-              },
-              "two" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "שבועיים"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "‏%lld שבועות"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld settimana"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld settimane"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld週間"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld주"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld week"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld weken"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tydzień"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tygodnie"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tygodni"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tygodnia"
-                }
-              }
-            }
-          }
-        },
-        "pt-BR" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld semana"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld semanas"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld неделя"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld недели"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld недель"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld недели"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld hafta"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld hafta"
-                }
-              }
-            }
-          }
-        },
-        "uk" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld тиждень"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld тижні"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld тижнів"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld тижня"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 周"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 週"
+                  "value" : "%1$lld 個月份維持不變：伺服器上有 %2$@ 列資料，但「健康」未傳回任何內容"
                 }
               }
             }
@@ -6399,8 +5694,7 @@
         }
       }
     },
-    "%lld months left alone: Health returned nothing where the server has %@ rows" : {
-      "comment" : "Calendar months of readings. Health is Apple’s app. The second number counts readings on the server.",
+    "%lld readings could not be converted" : {
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -6408,37 +5702,37 @@
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تُرك %1$lld شهر كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
+                  "value" : "تعذر تحويل %lld قراءة"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تُرك شهر واحد كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
+                  "value" : "تعذر تحويل قراءة واحدة"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تُرك شهران كما هما: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
+                  "value" : "تعذر تحويل قراءتين"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تُركت %1$lld أشهر كما هي: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
+                  "value" : "تعذر تحويل %lld قراءات"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تُرك %1$lld شهرًا كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
+                  "value" : "تعذر تحويل %lld قراءة"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "تُرك %1$lld شهر كما هو: لم يُرجع تطبيق صحتي شيئًا في حين أن لدى الخادم %2$@ صف"
+                  "value" : "تعذر تحويل %lld قراءة"
                 }
               }
             }
@@ -6450,13 +5744,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld Monat unverändert gelassen: Health hat nichts geliefert, wo der Server %2$@ Zeilen hat"
+                  "value" : "%lld Messwert konnte nicht umgerechnet werden"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld Monate unverändert gelassen: Health hat nichts geliefert, wo der Server %2$@ Zeilen hat"
+                  "value" : "%lld Messwerte konnten nicht umgerechnet werden"
                 }
               }
             }
@@ -6468,13 +5762,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld month left alone: Health returned nothing where the server has %2$@ rows"
+                  "value" : "%lld readings could not be converted"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld months left alone: Health returned nothing where the server has %2$@ rows"
+                  "value" : "%lld readings could not be converted"
                 }
               }
             }
@@ -6486,13 +5780,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld mes sin tocar: Salud no devolvió nada donde el servidor tiene %2$@ filas"
+                  "value" : "%lld lectura no se pudo convertir"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld meses sin tocar: Salud no devolvió nada donde el servidor tiene %2$@ filas"
+                  "value" : "%lld lecturas no se pudieron convertir"
                 }
               }
             }
@@ -6504,13 +5798,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld mois laissé tel quel : Santé n’a rien renvoyé là où le serveur a %2$@ lignes"
+                  "value" : "%lld mesure n’a pas pu être convertie"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld mois laissés tels quels : Santé n’a rien renvoyé là où le serveur a %2$@ lignes"
+                  "value" : "%lld mesures n’ont pas pu être converties"
                 }
               }
             }
@@ -6522,19 +5816,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "חודש אחד נשאר כפי שהוא: ״בריאות״ לא החזיר דבר במקום שבו בשרת יש %2$@ שורות"
+                  "value" : "לא ניתן היה להמיר מדידה אחת"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "חודשיים נשארו כפי שהם: ״בריאות״ לא החזיר דבר במקום שבו בשרת יש %2$@ שורות"
+                  "value" : "לא ניתן היה להמיר שתי מדידות"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "‏%1$lld חודשים נשארו כפי שהם: ״בריאות״ לא החזיר דבר במקום שבו בשרת יש %2$@ שורות"
+                  "value" : "לא ניתן היה להמיר %lld מדידות"
                 }
               }
             }
@@ -6546,13 +5840,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld mese non toccato: Salute non ha restituito nulla dove il server ha %2$@ righe"
+                  "value" : "Non è stato possibile convertire %lld rilevazione"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld mesi non toccati: Salute non ha restituito nulla dove il server ha %2$@ righe"
+                  "value" : "Non è stato possibile convertire %lld rilevazioni"
                 }
               }
             }
@@ -6564,7 +5858,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lldか月分はそのまま: サーバーには%2$@行ありますが、ヘルスケアからは何も返されませんでした"
+                  "value" : "%lld件の測定値を変換できませんでした"
                 }
               }
             }
@@ -6576,7 +5870,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld개월 그대로 둠: 서버에는 %2$@행이 있지만 건강 앱에서 아무 데이터도 반환하지 않음"
+                  "value" : "측정값 %lld개를 변환할 수 없었음"
                 }
               }
             }
@@ -6588,13 +5882,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld maand ongewijzigd gelaten: Gezondheid gaf niets terug waar de server %2$@ rijen heeft"
+                  "value" : "%lld meting kon niet worden omgerekend"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld maanden ongewijzigd gelaten: Gezondheid gaf niets terug waar de server %2$@ rijen heeft"
+                  "value" : "%lld metingen konden niet worden omgerekend"
                 }
               }
             }
@@ -6606,25 +5900,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bez zmian pozostawiono %1$lld miesiąc: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
+                  "value" : "Nie udało się przeliczyć %lld odczytu"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bez zmian pozostawiono %1$lld miesiące: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
+                  "value" : "Nie udało się przeliczyć %lld odczytów"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bez zmian pozostawiono %1$lld miesięcy: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
+                  "value" : "Nie udało się przeliczyć %lld odczytów"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bez zmian pozostawiono %1$lld miesiąca: aplikacja Zdrowie nic nie zwróciła, a na serwerze są wiersze (%2$@)"
+                  "value" : "Nie udało się przeliczyć %lld odczytu"
                 }
               }
             }
@@ -6636,13 +5930,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld mês não alterado: o app Saúde não retornou nada onde o servidor tem %2$@ linhas"
+                  "value" : "Não foi possível converter %lld leitura"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld meses não alterados: o app Saúde não retornou nada onde o servidor tem %2$@ linhas"
+                  "value" : "Não foi possível converter %lld leituras"
                 }
               }
             }
@@ -6654,25 +5948,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld месяц оставлен без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
+                  "value" : "Не удалось преобразовать %lld измерение"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld месяца оставлены без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
+                  "value" : "Не удалось преобразовать %lld измерения"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld месяцев оставлено без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
+                  "value" : "Не удалось преобразовать %lld измерений"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld месяца оставлены без изменений: «Здоровье» ничего не вернуло, а на сервере строк: %2$@"
+                  "value" : "Не удалось преобразовать %lld измерения"
                 }
               }
             }
@@ -6684,13 +5978,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld aya dokunulmadı: sunucuda %2$@ satır varken Sağlık hiçbir şey döndürmedi"
+                  "value" : "%lld ölçüm dönüştürülemedi"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld aya dokunulmadı: sunucuda %2$@ satır varken Sağlık hiçbir şey döndürmedi"
+                  "value" : "%lld ölçüm dönüştürülemedi"
                 }
               }
             }
@@ -6702,25 +5996,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld місяць залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
+                  "value" : "не вдалося перетворити %lld значення"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld місяці залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
+                  "value" : "не вдалося перетворити %lld значення"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld місяців залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
+                  "value" : "не вдалося перетворити %lld значень"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld місяця залишено без змін: Здоровʼя нічого не повернуло там, де на сервері рядків: %2$@"
+                  "value" : "не вдалося перетворити %lld значення"
                 }
               }
             }
@@ -6732,7 +6026,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld 个月份保持不变：“健康”未返回任何数据，而服务器上有 %2$@ 行"
+                  "value" : "%lld 个读数无法转换"
                 }
               }
             }
@@ -6744,10 +6038,727 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld 個月份維持不變：伺服器上有 %2$@ 列資料，但「健康」未傳回任何內容"
+                  "value" : "%lld 筆讀數無法換算"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld removed from server" : {
+      "comment" : "Readings that were deleted on the server because Health no longer has them",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حُذفت %lld قراءة من الخادم"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حُذفت قراءة واحدة من الخادم"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حُذفت قراءتان من الخادم"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حُذفت %lld قراءات من الخادم"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حُذفت %lld قراءة من الخادم"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حُذفت %lld قراءة من الخادم"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vom Server entfernt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vom Server entfernt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed from server"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed from server"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eliminada del servidor"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eliminadas del servidor"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld supprimée du serveur"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld supprimées du serveur"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "אחת הוסרה מהשרת"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שתיים הוסרו מהשרת"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld הוסרו מהשרת"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rimossa dal server"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rimosse dal server"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld件をサーバーから削除"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "서버에서 %lld개 삭제됨"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld van de server verwijderd"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld van de server verwijderd"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld usunięty z serwera"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld usunięte z serwera"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld usuniętych z serwera"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld usuniętego z serwera"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removida do servidor"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removidas do servidor"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld удалено с сервера"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld удалено с сервера"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld удалено с сервера"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld удалено с сервера"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ölçüm sunucudan silindi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ölçüm sunucudan silindi"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld видалено із сервера"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld видалено із сервера"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld видалено із сервера"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld видалено із сервера"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已从服务器移除 %lld 条"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已從伺服器移除 %lld 筆"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld weeks" : {
+      "comment" : "How long one interval of an aggregate is",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أسبوع"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أسبوع واحد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أسبوعان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أسابيع"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أسبوعًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أسبوع"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semanas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semaine"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semaines"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שבוע אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שבועיים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld שבועות"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld settimana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld settimane"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld週間"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld주"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weken"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tydzień"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tygodnie"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tygodni"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tygodnia"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semanas"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld неделя"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld недели"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld недель"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld недели"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hafta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hafta"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld тиждень"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld тижні"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld тижнів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld тижня"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 周"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 週"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld workouts have no file: %@" : {
+      "comment" : "An export has a file for each workout but these. Then the reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld workouts have no file: %2$@"
           }
         }
       }
@@ -8719,207 +8730,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不支援某項彙總資料的時段。"
-          }
-        }
-      }
-    },
-    "iOS blocks plain http:// to %@. Use https://, or a local-network host." : {
-      "comment" : "The placeholder is a server’s host name.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يحظر iOS اتصال ‎http://‎ العادي بـ %@. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blockiert unverschlüsseltes http:// zu %@. Verwende https:// oder einen Host im lokalen Netzwerk."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS bloquea http:// sin cifrar para %@. Usa https:// o un host de la red local."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS bloque les connexions http:// non chiffrées vers %@. Utilisez https://, ou un hôte du réseau local."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏iOS חוסם http://‎ לא מוצפן אל %@. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blocca le connessioni http:// non cifrate verso %@. Usa https:// o un host della rete locale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSにより、%@への暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS에서 %@에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blokkeert onversleuteld http:// naar %@. Gebruik https:// of een host op het lokale netwerk."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blokuje nieszyfrowane http:// do %@. Użyj https:// albo hosta w sieci lokalnej."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O iOS bloqueia http:// sem criptografia para %@. Use https:// ou um host da rede local."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS блокирует незащищенный http:// для %@. Используйте https:// или адрес в локальной сети."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS, %@ için şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS блокує незашифрований http:// до %@. Використайте https:// або адресу в локальній мережі."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 阻止了通过明文 http:// 连接 %@。请使用 https://，或使用本地网络主机。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 會阻擋以純 http:// 連線至 %@。請使用 https://，或區域網路主機。"
-          }
-        }
-      }
-    },
-    "iOS blocks plain http:// to the server. Use https://, or a local-network host." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يحظر iOS اتصال ‎http://‎ العادي بالخادم. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blockiert unverschlüsseltes http:// zum Server. Verwende https:// oder einen Host im lokalen Netzwerk."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS bloquea http:// sin cifrar para el servidor. Usa https:// o un host de la red local."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS bloque les connexions http:// non chiffrées vers le serveur. Utilisez https://, ou un hôte du réseau local."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏iOS חוסם http://‎ לא מוצפן אל השרת. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blocca le connessioni http:// non cifrate verso il server. Usa https:// o un host della rete locale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSにより、サーバーへの暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS에서 서버에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blokkeert onversleuteld http:// naar de server. Gebruik https:// of een host op het lokale netwerk."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS blokuje nieszyfrowane http:// do serwera. Użyj https:// albo hosta w sieci lokalnej."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O iOS bloqueia http:// sem criptografia para o servidor. Use https:// ou um host da rede local."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS блокирует незащищенный http:// для этого сервера. Используйте https:// или адрес в локальной сети."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS, sunucuya şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS блокує незашифрований http:// до сервера. Використайте https:// або адресу в локальній мережі."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 阻止了通过明文 http:// 连接服务器。请使用 https://，或使用本地网络主机。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS 會阻擋以純 http:// 連線至伺服器。請使用 https://，或區域網路主機。"
           }
         }
       }
@@ -19942,6 +19752,207 @@
         }
       }
     },
+    "iOS blocks plain http:// to %@. Use https://, or a local-network host." : {
+      "comment" : "The placeholder is a server’s host name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحظر iOS اتصال ‎http://‎ العادي بـ %@. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blockiert unverschlüsseltes http:// zu %@. Verwende https:// oder einen Host im lokalen Netzwerk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS bloquea http:// sin cifrar para %@. Usa https:// o un host de la red local."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS bloque les connexions http:// non chiffrées vers %@. Utilisez https://, ou un hôte du réseau local."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏iOS חוסם http://‎ לא מוצפן אל %@. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blocca le connessioni http:// non cifrate verso %@. Usa https:// o un host della rete locale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSにより、%@への暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS에서 %@에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blokkeert onversleuteld http:// naar %@. Gebruik https:// of een host op het lokale netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blokuje nieszyfrowane http:// do %@. Użyj https:// albo hosta w sieci lokalnej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS bloqueia http:// sem criptografia para %@. Use https:// ou um host da rede local."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS блокирует незащищенный http:// для %@. Используйте https:// или адрес в локальной сети."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS, %@ için şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS блокує незашифрований http:// до %@. Використайте https:// або адресу в локальній мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 阻止了通过明文 http:// 连接 %@。请使用 https://，或使用本地网络主机。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 會阻擋以純 http:// 連線至 %@。請使用 https://，或區域網路主機。"
+          }
+        }
+      }
+    },
+    "iOS blocks plain http:// to the server. Use https://, or a local-network host." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحظر iOS اتصال ‎http://‎ العادي بالخادم. استخدم ‎https://‎، أو مضيفًا على الشبكة المحلية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blockiert unverschlüsseltes http:// zum Server. Verwende https:// oder einen Host im lokalen Netzwerk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS bloquea http:// sin cifrar para el servidor. Usa https:// o un host de la red local."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS bloque les connexions http:// non chiffrées vers le serveur. Utilisez https://, ou un hôte du réseau local."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏iOS חוסם http://‎ לא מוצפן אל השרת. יש להשתמש ב-https://‎, או במארח ברשת מקומית."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blocca le connessioni http:// non cifrate verso il server. Usa https:// o un host della rete locale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSにより、サーバーへの暗号化されていないhttp://接続はブロックされます。https://を使うか、ローカルネットワークのホストを使ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS에서 서버에 대한 일반 http:// 연결을 차단합니다. https:// 또는 로컬 네트워크 호스트를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blokkeert onversleuteld http:// naar de server. Gebruik https:// of een host op het lokale netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS blokuje nieszyfrowane http:// do serwera. Użyj https:// albo hosta w sieci lokalnej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS bloqueia http:// sem criptografia para o servidor. Use https:// ou um host da rede local."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS блокирует незащищенный http:// для этого сервера. Используйте https:// или адрес в локальной сети."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS, sunucuya şifrelenmemiş http:// bağlantısını engelliyor. https:// veya yerel ağdaki bir sunucuyu kullanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS блокує незашифрований http:// до сервера. Використайте https:// або адресу в локальній мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 阻止了通过明文 http:// 连接服务器。请使用 https://，或使用本地网络主机。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 會阻擋以純 http:// 連線至伺服器。請使用 https://，或區域網路主機。"
+          }
+        }
+      }
+    },
     "iOS could not say how much Health history PulsHealth may read, so these files may start later than the range asked for. Export again to check." : {
       "localizations" : {
         "ar" : {
@@ -29168,6 +29179,9 @@
           }
         }
       }
+    },
+    "No workout files: %@" : {
+      "comment" : "An export was to have a file for each workout and has none. Then the reason."
     },
     "Not supported for this type: %@" : {
       "comment" : "Then the reason.",
@@ -40940,529 +40954,6 @@
         }
       }
     },
-    "The Free plan sends up to %lld types across all your servers. Switch off %lld types that only this server gets." : {
-      "comment" : "Both numbers count types of health data.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "zero" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوع لا يتلقاه إلا هذا الخادم."
-                    }
-                  },
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف نوعًا واحدًا لا يتلقاه إلا هذا الخادم."
-                    }
-                  },
-                  "two" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف نوعين لا يتلقاهما إلا هذا الخادم."
-                    }
-                  },
-                  "few" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg أنواع لا يتلقاها إلا هذا الخادم."
-                    }
-                  },
-                  "many" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوعًا لا يتلقاها إلا هذا الخادم."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوع لا يتلقاها إلا هذا الخادم."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %1$lld Datenarten gesendet. Schalte %arg Datenart aus, die nur dieser Server erhält."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %1$lld Datenarten gesendet. Schalte %arg Datenarten aus, die nur dieser Server erhält."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "The Free plan sends up to %1$lld types across all your servers. Switch off %arg type that only this server gets."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "The Free plan sends up to %1$lld types across all your servers. Switch off %arg types that only this server gets."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "El plan Gratis envía hasta %1$lld tipos en total entre todos tus servidores. Desactiva %arg tipo que solo reciba este servidor."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "El plan Gratis envía hasta %1$lld tipos en total entre todos tus servidores. Desactiva %arg tipos que solo reciba este servidor."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "La formule gratuite envoie %1$lld types au maximum sur l’ensemble de vos serveurs. Désactivez %arg type que seul ce serveur reçoit."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "La formule gratuite envoie %1$lld types au maximum sur l’ensemble de vos serveurs. Désactivez %arg types que seul ce serveur reçoit."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות סוג אחד שרק השרת הזה מקבל."
-                    }
-                  },
-                  "two" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות שני סוגים שרק השרת הזה מקבל."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות %arg סוגים שרק השרת הזה מקבל."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Il piano Gratis invia al massimo %1$lld tipi in totale su tutti i tuoi server. Disattiva %arg tipo che riceve solo questo server."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Il piano Gratis invia al massimo %1$lld tipi in totale su tutti i tuoi server. Disattiva %arg tipi che riceve solo questo server."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "無料版で送信できるのは、すべてのサーバーを合わせて%1$lld種類までです。このサーバーだけが受け取る種類のうち%arg種類をオフにしてください。"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "무료 요금제에서는 모든 서버를 합쳐 유형을 최대 %1$lld개까지 보냅니다. 이 서버만 받는 유형 중 %arg개를 끄세요."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Met het gratis abonnement verstuur je maximaal %1$lld types voor al je servers samen. Schakel %arg type uit dat alleen deze server krijgt."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Met het gratis abonnement verstuur je maximaal %1$lld types voor al je servers samen. Schakel %arg types uit die alleen deze server krijgt."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaj, który otrzymuje tylko ten serwer."
-                    }
-                  },
-                  "few" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaje, które otrzymuje tylko ten serwer."
-                    }
-                  },
-                  "many" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzajów, które otrzymuje tylko ten serwer."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaju, które otrzymuje tylko ten serwer."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "O limite do plano Grátis é de %1$lld tipos de dados no total, somando todos os seus servidores. Desative %arg tipo que só este servidor recebe."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "O limite do plano Grátis é de %1$lld tipos de dados no total, somando todos os seus servidores. Desative %arg tipos que só este servidor recebe."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg тип, который получает только этот сервер."
-                    }
-                  },
-                  "few" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типа, которые получает только этот сервер."
-                    }
-                  },
-                  "many" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типов, которые получает только этот сервер."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типа, которые получает только этот сервер."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %1$lld tür gönderir. Yalnızca bu sunucunun aldığı %arg türü kapatın."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %1$lld tür gönderir. Yalnızca bu sunucunun aldığı %arg türü kapatın."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg тип, який отримує лише цей сервер."
-                    }
-                  },
-                  "few" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типи, які отримує лише цей сервер."
-                    }
-                  },
-                  "many" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типів, які отримує лише цей сервер."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типу, які отримує лише цей сервер."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "免费版在你的所有服务器上合计最多可发送 %1$lld 种类型。请关闭 %arg 种只有此服务器接收的类型。"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "免費版在你的所有伺服器上合計最多可傳送 %1$lld 種資料。請關閉 %arg 種只有此伺服器接收的資料。"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "The Free plan sends up to %lld types across all your servers. Switch off %lld to continue." : {
       "comment" : "Both numbers count types of health data.",
       "localizations" : {
@@ -41977,6 +41468,529 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "免費版在你的所有伺服器上合計最多可傳送 %arg 種資料。請關閉 %2$lld 種以繼續。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The Free plan sends up to %lld types across all your servers. Switch off %lld types that only this server gets." : {
+      "comment" : "Both numbers count types of health data.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوع لا يتلقاه إلا هذا الخادم."
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف نوعًا واحدًا لا يتلقاه إلا هذا الخادم."
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف نوعين لا يتلقاهما إلا هذا الخادم."
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg أنواع لا يتلقاها إلا هذا الخادم."
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوعًا لا يتلقاها إلا هذا الخادم."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ترسل الخطة المجانية ما يصل إلى %1$lld أنواع عبر جميع خوادمك. أوقف %arg نوع لا يتلقاها إلا هذا الخادم."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %1$lld Datenarten gesendet. Schalte %arg Datenart aus, die nur dieser Server erhält."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Im kostenlosen Tarif werden über alle deine Server hinweg bis zu %1$lld Datenarten gesendet. Schalte %arg Datenarten aus, die nur dieser Server erhält."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %1$lld types across all your servers. Switch off %arg type that only this server gets."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The Free plan sends up to %1$lld types across all your servers. Switch off %arg types that only this server gets."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "El plan Gratis envía hasta %1$lld tipos en total entre todos tus servidores. Desactiva %arg tipo que solo reciba este servidor."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "El plan Gratis envía hasta %1$lld tipos en total entre todos tus servidores. Desactiva %arg tipos que solo reciba este servidor."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "La formule gratuite envoie %1$lld types au maximum sur l’ensemble de vos serveurs. Désactivez %arg type que seul ce serveur reçoit."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "La formule gratuite envoie %1$lld types au maximum sur l’ensemble de vos serveurs. Désactivez %arg types que seul ce serveur reçoit."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות סוג אחד שרק השרת הזה מקבל."
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות שני סוגים שרק השרת הזה מקבל."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "התוכנית החינמית שולחת עד %1$lld סוגים בכל השרתים שלך יחד. יש לכבות %arg סוגים שרק השרת הזה מקבל."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Il piano Gratis invia al massimo %1$lld tipi in totale su tutti i tuoi server. Disattiva %arg tipo che riceve solo questo server."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Il piano Gratis invia al massimo %1$lld tipi in totale su tutti i tuoi server. Disattiva %arg tipi che riceve solo questo server."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "無料版で送信できるのは、すべてのサーバーを合わせて%1$lld種類までです。このサーバーだけが受け取る種類のうち%arg種類をオフにしてください。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "무료 요금제에서는 모든 서버를 합쳐 유형을 최대 %1$lld개까지 보냅니다. 이 서버만 받는 유형 중 %arg개를 끄세요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Met het gratis abonnement verstuur je maximaal %1$lld types voor al je servers samen. Schakel %arg type uit dat alleen deze server krijgt."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Met het gratis abonnement verstuur je maximaal %1$lld types voor al je servers samen. Schakel %arg types uit die alleen deze server krijgt."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaj, który otrzymuje tylko ten serwer."
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaje, które otrzymuje tylko ten serwer."
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzajów, które otrzymuje tylko ten serwer."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Plan darmowy wysyła maksymalnie %1$lld rodzajów danych łącznie na wszystkie Twoje serwery. Wyłącz %arg rodzaju, które otrzymuje tylko ten serwer."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "O limite do plano Grátis é de %1$lld tipos de dados no total, somando todos os seus servidores. Desative %arg tipo que só este servidor recebe."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "O limite do plano Grátis é de %1$lld tipos de dados no total, somando todos os seus servidores. Desative %arg tipos que só este servidor recebe."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg тип, который получает только этот сервер."
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типа, которые получает только этот сервер."
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типов, которые получает только этот сервер."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Бесплатный план отправляет не более %1$lld типов на все Ваши серверы вместе. Выключите %arg типа, которые получает только этот сервер."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %1$lld tür gönderir. Yalnızca bu sunucunun aldığı %arg türü kapatın."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Ücretsiz plan, tüm sunucularınızda toplam en fazla %1$lld tür gönderir. Yalnızca bu sunucunun aldığı %arg türü kapatın."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg тип, який отримує лише цей сервер."
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типи, які отримує лише цей сервер."
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типів, які отримує лише цей сервер."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Безплатний тариф надсилає до %1$lld типів на всіх ваших серверах разом. Вимкніть %arg типу, які отримує лише цей сервер."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "免费版在你的所有服务器上合计最多可发送 %1$lld 种类型。请关闭 %arg 种只有此服务器接收的类型。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "免費版在你的所有伺服器上合計最多可傳送 %1$lld 種資料。請關閉 %arg 種只有此伺服器接收的資料。"
                     }
                   }
                 }
@@ -61434,6 +61448,9 @@
           }
         }
       }
+    },
+    "Writing workout files…" : {
+      "comment" : "What a running export is doing: one file for each workout"
     },
     "You already send to this server as a different user. The server keeps each reading only once, so neither connection would have everything." : {
       "localizations" : {
