@@ -76,7 +76,7 @@ extension CollectionRequest {
             ? String(localized: "Nothing more is sent. What you already sent stays with PulsHealth until you request its deletion.")
             : String(localized: "Nothing more is sent. PulsHealth deletes each reading \(retentionDays) days after it arrived.")
         let copies = if DataRequest.given(contact) == nil {
-            String(localized: "Copies they downloaded are theirs to keep or delete.")
+            String(localized: "They decide whether to keep or delete the copies they downloaded.")
         } else if let asker {
             String(localized: "Ask \(asker) about copies they downloaded.", comment: "%@ is a person or a group")
         } else {
