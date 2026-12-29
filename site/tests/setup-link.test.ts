@@ -106,5 +106,5 @@ test("a one-time link the app would refuse is not offered", () => {
 });
 
 test("no page that holds a token is measured", () => {
-  for (const page of ["/once", "/once/", "/request/", "/link-builder/"]) assert.ok(isUnmeasuredPage(page), page);
+  for (const page of ["/once", "/once/", "/request/", "/request/scan/", "/link-builder/"]) assert.ok(isUnmeasuredPage(page), page);
 });
