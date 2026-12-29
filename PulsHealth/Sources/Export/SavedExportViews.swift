@@ -114,8 +114,7 @@ struct SavedExportsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button {
-                dismiss()
-                model.startExport(export)
+                model.export.closeSaved(thenRun: export)
             } label: {
                 Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold))
             }

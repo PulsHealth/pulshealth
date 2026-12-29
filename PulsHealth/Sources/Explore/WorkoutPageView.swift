@@ -206,14 +206,16 @@ struct WorkoutPageView: View {
 
     private func laps(of contents: WorkoutContents) -> [Part] {
         let distances = contents.distance.map { contents.points($0.type) } ?? []
-        return (contents.detail.events ?? []).filter { $0.type == "lap" }
+        let laps = (contents.detail.events ?? []).filter { $0.type == "lap" }
             .compactMap { lap in lap.end.map { (lap.start, $0) } }
-            .enumerated().map { index, lap in
-                Part(
-                    id: index, title: String(localized: "Lap \(index + 1)", comment: "The placeholder is a number"),
-                    duration: lap.1.timeIntervalSince(lap.0),
-                    meters: distances.filter { $0.t >= lap.0 && $0.t < lap.1 }.map(\.value).reduce(0, +))
-            }
+        let meters = laps.map { lap in distances.filter { $0.t >= lap.0 && $0.t < lap.1 }.map(\.value).reduce(0, +) }
+        // Some apps save one distance for the whole workout: it is no lap's own.
+        let known = meters.allSatisfy { $0 > 0 }
+        return laps.enumerated().map { index, lap in
+            Part(
+                id: index, title: String(localized: "Lap \(index + 1)", comment: "The placeholder is a number"),
+                duration: lap.1.timeIntervalSince(lap.0), meters: known ? meters[index] : 0)
+        }
     }
 
     private func legs(of contents: WorkoutContents) -> [Part] {

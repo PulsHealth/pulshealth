@@ -53,7 +53,9 @@ struct ExportView: View {
                 draft: model.export.draft,
                 name: model.export.saved.first { $0.id == model.export.editing }?.name)
         }
-        .sheet(isPresented: $export.showsSaved) { SavedExportsView() }
+        .sheet(isPresented: $export.showsSaved, onDismiss: {
+            if let saved = export.takeSavedToRun() { model.startExport(saved) }
+        }) { SavedExportsView() }
         .alert("Clear export selection?", isPresented: $confirmClearSelection) {
             Button("Clear Selection", role: .destructive) { model.export.clearSelection() }
             Button("Cancel", role: .cancel) {}

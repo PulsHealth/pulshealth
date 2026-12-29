@@ -783,6 +783,10 @@ final class AppModel {
     /// A saved export's name was tapped on the Home Screen. What cannot run now
     /// (an export in flight, history still being sent) leaves the tab to say why.
     func openSavedExport(_ id: SavedExport.ID) {
+        if export.showsSaved, let saved = export.saved.first(where: { $0.id == id }) {
+            export.closeSaved(thenRun: saved)
+            return
+        }
         savedExportToOpen = id
         Task {
             await start()
