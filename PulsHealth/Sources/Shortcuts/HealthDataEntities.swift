@@ -53,10 +53,11 @@ struct RawSamplesQuery: EntityStringQuery {
         identifiers.compactMap(RawSamplesEntity.init(id:))
     }
 
-    func entities(matching text: String) async throws -> [RawSamplesEntity] {
+    func entities(matching text: String) async throws -> IntentItemCollection<RawSamplesEntity> {
         let groups = HealthTypeDescriptor.Group.inOrder.map(RawSamplesEntity.init(group:))
             .filter { !$0.types.isEmpty && $0.name.localizedCaseInsensitiveContains(text) }
-        return groups + HealthTypeCatalog.all.filter { $0.matchesSearch(text) }.map(RawSamplesEntity.init(type:))
+        return IntentItemCollection(
+            items: groups + HealthTypeCatalog.all.filter { $0.matchesSearch(text) }.map(RawSamplesEntity.init(type:)))
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<RawSamplesEntity> {
@@ -130,11 +131,11 @@ struct AggregateQuery: EntityStringQuery {
         identifiers.compactMap(AggregateEntity.init(id:))
     }
 
-    func entities(matching text: String) async throws -> [AggregateEntity] {
-        AggregateList.measurementTypes.flatMap { type in
+    func entities(matching text: String) async throws -> IntentItemCollection<AggregateEntity> {
+        IntentItemCollection(items: AggregateList.measurementTypes.flatMap { type in
             let choices = AggregateEntity.choices(for: type)
             return type.matchesSearch(text) ? choices : choices.filter { $0.name.localizedCaseInsensitiveContains(text) }
-        }
+        })
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<AggregateEntity> {
