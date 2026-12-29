@@ -262,3 +262,47 @@ import Testing
         #expect(state.failureKind == nil)
     }
 }
+
+/// Numbers typed into a sentence have the digits of the region, or those the
+/// iPhone was told to use, like every number that is formatted.
+@Suite struct RegionDigitTests {
+    private func shown(_ text: String, _ locale: Locale) -> String { AppLanguage.digits(in: text, locale: locale) }
+
+    @Test func arabicFollowsTheRegion() {
+        // Arabic on the iPhone, and Arabic chosen in the app on an English one.
+        for region in ["SA", "EG"] {
+            for locale in [Locale(identifier: "ar_\(region)"), AppLanguage.locale(for: "ar", on: Locale(identifier: "en_\(region)"))] {
+                #expect(shown("آخر 30 يومًا", locale) == "آخر ٣٠ يومًا")
+                #expect(shown("1,000,000 صف", locale) == "١٬٠٠٠٬٠٠٠ صف")
+                #expect(30.formatted(.number.locale(locale)) == "٣٠")
+            }
+        }
+        for region in ["AE", "MA"] {
+            for locale in [Locale(identifier: "ar_\(region)"), AppLanguage.locale(for: "ar", on: Locale(identifier: "en_\(region)"))] {
+                #expect(shown("آخر 30 يومًا", locale) == "آخر 30 يومًا")
+                #expect(shown("1,000,000 صف", locale) == "1,000,000 صف")
+                #expect(30.formatted(.number.locale(locale)) == "30")
+            }
+        }
+    }
+
+    @Test func theIPhonesOwnSettingWins() {
+        #expect(shown("آخر 30 يومًا", Locale(identifier: "ar_SA@numbers=latn")) == "آخر 30 يومًا")
+        #expect(shown("آخر 30 يومًا", Locale(identifier: "ar_AE@numbers=arab")) == "آخر ٣٠ يومًا")
+        #expect(shown("30 days", AppLanguage.locale(for: "ar", on: Locale(identifier: "en_SA@numbers=latn"))) == "30 days")
+    }
+
+    @Test func theOtherLanguagesStayAsTheyAre() {
+        for language in ["en", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "uk", "zh-Hans", "zh-Hant"] {
+            let locale = Locale(identifier: Locale.Language(identifier: language).maximalIdentifier)
+            #expect(shown("1,000,000 rows, 30 days", locale) == "1,000,000 rows, 30 days")
+        }
+    }
+
+    /// Names, codes and addresses keep the digits they were written with.
+    @Test func onlyATextOfOursWithNothingInserted() {
+        #expect(AppLanguage.hasOnlyOurDigits("Last 30 days"))
+        #expect(!AppLanguage.hasOnlyOurDigits("Connected to %@"))
+        #expect(!AppLanguage.hasOnlyOurDigits("Open this: https://example.org/1"))
+    }
+}

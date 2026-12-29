@@ -623,9 +623,9 @@ final class ServerModel: Identifiable {
         let count = plannedTypes(appliedConfig).count
         return policy.typesElsewhere.isEmpty
             ? String(localized: "\(count) health data types selected. Free sync includes 5.",
-                     comment: "Free: the plan that costs nothing. 5 is its limit of types.")
+                     comment: "Free: the plan that costs nothing. 5 is its limit of types.").withLocalDigits
             : String(localized: "\(count) health data types selected across your servers. Free sync includes 5.",
-                     comment: "Free: the plan that costs nothing. 5 is its limit of types.")
+                     comment: "Free: the plan that costs nothing. 5 is its limit of types.").withLocalDigits
     }
 
     // MARK: - Staged changes

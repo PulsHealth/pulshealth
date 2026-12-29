@@ -154,7 +154,7 @@ struct SyncView: View {
             } set: { model.setSyncStartDate($0) }, in: ...Date(), displayedComponents: .date)
                 .accessibilityIdentifier("initialSync.startDate")
             if !model.subscriptions.hasPro {
-                Text("Free sync includes 5 types and the most recent 30 days. Pro unlocks more types and earlier history.")
+                Text(String(localized: "Free sync includes 5 types and the most recent 30 days. Pro unlocks more types and earlier history."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
