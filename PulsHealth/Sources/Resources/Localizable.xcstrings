@@ -156533,102 +156533,102 @@
         }
       }
     },
-    "Creates files with the readings, totals and averages you choose from Apple Health." : {
+    "Creates files with the health readings, totals and averages you choose." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ينشئ ملفات تتضمن ما تختاره من القراءات والمجاميع والمتوسطات من تطبيق صحتي."
+            "value" : "ينشئ ملفات تتضمن ما تختاره من القراءات الصحية والمجاميع والمتوسطات."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstellt Dateien mit den Messwerten, Summen und Durchschnitten, die du aus Apple Health auswählst."
+            "value" : "Erstellt Dateien mit den Gesundheitsmesswerten, Summen und Durchschnitten, die du auswählst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea archivos con las lecturas, los totales y los promedios que elijas de Apple Salud."
+            "value" : "Crea archivos con las lecturas de salud, los totales y los promedios que elijas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crée des fichiers avec les mesures, totaux et moyennes que vous choisissez dans Apple Santé."
+            "value" : "Crée des fichiers avec les mesures de santé, totaux et moyennes que vous choisissez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יצירת קבצים עם המדידות, הסכומים והממוצעים שבחרת מתוך ״בריאות״ של Apple."
+            "value" : "יצירת קבצים עם מדידות הבריאות, הסכומים והממוצעים שבחרת."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea file con le rilevazioni, i totali e le medie che scegli da Apple Salute."
+            "value" : "Crea file con le rilevazioni sulla salute, i totali e le medie che scegli."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appleヘルスケアから選んだ測定値、合計、平均のファイルを作成します。"
+            "value" : "選んだヘルスケアの測定値、合計、平均のファイルを作成します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 건강에서 선택한 측정값, 합계 및 평균이 담긴 파일을 생성합니다."
+            "value" : "선택한 건강 측정값, 합계 및 평균이 담긴 파일을 생성합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maakt bestanden met de metingen, totalen en gemiddelden die je kiest uit Apple Gezondheid."
+            "value" : "Maakt bestanden met de gezondheidsmetingen, totalen en gemiddelden die je kiest."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tworzy pliki z wybranymi odczytami, sumami i średnimi z Apple Zdrowie."
+            "value" : "Tworzy pliki z wybranymi odczytami zdrowotnymi, sumami i średnimi."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cria arquivos com as leituras, os totais e as médias que você escolher do app Saúde."
+            "value" : "Cria arquivos com as leituras de saúde, os totais e as médias que você escolher."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создает файлы с выбранными измерениями, суммами и средними значениями из Apple Здоровье."
+            "value" : "Создает файлы с выбранными измерениями показателей здоровья, суммами и средними значениями."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Sağlık’tan seçtiğiniz ölçümler, toplamlar ve ortalamalarla dosyalar oluşturur."
+            "value" : "Seçtiğiniz sağlık ölçümleri, toplamlar ve ortalamalarla dosyalar oluşturur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Створює файли з вибраними показниками, сумами й середніми значеннями з Apple Здоровʼя."
+            "value" : "Створює файли з вибраними показниками здоровʼя, сумами й середніми значеннями."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用你从 Apple 健康中选择的读数、总计和平均值创建文件。"
+            "value" : "使用你选择的健康读数、总计和平均值创建文件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用你從 Apple「健康」中選擇的讀數、總計和平均值製作檔案。"
+            "value" : "使用你選擇的健康讀數、總計和平均值製作檔案。"
           }
         }
       }
@@ -157029,106 +157029,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CSV"
-          }
-        }
-      }
-    },
-    "Apple Health" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تطبيق صحتي"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Health"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Salud"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Santé"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "״בריאות״ של Apple"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Salute"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appleヘルスケア"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 건강"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Gezondheid"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Zdrowie"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "app Saúde"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Здоровье"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Sağlık"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Здоровʼя"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 健康"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple「健康」"
           }
         }
       }

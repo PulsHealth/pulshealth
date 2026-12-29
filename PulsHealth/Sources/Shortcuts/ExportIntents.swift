@@ -8,8 +8,9 @@ import UIKit
 struct ExportHealthDataIntent: ShortcutExportIntent {
     static let title: LocalizedStringResource = "Export Health Data"
     static let description = IntentDescription(
-        "Creates files with the readings, totals and averages you choose from Apple Health.",
-        categoryName: "Export", searchKeywords: ["CSV", "JSON", "Apple Health"], resultValueName: "Health Export")
+        // App Store Connect refuses a description with "Apple" in it (90626).
+        "Creates files with the health readings, totals and averages you choose.",
+        categoryName: "Export", searchKeywords: ["CSV", "JSON"], resultValueName: "Health Export")
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
 
     @Parameter(title: "Raw Samples") var rawSamples: [RawSamplesEntity]?
