@@ -31,8 +31,9 @@ struct ExportView: View {
                 }
             }
         }
-        // Close enough together that Create Export clears the tab bar.
-        .listSectionSpacing(.compact)
+        // Close enough together that both buttons, with room around them, clear
+        // the tab bar.
+        .listSectionSpacing(showsBuilder ? .custom(4) : .compact)
         .navigationTitle("Export")
         .keepsLargeTitle()
         .scrollDismissesKeyboard(.interactively)
@@ -196,7 +197,7 @@ struct ExportView: View {
         return Section {
             // One row for both: a row of its own is taller than a button needs,
             // and the second would end behind the tab bar.
-            VStack(spacing: 0) {
+            VStack(spacing: 4) {
                 Button {
                     model.startExport()
                 } label: {
@@ -212,7 +213,7 @@ struct ExportView: View {
                     requestsData = true
                 } label: {
                     Text("Send a Request", comment: "Button under Create Export: ask someone else for this data")
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
@@ -224,7 +225,7 @@ struct ExportView: View {
         } footer: {
             if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
         }
-        .listSectionSpacing(14)
+        .listSectionSpacing(20)
     }
 
     /// The segmented picker's choices: the presets, then Custom.
@@ -549,7 +550,6 @@ struct ExportWorkoutsRow: View {
                 Text(included ? "On" : "Off", comment: "Whether workouts are part of the export").foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 2)
     }
 }
 
