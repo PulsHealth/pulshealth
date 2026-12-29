@@ -258,7 +258,8 @@ struct LinkContinueBar: View {
             if let agreement {
                 Text(agreement)
                     .font(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                     .fixedSize(horizontal: false, vertical: true)
                     // The bar must leave room for the list it covers.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -266,11 +267,16 @@ struct LinkContinueBar: View {
             }
             if let showDetails {
                 Button(action: showDetails) {
-                    Text("Privacy details").font(.footnote.weight(.semibold)).padding(.vertical, 12).contentShape(.rect)
+                    Text("Privacy details")
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
                 }
-                // Tall enough to tap, without looking it.
-                .padding(.vertical, -12)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // Tall enough to tap; the space around it looks a little smaller,
+                // and stays clear of the button.
+                .padding(.vertical, -6)
                 .disabled(isBusy)
                 .accessibilityIdentifier("\(identifier).privacy")
             }
