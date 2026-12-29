@@ -148,7 +148,10 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   store's completion markers (`ExportPlan.failures`) and
   `HealthSyncEngine.unmappableSampleCounts`, since the engine only logs them:
   a throw leaves no files, a partial export returns `isComplete == false`.
-  `ExportColumnTests` pins shared CSV columns to `docs/export.md`. **App side,
+  `ExportColumnTests` pins shared CSV columns to `docs/export.md`. An export goes
+  ahead of syncing (`ExportPriority`): uploads wait their turn, never observer
+  wakes, never longer than 10 s each, and only while the export makes progress.
+  Keep all three limits, or a stuck export stops syncing. **App side,
   which the privacy documents promise:** staged files live under
   `HealthExporter.stagingRoot` (temporary directory). Those of a Shortcuts action
   are in `ShortcutFiles.root` and go an hour later or more, because iOS never says

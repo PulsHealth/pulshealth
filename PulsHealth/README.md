@@ -687,8 +687,9 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   The finished screen has Share, New Export (after a partial export Try Again,
   which keeps the selection) and a Details page with the numbers. A complete
   export empties the selection, so the next one starts fresh.
-  An export never waits for a sync or a backfill, nor they for it: they share
-  no state and only make each other slower.
+  An export never waits for a sync or a backfill. They share no state, and
+  syncs step back while it runs (`ExportPriority`): each upload waits up to 10
+  seconds for its turn, so the history goes on slowly and catches up afterwards.
   **The staged files are short-lived by construction**, which the privacy
   policy relies on: they live under `HealthExporter.stagingRoot` in the
   temporary directory, and are deleted at every launch (`AppModel.init`), when

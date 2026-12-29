@@ -214,6 +214,10 @@ public struct HTTPSyncTransport: SyncTransport {
     /// Asked before every attempt to upload. False ends the run that asked the way running
     /// out of background time does: nothing failed, and nothing is sent.
     var maySend: @Sendable () async -> Bool = { true }
+    /// Awaited before every attempt of a sync, so an export goes first
+    /// (`ExportPriority`). Not for an observer wake or a refresh: they are small
+    /// and short, and HealthKit waits for an observer wake's answer.
+    var waitForTurn: @Sendable () async throws -> Void = {}
 
     /// The longest `Retry-After` a retry will wait out within one run. Longer
     /// than this the run gives up at once — anchors stay put and a later wake
@@ -267,6 +271,7 @@ public struct HTTPSyncTransport: SyncTransport {
 
         var attempt = 0
         while true {
+            if !isObserverWake { try await waitForTurn() }
             guard await maySend() else { throw CancellationError() }
             let start = ContinuousClock.now
             // What a 429 or 503 asked for, when it asked.

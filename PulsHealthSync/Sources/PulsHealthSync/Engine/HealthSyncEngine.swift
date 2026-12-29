@@ -356,6 +356,7 @@ public actor HealthSyncEngine {
         if let url = config.serverURL, let token = config.authToken {
             var http = HTTPSyncTransport(baseURL: url, authToken: token, userID: config.userID)
             http.maySend = { [store] in await !store.configuration.isPaused }
+            http.waitForTurn = { try await ExportPriority.shared.waitForTurn() }
             transport = http
             apiClient = ServerAPIClient(baseURL: url, authToken: token, userID: config.userID)
         } else {

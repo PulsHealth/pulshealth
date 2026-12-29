@@ -112,7 +112,14 @@ public final class HealthExporter: Sendable {
         if request.format == .csv, let issue = request.csvOptions.validationIssue(for: request.selection) {
             throw HealthExportError.invalidOptions(issue)
         }
-        progress?(ExportProgress(phase: .preparing))
+        // Ahead of any sync for as long as it gets on (`ExportPriority`).
+        ExportPriority.shared.exportMadeProgress()
+        defer { ExportPriority.shared.exportEnded() }
+        let report: ExportProgressHandler = { update in
+            ExportPriority.shared.exportMadeProgress()
+            progress?(update)
+        }
+        report(ExportProgress(phase: .preparing))
         let zipped = request.zipped || request.selection.writesWorkoutFiles
 
         // The throwaway engine. Everything it persists goes here and is
@@ -177,7 +184,7 @@ public final class HealthExporter: Sendable {
 
         let transport = ExportFileTransport(
             format: request.format, directory: contentDirectory, baseName: baseName,
-            deviceID: request.deviceID, progress: progress,
+            deviceID: request.deviceID, progress: report,
             csvOptions: request.csvOptions, categoryLabels: request.categoryLabels)
         await engine.setTransport(transport)
         let collector = await ExportEventCollector.start(on: engine.eventLog)

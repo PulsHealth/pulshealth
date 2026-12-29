@@ -584,6 +584,15 @@ public API behind the app's export screen. File formats, columns and how they
 relate to the server's `/v1/export` are in [`docs/export.md`](../docs/export.md),
 "On-device export"; this is the package side.
 
+**An export goes ahead of syncing** (`Engine/ExportPriority.swift`), on every
+server and connection at once. While one runs, each upload of a sync waits before
+it is sent, at most 10 seconds, and a sweep reads no more than a page ahead of its
+uploads, so HealthKit is left to the export. Nothing is lost or sent twice: a
+waiting upload has sent nothing and its anchor has not moved. The export stays
+ahead only while it reports progress (a 15 second lease), so one that is stuck or
+suspended cannot hold a sync back. Observer wakes and background refreshes do not
+wait, because HealthKit counts the time until they answer.
+
 ```swift
 let request = ExportRequest(
     selection: ExportSelection(configuration: config), // or one chosen for this export

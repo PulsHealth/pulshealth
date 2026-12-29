@@ -744,8 +744,8 @@ final class AppModel {
     }
 
     /// Whether the benchmark should wait: it measures how fast HealthKit reads,
-    /// and a sync reads too. An export never waits. Its engine shares no state
-    /// with a sync, so the two only make each other slower.
+    /// and a sync reads too. An export never waits: its engine shares no
+    /// state with a sync, and the package lets it go first.
     var benchmarkWaitsForSync: Bool { servers.contains(where: \.isSendingHistory) }
 
     func showPro(_ context: ProContext = .plan) {

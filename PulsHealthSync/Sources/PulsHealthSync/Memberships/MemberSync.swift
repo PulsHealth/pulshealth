@@ -303,8 +303,9 @@ public actor MemberSync {
     private func send(_ batch: SyncBatch) async throws -> UploadResult {
         guard let token = try serverToken.token(), !token.isEmpty else { throw TransportError.notConfigured }
         let server = record.connection.server
-        return try await HTTPSyncTransport(
-            baseURL: server.url, authToken: token, userID: server.user, session: uploads).upload(batch.withIDs(for: server.user))
+        var http = HTTPSyncTransport(baseURL: server.url, authToken: token, userID: server.user, session: uploads)
+        http.waitForTurn = { try await ExportPriority.shared.waitForTurn() }
+        return try await http.upload(batch.withIDs(for: server.user))
     }
 
     static func reason(_ error: TransportError) -> String {
