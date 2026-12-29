@@ -82,7 +82,7 @@ Connections > + > Your server > Enter details manually: enter Server URL <<<REVI
 
 WITHOUT A SERVER
 
-Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch.
+Open Export to create CSV, JSON or JSONL files for the share sheet. No network request is made; temporary files are deleted after sharing and at launch. A workout's page (Explore > Workouts) shares that workout as a GPX, TCX or ZIP file the same way.
 
 PRO (optional in-app purchase)
 
