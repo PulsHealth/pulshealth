@@ -29,7 +29,7 @@ apply across these modules.
 | `Models/` | Configuration, the authoritative type catalog, aggregate choices and wire DTOs | `SyncConfiguration.swift`, `HealthTypeCatalog.swift`, `SyncModels.swift` |
 | `Serialization/` | HealthKit-to-wire conversion, canonical units, metadata and NDJSON encoding | `SampleMapper.swift`, `NDJSONEncoder.swift` |
 | `Memberships/` | One connection to a business: invitation, joining, its own engine, check-ins | `MemberSync.swift`, `MemberRecord.swift`, `MemberReview.swift` |
-| `Export/` | Isolated export engine, CSV/JSON/JSONL writers, manifests and ZIPs | `HealthExporter.swift`, `ExportPlan.swift`, `ExportModels.swift` |
+| `Export/` | Isolated export engine, CSV/JSON/JSONL writers, manifests and ZIPs, and GPX/TCX workout files | `HealthExporter.swift`, `ExportPlan.swift`, `ExportModels.swift` |
 | `Explore/` | Read-only scans, profiles, aggregate previews and bounded statistical summaries | `HealthExplorer.swift`, `TypeProfile.swift`, `AggregateQuery.swift` |
 | `Metrics/` | Scrubbed event logs and background-wake telemetry | `SyncEventLog.swift`, `ErrorScrubber.swift`, `WakeLog.swift` |
 | `Resources/` | Privacy manifest | `PrivacyInfo.xcprivacy` |
