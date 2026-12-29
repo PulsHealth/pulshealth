@@ -2,7 +2,7 @@ import Foundation
 
 /// The task stays in its draft. Upgrading never exports or applies settings.
 enum ProContext: Equatable {
-    case plan, exportHistory, syncTypes, syncHistory, dataRequestHistory, oneTimeLinkHistory
+    case plan, exportHistory, syncTypes, syncHistory, dataRequestHistory, oneTimeLinkHistory, workoutHistory
 
     var title: String {
         switch self {
@@ -12,6 +12,7 @@ enum ProContext: Equatable {
         case .syncHistory: String(localized: "Keep your history in sync.")
         case .dataRequestHistory: String(localized: "Share older history.")
         case .oneTimeLinkHistory: String(localized: "Send older history.")
+        case .workoutHistory: String(localized: "Share older workouts.")
         }
     }
 
@@ -23,6 +24,7 @@ enum ProContext: Equatable {
         case .syncHistory: String(localized: "Pro removes the app’s 30-day history limit for automatic sync.")
         case .dataRequestHistory: String(localized: "Pro includes older Apple Health data in one-time exports and Data Requests.")
         case .oneTimeLinkHistory: String(localized: "Pro includes older Apple Health data in the copy you send.")
+        case .workoutHistory: String(localized: "Pro lets you share workouts from more than 30 days ago.")
         }
     }
 
@@ -33,6 +35,7 @@ enum ProContext: Equatable {
         case .syncTypes, .syncHistory: String(localized: "Return to your sync settings")
         case .dataRequestHistory: String(localized: "Return to your Data Request")
         case .oneTimeLinkHistory: String(localized: "Return to the link")
+        case .workoutHistory: String(localized: "Return to the workout")
         }
     }
 }

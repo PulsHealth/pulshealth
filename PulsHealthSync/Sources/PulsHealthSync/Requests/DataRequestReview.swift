@@ -30,7 +30,10 @@ extension DataRequest {
     public func detail(for type: String) -> String {
         let mine = metrics.filter { $0.type == type }
         let raw = mine.contains { $0.function == nil }
-            ? [Self.detail(type: type, function: nil).lowercasedFirst] : []
+            ? [type == HealthTypeCatalog.workoutIdentifier && workouts != nil
+                // The routes have a switch of their own.
+                ? SetupSelection(rawTypes: [type], includesEnhancedWorkouts: selection().includeWorkoutEnhancedData).detail(for: type).lowercasedFirst
+                : Self.detail(type: type, function: nil).lowercasedFirst] : []
         return SetupSelection.sentence(raw + mine.compactMap { $0.config?.amount })
     }
 
@@ -40,6 +43,12 @@ extension DataRequest {
     public func answered(without declined: Set<String>) -> DataRequest {
         var answer = self
         answer.metrics.removeAll { declined.contains($0.type) }
+        if declined.contains(HealthTypeCatalog.workoutIdentifier) { answer.workouts = nil }
+        if declined.contains(Self.routes) { answer.workouts?.removeAll { $0 == Self.routes } }
+        // A summary of days needs a daily value; without one, the tables do.
+        if let options = answer.csvOptions, options.validationIssue(for: answer.selection()) != nil {
+            answer.csvOptions?.layout = .datasets
+        }
         return answer
     }
 
@@ -66,7 +75,11 @@ extension DataRequest {
                     bundle: .module, comment: "The placeholder is a web address."))
         }
         notes.append(
-            destination == nil
+            !isZipped
+                ? String(
+                    localized: "They are \(format.rawValue.uppercased()) files, made on this iPhone. PulsHealth deletes them once you’ve shared them.",
+                    bundle: .module, comment: "They: the files that are sent. The placeholder is a file format, such as CSV.")
+                : destination == nil
                 ? String(
                     localized: "It is a ZIP of \(format.rawValue.uppercased()) files, made on this iPhone. PulsHealth deletes it once you’ve shared it.",
                     bundle: .module, comment: "It: the file that is sent. The placeholder is a file format, such as CSV.")
@@ -78,6 +91,10 @@ extension DataRequest {
                 String(
                     localized: "Each reading includes the name of the app or device that recorded it, such as the name you gave your Apple Watch.",
                     bundle: .module))
+        }
+        if format == .csv, csvOptions?.includeMetadata == true || csvOptions?.includeSourceDetails == true {
+            notes.append(
+                String(localized: "The file also has more of what Apple Health stores with each reading, such as details of the app and device.", bundle: .module))
         }
         notes.append(
             String(localized: "Your name, email and other PulsHealth profile details are not in it.", bundle: .module, comment: "It: the file that is sent"))

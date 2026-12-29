@@ -178,14 +178,14 @@ enum RequestInvitation {
 
     /// Whether a link is meant as a request, valid or not.
     static func isRequest(_ url: URL) -> Bool {
-        (url.scheme == "puls" && ["collection", "request"].contains(url.host ?? ""))
+        DataRequest.recognizes(url) || (url.scheme == "puls" && url.host == "collection")
             || (url.scheme == "https" && url.host == PulsHealthDatabase.viewerURL.host && url.path.hasPrefix("/collect/"))
     }
 
     init(_ text: String) throws {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: text) else { throw CollectionError(String(localized: "Enter a valid request link.")) }
-        if url.scheme == "puls", url.host == "request" {
+        if DataRequest.recognizes(url) {
             self = .file(try DataRequest.parse(text))
         } else {
             self = .collection(try CollectionInvitation(url: url))

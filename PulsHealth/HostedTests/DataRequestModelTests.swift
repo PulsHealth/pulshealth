@@ -7,10 +7,11 @@ private actor RequestDeliverySpy {
     var ids: [UUID] = []
     var requests: [DataRequest] = []
     var configurations: [SyncConfiguration] = []
+    var exports: [ExportRequest] = []
     var failFirst = false
     init(failFirst: Bool = false) { self.failFirst = failFirst }
     func generated(_ request: ExportRequest, partial: Bool) throws -> ExportResult {
-        configurations.append(request.configuration)
+        configurations.append(request.configuration); exports.append(request)
         let directory = request.outputDirectory!
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let file = directory.appendingPathComponent("fixture.zip")
@@ -157,6 +158,43 @@ final class DataRequestModelTests: XCTestCase {
         let ids = await spy.ids
         XCTAssertTrue(ids.isEmpty)
         share.close()
+    }
+    func testARequestWithAnAddressOpensAnEmailWithTheOptionsItAsksFor() async throws {
+        let spy = RequestDeliverySpy(), subject = model(spy)
+        subject.canSendMail = { true }
+        var asked = request(delivery: false)
+        asked.email = "sam@example.com"
+        asked.zipped = false
+        asked.csvOptions = ExportCSVOptions()
+        asked.csvOptions?.dateFormat = .iso8601
+        subject.open(try asked.webLink().absoluteString)
+        subject.start(configuration: SyncConfiguration()) { _ in }
+        try await finish(subject)
+        XCTAssertTrue(subject.mailing); XCTAssertFalse(subject.sharing)
+        let export = await spy.exports.first
+        XCTAssertEqual(export?.csvOptions, asked.csvOptions)
+        XCTAssertEqual(export?.zipped, false)
+        let file = try XCTUnwrap(subject.result?.files.first)
+        subject.emailFinished(sent: false)
+        XCTAssertFalse(subject.mailing); XCTAssertNotNil(subject.result, "it can still be sent another way")
+        subject.showEmail(); subject.emailFinished(sent: true)
+        XCTAssertTrue(subject.handedOff); XCTAssertNil(subject.result)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        let ids = await spy.ids
+        XCTAssertTrue(ids.isEmpty, "the app itself sends nothing")
+        subject.close()
+    }
+    func testWithoutMailTheShareSheetOpensInstead() async throws {
+        let spy = RequestDeliverySpy(), subject = model(spy)
+        subject.canSendMail = { false }
+        var asked = request(delivery: false)
+        asked.email = "sam@example.com"
+        subject.open(try asked.link().absoluteString)
+        subject.start(configuration: SyncConfiguration()) { _ in }
+        try await finish(subject)
+        XCTAssertFalse(subject.mailing); XCTAssertTrue(subject.sharing); XCTAssertFalse(subject.canEmail)
+        subject.shareFinished(true)
+        subject.close()
     }
     func testCancellationDuringAuthorizationNeverGeneratesOrSends() async throws {
         let spy = RequestDeliverySpy(), subject = model(spy)

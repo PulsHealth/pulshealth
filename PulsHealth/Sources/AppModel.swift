@@ -99,6 +99,8 @@ final class AppModel {
     let subscriptions: SubscriptionStore
     /// Changes when a server was added: the Connections tab opens its page.
     var initialSyncReviewRequested = UUID()
+    /// Tapped on the Home Screen: the Export tab opens for it (`openSavedExport`).
+    var savedExportToOpen: SavedExport.ID?
     var showsPro = false
     var proContext: ProContext = .plan
     let export: ExportModel
@@ -270,6 +272,8 @@ final class AppModel {
         // delete a run's directory out from under it; and it is a synchronous
         // unlink, which works on a locked device too (a background launch).
         HealthExporter.removeAllExports()
+        // Shortcuts can still be using what an action gave it.
+        ShortcutFiles.removeOld()
         // The Activity screen's diagnostics files (wake records and
         // the event log: no samples, but about health data) go too, with any
         // an earlier build left behind.
@@ -761,18 +765,35 @@ final class AppModel {
         }
     }
 
-    func startExport() {
-        guard !exportBlockedByBackfill, !dataRequests.isBusy, !exportSelection.isEmpty else { return }
+    /// Of what is chosen on the tab, or of a saved export.
+    func startExport(_ saved: SavedExport? = nil) {
+        let selection = (saved?.draft ?? export.draft).selection()
+        guard !exportBlockedByBackfill, !dataRequests.isBusy, !selection.isEmpty else { return }
         Task {
             let policy = await subscriptions.currentPolicy()
-            guard policy.allowsExport(start: export.draft.dates().start) else {
+            guard policy.allowsExport(start: (saved?.draft ?? export.draft).dates().start) else {
                 showPro(.exportHistory)
                 return
             }
             guard !exportBlockedByBackfill, !dataRequests.isBusy, !export.isRunning else { return }
-            export.start(configuration: appliedConfig, engine: engine) { [weak self] in
-                await self?.requestHealthAccessForExport()
+            export.start(saved: saved, configuration: appliedConfig, engine: engine) { [weak self] in
+                await self?.requestHealthAccessForExport(selection: saved?.draft.selection())
             }
+        }
+    }
+
+    /// A saved export's name was tapped on the Home Screen. What cannot run now
+    /// (an export in flight, history still being sent) leaves the tab to say why.
+    func openSavedExport(_ id: SavedExport.ID) {
+        if export.showsSaved, let saved = export.saved.first(where: { $0.id == id }) {
+            export.closeSaved(thenRun: saved)
+            return
+        }
+        savedExportToOpen = id
+        Task {
+            await start()
+            guard !showsOnboarding, let saved = export.saved.first(where: { $0.id == id }) else { return }
+            startExport(saved)
         }
     }
 
@@ -790,15 +811,13 @@ final class AppModel {
     /// registration and background scheduling, which are the sync's business.
     func requestHealthAccessForExport(selection requested: ExportSelection? = nil) async {
         let selection = requested ?? export.draft.selection()
+        guard await healthAccessPending(for: selection) else { return }
         let selected = selection.readAuthorizationIdentifiers.sorted()
         // What was chosen decides about routes, never what the first server
         // syncs: iOS's sheet lists what this screen listed.
-        let routes = selection.includeWorkoutRoutes
+        let routes = selection.readsWorkoutRoutes
         let access = servers[0].healthAccess
-        guard !selected.isEmpty,
-              await access.authorizationNeeded(for: selected, includeRoutes: routes) else { return }
         let pending = await pendingTypes(among: selected, for: servers[0], includeRoutes: routes)
-        guard !Set(pending).isSubset(of: undeterminableTypes.union(declinedTypes)) else { return }
         do {
             let asking = selected.filter { !declinedTypes.contains($0) }
             switch try await access.requestAuthorization(for: asking, includeRoutes: routes) {
@@ -819,6 +838,17 @@ final class AppModel {
         // for types the sync also reads, and the engine records it before
         // the next sync reads under it.
         await refreshReadableHistory()
+    }
+
+    /// Whether iOS would ask about something in the selection that it can still
+    /// ask about.
+    func healthAccessPending(for selection: ExportSelection) async -> Bool {
+        let selected = selection.readAuthorizationIdentifiers.sorted()
+        let routes = selection.readsWorkoutRoutes
+        guard !selected.isEmpty,
+              await servers[0].healthAccess.authorizationNeeded(for: selected, includeRoutes: routes) else { return false }
+        let pending = await pendingTypes(among: selected, for: servers[0], includeRoutes: routes)
+        return !Set(pending).isSubset(of: undeterminableTypes.union(declinedTypes))
     }
 
     // MARK: - Actions

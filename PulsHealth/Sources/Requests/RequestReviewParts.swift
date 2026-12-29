@@ -37,6 +37,8 @@ struct RequestedDataSection: View {
     let items: [RequestedItem]
     let includes: @MainActor (String) -> Bool
     let set: @MainActor (_ id: String, _ included: Bool) -> Void
+    /// Whether the workouts are asked for with where they went.
+    var asksForRoutes = false
     /// The type someone just tried to switch off although it is needed.
     @State private var refused: String?
 
@@ -56,6 +58,11 @@ struct RequestedDataSection: View {
                     isPresented: Binding(get: { refused == item.id }, set: { if !$0 { refused = nil } })
                 ) {
                     Button("OK") {}
+                }
+                if item.type == HealthTypeCatalog.workoutIdentifier, asksForRoutes, includes(item.id) {
+                    Toggle(isOn: Binding(
+                        get: { includes(DataRequest.routes) }, set: { set(DataRequest.routes, $0) }
+                    )) { LinkDataRow.routes }
                 }
             }
         }

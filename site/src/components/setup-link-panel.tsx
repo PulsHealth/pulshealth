@@ -6,7 +6,7 @@ import { Check, Copy, Server, TriangleAlert } from "lucide-react";
 
 import { AppStoreBadge } from "@/components/app-store-badge";
 import { Button } from "@/components/ui/button";
-import { readSetupLink, type LinkKind, type SetupLink } from "@/lib/setup-link";
+import { readRequestLink, readSetupLink, type LinkKind, type SetupLink } from "@/lib/setup-link";
 
 const onHashChange = (notify: () => void) => {
   window.addEventListener("hashchange", notify);
@@ -43,8 +43,7 @@ const WORDS = {
  * would vouch for them.
  */
 export function SetupLinkPanel({ kind }: { kind: LinkKind }) {
-  const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => undefined);
-  const onIPhone = useSyncExternalStore(never, isIPhoneOrIPad, () => undefined);
+  const { hash, onIPhone } = useOpenedLink();
   // The export cannot know either; the browser fills both in at once.
   if (hash === undefined || onIPhone === undefined) return <div className="min-h-[60vh]" aria-busy="true" />;
 
@@ -52,6 +51,47 @@ export function SetupLinkPanel({ kind }: { kind: LinkKind }) {
   if (link.state === "none") return <NoLink kind={kind} />;
   if (link.state === "broken") return <BrokenLink />;
   return <ReadyLink kind={kind} link={link} onIPhone={onIPhone} />;
+}
+
+function useOpenedLink() {
+  const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => undefined);
+  const onIPhone = useSyncExternalStore(never, isIPhoneOrIPad, () => undefined);
+  return { hash, onIPhone };
+}
+
+/** The same for a request for a file, which goes to no server. */
+export function RequestLinkPanel() {
+  const { hash, onIPhone } = useOpenedLink();
+  if (hash === undefined || onIPhone === undefined) return <div className="min-h-[60vh]" aria-busy="true" />;
+
+  const link = readRequestLink(hash);
+  if (link.state === "broken") return <BrokenLink />;
+  if (link.state === "none") {
+    return (
+      <>
+        <Title>This page opens data requests</Title>
+        <Lede>
+          A data request asks PulsHealth on an iPhone to make a file of some Health data. If someone sent you one, open
+          the whole link from their message.
+        </Lede>
+      </>
+    );
+  }
+  return (
+    <>
+      <Title>Someone asks for a copy of your Health data</Title>
+      <Lede>
+        PulsHealth, an iPhone app, shows you who asks, what for and which dates. It makes a file, and you send it.
+      </Lede>
+      <p className="mt-4 text-muted-foreground">Continue only if you know who sent you this link.</p>
+      <OpenInApp appLink={link.appLink} onIPhone={onIPhone}>
+        Switch off anything you don’t want in the file, then tap Create File and send it.
+      </OpenInApp>
+      <p className="mt-10 border-t pt-6 text-sm text-muted-foreground">
+        Your browser never sends the request in this address to pulshealth.com.
+      </p>
+    </>
+  );
 }
 
 function ReadyLink({ kind, link, onIPhone }: {
@@ -81,6 +121,19 @@ function ReadyLink({ kind, link, onIPhone }: {
         {!link.encrypted && " This server’s connection is not encrypted, so use it only on a network you trust."}
       </p>
 
+      <OpenInApp appLink={link.appLink} onIPhone={onIPhone}>{WORDS[kind].choose}</OpenInApp>
+
+      <p className="mt-10 border-t pt-6 text-sm text-muted-foreground">
+        Keep this link to yourself. It works like a password for this server. Your browser never sends that part of the
+        address to pulshealth.com.
+      </p>
+    </>
+  );
+}
+
+function OpenInApp({ appLink, onIPhone, children }: { appLink: string; onIPhone: boolean; children: ReactNode }) {
+  return (
+    <>
       {onIPhone ? (
         <ol className="mt-8 space-y-7">
           <Step number={1} title="Get PulsHealth">
@@ -89,12 +142,12 @@ function ReadyLink({ kind, link, onIPhone }: {
           </Step>
           <Step number={2} title="Come back here and open the link">
             <Button asChild size="lg" className="mt-2 h-12 w-full text-base">
-              <a href={link.appLink}>Open in PulsHealth</a>
+              <a href={appLink}>Open in PulsHealth</a>
             </Button>
             <p className="mt-3 text-sm">If nothing happens, open this page in Safari and try again.</p>
           </Step>
           <Step number={3} title="Choose what to send">
-            <p>{WORDS[kind].choose}</p>
+            <p>{children}</p>
           </Step>
         </ol>
       ) : (
@@ -106,11 +159,6 @@ function ReadyLink({ kind, link, onIPhone }: {
           <CopyAddress />
         </div>
       )}
-
-      <p className="mt-10 border-t pt-6 text-sm text-muted-foreground">
-        Keep this link to yourself. It works like a password for this server. Your browser never sends that part of the
-        address to pulshealth.com.
-      </p>
     </>
   );
 }

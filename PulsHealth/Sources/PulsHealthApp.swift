@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import PulsHealthSync
 import UserNotifications
@@ -5,6 +6,7 @@ import UserNotifications
 @main
 struct PulsHealthApp: App {
     @State private var model: AppModel
+    @UIApplicationDelegateAdaptor private var shortcuts: ShortcutDelegate
     /// iOS holds its delegate weakly.
     private let reminderTaps: ReminderTaps
     @Environment(\.scenePhase) private var scenePhase
@@ -26,11 +28,14 @@ struct PulsHealthApp: App {
         let engine = HealthSyncEngine(accessPolicy: { await subscriptions.currentPolicy(forServer: ServerModel.firstID) })
         let model = AppModel(engine: engine, subscriptions: subscriptions)
         _model = State(initialValue: model)
+        // For the Shortcuts actions, which iOS may start the app for.
+        AppDependencyManager.shared.add(dependency: model)
         reminderTaps = ReminderTaps { membership in
             if let membership { model.memberships.connectionToOpen = membership }
             else { model.sharing.returnToConnections = UUID() }
         }
         UNUserNotificationCenter.current().delegate = reminderTaps
+        SavedExportShortcuts.open = { [weak model] id in model?.openSavedExport(id) }
         // Must happen before app launch finishes so iOS can deliver
         // background task launches.
         model.scheduler.register()

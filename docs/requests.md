@@ -5,23 +5,33 @@ This page documents requests for a file. For hosted
 contributions and ongoing sharing, see [data requests](collection-requests.md). For your own files, use [Export](export.md#on-device-export-no-server).
 For ongoing database sync, use [server setup](setup.md).
 
-Create file requests in **Settings → Request data**: choose **One time**, the
-data, the first and last day, and **A file** as the destination. Your name and a
-message are optional. **Sent to** starts at *They choose*, which is the iOS share
-sheet; *A web address* takes the address of a compatible HTTPS receiver. **Create
+Create file requests in **Settings → Request data**, or with **Send a Request** on the
+Export tab, which starts with the data, dates and format chosen there: choose **One time**, the
+data, the first and last day, and where the file goes. No server is needed:
+
+- **They choose**, where it starts: the iOS share sheet, for AirDrop, Messages,
+  email and more.
+- **Your email**: the app opens an email to your address with the file attached,
+  and they send it from their own Mail app. Without Apple Mail set up, or for a
+  file over 20 MB, the share sheet opens instead.
+- **A web address**: a compatible HTTPS receiver, below.
+
+**Format** and **More options** are the [Export tab](export.md)'s own, and so are
+the switches for a workout's route and streams. Only the ZIP differs: it starts
+on, and an upload always is one. Your name and a message are optional. **Create
 Link** shows the QR code and shares either. A request made this way holds up to 30
 entries: raw samples of a type, or one of its aggregates.
 
 The participant opens the link or scans it with Connections → + → Share with someone → Scan a code or Paste a link,
 reviews who asks, the data and the dates, and can switch off any type. Then
-**Create File** opens the share sheet, or, for a request that names a server,
+**Create File** opens the share sheet or the email, or, for a request that names a server,
 **Continue** makes the file and sends it there in one step, under a sentence
 that says so. The manifest's `dataRequest` lists only the types left on. A file
 with something missing says what, and is sent only with **Send What's There**; a
 failed upload offers **Try Again** with the same file. No data is sent just by
 opening a link. Requests wait through onboarding.
 
-Defaults: CSV in a ZIP, the last 30 days through yesterday, 30-day link expiry,
+Defaults: CSV in a ZIP with the Export tab's own column defaults, the last 30 days through yesterday, 30-day link expiry,
 no selected metrics, no destination, no workout routes or extra streams. Dates resolve in the participant's time zone, including daylight saving changes.
 Today is necessarily partial. Aggregates include completed periods only: a
 request through today omits today’s aggregate, records that limitation in the
@@ -31,10 +41,13 @@ extraction, not proof of available permissions or expected records.
 
 ## Link format
 
-`puls://request?data=<base64url-json>` uses unpadded UTF-8 JSON encoded as base64url.
-Only this one query parameter is accepted. Maximum encoded link: 2,800 bytes.
-The custom scheme requires a compatible installed app. Install PulsHealth and
-reopen the link if necessary; there is no hosted landing page or deferred link.
+`https://pulshealth.com/request/#data=<base64url-json>`, or the same as
+`puls://request?data=<base64url-json>`, is unpadded UTF-8 JSON encoded as
+base64url. Only this one item is accepted. Maximum encoded `puls://` link: 2,800
+bytes. The app makes the web address, which can be tapped in any message. iOS
+opens it in PulsHealth; without the app, or in a version from before it knew the
+address, it is a page that leads to the App Store and then opens the `puls://`
+link. A browser does not send what follows the `#`, and the page is not measured.
 These instructions describe the app in this checkout. The participant needs
 a released version that supports Requests and the requested export format.
 
@@ -57,7 +70,17 @@ Example decoded payload (UUIDs and dates are illustrative):
 }
 ```
 
-Omit `destination` for share-sheet delivery. Omit a metric's `function` for raw
+Omit `destination` for a file the participant sends. These optional fields can
+stand in either version; an app that does not know them ignores them:
+
+| Field | Meaning |
+|---|---|
+| `email` | One plain address the file is for. Not together with `destination`. An older app opens the share sheet, so give the address as `contact` too. |
+| `zipped` | `false` for separate files. Left out, or with a `destination`: one ZIP. |
+| `csvOptions` | For `csv`, how the Export tab's More options are set: `layout`, `dateFormat`, `readableTypeNames`, `includeRecordIDs`, `includeSourceDetails`, `includeMetadata` (all of them) and `rowsPerFile` (optional, at least 10,000). Left out: its defaults. |
+| `workouts` | With raw workouts: `enhanced`, `routes`, both or neither. The participant can switch the routes off by themselves. |
+
+Omit a metric's `function` for raw
 records. The Swift catalog defines types and legal functions. Version 1 allows
 1–30 unique types, validates support on the participant's OS, and rejects ECG
 and heartbeat series in CSV. Text is bounded; a request with many long type

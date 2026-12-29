@@ -135,18 +135,31 @@ public struct ExportSelection: Sendable, Equatable {
     /// Only meaningful when `types` contains workouts.
     public var includeWorkoutRoutes: Bool
     public var includeWorkoutEnhancedData: Bool
+    /// A file per workout that training apps open (`WorkoutFile`), in a folder
+    /// of the export's `.zip`. An export only: no sync knows it.
+    public var includeWorkoutFiles: Bool
 
     public init(
         types: Set<String>,
         aggregates: [AggregateConfig] = [],
         includeWorkoutRoutes: Bool = false,
-        includeWorkoutEnhancedData: Bool = false
+        includeWorkoutEnhancedData: Bool = false,
+        includeWorkoutFiles: Bool = false
     ) {
         self.types = types
         self.aggregates = aggregates
         self.includeWorkoutRoutes = includeWorkoutRoutes
         self.includeWorkoutEnhancedData = includeWorkoutEnhancedData
+        self.includeWorkoutFiles = includeWorkoutFiles
     }
+
+    /// Whether the export writes a file for each workout.
+    public var writesWorkoutFiles: Bool {
+        includeWorkoutFiles && types.contains(HealthTypeCatalog.workoutIdentifier)
+    }
+
+    /// Whether the export reads workout routes, for its tables or its workout files.
+    public var readsWorkoutRoutes: Bool { includeWorkoutRoutes || writesWorkoutFiles }
 
     /// The applied selection: `enabledTypes`, the enabled aggregate configs and
     /// the two workout switches. The export screen's preset.
@@ -162,7 +175,7 @@ public struct ExportSelection: Sendable, Equatable {
     /// metrics are read in the context of a workout, independently of raw sync.
     public var readAuthorizationIdentifiers: Set<String> {
         var identifiers = types.union(aggregates.map(\.typeIdentifier))
-        if includeWorkoutEnhancedData, types.contains(HealthTypeCatalog.workoutIdentifier) {
+        if includeWorkoutEnhancedData || includeWorkoutFiles, types.contains(HealthTypeCatalog.workoutIdentifier) {
             identifiers.formUnion(SeriesEnricher.streamableTypes.filter {
                 HealthTypeCatalog.descriptor(for: $0)?.unitString != nil
             })
@@ -215,7 +228,8 @@ public struct ExportRequest: Sendable {
     /// (`puls-export-<yyyyMMdd-HHmmss>.zip`, holding a folder of that name)
     /// and return only that: one attachment instead of up to nine, and a
     /// fraction of the size. The loose files are deleted once it is written.
-    /// See `ExportResult.archive`.
+    /// See `ExportResult.archive`. An export with workout files is zipped
+    /// whatever this says: there can be thousands of them.
     public var zipped: Bool
     public var csvOptions = ExportCSVOptions()
     /// Category enum names from the caller's authoritative category vocabulary.
@@ -333,6 +347,8 @@ public struct ExportProgress: Sendable, Equatable {
         case aggregates
         case workoutRoutes
         case workoutStreams
+        /// Writing a file per workout (`ExportSelection.includeWorkoutFiles`).
+        case workoutFiles
         case finishing
         /// Packing the finished files into a `.zip` (`ExportRequest.zipped`).
         case archiving
@@ -417,6 +433,8 @@ public struct ExportResult: Sendable {
     public var manifestURL: URL?
     /// Actual CSV data rows across files; a summary row can hold multiple buckets.
     public var csvFileRows: Int? = nil
+    /// Files for training apps in the archive, one per workout.
+    public var workoutFileCount = 0
     /// Rows exported per dataset (route and series datasets count points).
     /// Datasets with no rows are absent.
     public var rowCounts: [ExportDataset: Int]

@@ -113,6 +113,7 @@ public final class HealthExporter: Sendable {
             throw HealthExportError.invalidOptions(issue)
         }
         progress?(ExportProgress(phase: .preparing))
+        let zipped = request.zipped || request.selection.writesWorkoutFiles
 
         // The throwaway engine. Everything it persists goes here and is
         // deleted on every exit path; see the type comment for why each of
@@ -162,7 +163,7 @@ public final class HealthExporter: Sendable {
         let createdDirectory = !FileManager.default.fileExists(atPath: directory.path)
         // A zipped export writes its files into a folder named after it, which
         // is what the archive then holds and what unzipping gives back.
-        let contentDirectory = request.zipped
+        let contentDirectory = zipped
             ? directory.appendingPathComponent(baseName, isDirectory: true) : directory
         let zipURL = directory.appendingPathComponent("\(baseName).zip")
         do {
@@ -191,12 +192,21 @@ public final class HealthExporter: Sendable {
                 await collector.mark(phase)
                 await transport.setPhase(phase)
             }
+            var workoutFiles: (files: [ExportedFile], issues: [ExportIssue]) = ([], [])
+            if request.selection.writesWorkoutFiles {
+                await collector.mark(.workoutFiles)
+                await transport.setPhase(.workoutFiles)
+                workoutFiles = try await Self.writeWorkoutFiles(
+                    from: config.startDate, to: request.endDate, in: contentDirectory,
+                    healthStore: engine.healthStore)
+            }
             await transport.setPhase(.finishing)
 
             let events = await collector.finish()
             let outcome = await Self.outcome(of: engine, config: config)
             var failures = aligned.issues
                 + ExportPlan.failures(config: config, outcome: outcome, events: events)
+                + workoutFiles.issues
                 + (request.dataRequest?.completionIssues(now: createdAt) ?? [])
             let unmappable = await engine.unmappableSampleCounts
             let tally = await transport.tally
@@ -229,6 +239,10 @@ public final class HealthExporter: Sendable {
                     ExportManifest.File(
                         name: file.url.lastPathComponent, dataset: file.dataset?.rawValue,
                         rows: file.rows ?? file.dataset.map { rowCounts[$0] ?? 0 }, bytes: file.bytes, type: file.type)
+                } + workoutFiles.files.map { file in
+                    ExportManifest.File(
+                        name: "\(Self.workoutFilesFolder)/\(file.url.lastPathComponent)", dataset: nil,
+                        rows: nil, bytes: file.bytes, type: file.type)
                 },
                 rows: Self.named(rowCounts),
                 batches: tally.batches,
@@ -248,10 +262,10 @@ public final class HealthExporter: Sendable {
                     ErrorScrubber.describe(error, limit: ErrorScrubber.displayLimit))
             }
 
-            var files = written.map(\.url) + [manifestURL]
-            var totalBytes = written.reduce(manifestBytes) { $0 + $1.bytes }
+            var files = written.map(\.url) + workoutFiles.files.map(\.url) + [manifestURL]
+            var totalBytes = (written + workoutFiles.files).reduce(manifestBytes) { $0 + $1.bytes }
             var archive: ExportArchive?
-            if request.zipped {
+            if zipped {
                 await transport.setPhase(.archiving)
                 let zipped: ExportZipper.Zipped
                 do {
@@ -273,8 +287,9 @@ public final class HealthExporter: Sendable {
                 directory: directory,
                 files: files,
                 archive: archive,
-                manifestURL: request.zipped ? nil : manifestURL,
+                manifestURL: zipped ? nil : manifestURL,
                 csvFileRows: request.format == .csv ? written.reduce(0) { $0 + ($1.rows ?? 0) } : nil,
+                workoutFileCount: workoutFiles.files.count,
                 rowCounts: rowCounts,
                 notRepresented: tally.notRepresented(in: request.format),
                 unmappableSamples: unmappable,
@@ -291,7 +306,7 @@ public final class HealthExporter: Sendable {
             await transport.abort()
             if createdDirectory {
                 try? FileManager.default.removeItem(at: directory)
-            } else if request.zipped {
+            } else if zipped {
                 // The caller's directory: only what this run put in it.
                 try? FileManager.default.removeItem(at: contentDirectory)
                 try? FileManager.default.removeItem(at: zipURL)

@@ -30,6 +30,57 @@ struct DataRequestTests {
         #expect(!parsed.selection().includeWorkoutRoutes)
         #expect(!parsed.selection().includeWorkoutEnhancedData)
     }
+    @Test func theWebAddressHoldsTheSameRequest() throws {
+        let original = request(), link = try original.webLink(now: now)
+        #expect(link.absoluteString.hasPrefix("https://pulshealth.com/request/#data="))
+        #expect(DataRequest.recognizes(link))
+        #expect(try DataRequest.recognizes(original.link(now: now)))
+        #expect(try DataRequest.parse(link.absoluteString, now: now) == original)
+        for other in ["https://pulshealth.com/requests/#data=a", "https://example.com/request/#data=a",
+                      "http://pulshealth.com/request/#data=a", "https://pulshealth.com/request/", "puls://pair?data=a"] {
+            #expect(!DataRequest.recognizes(URL(string: other)!), "\(other)")
+        }
+        #expect(throws: DataRequest.Invalid.self) { try DataRequest.parse(link.absoluteString + "&destination=x", now: now) }
+    }
+    @Test func namesOneEmailAddressAndNoServerBesideIt() throws {
+        var r = request()
+        r.email = "sam@example.com"
+        #expect(try DataRequest.parse(r.link(now: now).absoluteString, now: now).email == "sam@example.com")
+        for bad in ["", "sam", "sam@example", "a@example.com,b@example.com", "Sam <a@example.com>", "a@example.com\nBcc: b@example.com"] {
+            r.email = bad
+            #expect(throws: DataRequest.Invalid.self, "\(bad)") { try r.validate(now: now) }
+        }
+        r.email = "sam@example.com"
+        r.destination = .init(name: "Team", url: URL(string: "https://example.org/upload")!)
+        #expect(throws: DataRequest.Invalid.self) { try r.validate(now: now) }
+    }
+    @Test func theFileIsWrittenAsTheRequestSays() throws {
+        var options = ExportCSVOptions()
+        options.dateFormat = .iso8601; options.layout = .dailySummary; options.includeMetadata = true
+        func make(_ options: ExportCSVOptions, format: ExportFormat = .csv, zipped: Bool = true, upload: Bool = false) -> DataRequest {
+            DataRequest(title: "T", requester: "R", purpose: "P", contact: "C", startDay: "2026-09-01", endDay: "2026-09-30",
+                metrics: [.init(type: HealthTypeCatalog.workoutIdentifier), .init(type: "HKQuantityTypeIdentifierStepCount", function: .sum)],
+                format: format, destination: upload ? .init(name: "Team", url: URL(string: "https://example.org/upload")!) : nil,
+                csvOptions: options, zipped: zipped, workouts: ["routes", "enhanced"], now: now)
+        }
+        let asked = try DataRequest.parse(make(options, zipped: false).link(now: now).absoluteString, now: now)
+        #expect(asked.csvOptions == options)
+        #expect(!asked.isZipped)
+        #expect(asked.selection().includeWorkoutRoutes && asked.selection().includeWorkoutEnhancedData)
+        #expect(asked.privacyNotes(now: now).contains { $0.contains("They are CSV files") })
+        #expect(make(options, zipped: false, upload: true).isZipped, "an upload is always one ZIP")
+        #expect(make(options, format: .json).csvOptions == nil)
+        #expect(make(ExportCSVOptions()).csvOptions == nil && make(ExportCSVOptions()).zipped == nil)
+
+        #expect(!asked.answered(without: [DataRequest.routes]).asksForRoutes)
+        #expect(asked.answered(without: [DataRequest.routes]).selection().includeWorkoutEnhancedData)
+        #expect(asked.answered(without: [HealthTypeCatalog.workoutIdentifier]).workouts == nil)
+        let withoutSteps = asked.answered(without: ["HKQuantityTypeIdentifierStepCount"])
+        #expect(withoutSteps.csvOptions?.layout == .datasets, "a summary of days needs a value a day")
+        #expect(withoutSteps.csvOptions?.dateFormat == .iso8601)
+        options.rowsPerFile = 1
+        #expect(throws: DataRequest.Invalid.self) { try make(options).validate(now: now) }
+    }
     /// Version 1 has no periods: an app that knows only it would send daily values.
     @Test func anotherPeriodNeedsVersion2() throws {
         let heart = "HKQuantityTypeIdentifierHeartRate"

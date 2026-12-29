@@ -39,8 +39,8 @@ targets:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.background-delivery: true
         # Links iOS opens here instead of in the browser: data requests and
-        # invitations on the PulsHealth server, setup and one-time links on the
-        # site. Each address says which paths, in a file that names this app's
+        # invitations on the PulsHealth server, setup and one-time links and
+        # requests for a file on the site. Each address says which paths, in a file that names this app's
         # team, so in a fork these do nothing.
         com.apple.developer.associated-domains:
           - applinks:app.pulshealth.com
@@ -170,6 +170,7 @@ targets:
       - path: Sources/Memberships
         excludes: [MemberPlan.swift]
       - path: Sources/Reminders
+      - path: Sources/Shortcuts/Connections
       - path: Sources/AppName.swift
       - path: Sources/CodeScannerView.swift
       - path: Sources/LinkReviewParts.swift

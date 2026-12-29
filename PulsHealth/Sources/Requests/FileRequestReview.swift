@@ -29,14 +29,20 @@ struct FulfillDataRequestView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 if !isOver {
-                    Button("Cancel") { requests.close() }.disabled(requests.isBusy || requests.sharing)
+                    Button("Cancel") { requests.close() }.disabled(requests.isBusy || requests.sharing || requests.mailing)
                 }
             }
         }
-        .interactiveDismissDisabled(requests.isBusy || requests.sharing)
+        .interactiveDismissDisabled(requests.isBusy || requests.sharing || requests.mailing)
         .background(ActivitySheet(
             isPresented: Binding(get: { requests.sharing }, set: { if !$0 { requests.hideShare() } }),
             items: requests.result?.files ?? [], onFinish: { requests.shareFinished($0) }))
+        .sheet(isPresented: Binding(get: { requests.mailing }, set: { if !$0 { requests.emailFinished(sent: false) } })) {
+            if let request = requests.pending, let email = request.email, let files = requests.result?.files {
+                RequestEmail(address: email, subject: request.emailSubject, files: files) { requests.emailFinished(sent: $0) }
+                    .ignoresSafeArea()
+            }
+        }
     }
 
     // MARK: - What it asks for
@@ -46,10 +52,12 @@ struct FulfillDataRequestView: View {
             Group {
                 LinkHeader(
                     server: DataRequest.shownName(request.requester), title: String(localized: "Share a copy of your data?"), symbol: "person.fill",
-                    purpose: DataRequest.given(request.purpose), destination: request.destinationHost)
+                    purpose: DataRequest.given(request.purpose), destination: request.destinationHost ?? request.email,
+                    destinationSymbol: request.email == nil ? "server.rack" : "envelope")
                 RequestedDataSection(
                     items: request.types.map { RequestedItem(id: $0, type: $0, detail: request.detail(for: $0)) },
-                    includes: requests.includes, set: { requests.set($0, included: $1) })
+                    includes: requests.includes, set: { requests.set($0, included: $1) },
+                    asksForRoutes: request.asksForRoutes)
                 details(request)
             }
             .disabled(requests.isBusy)
@@ -93,8 +101,8 @@ struct FulfillDataRequestView: View {
                     NavigationLink("See PulsHealth Pro") { ProView(context: .dataRequestHistory) }
                 }
             }
-            // A server is named at the top, where Continue can't hide it.
-            if request.destination == nil {
+            // A server or an address is named at the top, where the button can't hide it.
+            if request.destination == nil, request.email == nil {
                 LabeledContent("Goes to", value: String(localized: "Wherever you choose", comment: "After “Goes to”: where a file is sent"))
             }
         }
@@ -171,7 +179,8 @@ private struct FileRequestOutcome: View {
                     color: isWhole ? .accentColor : .orange,
                     title: isWhole
                         ? String(localized: "Your file is ready")
-                        : String(localized: "Your file is ready, with something missing"))
+                        : String(localized: "Your file is ready, with something missing"),
+                    detail: request.email.map { String(localized: "Send it to \($0).", comment: "%@ is an email address") })
             }
             if let receipt = requests.receipt {
                 Section {
@@ -203,7 +212,9 @@ private struct FileRequestOutcome: View {
                     .accessibilityIdentifier("dataRequest.done")
             } else {
                 Group {
-                    if request.destination == nil {
+                    if requests.canEmail {
+                        wide(String(localized: "Email File", comment: "Button")) { requests.showEmail() }
+                    } else if request.destination == nil {
                         wide(String(localized: "Share File", comment: "Button")) { requests.showShare() }
                     } else {
                         wide(requests.error != nil
@@ -213,6 +224,9 @@ private struct FileRequestOutcome: View {
                     }
                 }
                 .filledButtonStyle()
+                if requests.canEmail {
+                    wide(String(localized: "Share File", comment: "Button")) { requests.showShare() }.buttonStyle(.bordered)
+                }
                 wide(String(localized: "Delete File", comment: "Button")) { requests.discard(); requests.error = nil }.buttonStyle(.bordered)
             }
         }

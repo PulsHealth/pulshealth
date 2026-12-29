@@ -41,6 +41,9 @@ struct TypePageView: View {
             }
             if showsValues(profile: profile, facts: facts) {
                 liveSections(descriptor, color: color)
+            } else if descriptor.kind == .workout, facts?.latestStart != nil {
+                // None in the past year, which is all the cards above cover.
+                Section { NavigationLink("Show All Workouts") { AllWorkoutsView() } }
             }
             if showsValues(profile: profile, facts: facts), descriptor.kind == .quantity,
                !BloodPressureSection.covers(identifier),

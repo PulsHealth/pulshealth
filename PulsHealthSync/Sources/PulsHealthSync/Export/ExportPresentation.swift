@@ -9,7 +9,7 @@ import Foundation
 
 /// The time ranges the export screen offers. `startDate` is what goes into
 /// `ExportRequest.startDate`.
-public enum ExportRange: String, Sendable, CaseIterable, Identifiable {
+public enum ExportRange: String, Codable, Sendable, CaseIterable, Identifiable {
     case last30Days, last90Days, lastYear, allTime
 
     public var id: String { rawValue }
@@ -96,6 +96,7 @@ public extension ExportProgress.Phase {
         case .aggregates: String(localized: "Computing aggregates…", bundle: .module, comment: "What a running export is doing")
         case .workoutRoutes: String(localized: "Reading workout routes…", bundle: .module, comment: "What a running export is doing")
         case .workoutStreams: String(localized: "Reading workout streams…", bundle: .module, comment: "What a running export is doing. Workout streams are values such as heart rate during a workout.")
+        case .workoutFiles: String(localized: "Writing workout files…", bundle: .module, comment: "What a running export is doing: one file for each workout")
         case .finishing: String(localized: "Finishing…", bundle: .module, comment: "What a running export is doing")
         case .archiving: String(localized: "Zipping…", bundle: .module, comment: "What a running export is doing")
         }

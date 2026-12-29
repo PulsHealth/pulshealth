@@ -134,6 +134,52 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.buttons["requestData.continue"].isEnabled)
     }
 
+    /// Export's second button asks someone else for what is chosen there.
+    func testRequestingDataFromExport() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "export", "-onboardingCompleted", "YES"]
+        app.launch()
+        let tab = app.tabBars.buttons["Export"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15))
+        tab.tap()
+        let ask = app.buttons["export.request"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 5))
+        XCTAssertFalse(ask.isEnabled, "there is nothing to ask for yet")
+        says("Raw Samples", in: app).tap()
+        choose("Heart", "Heart Rate", on: "Raw Samples", in: app)
+        says("Aggregates", in: app).tap()
+        choose("Activity", "Steps", on: "Aggregates", in: app)
+        let export = app.buttons["Create Export"]
+        XCTAssertTrue(export.waitForExistence(timeout: 5))
+        XCTAssertTrue(ask.isEnabled)
+        capture(app, "Export, with Send a Request")
+        XCTAssertTrue(export.isHittable)
+        XCTAssertTrue(ask.isHittable)
+        XCTAssertFalse(export.frame.intersects(ask.frame), "\(export.frame) and \(ask.frame)")
+        XCTAssertLessThanOrEqual(ask.frame.maxY, app.tabBars.firstMatch.frame.minY, "clear of the tab bar without scrolling")
+        app.buttons["JSON"].firstMatch.tap()
+        ask.tap()
+
+        let create = app.buttons["requestData.continue"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["One time"].isSelected)
+        XCTAssertTrue(says("Heart Rate", in: app).exists)
+        XCTAssertTrue(says("They choose", in: app).exists)
+        XCTAssertTrue(create.isEnabled)
+        capture(app, "Request data, from Export")
+        let json = app.buttons["JSON"].firstMatch
+        for _ in 0..<3 where !json.exists || !json.isHittable { app.swipeUp() }
+        XCTAssertTrue(json.isSelected)
+        create.tap()
+        XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
+        capture(app, "Request link, from Export")
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Export"].waitForExistence(timeout: 5))
+        XCTAssertTrue(export.waitForExistence(timeout: 5), "asking starts no export")
+        XCTAssertTrue(export.isEnabled)
+        XCTAssertFalse(app.buttons["New Export"].exists)
+    }
+
     /// Share with someone opens the page Settings opens, and Done comes back.
     func testRequestingDataFromShareWithSomeone() {
         let app = XCUIApplication()
@@ -159,7 +205,7 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.textFields["Server URL"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
-        app.buttons["A file"].firstMatch.tap()
+        says("They choose", in: app).tap()
 
         XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
         app.buttons["requestData.continue"].tap()
@@ -187,15 +233,52 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
         XCTAssertFalse(says("PulsHealth server", in: app).exists, "it takes no single copies")
         capture(app, "Destination, one time")
-        app.buttons["A file"].firstMatch.tap()
-        let format = says("Format", in: app)
+        says("Your email", in: app).tap()
         XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
-        for _ in 0..<5 where !format.exists || !format.isHittable { app.swipeUp() }
-        XCTAssertTrue(format.exists)
-        capture(app, "Request data, a file")
+        let email = app.textFields["Email"]
+        for _ in 0..<5 where !email.exists || !email.isHittable { app.swipeUp() }
+        email.tap()
+        email.typeText("sam@example.com\n")
+        let options = app.buttons["More options"]
+        for _ in 0..<5 where !options.exists || !options.isHittable { app.swipeUp() }
+        capture(app, "Request data, your email")
+        options.tap()
+        XCTAssertTrue(app.switches["Zip into one file"].waitForExistence(timeout: 5) || says("Layout", in: app).exists)
+        capture(app, "Request data, more options")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
         app.buttons["requestData.continue"].tap()
         XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
         capture(app, "Request link, a file")
+    }
+
+    /// A file for an email address: who asks, where it goes, and each switch.
+    func testTheOtherPersonSeesTheEmailAFileGoesTo() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "sync", "-onboardingCompleted", "YES"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 15))
+        if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
+        let day = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
+        let expires = Int(Date().timeIntervalSince1970 + 7 * 86_400) * 1_000
+        let json = """
+            {"version":1,"id":"fc4060c4-3049-4656-aa4a-85f4c50c7c87","title":"Request from Sam","requester":"Sam",\
+            "purpose":"For our running challenge","contact":"sam@example.com","email":"sam@example.com","format":"csv",\
+            "startDay":"\(Date(timeIntervalSinceNow: -14 * 86_400).formatted(day))","endDay":"\(Date(timeIntervalSinceNow: -86_400).formatted(day))",\
+            "expiresAt":\(expires),"workouts":["enhanced","routes"],\
+            "metrics":[{"type":"HKWorkoutTypeIdentifier"},{"type":"HKQuantityTypeIdentifierHeartRate"}]}
+            """
+        let data = Data(json.utf8).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        app.open(try XCTUnwrap(URL(string: "puls://request?data=\(data)")))
+        XCTAssertTrue(says("For our running challenge", in: app).waitForExistence(timeout: 15))
+        XCTAssertTrue(says("sam@example.com", in: app).isHittable, "in sight before anything is scrolled")
+        XCTAssertTrue(says("GPS routes", in: app).exists)
+        capture(app, "The other person's screen, a file")
+        app.swipeUp()
+        XCTAssertTrue(says("How often", in: app).waitForExistence(timeout: 5))
+        capture(app, "The other person's screen, a file, lower half")
+        app.navigationBars.buttons["Cancel"].firstMatch.tap()
     }
 
     func testTheOtherPersonSeesWhoAsksForACopy() throws {

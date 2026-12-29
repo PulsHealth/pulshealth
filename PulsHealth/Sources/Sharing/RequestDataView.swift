@@ -27,7 +27,7 @@ struct RequestDataView: View {
         if let problem = draft.daysProblem { return problem }
         return switch destination {
         case .pulsHealth: draft.pulsHealthProblem
-        case .file: draft.fileProblem
+        case .file, .email, .upload: draft.fileProblem
         case .server, nil: nil
         }
     }
@@ -78,7 +78,12 @@ struct RequestDataView: View {
                 if let host = server?.localHost {
                     Label("\(host) works only on your home network.", systemImage: "wifi").font(.subheadline)
                 }
-                if destination == .file { fileRows }
+                if let destination, destination.isFile { fileRows(destination) }
+            }
+            if let destination, destination.isFile {
+                ExportFormatSection(
+                    format: $sharing.requestDraft.format, options: $sharing.requestDraft.csvOptions,
+                    zipped: destination == .upload ? nil : $sharing.requestDraft.zipped)
             }
             Section("What they see") {
                 RequestField(title: String(localized: "Your name"), text: $sharing.requestDraft.name)
@@ -104,6 +109,8 @@ struct RequestDataView: View {
     @ViewBuilder private var destinationRow: some View {
         switch destination {
         case .file: RequestDestinationRow.file
+        case .email: RequestDestinationRow.email
+        case .upload: RequestDestinationRow.upload
         case .pulsHealth: RequestDestinationRow.pulsHealth
         case .server:
             if let server {
@@ -118,18 +125,15 @@ struct RequestDataView: View {
         }
     }
 
-    @ViewBuilder private var fileRows: some View {
+    @ViewBuilder private func fileRows(_ destination: RequestDraft.Destination) -> some View {
         @Bindable var sharing = model.sharing
-        Picker("Format", selection: $sharing.requestDraft.format) {
-            Text(verbatim: "CSV").tag(ExportFormat.csv)
-            Text(verbatim: "JSON").tag(ExportFormat.json)
-            Text(verbatim: "JSONL").tag(ExportFormat.jsonl)
+        if destination == .email {
+            RequestField(
+                title: String(localized: "Email"), text: $sharing.requestDraft.email, prompt: Text(verbatim: "name@example.com"))
+                .textContentType(.emailAddress).keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
         }
-        Picker("Sent to", selection: $sharing.requestDraft.uploads) {
-            Text("They choose", comment: "Where the file is sent: the other person decides").tag(false)
-            Text("A web address").tag(true)
-        }
-        if draft.uploads {
+        if destination == .upload {
             TextField(String("https://"), text: $sharing.requestDraft.endpoint)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .accessibilityLabel("Address that takes the file")
@@ -163,7 +167,7 @@ struct RequestDataView: View {
         }
         do {
             switch destination {
-            case .file: link = try draft.fileLink()
+            case .file, .email, .upload: link = try destination.map(draft.fileLink)
             case .pulsHealth: link = try await model.sharing.requestLink(for: draft)
             case .server: link = try await server?.requestLink(for: draft)
             case nil: break
@@ -182,18 +186,20 @@ extension AppModel {
         connections.filter { !$0.appliedConfig.isSetUpByLink && !$0.usesPulsHealthDatabase }
     }
 
-    /// Where the request on screen goes: what was chosen, if it still can, or
-    /// else the first of the person's servers that can.
+    /// Where the request on screen goes: what was chosen, if it still can. Or
+    /// else wherever the other person sends one copy, and data that keeps coming
+    /// to the first of the person's servers that can take it.
     var requestDestination: RequestDraft.Destination? {
         let draft = sharing.requestDraft
         switch draft.destination {
-        case .file where draft.isOnce: return .file
+        case .some(let choice) where choice.isFile && draft.isOnce: return choice
         case .pulsHealth where !draft.isOnce: return .pulsHealth
         case .server(let id) where requestServers.contains { $0.id == id && $0.canInvite }: return .server(id)
         default: break
         }
-        if let server = requestServers.first(where: \.canInvite) { return .server(server.id) }
-        return draft.isOnce ? .file : nil
+        // One copy needs no server: they send the file however they like.
+        if draft.isOnce { return .file }
+        return requestServers.first(where: \.canInvite).map { .server($0.id) }
     }
 
     /// Whether a server can is known from its last connection, and may have
@@ -210,7 +216,16 @@ private struct RequestDestinationRow: View {
     var isChosen = false
 
     static var pulsHealth: Self { Self(title: String(localized: "PulsHealth server"), detail: PulsHealthDatabase.viewerURL.host()) }
-    static var file: Self { Self(title: String(localized: "A file", comment: "Where the data goes: into a file, not to a server"), detail: nil, symbol: "doc.fill") }
+    static var file: Self {
+        Self(
+            title: String(localized: "They choose", comment: "Where the file is sent: the other person decides"),
+            detail: String(localized: "AirDrop, Messages, email and more", comment: "Ways the other person can send a file"),
+            symbol: "square.and.arrow.up")
+    }
+    static var email: Self {
+        Self(title: String(localized: "Your email", comment: "Where the file is sent"), detail: nil, symbol: "envelope.fill")
+    }
+    static var upload: Self { Self(title: String(localized: "A web address"), detail: nil, symbol: "globe") }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -235,6 +250,13 @@ private struct RequestDestinationView: View {
 
     var body: some View {
         List {
+            if model.sharing.requestDraft.isOnce {
+                Section {
+                    row(.file, .file)
+                    row(.email, .email)
+                    row(.upload, .upload)
+                }
+            }
             Section {
                 ForEach(model.requestServers) { server in
                     let problem = server.requestProblem
@@ -244,7 +266,7 @@ private struct RequestDestinationView: View {
                     .disabled(problem != nil)
                 }
                 // PulsHealth's own server collects for as long as it goes on.
-                if model.sharing.requestDraft.isOnce { row(.file, .file) } else { row(.pulsHealth, .pulsHealth) }
+                if !model.sharing.requestDraft.isOnce { row(.pulsHealth, .pulsHealth) }
                 // The same page as Add a connection. The server is in this list
                 // once it is connected. Opened directly, like this page itself: a
                 // route would go into the Connections tab's path, below it.
@@ -275,11 +297,12 @@ struct RequestField: View {
     let title: String
     @Binding var text: String
     var axis: Axis = .horizontal
+    var prompt = Text("Optional")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField(title, text: $text, prompt: Text("Optional"), axis: axis)
+            TextField(title, text: $text, prompt: prompt, axis: axis)
                 // The prompt replaces the title, so VoiceOver would hear only that.
                 .accessibilityLabel(title)
         }

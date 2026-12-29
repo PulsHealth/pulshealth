@@ -33,13 +33,21 @@ struct WorkoutsSections: View {
             StatRow {
                 StatTile(
                     label: String(localized: "This week"),
-                    value: time(weeks.last.flatMap { $0.start == thisWeek ? $0.duration : nil } ?? 0))
+                    value: WorkoutText.time(weeks.last.flatMap { $0.start == thisWeek ? $0.duration : nil } ?? 0))
                 if let average = average(weeks, before: thisWeek) {
-                    StatTile(label: String(localized: "Weekly average"), value: time(average))
+                    StatTile(label: String(localized: "Weekly average"), value: WorkoutText.time(average))
                 }
             }
         }
-        RecentReadings(title: String(localized: "Recent workouts"), rows: workouts.reversed().map(row))
+        Section {
+            Text("Recent workouts").font(.headline).listRowSeparator(.hidden, edges: .bottom)
+            ForEach(workouts.suffix(5).reversed()) { workout in
+                NavigationLink { WorkoutPageView(workout: workout) } label: { WorkoutRow(workout: workout) }
+            }
+            NavigationLink { AllWorkoutsView() } label: {
+                Text("Show All Workouts").foregroundStyle(Color.accentColor)
+            }
+        }
     }
 
     /// Over every finished week since the first workout, the empty ones too.
@@ -50,27 +58,9 @@ struct WorkoutsSections: View {
         return weeks.filter { $0.start < thisWeek }.map(\.duration).reduce(0, +) / Double(count)
     }
 
-    /// Hours and minutes: a big week is "26h", not "1d 2h".
-    private func time(_ seconds: TimeInterval) -> String {
-        guard seconds > 0 else { return String(localized: "None", comment: "No workout time in this week") }
-        return Duration.seconds(seconds.rounded()).shown(
-            .units(allowed: [.hours, .minutes], width: .narrow, maximumUnitCount: 2))
-    }
-
     private func readout(_ week: Week) -> String {
         let count = String(localized: "\(week.count) workouts")
-        return "\(TimeWindow.year.label(week.start)) · \(time(week.duration)) · \(count)"
-    }
-
-    private func row(_ workout: WorkoutReading) -> RecentReadings.Row {
-        var parts = [time(workout.duration)]
-        if let meters = workout.distanceMeters, meters > 0,
-           let unit = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierDistanceWalkingRunning")?.displayUnit() {
-            parts.append("\(formatValue(unit.value(meters))) \(unit.label ?? "")")
-        }
-        return RecentReadings.Row(
-            id: workout.id, title: TypeKnowledge.valueName(workout.activity), detail: workout.start.readingLabel,
-            value: parts.joined(separator: " · "))
+        return "\(TimeWindow.year.label(week.start)) · \(WorkoutText.time(week.duration)) · \(count)"
     }
 
     private func chart(_ weeks: [Week], selected: Week?) -> some View {
@@ -94,6 +84,56 @@ struct WorkoutsSections: View {
     }
 }
 
+/// A workout in a list: what, when, how long and how far.
+struct WorkoutRow: View {
+    let workout: WorkoutReading
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                text
+                Spacer(minLength: 8)
+                value
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                text
+                value
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var text: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(TypeKnowledge.valueName(workout.activity)).font(.subheadline.weight(.medium))
+            Text(workout.start.readingLabel).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    private var value: some View {
+        Text([WorkoutText.time(workout.duration), WorkoutText.distance(workout.distanceMeters)]
+            .compactMap { $0 }.joined(separator: " · "))
+            .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+    }
+}
+
+enum WorkoutText {
+    /// Hours and minutes: a big week is "26h", not "1d 2h".
+    static func time(_ seconds: TimeInterval) -> String {
+        guard seconds > 0 else { return String(localized: "None", comment: "No workout time in this week") }
+        return Duration.seconds(seconds.rounded()).shown(
+            .units(allowed: [.hours, .minutes], width: .narrow, maximumUnitCount: 2))
+    }
+
+    /// Nil when it went nowhere.
+    static func distance(_ meters: Double?) -> String? {
+        guard let meters, meters > 0,
+              let unit = HealthTypeCatalog.descriptor(for: "HKQuantityTypeIdentifierDistanceWalkingRunning")?.displayUnit()
+        else { return nil }
+        return "\(formatValue(unit.value(meters))) \(unit.label ?? "")"
+    }
+}
+
 #if DEBUG
 extension ExploreFixtures {
     static var workoutReadings: [WorkoutReading] {
@@ -106,6 +146,29 @@ extension ExploreFixtures {
                 activity: workout.activity, duration: workout.minutes * 60, energyKcal: workout.kcal,
                 distanceMeters: workout.meters)
         }
+    }
+
+    /// Its totals and a heart rate, without a route.
+    static func contents(of workout: WorkoutReading) -> WorkoutContents? {
+        guard isEnabled else { return nil }
+        let heartRate = "HKQuantityTypeIdentifierHeartRate"
+        let points = (0..<Int(workout.duration / 20)).map { index in
+            SeriesPoint(
+                t: workout.start.addingTimeInterval(Double(index) * 20),
+                value: (min(Double(index) * 2.5, 48) + 92 + 4 * SampleYear.wander(index, "workout")).rounded())
+        }
+        let values = points.map(\.value)
+        return WorkoutContents(
+            sample: SyncSample(
+                uuid: workout.id, type: HealthTypeCatalog.workoutIdentifier, kind: .workout,
+                start: workout.start, end: workout.start.addingTimeInterval(workout.duration),
+                sourceName: "Apple Watch",
+                workout: WorkoutDetail(
+                    activityType: workout.activity, duration: workout.duration,
+                    totalEnergyKcal: workout.energyKcal, totalDistanceMeters: workout.distanceMeters,
+                    statisticsDetail: [heartRate: WorkoutStat(
+                        min: values.min(), avg: values.reduce(0, +) / Double(max(values.count, 1)), max: values.max())])),
+            series: [WorkoutSeriesPayload(workoutUUID: workout.id, type: heartRate, points: points)])
     }
 }
 #endif

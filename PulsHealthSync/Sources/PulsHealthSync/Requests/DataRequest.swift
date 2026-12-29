@@ -47,16 +47,32 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
     public var metrics: [Metric]
     public var format: ExportFormat
     public var destination: Destination?
+    /// The requester's own address, when they want the file by email. The person
+    /// sends it from their Mail app; a version that does not know this field
+    /// opens the share sheet. Never together with `destination`.
+    public var email: String?
+    /// How the file is written, the same choices as an export's. Nil is an
+    /// export's defaults. A version that does not know these writes its own.
+    public var csvOptions: ExportCSVOptions?
+    /// Nil is one ZIP, and an upload always is one.
+    public var zipped: Bool?
+    /// What each workout comes with: `enhanced`, `routes`, or neither.
+    public var workouts: [String]?
 
     public init(title: String, requester: String, purpose: String, contact: String,
                 startDay: String, endDay: String, metrics: [Metric], format: ExportFormat = .csv,
-                destination: Destination? = nil, now: Date = Date()) {
+                destination: Destination? = nil, email: String? = nil, csvOptions: ExportCSVOptions = .init(),
+                zipped: Bool = true, workouts: Set<String> = [], now: Date = Date()) {
         id = UUID(); self.title = title; self.requester = requester; self.purpose = purpose
         self.contact = contact; self.startDay = startDay; self.endDay = endDay
         // An app that reads only version 1 would leave out the period and send
         // daily values, so what it can't answer gets a number it refuses.
         version = Self.fitsVersion1(metrics) ? 1 : 2
-        self.metrics = metrics; self.format = format; self.destination = destination
+        self.metrics = metrics; self.format = format; self.destination = destination; self.email = email
+        self.csvOptions = format == .csv && csvOptions != ExportCSVOptions() ? csvOptions : nil
+        self.zipped = zipped || destination != nil ? nil : false
+        let sendsWorkouts = metrics.contains { $0.type == HealthTypeCatalog.workoutIdentifier && $0.function == nil }
+        self.workouts = sendsWorkouts && !workouts.isEmpty ? workouts.sorted() : nil
         expiresAt = now.addingTimeInterval(30 * 86_400)
     }
 
@@ -137,12 +153,31 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
                 throw Invalid(LocalizedStringResource("Choose JSONL to include ECG or heartbeat series.", bundle: .package, comment: "JSONL is a file format. ECG and heartbeat series are types of health data."))
             }
         }
+        if format == .csv, let csvOptions {
+            if let issue = csvOptions.validationIssue(for: selection()) { throw Invalid(issue) }
+            // A link from anywhere must not be able to ask for a million files.
+            guard csvOptions.rowsPerFile.map({ $0 >= 10_000 }) ?? true else {
+                throw Invalid(LocalizedStringResource("The request link is damaged or unsupported.", bundle: .package))
+            }
+        }
+        if let email {
+            guard destination == nil, Self.isEmail(email) else {
+                throw Invalid(LocalizedStringResource("The request link is damaged or unsupported.", bundle: .package))
+            }
+        }
         if let destination {
             guard !destination.name.trimmingCharacters(in: .whitespaces).isEmpty,
                   destination.name.utf8.count <= 80,
                   !destination.name.unicodeScalars.contains(where: { $0.value < 32 }) else { throw Invalid(LocalizedStringResource("Add a short destination name.", bundle: .package)) }
             try Self.validateDestination(destination.url)
         }
+    }
+
+    /// One plain address. A list, or a name around it, could send the file to
+    /// someone the review does not show.
+    public static func isEmail(_ text: String) -> Bool {
+        text.utf8.count <= 120
+            && text.wholeMatch(of: /[A-Za-z0-9._%+'\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}/) != nil
     }
 
     public static func validateDestination(_ url: URL) throws {
@@ -156,8 +191,15 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
 
     public func selection() -> ExportSelection {
         ExportSelection(types: Set(metrics.filter { $0.function == nil }.map(\.type)),
-            aggregates: metrics.compactMap(\.config))
+            aggregates: metrics.compactMap(\.config),
+            includeWorkoutRoutes: asksForRoutes,
+            includeWorkoutEnhancedData: workouts?.contains(Self.enhancedWorkouts) == true)
     }
+
+    public static let enhancedWorkouts = "enhanced"
+    public static let routes = "routes"
+    public var asksForRoutes: Bool { workouts?.contains(Self.routes) == true }
+    public var isZipped: Bool { destination != nil || zipped != false }
 
     /// Aggregates contain complete local days, hours, weeks or months only. A
     /// request through today therefore omits a requested bucket even when every HealthKit query succeeds.
@@ -185,8 +227,34 @@ public struct DataRequest: Codable, Sendable, Equatable, Identifiable {
         return url
     }
 
+    static let page = "https://pulshealth.com/request"
+
+    /// The same as a web address, which can be tapped in any message and has a
+    /// page for someone without the app. What follows the # stays on the phone.
+    public func webLink(now: Date = Date()) throws -> URL {
+        let text = try link(now: now).absoluteString.replacingOccurrences(of: "puls://request?", with: Self.page + "/#")
+        guard let url = URL(string: text) else {
+            throw Invalid(LocalizedStringResource("The request link is damaged or unsupported.", bundle: .package))
+        }
+        return url
+    }
+
+    /// Whether a link is meant as a request for a file, valid or not.
+    public static func recognizes(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == "puls" && url.host()?.lowercased() == "request" || appLink(url.absoluteString) != nil
+    }
+
+    /// The link the app reads, out of the web address of a request.
+    private static func appLink(_ text: String) -> String? {
+        for start in [page + "/#", page + "#"] where text.lowercased().hasPrefix(start) {
+            return "puls://request?" + text.dropFirst(start.count)
+        }
+        return nil
+    }
+
     public static func parse(_ text: String, now: Date = Date()) throws -> DataRequest {
-        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = appLink(trimmed) ?? trimmed
         guard text.utf8.count <= maximumLinkBytes,
               let c = URLComponents(string: text), c.scheme == "puls", c.host == "request",
               c.path.isEmpty, c.fragment == nil, c.user == nil, c.password == nil, c.port == nil,

@@ -121,10 +121,12 @@ final class ShareScreensTests: XCTestCase {
             heart.tap()
             XCTAssertTrue(row("Resting Heart Rate").waitForNonExistence(timeout: 5))
             let routes = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Workout routes'")).firstMatch
-            app.swipeUp(velocity: .slow)
+            // In the shorter list they are on screen already, and a swipe would take them off it.
+            scroll(to: routes, in: app)
             XCTAssertTrue(routes.waitForExistence(timeout: 5), "Routes stay in sight, below Workouts")
             routes.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
             XCTAssertEqual(routes.value as? String, "0")
+            app.swipeUp(velocity: .slow)
             capture(app, "32 Asks for \(size), further down")
             app.terminate()
         }
