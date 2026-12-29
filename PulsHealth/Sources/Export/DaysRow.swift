@@ -32,8 +32,11 @@ struct DaysRow: View {
                     .accessibilityIdentifier("export.days")
                 Stepper("Number of days", value: Binding(
                     get: { days },
-                    set: { days = $0; isTyping = false; onChoose() }), in: Self.limits)
+                    set: { days = $0; onChoose() }), in: Self.limits)
                     .labelsHidden()
+                    // The keyboard's Done lies over it.
+                    .opacity(isTyping ? 0 : 1)
+                    .disabled(isTyping)
             }
         }
         .onAppear { text = shown }
