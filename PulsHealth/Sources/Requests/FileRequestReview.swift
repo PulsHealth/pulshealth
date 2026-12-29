@@ -52,7 +52,8 @@ struct FulfillDataRequestView: View {
             Group {
                 LinkHeader(
                     server: DataRequest.shownName(request.requester), title: String(localized: "Share a copy of your data?"), symbol: "person.fill",
-                    purpose: DataRequest.given(request.purpose), destination: request.destinationHost)
+                    purpose: DataRequest.given(request.purpose), destination: request.destinationHost ?? request.email,
+                    destinationSymbol: request.email == nil ? "server.rack" : "envelope")
                 RequestedDataSection(
                     items: request.types.map { RequestedItem(id: $0, type: $0, detail: request.detail(for: $0)) },
                     includes: requests.includes, set: { requests.set($0, included: $1) },
@@ -100,9 +101,9 @@ struct FulfillDataRequestView: View {
                     NavigationLink("See PulsHealth Pro") { ProView(context: .dataRequestHistory) }
                 }
             }
-            // A server is named at the top, where Continue can't hide it.
-            if request.destination == nil {
-                LabeledContent("Goes to", value: request.email ?? String(localized: "Wherever you choose", comment: "After “Goes to”: where a file is sent"))
+            // A server or an address is named at the top, where the button can't hide it.
+            if request.destination == nil, request.email == nil {
+                LabeledContent("Goes to", value: String(localized: "Wherever you choose", comment: "After “Goes to”: where a file is sent"))
             }
         }
     }

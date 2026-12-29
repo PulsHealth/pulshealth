@@ -2283,103 +2283,103 @@
         }
       }
     },
-    "%@ is being computed right now. Wait for it to finish, then recompute." : {
-      "comment" : "%@ is an aggregate, such as Daily total",
+    "%@ is required" : {
+      "comment" : "Title of an alert, when someone tries to switch off a kind of health data that a request can’t do without. %@ is its name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يجري حساب \"%@\" الآن. انتظر حتى ينتهي، ثم أعد الحساب."
+            "value" : "%@: مطلوب"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“ wird gerade berechnet. Warte, bis das fertig ist, und berechne dann neu."
+            "value" : "%@ ist erforderlich"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«%@» se está calculando ahora mismo. Espera a que termine y vuelve a calcularlo."
+            "value" : "%@: obligatorio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » est en cours de calcul. Attendez la fin, puis recalculez."
+            "value" : "%@ : obligatoire"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הסיכום ״%@״ מחושב כרגע. יש להמתין לסיום ואז לחשב מחדש."
+            "value" : "‏%@: חובה"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il calcolo di “%@” è in corso. Attendi che finisca, poi ricalcola."
+            "value" : "%@: obbligatorio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@は現在計算中です。完了してから再計算してください。"
+            "value" : "%@は必須です"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지금 ‘%@’ 집계를 계산하고 있습니다. 끝날 때까지 기다린 다음 다시 계산하세요."
+            "value" : "%@: 필수"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘%@’ wordt op dit moment berekend. Wacht tot dit klaar is en bereken het dan opnieuw."
+            "value" : "%@ is vereist"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podsumowanie „%@” jest teraz obliczane. Poczekaj na zakończenie, a potem przelicz ponownie."
+            "value" : "%@: wymagane"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O cálculo de “%@” está em andamento. Aguarde a conclusão e recalcule depois."
+            "value" : "%@: obrigatório"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сводка «%@» сейчас вычисляется. Дождитесь окончания, затем пересчитайте."
+            "value" : "%@: обязательно"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” şu anda hesaplanıyor. Bitmesini bekleyin, sonra yeniden hesaplayın."
+            "value" : "%@ gerekli"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зараз обчислюється підсумок «%@». Дочекайтеся завершення, а потім обчисліть його знову."
+            "value" : "%@: обов’язково"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在计算“%@”。请等待完成，然后重新计算。"
+            "value" : "“%@”为必需项"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在計算「%@」。請等待計算完成，然後再重新計算。"
+            "value" : "「%@」為必要項目"
           }
         }
       }
@@ -2784,107 +2784,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 毫秒"
-          }
-        }
-      }
-    },
-    "%@ needs a look" : {
-      "comment" : "Title of a notification; %@ is the name of a server",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يلزم تفقّد %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ braucht deine Aufmerksamkeit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ : une vérification s’impose"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "כדאי לבדוק את %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ richiede attenzione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@の確認が必要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 확인 필요"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ heeft aandacht nodig"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ wymaga uwagi"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ precisa de atenção"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: требуется внимание"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kontrol edilmeli"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: потрібна увага"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”需要检查"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 需要檢查"
           }
         }
       }
@@ -3647,113 +3546,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%@ paused until %@ after a refused upload. Sync Now retries." : {
-      "comment" : "A health data type, then a time such as 3:40 PM. Sync Now is a button.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تم إيقاف %1$@ مؤقتًا حتى %2$@ بعد رفض عملية تحميل. يؤدي الضغط على \"المزامنة الآن\" إلى إعادة المحاولة."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ ist nach einem abgelehnten Upload bis %2$@ pausiert. „Jetzt synchronisieren“ versucht es erneut."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ paused until %2$@ after a refused upload. Sync Now retries."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: en pausa hasta %2$@ por un envío rechazado. Toca Sincronizar ahora para reintentarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %1$@ » en pause jusqu’à %2$@ après un envoi refusé. Touchez Synchroniser pour réessayer."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏%1$@: בהשהיה עד %2$@ לאחר שהעלאה נדחתה. ״סנכרון עכשיו״ מנסה שוב."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: in pausa dopo un invio rifiutato, fino a: %2$@. “Sincronizza ora” riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@はアップロードが拒否されたため、%2$@まで一時停止しています。「今すぐ同期」で再試行できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "업로드가 거부되어 %2$@까지 %1$@ 동기화가 일시 정지되었습니다. ‘지금 동기화’를 탭하면 다시 시도합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ is gepauzeerd tot %2$@ na een geweigerde upload. ‘Synchroniseer nu’ probeert het opnieuw."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: wstrzymano do %2$@ po odrzuconym przesyłaniu. „Synchronizuj teraz” ponowi próbę."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ em pausa até %2$@ após um envio recusado. “Sincronizar agora” tenta de novo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: пауза до %2$@, так как сервер отклонил отправку. Кнопка «Синхронизировать» повторит попытку."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, reddedilen bir yüklemeden sonra duraklatıldı (bitiş: %2$@). Şimdi Eşzamanla yeniden dener."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: призупинено до %2$@, бо сервер відхилив передавання. «Синхронізувати зараз» повторить спробу."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@”的上传被拒绝，已暂停至 %2$@。轻点“立即同步”可重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上傳遭拒後，「%1$@」暫停至 %2$@。點一下「立即同步」可重試。"
           }
         }
       }
@@ -5431,107 +5223,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@，已鎖定"
-          }
-        }
-      }
-    },
-    "%@, needed to join" : {
-      "comment" : "%@ is how much of a kind of data is asked for, such as “Every reading”",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@، مطلوب للانضمام"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, für die Teilnahme erforderlich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, necesario para unirse"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, requis pour participer"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏%@, נדרש להצטרפות"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, necessario per partecipare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@、参加に必要"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, 참여에 필요"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, nodig om mee te doen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, wymagane, aby dołączyć"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, necessário para participar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, обязательно для участия"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, katılmak için gerekli"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, потрібно для участі"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，加入时必需"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，加入時必須提供"
           }
         }
       }
@@ -20571,6 +20262,106 @@
         }
       }
     },
+    "30 days of Pro, free" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 يومًا من Pro هدية منا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 Tage Pro geschenkt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 días de Pro, de regalo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 jours de Pro, offerts"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 ימים של Pro, מתנה מאיתנו"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 giorni di Pro, offerti da noi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proを30日間プレゼント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 30일 무료 제공"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 dagen Pro, van ons cadeau"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 dni Pro w prezencie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 dias de Pro, por nossa conta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 дней Pro в подарок"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 gün Pro bizden"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 днів Pro у подарунок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送你 30 天 Pro"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送你 30 天 Pro"
+          }
+        }
+      }
+    },
     "5 minutes" : {
       "localizations" : {
         "ar" : {
@@ -21371,106 +21162,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "30 天"
-          }
-        }
-      }
-    },
-    "30 days of Pro, on us" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 يومًا من Pro هدية منا"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 Tage Pro geschenkt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 días de Pro, de regalo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 jours de Pro, offerts"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 ימים של Pro, מתנה מאיתנו"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 giorni di Pro, offerti da noi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proを30日間プレゼント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro 30일 무료 제공"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 dagen Pro, van ons cadeau"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 dni Pro w prezencie"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 dias de Pro, por nossa conta"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 дней Pro в подарок"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 gün Pro bizden"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "30 днів Pro у подарунок"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送你 30 天 Pro"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送你 30 天 Pro"
           }
         }
       }
@@ -39202,6 +38893,107 @@
         }
       }
     },
+    "Check %@" : {
+      "comment" : "Title of a notification; %@ is the name of a server",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقّق من %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe „%@“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כדאי לבדוק את %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 확인하기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrol edin: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查“%@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查「%@」"
+          }
+        }
+      }
+    },
     "Check Again" : {
       "comment" : "Button",
       "localizations" : {
@@ -39601,6 +39393,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢查你的帳號"
+          }
+        }
+      }
+    },
+    "Check your server" : {
+      "comment" : "Title of a notification",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقّق من خادمك"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe deinen Server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa tu servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez votre serveur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כדאי לבדוק את השרת שלך"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla il tuo server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーを確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 서버를 확인하세요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer je server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź swój serwer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique seu servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте свой сервер"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunuzu kontrol edin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте свій сервер"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查你的服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查你的伺服器"
           }
         }
       }
@@ -45516,106 +45409,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已傳送的副本會留在原處。"
-          }
-        }
-      }
-    },
-    "Copies they downloaded are theirs to keep or delete." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "للمستلم أن يحتفظ بالنسخ التي نزّلها أو يحذفها."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ob heruntergeladene Kopien behalten oder gelöscht werden, entscheidet die andere Seite."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conservar o eliminar las copias que haya descargado la otra parte es decisión suya."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le destinataire peut conserver ou supprimer les copies qu’il a téléchargées."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ההחלטה אם לשמור או למחוק עותקים שהורדו נתונה בידי מי שהוריד אותם."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chi ha scaricato delle copie può decidere se conservarle o eliminarle."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相手がダウンロードしたコピーを残すか削除するかは、相手しだいです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "상대방이 다운로드한 사본의 보관이나 삭제는 상대방이 결정합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca może zachować lub usunąć pobrane kopie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O destinatário pode manter ou apagar as cópias que baixou."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скачанные копии получатель может хранить или удалить по своему усмотрению."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İndirdikleri kopyaları saklamak veya silmek onlara kalmıştır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завантажені копії отримувач може зберігати або видаляти на власний розсуд."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对方已下载的副本由其自行决定保留或删除。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "對方下載的副本，由對方決定保留或刪除。"
           }
         }
       }
@@ -55783,7 +55576,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Every %lld day"
+                  "value" : "Every %lld days"
                 }
               }
             }
@@ -56136,7 +55929,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Every %lld hour"
+                  "value" : "Every %lld hours"
                 }
               }
             }
@@ -56489,7 +56282,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Every %lld minute"
+                  "value" : "Every %lld minutes"
                 }
               }
             }
@@ -56842,7 +56635,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Every %lld month"
+                  "value" : "Every %lld months"
                 }
               }
             }
@@ -57195,7 +56988,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Every %lld week"
+                  "value" : "Every %lld weeks"
                 }
               }
             }
@@ -59979,6 +59772,106 @@
         }
       }
     },
+    "Exported, but something is missing, such as a workout’s route." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم التصدير، لكن هناك شيء ناقص، مثل مسار أحد التمارين."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportiert, aber etwas fehlt, zum Beispiel die Route eines Trainings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportado, pero falta algo, como la ruta de un entreno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporté, mais il manque quelque chose, comme l’itinéraire d’un exercice."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הייצוא הושלם, אבל חסר משהו, למשל המסלול של אימון."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esportazione completata, ma manca qualcosa, per esempio il percorso di un allenamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出しましたが、ワークアウトの経路など、一部のデータが含まれていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보냈지만 운동 경로 등 일부가 빠져 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geëxporteerd, maar er ontbreekt iets, zoals de route van een work-out."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyeksportowano, ale czegoś brakuje, na przykład trasy treningu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportado, mas falta algo, como a rota de um exercício."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировано, но чего-то не хватает, например маршрута тренировки."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışa aktarıldı, ancak bir şey eksik; örneğin bir antrenmanın rotası."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Експортовано, але чогось бракує, наприклад маршруту тренування."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导出，但缺少部分内容，例如某次体能训练的路线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已匯出，但缺少部分內容，例如某次體能訓練的路線。"
+          }
+        }
+      }
+    },
     "Exported with omissions" : {
       "localizations" : {
         "ar" : {
@@ -60075,106 +59968,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已匯出，但有遺漏"
-          }
-        }
-      }
-    },
-    "Exported, with a caveat. For example a workout whose route could not be read." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تم التصدير مع ملاحظة. على سبيل المثال، تمرين تعذرت قراءة مساره."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportiert, mit einer Einschränkung. Zum Beispiel ein Training, dessen Route nicht gelesen werden konnte."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportado, con una salvedad. Por ejemplo, un entreno cuya ruta no se pudo leer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporté, avec une réserve. Par exemple, un exercice dont l’itinéraire n’a pas pu être lu."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הייצוא הושלם, עם הסתייגות. לדוגמה, אימון שלא ניתן היה לקרוא את המסלול שלו."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esportati, con una riserva. Per esempio un allenamento di cui non è stato possibile leggere il percorso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "書き出しましたが、注意点があります。たとえば、経路を読み取れなかったワークアウトなどです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내보냈지만 주의할 점이 있습니다. 예를 들어 경로를 읽을 수 없었던 운동이 있습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geëxporteerd, met een kanttekening. Bijvoorbeeld een work-out waarvan de route niet kon worden gelezen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyeksportowano z zastrzeżeniem. Na przykład trening, którego trasy nie udało się odczytać."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportado, com uma ressalva. Por exemplo, um exercício cuja rota não pôde ser lida."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Экспортировано с оговоркой. Например, не удалось прочитать маршрут тренировки."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir uyarıyla dışa aktarıldı. Örneğin rotası okunamayan bir antrenman."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Експортовано із застереженням. Наприклад, тренування, маршрут якого не вдалося прочитати."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已导出，但有需要注意之处。例如，某次体能训练的路线无法读取。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已匯出，但有需要注意之處。例如某次體能訓練的路線無法讀取。"
           }
         }
       }
@@ -85387,7 +85180,108 @@
         }
       }
     },
-    "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account. Copies they download are theirs to keep or delete." : {
+    "No time is set for how long PulsHealth keeps your data. You can stop at any time, and ask in the app for what you sent to be deleted." : {
+      "comment" : "What someone agrees to when they are asked for their data. Written in the language of the person asking, and shown to the other person unchanged.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُحدَّد مدة لاحتفاظ PulsHealth ببياناتك. يمكنك التوقف في أي وقت، وأن تطلب من داخل التطبيق حذف ما أرسلته."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist nicht festgelegt, wie lange PulsHealth deine Daten aufbewahrt. Du kannst jederzeit aufhören und in der App verlangen, dass gelöscht wird, was du gesendet hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha fijado cuánto tiempo guarda PulsHealth tus datos. Puedes dejar de compartir en cualquier momento y pedir en la app que se elimine lo que enviaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune durée n’est fixée pour la conservation de vos données par PulsHealth. Vous pouvez arrêter à tout moment et demander dans l’app la suppression de ce que vous avez envoyé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נקבע לכמה זמן PulsHealth שומר את הנתונים שלך. אפשר להפסיק בכל עת, ולבקש באפליקציה למחוק את מה ששלחת."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stabilito per quanto tempo PulsHealth conserva i tuoi dati. Puoi interrompere in qualsiasi momento e chiedere nell’app che ciò che hai inviato venga eliminato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealthがデータを保管する期間は決められていません。いつでもやめることができ、送信したデータの削除をアプリで依頼できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth가 데이터를 보관하는 기간은 정해져 있지 않습니다. 언제든지 중단할 수 있으며, 보낸 데이터를 삭제해 달라고 앱에서 요청할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niet vastgelegd hoelang PulsHealth je gegevens bewaart. Je kunt op elk moment stoppen en in de app vragen om te verwijderen wat je hebt verstuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie określono, jak długo PulsHealth przechowuje Twoje dane. W każdej chwili możesz przestać je udostępniać i poprosić w aplikacji o usunięcie tego, co zostało wysłane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há um prazo definido para o PulsHealth guardar seus dados. Você pode parar a qualquer momento e pedir no app que o que você enviou seja apagado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок, в течение которого PulsHealth хранит Ваши данные, не установлен. Вы можете в любой момент прекратить отправку и попросить в приложении удалить то, что Вы отправили."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth’in verilerinizi ne kadar süre saklayacağı belirlenmemiştir. İstediğiniz zaman durabilir ve gönderdiklerinizin silinmesini uygulamadan isteyebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк, протягом якого PulsHealth зберігає ваші дані, не встановлено. Ви можете будь-коли припинити надсилання й попросити в програмі видалити те, що ви надіслали."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 保留你的数据的时间没有设定期限。你可以随时停止，并在 App 中要求删除你已发送的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 保留你的資料的時間沒有設定期限。你可以隨時停止，並在 App 中要求刪除你已傳送的資料。"
+          }
+        }
+      }
+    },
+    "No time is set for keeping what you send. PulsHealth stores it until they delete it at your request, or either of you deletes their account. They decide whether to keep or delete the copies they download." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -88849,6 +88743,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不會再傳送任何資料。你已傳送的資料會留在 PulsHealth，直到你要求刪除為止。"
+          }
+        }
+      }
+    },
+    "Nothing more is sent. Your request to delete what you sent stays open." : {
+      "comment" : "Before removing a connection whose data someone has asked to be deleted",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لن يُرسل أي شيء آخر. يبقى طلبك بحذف ما أرسلته قائمًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wird nichts mehr gesendet. Deine Anfrage, das Gesendete zu löschen, bleibt bestehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envía nada más. Tu solicitud para eliminar lo que enviaste sigue en pie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus rien n’est envoyé. Votre demande de suppression de ce que vous avez envoyé reste valable."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שום דבר נוסף לא יישלח. הבקשה שלך למחוק את מה ששלחת נשארת בתוקף."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non viene inviato altro. La tua richiesta di eliminare ciò che hai inviato resta valida."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これ以上は何も送信されません。送信済みのデータの削除リクエストは有効なままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 아무것도 전송되지 않습니다. 보낸 데이터를 삭제해 달라는 요청은 그대로 유지됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wordt niets meer verstuurd. Je verzoek om te verwijderen wat je hebt verstuurd, blijft staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic więcej nie jest wysyłane. Twoja prośba o usunięcie wysłanych danych pozostaje w mocy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada mais é enviado. Sua solicitação para apagar o que você enviou continua valendo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше ничего не отправляется. Ваш запрос на удаление отправленных данных остаётся в силе."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artık hiçbir şey gönderilmiyor. Gönderdiklerinizin silinmesi için yaptığınız istek geçerli kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більше нічого не надсилається. Ваш запит на видалення надісланого залишається чинним."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不会再发送任何内容。你要求删除已发送内容的请求仍然有效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不會再傳送任何資料。你要求刪除已傳送資料的請求仍然有效。"
           }
         }
       }
@@ -99437,6 +99432,106 @@
         }
       }
     },
+    "PulsHealth is computing this now. Try again when it is done." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُجري PulsHealth هذا الحساب الآن. حاول مرة أخرى عند انتهائه."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth berechnet das gerade. Versuche es erneut, wenn die Berechnung fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth está calculando esto ahora. Inténtalo de nuevo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth effectue ce calcul en ce moment. Réessayez quand il sera terminé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏PulsHealth מחשב את זה עכשיו. אפשר לנסות שוב כשהחישוב יסתיים."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth sta eseguendo questo calcolo. Riprova quando ha finito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealthが計算中です。計算が終わってからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth가 지금 계산하고 있습니다. 계산이 끝나면 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth berekent dit nu. Probeer het opnieuw als het klaar is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth właśnie to oblicza. Spróbuj ponownie, gdy skończy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PulsHealth está fazendo este cálculo agora. Tente de novo quando terminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth сейчас выполняет этот расчёт. Повторите попытку, когда он завершится."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth şu anda bunu hesaplıyor. Bittiğinde yeniden deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth зараз виконує це обчислення. Спробуйте ще раз, коли воно завершиться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 正在计算。请在计算完成后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth 正在計算。請在計算完成後重試。"
+          }
+        }
+      }
+    },
     "PulsHealth is temporarily unavailable. Try again shortly." : {
       "localizations" : {
         "ar" : {
@@ -99537,7 +99632,7 @@
         }
       }
     },
-    "PulsHealth keeps each reading for %lld days after it arrives. Copies they download are theirs to keep or delete." : {
+    "PulsHealth keeps each reading for %lld days after it arrives. They decide whether to keep or delete the copies they download." : {
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -99605,13 +99700,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth keeps each reading for %lld days after it arrives. Copies they download are theirs to keep or delete."
+                  "value" : "PulsHealth keeps each reading for %lld days after it arrives. They decide whether to keep or delete the copies they download."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "PulsHealth keeps each reading for %lld days after it arrives. Copies they download are theirs to keep or delete."
+                  "value" : "PulsHealth keeps each reading for %lld days after it arrives. They decide whether to keep or delete the copies they download."
                 }
               }
             }
@@ -106724,106 +106819,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要移除連線嗎？"
-          }
-        }
-      }
-    },
-    "Remove from This iPhone" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إزالة من هذا الـ iPhone"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von diesem iPhone entfernen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar de este iPhone"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer de cet iPhone"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הסרה מה-iPhone הזה"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rimuovi da questo iPhone"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPhoneから削除"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 iPhone에서 제거"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwijder van deze iPhone"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usuń z tego iPhone’a"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remover deste iPhone"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить с этого iPhone"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu iPhone’dan Kaldır"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вилучити із цього iPhone"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从此 iPhone 移除"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從這部 iPhone 移除"
           }
         }
       }
@@ -116358,7 +116353,7 @@
         }
       }
     },
-    "Sends %lld data types from %@ onward." : {
+    "Sends %lld data types, starting %@." : {
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -116426,13 +116421,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Sends %1$lld data types from %2$@ onward."
+                  "value" : "Sends %1$lld data type, starting %2$@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Sends %1$lld data types from %2$@ onward."
+                  "value" : "Sends %1$lld data types, starting %2$@."
                 }
               }
             }
@@ -130822,106 +130817,6 @@
         }
       }
     },
-    "Thanks for being an early PulsHealth user. Enjoy 30 days of Pro on us—no subscription required." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شكرًا لأنك من أوائل مستخدمي PulsHealth. استمتع بـ 30 يومًا من Pro هدية منا، دون الحاجة إلى اشتراك."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danke, dass du PulsHealth schon so früh nutzt. Wir schenken dir 30 Tage Pro – kein Abo erforderlich."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gracias por usar PulsHealth desde el principio. Disfruta de 30 días de Pro de regalo, sin necesidad de suscripción."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci de compter parmi les premiers utilisateurs de PulsHealth. Profitez de 30 jours de Pro offerts, sans abonnement."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "תודה על השימוש ב-PulsHealth כבר מההתחלה. קיבלת מאיתנו 30 ימים של Pro במתנה, ללא צורך במינוי."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grazie per essere tra i primi utenti di PulsHealth. Goditi 30 giorni di Pro offerti da noi: non serve alcun abbonamento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "早くからPulsHealthをご利用いただき、ありがとうございます。Proを30日間プレゼントします。サブスクリプションは必要ありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PulsHealth의 초기 사용자가 되어 주셔서 감사합니다. Pro를 30일 동안 무료로 이용하세요. 구독할 필요가 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedankt dat je er vroeg bij was als gebruiker van PulsHealth. Je krijgt van ons 30 dagen Pro cadeau. Geen abonnement nodig."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dziękujemy, że korzystasz z PulsHealth od początku. Oto 30 dni Pro w prezencie – bez subskrypcji."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agradecemos por usar o PulsHealth desde o começo. Aproveite 30 dias de Pro por nossa conta, sem precisar de assinatura."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Спасибо, что Вы среди первых пользователей PulsHealth. Дарим 30 дней Pro — подписка не нужна."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk PulsHealth kullanıcılarından biri olduğunuz için teşekkürler. 30 gün Pro bizden; abonelik gerekmez."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дякуємо, що ви серед перших користувачів PulsHealth. Даруємо вам 30 днів Pro — без підписки."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感谢你成为 PulsHealth 的早期用户。送你 30 天 Pro，无需订阅。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感謝你成為 PulsHealth 的早期使用者。送你 30 天 Pro，無需訂閱。"
-          }
-        }
-      }
-    },
     "Thanks for being an early PulsHealth user. No subscription required, and no automatic charge." : {
       "localizations" : {
         "ar" : {
@@ -131018,6 +130913,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "感謝你成為 PulsHealth 的早期使用者。無需訂閱，也不會自動扣款。"
+          }
+        }
+      }
+    },
+    "Thanks for being an early PulsHealth user. Pro is free for you for 30 days. No subscription needed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شكرًا لأنك من أوائل مستخدمي PulsHealth. استمتع بـ 30 يومًا من Pro هدية منا، دون الحاجة إلى اشتراك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danke, dass du PulsHealth schon so früh nutzt. Wir schenken dir 30 Tage Pro – kein Abo erforderlich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por usar PulsHealth desde el principio. Disfruta de 30 días de Pro de regalo, sin necesidad de suscripción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merci de compter parmi les premiers utilisateurs de PulsHealth. Profitez de 30 jours de Pro offerts, sans abonnement."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תודה על השימוש ב-PulsHealth כבר מההתחלה. קיבלת מאיתנו 30 ימים של Pro במתנה, ללא צורך במינוי."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grazie per essere tra i primi utenti di PulsHealth. Goditi 30 giorni di Pro offerti da noi: non serve alcun abbonamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早くからPulsHealthをご利用いただき、ありがとうございます。Proを30日間プレゼントします。サブスクリプションは必要ありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PulsHealth의 초기 사용자가 되어 주셔서 감사합니다. Pro를 30일 동안 무료로 이용하세요. 구독할 필요가 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedankt dat je er vroeg bij was als gebruiker van PulsHealth. Je krijgt van ons 30 dagen Pro cadeau. Geen abonnement nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziękujemy, że korzystasz z PulsHealth od początku. Oto 30 dni Pro w prezencie – bez subskrypcji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agradecemos por usar o PulsHealth desde o começo. Aproveite 30 dias de Pro por nossa conta, sem precisar de assinatura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спасибо, что Вы среди первых пользователей PulsHealth. Дарим 30 дней Pro — подписка не нужна."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk PulsHealth kullanıcılarından biri olduğunuz için teşekkürler. 30 gün Pro bizden; abonelik gerekmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дякуємо, що ви серед перших користувачів PulsHealth. Даруємо вам 30 днів Pro — без підписки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感谢你成为 PulsHealth 的早期用户。送你 30 天 Pro，无需订阅。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感謝你成為 PulsHealth 的早期使用者。送你 30 天 Pro，無需訂閱。"
           }
         }
       }
@@ -134504,102 +134499,102 @@
         }
       }
     },
-    "The server did not return a sharing credential." : {
+    "The server didn’t allow sharing. Try again." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يُرجع الخادم بيانات اعتماد للمشاركة."
+            "value" : "لم يسمح الخادم بالمشاركة. حاول مرة أخرى."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Server hat keine Zugangsdaten zum Teilen geliefert."
+            "value" : "Der Server hat das Teilen nicht erlaubt. Versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El servidor no devolvió una credencial para compartir."
+            "value" : "El servidor no permitió compartir. Inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le serveur n’a pas renvoyé d’identifiant de partage."
+            "value" : "Le serveur n’a pas autorisé le partage. Réessayez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "השרת לא החזיר פרטי גישה לשיתוף."
+            "value" : "השרת לא אישר את השיתוף. אפשר לנסות שוב."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il server non ha restituito una credenziale di condivisione."
+            "value" : "Il server non ha consentito la condivisione. Riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーから共有用の認証情報が返されませんでした。"
+            "value" : "サーバーが共有を許可しませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "서버에서 공유 인증 정보를 반환하지 않았습니다."
+            "value" : "서버가 공유를 허용하지 않았습니다. 다시 시도하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De server heeft geen toegangsgegevens voor het delen teruggegeven."
+            "value" : "De server heeft het delen niet toegestaan. Probeer het opnieuw."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serwer nie zwrócił danych dostępu do udostępniania."
+            "value" : "Serwer nie zezwolił na udostępnianie. Spróbuj ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O servidor não retornou uma credencial de compartilhamento."
+            "value" : "O servidor não permitiu o compartilhamento. Tente de novo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервер не вернул ключ для передачи данных."
+            "value" : "Сервер не разрешил передачу данных. Повторите попытку."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sunucu bir paylaşım kimlik bilgisi döndürmedi."
+            "value" : "Sunucu paylaşıma izin vermedi. Yeniden deneyin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервер не повернув облікові дані для поширення."
+            "value" : "Сервер не дозволив поширення. Спробуйте ще раз."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "服务器未返回共享凭证。"
+            "value" : "服务器未允许共享。请重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "伺服器未傳回分享憑證。"
+            "value" : "伺服器未允許分享。請重試。"
           }
         }
       }
@@ -134700,6 +134695,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "伺服器不再接受此連結。請向傳送連結的人索取新的連結。"
+          }
+        }
+      }
+    },
+    "The server refused %@. PulsHealth tries again at %@, or when you tap Sync Now." : {
+      "comment" : "A health data type, then a time such as 3:40 PM. Sync Now is a button.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفض الخادم %1$@. سيحاول PulsHealth مرة أخرى في %2$@، أو عند الضغط على \"المزامنة الآن\"."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat „%1$@“ abgelehnt. PulsHealth versucht es um %2$@ erneut oder wenn du auf „Jetzt synchronisieren“ tippst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor rechazó %1$@. PulsHealth lo intentará de nuevo a esta hora: %2$@, o cuando toques Sincronizar ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a refusé « %1$@ ». PulsHealth réessaiera à %2$@, ou quand vous toucherez Synchroniser."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השרת דחה את %1$@. PulsHealth ינסה שוב בשעה %2$@, או בהקשה על ״סנכרון עכשיו״."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il server ha rifiutato: %1$@. PulsHealth riprova a quest’ora: %2$@, oppure quando tocchi “Sincronizza ora”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーが%1$@を拒否しました。PulsHealthは%2$@に、または「今すぐ同期」をタップしたときに再試行します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 %1$@ 데이터를 거부했습니다. PulsHealth가 %2$@에 다시 시도하며, ‘지금 동기화’를 탭하면 바로 시도합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De server heeft %1$@ geweigerd. PulsHealth probeert het om %2$@ opnieuw, of als je op ‘Synchroniseer nu’ tikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer odrzucił: %1$@. PulsHealth ponowi próbę o %2$@ lub gdy stukniesz w „Synchronizuj teraz”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor recusou %1$@. O PulsHealth tentará de novo neste horário: %2$@, ou quando você tocar em “Sincronizar agora”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер отклонил: %1$@. PulsHealth повторит попытку в %2$@ или когда Вы нажмёте «Синхронизировать»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu şunu reddetti: %1$@. PulsHealth şu saatte yeniden deneyecek: %2$@. Şimdi Eşzamanla’ya dokunursanız hemen dener."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер відхилив: %1$@. PulsHealth повторить спробу о %2$@ або коли ви торкнетеся «Синхронізувати зараз»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器拒绝了“%1$@”。PulsHealth 会在 %2$@ 重试，你也可以轻点“立即同步”重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器拒絕了「%1$@」。PulsHealth 會在 %2$@ 重試，你也可以點一下「立即同步」重試。"
           }
         }
       }
@@ -135106,102 +135202,102 @@
         }
       }
     },
-    "These have no spreadsheet shape, so CSV leaves them out. Export as JSON or JSONL to include them." : {
+    "These don’t fit in a table, so CSV leaves them out. Choose JSON or JSONL to include them." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يمكن تمثيل هذه البيانات في جدول، لذا لا يتضمنها CSV. صدّر بتنسيق JSON أو JSONL لتضمينها."
+            "value" : "لا يمكن وضع هذه البيانات في جدول، لذا لا يتضمنها CSV. اختر JSON أو JSONL لتضمينها."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Daten haben keine Tabellenform, daher lässt CSV sie weg. Exportiere als JSON oder JSONL, um sie einzuschließen."
+            "value" : "Diese Daten passen nicht in eine Tabelle, daher lässt CSV sie weg. Wähle JSON oder JSONL, um sie einzuschließen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estos datos no tienen forma de tabla, así que CSV no los incluye. Expórtalos en JSON o JSONL para incluirlos."
+            "value" : "Estos datos no caben en una tabla, así que CSV no los incluye. Elige JSON o JSONL para incluirlos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ces données ne peuvent pas être présentées en tableau : le format CSV les laisse donc de côté. Exportez en JSON ou JSONL pour les inclure."
+            "value" : "Ces données ne tiennent pas dans un tableau : le format CSV les laisse donc de côté. Choisissez JSON ou JSONL pour les inclure."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לנתונים האלה אין מבנה של גיליון אלקטרוני, ולכן הם לא נכללים ב-CSV. כדי לכלול אותם, יש לייצא כ-JSON או כ-JSONL."
+            "value" : "הנתונים האלה לא מתאימים לטבלה, ולכן הם לא נכללים ב-CSV. כדי לכלול אותם, יש לבחור ב-JSON או ב-JSONL."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questi dati non hanno una forma tabellare, quindi il CSV li esclude. Per includerli, esporta in JSON o JSONL."
+            "value" : "Questi dati non si possono mettere in una tabella, quindi il CSV li esclude. Per includerli, scegli JSON o JSONL."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これらは表の形にできないため、CSVには含まれません。含めるには、JSONまたはJSONLで書き出してください。"
+            "value" : "これらは表の形にできないため、CSVには含まれません。含めるには、JSONまたはJSONLを選択してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 데이터는 스프레드시트 형태로 나타낼 수 없어 CSV에서 제외됩니다. 포함하려면 JSON 또는 JSONL로 내보내세요."
+            "value" : "이 데이터는 표로 나타낼 수 없어 CSV에서 제외됩니다. 포함하려면 JSON 또는 JSONL을 선택하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze gegevens passen niet in een spreadsheet, dus worden ze in CSV weggelaten. Exporteer als JSON of JSONL om ze op te nemen."
+            "value" : "Deze gegevens passen niet in een tabel, dus worden ze in CSV weggelaten. Kies JSON of JSONL om ze op te nemen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tych danych nie da się zapisać w arkuszu, więc CSV je pomija. Aby je uwzględnić, wyeksportuj jako JSON lub JSONL."
+            "value" : "Tych danych nie da się zapisać w tabeli, więc CSV je pomija. Aby je uwzględnić, wybierz JSON lub JSONL."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estes dados não têm formato de planilha, por isso o CSV não os inclui. Exporte em JSON ou JSONL para incluí-los."
+            "value" : "Estes dados não cabem em uma tabela, por isso o CSV não os inclui. Escolha JSON ou JSONL para incluí-los."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эти данные нельзя представить в виде таблицы, поэтому в CSV их нет. Чтобы включить их, экспортируйте в JSON или JSONL."
+            "value" : "Эти данные нельзя представить в виде таблицы, поэтому в CSV их нет. Чтобы включить их, выберите JSON или JSONL."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bunlar tablo biçimine uymadığı için CSV’de yer almaz. Dahil etmek için JSON veya JSONL olarak dışa aktarın."
+            "value" : "Bunlar bir tabloya sığmadığı için CSV’de yer almaz. Dahil etmek için JSON veya JSONL’yi seçin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ці дані не можна подати у вигляді таблиці, тому CSV їх не містить. Щоб включити їх, експортуйте у JSON або JSONL."
+            "value" : "Ці дані не можна подати у вигляді таблиці, тому CSV їх не містить. Щоб включити їх, виберіть JSON або JSONL."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这些数据不适合表格形式，因此不会包含在 CSV 中。如需包含，请导出为 JSON 或 JSONL。"
+            "value" : "这些数据不适合放进表格，因此不会包含在 CSV 中。如需包含，请选择 JSON 或 JSONL。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這些資料無法以試算表的形式呈現，因此 CSV 不會包含。如要包含，請匯出為 JSON 或 JSONL。"
+            "value" : "這些資料無法放進表格，因此 CSV 不會包含。如要包含，請選擇 JSON 或 JSONL。"
           }
         }
       }
@@ -135303,6 +135399,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由對方選擇"
+          }
+        }
+      }
+    },
+    "They decide whether to keep or delete the copies they downloaded." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للمستلم أن يحتفظ بالنسخ التي نزّلها أو يحذفها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob heruntergeladene Kopien behalten oder gelöscht werden, entscheidet die andere Seite."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar o eliminar las copias que haya descargado la otra parte es decisión suya."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le destinataire peut conserver ou supprimer les copies qu’il a téléchargées."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההחלטה אם לשמור או למחוק עותקים שהורדו נתונה בידי מי שהוריד אותם."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi ha scaricato delle copie può decidere se conservarle o eliminarle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手がダウンロードしたコピーを残すか削除するかは、相手しだいです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대방이 다운로드한 사본의 보관이나 삭제는 상대방이 결정합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De ontvanger kan gedownloade kopieën zelf bewaren of verwijderen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbiorca może zachować lub usunąć pobrane kopie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O destinatário pode manter ou apagar as cópias que baixou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачанные копии получатель может хранить или удалить по своему усмотрению."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirdikleri kopyaları saklamak veya silmek onlara kalmıştır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажені копії отримувач може зберігати або видаляти на власний розсуд."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方已下载的副本由其自行决定保留或删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方下載的副本，由對方決定保留或刪除。"
           }
         }
       }
@@ -135504,107 +135700,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對方會在你的資料旁看到這項資訊。你不需要帳號。"
-          }
-        }
-      }
-    },
-    "This aggregate is being computed right now. Wait for it to finish, then recompute." : {
-      "comment" : "Aggregate: a computed value such as a daily total",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يجري حساب هذا الملخص الآن. انتظر حتى ينتهي، ثم أعد الحساب."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Zusammenfassung wird gerade berechnet. Warte, bis das fertig ist, und berechne dann neu."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este dato agregado se está calculando ahora mismo. Espera a que termine y vuelve a calcularlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet agrégat est en cours de calcul. Attendez la fin, puis recalculez."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הסיכום הזה מחושב כרגע. יש להמתין לסיום ואז לחשב מחדש."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il calcolo di questo riepilogo è in corso. Attendi che finisca, poi ricalcola."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この集計データは現在計算中です。完了してから再計算してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금 이 집계를 계산하고 있습니다. 끝날 때까지 기다린 다음 다시 계산하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze samenvatting wordt op dit moment berekend. Wacht tot dit klaar is en bereken die dan opnieuw."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To podsumowanie jest teraz obliczane. Poczekaj na zakończenie, a potem przelicz ponownie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este resumo está sendo calculado agora. Aguarde a conclusão e recalcule depois."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эта сводка сейчас вычисляется. Дождитесь окончания, затем пересчитайте."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu özet şu anda hesaplanıyor. Bitmesini bekleyin, sonra yeniden hesaplayın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей підсумок зараз обчислюється. Дочекайтеся завершення, а потім обчисліть його знову."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在计算此汇总。请等待完成，然后重新计算。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在計算此彙總項目。請等待計算完成，然後再重新計算。"
           }
         }
       }
@@ -146697,6 +146792,107 @@
         }
       }
     },
+    "What it’s for: %@" : {
+      "comment" : "The first line of what someone agrees to when they are asked for their data. %@ is the reason, as the person asking typed it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الغرض: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweck: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para qué sirve: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quoi ça sert : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "למה זה נועד: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cosa serve: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目的: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목적: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar het voor is: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cel: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que serve: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для чего это нужно: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amacı: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для чого це потрібно: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途：%@"
+          }
+        }
+      }
+    },
     "What the address needs" : {
       "localizations" : {
         "ar" : {
@@ -148399,408 +148595,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "含路線、心率和圈數"
-          }
-        }
-      }
-    },
-    "Withdraw" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "انسحاب"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilnahme beenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dejar de participar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se retirer"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "פרישה"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritira partecipazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "参加を撤回"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "철회"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trek je terug"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wycofaj się"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deixar de participar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прекратить участие"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Katılımdan Çekil"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Припинити участь"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出"
-          }
-        }
-      }
-    },
-    "Withdraw and resolve pending deletion requests before removing this connection." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "انسحب وأكمل طلبات الحذف المعلّقة قبل إزالة هذا الاتصال."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beende die Teilnahme und kläre ausstehende Löschanfragen, bevor du diese Verbindung entfernst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deja de participar y resuelve las solicitudes de eliminación pendientes antes de eliminar esta conexión."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirez-vous et réglez les demandes de suppression en attente avant de supprimer cette connexion."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לפני הסרת החיבור הזה, יש לפרוש ולהשלים בקשות מחיקה ממתינות."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritira la partecipazione e risolvi le richieste di eliminazione in sospeso prima di rimuovere questa connessione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この接続を削除する前に、参加を撤回し、保留中の削除リクエストを解決してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 연결을 제거하기 전에 참여를 철회하고 대기 중인 삭제 요청을 해결하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trek je terug en zorg dat openstaande verwijderingsverzoeken zijn afgehandeld voordat je deze verbinding verwijdert."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zanim usuniesz to połączenie, wycofaj się z udziału i dopilnuj, aby wszystkie oczekujące prośby o usunięcie danych zostały rozpatrzone."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deixe de participar e resolva as solicitações de exclusão pendentes antes de remover esta conexão."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прежде чем удалить это подключение, прекратите участие и дождитесь решения по запросам на удаление."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu bağlantıyı kaldırmadan önce katılımdan çekilin ve bekleyen silme isteklerini sonuçlandırın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перш ніж вилучити це підключення, припиніть участь і дочекайтеся виконання запитів на видалення."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请先退出并处理完待处理的删除请求，再移除此连接。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除此連線前，請先退出並處理完待處理的刪除要求。"
-          }
-        }
-      }
-    },
-    "Withdraw from %@?" : {
-      "comment" : "Stop taking part. %@ is a person or a group.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل تريد الانسحاب من طلب المشاركة المقدّم من %@؟"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilnahme bei %@ beenden?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Dejar de participar en la solicitud de %@?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se retirer de cette demande (%@) ?"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לפרוש מהשיתוף עם %@?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritirare la partecipazione alla richiesta di %@?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@からのリクエストへの参加を撤回しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 측의 요청에 대한 참여를 철회하겠습니까?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wil je je terugtrekken bij %@?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wycofać się z udostępniania odbiorcy %@?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deixar de participar da solicitação de %@?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прекратить участие? Получатель: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ile paylaşımdan çekilmek istiyor musunuz?"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Припинити участь? Отримувач: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要退出“%@”的请求吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要退出 %@ 的請求嗎？"
-          }
-        }
-      }
-    },
-    "Withdraw from this request?" : {
-      "comment" : "Stop taking part",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل تريد الانسحاب من هذا الطلب؟"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilnahme an dieser Anfrage beenden?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Dejar de participar en esta solicitud?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se retirer de cette demande ?"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לפרוש מהבקשה הזו?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritirare la partecipazione a questa richiesta?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このリクエストへの参加を撤回しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 요청에 대한 참여를 철회하겠습니까?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wil je je terugtrekken uit dit verzoek?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wycofać się z udostępniania w ramach tej prośby?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deixar de participar desta solicitação?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прекратить участие в этом запросе?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu istekten çekilmek istiyor musunuz?"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Припинити участь у цьому запиті?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要退出此请求吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要退出此請求嗎？"
           }
         }
       }
@@ -153622,107 +153416,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的伺服器"
-          }
-        }
-      }
-    },
-    "Your server needs a look" : {
-      "comment" : "Title of a notification",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يلزم تفقّد خادمك"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Server braucht deine Aufmerksamkeit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa tu servidor"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre serveur demande une vérification"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "כדאי לבדוק את השרת שלך"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo server richiede attenzione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サーバーの確認が必要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 서버 확인 필요"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je server heeft aandacht nodig"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój serwer wymaga uwagi"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu servidor precisa de atenção"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Серверу нужно внимание"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunucunuz kontrol edilmeli"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перевірте свій сервер"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的服务器需要检查"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的伺服器需要檢查"
           }
         }
       }

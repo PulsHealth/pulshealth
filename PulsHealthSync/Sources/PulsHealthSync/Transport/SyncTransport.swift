@@ -102,16 +102,8 @@ public enum TransportError: Error, LocalizedFailure, CustomStringConvertible {
                 inEnglish ? error.logDescription : error.localizedDescription, limit: ErrorScrubber.displayLimit)
             return LocalizedStringResource(
                 "Network error: \(reason)", bundle: .package, comment: "Then the reason, as iOS gives it.")
-        case .unsupportedProtocol(let versions):
-            // Built from integers only — nothing here needs scrubbing.
-            guard !versions.isEmpty else {
-                return LocalizedStringResource(
-                    "This server does not support this app version (server protocol none, app protocol \(String(PulsProtocol.version)))",
-                    bundle: .package, comment: "The server named no protocol version. The placeholder is a version number.")
-            }
-            return LocalizedStringResource(
-                "This server does not support this app version (server protocol \(versions.map(String.init).joined(separator: ", ")), app protocol \(String(PulsProtocol.version)))",
-                bundle: .package, comment: "Both placeholders are version numbers, such as 2, 3 and 1.")
+        case .unsupportedProtocol:
+            return LocalizedStringResource("This server’s version doesn’t work with this app.", bundle: .package)
         }
     }
 

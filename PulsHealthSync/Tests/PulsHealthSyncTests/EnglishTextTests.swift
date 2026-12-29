@@ -214,10 +214,10 @@ import Testing
                 == "\(name) refused the connection (is it running on that port?).")
             #expect(text(.badServerResponse, host) == "\(name) sent a response that is not HTTP.")
         }
-        #expect(ConnectionTestResult.unsupportedProtocol(supportedVersions: []).message
-            == "This server does not support this app version (it speaks protocol none; this app speaks \(PulsProtocol.version)).")
-        #expect(ConnectionTestResult.unsupportedProtocol(supportedVersions: [2, 3]).message
-            == "This server does not support this app version (it speaks protocol 2, 3; this app speaks \(PulsProtocol.version)).")
+        for versions in [[], [2, 3]] {
+            #expect(ConnectionTestResult.unsupportedProtocol(supportedVersions: versions).message
+                == "This server’s version doesn’t work with this app.")
+        }
     }
 
     @Test func failuresNameTheTypeAndKeepAServersOwnWords() {

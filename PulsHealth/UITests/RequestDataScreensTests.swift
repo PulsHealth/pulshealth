@@ -227,11 +227,11 @@ final class RequestDataScreensTests: XCTestCase {
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
         app.open(try XCTUnwrap(URL(string: "puls://request?data=\(data)")))
         XCTAssertTrue(says("For our running challenge", in: app).waitForExistence(timeout: 15))
+        XCTAssertTrue(says("sam@example.com", in: app).isHittable, "in sight before anything is scrolled")
         XCTAssertTrue(says("GPS routes", in: app).exists)
         capture(app, "The other person's screen, a file")
-        let goes = says("sam@example.com", in: app)
-        for _ in 0..<5 where !goes.exists || !goes.isHittable { app.swipeUp() }
-        XCTAssertTrue(goes.exists)
+        app.swipeUp()
+        XCTAssertTrue(says("How often", in: app).waitForExistence(timeout: 5))
         capture(app, "The other person's screen, a file, lower half")
         app.navigationBars.buttons["Cancel"].firstMatch.tap()
     }

@@ -345,7 +345,7 @@ struct SyncView: View {
         guard let first = paused.first else { return nil }
         if paused.count == 1, let time = first.pausedUntilTime {
             return String(
-                localized: "\(first.descriptor.localizedName) paused until \(time) after a refused upload. Sync Now retries.",
+                localized: "The server refused \(first.descriptor.localizedName). PulsHealth tries again at \(time), or when you tap Sync Now.",
                 comment: "A health data type, then a time such as 3:40 PM. Sync Now is a button.")
         }
         return String(

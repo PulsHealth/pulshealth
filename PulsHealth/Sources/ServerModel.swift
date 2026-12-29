@@ -912,13 +912,7 @@ final class ServerModel: Identifiable {
     func resetAggregate(id: UUID) async {
         let aggregate = config.aggregates.first { $0.id == id }
         guard await engine.resetAggregate(configID: id) else {
-            app.lastErrorMessage = if let label = aggregate?.label {
-                String(localized: "\(label) is being computed right now. Wait for it to finish, then recompute.",
-                       comment: "%@ is an aggregate, such as Daily total")
-            } else {
-                String(localized: "This aggregate is being computed right now. Wait for it to finish, then recompute.",
-                       comment: "Aggregate: a computed value such as a daily total")
-            }
+            app.lastErrorMessage = String(localized: "PulsHealth is computing this now. Try again when it is done.")
             return
         }
         await engine.eventLog.log(
