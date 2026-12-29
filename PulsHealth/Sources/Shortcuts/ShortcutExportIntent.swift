@@ -1,4 +1,5 @@
 import AppIntents
+import os
 import PulsHealthSync
 import UIKit
 
@@ -47,9 +48,9 @@ extension ShortcutExportIntent {
         }
     }
 
-    /// iOS ends an action after 30 seconds, on iOS 27 also with the app open.
-    /// There it may ask for more, and iOS shows its progress; before, a longer
-    /// one in the background is stopped with a reason.
+    /// iOS ends an action after 30 seconds, also with the app open. On iOS 27 it
+    /// may ask for more, and iOS shows its progress; before, nothing gives it more
+    /// (reporting progress does not), so a longer one is stopped with a reason.
     func withMoreTime(
         since began: ContinuousClock.Instant,
         _ work: @escaping @Sendable (ExportProgressHandler?) async throws -> [IntentFile]
@@ -60,7 +61,6 @@ extension ShortcutExportIntent {
             return try await long.performBackgroundTask { try await work { steps.advance($0) } }
         }
         #endif
-        if await UIApplication.shared.applicationState == .active { return try await work(nil) }
         return try await withThrowingTaskGroup(of: [IntentFile]?.self) { group in
             group.addTask { try await work(nil) }
             group.addTask {
@@ -82,20 +82,32 @@ extension ShortcutExportIntent {
 @available(iOS 27.0, *) extension ExportHealthDataIntent: LongRunningIntent {}
 @available(iOS 27.0, *) extension RunSavedExportIntent: LongRunningIntent {}
 @available(iOS 27.0, *) extension GetWorkoutIntent: LongRunningIntent {}
+#endif
 
-/// iOS ends a long action that reports nothing. How much there is to read is
-/// unknown, so each step goes a part of the way that is left.
-private final class ShortcutProgress: Sendable {
+/// iOS looks every few seconds whether a long action still moves, and ends one
+/// that does not, or that is full. How much there is to read is unknown, so each
+/// step goes a part of the way that is left and never arrives.
+final class ShortcutProgress: Sendable {
     private let progress: Progress
+    private let steps = OSAllocatedUnfairLock(initialState: 0)
 
     init(_ progress: Progress) {
         self.progress = progress
-        progress.totalUnitCount = 10_000
+        // Otherwise iOS shows the two counts under its progress bar.
+        progress.localizedAdditionalDescription = ""
+        progress.totalUnitCount = 1_000_000_000_000
     }
 
     func advance(_ step: ExportProgress) {
         progress.localizedDescription = step.phase.label
-        progress.completedUnitCount += max(1, (progress.totalUnitCount - progress.completedUnitCount) / 100)
+        advance()
+    }
+
+    /// Half way after 200 steps, and still moving after a million.
+    func advance() {
+        steps.withLock {
+            $0 += 1
+            progress.completedUnitCount = Int64(Double(progress.totalUnitCount) * Double($0) / Double($0 + 200))
+        }
     }
 }
-#endif

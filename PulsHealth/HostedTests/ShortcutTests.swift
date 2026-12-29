@@ -82,6 +82,19 @@ struct ShortcutTests {
         #expect(intent.csvOptions.readableTypeNames)
     }
 
+    @Test func aLongExportKeepsMovingAndIsNeverFull() {
+        let progress = Progress()
+        let steps = ShortcutProgress(progress)
+        var last = 0.0
+        for _ in 0..<20_000 {
+            steps.advance()
+            #expect(progress.fractionCompleted > last)
+            last = progress.fractionCompleted
+        }
+        #expect(last < 1)
+        #expect(progress.localizedAdditionalDescription == "")
+    }
+
     @Test func oldFilesGoAndNewOnesStay() throws {
         let folder = try ShortcutFiles.makeFolder()
         ShortcutFiles.removeOld()
