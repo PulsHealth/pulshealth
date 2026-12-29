@@ -137,7 +137,7 @@ final class RequestDataScreensTests: XCTestCase {
     /// Export's second button asks someone else for what is chosen there.
     func testRequestingDataFromExport() {
         let app = XCUIApplication()
-        app.launchArguments = ["-PulsPreviewRequestData", "YES", "-onboardingCompleted", "YES"]
+        app.launchArguments = ["-PulsInitialTab", "export", "-onboardingCompleted", "YES"]
         app.launch()
         let tab = app.tabBars.buttons["Export"]
         XCTAssertTrue(tab.waitForExistence(timeout: 15))
