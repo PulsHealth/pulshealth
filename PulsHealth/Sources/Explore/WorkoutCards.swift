@@ -160,7 +160,7 @@ private struct HeartRateBars: View {
         }
         .chartXScale(domain: 0...end.timeIntervalSince(start) / 60)
         .chartYScale(domain: .automatic(includesZero: false))
-        .minutesAxis()
+        .minutesAxis(to: end.timeIntervalSince(start) / 60)
         .frame(height: 160)
     }
 }
@@ -217,7 +217,7 @@ struct WorkoutCurveCard: View {
                     AxisMarks(values: .automatic(desiredCount: 4)) { axisMark($0) }
                 }
             }
-            .minutesAxis()
+            .minutesAxis(to: minutes)
             .frame(height: 140)
             .accessibilityLabel(curve.title)
         }
@@ -230,14 +230,29 @@ struct WorkoutCurveCard: View {
 }
 
 private extension View {
-    func minutesAxis() -> some View {
-        chartXAxis {
-            AxisMarks(preset: .aligned, values: .automatic(desiredCount: 4)) { value in
-                AxisGridLine()
-                AxisValueLabel { if let minutes = value.as(Double.self) { Text(ShortTime.minutes(formatValue(minutes))) } }
+    func minutesAxis(to end: Double) -> some View { modifier(MinutesAxis(end: end)) }
+}
+
+private struct MinutesAxis: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    let end: Double
+
+    func body(content: Content) -> some View {
+        content
+            .chartXAxis {
+                AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                    AxisGridLine()
+                    if let minutes = value.as(Double.self) {
+                        // Beside its line, and on the inner side of the last one.
+                        AxisValueLabel(anchor: minutes > end * 0.88 ? .topTrailing : .topLeading) {
+                            Text(ShortTime.minutes(formatValue(minutes)))
+                        }
+                    }
+                }
             }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // Drawn anew, or the axis keeps the colours of the other appearance.
+            .id(colorScheme)
     }
 }
 

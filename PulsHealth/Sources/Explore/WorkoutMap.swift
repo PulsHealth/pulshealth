@@ -25,8 +25,14 @@ struct WorkoutMap: View {
                 // Back where it began: the start shows as a ring around the end.
                 let area = Self.area(lines), apart = MKMapPoint(start).distance(to: MKMapPoint(end))
                 let isLoop = apart * MKMapPointsPerMeterAtLatitude(start.latitude) < max(area.width, area.height) * 0.04
-                Annotation("", coordinate: isLoop ? end : start) { dot(.green, size: isLoop ? 24 : 14) }
-                Annotation("", coordinate: end) { dot(.red, size: 14) }
+                if !isLoop { Annotation("", coordinate: start) { dot(.green, size: 14) } }
+                Annotation("", coordinate: end) {
+                    // One mark, not two: the map draws two at one place in any order.
+                    ZStack {
+                        if isLoop { dot(.green, size: 24) }
+                        dot(.red, size: 14)
+                    }
+                }
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
