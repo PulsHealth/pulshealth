@@ -2197,6 +2197,46 @@ extension AppModelTests {
         return try XCTUnwrap(h.model.oneTime.review)
     }
 
+    /// Someone who only browses is asked too: coming back from a type page
+    /// that found data, on their third day.
+    func testLeavingATypePageWithDataOffersAReview() async throws {
+        let h = try await makeModel(flags: ["onboardingCompleted": true])
+        let store = h.model.explore.store
+        let year = Date().addingTimeInterval(-365 * 86_400)
+        func profile(_ id: String, complete: Bool = true, samples: Int) -> TypeProfile {
+            TypeProfile(typeIdentifier: id, kind: .quantity, computedAt: Date(), timeZoneID: "UTC",
+                        rangeStart: year, rangeEnd: Date(), isComplete: complete, sampleCount: samples)
+        }
+        let ids = [heartRate, steps, "HKQuantityTypeIdentifierBodyMass"]
+        try await store.save(profile(ids[0], samples: 5))
+        try await store.save(profile(ids[1], samples: 0))
+        try await store.save(profile(ids[2], complete: false, samples: 5))
+        await h.model.explore.load()
+        for id in ids { await store.remove(id) }
+        XCTAssertEqual(Set(ids).subtracting(h.model.explore.profiles.keys), [])
+
+        func visit(_ id: String) {
+            h.model.exploredType = .type(id)
+            XCTAssertNil(h.model.reviews.pending, "opening a page is no pause")
+            h.model.exploredType = nil
+        }
+        for daysAgo in [2.0, 1, 0] {
+            h.model.reviews.endSession()
+            h.model.reviews.beginSession(now: Date().addingTimeInterval(-daysAgo * 86_400))
+            if daysAgo > 0 {
+                XCTAssertFalse(h.model.reviews.isEligible(.explore), "not before the third day")
+            }
+        }
+        visit(ids[1])
+        XCTAssertNil(h.model.reviews.pending, "an empty type")
+        visit(ids[2])
+        XCTAssertNil(h.model.reviews.pending, "an unfinished analysis")
+        visit(ids[0])
+        XCTAssertEqual(h.model.reviews.pending?.source, .explore)
+        h.model.exploredType = .type(ids[0])
+        XCTAssertNil(h.model.reviews.pending, "the next page cancels it")
+    }
+
     private func send(_ h: Harness) async {
         h.model.oneTime.send { await h.model.requestHealthAccessForExport(selection: $0) }
         let ended = await eventually { !h.model.oneTime.isSending }

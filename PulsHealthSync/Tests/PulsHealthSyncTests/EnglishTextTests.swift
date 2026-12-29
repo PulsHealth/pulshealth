@@ -154,7 +154,7 @@ import Testing
             #expect(report.localizedSummary == report.summary)
         }
         #expect(report.localizedSummary
-            == "2/2 windows repaired: +2 samples, 2 removed from server; 2 windows left alone: Health returned nothing where the server has 2 rows")
+            == "2/2 months repaired: +2 samples, 2 removed from server; 2 months left alone: Health returned nothing where the server has 2 rows")
         report.readableSince = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(report.localizedSummary == report.summary)
     }
