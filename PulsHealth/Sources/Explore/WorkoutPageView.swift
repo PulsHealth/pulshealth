@@ -262,7 +262,7 @@ struct WorkoutPageView: View {
     private var accessSection: some View {
         CardSection(
             String(localized: "More to show"),
-            subtitle: String(localized: "The route and other details of your workouts need your permission.")
+            subtitle: String(localized: "Some details of your workouts need your permission.")
         ) {
             Button("Allow Access") { Task { await requestAccess() } }
                 .buttonStyle(.bordered)
@@ -372,7 +372,7 @@ struct RouteLine: View {
             // A degree of longitude is shorter the further north, by this much.
             let squeeze = cos((south + north) / 2 * .pi / 180)
             let width = max((east - west) * squeeze, 1e-6), height = max(north - south, 1e-6)
-            let inset = 8.0
+            let inset = 12.0
             let scale = min((size.width - 2 * inset) / width, (size.height - 2 * inset) / height)
             let left = (size.width - width * scale) / 2, top = (size.height - height * scale) / 2
             func place(_ point: RoutePoint) -> CGPoint {
@@ -383,9 +383,12 @@ struct RouteLine: View {
                 path.addLines(segment.map(place))
             }
             context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            for (point, fill) in [(first, Color.green), (last, Color.red)] {
-                let center = place(point)
-                let dot = Path(ellipseIn: CGRect(x: center.x - 5, y: center.y - 5, width: 10, height: 10))
+            // Back where it began: the start shows as a ring around the end.
+            let start = place(first), end = place(last)
+            let startRadius = hypot(start.x - end.x, start.y - end.y) < 8 ? 9.0 : 5.0
+            for (center, radius, fill) in [(start, startRadius, Color.green), (end, 5.0, Color.red)] {
+                let dot = Path(ellipseIn: CGRect(
+                    x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
                 context.fill(dot, with: .color(fill))
                 context.stroke(dot, with: .color(.white), lineWidth: 2)
             }

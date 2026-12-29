@@ -125286,6 +125286,106 @@
         }
       }
     },
+    "Some details of your workouts need your permission." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتطلب بعض تفاصيل تمارينك إذنًا منك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für einige Details deiner Trainings ist deine Erlaubnis nötig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos detalles de tus entrenos necesitan tu permiso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains détails de vos exercices nécessitent votre autorisation."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלק מפרטי האימונים שלך דורשים את אישורך."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcuni dettagli dei tuoi allenamenti richiedono la tua autorizzazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークアウトの一部の詳細を表示するには、許可が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운동의 일부 세부사항을 보려면 권한이 필요합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor sommige details van je work-outs is je toestemming nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektóre szczegóły treningów wymagają Twojej zgody."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns detalhes dos seus exercícios precisam da sua permissão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для некоторых сведений о Ваших тренировках нужно Ваше разрешение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanlarınızın bazı ayrıntıları için izniniz gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для деяких деталей ваших тренувань потрібен ваш дозвіл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体能训练的部分详细信息需要你的许可。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "體能訓練的部分詳細資訊需要你的許可。"
+          }
+        }
+      }
+    },
     "Some of your data could not be read. What is missing is listed below." : {
       "localizations" : {
         "ar" : {
@@ -133794,106 +133894,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳回的連線不是 PulsHealth 伺服器。"
-          }
-        }
-      }
-    },
-    "The route and other details of your workouts need your permission." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتطلب عرض المسار والتفاصيل الأخرى لتمارينك إذنًا منك."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für die Route und weitere Details deiner Trainings ist deine Erlaubnis nötig."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ruta y otros detalles de tus entrenos necesitan tu permiso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’itinéraire et d’autres détails de vos exercices nécessitent votre autorisation."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "המסלול ופרטים נוספים של האימונים שלך דורשים את אישורך."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il percorso e altri dettagli dei tuoi allenamenti richiedono la tua autorizzazione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ワークアウトの経路やその他の詳細を表示するには、許可が必要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "운동 경로와 기타 세부사항을 보려면 권한이 필요합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voor de route en andere details van je work-outs is je toestemming nodig."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trasa i inne szczegóły treningów wymagają Twojej zgody."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A rota e outros detalhes dos seus exercícios precisam da sua permissão."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для маршрута и других сведений о Ваших тренировках нужно Ваше разрешение."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antrenmanlarınızın rotası ve diğer ayrıntıları için izniniz gerekir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для маршруту й інших деталей ваших тренувань потрібен ваш дозвіл."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体能训练的路线和其他详细信息需要你的许可。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "體能訓練的路線和其他詳細資訊需要你的許可。"
           }
         }
       }
