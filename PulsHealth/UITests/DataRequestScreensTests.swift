@@ -139,4 +139,36 @@ final class DataRequestScreensTests: XCTestCase {
             capture(app, "Group request, \(argument), end")
         }
     }
+
+    /// Data the request can't do without looks like the rest. Its switch goes
+    /// back on, and only then is it called required.
+    func testRequiredDataStaysOnAndSaysSo() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsPreviewGroupReview", "friend", "-onboardingCompleted", "YES"]
+        app.launch()
+        let needed = app.switches.matching(NSPredicate(format: "label CONTAINS 'Sleep Stages'")).firstMatch
+        XCTAssertTrue(needed.waitForExistence(timeout: 15))
+        XCTAssertTrue(needed.label.contains("Every reading"), "VoiceOver reads what is shared with the switch")
+        XCTAssertEqual(needed.value as? String, "1")
+        XCTAssertFalse(says("required", in: app).exists)
+        XCTAssertFalse(says("needed", in: app).exists)
+        capture(app, "Requested data")
+
+        needed.switches.firstMatch.tap()
+        let alert = app.alerts["Sleep Stages is required"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        capture(app, "Required data")
+        alert.buttons["OK"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(needed.value as? String, "1")
+        capture(app, "Requested data, after the alert")
+
+        let optional = app.switches.matching(NSPredicate(format: "label CONTAINS 'Resting Heart Rate'")).firstMatch
+        XCTAssertEqual(optional.value as? String, "0")
+        optional.switches.firstMatch.tap()
+        XCTAssertEqual(optional.value as? String, "1")
+        optional.switches.firstMatch.tap()
+        XCTAssertEqual(optional.value as? String, "0")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
 }
