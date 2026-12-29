@@ -225,6 +225,12 @@ reports the files were handed over, when you tap New Export, when you
 start another export, and at every launch — so save the files somewhere
 before moving on.
 
+**Save** keeps what is chosen under a name, with one of the ranges or the two
+dates. Once there is one, a bookmark at the top of the tab opens the saved
+exports: the arrow makes the export, its name opens a page to change it. The
+first three are also in the menu of the app's icon on the Home Screen. A saved
+export remembers no last run; each time it covers its range up to now.
+
 Keep the app open and the phone unlocked while it runs: HealthKit cannot be
 read on a locked phone, and an export that runs into a lock finishes
 **incomplete** and says which types it could not read. Large histories can
@@ -300,6 +306,29 @@ spreadsheet-formula caveat, because cells are written verbatim here too.
 | `aggregates` | no — device only | `type`, `func`, `intervalValue`, `intervalUnit`, `deviceFilter`, `bucketStart`, `bucketEnd`, `value`, `unit` |
 | `workout_routes` | no — device only | `workoutUUID`, `t`, `lat`, `lon`, `alt`, `hAcc`, `vAcc`, `speed`, `course` |
 | `workout_series` | no — device only | `workoutUUID`, `type`, `unit`, `t`, `value` |
+
+### Workout files (GPX and TCX)
+
+Strava, Garmin Connect, TrainingPeaks and other training apps read one file per
+workout. The app writes them in two places:
+
+- **A workout's page** (Explore → Workouts) → **Share Workout** → **GPX File**.
+  **All Workout Data** is a ZIP with that file, the workout's `workouts`,
+  `workout_routes` and `workout_series` tables as CSV, and all of it as JSON,
+  laps and metadata included. The CSV follows the Export tab's More options,
+  except the layout.
+- **Export → Workouts → One GPX file each** adds a `workout-files/` folder with
+  a file for every workout in the range, listed in the manifest. The export is
+  then always a ZIP.
+
+A workout with a route becomes GPX 1.1: position, elevation and time of each
+point, a new track segment after each pause, heart rate and cadence in Garmin's
+`TrackPointExtension` and power as `<power>`. A reading is attached to a point
+if it is at most 30 seconds away. GPX cannot describe a workout without a
+route, so that becomes TCX: one lap with time, distance and energy, and a point
+per heart rate reading. File names start with the local day and time:
+`2026-12-14-0732-running.gpx`. Free covers workouts of the last 30 days, as for
+every export.
 
 ### CSV layouts and optional details
 
