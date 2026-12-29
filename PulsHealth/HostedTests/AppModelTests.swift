@@ -425,7 +425,7 @@ final class AppModelTests: XCTestCase {
         await h.model.start()
         await h.access.holdNextSync()
         h.model.config.enabledTypes.insert(heartRate)
-        let applied = await h.model.applyConfiguration()
+        let applied = await h.model.applyConfiguration(syncNewTypes: true)
         XCTAssertTrue(applied)
         let sending = await eventually { await h.access.syncedTypes.contains(heartRate) }
         XCTAssertTrue(sending)
