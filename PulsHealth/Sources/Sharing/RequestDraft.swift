@@ -8,8 +8,21 @@ struct RequestDraft: Equatable {
         /// One of the person's own servers, by `ServerModel.id`.
         case server(UUID)
         case pulsHealth
-        /// One time only: a file, which goes where the other person sends it.
+        /// One time only, like the next two: a file, which the other person
+        /// sends wherever they like from the share sheet.
         case file
+        /// A file they send to `RequestDraft.email` from their Mail app.
+        case email
+        /// A file the app uploads to `endpoint`, for someone whose own service
+        /// takes files (`docs/requests.md`).
+        case upload
+
+        var isFile: Bool {
+            switch self {
+            case .file, .email, .upload: true
+            case .server, .pulsHealth: false
+            }
+        }
     }
 
     /// One copy of fixed days, instead of data that keeps coming.
@@ -17,11 +30,13 @@ struct RequestDraft: Equatable {
     var firstDay = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
     /// Yesterday: a day's total exists once the day is over.
     var lastDay = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+    /// How a file is written: the same choices as on the Export tab.
     var format = ExportFormat.csv
-    /// Whether the app uploads the file to `endpoint`, for someone whose own
-    /// service takes files (`docs/requests.md`).
-    var uploads = false
+    var csvOptions = ExportCSVOptions()
+    /// One file is easier to send, so this starts on, unlike an export's.
+    var zipped = true
     var endpoint = ""
+    var email = ""
 
     var raw: Set<String> = []
     var aggregates: [AggregateConfig] = []
@@ -87,7 +102,8 @@ struct RequestDraft: Equatable {
 
     /// Why a file can't hold this.
     var fileProblem: String? {
-        fileMetrics.count > 30 ? String(localized: "A file can have up to 30 Raw Samples and Aggregates together.") : nil
+        if fileMetrics.count > 30 { return String(localized: "A file can have up to 30 Raw Samples and Aggregates together.") }
+        return format == .csv ? csvOptions.validationIssue(for: ExportSelection(types: raw, aggregates: aggregates)) : nil
     }
 
     /// Why PulsHealth's own server can't take this. It stores readings and
@@ -114,9 +130,17 @@ extension RequestDraft {
     fileprivate var cleanMessage: String? { LinkText.line(message, limit: LinkText.messageLimit) }
 
     /// A request for a file, which is only a link: nothing is sent to make it.
-    func fileLink() throws -> URL {
+    func fileLink(to choice: Destination) throws -> URL {
         var destination: DataRequest.Destination?
-        if uploads {
+        var address: String?
+        if choice == .email {
+            let typed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard DataRequest.isEmail(typed) else {
+                throw CollectionError(String(localized: "Enter your whole email address."))
+            }
+            address = typed
+        }
+        if choice == .upload {
             guard let url = URL(string: endpoint.trimmingCharacters(in: .whitespacesAndNewlines)), let host = url.host()
             else { throw CollectionError(String(localized: "Enter an address on your server that starts with https://.")) }
             destination = .init(name: String(host.prefix(80)), url: url)
@@ -131,10 +155,14 @@ extension RequestDraft {
         return try DataRequest(
             title: DataRequest.title(from: name), requester: name,
             purpose: short(cleanMessage ?? DataRequest.notGiven, 300),
-            contact: DataRequest.notGiven, startDay: DataRequest.day(firstDay), endDay: DataRequest.day(lastDay),
+            contact: address ?? DataRequest.notGiven, startDay: DataRequest.day(firstDay), endDay: DataRequest.day(lastDay),
             metrics: fileMetrics,
-            format: format, destination: destination
-        ).link()
+            format: format, destination: destination, email: address, csvOptions: csvOptions, zipped: zipped,
+            workouts: Set([
+                selection.includesEnhancedWorkouts ? DataRequest.enhancedWorkouts : nil,
+                selection.includesRoutes ? DataRequest.routes : nil,
+            ].compactMap { $0 })
+        ).webLink()
     }
 }
 

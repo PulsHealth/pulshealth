@@ -58,8 +58,8 @@ tap Apply; signing in alone uploads no Health data.
   your data to no AI provider on its own.
 - **You choose each way health data leaves the phone.** Regular sync uploads
   to the database you configure and apply. The Export tab writes files for the
-  iOS share sheet. A one-time Data Request writes a ZIP and either opens that
-  share sheet or, after you review the destination and tap **Continue**,
+  iOS share sheet. A one-time Data Request writes a file and opens that
+  share sheet, or an email you send from Mail, or, after you review the destination and tap **Continue**,
   uploads it directly to that HTTPS destination. A one-time link sends one copy
   to the server it names after you review it and tap **Continue**. Opening or
   scanning a request or a link alone reads and sends no health data.
@@ -443,16 +443,22 @@ information only, and is not verification of identity or research approval.
 ## Data Requests
 
 Asking for data once makes a self-contained link and QR code describing
-requested data types, fixed inclusive dates, format, purpose, contact and an
-optional HTTPS upload destination. It contains no health data or app sync
+requested data types, fixed inclusive dates, file options, purpose, contact and,
+if you enter one, your email address or an HTTPS upload destination. The app does
+not store the link. It leads through a page on pulshealth.com, which reads it in
+the browser: the request follows a `#`, which browsers do not send, and that page
+loads no analytics. It contains no health data or app sync
 credentials. Anyone with the link can read and edit its details; requester
 identity is not verified. Links expire after 30 days by default, can be reused
 by multiple people, and cannot be remotely revoked. Request details appear in
 the export manifest, so do not put participant secrets in them.
 
 Opening a request shows its details before any health read, and you can switch
-off any type it asks for. **Create File** creates a ZIP and opens the share
-sheet. For a request that names a server, **Continue** creates that ZIP and
+off any type it asks for, and the GPS routes of workouts on their own. **Create
+File** creates the file and opens the share sheet. If the request names an email
+address, it opens an email to that address instead, with the file attached. You
+send it, or don't, from your own account in Apple's Mail; the app itself sends
+nothing. For a request that names a server, **Continue** creates that ZIP and
 uploads it directly to the displayed server in one action. A file with something
 missing is sent only after a separate **Send What’s There** choice. Apple Health
 can return no records when permission is denied; empty data does not prove
@@ -464,6 +470,7 @@ configured profile and sync credentials. Health records still contain source
 names, sample identifiers and other potentially identifying information; the
 files are not anonymized. Temporary files use the export protections described
 above and are removed after confirmed delivery, successful share handoff,
+an email you sent,
 deleting or closing the request, or the next app launch. A failed upload keeps
 the file only for retry in the current request session. Nothing is saved as a
 scheduled job or a persistent request history.

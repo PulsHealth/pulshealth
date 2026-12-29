@@ -145,6 +145,7 @@ final class RequestDataScreensTests: XCTestCase {
         app.buttons["Share with someone"].tap()
         let ask = app.buttons["Ask someone for their data"]
         XCTAssertTrue(ask.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Send a file"].exists)
         capture(app, "Share with someone")
         ask.tap()
         XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
@@ -159,7 +160,7 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.textFields["Server URL"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
-        app.buttons["A file"].firstMatch.tap()
+        says("They choose", in: app).tap()
 
         XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
         app.buttons["requestData.continue"].tap()
@@ -187,15 +188,52 @@ final class RequestDataScreensTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Destination"].waitForExistence(timeout: 5))
         XCTAssertFalse(says("PulsHealth server", in: app).exists, "it takes no single copies")
         capture(app, "Destination, one time")
-        app.buttons["A file"].firstMatch.tap()
-        let format = says("Format", in: app)
+        says("Your email", in: app).tap()
         XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
-        for _ in 0..<5 where !format.exists || !format.isHittable { app.swipeUp() }
-        XCTAssertTrue(format.exists)
-        capture(app, "Request data, a file")
+        let email = app.textFields["Email"]
+        for _ in 0..<5 where !email.exists || !email.isHittable { app.swipeUp() }
+        email.tap()
+        email.typeText("sam@example.com\n")
+        let options = app.buttons["More options"]
+        for _ in 0..<5 where !options.exists || !options.isHittable { app.swipeUp() }
+        capture(app, "Request data, your email")
+        options.tap()
+        XCTAssertTrue(app.switches["Zip into one file"].waitForExistence(timeout: 5) || says("Layout", in: app).exists)
+        capture(app, "Request data, more options")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["Request data"].waitForExistence(timeout: 5))
         app.buttons["requestData.continue"].tap()
         XCTAssertTrue(app.staticTexts["Your request is ready"].waitForExistence(timeout: 15))
         capture(app, "Request link, a file")
+    }
+
+    /// A file for an email address: who asks, where it goes, and each switch.
+    func testTheOtherPersonSeesTheEmailAFileGoesTo() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-PulsInitialTab", "sync", "-onboardingCompleted", "YES"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Connections"].waitForExistence(timeout: 15))
+        if app.buttons["Dismiss"].exists { app.buttons["Dismiss"].tap() }
+        let day = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
+        let expires = Int(Date().timeIntervalSince1970 + 7 * 86_400) * 1_000
+        let json = """
+            {"version":1,"id":"fc4060c4-3049-4656-aa4a-85f4c50c7c87","title":"Request from Sam","requester":"Sam",\
+            "purpose":"For our running challenge","contact":"sam@example.com","email":"sam@example.com","format":"csv",\
+            "startDay":"\(Date(timeIntervalSinceNow: -14 * 86_400).formatted(day))","endDay":"\(Date(timeIntervalSinceNow: -86_400).formatted(day))",\
+            "expiresAt":\(expires),"workouts":["enhanced","routes"],\
+            "metrics":[{"type":"HKWorkoutTypeIdentifier"},{"type":"HKQuantityTypeIdentifierHeartRate"}]}
+            """
+        let data = Data(json.utf8).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        app.open(try XCTUnwrap(URL(string: "puls://request?data=\(data)")))
+        XCTAssertTrue(says("For our running challenge", in: app).waitForExistence(timeout: 15))
+        XCTAssertTrue(says("GPS routes", in: app).exists)
+        capture(app, "The other person's screen, a file")
+        let goes = says("sam@example.com", in: app)
+        for _ in 0..<5 where !goes.exists || !goes.isHittable { app.swipeUp() }
+        XCTAssertTrue(goes.exists)
+        capture(app, "The other person's screen, a file, lower half")
+        app.navigationBars.buttons["Cancel"].firstMatch.tap()
     }
 
     func testTheOtherPersonSeesWhoAsksForACopy() throws {

@@ -229,12 +229,15 @@ struct AddConnectionView: View {
 struct ShareWithSomeoneView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Leads to the Export tab, where a file for someone is made.
+    @Environment(TypeActions.self) private var actions: TypeActions?
     @State private var scanning = false
     @State private var problem: String?
     var body: some View {
         ConnectionPage {
             Button { scanning = true } label: { ConnectionChoice(title: String(localized: "Scan a code"), symbol: "qrcode.viewfinder") }.accessibilityLabel("Scan a code")
             NavigationLink(value: SyncRoute.pasteLink) { ConnectionChoice(title: String(localized: "Paste a link"), symbol: "link") }.accessibilityLabel("Paste a link")
+            Button { actions?.destination = .export } label: { ConnectionChoice(title: String(localized: "Send a file"), symbol: "doc") }.accessibilityLabel("Send a file")
             if let problem { Text(problem).font(.subheadline).foregroundStyle(.red) }
             NavigationLink("Ask someone for their data", value: SyncRoute.requestData)
                 .foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)

@@ -576,7 +576,7 @@ HostedTests/              XCTest bundle hosted in the app (HealthKit entitlement
   |---|---|---|
   | A server of theirs that advertises `invitations` (`ServerModel.canInvite`) | setup link | one-time link |
   | PulsHealth server | an ongoing [data request](../docs/collection-requests.md); needs an account | not offered |
-  | A file | not offered | a [`puls://request`](../docs/requests.md) link; no server is asked |
+  | They choose, Your email or A web address | not offered | a [`pulshealth.com/request/`](../docs/requests.md) link to a file, with the Export tab's format section (`ExportFormatSection`); no server is asked |
 
   For their own server it makes a user and a token first
   (`ServerAPIClient.invite()`), so the phone's own token is never in a link. GPS
@@ -820,9 +820,10 @@ values or type identifiers are stored there, and nothing is sent to analytics.
 ## Data Requests
 
 Settings → Request data makes these too: see "Requesting data" above.
-A `puls://request` link opens
+A `puls://request` link, or its `pulshealth.com/request/` address, opens
 `FulfillDataRequestView`: a switch per type, the dates and where the file goes,
-then Create File (share sheet) or Continue (sends it to the server the request
+then Create File (share sheet, or `RequestEmail` to the address the request
+names) or Continue (sends it to the server the request
 names). A file with something missing is sent only on Send What's There. See
 [the request format](../docs/requests.md) and
 [ongoing requests](../docs/collection-requests.md).

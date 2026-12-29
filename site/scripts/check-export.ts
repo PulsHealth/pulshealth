@@ -190,8 +190,8 @@ export function checkExport(siteDir = process.cwd()): void {
     ...posts.filter(post => !post.draft).map(post => `https://pulshealth.com/blog/${post.slug}/`),
     ...identifiers.map(identifier => `https://pulshealth.com/knowledge-base/types/${identifier}/`),
   ]);
-  // They hold a token, in the address or in a field: not for search, and see isUnmeasuredPage.
-  for (const route of ["setup", "once", "link-builder"]) {
+  // They hold a link for one reader, most with a token: not for search, and see isUnmeasuredPage.
+  for (const route of ["setup", "once", "request", "link-builder"]) {
     const html = requireFile(path.join(outDir, route, "index.html"));
     if (!html.includes('content="noindex, nofollow"')) throw new Error(`/${route}/ must be noindex`);
     if (!html.includes('name="referrer" content="no-referrer"')) throw new Error(`/${route}/ must send no referrer`);

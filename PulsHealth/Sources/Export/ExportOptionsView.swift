@@ -1,18 +1,58 @@
 import SwiftUI
 import PulsHealthSync
 
-/// Export → More options: how a CSV export writes what was selected. Remembered
-/// between launches (`ExportModel.savedOptions`), unlike the selection itself.
+/// How a file is written, on the Export tab and on a request for a file.
+struct ExportFormatSection: View {
+    @Binding var format: ExportFormat
+    @Binding var options: ExportCSVOptions
+    /// Nil where the file is one ZIP either way.
+    var zipped: Binding<Bool>?
+
+    var body: some View {
+        Section {
+            Picker("Format", selection: $format) {
+                ForEach([ExportFormat.csv, .json, .jsonl], id: \.self) { format in
+                    Text(format.title).tag(format)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            // Same height for every format: JSON has nothing else to choose.
+            if format == .csv {
+                NavigationLink("More options") { ExportOptionsView(options: $options, zipped: zipped) }
+            } else if let zipped {
+                Toggle("Zip into one file", isOn: zipped)
+            }
+        } header: {
+            Text("Format")
+        } footer: {
+            if let explanation { Text(explanation) }
+        }
+    }
+
+    private var explanation: String? {
+        switch format {
+        case .csv: nil
+        case .json: String(localized: "One file with every detail.")
+        case .jsonl: String(localized: "One record per line, for large exports.")
+        }
+    }
+}
+
+/// Export → More options: how a CSV file holds what was selected. The Export
+/// tab's are remembered between launches (`ExportModel.savedOptions`), unlike
+/// the selection itself; a request's are its own.
 struct ExportOptionsView: View {
-    @Environment(AppModel.self) private var model
+    @Binding var options: ExportCSVOptions
+    /// Nil where the file is one ZIP either way.
+    var zipped: Binding<Bool>?
     /// One moment for all three examples, fixed while the page is open.
     @State private var example = Date()
 
     var body: some View {
-        @Bindable var export = model.export
         Form {
             Section("Dates") {
-                Picker("Dates", selection: $export.draft.csvOptions.dateFormat) {
+                Picker("Dates", selection: $options.dateFormat) {
                     ForEach(ExportCSVDateFormat.allCases) { format in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(format.title)
@@ -26,10 +66,10 @@ struct ExportOptionsView: View {
                 .labelsHidden()
             }
             Section {
-                Toggle("Readable type names", isOn: $export.draft.csvOptions.readableTypeNames)
-                Toggle("Record IDs", isOn: $export.draft.csvOptions.includeRecordIDs)
-                Toggle("Source and device details", isOn: $export.draft.csvOptions.includeSourceDetails)
-                Toggle("Sample metadata", isOn: $export.draft.csvOptions.includeMetadata)
+                Toggle("Readable type names", isOn: $options.readableTypeNames)
+                Toggle("Record IDs", isOn: $options.includeRecordIDs)
+                Toggle("Source and device details", isOn: $options.includeSourceDetails)
+                Toggle("Sample metadata", isOn: $options.includeMetadata)
             } header: {
                 header(String(localized: "Columns", comment: "Section title: the columns of a table"), about: String(localized: "About columns")) {
                     explanation(
@@ -49,15 +89,15 @@ struct ExportOptionsView: View {
                 }
             }
             Section {
-                Picker("Layout", selection: $export.draft.csvOptions.layout) {
+                Picker("Layout", selection: $options.layout) {
                     ForEach(ExportCSVLayout.allCases) { Text($0.title).tag($0) }
                 }
-                Picker("Split large tables", selection: $export.draft.csvOptions.rowsPerFile) {
+                Picker("Split large tables", selection: $options.rowsPerFile) {
                     Text("Off", comment: "Large tables are not split").tag(Int?.none)
                     Text("100,000 rows").tag(Int?.some(100_000))
                     Text("1,000,000 rows").tag(Int?.some(1_000_000))
                 }
-                Toggle("Zip into one file", isOn: $export.draft.zipped)
+                if let zipped { Toggle("Zip into one file", isOn: zipped) }
             } header: {
                 header(String(localized: "Files"), about: String(localized: "About files")) {
                     ForEach(ExportCSVLayout.allCases) { explanation($0.title, $0.explanation) }

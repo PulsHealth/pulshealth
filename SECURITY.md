@@ -393,7 +393,9 @@ for judging what is.
 
 Request links are untrusted, self-contained instructions, not signed invitations
 or study consent. The app bounds and validates the payload, supports fixed past
-dates, and shows the full recipient before Continue, which creates the file and sends it. Opening never reads
+dates, and shows the full recipient before Continue, which creates the file and sends it.
+A request can name one plain email address instead. The person sees it, and sends
+the file from Apple's own email page. Opening never reads
 health data. Request generation uses an isolated export engine and fresh user
 and device IDs; source/sample metadata can still identify a person. The manifest
 includes the request. No configured credentials or profile are included.

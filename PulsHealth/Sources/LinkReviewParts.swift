@@ -112,10 +112,7 @@ struct LinkDataSection: View {
                         get: { review.includesRoutes },
                         set: { included in edit { $0.includesRoutes = included } }
                     )) {
-                        LinkDataRow(
-                            icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
-                            name: String(localized: "GPS routes", comment: "Where a workout went"),
-                            detail: String(localized: "GPS maps", comment: "What is sent of a workout's route"))
+                        LinkDataRow.routes
                     }
                 }
             }
@@ -127,6 +124,13 @@ struct LinkDataSection: View {
 
 /// One thing that is asked for, and how much of it.
 struct LinkDataRow: View {
+    static var routes: Self {
+        Self(
+            icon: TypeIcon(symbol: "map", color: HealthTypeDescriptor.Group.workouts.color),
+            name: String(localized: "GPS routes", comment: "Where a workout went"),
+            detail: String(localized: "GPS maps", comment: "What is sent of a workout's route"))
+    }
+
     let icon: TypeIcon
     let name: String
     let detail: String?

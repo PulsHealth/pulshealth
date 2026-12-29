@@ -1,4 +1,5 @@
 import SwiftUI
+import PulsHealthSync
 
 /// The request, ready to hand over.
 struct RequestLinkView: View {
@@ -7,7 +8,8 @@ struct RequestLinkView: View {
     /// None for a web link too long to scan well; the link builder on the site
     /// draws the line at the same length.
     private var qr: UIImage? {
-        link.scheme == "puls" || link.absoluteString.count <= 1_000 ? RequestQRCode.image(for: link) : nil
+        link.scheme == "puls" || DataRequest.recognizes(link) || link.absoluteString.count <= 1_000
+            ? RequestQRCode.image(for: link) : nil
     }
     /// A link that opens only in the app says where to get it. A web address
     /// has a page that does.

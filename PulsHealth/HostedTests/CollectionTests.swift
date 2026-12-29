@@ -132,7 +132,7 @@ final class CollectionTests: XCTestCase {
         draft.aggregates = [try XCTUnwrap(AggregateConfig.dailyDefault(for: "HKQuantityTypeIdentifierStepCount"))]
         draft.name = String(repeating: "é", count: 60)
         draft.message = "For our running challenge"
-        let request = try DataRequest.parse(draft.fileLink().absoluteString)
+        let request = try DataRequest.parse(draft.fileLink(to: .file).absoluteString)
         XCTAssertEqual(request.requester, String(repeating: "é", count: 40), "80 bytes fit")
         XCTAssertEqual(request.purpose, "For our running challenge")
         XCTAssertEqual(request.startDay, DataRequest.day(draft.firstDay))
@@ -140,21 +140,54 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(Set(request.metrics.map(\.type)), draft.raw.union(["HKQuantityTypeIdentifierStepCount"]))
         XCTAssertEqual(request.version, 1, "an older app can answer it")
         XCTAssertNil(request.destination)
+        XCTAssertNil(request.email)
+        XCTAssertTrue(request.isZipped)
 
-        draft.uploads = true
-        XCTAssertThrowsError(try draft.fileLink())
+        XCTAssertThrowsError(try draft.fileLink(to: .upload))
         draft.endpoint = "https://example.org/receive"
-        XCTAssertEqual(try DataRequest.parse(draft.fileLink().absoluteString).destination?.url.host(), "example.org")
+        XCTAssertEqual(try DataRequest.parse(draft.fileLink(to: .upload).absoluteString).destination?.url.host(), "example.org")
         XCTAssertNil(draft.fileProblem)
 
         let highest = AggregateConfig(
             typeIdentifier: "HKQuantityTypeIdentifierHeartRate", function: .max, intervalUnit: .hour)
         draft.aggregates.append(highest)
         XCTAssertNil(draft.fileProblem)
-        let both = try DataRequest.parse(draft.fileLink().absoluteString)
+        let both = try DataRequest.parse(draft.fileLink(to: .file).absoluteString)
         XCTAssertEqual(both.version, 2, "an older app would send daily values instead")
         XCTAssertEqual(both.detail(for: "HKQuantityTypeIdentifierHeartRate"), "Every reading, and the highest of each hour")
         XCTAssertTrue(both.selection().aggregates.contains { $0.seriesIdentity == highest.seriesIdentity })
+    }
+    func testAFileRequestCanNameAnEmailAndEveryFileOption() throws {
+        var draft = RequestDraft()
+        draft.isOnce = true
+        draft.raw = [HealthTypeCatalog.workoutIdentifier]
+        draft.includesRoutes = true
+        for typed in ["", "sam", "sam@example", "sam@example.com,kim@example.com"] {
+            draft.email = typed
+            XCTAssertThrowsError(try draft.fileLink(to: .email), typed)
+        }
+        draft.email = " sam@example.com "
+        draft.csvOptions.dateFormat = .iso8601
+        draft.csvOptions.readableTypeNames = true
+        draft.csvOptions.rowsPerFile = 100_000
+        draft.zipped = false
+        let link = try draft.fileLink(to: .email)
+        XCTAssertEqual(link.host(), "pulshealth.com", "can be tapped in any message")
+        XCTAssertTrue(RequestInvitation.isRequest(link))
+        let request = try DataRequest.parse(link.absoluteString)
+        XCTAssertEqual(request.email, "sam@example.com")
+        XCTAssertEqual(request.contact, "sam@example.com")
+        XCTAssertEqual(request.csvOptions, draft.csvOptions)
+        XCTAssertFalse(request.isZipped)
+        XCTAssertTrue(request.selection().includeWorkoutRoutes)
+        XCTAssertFalse(request.selection().includeWorkoutEnhancedData)
+        XCTAssertNil(try DataRequest.parse(draft.fileLink(to: .file).absoluteString).email)
+
+        draft.csvOptions.layout = .dailySummary
+        XCTAssertNotNil(draft.fileProblem, "a summary of days needs a value a day")
+        draft.format = .json
+        XCTAssertNil(draft.fileProblem)
+        XCTAssertNil(try DataRequest.parse(draft.fileLink(to: .file).absoluteString).csvOptions)
     }
     func testACopyNeedsDaysForItsLongestPeriod() throws {
         var draft = RequestDraft()

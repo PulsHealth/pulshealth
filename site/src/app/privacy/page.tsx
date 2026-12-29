@@ -12,7 +12,7 @@ const BLOB = `${GITHUB}/blob/main`;
 const claims = [
   {
     title: "Your exports go where you choose",
-    body: "Exporting needs no account. An export goes where you choose in the share sheet, or to a request destination you review and approve with Generate & Send. Apple handles optional Pro purchase payments and verification, as well as any App Store rating or review you submit. Health data is not sent to Apple for purchase verification; review timing counters stay on your device.",
+    body: "Exporting needs no account. An export goes where you choose in the share sheet, in an email you send yourself, or to a request destination you review and approve with Generate & Send. Apple handles optional Pro purchase payments and verification, as well as any App Store rating or review you submit. Health data is not sent to Apple for purchase verification; review timing counters stay on your device.",
     check: { label: "Export/", href: `${GITHUB}/tree/main/PulsHealthSync/Sources/PulsHealthSync/Export` },
   },
   {

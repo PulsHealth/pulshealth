@@ -346,10 +346,7 @@ private struct RequestedWorkoutExtraRows: View {
 
     var body: some View {
         @Bindable var sharing = model.sharing
-        // A file has each workout without these.
-        if model.requestDestination != .file {
-            Toggle("Route", isOn: $sharing.requestDraft.includesRoutes)
-            Toggle("Heart rate, speed and laps", isOn: $sharing.requestDraft.includesEnhancedWorkouts)
-        }
+        Toggle("Route", isOn: $sharing.requestDraft.includesRoutes)
+        Toggle("Heart rate, speed and laps", isOn: $sharing.requestDraft.includesEnhancedWorkouts)
     }
 }

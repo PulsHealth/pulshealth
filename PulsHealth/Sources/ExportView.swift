@@ -179,33 +179,8 @@ struct ExportView: View {
 
     private var formatSection: some View {
         @Bindable var export = model.export
-        return Section {
-            Picker("Format", selection: $export.draft.format) {
-                ForEach([ExportFormat.csv, .json, .jsonl], id: \.self) { format in
-                    Text(format.title).tag(format)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            // Same height for every format: JSON has nothing else to choose.
-            if export.draft.format == .csv {
-                NavigationLink("More options") { ExportOptionsView() }
-            } else {
-                Toggle("Zip into one file", isOn: $export.draft.zipped)
-            }
-        } header: {
-            Text("Format")
-        } footer: {
-            if let formatExplanation { Text(formatExplanation) }
-        }
-    }
-
-    private var formatExplanation: String? {
-        switch model.export.draft.format {
-        case .csv: nil
-        case .json: String(localized: "One file with every detail.")
-        case .jsonl: String(localized: "One record per line, for large exports.")
-        }
+        return ExportFormatSection(
+            format: $export.draft.format, options: $export.draft.csvOptions, zipped: $export.draft.zipped)
     }
 
     private var layoutIssue: String? {

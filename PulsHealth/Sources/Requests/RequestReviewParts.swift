@@ -36,6 +36,8 @@ struct RequestedDataSection: View {
     let items: [RequestedItem]
     let includes: @MainActor (String) -> Bool
     let set: @MainActor (_ id: String, _ included: Bool) -> Void
+    /// Whether the workouts are asked for with where they went.
+    var asksForRoutes = false
 
     var body: some View {
         Section("What it asks for") {
@@ -48,6 +50,11 @@ struct RequestedDataSection: View {
                     Toggle(isOn: Binding(get: { includes(item.id) }, set: { set(item.id, $0) })) {
                         row(item, detail: item.detail)
                     }
+                }
+                if item.type == HealthTypeCatalog.workoutIdentifier, asksForRoutes, includes(item.id) {
+                    Toggle(isOn: Binding(
+                        get: { includes(DataRequest.routes) }, set: { set(DataRequest.routes, $0) }
+                    )) { LinkDataRow.routes }
                 }
             }
         }

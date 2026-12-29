@@ -40015,6 +40015,106 @@
         }
       }
     },
+    "The file also has more of what Apple Health stores with each reading, such as details of the app and device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتضمن الملف أيضًا المزيد مما يخزّنه تطبيق صحتي مع كل قراءة، مثل تفاصيل التطبيق والجهاز."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei enthält außerdem mehr von dem, was Apple Health zu jedem Messwert speichert, etwa Angaben zu App und Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo también incluye más de lo que la app Salud guarda con cada lectura, como detalles de la app y del dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier contient aussi d’autres informations qu’Apple Santé enregistre avec chaque mesure, comme des détails sur l’app et l’appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקובץ כולל גם מידע נוסף ש״בריאות״ של Apple שומרת עם כל מדידה, כמו פרטים על האפליקציה והמכשיר."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file contiene anche altro di ciò che Apple Salute salva con ogni lettura, come i dettagli dell’app e del dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルには、アプリやデバイスの詳細など、Appleヘルスケアが各測定値とともに保存しているその他の情報も含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일에는 앱과 기기 세부사항 등 Apple 건강이 각 측정값과 함께 저장하는 정보도 더 들어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand bevat ook meer van wat Apple Gezondheid bij elke meting bewaart, zoals details over de app en het apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik zawiera też więcej informacji, które aplikacja Zdrowie zapisuje przy każdym odczycie, na przykład szczegóły aplikacji i urządzenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo também traz mais do que o app Saúde guarda com cada leitura, como detalhes do app e do dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле также есть другие сведения, которые Apple Здоровье хранит с каждым показанием, например данные о приложении и устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyada, uygulama ve aygıt ayrıntıları gibi Apple Sağlık’ın her ölçümle birlikte sakladığı başka bilgiler de bulunur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У файлі також є інші відомості, які Apple Здоровʼя зберігає з кожним показником, як-от дані про програму та пристрій."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件还包含 Apple 健康随每个读数存储的更多信息，例如 App 和设备的详细信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案也包含 Apple「健康」隨每筆讀數儲存的更多資訊，例如 App 和裝置的詳細資訊。"
+          }
+        }
+      }
+    },
     "The file goes straight from this iPhone to %@. PulsHealth can’t get it back. Continue only if you know who sent you the request." : {
       "comment" : "The placeholder is a web address.",
       "localizations" : {
@@ -51231,6 +51331,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這些日子尚未結束。"
+          }
+        }
+      }
+    },
+    "They are %@ files, made on this iPhone. PulsHealth deletes them once you’ve shared them." : {
+      "comment" : "They: the files that are sent. The placeholder is a file format, such as CSV.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه ملفات %@ أُنشئت على هذا الـ iPhone. يحذفها PulsHealth بعد أن تشاركها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sind %@-Dateien, die auf diesem iPhone erstellt werden. PulsHealth löscht sie, sobald du sie geteilt hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son archivos %@ creados en este iPhone. PulsHealth los elimina en cuanto los compartes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce sont des fichiers %@, créés sur cet iPhone. PulsHealth les supprime une fois que vous les avez partagés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אלה קובצי %@ שנוצרים ב‑iPhone הזה. PulsHealth מוחק אותם לאחר השיתוף."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono file %@, creati su questo iPhone. PulsHealth li elimina dopo che li hai condivisi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このiPhoneで作成される%@ファイルです。共有が終わるとPulsHealthが削除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone에서 만든 %@ 파일입니다. 공유하고 나면 PulsHealth가 삭제합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het zijn %@-bestanden, gemaakt op deze iPhone. PulsHealth verwijdert ze zodra je ze hebt gedeeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To pliki %@ utworzone na tym iPhonie. PulsHealth usuwa je, gdy je udostępnisz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São arquivos %@, criados neste iPhone. O PulsHealth os apaga depois que você os compartilha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это файлы %@, созданные на этом iPhone. PulsHealth удалит их, когда Вы ими поделитесь."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunlar bu iPhone’da oluşturulan %@ dosyalarıdır. Paylaştıktan sonra PulsHealth bunları siler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це файли %@, створені на цьому iPhone. PulsHealth видалить їх, щойно ви ними поділитеся."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们是在这台 iPhone 上生成的 %@ 文件。你共享后，PulsHealth 会将其删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些是在這部 iPhone 上製作的 %@ 檔案。你分享後，PulsHealth 就會將其刪除。"
           }
         }
       }

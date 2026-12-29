@@ -108,7 +108,7 @@ Every link opens a review of who receives the data, what and which dates. Nothin
 
 DATA REQUESTS
 
-Settings > Request data. Choose One time, a type, and A file as the destination, then Create Link. Opening the link shows a review; Create File makes a ZIP to share. Sync to the PulsHealth server needs an account.
+Settings > Request data. Choose One time and a type, then Create Link. The destination starts at They choose. Opening the link shows a review; Create File makes a ZIP to share. With Your email as the destination, it opens an email to that address in Apple's Mail sheet, or the share sheet if Mail is not set up. Sync to the PulsHealth server needs an account.
 
 INVITATIONS
 
@@ -294,9 +294,9 @@ and are not sent to the developer. This flow does not appear in TestFlight.
 
 ### Data Requests (next release)
 
-Settings > Request data, on One time with A file as the destination, builds a
+Settings > Request data, on One time with They choose as the destination, builds a
 self-contained link and QR code without a HealthKit read. Choose data types, past
-dates and CSV, JSON or JSONL. Leave Sent to at They choose to test without a receiver. Open the link, review the request,
+dates and CSV, JSON or JSONL. No receiver is needed. Open the link, review the request,
 switch off anything, then tap Create File. Requests that name a compatible HTTPS
 server create and send the file in one explicit action, Continue. A file with
 something missing requires Send What's There; an unconfirmed receipt allows Try

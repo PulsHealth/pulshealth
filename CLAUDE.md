@@ -431,7 +431,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   same rules in TypeScript) reads the link after the `#` in the browser and must
   stay free of analytics (`isUnmeasuredPage`) and out of the sitemap.
 - **A request's web link opens the app, or one page with one job.** iOS opens
-  `/collect/` and `/join/` (viewer, `WEB_APP_ID`) and `/setup/` and `/once/` (site,
+  `/collect/` and `/join/` (viewer, `WEB_APP_ID`) and `/setup/`, `/once/` and `/request/` (site,
   `NEXT_PUBLIC_IOS_APP_ID`) in the app through `associated-domains`
   (`project.yml`, `AppModel.isWebLink`); the team ID stays out of the repository.
   Their preview in Messages is one fixed image and title, and never names a
@@ -459,7 +459,7 @@ entitlements): set `DEVELOPMENT_TEAM` in `PulsHealth/Config/Local.xcconfig`.
   again must be the same device, or an invited token refuses it). `OneTimeModel` must not reach the app's engine or
   configuration. Export's plan limits apply (any types, Free's last 30 days),
   clipped on screen before Continue. `SentCopies` keeps server, dates and types,
-  never a reading or token; the privacy policy says so. `/once/` and
+  never a reading or token; the privacy policy says so. `/once/`, `/request/` and
   `/link-builder/` follow `/setup/`'s rules: unmeasured, noindex, client-side.
 - **A connection to a business is a sync of its own, and PulsHealth never sees a
   reading.** `puls://join` (`PulsHealthSync/…/Memberships/`, contract in
@@ -922,7 +922,11 @@ nothing here assumes a particular machine.
 
 `DataRequestModel` uses the isolated `HealthExporter`, never sync anchors. Its
 caller-owned temporary root is `PulsHealthRequests`, cleared at launch and when
-the request closes. Confirmed uploads and completed share handoffs remove files;
+the request closes. A request without a server asks for the file as the Export
+tab writes it: both use `ExportFormatSection`, so a new export option goes there and
+into `DataRequest`. Its `email` only fills in Apple's email sheet; the app itself
+never sends it. Fields added to a request stay optional, because older apps ignore
+them. Confirmed uploads and completed share handoffs remove files;
 upload failures retain the same file and submission ID for manual retry. Camera
 use now includes request QR codes as well as database pairing. Keep the privacy
 policy and receiver contract (`docs/requests.md`) aligned with delivery changes.

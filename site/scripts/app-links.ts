@@ -1,5 +1,5 @@
 /**
- * Writes the file that lets iOS open a setup or one-time link in PulsHealth
+ * Writes the file that lets iOS open a setup link, a one-time link or a request in PulsHealth
  * instead of the browser. NEXT_PUBLIC_IOS_APP_ID (TEAMID.bundle.id) stays out of
  * the repository: set it for the build, or in site/.env.local.
  */
@@ -9,7 +9,7 @@ import path from "node:path";
 export function appLinks(appID: string): string {
   if (!/^[A-Z0-9]{10}\.[A-Za-z0-9.-]{3,150}$/.test(appID)) throw new Error("NEXT_PUBLIC_IOS_APP_ID must be TEAMID.bundle.id");
   // Only a whole link: without anything after the "#" the page itself explains.
-  const components = ["/setup/", "/setup", "/once/", "/once"].map((page) => ({ "/": page, "#": "?*" }));
+  const components = ["/setup/", "/setup", "/once/", "/once", "/request/", "/request"].map((page) => ({ "/": page, "#": "?*" }));
   return JSON.stringify({ applinks: { details: [{ appIDs: [appID], components }] } });
 }
 
