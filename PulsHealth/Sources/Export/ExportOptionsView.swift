@@ -68,6 +68,7 @@ struct ExportOptionsView: View {
             }
         }
         .navigationTitle("More options")
+        .keepsLargeTitle()
     }
 
     private func header(

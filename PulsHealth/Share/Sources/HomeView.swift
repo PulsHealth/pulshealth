@@ -122,6 +122,7 @@ struct InboxView: View {
             }
         }
         .navigationTitle("Inbox")
+        .keepsLargeTitle()
         .toolbar { ToolbarItem(placement: .primaryAction) { MoreMenu(record: record) } }
         .refreshable { model.memberships.sync(record.id) }
         .sheet(item: $answering) { answering in

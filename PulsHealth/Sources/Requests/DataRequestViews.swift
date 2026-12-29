@@ -31,6 +31,7 @@ struct PasteLinkView: View {
             if let problem { Section { Text(problem).foregroundStyle(.red) } }
         }
         .navigationTitle("Paste a link")
+        .keepsLargeTitle()
     }
     private func open() {
         do { open(try IncomingCode(text)) }

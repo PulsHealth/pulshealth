@@ -31,6 +31,7 @@ struct ExportView: View {
         // Close enough together that Create Export clears the tab bar.
         .listSectionSpacing(.compact)
         .navigationTitle("Export")
+        .keepsLargeTitle()
         .toolbar {
             // Only while choosing: a finished export is not edited.
             if showsBuilder, !model.exportSelection.isEmpty {

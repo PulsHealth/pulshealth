@@ -178,6 +178,7 @@ targets:
       - path: Sources/Design/Formatting.swift
       - path: Sources/Design/Localized.swift
       - path: Sources/Design/LanguageView.swift
+      - path: Sources/Design/LargeTitleKeeper.swift
       - path: Sources/Design/TypeIcon.swift
       - path: Share/PrivacyInfo.xcprivacy
         buildPhase: resources

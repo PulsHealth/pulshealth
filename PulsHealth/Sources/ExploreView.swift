@@ -45,6 +45,7 @@ struct ExploreView: View {
         .listStyle(.insetGrouped)
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Explore")
+        .keepsLargeTitle()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { optionsMenu }
         }

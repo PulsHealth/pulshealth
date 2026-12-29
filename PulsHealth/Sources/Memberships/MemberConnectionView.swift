@@ -55,6 +55,7 @@ struct MemberConnectionView: View {
         }
         .contentMargins(.top, 0, for: .scrollContent)
         .navigationTitle(title)
+        .keepsLargeTitle()
         .navigationBarTitleDisplayMode(top == nil ? .inline : .large)
         .refreshable { memberships.sync(id) }
     }

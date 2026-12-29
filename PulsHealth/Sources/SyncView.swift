@@ -101,6 +101,7 @@ struct SyncView: View {
             }
         }
         .navigationTitle(connectionTitle)
+        .keepsLargeTitle()
         .fullScreenCover(item: $serverToRemove) { server in
             ConnectionRemovalView(server: server) {
                 let removed = await model.removeConnection(server)

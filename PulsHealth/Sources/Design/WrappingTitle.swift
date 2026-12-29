@@ -100,6 +100,7 @@ struct WrappingTitle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .navigationTitle(title)
+            .keepsLargeTitle()
             .toolbar {
                 if #available(iOS 26.0, *), Self.isLong(title, width: width) {
                     ToolbarItem(placement: .largeTitle) {

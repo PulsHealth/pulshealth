@@ -21,6 +21,7 @@ struct SettingsView: View {
             sections
         }
         .navigationTitle("Settings")
+        .keepsLargeTitle()
         .task { await account.restore() }
         .navigationDestination(for: SyncRoute.self) { route in
             ConnectionRouteView(route: route, path: $historyPath)
@@ -323,6 +324,7 @@ struct ConnectionSyncSettingsView: View {
             }
         }
         .navigationTitle("Sync settings")
+        .keepsLargeTitle()
         .alert("Send everything again?", isPresented: $confirmResetAll) {
             Button("Send Again", role: .destructive) {
                 Task { await model.resetAll() }
