@@ -84,7 +84,9 @@ extension Date {
         if abs(timeIntervalSinceNow) < 1 { return String(localized: "just now", comment: "When something happened, on its own or after a label") }
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = AppLanguage.locale
-        formatter.unitsStyle = .abbreviated
+        // The shortest style is “-30 min” in these two, like a minus.
+        let code = AppLanguage.locale.language.languageCode?.identifier
+        formatter.unitsStyle = ["fr", "ru"].contains(code) ? .short : .abbreviated
         return formatter.localizedString(for: self, relativeTo: Date())
     }
 }

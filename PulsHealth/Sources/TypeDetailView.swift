@@ -10,7 +10,7 @@ struct TypeDetailView: View {
         List {
             TypeSyncDetailsSections(status: status)
         }
-        .navigationTitle(status.descriptor.localizedName)
+        .wrappingTitle(status.descriptor.localizedName)
         .navigationBarTitleDisplayMode(.large)
     }
 }
