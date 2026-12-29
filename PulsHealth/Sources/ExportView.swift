@@ -190,6 +190,7 @@ struct ExportView: View {
                 .filledButtonStyle()
                 .controlSize(.large)
                 .disabled(selection.isEmpty || layoutIssue != nil)
+                .zIndex(1)
                 // The same choices, from someone else's iPhone. Nothing is read
                 // here, so what holds an export back does not hold this back.
                 Button {
@@ -203,13 +204,16 @@ struct ExportView: View {
                 .buttonStyle(.borderless)
                 .disabled(selection.isEmpty)
                 .accessibilityIdentifier("export.request")
+                // Its tappable height is more than its text needs; the top of
+                // it goes under Create Export, or it ends behind the tab bar.
+                .padding(.top, -4)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         } footer: {
             if let layoutIssue { Text(layoutIssue).foregroundStyle(.orange) }
         }
-        .listSectionSpacing(16)
+        .listSectionSpacing(14)
     }
 
     /// The segmented picker's choices: the presets, then Custom.
