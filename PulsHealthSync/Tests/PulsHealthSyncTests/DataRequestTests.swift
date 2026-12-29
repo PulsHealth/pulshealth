@@ -33,7 +33,8 @@ struct DataRequestTests {
     @Test func theWebAddressHoldsTheSameRequest() throws {
         let original = request(), link = try original.webLink(now: now)
         #expect(link.absoluteString.hasPrefix("https://pulshealth.com/request/#data="))
-        #expect(DataRequest.recognizes(link) && DataRequest.recognizes(try original.link(now: now)))
+        #expect(DataRequest.recognizes(link))
+        #expect(try DataRequest.recognizes(original.link(now: now)))
         #expect(try DataRequest.parse(link.absoluteString, now: now) == original)
         for other in ["https://pulshealth.com/requests/#data=a", "https://example.com/request/#data=a",
                       "http://pulshealth.com/request/#data=a", "https://pulshealth.com/request/", "puls://pair?data=a"] {
