@@ -5,9 +5,12 @@ import PulsHealthSync
 /// How times, dates and numbers look in each language of the app.
 @MainActor
 final class LanguageDisplayTests: XCTestCase {
-    private static let before = AppLanguage.choice
+    // Read in `setUp`: a `static let` would be read in `tearDown`, after a test chose.
+    private var before: String?
 
-    override func tearDown() async throws { AppLanguage.choose(Self.before) }
+    override func setUp() async throws { before = AppLanguage.choice }
+
+    override func tearDown() async throws { AppLanguage.choose(before) }
 
     func testATimeAgoIsSaidInWordsInEveryLanguage() {
         XCTAssertEqual(AppLanguage.available.count, 17)

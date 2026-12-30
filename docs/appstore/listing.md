@@ -4,7 +4,10 @@ Everything that goes into the App Store Connect record for the iOS app, ready
 to paste. Character limits are Apple's; the counts in brackets are the current
 text's, so an edit that overruns is obvious.
 
-Locale: **English (U.S.)**, the only localisation.
+Locale: **English (U.S.)**. Since 2.8 the record has 30 more: English for the
+U.K., Australia and Canada with the same text, and 27 translations of it. They
+are kept in App Store Connect, not here; a change to the English text needs all
+of them changed.
 
 ---
 
@@ -43,16 +46,21 @@ Export Apple Health data to CSV or JSON in a few taps, or keep it synced to your
 
 ## Description
 
-Limit 4000. Approved for 2.7 on 2026-12-22.
+Limit 4000. Approved for 2.8 on 2026-12-29.
 
 ```
-Export your Apple Health data in a few taps and keep it synced to the database you choose.
+Export your Apple Health data to CSV or JSON in a few taps, or automatically sync it to your own database.
+
+Your data stays under your control. No ads, no tracking, and no account required.
 
 EASY EXPORT
-Choose measurements and dates, then export CSV, JSON or JSONL. Open the file in Excel, Numbers, Google Sheets or Python, or attach it to an AI chat. No account or database needed.
+Choose measurements and dates, then export CSV, JSON or JSONL. Open the file in Excel, Numbers, Google Sheets or Python, or attach it to an AI chat. No account or database needed. Share workouts as GPX or TCX, and save exports you repeat.
 
 AUTOMATIC DATABASE SYNC
 Connect a database and PulsHealth keeps your data flowing in the background as Apple Health records it. Raw readings, or hourly, daily, weekly and monthly summaries. Sync to your own server or any compatible receiver.
+
+AUTOMATE WITH SHORTCUTS
+Use PulsHealth in your own shortcuts and automations. Export the data you choose, get a workout, start a sync, or pause it, all from Apple's Shortcuts app.
 
 WHAT SYNC MAKES POSSIBLE
 • Ask ChatGPT, Claude and other AI assistants about your real data, through your database
@@ -63,7 +71,7 @@ EXPLORE WHAT YOU HAVE
 Browse more than 170 types of health data, from sleep, heart rate and HRV to workouts, nutrition and more. See how far back each goes, and read what every measurement means.
 
 PRIVATE AND OPEN SOURCE
-PulsHealth reads Apple Health and never changes it. No ads, no tracking. Your data goes only where you send it, and every line of code is on GitHub.
+PulsHealth reads Apple Health and never changes it. Your data goes only where you send it, and every line of code is on GitHub.
 
 FREE AND PRO
 Free: full Explore, unlimited exports of the last 30 days, and automatic sync of up to five types from the last 30 days. Pro unlocks your full history and syncs any number of types. Subscribe monthly or yearly, or pay once for Lifetime. Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Hosting is separate.
@@ -73,7 +81,7 @@ Privacy: https://pulshealth.com/privacy/
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-`[1710/4000]`
+`[2028/4000]`
 
 > The hosted PulsHealth database is not offered here: it has a waitlist and is
 > not letting anyone in yet.
@@ -85,15 +93,15 @@ Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ## Keywords
 
 Limit 100. Approved for 2.7 on 2026-12-22; "pulse" replaced "exporter" on
-2026-12-23. The subtitle already
+2026-12-23, and "gpx" was added for 2.8 on 2026-12-29. The subtitle already
 covers sync, export, health and data. Other apps’ names stay out of this field
 (guideline 2.3.7).
 
 ```
-apple,healthkit,csv,json,database,backup,mcp,ai,workout,fitness,sql,self-hosted,pulse,excel,api
+apple,healthkit,csv,json,database,backup,mcp,ai,workout,fitness,sql,self-hosted,pulse,excel,api,gpx
 ```
 
-`[95/100]`
+`[99/100]`
 
 ## URLs
 
@@ -282,7 +290,7 @@ on 2026-10-08; the page confirmed all eleven types with no unfinished setup.
 |---|---|
 | App Store | [id6757657354](https://apps.apple.com/us/app/pulshealth/id6757657354) |
 | Bundle ID | `com.pulsHealth.PulsHealth` — the identifier on the store record, and what `PulsHealth/project.yml`'s `bundleIdPrefix` (`com.pulsHealth`) produces |
-| Version / build | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `PulsHealth/project.yml`. Current release: 2.7 (43), released 2026-12-24 with automatic release; the next upload needs build 44 or higher. Recheck build uniqueness before another upload — see the [Release record](README.md#release-record) |
+| Version / build | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `PulsHealth/project.yml`. Current release: 2.7 (43), released 2026-12-24 with automatic release; 2.8 (54) was submitted on 2026-12-29; the next upload needs build 55 or higher. Recheck build uniqueness before another upload — see the [Release record](README.md#release-record) |
 | Minimum iOS | 17.0 in `project.yml` |
 | Devices | iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). The store record has been universal since 1.3, and App Store Connect refuses an update that drops a device family the previous version supported ([QA1623](https://developer.apple.com/library/ios/#qa/qa1623/_index.html)); the listing carries an iPad screenshot for the same reason |
 

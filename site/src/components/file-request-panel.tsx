@@ -170,7 +170,7 @@ function GetTheApp({ appLink, scanned }: { appLink: string; scanned: boolean }) 
 
 /**
  * The code leads to `/request/scan/`, which iOS leaves to the browser: PulsHealth
- * up to 2.8 opens for a web link read by the Camera, but never gets its address.
+ * up to 2.7 opens for a web link read by the Camera, but never gets its address.
  */
 function OpenOnIPhone({ hash }: { hash: string }) {
   const code = qrRows(`${window.location.origin}/request/scan/${hash}`, QR_LIMIT);

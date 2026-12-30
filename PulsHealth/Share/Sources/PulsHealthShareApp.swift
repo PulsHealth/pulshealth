@@ -33,6 +33,12 @@ struct PulsHealthShareApp: App {
                 .environment(model)
                 .inAppLanguage()
                 .onOpenURL { url in Task { await model.open(url) } }
+                // A web address can also arrive as a plain web activity, which
+                // `onOpenURL` never hears of: the app would open and show nothing.
+                // SwiftUI calls one of the two for a link, not both.
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { Task { await model.open(url) } }
+                }
                 .task(id: scenePhase) { if scenePhase == .active { await model.memberships.watchInboxes() } }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in

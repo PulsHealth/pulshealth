@@ -64,6 +64,12 @@ struct PulsHealthApp: App {
                 // by the iOS Camera app. Untrusted by definition: the model
                 // only ever turns it into a prompt (`handleIncomingURL`).
                 .onOpenURL { model.handleIncomingURL($0) }
+                // A web address can also arrive as a plain web activity, which
+                // `onOpenURL` never hears of: the app would open and show nothing.
+                // SwiftUI calls one of the two for a link, not both.
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { model.handleIncomingURL(url) }
+                }
         }
         .onChange(of: scenePhase, initial: true) { previous, phase in
             switch phase {
