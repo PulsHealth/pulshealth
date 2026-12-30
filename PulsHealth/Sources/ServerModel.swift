@@ -74,7 +74,12 @@ final class ServerModel: Identifiable {
     /// `config` freely; changes only reach the engine (and start backfilling)
     /// when `applyChanges()` advances this to match.
     private(set) var appliedConfig = SyncConfiguration() {
-        didSet { app.appliedConfigurationsChanged() }
+        didSet {
+            if appliedConfig.aggregates != oldValue.aggregates || appliedConfig.startDate != oldValue.startDate {
+                countAggregateValues()
+            }
+            app.appliedConfigurationsChanged()
+        }
     }
     /// The saved connection, once a server has been applied.
     private(set) var destination: SavedSyncDestination?
@@ -221,11 +226,10 @@ final class ServerModel: Identifiable {
         let states = Dictionary(uniqueKeysWithValues: rawStates.compactMap { key, value in
             UUID(uuidString: key).map { ($0, value) }
         })
-        if aggregateStates != states { aggregateStates = states }
-        let values = appliedConfig.aggregates.reduce(0) {
-            $0 + (states[$1.id]?.valuesSent(of: $1, syncingFrom: appliedConfig.startDate) ?? 0)
+        if aggregateStates != states {
+            aggregateStates = states
+            countAggregateValues()
         }
-        if aggregateValuesSent != values { aggregateValuesSent = values }
         if wakeRecords != wakes {
             // Record use even on a background launch with no connected scene.
             // Only RootView can offer a review request on a later foreground visit.
@@ -238,6 +242,13 @@ final class ServerModel: Identifiable {
         await app.remindAboutServers()
         app.refreshBackgroundSchedule()
         settleContinuedBackfillPending(launchTimedOut: false)
+    }
+
+    private func countAggregateValues() {
+        let values = appliedConfig.aggregates.reduce(0) {
+            $0 + (aggregateStates[$1.id]?.valuesSent(of: $1, syncingFrom: appliedConfig.startDate) ?? 0)
+        }
+        if aggregateValuesSent != values { aggregateValuesSent = values }
     }
 
     /// Re-read how much history iOS 27 lets the app read for each applied
