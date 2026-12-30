@@ -180,14 +180,10 @@ struct RootView: View {
             openServerPage()
         }
         .onChange(of: syncPath) { _, _ in model.reviews.cancelPending() }
-        .onChange(of: model.wakeRecords) { _, _ in offerSyncReviewOnReturn() }
         .onChange(of: model.reviews.syncReturnReady) { _, ready in
             if ready { offerSyncReviewOnReturn() }
         }
-        .onChange(of: model.reviewRequestsBlocked) { _, blocked in
-            if blocked { model.reviews.cancelPending() }
-            else { offerSyncReviewOnReturn() }
-        }
+        .background { SyncReviewWatcher(offer: offerSyncReviewOnReturn) }
         // Sync users can return to any tab after days of background uploads.
         .reviewRequestOpportunity(.sync, blocked: !model.syncsSomewhere)
         // An incoming `puls://` link asks before it fills anything. While the
@@ -292,5 +288,21 @@ struct RootView: View {
             model.reviews.cancelPending()
             model.dataRequests.presented = true
         }
+    }
+}
+
+/// What a sync changes all the time, read in a view of its own: read by
+/// `RootView`, it would build every tab anew with each step of a sync.
+private struct SyncReviewWatcher: View {
+    @Environment(AppModel.self) private var model
+    let offer: () -> Void
+
+    var body: some View {
+        Color.clear
+            .onChange(of: model.wakeRecords) { _, _ in offer() }
+            .onChange(of: model.reviewRequestsBlocked) { _, blocked in
+                if blocked { model.reviews.cancelPending() } else { offer() }
+            }
+            .accessibilityHidden(true)
     }
 }

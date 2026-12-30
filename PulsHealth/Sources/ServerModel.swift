@@ -167,12 +167,20 @@ final class ServerModel: Identifiable {
         destination = await engine.store.savedDestinations.first { $0.id == active }
     }
 
+    /// The shortest time between two readings of a sync's progress.
+    nonisolated static let refreshInterval: Duration = .milliseconds(500)
+
     /// Follows the engine and its log from here on.
     func follow() async {
         guard followers.isEmpty else { return }
         // Observe engine changes -> refresh the status screens.
+        // At a steady pace however fast they come, with the last one never
+        // lost, or a big sync keeps the main thread from everything else.
         followers.append(Task { [weak self, engine] in
-            for await _ in await engine.changes() { await self?.refresh() }
+            for await _ in await engine.changes() {
+                await self?.refresh()
+                try? await Task.sleep(for: Self.refreshInterval)
+            }
         })
         // Observe event log -> live log view.
         followers.append(Task { [weak self, engine] in
@@ -204,17 +212,21 @@ final class ServerModel: Identifiable {
         // Every read above suspends. A completed change must not let an
         // earlier refresh repaint the old server's badge or progress.
         guard generation == connectionGeneration else { return }
-        destination = saved
-        statuses = snapshot
-        aggregateStates = Dictionary(uniqueKeysWithValues: rawStates.compactMap { key, value in
+        // Setting a property redraws every screen that reads it, equal or not.
+        if destination != saved { destination = saved }
+        if statuses != snapshot { statuses = snapshot }
+        let states = Dictionary(uniqueKeysWithValues: rawStates.compactMap { key, value in
             UUID(uuidString: key).map { ($0, value) }
         })
-        // Record use even on a background launch with no connected scene.
-        // Only RootView can offer a review request on a later foreground visit.
-        app.reviews.recordSuccessfulSyncs(at: wakes.filter {
-            $0.outcome == .completed && $0.batches > 0 && $0.bytes > 0
-        }.compactMap(\.endedAt))
-        wakeRecords = wakes
+        if aggregateStates != states { aggregateStates = states }
+        if wakeRecords != wakes {
+            // Record use even on a background launch with no connected scene.
+            // Only RootView can offer a review request on a later foreground visit.
+            app.reviews.recordSuccessfulSyncs(at: wakes.filter {
+                $0.outcome == .completed && $0.batches > 0 && $0.bytes > 0
+            }.compactMap(\.endedAt))
+            wakeRecords = wakes
+        }
         hasRefreshed = true
         await app.remindAboutServers()
         app.refreshBackgroundSchedule()

@@ -3,7 +3,7 @@ import HealthKit
 import os
 
 /// Live, per-type view of sync progress: persisted counters plus in-flight activity.
-public struct TypeSyncStatus: Identifiable, Sendable {
+public struct TypeSyncStatus: Identifiable, Sendable, Equatable {
     public var id: String { state.identifier }
     public var descriptor: HealthTypeDescriptor
     public var state: TypeSyncState
@@ -651,9 +651,11 @@ public actor HealthSyncEngine {
     }
 
     /// Fires whenever any type's status changes; the UI re-reads `snapshot()`.
+    /// Changes nobody has taken yet count as one: a sync reports hundreds within
+    /// seconds, and each says no more than that there is something new to read.
     public func changes() -> AsyncStream<Void> {
         let id = UUID()
-        return AsyncStream { continuation in
+        return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             changeContinuations[id] = continuation
             continuation.onTermination = { [weak self] _ in
                 Task { await self?.removeChangeContinuation(id) }

@@ -318,7 +318,7 @@ struct ExploreView: View {
             guard model.explore.quickFactsLoaded else { return types }
             return types.filter { latestSample($0) != nil } + types.filter { latestSample($0) == nil }
         case .name:
-            return types.sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
+            return types.sorted(byName: \.localizedName)
         case .recent:
             let dated = types.compactMap { d in latestSample(d).map { (d, $0) } }
                 .sorted { $0.1 > $1.1 }

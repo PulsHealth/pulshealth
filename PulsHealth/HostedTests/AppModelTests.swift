@@ -2145,6 +2145,32 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(draft.pulsHealthProblem?.contains("30"), true)
     }
 
+    /// A sync reports hundreds of steps within seconds. Reading the status for
+    /// each of them kept the main thread busy during it and for a while after.
+    func testABurstOfReportsIsReadInFewStepsAndEndsUpToDate() async throws {
+        let h = try await makeModel(
+            flags: ["onboardingCompleted": true],
+            stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own"))
+        await h.model.start()
+        let server = h.model.server
+        var redraws = 0
+        func watch() {
+            withObservationTracking { _ = server.statuses } onChange: {
+                Task { @MainActor in redraws += 1; watch() }
+            }
+        }
+        watch()
+        let reports = 200
+        for count in 1...reports {
+            await h.engine.store.update(steps) { $0.totalSamplesExported = count }
+            // Reports a change, as every step of a sync does.
+            await h.engine.finishWake(WakeContext(trigger: .manual))
+        }
+        let isUpToDate = await eventually { server.totalSamples == reports }
+        XCTAssertTrue(isUpToDate, "the last report must not be lost")
+        XCTAssertLessThan(redraws, reports / 4)
+    }
+
     /// Only a server someone's link set up says it: on the person's own, a
     /// refused key is something to repair.
     func testAStoppedLinkSaysSoOnTheFriendsPhone() async throws {
