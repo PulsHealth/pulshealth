@@ -510,7 +510,8 @@ import Testing
         await store.recordAggregateUpload(configID: config.id, newComputedThrough: day(400), buckets: 7, bytes: 1)
         #expect(await values() == 400)
         // With older history closed to the app, only what it could read.
-        await store.updateAggregate(config.id) { $0.readableSince = day(390).addingTimeInterval(60) }
+        let limit = day(390).addingTimeInterval(60)
+        await store.updateAggregate(config.id) { $0.readableSince = limit }
         #expect(await values() == 9)
     }
 
