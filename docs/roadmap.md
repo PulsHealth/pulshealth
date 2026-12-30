@@ -11,10 +11,9 @@ IDs (OSS-4, APP-11, …) refer to [the open-source plan](open-source-plan.md).
 
 ## 1. The next app release
 
-**2.7 (43)** is on the store, released on 2026-12-24; read
-[its entry](appstore/README.md#27-43-released-2026-12-24) for source, review
-and release evidence. **2.8 (55)** was submitted on 2026-12-29 with manual release;
-see [its entry](appstore/README.md#28-55-submitted-for-app-review-2026-12-29). Verify App Store Connect
+**2.8 (55)** is on the store, released on 2026-12-30; read
+[its entry](appstore/README.md#28-55-released-2026-12-30) for source, review
+and release evidence. Verify App Store Connect
 before claiming approval, public availability or choosing another build number.
 
 - **The next upload must use build 56 or higher.** 44 to 51 were local builds only;
