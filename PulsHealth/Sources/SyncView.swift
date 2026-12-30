@@ -172,7 +172,7 @@ struct SyncView: View {
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             // Bottom, for a label that wraps at a large text size.
             HStack(alignment: .bottom, spacing: 16) {
-                StatTile(label: String(localized: "Samples sent", comment: "Label above a number. Sample: one recorded measurement."), value: model.totalSamples.compactString)
+                StatTile(label: String(localized: "Values sent"), value: model.totalValues.compactString)
                 Divider()
                 StatTile(label: String(localized: "Uploaded", comment: "Label above an amount of data, such as 12 MB"), value: model.totalBytes.byteString)
             }
@@ -633,7 +633,7 @@ struct TypeRow: View {
     }
 
     private var detail: String {
-        let samples = status.state.totalSamplesExported
+        let samples = status.state.samplesDelivered
         return [
             // From 10,000 on the number is short: "12K".
             samples < 10_000

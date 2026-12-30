@@ -2169,9 +2169,31 @@ final class AppModelTests: XCTestCase {
             // Reports a change, as every step of a sync does.
             await h.engine.finishWake(WakeContext(trigger: .manual))
         }
-        let isUpToDate = await eventually { server.totalSamples == reports }
+        let isUpToDate = await eventually { server.totalValues == reports }
         XCTAssertTrue(isUpToDate, "the last report must not be lost")
         XCTAssertLessThan(redraws.count, reports / 4)
+    }
+
+    /// "Values sent" and "Uploaded" stood still while the recent samples and
+    /// the aggregates went.
+    func testTheCountHasRecentSamplesAndAggregates() async throws {
+        let daily = AggregateConfig(typeIdentifier: steps, function: .sum, intervalValue: 1, intervalUnit: .day)
+        var stored = SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own")
+        stored.aggregates = [daily]
+        stored.startDate = Date(timeIntervalSinceNow: -400 * 86_400)
+        let h = try await makeModel(flags: ["onboardingCompleted": true], stored: stored)
+        await h.model.start()
+        let server = h.model.server
+        await h.engine.store.recordAggregateUploadWithoutWatermark(configID: daily.id, buckets: 20, bytes: 5)
+        await server.refresh()
+        XCTAssertEqual(server.totalValues, 20)
+        await h.engine.store.recordRecentWindowUpload(
+            identifier: steps, newAnchorData: nil, windowStart: Date(), samples: 40, bytes: 50,
+            sampleDateRange: nil, duration: 0)
+        await server.refresh()
+        XCTAssertEqual(server.totalValues, 60)
+        XCTAssertEqual(server.totalBytes, 55)
+        XCTAssertFalse(server.readsLookBlocked)
     }
 
     /// Only a server someone's link set up says it: on the person's own, a

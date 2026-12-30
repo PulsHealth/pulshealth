@@ -84,7 +84,7 @@ struct TypeSyncDetailsSections: View {
                 StatTile(label: String(localized: "Last sync"), value: state.lastSyncAt?.relativeString ?? String(localized: "Never", comment: "Under “Last sync”"))
                 StatTile(
                     label: isActivitySummary ? String(localized: "Days sent", comment: "Label over a number") : String(localized: "Readings sent", comment: "Label over a number"),
-                    value: state.totalSamplesExported.compactString)
+                    value: state.samplesDelivered.compactString)
                 StatTile(label: String(localized: "Oldest", comment: "Label over a date"), value: day(state.earliestExported))
                 StatTile(label: String(localized: "Newest", comment: "Label over a date"), value: day(state.latestExported))
             }

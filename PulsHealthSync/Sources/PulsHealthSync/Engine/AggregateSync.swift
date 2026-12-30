@@ -187,6 +187,30 @@ enum FullRecomputeMigration {
     }
 }
 
+extension AggregateSyncState {
+    /// How many of the series' values were sent, each counted once.
+    /// `totalBucketsUploaded` counts uploads: every sync sends the last week
+    /// again, and a monthly pass the whole series.
+    public func valuesSent(
+        of config: AggregateConfig, syncingFrom start: Date, now: Date = Date(), calendar: Calendar = .current
+    ) -> Int {
+        let anchor = calendar.startOfDay(for: config.startDate ?? start)
+        let bucketing = AggregateBucketing(
+            anchor: anchor, intervalValue: config.intervalValue, intervalUnit: config.intervalUnit, calendar: calendar)
+        // The first bucket that iOS lets the app read whole.
+        let first = readableSince.map { since in
+            since <= anchor ? 0 : bucketing.index(of: since.addingTimeInterval(-0.001)) + 1
+        } ?? 0
+        let reached = computedThrough.map { bucketing.index(of: $0) - first } ?? 0
+        // What `AggregatePass.priority` sends ahead moves no watermark.
+        let recent = AggregateSchedule.priorityWindow(
+            startDate: anchor, settleDelay: config.settleDelay, now: now, bucketing: bucketing,
+            intervalSeconds: config.approximateIntervalSeconds
+        ).map { bucketing.index(of: $0.to) - max(first, bucketing.index(of: $0.from)) } ?? 0
+        return max(0, min(totalBucketsUploaded, max(reached, recent)))
+    }
+}
+
 // MARK: - Engine integration
 
 extension HealthSyncEngine {

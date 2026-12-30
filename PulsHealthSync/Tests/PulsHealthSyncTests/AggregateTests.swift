@@ -485,6 +485,35 @@ import Testing
         #expect(state.totalBucketsUploaded == 25)
     }
 
+    /// Every sync sends the last week again, and that must not add up.
+    @Test func valuesSentCountsEachValueOnce() async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        let start = try #require(calendar.date(from: DateComponents(year: 2024, month: 1, day: 1)))
+        func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: start) ?? start }
+        let config = AggregateConfig(
+            typeIdentifier: "HKQuantityTypeIdentifierStepCount", function: .sum, intervalValue: 1, intervalUnit: .day)
+        let now = day(400).addingTimeInterval(12 * 3_600)
+        let store = SyncStateStore(directory: makeDir())
+        func values() async -> Int {
+            await store.aggregateState(for: config.id)
+                .valuesSent(of: config, syncingFrom: start, now: now, calendar: calendar)
+        }
+        #expect(await values() == 0)
+        // The recent days go first, perhaps twice.
+        for _ in 0..<2 {
+            await store.recordAggregateUploadWithoutWatermark(configID: config.id, buckets: 30, bytes: 1)
+            #expect(await values() == 30)
+        }
+        await store.recordAggregateUpload(configID: config.id, newComputedThrough: day(400), buckets: 400, bytes: 1)
+        #expect(await values() == 400)
+        await store.recordAggregateUpload(configID: config.id, newComputedThrough: day(400), buckets: 7, bytes: 1)
+        #expect(await values() == 400)
+        // With older history closed to the app, only what it could read.
+        await store.updateAggregate(config.id) { $0.readableSince = day(390).addingTimeInterval(60) }
+        #expect(await values() == 9)
+    }
+
     @Test func priorityUploadsCountButMoveNoWatermark() async {
         let store = SyncStateStore(directory: makeDir())
         let configID = UUID()

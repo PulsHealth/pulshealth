@@ -320,7 +320,7 @@ private struct AggregateOptionsSheet: View {
             Text(status.text)
                 .foregroundStyle(status.isFailure ? Color.red : .primary)
             LabeledContent("Sent through", value: state?.computedThrough?.shown(date: .abbreviated, time: .shortened) ?? String(localized: "Nothing yet", comment: "Up to when values were sent: none were"))
-            LabeledContent("Values sent", value: (state?.totalBucketsUploaded ?? 0).shown())
+            LabeledContent("Values sent", value: (state?.valuesSent(of: applied, syncingFrom: model.appliedConfig.startDate) ?? 0).shown())
             if let last = state?.lastComputedAt {
                 LabeledContent("Last computed", value: last.relativeString)
             }
