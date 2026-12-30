@@ -20,6 +20,18 @@ The app is free to download. The free version includes 5 workouts and 2 schedule
 - [Use a ChatGPT or Claude workout](/watch-workout-pro/ai-workouts-apple-watch/)
 - [Schedule workouts, and fix one that is missing](/watch-workout-pro/schedule-apple-watch-workouts/)
 
+## Connect ChatGPT or Claude
+
+Version 1.5 or later can connect to your assistant, so workouts you ask for in ChatGPT or Claude arrive in the app.
+
+1. In the app, open **Settings** and tap **Connect ChatGPT or Claude**.
+2. Choose **Connect Claude** or **Connect ChatGPT**, then tap **Copy connector address**.
+3. Open your assistant in a browser and add the connector. In Claude, go to Customize, then Connectors, and add a custom connector. In ChatGPT, go to Plugins and add a custom MCP server with OAuth and Dynamic Client Registration. Paste the address.
+4. When the approval page asks for a code, tap **Generate approval code** in the app and enter it on the page. The code expires after five minutes.
+5. Back in the app, tap **Sync workouts** and allow scheduling. Open the app again whenever you want new workouts to arrive.
+
+If your phone does not show the option to add a connector, use your assistant on a computer. Availability depends on your assistant and plan. To stop, tap **Connection settings**, then **Disconnect all assistants**. This deletes your connector data from the server and keeps the workouts saved on your iPhone. See the [terms](/watch-workout-pro/terms/) and [privacy policy](/watch-workout-pro/privacy/).
+
 ## Watch scheduling
 
 Allow scheduling when prompted, keep your paired devices connected, and open the iPhone app to sync. A saved workout and a successful submission to Apple are separate from confirming that it appears on your Watch. Sessions outside the current publication window stay locally until eligible. Apple's Workout app runs and records the session; Watch Workout Pro does not include a separate Watch app.
@@ -30,6 +42,6 @@ Export a workout file to a recipient you choose, or create a public workout link
 
 For invited collaboration, use an iCloud collection. You choose the collection workouts to upload and manage members through Apple's sharing controls. This does not automatically upload your personal workout library. Copies saved by others can remain after you stop sharing.
 
-[Privacy policy](/watch-workout-pro/privacy/) · [Apple standard license agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/)
+[Privacy policy](/watch-workout-pro/privacy/) · [Terms](/watch-workout-pro/terms/) · [Apple standard license agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/)
 
 [Explore Watch Workout Pro](/watch-workout-pro/)
