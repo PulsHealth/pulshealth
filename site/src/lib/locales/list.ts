@@ -13,6 +13,12 @@ export function localeOf(pathname: string) {
   return LOCALES.find((locale) => locale.path === path);
 }
 
+/** The app's Explore screen in the page's language, for the picture at the top. */
+export function screenshotOf(language: string) {
+  const locale = LOCALES.find(({ tag }) => tag === language);
+  return `/screenshots/app-explore${locale ? `-${locale.path}` : ""}.webp`;
+}
+
 /** hreflang entries: the same set on the English home page and on every translated page. */
 export const LANGUAGE_ALTERNATES: Record<string, string> = {
   "x-default": "https://pulshealth.com/",

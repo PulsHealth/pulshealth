@@ -133,9 +133,11 @@ redirected by language.
 - `tests/locales.test.ts` fails when an English text on the main page or a
   translation changes. Bring all languages in step, then run
   `bun scripts/stamp-locales.ts`.
-- When an app version in these languages is on the App Store, use a translated app
-  screenshot. Until then no page may say that the app is available in its language.
-- A new language also needs `src/app/<path>/page.tsx`.
+- The phone at the top shows the app in the page's language:
+  `public/screenshots/app-explore-<path>.webp`, 600 × 1304, the same screen as the
+  English `app-explore.webp`. Replace all of them together.
+- A new language also needs `src/app/<path>/page.tsx` and its app picture. Add only
+  languages that the App Store version of the app has.
 
 ## Sharing preview
 

@@ -9,6 +9,7 @@ import { Lines, WithLink } from "@/components/marked-text";
 import { WebAppPreview } from "@/components/web-app-preview";
 import { GITHUB_URL } from "@/lib/github";
 import type { LocaleText } from "@/lib/locales/en";
+import { screenshotOf } from "@/lib/locales/list";
 import styles from "@/app/home.module.css";
 
 const DEMO_URL = "https://app.pulshealth.com/demo";
@@ -35,7 +36,7 @@ export function HomePage({ text, language, appStore }: {
             <a href={DEMO_URL} className={styles.secondaryButton}>{text.hero.tryDashboard} <ArrowRight size={16} aria-hidden /></a>
           </div>
         </div>
-        <HealthDataFlow text={text.flow} />
+        <HealthDataFlow text={text.flow} screenshot={screenshotOf(language)} />
       </section>
 
       <section id="web-app" className={`${styles.section} ${styles.webSection}`}>
