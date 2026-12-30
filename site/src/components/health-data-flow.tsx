@@ -8,7 +8,7 @@ import { ChatGPTIcon, GeminiIcon, ClaudeIcon } from "./brand-icons";
 import type { LocaleText } from "@/lib/locales/en";
 import styles from "./health-data-flow.module.css";
 
-export function HealthDataFlow({ text }: { text: LocaleText["flow"] }) {
+export function HealthDataFlow({ text, screenshot }: { text: LocaleText["flow"]; screenshot: string }) {
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -60,7 +60,7 @@ export function HealthDataFlow({ text }: { text: LocaleText["flow"] }) {
         </div>
       </Link>
       <div className={styles.phone}>
-        <Image src="/screenshots/app-explore.webp" alt={text.screenshot} width={600} height={1304} sizes="(max-width: 600px) 46vw, 240px" loading="eager" fetchPriority="high" />
+        <Image src={screenshot} alt={text.screenshot} width={600} height={1304} sizes="(max-width: 600px) 46vw, 240px" loading="eager" fetchPriority="high" />
       </div>
       <div className={styles.database}>
         <Link href="/server/" aria-label={text.databaseLabel}>

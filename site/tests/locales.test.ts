@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TEXTS } from "../src/lib/locales";
 import { en } from "../src/lib/locales/en";
 import { flatten, stampFor } from "../src/lib/locales/stamp";
+import { LOCALES, screenshotOf } from "../src/lib/locales/list";
 import stamps from "../src/lib/locales/stamps.json";
 
 test("every translation was compared with the current English", () => {
@@ -23,4 +25,10 @@ test("translations have every text and keep numbers, links and product names", (
       for (const word of kept(value)) assert.ok(translated[place].includes(word), `${path}.${place} lost "${word}"`);
     }
   }
+});
+
+test("every language has its own picture of the app", () => {
+  const pictures = ["en", ...LOCALES.map(({ tag }) => tag)].map(screenshotOf);
+  assert.equal(new Set(pictures).size, pictures.length);
+  for (const picture of pictures) assert.ok(existsSync(new URL(`../public${picture}`, import.meta.url)), `${picture} is missing`);
 });
