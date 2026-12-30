@@ -11,7 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
-| [`2.8-copy.md`](2.8-copy.md) | What's New and review notes for 2.8 (54): 16 languages, workout pages, Shortcuts, saved exports. Submitted 2026-12-29. |
+| [`2.8-copy.md`](2.8-copy.md) | What's New and review notes for 2.8 (55): 16 languages, workout pages, Shortcuts, saved exports. Submitted 2026-12-29. |
 | [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (43): setup links and the new store listing. Released 2026-12-24. |
 | [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Released 2026-12-12. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
@@ -244,14 +244,30 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
-### 2.8 (54) submitted for App Review (2026-12-29)
+### 2.8 (55) submitted for App Review (2026-12-29)
+
+Archived from `74ec332`, on #612. Made with Xcode 27.3 (iOS 27.3 SDK) and uploaded
+between 10:40 and 10:43 PM Pacific. The checked IPA's SHA-256 is
+`a3ffc3844870885a420d9e6e034718630db03e375d621105e5761f8592dc5b2b`; the upload was
+exported again from the same archive. Submitted at 11:01 PM Pacific with **manual
+release**, as submission `f94fa586-e572-4a82-a903-476a381d0c6c`; App Store Connect
+shows **Waiting for Review**. **The next upload must use build 56 or higher.**
+
+It adds two changes to 54: a sync no longer keeps the main thread busy (#611, tried on
+an iPhone), and a server's page counts samples and aggregates together as "Values
+sent" (#613).
+
+On `74ec332` (iOS 27.0 simulator), nothing failed: 777 package tests, 262 hosted, 42
+screen tests and 23 of PulsHealth Share passed; 3, 1, 0 and 4 were skipped.
+
+### 2.8 (54) submitted, then withdrawn (2026-12-29)
 
 Archived from `edb6fb6`, on #605. Made with Xcode 27.3 (iOS 27.3 SDK) and uploaded
 at 4:15 PM Pacific. The checked IPA's SHA-256 is
 `e13dc446001813ef2f4fb44c1bf1d1c843072e94e2c12d0d5ac634be4d2e0111`; the upload was
 exported again from the same archive. Submitted at 4:49 PM Pacific with **manual
-release**, as submission `ec7427ad-08fd-4a43-ab54-600646dec6e2`; App Store Connect
-shows **Waiting for Review**. **The next upload must use build 55 or higher.**
+release**, as submission `ec7427ad-08fd-4a43-ab54-600646dec6e2`, and taken out of
+review at 9:58 PM for 55.
 
 It replaces 53 in the review and adds one fix (#609): a pulshealth.com link that iOS
 hands over as a plain web activity, as from a QR code scanned with the Camera, opened
