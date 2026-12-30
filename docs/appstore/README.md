@@ -11,7 +11,7 @@ and when, is the [Release record](#release-record) at the bottom.
 | Document | What it is |
 |---|---|
 | [`2.1-copy.md`](2.1-copy.md) | Approved 2.1 copy and the five-card advertising campaign; preparation, not a submission record. |
-| [`2.8-copy.md`](2.8-copy.md) | What's New and review notes for 2.8 (55): 16 languages, workout pages, Shortcuts, saved exports. Submitted 2026-12-29. |
+| [`2.8-copy.md`](2.8-copy.md) | What's New and review notes for 2.8 (55): 16 languages, workout pages, Shortcuts, saved exports. Released 2026-12-30. |
 | [`2.7-copy.md`](2.7-copy.md) | Prepared What's New, review notes, screenshot plan and submission order for 2.7 (43): setup links and the new store listing. Released 2026-12-24. |
 | [`2.6-copy.md`](2.6-copy.md) | What's New, submitted review notes and acceptance focus for 2.6 (39): the redesigned Pro paywall and new US prices. Released 2026-12-12. |
 | [`2.5-copy.md`](2.5-copy.md) | Connections / Data requests release copy and acceptance focus for 2.5 (34); uploaded to internal TestFlight, not submitted for App Store review. |
@@ -244,14 +244,17 @@ changes, revisit them in the same pull request:
 
 ## Release record
 
-### 2.8 (55) submitted for App Review (2026-12-29)
+### 2.8 (55) released (2026-12-30)
+
+Approved on 2026-12-30 at 11:28 AM Pacific and released by the maintainer at 11:35 AM,
+to all users at once in all 175 countries and regions. App Store Connect shows
+**Ready for Distribution**, and Apple's public lookup returned 2.8 in 23 countries.
 
 Archived from `74ec332`, on #612. Made with Xcode 27.3 (iOS 27.3 SDK) and uploaded
 between 10:40 and 10:43 PM Pacific. The checked IPA's SHA-256 is
 `a3ffc3844870885a420d9e6e034718630db03e375d621105e5761f8592dc5b2b`; the upload was
 exported again from the same archive. Submitted at 11:01 PM Pacific with **manual
-release**, as submission `f94fa586-e572-4a82-a903-476a381d0c6c`; App Store Connect
-shows **Waiting for Review**. **The next upload must use build 56 or higher.**
+release**, as submission `f94fa586-e572-4a82-a903-476a381d0c6c`. **The next upload must use build 56 or higher.**
 
 It adds two changes to 54: a sync no longer keeps the main thread busy (#611, tried on
 an iPhone), and a server's page counts samples and aggregates together as "Values
@@ -795,7 +798,8 @@ only are noted under the release that superseded them.
 
 | Version | Released | Notes |
 |---|---|---|
-| 2.7 (43) | 2026-12-24 | Current version on the store. What changed is in [2.7-copy.md](2.7-copy.md). Automatic release. 2.7 (40–42) went to TestFlight only. See the dated entry above. |
+| 2.8 (55) | 2026-12-30 | Current version on the store. What changed is in [2.8-copy.md](2.8-copy.md). Manual release. 53 and 54 were withdrawn from review, 52 was refused at upload. See the dated entry above. |
+| 2.7 (43) | 2026-12-24 | What changed is in [2.7-copy.md](2.7-copy.md). Automatic release. 2.7 (40–42) went to TestFlight only. See the dated entry above. |
 | 2.6 (39) | 2026-12-12 | The redesigned Pro paywall (#491): Yearly, Lifetime and Monthly plan cards with the yearly saving; US prices $2/$12/$24, set in App Store Connect on 2026-11-11. Manual release. See the dated entry above. |
 | 2.5 (38) | 2026-12-10 | Connections and Data Requests, partial workout stream reads (#481), medication collection retired (#482). Manual release. 2.5 (34–37) went to TestFlight only. |
 | 2.0–2.4 | 2026-10 | Release dates are not recorded in this table; see the dated entries above (2.2 (28) showed Ready for Distribution on 2026-10-22). |
