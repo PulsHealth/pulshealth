@@ -15,6 +15,7 @@ export const STATIC_PAGES: SearchItem[] = [
   ...WATCH_GUIDES.map(guide => ({ id: `watch-guide-${guide.slug}`, type: 'page' as const, title: guide.title, description: guide.description, href: watchGuideHref(guide.slug), icon: 'Activity' })),
   { id: 'page-watch-workout-pro-support', type: 'page', title: 'Watch Workout Pro Support', description: 'Help with workout creation, Apple Watch scheduling, and sharing. Contact support@pulshealth.com.', href: '/watch-workout-pro/support/', icon: 'HelpCircle' },
   { id: 'page-watch-workout-pro-privacy', type: 'page', title: 'Watch Workout Pro Privacy Policy', description: 'Privacy for on-device creation, iCloud collections, public workout links, and the optional connector.', href: '/watch-workout-pro/privacy/', icon: 'Shield' },
+  { id: 'page-watch-workout-pro-terms', type: 'page', title: 'My Watch Workouts Terms', description: 'Terms for the ChatGPT and Claude connector and public workout links. Also known as Watch Workout Pro.', href: '/watch-workout-pro/terms/', icon: 'FileText' },
   {
     id: 'page-home',
     type: 'page',

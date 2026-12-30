@@ -91,8 +91,9 @@ The footer groups links under PulsHealth, Resources, Developers and More apps,
 with legal links in a separate bottom row. Pricing links to the Free/Pro comparison.
 
 Watch Workout Pro is a separate native iPhone app with its own public landing
-page at `/watch-workout-pro/`, support at `/watch-workout-pro/support/`, and
-privacy at `/watch-workout-pro/privacy/`. Support uses `support@pulshealth.com`.
+page at `/watch-workout-pro/`, support at `/watch-workout-pro/support/`,
+privacy at `/watch-workout-pro/privacy/`, and terms for its ChatGPT and Claude
+connector at `/watch-workout-pro/terms/`. Support uses `support@pulshealth.com`.
 These pages are included in search and the sitemap; the footer links to the
 product. Both `/watchworkoutpro/` and `/workout-to-watch/` (including their
 support/privacy routes) retain noindex redirect stubs with destination canonicals.
