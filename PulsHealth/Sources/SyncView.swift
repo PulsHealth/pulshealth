@@ -172,7 +172,7 @@ struct SyncView: View {
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             // Bottom, for a label that wraps at a large text size.
             HStack(alignment: .bottom, spacing: 16) {
-                StatTile(label: String(localized: "Samples sent", comment: "Label above a number. Sample: one recorded measurement."), value: model.totalSamples.compactString)
+                StatTile(label: String(localized: "Values sent"), value: model.totalValues.compactString)
                 Divider()
                 StatTile(label: String(localized: "Uploaded", comment: "Label above an amount of data, such as 12 MB"), value: model.totalBytes.byteString)
             }
@@ -419,8 +419,8 @@ struct SyncView: View {
     /// first, the first few until Show All.
     private var rawSamplesSection: some View {
         let sorted = sortedStatuses
-        let draft = HealthTypeCatalog.all.filter { model.config.enabledTypes.contains($0.identifier) }
-            .sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
+        let draft = !model.isSettingUpInitialSync ? [] : HealthTypeCatalog.all
+            .filter { model.config.enabledTypes.contains($0.identifier) }.sorted(byName: \.localizedName)
         let shown = showsAllRaw ? sorted : Array(sorted.prefix(Self.collapsedRows))
         let draftShown = showsAllRaw ? draft : Array(draft.prefix(Self.collapsedRows))
         return Section {
@@ -519,8 +519,7 @@ struct SyncView: View {
     /// The applied aggregates' types, by name.
     private var aggregatedTypes: [HealthTypeDescriptor] {
         Set((model.isSettingUpInitialSync ? model.config.aggregates.filter(\.enabled) : model.appliedConfig.aggregates).map(\.typeIdentifier))
-            .compactMap(HealthTypeCatalog.descriptor(for:))
-            .sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
+            .compactMap(HealthTypeCatalog.descriptor(for:)).sorted(byName: \.localizedName)
     }
 
     /// "Raw Samples ··· Edit", as Apple Health's Pinned header has it.
@@ -552,11 +551,8 @@ struct SyncView: View {
             if status.activity == .backfilling { return 1 }
             return 2
         }
-        return model.statuses.sorted {
-            let (a, b) = (rank($0), rank($1))
-            if a != b { return a < b }
-            return $0.descriptor.localizedName.localizedStandardCompare($1.descriptor.localizedName) == .orderedAscending
-        }
+        let byName = model.statuses.sorted(byName: \.descriptor.localizedName)
+        return (0...2).flatMap { wanted in byName.filter { rank($0) == wanted } }
     }
 
     // MARK: - Links
@@ -637,7 +633,7 @@ struct TypeRow: View {
     }
 
     private var detail: String {
-        let samples = status.state.totalSamplesExported
+        let samples = status.state.samplesDelivered
         return [
             // From 10,000 on the number is short: "12K".
             samples < 10_000

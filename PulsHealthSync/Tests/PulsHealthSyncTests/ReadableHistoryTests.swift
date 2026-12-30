@@ -415,7 +415,7 @@ private func local(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0, _
             identifier: id, newAnchorData: Data([7]), samples: 6, deletions: 1, bytes: 900,
             sampleDateRange: limit...limit.addingTimeInterval(29 * day), duration: 1, latency: nil)
         await store.recordRecentWindowUpload(
-            identifier: id, newAnchorData: Data([8]), windowStart: limit, bytes: 100,
+            identifier: id, newAnchorData: Data([8]), windowStart: limit, samples: 40, bytes: 100,
             sampleDateRange: nil, duration: 1)
         await store.markBackfillComplete(id)
         await store.recordReadableSince(id, limit)
@@ -446,7 +446,7 @@ private func local(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0, _
         await store.update(id) { $0.anchorData = Data([7]); $0.backfillComplete = true }
         await store.restartBackfillForWidenedAccess(id, readableSince: nil)
         await store.recordRecentWindowUpload(
-            identifier: id, newAnchorData: Data([8]), windowStart: RecentSampleWindow.wholeRange, bytes: 1,
+            identifier: id, newAnchorData: Data([8]), windowStart: RecentSampleWindow.wholeRange, samples: 40, bytes: 1,
             sampleDateRange: nil, duration: 1)
         await store.update(id) { $0.anchorData = Data([1]) }
 

@@ -223,3 +223,13 @@ struct DisplayUnit: Equatable {
 
     func value(_ stored: Double) -> Double { stored * factor + offset }
 }
+
+extension Sequence {
+    /// In the order a person expects of names. Each name is looked up once, not
+    /// at every comparison: a long list is sorted again whenever it is drawn.
+    func sorted(byName name: (Element) -> String) -> [Element] {
+        map { (element: $0, name: name($0)) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .map(\.element)
+    }
+}

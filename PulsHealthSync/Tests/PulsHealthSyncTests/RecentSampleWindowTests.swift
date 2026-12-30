@@ -38,7 +38,7 @@ import Testing
 
         await store.recordRecentWindowUpload(
             identifier: id, newAnchorData: Data([9]), windowStart: windowStart,
-            bytes: 500, sampleDateRange: now.addingTimeInterval(-day)...now, duration: 1)
+            samples: 40, bytes: 500, sampleDateRange: now.addingTimeInterval(-day)...now, duration: 1)
 
         let s = await store.state(for: id)
         #expect(s.recentAnchorData == Data([9]))
@@ -47,6 +47,8 @@ import Testing
         #expect(!s.backfillComplete)
         // The sweep will send these again and count them then.
         #expect(s.totalSamplesExported == 0)
+        #expect(s.samplesSent == 40)
+        #expect(s.samplesDelivered == 40)
         #expect(s.totalBytesUploaded == 500)
         #expect(s.totalBatchesUploaded == 1)
         #expect(s.latestExported == now)
@@ -57,12 +59,13 @@ import Testing
         let id = "HKQuantityTypeIdentifierStepCount"
         await store.recordRecentWindowUpload(
             identifier: id, newAnchorData: Data([1]), windowStart: now,
-            bytes: 1, sampleDateRange: nil, duration: 0)
+            samples: 40, bytes: 1, sampleDateRange: nil, duration: 0)
 
         await store.markBackfillComplete(id)
 
         let s = await store.state(for: id)
         #expect(s.backfillComplete)
+        #expect(s.samplesSent == 40, "a count on screen never falls")
         #expect(s.recentAnchorData == nil)
         #expect(s.recentWindowStart == nil)
     }
@@ -72,7 +75,7 @@ import Testing
         let id = "HKQuantityTypeIdentifierStepCount"
         await store.recordRecentWindowUpload(
             identifier: id, newAnchorData: Data([1]), windowStart: now,
-            bytes: 1, sampleDateRange: nil, duration: 0)
+            samples: 40, bytes: 1, sampleDateRange: nil, duration: 0)
 
         await store.resetType(id)
 

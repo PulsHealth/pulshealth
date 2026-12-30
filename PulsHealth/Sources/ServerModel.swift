@@ -31,6 +31,9 @@ final class ServerModel: Identifiable {
     @ObservationIgnored private(set) var hasRefreshed = false
     /// Per-aggregate-config sync progress, keyed by config ID.
     private(set) var aggregateStates: [UUID: AggregateSyncState] = [:]
+    /// Values of the aggregates sent so far, each once. Worked out when the
+    /// states change, not at every redraw.
+    private(set) var aggregateValuesSent = 0
     private(set) var events: [SyncEvent] = []
     /// Durable per-wake telemetry for the Background Activity screen. Refreshed
     /// from the engine's WakeLog whenever a wake finishes (engine `changes()`).
@@ -71,7 +74,12 @@ final class ServerModel: Identifiable {
     /// `config` freely; changes only reach the engine (and start backfilling)
     /// when `applyChanges()` advances this to match.
     private(set) var appliedConfig = SyncConfiguration() {
-        didSet { app.appliedConfigurationsChanged() }
+        didSet {
+            if appliedConfig.aggregates != oldValue.aggregates || appliedConfig.startDate != oldValue.startDate {
+                countAggregateValues()
+            }
+            app.appliedConfigurationsChanged()
+        }
     }
     /// The saved connection, once a server has been applied.
     private(set) var destination: SavedSyncDestination?
@@ -167,12 +175,20 @@ final class ServerModel: Identifiable {
         destination = await engine.store.savedDestinations.first { $0.id == active }
     }
 
+    /// The shortest time between two readings of a sync's progress.
+    nonisolated static let refreshInterval: Duration = .milliseconds(500)
+
     /// Follows the engine and its log from here on.
     func follow() async {
         guard followers.isEmpty else { return }
         // Observe engine changes -> refresh the status screens.
+        // At a steady pace however fast they come, with the last one never
+        // lost, or a big sync keeps the main thread from everything else.
         followers.append(Task { [weak self, engine] in
-            for await _ in await engine.changes() { await self?.refresh() }
+            for await _ in await engine.changes() {
+                await self?.refresh()
+                try? await Task.sleep(for: Self.refreshInterval)
+            }
         })
         // Observe event log -> live log view.
         followers.append(Task { [weak self, engine] in
@@ -204,21 +220,35 @@ final class ServerModel: Identifiable {
         // Every read above suspends. A completed change must not let an
         // earlier refresh repaint the old server's badge or progress.
         guard generation == connectionGeneration else { return }
-        destination = saved
-        statuses = snapshot
-        aggregateStates = Dictionary(uniqueKeysWithValues: rawStates.compactMap { key, value in
+        // Setting a property redraws every screen that reads it, equal or not.
+        if destination != saved { destination = saved }
+        if statuses != snapshot { statuses = snapshot }
+        let states = Dictionary(uniqueKeysWithValues: rawStates.compactMap { key, value in
             UUID(uuidString: key).map { ($0, value) }
         })
-        // Record use even on a background launch with no connected scene.
-        // Only RootView can offer a review request on a later foreground visit.
-        app.reviews.recordSuccessfulSyncs(at: wakes.filter {
-            $0.outcome == .completed && $0.batches > 0 && $0.bytes > 0
-        }.compactMap(\.endedAt))
-        wakeRecords = wakes
+        if aggregateStates != states {
+            aggregateStates = states
+            countAggregateValues()
+        }
+        if wakeRecords != wakes {
+            // Record use even on a background launch with no connected scene.
+            // Only RootView can offer a review request on a later foreground visit.
+            app.reviews.recordSuccessfulSyncs(at: wakes.filter {
+                $0.outcome == .completed && $0.batches > 0 && $0.bytes > 0
+            }.compactMap(\.endedAt))
+            wakeRecords = wakes
+        }
         hasRefreshed = true
         await app.remindAboutServers()
         app.refreshBackgroundSchedule()
         settleContinuedBackfillPending(launchTimedOut: false)
+    }
+
+    private func countAggregateValues() {
+        let values = appliedConfig.aggregates.reduce(0) {
+            $0 + (aggregateStates[$1.id]?.valuesSent(of: $1, syncingFrom: appliedConfig.startDate) ?? 0)
+        }
+        if aggregateValuesSent != values { aggregateValuesSent = values }
     }
 
     /// Re-read how much history iOS 27 lets the app read for each applied
@@ -1034,12 +1064,16 @@ final class ServerModel: Identifiable {
         // Only judge once every type has actually run — mid-backfill counts are
         // legitimately zero.
         guard observed.allSatisfy({ $0.state.lastSyncAt != nil }) else { return false }
-        return observed.allSatisfy { $0.state.totalSamplesExported == 0 }
+        return observed.allSatisfy { $0.state.samplesDelivered == 0 }
     }
 
     var lastSync: Date? { statuses.compactMap(\.state.lastSyncAt).max() }
-    var totalSamples: Int { statuses.reduce(0) { $0 + $1.state.totalSamplesExported } }
-    var totalBytes: Int { statuses.reduce(0) { $0 + $1.state.totalBytesUploaded } }
+    /// Samples and aggregates together, so that it moves in every part of a sync.
+    var totalValues: Int { statuses.reduce(aggregateValuesSent) { $0 + $1.state.samplesSent } }
+    var totalBytes: Int {
+        statuses.reduce(0) { $0 + $1.state.totalBytesUploaded }
+            + aggregateStates.values.reduce(0) { $0 + $1.totalBytesUploaded }
+    }
     var typesBackfilling: Int { statuses.filter { $0.activity == .backfilling }.count }
     var typesFailed: Int { statuses.filter { $0.state.lastError != nil }.count }
     var backfillRemaining: TimeInterval? {

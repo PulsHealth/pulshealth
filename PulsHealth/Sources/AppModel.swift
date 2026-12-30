@@ -575,7 +575,10 @@ final class AppModel {
     }
 
     /// Read again whenever a server's wake records are.
-    func refreshBackgroundSchedule() { backgroundScheduleStatus = scheduler.scheduleStatus() }
+    func refreshBackgroundSchedule() {
+        let status = scheduler.scheduleStatus()
+        if backgroundScheduleStatus != status { backgroundScheduleStatus = status }
+    }
 
     // MARK: - Diagnostics export
 
@@ -1443,7 +1446,7 @@ extension AppModel {
     var anySyncActive: Bool { server.anySyncActive }
     var typesBackfilling: Int { server.typesBackfilling }
     var typesFailed: Int { server.typesFailed }
-    var totalSamples: Int { server.totalSamples }
+    var totalValues: Int { server.totalValues }
     var totalBytes: Int { server.totalBytes }
     var backfillRemaining: TimeInterval? { server.backfillRemaining }
     var hasPendingChanges: Bool { server.hasPendingChanges }

@@ -622,6 +622,7 @@ extension HealthSyncEngine {
                         identifier: page.identifier,
                         newAnchorData: page.newAnchorData,
                         windowStart: starts[page.identifier] ?? config.startDate,
+                        samples: page.samples.count,
                         bytes: share,
                         sampleDateRange: dateRange,
                         duration: duration

@@ -43,6 +43,11 @@ public struct TypeSyncState: Codable, Sendable, Equatable {
     /// older than the window. Both are cleared when the backfill completes.
     public var recentAnchorData: Data?
     public var recentWindowStart: Date?
+    /// Samples the recent-window stream has sent. The sweep sends them again
+    /// and counts them in `totalSamplesExported`, so this is kept apart; it
+    /// outlives the stream, or a count shown to someone would fall. Optional,
+    /// so state files from 2.8 and earlier decode.
+    public var recentSamplesSent: Int?
     /// iOS 27 limited history access: the earliest date HealthKit let this
     /// app read the type from when last asked (`HealthSyncEngine
     /// .refreshReadableHistory`), nil when reading was unlimited — the date
@@ -83,6 +88,14 @@ public struct TypeSyncState: Codable, Sendable, Equatable {
         self.lastError = nil
         self.lastErrorAt = nil
     }
+
+    /// Everything sent, the recent samples both times, as `totalBytesUploaded`
+    /// has them. It grows with every upload.
+    public var samplesSent: Int { totalSamplesExported + (recentSamplesSent ?? 0) }
+
+    /// How many of this type's samples the server has, at least: the sweep's
+    /// or the recent window's, whichever is further. No sample counts twice.
+    public var samplesDelivered: Int { max(totalSamplesExported, recentSamplesSent ?? 0) }
 
     // MARK: Cooldown after a terminal refusal
 
@@ -1169,12 +1182,13 @@ public actor SyncStateStore {
     /// Record an acked page of a type's recent-window stream. The stream's own
     /// anchor moves; `anchorData` and `backfillComplete` never do — the sweep
     /// has not reached these samples, and will send them again when it does.
-    /// Traffic and date coverage are real, so those advance; the sample count
-    /// is left to the sweep, which would otherwise count these twice.
+    /// Traffic and date coverage are real, so those advance; the samples are
+    /// counted in `recentSamplesSent`, since the sweep counts them again.
     public func recordRecentWindowUpload(
         identifier: String,
         newAnchorData: Data?,
         windowStart: Date,
+        samples: Int,
         bytes: Int,
         sampleDateRange: ClosedRange<Date>?,
         duration: TimeInterval
@@ -1182,6 +1196,7 @@ public actor SyncStateStore {
         update(identifier) { s in
             s.recentAnchorData = newAnchorData
             s.recentWindowStart = windowStart
+            s.recentSamplesSent = (s.recentSamplesSent ?? 0) + samples
             s.totalBytesUploaded += bytes
             s.totalBatchesUploaded += 1
             s.lastSyncAt = Date()
@@ -1239,6 +1254,7 @@ public actor SyncStateStore {
             s.anchorData = nil
             s.backfillComplete = false
             s.totalSamplesExported = 0
+            s.recentSamplesSent = nil
             s.lastSyncAt = nil
             // In the same write as the reset: a crash that loses one loses
             // both, and the next refresh sees the widening again.
@@ -1271,6 +1287,7 @@ public actor SyncStateStore {
             s.recentWindowStart = nil
             s.backfillComplete = false
             s.totalSamplesExported = 0
+            s.recentSamplesSent = nil
             s.lastSyncAt = nil
         }
     }

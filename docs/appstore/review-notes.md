@@ -74,7 +74,7 @@ ACCOUNT DELETION: Settings > Profile > Advanced > "Delete account" > "Delete my 
 
 WHAT YOU SHOULD SEE
 
-On an empty device, add a Weight entry in Apple Health, then open its connection and pull down. Samples sent rises.
+On an empty device, add a Weight entry in Apple Health, then open its connection and pull down. Values sent rises.
 
 YOUR OWN SERVER (optional)
 
