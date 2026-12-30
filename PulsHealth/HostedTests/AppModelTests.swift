@@ -2153,13 +2153,16 @@ final class AppModelTests: XCTestCase {
             stored: SyncConfiguration(enabledTypes: [steps], serverURL: mine, authToken: "own"))
         await h.model.start()
         let server = h.model.server
-        var redraws = 0
-        func watch() {
-            withObservationTracking { _ = server.statuses } onChange: {
-                Task { @MainActor in redraws += 1; watch() }
+        @MainActor final class Redraws {
+            var count = 0
+            func watch(_ server: ServerModel) {
+                withObservationTracking { _ = server.statuses } onChange: {
+                    Task { @MainActor in self.count += 1; self.watch(server) }
+                }
             }
         }
-        watch()
+        let redraws = Redraws()
+        redraws.watch(server)
         let reports = 200
         for count in 1...reports {
             await h.engine.store.update(steps) { $0.totalSamplesExported = count }
@@ -2168,7 +2171,7 @@ final class AppModelTests: XCTestCase {
         }
         let isUpToDate = await eventually { server.totalSamples == reports }
         XCTAssertTrue(isUpToDate, "the last report must not be lost")
-        XCTAssertLessThan(redraws, reports / 4)
+        XCTAssertLessThan(redraws.count, reports / 4)
     }
 
     /// Only a server someone's link set up says it: on the person's own, a
