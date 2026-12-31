@@ -8,9 +8,9 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { WATCH_APP_STORE_ID, WATCH_APP_STORE_URL as appStoreURL, WATCH_FAQ, WATCH_GUIDES, WATCH_PRICES, watchAppJsonLd, watchGuideHref } from "@/lib/watch-workout-pro";
 import styles from "./workouts.module.css";
 
-const title = "Custom Workouts for Apple Watch | Watch Workout Pro";
+const title = "Custom Workouts for Apple Watch | My Watch Workouts";
 const description = "Create custom interval, running, cycling, strength and swim workouts on iPhone and follow them in Apple’s Workout app on Apple Watch. Free to download.";
-const socialImage = { url: "/watch-workout-pro/social-card.png", width: 1200, height: 630, alt: "Watch Workout Pro: custom workouts for Apple Watch" };
+const socialImage = { url: "/watch-workout-pro/social-card.png", width: 1200, height: 630, alt: "My Watch Workouts: custom workouts for Apple Watch" };
 export const metadata = {
   title, description,
   itunes: { appId: WATCH_APP_STORE_ID },
@@ -26,31 +26,31 @@ function Phone({ name, alt, priority = false }: { name: string; alt: string; pri
 const features = [
   { icon: Activity, title: "Build intervals your way.", text: "Run repeats. Ride intervals. A strength circuit or a pool session. Choose your activity, add warmup and cooldown, and build work and recovery steps with time, distance, or open goals where supported. Set a pace, heart rate, power, or cadence alert on a step for supported activities.", name: "builder", alt: "Example workout structures for running, cycling, and strength", color: "blue" },
   { icon: Sparkles, title: "Turn a photo, PDF, or idea into a workout.", text: "Describe the session you have in mind, photograph a workout, or import a screenshot or PDF. Apple Intelligence turns it into editable steps for your Apple Watch. Review it, adjust it, and make it yours. Source processing stays on your iPhone.", name: "apple-intelligence", alt: "Apple Intelligence workout creation on iPhone", color: "lilac" },
-  { icon: CalendarDays, title: "Schedule workouts on your watch.", text: "Use a workout today or choose a date. See upcoming sessions in your calendar, and add weekly repeats with Pro. Apple’s Workout app runs and records the workout on your paired Apple Watch.", name: "schedule-calendar", alt: "A calendar of scheduled workouts in Watch Workout Pro", color: "mint" },
+  { icon: CalendarDays, title: "Schedule workouts on your watch.", text: "Use a workout today or choose a date. See upcoming sessions in your calendar, and add weekly repeats with Pro. Apple’s Workout app runs and records the workout on your paired Apple Watch.", name: "schedule-calendar", alt: "A calendar of scheduled workouts in My Watch Workouts", color: "mint" },
   { icon: Share2, title: "Share a workout with a link.", text: "Send a workout link with a readable browser preview. Friends can open it in the app and save their own copy. Keep sessions together in collections, with optional collaboration through iCloud.", name: "workout-sharing", alt: "A workout ready to share or add to a collection", color: "blue" },
 ];
 
-export default function WatchWorkoutProPage() {
+export default function WatchWorkoutsPage() {
   return <main className={styles.product}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(watchAppJsonLd) }} />
     <section className="border-b">
       <div className={`container mx-auto max-w-7xl px-5 ${styles.hero}`}>
         <div>
-          <p className={styles.name}>Watch Workout Pro</p>
+          <p className={styles.name}>My Watch Workouts <span className="block text-sm font-normal tracking-normal text-muted-foreground">Formerly Watch Workout Pro</span></p>
           <h1 className={styles.headline}>Custom workouts for your Apple Watch.</h1>
           <p className="mt-7 max-w-lg text-xl leading-relaxed text-muted-foreground">Build a workout on your iPhone. Save the ones you love. Have your next session ready in Apple’s Workout app on your watch.</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <AppStoreBadge href={appStoreURL} appName="Watch Workout Pro" placement="hero" className="[&_img]:h-12" />
+            <AppStoreBadge href={appStoreURL} appName="My Watch Workouts" placement="hero" className="[&_img]:h-12" />
             <Button asChild size="lg" variant="outline"><Link href="/watch-workout-pro/support/">Get support</Link></Button>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">Free to download. <a href="#pricing" className="underline underline-offset-4">See Pro pricing</a>.</p>
         </div>
         <div className={styles.heroVisual}>
-          <Phone name="workout-library" alt="Watch Workout Pro library with saved running, strength, and swimming workouts" priority />
+          <Phone name="workout-library" alt="My Watch Workouts library with saved running, strength, and swimming workouts" priority />
           <div className={styles.workoutNote}><Activity aria-hidden /><p>Your next favorite session.</p><span>Your activity. Your intervals. Your kind of workout.</span><div className={styles.intervals} aria-hidden="true">{[24, 55, 32, 55, 32, 55, 32, 24].map((height, i) => <i key={i} style={{ height }} />)}</div></div>
         </div>
       </div>
-      <nav aria-label="Watch Workout Pro features" className="container mx-auto flex max-w-7xl flex-wrap justify-between gap-4 border-t px-5 py-6 text-sm font-medium md:text-base"><a href="#build">Build your session</a><a href="#apple-intelligence">Create with Apple Intelligence</a><a href="#schedule">Choose a date</a><a href="#sharing">Share a favorite</a></nav>
+      <nav aria-label="My Watch Workouts features" className="container mx-auto flex max-w-7xl flex-wrap justify-between gap-4 border-t px-5 py-6 text-sm font-medium md:text-base"><a href="#build">Build your session</a><a href="#apple-intelligence">Create with Apple Intelligence</a><a href="#schedule">Choose a date</a><a href="#sharing">Share a favorite</a></nav>
     </section>
 
     <div className="container mx-auto max-w-6xl space-y-24 px-5 py-20 md:space-y-32 md:py-28">
@@ -102,13 +102,13 @@ export default function WatchWorkoutProPage() {
       <div>
         <h2 className={styles.sectionTitle}>Your next workout starts here.</h2>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">Create, save, and schedule workouts for your paired Apple Watch.</p>
-        <AppStoreBadge href={appStoreURL} appName="Watch Workout Pro" placement="closing_cta" className="mt-8 [&_img]:h-12" />
+        <AppStoreBadge href={appStoreURL} appName="My Watch Workouts" placement="closing_cta" className="mt-8 [&_img]:h-12" />
         <p className="mt-4 text-sm text-muted-foreground">Requires iOS 18 or later and a compatible paired Apple Watch for scheduling. <a className="underline" href="https://github.com/smwade/watch-workout-pro">View the source on GitHub</a>.</p>
       </div>
 
       <div className="flex flex-wrap gap-x-8 gap-y-4 font-medium text-brand">
         <Link href="/watch-workout-pro/privacy/" className="hover:underline">Read the privacy policy</Link>
-        <a href="mailto:support@pulshealth.com?subject=Watch%20Workout%20Pro%20support" className="hover:underline">support@pulshealth.com</a>
+        <a href="mailto:support@pulshealth.com?subject=My%20Watch%20Workouts%20support" className="hover:underline">support@pulshealth.com</a>
       </div>
     </div>
   </main>;

@@ -1,12 +1,12 @@
-# Watch Workout Pro Privacy Policy
+# My Watch Workouts Privacy Policy
 
-**Updated December 29, 2026**
+**Updated December 30, 2026**
 
-This policy describes Watch Workout Pro, its workout-sharing service, and its optional AI connector, operated by Sean Wade. Watch Workout Pro is a separate product, **Powered by Puls**. The relationship does not give it access to a PulsHealth account or health database, or share your permissions between the products.
+This policy describes My Watch Workouts (formerly Watch Workout Pro), its workout-sharing service, and its optional AI connector, operated by Sean Wade. My Watch Workouts is a separate product, **Powered by Puls**. The relationship does not give it access to a PulsHealth account or health database, or share your permissions between the products.
 
 ## Workouts on your device
 
-Your personal workout library, preferences, dated schedule, and usage counts are stored locally on your iPhone. Manual creation does not require an account. When you authorize scheduling, selected workout prescriptions and dates are passed to Apple through WorkoutKit for use in Apple Workout on your paired Watch. Watch Workout Pro does not record your exercise sessions.
+Your personal workout library, preferences, dated schedule, and usage counts are stored locally on your iPhone. Manual creation does not require an account. When you authorize scheduling, selected workout prescriptions and dates are passed to Apple through WorkoutKit for use in Apple Workout on your paired Watch. My Watch Workouts does not record your exercise sessions.
 
 ## Apple Intelligence and source files
 
@@ -44,6 +44,6 @@ These support and privacy pages are hosted on the public PulsHealth website. Tha
 
 ## Your choices and contact
 
-You can edit, export, and delete local workouts, manage iCloud collection invitations, revoke Apple scheduling access in system settings, and disconnect assistants. For privacy questions or shared-link removal, email [support@pulshealth.com](mailto:support@pulshealth.com?subject=Watch%20Workout%20Pro%20privacy) with “Watch Workout Pro” in the subject. Include only the information needed to identify your request; do not send connection keys or private health records.
+You can edit, export, and delete local workouts, manage iCloud collection invitations, revoke Apple scheduling access in system settings, and disconnect assistants. For privacy questions or shared-link removal, email [support@pulshealth.com](mailto:support@pulshealth.com?subject=My%20Watch%20Workouts%20privacy) with “My Watch Workouts” in the subject. Include only the information needed to identify your request; do not send connection keys or private health records.
 
-[Watch Workout Pro support](/watch-workout-pro/support/) · [Terms](/watch-workout-pro/terms/)
+[My Watch Workouts support](/watch-workout-pro/support/) · [Terms](/watch-workout-pro/terms/)

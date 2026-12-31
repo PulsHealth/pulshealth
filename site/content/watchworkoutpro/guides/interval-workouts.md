@@ -1,4 +1,4 @@
-There are three ways to put an interval workout on an Apple Watch: build it on the watch, build it in Apple's Fitness app on iPhone, or build it in an app such as Watch Workout Pro. All three end up in the same place, Apple's Workout app, which buzzes you through each step.
+There are three ways to put an interval workout on an Apple Watch: build it on the watch, build it in Apple's Fitness app on iPhone, or build it in an app such as My Watch Workouts. All three end up in the same place, Apple's Workout app, which buzzes you through each step.
 
 ## Build it on the watch
 
@@ -15,7 +15,7 @@ With watchOS 26 or later, you can build the same kind of workout on the phone. O
 
 This is free and enough for many people. If you only repeat one or two simple sessions, start here.
 
-## Build it in Watch Workout Pro
+## Build it in My Watch Workouts
 
 1. Tap **Build manually** and choose an activity.
 2. Set the warmup, then add a set. Give each step a role (work or recovery) and a goal: time, distance, energy or open, depending on the activity.

@@ -1,8 +1,8 @@
-You can plan structured workouts on your iPhone and have each one waiting in Apple's Workout app on the day. Apple lets iPhone apps place scheduled workouts there, and Watch Workout Pro gives you a calendar to manage them.
+You can plan structured workouts on your iPhone and have each one waiting in Apple's Workout app on the day. Apple lets iPhone apps place scheduled workouts there, and My Watch Workouts gives you a calendar to manage them.
 
 ## Schedule one workout
 
-1. Open a workout in Watch Workout Pro and tap **Schedule**.
+1. Open a workout in My Watch Workouts and tap **Schedule**.
 2. Pick a date and tap **Save date**.
 3. The first time, allow workout scheduling when your iPhone asks.
 4. On the day, open the Workout app on your watch and start the session.
@@ -19,7 +19,7 @@ For a longer build-up, use a program. Programs run over several weeks, with sess
 
 - **Check the date.** Your watch may show only the next seven days. Later sessions stay saved on your iPhone.
 - **Open the iPhone app.** Then tap the sync button beside **Watch sync** on the Schedule tab. Background updates depend on iOS.
-- **Check permission.** Workout scheduling has to be allowed for Watch Workout Pro in Settings.
+- **Check permission.** Workout scheduling has to be allowed in Settings, where the app is listed as **Watch Workouts**.
 - **Check the connection.** Keep the watch paired and near your iPhone.
 - **Too many sessions?** Apple limits how many workouts an app can schedule. The rest wait on your iPhone until there is room.
 

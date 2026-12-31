@@ -69,12 +69,12 @@ The [App Store app](https://apps.apple.com/us/app/pulshealth/id6757657354) can e
 - [Changelog](CHANGELOG.md): backend release history.
 - [Roadmap](docs/roadmap.md): planned work and current limitations.
 
-## Watch Workout Pro
+## My Watch Workouts
 
-A separate iPhone app from the same developer. It creates custom workouts, including from a photo, screenshot, PDF or an AI assistant's reply, and Apple's Workout app runs them on Apple Watch. Free to download with 5 workouts and 2 scheduled sessions in total; Pro is $1.99 a month or $19.99 once in the US.
+Formerly Watch Workout Pro. A separate iPhone app from the same developer. It creates custom workouts, including from a photo, screenshot, PDF or an AI assistant's reply, and Apple's Workout app runs them on Apple Watch. Free to download with 5 workouts and 2 scheduled sessions in total; Pro is $1.99 a month or $19.99 once in the US.
 
-- [Watch Workout Pro](https://pulshealth.com/watch-workout-pro/): features, prices, questions and guides.
-- [App Store](https://apps.apple.com/us/app/watch-workout-pro/id6822902745)
+- [My Watch Workouts](https://pulshealth.com/watch-workout-pro/): features, prices, questions and guides.
+- [App Store](https://apps.apple.com/us/app/my-watch-workouts-make-send/id6822902745)
 
 ## Contribute to the code
 

@@ -5,11 +5,11 @@ Apple's Workout app can guide you through a structured pool swim, set by set. Sw
 - **Fixed rest** means you rest for the same time however fast you swam: 8 × 100 with 20 seconds rest.
 - **A send-off** means each repeat starts on a fixed clock: 8 × 100 on 1:45. Swim the 100 in 1:30 and you get 15 seconds of rest. Swim it in 1:35 and you get 10.
 
-The steps in [Apple's custom workout guide](https://support.apple.com/guide/watch/create-a-custom-workout-apd66fcd5c5c/watchos) offer time, distance and open goals, which suits fixed rest. Apple gives apps an extra goal for pool swims that joins a distance with a time. Watch Workout Pro calls it a **Swim send-off**.
+The steps in [Apple's custom workout guide](https://support.apple.com/guide/watch/create-a-custom-workout-apd66fcd5c5c/watchos) offer time, distance and open goals, which suits fixed rest. Apple gives apps an extra goal for pool swims that joins a distance with a time. My Watch Workouts calls it a **Swim send-off**.
 
 ## Build a pool workout with send-offs
 
-1. In Watch Workout Pro, tap **Build manually** and choose **Pool swim**.
+1. In My Watch Workouts, tap **Build manually** and choose **Pool swim**.
 2. Pick yards or meters and enter your pool length.
 3. Add a warmup, such as 200 easy.
 4. Add a set. Choose the **Swim send-off** goal, enter 100 for the distance, then 1 min 45 sec. Swimming and rest share that time.
